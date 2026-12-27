@@ -16,31 +16,19 @@ export type HitofudePuzzleBranchRefutationStage =
   | HitofudePuzzleRefutationStage
   | typeof UNREFUTED_BRANCH_STAGE;
 
-/** 始点から解の道を引き進めるプレイヤーが出会う分岐。 */
 export type HitofudePuzzleDrawingBranches = {
-  /** 先端から進める手のうち、取り残し（`findHitofudePuzzleStranding`）がすぐには見えない手が2つ以上ある地点の数。 */
   branchCount: number;
-  /** そのうち、全マスを通れなくなる手を含む地点（迷う分岐）の数。 */
   fatalBranchCount: number;
-  /** 致命的な分岐を、そこで最も見抜きにくい誤った手を退けるのに要る段階で数えたもの。 */
   fatalBranchCountByStage: Readonly<
     Record<HitofudePuzzleBranchRefutationStage, number>
   >;
-  /**
-   * 誤った手に入ってから、取り残しがすぐには見えないまま引き進められる最も長いマス数。
-   * 探索量の上限に達したら `null`（それより長い）。
-   */
+  // 探索の打切りなどで長さが未確定なら null。
   longestTrapLength: number | null;
 };
 
-/** 誤った手から引き進める探索の節点数の上限。研究用 Python の `decision_profile` と同じ値。 */
 const TRAP_SEARCH_STEP_LIMIT = 3_000;
 
-/**
- * 取り残しがすぐには見えない間だけ道を延ばし続けたときに届く、最も長い道のマス数。解が見つかるか上限に達したら `null`。
- * 研究用 Python の `PathCounter.count`（パリティ・関節点の枝刈りなし）の `max_depth` と同じ量で、
- * 枝刈りの条件は `findHitofudePuzzleStranding` と同じ（孤立マス・2つ以上の袋小路・先端から届かないマス）。
- */
+// 取り残しが見える枝を打ち切り、誤進入の深さを測る。
 function measureLongestUnstrandedPath(
   adjacency: readonly (readonly number[])[],
   openCells: readonly number[],
@@ -149,11 +137,7 @@ function measureLongestUnstrandedPath(
   return foundSolution || limitReached ? null : longest;
 }
 
-/**
- * 一意解の問題で、始点から解の道 `solution` をたどり、各分岐で誤った手を退けるのに要る推論の段階を測る。
- * 分岐の数え方は研究用 Python の `decision_profile`（一意解の場合）と同じ。段階の判定は製品の人間向け解法器に従い、
- * 2辺カットを持たない Python とは段階が分かれることがある。
- */
+// 唯一解を前提に、正解以外の枝を退ける推論を測る。
 export function analyzeHitofudePuzzleDrawingBranches(
   board: HitofudePuzzleBoard,
   solution: readonly number[],

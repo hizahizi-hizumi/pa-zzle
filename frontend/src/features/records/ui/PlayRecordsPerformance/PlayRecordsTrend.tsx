@@ -1,3 +1,4 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import type { ChangeEvent } from "react";
 import {
   CartesianGrid,
@@ -7,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
 import {
   type ChartConfig,
   ChartContainer,
@@ -18,7 +18,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import type { PlayRecord } from "@/features/records/play-record";
+import { WallLabel } from "@/components/WallLabel";
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { formatPlayedAt } from "@/features/records/ui/format-played-at";
 import { getTrendValueAxis } from "@/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend/trend-value-axis";
@@ -94,7 +94,7 @@ export function PlayRecordsTrend({
   const valueAxis = getTrendValueAxis(axisValues, metric.axis);
 
   return (
-    <div>
+    <WallLabel>
       <div className="mb-3 flex justify-end">
         <NativeSelect
           size="sm"
@@ -112,6 +112,7 @@ export function PlayRecordsTrend({
 
       <ChartContainer
         config={chartConfig}
+        size="capped"
         role="img"
         aria-label={`${metric.label}の推移`}
       >
@@ -165,12 +166,6 @@ export function PlayRecordsTrend({
           />
         </LineChart>
       </ChartContainer>
-
-      {metric.referenceValue !== undefined && (
-        <p className="mt-2 text-right text-meta text-muted-foreground">
-          破線: 基準 {metric.formatValue(metric.referenceValue)}
-        </p>
-      )}
-    </div>
+    </WallLabel>
   );
 }

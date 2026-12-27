@@ -1,20 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="パーキングジャム">
-  <path d="M16 70.5V16H104V40M104 80V104H49.5"
-        fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"
-        stroke-linecap="round" stroke-linejoin="round"/>
-
-  <g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="24" y="24" width="20" height="44" rx="4"/>
-    <path d="M28 56H40" stroke-linecap="round"/>
-  </g>
-
-  <g fill="var(--game-pictogram-soft)" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="56" y="48" width="36" height="20" rx="4"/>
-    <path d="M80 52V64" fill="none" stroke-linecap="round"/>
-  </g>
-
-  <g fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round">
-    <rect x="24" y="76" width="72" height="20" rx="4"/>
-    <path d="M36 80V92" stroke-linecap="round"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M14.3 39.3C14.3 27.3 19.3 23.3 28.5 23.3C37.7 23.3 42.7 27.3 42.7 39.3V79.7C42.7 86.7 37.7 88.7 28.5 88.7C19.3 88.7 14.3 86.7 14.3 79.7Z" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M20.6 47Q28.5 40.5 36.4 47L34.1 54Q28.5 51 22.9 54Z"/>
+  <path data-tone="silver" d="M21.6 75.5Q28.5 77.5 35.4 75.5L36.4 80.5Q28.5 82.5 20.6 80.5Z"/>
+  <path data-tone="accent" d="M55 25C55 13 60 9 71.5 9C83 9 88 13 88 25V70C88 77 83 79 71.5 79C60 79 55 77 55 70Z"/>
+  <path data-tone="plate" d="M60 34Q71.5 27 83 34L80.5 42Q71.5 38.5 62.5 42Z"/>
+  <path data-tone="plate" d="M62 64Q71.5 66.5 81 64L82.5 69.5Q71.5 73 60.5 69.5Z"/>
 </svg>

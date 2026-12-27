@@ -1,6 +1,14 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import {
   type LegacyDifficulty,
   parseDifficultyLevel,
@@ -22,11 +30,6 @@ import {
   calculateNanpureTimeDeltaMs,
 } from "@/games/nanpure/score";
 import type { NanpureSessionResult } from "@/games/nanpure/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const NANPURE_PLAY_RECORD_PAYLOAD_VERSION = 2;
 const NANPURE_GAME_ID = "nanpure";
@@ -37,7 +40,6 @@ type NanpurePlayRecordPayload = {
   performance: NanpureSessionResult;
 };
 
-// payloadVersion 1 は3段階（easy / normal / hard）の難易度と、ヒント数を指定した生成器（版 "1"）の問題で記録した。
 type NanpurePlayRecordPayloadV1 = Omit<
   NanpurePlayRecordPayload,
   "difficulty"
@@ -164,51 +166,28 @@ export function getNanpurePlayRecordScore(
   return calculateNanpurePlayScore(record.payload.performance).total;
 }
 
-export type NanpurePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "mistake-count";
-
-export const nanpurePlayRecordDefinition = {
+export const nanpurePlayRecordDefinition = createPlayRecordDefinition({
   gameId: NANPURE_GAME_ID,
   isRecord: isNanpurePlayRecord,
-  getComparisonKey(record) {
-    return isNanpurePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isNanpurePlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, mistakeCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? getNanpurePlayRecordScore(record)
-          : null;
-      },
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? calculateNanpureTimeDeltaMs(record.payload.performance)
-          : null;
-      },
-    },
+  getScore: createPlayRecordValueReader(
+    isNanpurePlayRecord,
+    getNanpurePlayRecordScore,
+  ),
+  getTimeDelta: createPlayRecordValueReader(
+    isNanpurePlayRecord,
+    ({ payload }) => calculateNanpureTimeDeltaMs(payload.performance),
+  ),
+  additionalMetrics: [
     {
       id: "mistake-count",
       direction: "lower",
-      getValue(record) {
-        return isNanpurePlayRecord(record)
-          ? record.payload.performance.mistakeCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isNanpurePlayRecord,
+        ({ payload }) => payload.performance.mistakeCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<NanpurePlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.mistakeCount,
+  }),
+});

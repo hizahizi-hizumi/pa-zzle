@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
 import {
-  formatTsumeShogiSquareKey,
+  findRefutedTsumeShogiCheck,
   type TsumeShogiPlayedMove,
 } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
 import {
@@ -16,8 +16,8 @@ import type {
   TsumeShogiRejection,
   TsumeShogiSelection,
 } from "@/games/tsume-shogi/session/session";
-import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
-import { TsumeShogiCoordinateLabel } from "@/games/tsume-shogi/ui/board/TsumeShogiCoordinateLabel";
+import { isCoveredByTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
+import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
 import { pieceMotionSelector } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import {
@@ -31,44 +31,28 @@ import { cn } from "@/lib/utils";
 
 type TsumeShogiBoardProps = {
   boardPieces: readonly TsumeShogiBoardPiece[];
-  /** 盤上の駒ごとの、指し手で変わらない識別（`formatTsumeShogiSquareKey` の升から）。駒ごとの木目の位置を決める。 */
-  boardPieceIds: ReadonlyMap<string, string>;
   selection: TsumeShogiSelection | null;
-  /** 盤面に見せている最後の組の手。 */
   shownMoves: readonly TsumeShogiPlayedMove[];
-  /** `shownMoves` が、待ったなどで盤面に戻ってきた手か。指した手ではないので駒を動かして見せない。 */
   shownMovesRestored: boolean;
   promotionChoice: TsumeShogiPromotionChoice | null;
   rejection: TsumeShogiRejection | null;
   mated: boolean;
   interactionDisabled: boolean;
-  /**
-   * チュートリアルで次に押す升の印。`recallId` は印の無い所が押されるたびに変え、印の線を短く濃くして戻す。
-   * 本番では渡さない。
-   */
   tutorialMark?: { square: TsumeShogiSquare; recallId: number | null } | null;
-  /**
-   * チュートリアルで決め手を見せる間、盤の升の中だけを薄く覆い、元の明るさで残す升。覆わないときと本番では `null`。
-   */
   spotlitSquares?: readonly TsumeShogiSquare[] | null;
+  /** 一段目から何段を見せるか。盤の途中で切るときは、線をその下まで伸ばして薄く消す。 */
+  shownRankCount?: number;
   onSelectSquare: (square: TsumeShogiSquare) => void;
   onChoosePromotion: (promote: boolean) => void;
 };
 
-/** 左が9筋、上が1段目。攻方（利用者）から見た向き。 */
 const files = [9, 8, 7, 6, 5, 4, 3, 2, 1] as const;
 const ranks = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
-/** 選んだ駒の絵の、揺らす要素。 */
-export const TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR = `[data-selected-piece] ${pieceMotionSelector}`;
+/** 段の途中で切った盤の下に、消えていく線を見せる高さ。升の高さに対する比。 */
+export const TSUME_SHOGI_CROPPED_RANK_RATIO = 0.5;
 
-/** 星。3筋と4筋・6筋と7筋の境、三段と四段・六段と七段の境が交わる4点。 */
-const starPoints = [
-  { left: "33.333%", top: "33.333%" },
-  { left: "66.667%", top: "33.333%" },
-  { left: "33.333%", top: "66.667%" },
-  { left: "66.667%", top: "66.667%" },
-] as const;
+export const TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR = `[data-selected-piece] ${pieceMotionSelector}`;
 
 export function findTsumeShogiBoardPiece(
   boardPieces: readonly TsumeShogiBoardPiece[],
@@ -84,18 +68,18 @@ export function findTsumeShogiBoardPiece(
 type TsumeShogiSquareHighlightSource = {
   boardPieces: readonly TsumeShogiBoardPiece[];
   selection: TsumeShogiSelection | null;
-  lastMove: TsumeShogiPlayedMove | null;
+  promotionChoice: TsumeShogiPromotionChoice | null;
+  shownMoves: readonly TsumeShogiPlayedMove[];
   mated: boolean;
-  /** 動きを減らす設定で、着手させなかった入力を選んだ駒の地で返している間。 */
   rejectedPieceFlashing: boolean;
 };
 
-/** 盤の升の地が示す状態。盤の一部を切り出した遊び方の盤面も、本番と同じ決め方にする。 */
 export function getTsumeShogiSquareHighlight(
   {
     boardPieces,
     selection,
-    lastMove,
+    promotionChoice,
+    shownMoves,
     mated,
     rejectedPieceFlashing,
   }: TsumeShogiSquareHighlightSource,
@@ -109,17 +93,22 @@ export function getTsumeShogiSquareHighlight(
   ) {
     return rejectedPieceFlashing ? "rejected" : "selected";
   }
+  if (promotionChoice && isSameTsumeShogiSquare(promotionChoice.to, square)) {
+    return "promotion-target";
+  }
+  const wrongCheck = findRefutedTsumeShogiCheck(shownMoves);
+  if (wrongCheck && isSameTsumeShogiSquare(wrongCheck.move.to, square)) {
+    return "wrong-check";
+  }
+  const lastMove = shownMoves.at(-1);
   if (lastMove && isSameTsumeShogiSquare(lastMove.move.to, square)) {
-    return lastMove.side === "defender" && lastMove.line === "wrong"
-      ? "refutation"
-      : "last-move";
+    return "last-move";
   }
   return null;
 }
 
 export function TsumeShogiBoard({
   boardPieces,
-  boardPieceIds,
   selection,
   shownMoves,
   shownMovesRestored,
@@ -129,11 +118,17 @@ export function TsumeShogiBoard({
   interactionDisabled,
   tutorialMark = null,
   spotlitSquares = null,
+  shownRankCount = ranks.length,
   onSelectSquare,
   onChoosePromotion,
 }: TsumeShogiBoardProps) {
   const { getTapHandlers } = useTouchTap();
   const squaresRef = useRef<HTMLDivElement>(null);
+  const shownRanks = ranks.slice(0, shownRankCount);
+  const cropped = shownRankCount < ranks.length;
+  const rankRowsStyle = {
+    gridTemplateRows: `repeat(${shownRankCount}, minmax(0, 1fr))`,
+  };
   const lastMove = shownMoves.at(-1) ?? null;
   const promotingPiece = promotionChoice
     ? findTsumeShogiBoardPiece(boardPieces, promotionChoice.from)
@@ -147,23 +142,23 @@ export function TsumeShogiBoard({
   const highlightSource = {
     boardPieces,
     selection,
-    lastMove,
+    promotionChoice,
+    shownMoves,
     mated,
     rejectedPieceFlashing,
   };
 
   return (
-    <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)_var(--board-thickness)]">
-      <TsumeShogiBoardWood />
+    <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-bottom)]">
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-[0.625rem] leading-none",
-          tsumeShogiToneClassNames.coordinate,
+          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-medium text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none",
+          tsumeShogiToneClassNames.boardLettering,
         )}
       >
         {files.map((file) => (
-          <TsumeShogiCoordinateLabel key={file} text={String(file)} />
+          <span key={file}>{file}</span>
         ))}
       </div>
       <div
@@ -174,11 +169,10 @@ export function TsumeShogiBoard({
         {...(spotlitSquares !== null && {
           [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
         })}
-        className={cn(
-          "relative col-start-2 row-start-2 grid grid-cols-9 grid-rows-9",
-        )}
+        className="relative isolate col-start-2 row-start-2 grid grid-cols-9"
+        style={rankRowsStyle}
       >
-        {ranks.map((rank) =>
+        {shownRanks.map((rank) =>
           files.map((file) => {
             const square = { file, rank };
             const arrivedMove =
@@ -192,9 +186,6 @@ export function TsumeShogiBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                pieceId={
-                  boardPieceIds.get(formatTsumeShogiSquareKey(square)) ?? null
-                }
                 clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
@@ -214,44 +205,68 @@ export function TsumeShogiBoard({
                 }
                 disabled={interactionDisabled}
                 tapHandlers={getTapHandlers(() => onSelectSquare(square))}
-                onLeftEdge={file === files[0]}
-                onTopEdge={rank === ranks[0]}
+                pieceCovered={
+                  promotionChoice !== null &&
+                  isCoveredByTsumeShogiPromotionPicker(
+                    square,
+                    promotionChoice.to,
+                  )
+                }
               />
             );
           }),
         )}
-        {starPoints.map(({ left, top }) => (
-          <span
-            key={`${left}-${top}`}
-            aria-hidden="true"
+        <div
+          aria-hidden="true"
+          className={cn(
+            // 外枠の線がマスクで切れないよう、線の外まで広げた箱に掛ける。
+            "pointer-events-none absolute -inset-x-1 -top-1 -bottom-(--board-bottom)",
+            cropped &&
+              "mask-[linear-gradient(to_top,transparent,#000_var(--board-bottom))]",
+          )}
+        >
+          <div
             className={cn(
-              "pointer-events-none absolute size-[clamp(3px,calc(var(--board-width)*0.008),4px)] -translate-1/2 rounded-full",
-              tsumeShogiToneClassNames.boardStar,
+              "absolute inset-x-1 top-1",
+              cropped ? "bottom-0" : "bottom-(--board-bottom)",
             )}
-            style={{ left, top }}
-          />
-        ))}
+          >
+            <TsumeShogiBoardLines
+              files={files.length}
+              ranks={shownRankCount}
+              bottomExtension={cropped ? TSUME_SHOGI_CROPPED_RANK_RATIO : 0}
+            />
+          </div>
+        </div>
         {promotionChoice && promotingPiece && (
-          <TsumeShogiPromotionPicker
-            to={promotionChoice.to}
-            pieceType={promotingPiece.type}
-            optionTapHandlers={{
-              promote: getTapHandlers(() => onChoosePromotion(true)),
-              keep: getTapHandlers(() => onChoosePromotion(false)),
-            }}
-          />
+          // 成・不成の選択肢は9段の盤の中の位置で置くので、見せる段の数にかかわらず、9段の盤の大きさの箱に置く。
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 z-20 [&>[role=group]]:pointer-events-auto"
+            style={{ height: `${(100 * ranks.length) / shownRankCount}%` }}
+          >
+            <TsumeShogiPromotionPicker
+              to={promotionChoice.to}
+              pieceType={promotingPiece.type}
+              spotlit={spotlitSquares !== null}
+              optionTapHandlers={{
+                promote: getTapHandlers(() => onChoosePromotion(true)),
+                keep: getTapHandlers(() => onChoosePromotion(false)),
+              }}
+            />
+          </div>
         )}
       </div>
       <div
         aria-hidden="true"
         className={cn(
-          "relative col-start-3 row-start-2 grid grid-rows-9 text-[0.625rem] leading-none",
-          tsumeShogiToneClassNames.coordinate,
+          "relative col-start-3 row-start-2 grid font-medium text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none",
+          tsumeShogiToneClassNames.boardLettering,
         )}
+        style={rankRowsStyle}
       >
-        {ranks.map((rank) => (
+        {shownRanks.map((rank) => (
           <span key={rank} className="flex items-center justify-center">
-            <TsumeShogiCoordinateLabel text={formatTsumeShogiRank(rank)} />
+            {formatTsumeShogiRank(rank)}
           </span>
         ))}
       </div>

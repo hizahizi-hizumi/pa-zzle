@@ -23,11 +23,8 @@ function moveAll(
   return moves.reduce(moveParkingJamExampleVehicle, example);
 }
 
-/** ほかの車のルールの例で、2マスの車を、塞いでいる3マスの車へ向けて出す手。 */
 const blockedMove: ParkingJamMove = { vehicleId: "a", direction: "right" };
-/** 道路のルールの例で、隣の車線にしか道路が無い右へ出す手。 */
 const blockedRoadMove: ParkingJamMove = { vehicleId: "a", direction: "right" };
-/** ほかの車のルールの例で、じゃまな3マスの車を上へ出す手。 */
 const blockerExit: ParkingJamMove = { vehicleId: "b", direction: "up" };
 
 const carInitial = createParkingJamExampleBoard(carRuleExample);
@@ -196,6 +193,7 @@ describe("describeParkingJamExampleCaption", () => {
     direction: "left",
   });
   const roadSelected = selectParkingJamExampleVehicle(roadInitial, "a");
+  const roadReselected = selectParkingJamExampleVehicle(roadBlocked, "a");
 
   test("試す前は、盤面に付いている印の記号の凡例を言うこと", () => {
     const caption = describeParkingJamExampleCaption(
@@ -248,6 +246,19 @@ describe("describeParkingJamExampleCaption", () => {
   test("車を押して矢印を出しても、印の凡例を言い続けること", () => {
     const caption = describeParkingJamExampleCaption(
       roadSelected,
+      roadRuleExample,
+    );
+
+    expect(caption).toEqual({
+      kind: "legend",
+      allowed: true,
+      disallowed: true,
+    });
+  });
+
+  test("当たった後に車を押して矢印を出すと、印の凡例に戻すこと", () => {
+    const caption = describeParkingJamExampleCaption(
+      roadReselected,
       roadRuleExample,
     );
 

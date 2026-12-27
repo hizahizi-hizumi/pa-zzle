@@ -16,7 +16,6 @@ type FakeAudioBuffer = {
   getChannelData: (channel: number) => Float32Array;
 };
 
-/** テストの曲の1ループの長さ（48 kHz で 60 秒）。 */
 const TRACK_LOOP_LENGTH = 2_880_000;
 const SAMPLE_RATE = 48_000;
 
@@ -136,10 +135,7 @@ class FakeAudioContext {
   }
 }
 
-/**
- * `paddingLength` を決めると、MP3 の詰め物を取り除かないブラウザのように、1ループよりその分だけ長くし、
- * 先頭の `leadingPaddingLength` を無音、それより後を音のあるサンプルにする。
- */
+/** MP3 の詰め物を取り除かない復号環境を模す。 */
 class FakeOfflineAudioContext {
   static paddingLength = 0;
   static leadingPaddingLength = 0;
@@ -200,12 +196,12 @@ function stubStreamingFetch() {
   vi.stubGlobal("fetch", fetch);
   return {
     fetch,
-    /** 要素で流し始められるだけの分を届ける。中身は空白で、読み解くと取り除かれる。 */
+    /** 復号時の `trim` で URL から取り除かれるよう、空白で埋める。 */
     async deliverPart(url: string): Promise<void> {
       controllers.get(url)?.enqueue(new Uint8Array(64 * 1024).fill(0x20));
       await settle();
     },
-    /** 残りを届けて取得を終え、読み解き終えるのを待つ。読み解いた曲を見分けられるよう、中身の終わりに URL を置く。 */
+    /** 復号した曲を識別するため、データの末尾に URL を置く。 */
     async finish(url: string): Promise<void> {
       const controller = controllers.get(url);
       controller?.enqueue(new TextEncoder().encode(url));
@@ -223,7 +219,6 @@ function stubAudio() {
   vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
 }
 
-/** 取得・読み解き・AudioContext が動き出すのを待ち、`ms` だけ時間を進める。 */
 async function settle(ms = 0): Promise<void> {
   await new Promise((resolve) => realSetTimeout(resolve, 0));
   await vi.advanceTimersByTimeAsync(ms);
@@ -235,7 +230,6 @@ async function unlockByUserGesture(): Promise<void> {
   await settle();
 }
 
-/** AudioContext・要素・読み込んだ曲・設定を一つだけ持つモジュールの状態を、テストごとに作り直して読み込む。 */
 async function importBackgroundMusic(): Promise<
   BackgroundMusic & { setBackgroundMusicVolume: VolumeSetting["setVolume"] }
 > {
@@ -283,7 +277,6 @@ function getStoppedLoopUrls() {
   );
 }
 
-/** 曲ごとに掛ける大きさの GainNode。BGM の出口へじかにつないだ GainNode を、作った順に返す。 */
 function getVoiceLevels() {
   const context = getAudioContext();
   const output = context?.gains[0];
@@ -294,7 +287,6 @@ function getVoiceLevels() {
   );
 }
 
-/** 曲ごとにフェードイン・フェードアウトする GainNode。曲ごとに掛ける大きさの GainNode へつないだ GainNode を、作った順に返す。 */
 function getVoiceFaders() {
   const levels: unknown[] = getVoiceLevels();
   return (

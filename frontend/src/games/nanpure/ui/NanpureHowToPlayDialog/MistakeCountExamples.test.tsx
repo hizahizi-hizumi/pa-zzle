@@ -7,7 +7,7 @@ afterEach(() => {
   cleanup();
 });
 
-/** 図のコマの、マスの数字と答えと違うかの別。押せない図は読み上げないので、描いた要素から読む。 */
+/** 静止図は読み上げないため、描画要素から確認する。 */
 function readFrames(figure: HTMLElement): string[] {
   return [...figure.querySelectorAll("[data-nanpure-example-board]")].map(
     (frame) => {

@@ -1,0 +1,573 @@
+{
+  "about": "導入調査の調査コード number_snake_zukan.py の期待値（number_snake_zukan.expected.json）。encodedPath は問題集と同じ表記。",
+  "cases": [
+    {
+      "level": "1",
+      "candidateNumber": 0,
+      "encodedPath": "11HbGDCDgeFGAAddCaDAAaAggD",
+      "size": 5,
+      "givenCount": 16,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 1,
+      "encodedPath": "10DbHHedfEcCABaHgDBceEFECA",
+      "size": 5,
+      "givenCount": 16,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "1",
+      "candidateNumber": 2,
+      "encodedPath": "11BdCfdAfGGGAadCAbBehGgGEC",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 3,
+      "encodedPath": "24hfHFchAbHEbDACCefGBdeFHH",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 4,
+      "encodedPath": "18fcCaaHcAgFaFAGEedEgAbDaC",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 5,
+      "encodedPath": "03GggDGecCaCbeEgdEhGDghEHE",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 6,
+      "encodedPath": "15eCAbGgAChCcEbEbEfCeFcHfA",
+      "size": 5,
+      "givenCount": 14,
+      "longestHiddenRunLength": 1
+    },
+    {
+      "level": "1",
+      "candidateNumber": 7,
+      "encodedPath": "24GbAffHeGaaBHebcDAcEfGehB",
+      "size": 5,
+      "givenCount": 12,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "1",
+      "candidateNumber": 8,
+      "encodedPath": "16FCHbGbhEBCDBeEgeDAFgaAaB",
+      "size": 5,
+      "givenCount": 16,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 9,
+      "encodedPath": "10ebHcHCCEEDDafGHFcbbCaAGE",
+      "size": 5,
+      "givenCount": 16,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "1",
+      "candidateNumber": 10,
+      "encodedPath": "10aaDAcEEcAaCeEeeHeHEGGaBE",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 11,
+      "encodedPath": "13GBAcEeFcEGghgECBhgBHebCE",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "1",
+      "candidateNumber": 12,
+      "encodedPath": "21cBdGBaAaFagGGeCdAdfGfaAC",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "1",
+      "candidateNumber": 20,
+      "encodedPath": "21gAaDbCcHBeHgfGaCdfDCCegG",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "2",
+      "candidateNumber": 0,
+      "encodedPath": "19EgGGbAFFAbGaADacdDfAhBcE",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "2",
+      "candidateNumber": 1,
+      "encodedPath": "17AgBGGGEgAgeDgeDAfeCCAdaHcHcADdEeGaA",
+      "size": 6,
+      "givenCount": 21,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "2",
+      "candidateNumber": 2,
+      "encodedPath": "00eeEEcAAccAGHEBCCEeeehfCH",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "2",
+      "candidateNumber": 3,
+      "encodedPath": "19DbaGhHCFEEdGeCcCBAabAFDeeeGhhHbAcEB",
+      "size": 6,
+      "givenCount": 21,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "2",
+      "candidateNumber": 4,
+      "encodedPath": "24HAcefhAhBDbEHfhGEDGEdcHF",
+      "size": 5,
+      "givenCount": 15,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "2",
+      "candidateNumber": 5,
+      "encodedPath": "14AgACcCFcbEfgFCcbeeeHFChGEGaFAABehAA",
+      "size": 6,
+      "givenCount": 21,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "2",
+      "candidateNumber": 6,
+      "encodedPath": "12bHfhCFdGeCfcCBAfDcaAaaGF",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 2
+    },
+    {
+      "level": "2",
+      "candidateNumber": 7,
+      "encodedPath": "12BgAcCDadbGdeEhFebdEHEgGAaFFcHACaccH",
+      "size": 6,
+      "givenCount": 19,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "2",
+      "candidateNumber": 8,
+      "encodedPath": "04gGdDafDeGAHEeGHeBhbChgeD",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "2",
+      "candidateNumber": 9,
+      "encodedPath": "02CcceEFEDgbahAGFchhGeCFdcHFEeBEbdGbA",
+      "size": 6,
+      "givenCount": 19,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "2",
+      "candidateNumber": 10,
+      "encodedPath": "08CAGgGddgfaaHEEEecBCbeeGG",
+      "size": 5,
+      "givenCount": 13,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "2",
+      "candidateNumber": 11,
+      "encodedPath": "35aAAfEeGghAheeEcBcHCAbHcceFHfAagGDGD",
+      "size": 6,
+      "givenCount": 19,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "2",
+      "candidateNumber": 12,
+      "encodedPath": "15eCbhaDAAGgeeDdCcAHebhBgD",
+      "size": 5,
+      "givenCount": 12,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "3",
+      "candidateNumber": 0,
+      "encodedPath": "16CeEhHbcAgGGdGhgddEeCaDdggGGaaAHeEEE",
+      "size": 6,
+      "givenCount": 18,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "3",
+      "candidateNumber": 1,
+      "encodedPath": "20aAGGEhefGbAfHCfEDFadfEcchBebDeBDgBagHCcHafgfCdFE",
+      "size": 7,
+      "givenCount": 24,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "3",
+      "candidateNumber": 2,
+      "encodedPath": "31gAaAAdaHcdDEFaGedBebdGBhCHCaGBgggdF",
+      "size": 6,
+      "givenCount": 18,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "3",
+      "candidateNumber": 3,
+      "encodedPath": "32DFhEghFChacDaHgbdDDdcAHADaAhBgDfhfDghhFAacdACCfD",
+      "size": 7,
+      "givenCount": 24,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "3",
+      "candidateNumber": 4,
+      "encodedPath": "23gEdAFghHgeeBeCBabcAaGEHeHEhGeDgbDcF",
+      "size": 6,
+      "givenCount": 18,
+      "longestHiddenRunLength": 3
+    },
+    {
+      "level": "3",
+      "candidateNumber": 5,
+      "encodedPath": "48hBaagfgACDfcDfHeGGbgfhEBhcCcHhfADbAhGeCbDChCDBeH",
+      "size": 7,
+      "givenCount": 24,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "3",
+      "candidateNumber": 6,
+      "encodedPath": "00DafeDcAbeEedCahBEhBAfAGgeffEebDGbdB",
+      "size": 6,
+      "givenCount": 16,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "3",
+      "candidateNumber": 7,
+      "encodedPath": "25ahbGgGgeeeEBcEBDfegHeGabdBdCfcCaHchaDAHcAgfFHfCH",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "3",
+      "candidateNumber": 8,
+      "encodedPath": "19GeCfCbaahEgaaccdADbGdeEhFddAFGGBbhH",
+      "size": 6,
+      "givenCount": 16,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "3",
+      "candidateNumber": 9,
+      "encodedPath": "41ehhgeDcHfGafhEBhaADeBHchGaccDGbdAcdAFDGdEgAhEheF",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "3",
+      "candidateNumber": 10,
+      "encodedPath": "13FeBhAaccEGDcBbggEdbEeeHGFAdDchfgggB",
+      "size": 6,
+      "givenCount": 16,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "3",
+      "candidateNumber": 11,
+      "encodedPath": "16GfChBHebdADadegfEbdbGffGaGeecCCaDAdchBEhBaGBGbgG",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "3",
+      "candidateNumber": 23,
+      "encodedPath": "05DaffeBCEgdfADeggHebahEgfDAhaBBBeffhhacCcFgfeeeeC",
+      "size": 7,
+      "givenCount": 17,
+      "longestHiddenRunLength": 7
+    },
+    {
+      "level": "3",
+      "candidateNumber": 45,
+      "encodedPath": "48ggGGbCCchbEHbheFhfhACebaggGeeeCEgeDgbcAcChbaaccE",
+      "size": 7,
+      "givenCount": 17,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "4",
+      "candidateNumber": 0,
+      "encodedPath": "30cBbbaGeHfGBggGddddbBefeBEeGhEGaGeHEgAabAHeEdbbBE",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 1,
+      "encodedPath": "56CchgaAcEbhgAaaCEebaCdcbGGffEbcfEBEfgEDAdbDBehFhbGbdcAHCfhaBeCAA",
+      "size": 8,
+      "givenCount": 28,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "4",
+      "candidateNumber": 2,
+      "encodedPath": "27efCEgghgBBcaBEhbGfeHbgfFeGAAaccfDcFfFadFccCBBgHF",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "4",
+      "candidateNumber": 3,
+      "encodedPath": "32BaDbbbGDbEbeeGgfghbDddCaGfFHFadBdfdccAGbGfFgAfAGeGaBgBhaaaCdBGF",
+      "size": 8,
+      "givenCount": 28,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 4,
+      "encodedPath": "18cdGbaAggDGHgDGhGDgEddFHaDfecbDGBdcbEHbghHggddAdE",
+      "size": 7,
+      "givenCount": 22,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "4",
+      "candidateNumber": 5,
+      "encodedPath": "31AaGBggGgGggdfADcACcCdFfCfHedfHGbDfggaAcHaDAdAcACebdDgEffccCaafH",
+      "size": 8,
+      "givenCount": 28,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "4",
+      "candidateNumber": 6,
+      "encodedPath": "06EfEBhaGEehagfAgeeeCfeeCadCbhChGeGdcDBeCaaafhHhEG",
+      "size": 7,
+      "givenCount": 19,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 7,
+      "encodedPath": "34eFfCcbGbdFccCbEHbaGfgdBhBGbdAaaGeHeFGbdfEhEhfefAaBgaAdbagGdDbaC",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 4
+    },
+    {
+      "level": "4",
+      "candidateNumber": 8,
+      "encodedPath": "13AfgBGggGgeEbddceFGbghgeeECadcbEccHcHCaGbgghEhFDF",
+      "size": 7,
+      "givenCount": 19,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "4",
+      "candidateNumber": 9,
+      "encodedPath": "54HbcaaFHcFhhEbbcDaFGhggfFcHAcDedCdgGdEcBceEgggghFgaBeDBHchHcffaA",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 10,
+      "encodedPath": "35eccAdBaddAFGhabCDgBahHccefgFhgGaaCebcDGgDfefHAdA",
+      "size": 7,
+      "givenCount": 19,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 11,
+      "encodedPath": "34bbghefheeeBeCfGecbEcAdAdbCeGhBgHAdAdDaHcAGbaggdFaGaFagGFadEDddG",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 10
+    },
+    {
+      "level": "4",
+      "candidateNumber": 16,
+      "encodedPath": "31dahfabghAgeedfeebDGbdAdcCaGaCHCagFaacBeHgfHCffFD",
+      "size": 7,
+      "givenCount": 17,
+      "longestHiddenRunLength": 8
+    },
+    {
+      "level": "4",
+      "candidateNumber": 36,
+      "encodedPath": "46ccaHegFhAccffHFchaChadccHghAcEBeBEbEbCegfGdCBgdE",
+      "size": 7,
+      "givenCount": 19,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "4",
+      "candidateNumber": 64,
+      "encodedPath": "26BhAcEfdeehFdCHfhbaafhgfChaBgDcbGDbefFdgfCdggGaBG",
+      "size": 7,
+      "givenCount": 17,
+      "longestHiddenRunLength": 9
+    },
+    {
+      "level": "5",
+      "candidateNumber": 0,
+      "encodedPath": "38abEeeeEghHedbHCHabhEBBeHggEgdFAheeFdcbaFGfFeccbdGHghaabEHabGDbC",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 1,
+      "encodedPath": "08EDEeGaabahCCeCaCccCEEehagffhEecdDgEHegGhEbBebbdaaghBdDEDEeggbaB",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 8
+    },
+    {
+      "level": "5",
+      "candidateNumber": 2,
+      "encodedPath": "21eGabggeFdAfhGecDfEgaaCDeCacCFccbEhhHFcbdCAgBgaaDAaggGggEgAgEecC",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 3,
+      "encodedPath": "23hbEhgEeGahCFhffEDfabbGhacDdddeBBehaffHgeFEgEccccCcCahCFggHfAdbH",
+      "size": 8,
+      "givenCount": 23,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 4,
+      "encodedPath": "53dcaHcffgggAfAfaaAAbDcHCadbeDaBEhbgGgEhFagFadfdeeBddgHbbcFEbEbcA",
+      "size": 8,
+      "givenCount": 22,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "5",
+      "candidateNumber": 5,
+      "encodedPath": "48DgbHbcbbcEGfHghbhEDfeddAdfcccbBeeghHEhbdAdBgAAdaaafgBGggEcfgAHC",
+      "size": 8,
+      "givenCount": 22,
+      "longestHiddenRunLength": 6
+    },
+    {
+      "level": "5",
+      "candidateNumber": 6,
+      "encodedPath": "28ffeHeGeccBebBcdeGAfgbHgbcbBeeehhBghagGgFadfdDafFaabCBgdebBbGDbE",
+      "size": 8,
+      "givenCount": 20,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 7,
+      "encodedPath": "43ffgabCfdcCaGbaHfhEfaaaaaccCFgEcCcDbcaaFaggfCcedEbefDAfdggaaaHfH",
+      "size": 8,
+      "givenCount": 18,
+      "longestHiddenRunLength": 8
+    },
+    {
+      "level": "5",
+      "candidateNumber": 8,
+      "encodedPath": "48eCadbdCbGDcaahEBaaFagfeGehaChaghCfEDafeeCaDeDbbGbAhaFahcccCDafG",
+      "size": 8,
+      "givenCount": 22,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 9,
+      "encodedPath": "30bHbefffDAfdbaBEeeeGafhEgAaAAfabdbGbbgGGdGHFdahGEDFadfdEBeeggaAB",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 10,
+      "encodedPath": "12BdfGFfhHadbcedefAhaHhCcccDbceFfeDFagFhgHadfEebcFCcCaDcBehbAGBAF",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 8
+    },
+    {
+      "level": "5",
+      "candidateNumber": 11,
+      "encodedPath": "34bbghefheeeBeCfGecbEcAdAdbCeGhBgHAdAdDaHcAGbaggdFaGaFagGFadEDddG",
+      "size": 8,
+      "givenCount": 25,
+      "longestHiddenRunLength": 10
+    },
+    {
+      "level": "5",
+      "candidateNumber": 41,
+      "encodedPath": "25cefddgGAfaaBGabGBHEbccdfeedcfhGddcAdbEHbaAFeHHebhcbHcceefAhHfFA",
+      "size": 8,
+      "givenCount": 22,
+      "longestHiddenRunLength": 11
+    },
+    {
+      "level": "5",
+      "candidateNumber": 79,
+      "encodedPath": "20BehbccEgDEheDgdFcEgggbbGaaFeefghEgaaaBabcbGggEheeedCfdCaGbBggBG",
+      "size": 8,
+      "givenCount": 20,
+      "longestHiddenRunLength": 5
+    },
+    {
+      "level": "5",
+      "candidateNumber": 87,
+      "encodedPath": "48dGbaGBgbceEDfabAdahbHFadbceFDacDeeegHGfccbHcaBHcaaGehGggggeDfaB",
+      "size": 8,
+      "givenCount": 21,
+      "longestHiddenRunLength": 5
+    }
+  ]
+}

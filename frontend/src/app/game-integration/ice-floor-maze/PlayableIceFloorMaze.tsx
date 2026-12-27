@@ -1,5 +1,7 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createIceFloorMazeDiagnosticSnapshot } from "@/games/ice-floor-maze/diagnostics";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
 import { useIceFloorMazePlay } from "@/games/ice-floor-maze/play/use-ice-floor-maze-play";
@@ -11,7 +13,6 @@ import {
 import { selectIceFloorMazeProblemById } from "@/games/ice-floor-maze/problem-selection";
 import { IceFloorMazeDiagnostics } from "@/games/ice-floor-maze/ui/IceFloorMazeDiagnostics";
 import { IceFloorMazePlay } from "@/games/ice-floor-maze/ui/IceFloorMazePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableIceFloorMazeProps = {
   difficulty: IceFloorMazeDifficulty;
@@ -22,15 +23,12 @@ export function PlayableIceFloorMaze({
   difficulty,
   problemId,
 }: PlayableIceFloorMazeProps) {
-  const requestedProblem = selectIceFloorMazeProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useIceFloorMazePlay(
+  const requestedProblem = useRequestedProblem(
+    selectIceFloorMazeProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useIceFloorMazePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: iceFloorMazeCatalogEntry,
     play,

@@ -8,17 +8,12 @@ const headShakeTiming: RejectionShakeTiming = {
   easing: "ease-out",
 };
 
-/** 先端が進もうとした向きへ小さく突き当たって戻る揺れの、動く距離（マス幅に対する割合）。 */
 const HEAD_BUMP_DISTANCE = 0.14;
-/** 向きの無い（先端から離れたマスを押した）ときの、左右の揺れの幅（マス幅に対する割合）。 */
 const HEAD_SHAKE_DISTANCE = 0.08;
 
-/**
- * 進もうとしたマスの×。すぐ点け、目を向けてから読める間（0.7秒ほど）を置いてゆっくり消す。
- * 次の操作の邪魔にならないよう、1秒で消し切る。
- */
 export const BLOCKED_MARK_DURATION_MS = 1_000;
 const BLOCKED_MARK_EASING = "ease-out";
+// 印を読む間を確保しつつ、次の操作の邪魔になる前に消す。
 const blockedMarkKeyframes: Keyframe[] = [
   { opacity: 0 },
   { opacity: 1, offset: 0.05 },
@@ -60,10 +55,6 @@ function createHeadShakeKeyframes(
   ];
 }
 
-/**
- * 道を延ばせなかったことを盤面で返す。進もうとしたマスに×を短く点け、先端を進もうとした向きへ小さく揺らす。
- * 先端の揺れは動きを減らす設定では出さず（`playRejectionShake`）、×だけを返す。
- */
 export function animateBlockedMove(
   figure: SVGSVGElement | null,
   blockedMove: HitofudePuzzleBlockedMove,

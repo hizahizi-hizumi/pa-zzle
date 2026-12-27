@@ -1,6 +1,5 @@
 import { Shuffle } from "lucide-react";
 import {
-  type ReactNode,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -11,17 +10,19 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import type { GamePictogramSource } from "@/components/GamePictogram";
+import "@/app/game-home/GameHomeScreen.css";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
-import { GameHomeMenu } from "@/app/game-home/GameHomeScreen/GameHomeMenu";
-import { GameHomePerformance } from "@/app/game-home/GameHomeScreen/GameHomePerformance";
+import {
+  GameHomeMenu,
+  type GameHomeMenuItem,
+} from "@/app/game-home/GameHomeScreen/GameHomeMenu";
 import {
   type GameLevelCard,
   GameLevelCards,
 } from "@/app/game-home/GameHomeScreen/GameLevelCards";
-import {
-  type GameHomeLayer,
-  useGameHomeLayers,
-} from "@/app/game-home/GameHomeScreen/use-game-home-layers";
+import { useGameHomeLayers } from "@/app/game-home/GameHomeScreen/use-game-home-layers";
 import {
   useZukanChangeReveal,
   type ZukanStampProgress,
@@ -33,10 +34,7 @@ import {
   isZukanDetailOverlayingSheet,
   ZukanProblemDetail,
 } from "@/app/game-home/GameHomeScreen/ZukanProblemDetail";
-import {
-  countZukanSheetColumns,
-  ZukanProblemSheet,
-} from "@/app/game-home/GameHomeScreen/ZukanProblemSheet";
+import { ZukanProblemSheet } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet";
 import { ZukanProblemStatusCounts } from "@/app/game-home/GameHomeScreen/ZukanProblemStatusCounts";
 import {
   countZukanNewlySolved,
@@ -46,21 +44,20 @@ import {
   type ZukanChangeStage,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zukan-filter-appearance";
-import { getZukanPiecePath } from "@/app/game-home/GameHomeScreen/zukan-piece-shape";
+import { countZukanLevelMosaicColumns } from "@/app/game-home/GameHomeScreen/zukan-level-mosaic";
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
+import { openGamePerformance } from "@/app/navigation/performance-navigation";
+import { useReturnedView } from "@/app/navigation/returned-view";
 import { playPlayStartSound } from "@/components/app-decision-sound";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
-import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import type { PlayRecord } from "@/features/records/play-record";
-import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import { getZukanNumberDigitCount } from "@/features/zukan/ui/zukan-number-format";
+import { getZukanPiecePath } from "@/features/zukan/ui/zukan-piece-shape";
 import {
   countZukanProblemsByStatus,
   type GameZukan,
@@ -86,9 +83,9 @@ import type {
   ZukanChanges,
   ZukanProblemChange,
 } from "@/features/zukan/zukan-last-viewed";
+import { findZukanOpenSection } from "@/features/zukan/zukan-open-sheet";
 import { type DifficultyLevel, parseDifficultyLevel } from "@/games/difficulty";
 import type { ProblemFeatureValue } from "@/games/problem-feature";
-import type { ProblemId } from "@/games/problem-id";
 import {
   isDocumentVisible as readDocumentVisible,
   subscribeDocumentVisibility,
@@ -105,49 +102,32 @@ export type ZukanFeatureAxis = ZukanFeatureAxisSource & {
 export type GameHomeScreenProps = {
   gameId: string;
   gameTitle: string;
-  pictogramSvg: string;
-  /** 色と動きのあるピクトグラム。無ければ `pictogramSvg` を見せる。 */
-  pictogramShowcaseSvg?: string;
-  ground: ReactNode;
+  pictogram: GamePictogramSource;
   zukan: GameZukan;
   changes: ZukanChanges;
-  /**
-   * レベルの変化を見せ終えたとき。最後まで押したとき・飛ばしたとき・押している途中で別のレベルへ切り替えたときと、
-   * 動きを減らす設定で印を載せた台紙を見せたとき。画面を離れて演出をやめたときは呼ばない。
-   */
+
   onLevelChangesShown: (difficulty: DifficultyLevel) => void;
   initialSelectedProblemId: ProblemId | null;
-  /**
-   * レベルの問題から、新しいプレイを始める問題をゲームが選ぶ。出題条件に合う問題が無ければ、そのことを知らせて `null` を返す。
-   * 選んだ問題は `onPlayProblem` で始める。
-   */
+
   pickRandomProblemId: (difficulty: DifficultyLevel) => ProblemId | null;
   onPlayProblem: (problem: ZukanProblem) => void;
-  /** 問題の、始めたときの盤面を見れば分かる特徴。詳細を出す1問についてだけ求める。求められなければ `null`。 */
+
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
-  /** 絞り込みに使う、問題の特徴の軸。示す順。 */
+
   featureAxes: readonly ZukanFeatureAxis[];
-  /**
-   * 問題の、絞り込みに使う特徴の値を軸の ID ごとに返す。求められなければ `null`。
-   * 絞り込みを開いたときか特徴の条件をかけたときに、開いているレベルの全問について、レベルごとに一度だけ求める。
-   */
   findProblemFeatureValues: (
     problem: ZukanProblem,
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
-  renderHowToPlayDialog: (control: HowToPlayDialogControl) => ReactNode;
-  /**
-   * ゲーム固有のチュートリアルを描く。開閉の状態は画面が持ち、終えて開いているレベルを始める操作と一緒に引数で渡す。
-   * チュートリアルは遊び方の中からだけ開く。省略すると、遊び方にチュートリアルを始める操作を出さない。
-   */
-  renderTutorial?: (control: GameHomeTutorialControl) => ReactNode;
-  /** 全記録。開いているレベルの成績（自己ベスト・推移）を、成績を開いたときにこの中から求める。 */
-  records: readonly PlayRecord[];
-  playRecordDisplay: PlayRecordDisplayDefinition;
+
+  initialFilterConditions?: ZukanFilterConditions;
+
+  initialRevealedDifficulties?: readonly DifficultyLevel[];
 };
 
-export type GameHomeTutorialControl = HowToPlayDialogControl & {
-  playStart: TutorialPlayStart;
-};
+export type GameHomeScreenInitialStateProps = Pick<
+  GameHomeScreenProps,
+  "initialFilterConditions" | "initialRevealedDifficulties"
+>;
 
 type SelectedProblemKey = { difficulty: DifficultyLevel; problemId: ProblemId };
 
@@ -163,10 +143,13 @@ const noLevelFilter: LevelFilter = {
   conditions: noZukanFilterConditions,
 };
 
-/**
- * 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つよう、選択は問題 ID で持ち、今の台紙の問題から引き直す。
- * 位置は台紙に番号の順で置いた中の位置。
- */
+type LeftGameHome = {
+  openDifficulty: DifficultyLevel;
+  levelFilter: LevelFilter;
+  sheetScrollTop: number;
+};
+
+/** 離脱の保存で図鑑が導き直されても、絞り込みで並びが変わっても選んだ問題を保つため、ID から引き直す。 */
 function findSelectedProblem(
   difficulty: DifficultyLevel,
   problems: readonly ZukanProblem[],
@@ -195,18 +178,21 @@ function listShownStatuses(
   );
 }
 
-const INITIAL_SHEET_WIDTH_PX = 320;
-
 /**
  * 高さが分かる前の詳細が台紙を覆う高さの見込み（px）。
- * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="lg"` のボタンの 2.5rem と、上の余白の `mt-2`）を引いた値。
+ * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="frame-rail"` のボタンの 2.5rem と、`.game-home__play-random` の上下の余白 16px）を引いた値。
  */
-const PENDING_DETAIL_COVER_HEIGHT_PX = 80;
+const PENDING_DETAIL_COVER_HEIGHT_PX = 72;
 
-function getOuterHeight(row: HTMLElement | null): number {
-  return row === null
-    ? 0
-    : row.offsetHeight + Number.parseFloat(getComputedStyle(row).marginTop);
+/** `row` が `sheet` より下にあるときだけ、その高さを返す。横向きのスマートフォンと広い画面では、台紙の下に置かない。 */
+function getHeightBelowSheet(
+  row: HTMLElement | null,
+  sheet: HTMLElement | null,
+): number {
+  if (row === null || sheet === null) return 0;
+  const isBelow =
+    row.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 1;
+  return isBelow ? row.offsetHeight : 0;
 }
 
 function findSquareElement(
@@ -241,20 +227,12 @@ function listFilterFeatureAxes(
   });
 }
 
-/**
- * 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは図鑑から求め直す。
- */
 function findOpenSection(
-  sections: readonly ZukanDifficultySection[],
+  zukan: GameZukan,
   chosenDifficulty: DifficultyLevel | null,
-  latestPlayedDifficulty: DifficultyLevel | null,
 ): ZukanDifficultySection {
-  const openSection =
-    sections.find(({ difficulty }) => difficulty === chosenDifficulty) ??
-    sections.find(({ difficulty }) => difficulty === latestPlayedDifficulty) ??
-    sections[0];
-  // どのゲームも難易度1〜5のそれぞれに問題を供給するので（難易度提供の採用条件）、問題のあるレベルが無いのは問題集の誤りである。
-  if (openSection === undefined) {
+  const openSection = findZukanOpenSection(zukan, chosenDifficulty);
+  if (openSection === null) {
     throw new Error("ゲームのホームを開くには、問題のあるレベルが要る");
   }
   return openSection;
@@ -272,22 +250,23 @@ function findProblemKey(
     : null;
 }
 
-/**
- * レベルの変化を見せたあとの扱い。
- * - `marked`: 動きを減らす設定で印を載せて見せた。開いている間は印を残し、設定が変わっても押していく演出はしない。
- * - `done`: 見せ終えた。今の姿で描く。
- * 持たないレベルは、まだ変化を見せていない。
- */
 type LevelRevealStatus = "marked" | "done";
 
-/** 押していく順（番号の順）に並べた、台紙で変化したマスの番号の順の位置。 */
+/** 変化を見せる順に、問題の位置を並べる。選んで開いた問題は、その上へ運ばれてきたピースを待たせないよう、先に見せる。 */
 function listChangeIndices(
   problems: readonly ZukanProblem[],
   changes: ReadonlyMap<ProblemId, ZukanProblemChange>,
+  initialSelectedProblemId: ProblemId | null,
 ): number[] {
-  return problems.flatMap(({ problemId }, index) =>
+  const indices = problems.flatMap(({ problemId }, index) =>
     changes.has(problemId) ? [index] : [],
   );
+  const first = indices.find(
+    (index) => problems[index]?.problemId === initialSelectedProblemId,
+  );
+  return first === undefined
+    ? indices
+    : [first, ...indices.filter((index) => index !== first)];
 }
 
 function getStampStage(
@@ -303,12 +282,12 @@ function getStampStage(
 
 function listChangeStages(
   problems: readonly ZukanProblem[],
-  changeIndices: readonly number[],
+  changeIndicesInStampOrder: readonly number[],
   appearance: ZukanChangeAppearance,
   progress: ZukanStampProgress,
 ): ReadonlyMap<ProblemId, ZukanChangeStage> {
   return new Map(
-    changeIndices.flatMap((index, order) => {
+    changeIndicesInStampOrder.flatMap((index, order) => {
       const problem = problems[index];
       return problem === undefined
         ? []
@@ -324,7 +303,6 @@ function listChangeStages(
   );
 }
 
-/** まだマスに着いていない変化。今の数から引いて、前回の数から数え上げて見せるのに使う。 */
 function listPendingChanges(
   changes: ReadonlyMap<ProblemId, ZukanProblemChange> | undefined,
   stages: ReadonlyMap<ProblemId, ZukanChangeStage> | undefined,
@@ -337,18 +315,12 @@ function listPendingChanges(
   );
 }
 
-/**
- * 画面の高さに収め、台紙だけをスクロールさせる。
- * 前回図鑑を見たときからの変化を見せるときは、台紙と数と縮図を前回の姿で描き始め、変化したマスを1つずつ押していき、押してマスに着くたびに、そのレベルのカードの数と縮図・状態ごとの数・解いた数を今の姿へ進める。
- */
 export function GameHomeScreen({
   gameId,
   gameTitle,
-  pictogramSvg,
-  pictogramShowcaseSvg,
+  pictogram,
   zukan,
   changes,
-  ground,
   initialSelectedProblemId,
   pickRandomProblemId,
   onPlayProblem,
@@ -356,10 +328,8 @@ export function GameHomeScreen({
   onLevelChangesShown,
   featureAxes,
   findProblemFeatureValues,
-  renderHowToPlayDialog,
-  renderTutorial,
-  records,
-  playRecordDisplay,
+  initialFilterConditions,
+  initialRevealedDifficulties,
 }: GameHomeScreenProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
@@ -371,15 +341,26 @@ export function GameHomeScreen({
   const [initialSelectedKey] = useState(() =>
     findProblemKey(zukan.sections, initialSelectedProblemId),
   );
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const returnedView = useReturnedView(
+    (): LeftGameHome => ({
+      openDifficulty,
+      levelFilter,
+      sheetScrollTop: scrollerRef.current?.scrollTop ?? 0,
+    }),
+  );
   const [chosenDifficulty, setChosenDifficulty] =
     useState<DifficultyLevel | null>(
-      urlDifficulty ?? initialSelectedKey?.difficulty ?? null,
+      urlDifficulty ??
+        initialSelectedKey?.difficulty ??
+        returnedView?.openDifficulty ??
+        null,
     );
   const [selectedKey, setSelectedKey] = useState<SelectedProblemKey | null>(
     initialSelectedKey,
   );
   // URLはブラウザ履歴の入力、選択stateは即時のユーザー操作と入場時の初期選択を所有する。
-  // 履歴移動や問題集更新時に、URLで指定された問題を画面内の選択へ反映する。
+
   const hasMountedRef = useRef(false);
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -391,15 +372,29 @@ export function GameHomeScreen({
     if (key !== null) setChosenDifficulty(key.difficulty);
     else if (urlDifficulty !== undefined) setChosenDifficulty(urlDifficulty);
   }, [urlProblemId, urlDifficulty, zukan.sections]);
-  const [levelFilter, setLevelFilter] = useState<LevelFilter>(noLevelFilter);
+  const [levelFilter, setLevelFilter] = useState<LevelFilter>(() =>
+    initialFilterConditions === undefined
+      ? (returnedView?.levelFilter ?? noLevelFilter)
+      : {
+          difficulty: findOpenSection(zukan, chosenDifficulty).difficulty,
+          conditions: initialFilterConditions,
+        },
+  );
   const { openLayer, menuButtonRef, changeLayerOpen } = useGameHomeLayers();
   const isFilterOpen = openLayer === "filter";
   // 選択肢ごとの数は絞り込みを開くまで見せないので、開くまで数えず、ゲームのホームを開くまでの時間を縮める。閉じる動きの間も数を保つよう、一度開いたら数え続ける。
   const [hasOpenedFilter, setHasOpenedFilter] = useState(false);
   const [revealStatuses, setRevealStatuses] = useState<
     ReadonlyMap<DifficultyLevel, LevelRevealStatus>
-  >(() => new Map());
-  // 描いている間に動きを減らす設定が変わったり、ページが裏へ回ったり戻ったりしても追従する。
+  >(
+    () =>
+      new Map(
+        initialRevealedDifficulties?.map(
+          (difficulty) => [difficulty, "done"] as const,
+        ),
+      ),
+  );
+
   const prefersReducedMotion = useSyncExternalStore(
     subscribePrefersReducedMotion,
     readPrefersReducedMotion,
@@ -408,28 +403,26 @@ export function GameHomeScreen({
     subscribeDocumentVisibility,
     readDocumentVisible,
   );
-  // 詳細が台紙を覆う高さ。開いてから一度も詳細の高さが分かっていない間は `null`。
+
   const [detailOverlayHeight, setDetailOverlayHeight] = useState<number | null>(
     null,
   );
-  const [isEnteringPlay, setIsEnteringPlay] = useState(false);
-  // 台紙を描いて幅が分かるまでは、狭い画面の台紙に近い幅で縮図を並べる。
-  const [sheetWidthPx, setSheetWidthPx] = useState(INITIAL_SHEET_WIDTH_PX);
+  const [enteringProblemId, setEnteringProblemId] = useState<ProblemId | null>(
+    null,
+  );
   const screenRef = useRef<HTMLDivElement>(null);
   const cancelPlayEntryRef = useRef<(() => void) | null>(null);
   const playRandomRowRef = useRef<HTMLDivElement>(null);
-  const scrollerRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const headerActionsRef = useRef<HTMLDivElement>(null);
+  const statusCountsRef = useRef<HTMLDivElement>(null);
   const playRandomRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const sections = zukan.sections.filter(({ problems }) => problems.length > 0);
-  const openSection = findOpenSection(
-    sections,
-    chosenDifficulty,
-    zukan.latestPlayedDifficulty,
-  );
+  // 離脱はこの画面を描いたあとに保存されることがあるので、難易度を選ぶまでは図鑑から求め直す。
+  const openSection = findOpenSection(zukan, chosenDifficulty);
   const openDifficulty = openSection.difficulty;
+  // 動きを減らす設定で印を載せて見せたレベルは、設定が変わっても押す演出を始め直さない。
   const openRevealStatus = revealStatuses.get(openDifficulty);
   const openChanges =
     openRevealStatus === "done"
@@ -482,12 +475,22 @@ export function GameHomeScreen({
     prefersReducedMotion || openRevealStatus === "marked"
       ? "marked"
       : "animated";
-  const changeIndices = useMemo(
+  const changeIndicesInStampOrder = useMemo(
     () =>
       openChanges === undefined
         ? []
-        : listChangeIndices(openProblems, openChanges),
-    [openProblems, openChanges],
+        : listChangeIndices(
+            openProblems,
+            openChanges,
+            initialSelectedKey?.problemId ?? null,
+          ),
+    [openProblems, openChanges, initialSelectedKey],
+  );
+
+  const detailProblemIndex = openProblems.findIndex(
+    ({ problemId }) =>
+      selectedKey?.difficulty === openDifficulty &&
+      selectedKey.problemId === problemId,
   );
 
   function finishLevelReveal(
@@ -506,8 +509,10 @@ export function GameHomeScreen({
         ? openDifficulty
         : null,
     appearance: openAppearance,
-    changeIndices,
+    changeIndicesInStampOrder,
+    detailProblemIndex: detailProblemIndex === -1 ? null : detailProblemIndex,
     scrollerRef,
+    // 印を押す演出を飛ばす操作でも、見出しのボタンやランダム開始はそのまま開けるようにする。
     isClickThroughTarget(target) {
       return (
         target instanceof Node &&
@@ -529,11 +534,17 @@ export function GameHomeScreen({
         ? undefined
         : listChangeStages(
             openProblems,
-            changeIndices,
+            changeIndicesInStampOrder,
             openAppearance,
             stampProgress,
           ),
-    [openProblems, openChanges, changeIndices, openAppearance, stampProgress],
+    [
+      openProblems,
+      openChanges,
+      changeIndicesInStampOrder,
+      openAppearance,
+      stampProgress,
+    ],
   );
   const pendingChanges = listPendingChanges(openChanges, changeStages);
 
@@ -569,7 +580,7 @@ export function GameHomeScreen({
       levelChanges !== undefined &&
       revealStatuses.get(difficulty) === undefined &&
       !isOpen;
-    // 見せていないレベルの解いた数は、そのレベルを開いて押していくまで前回の数で示す。動きを減らす設定では今の数で示す。
+
     const unshownNewlySolved = isOpen
       ? countZukanNewlySolved(pendingChanges)
       : hasUnseenChanges && !prefersReducedMotion
@@ -582,7 +593,7 @@ export function GameHomeScreen({
       shownStatuses: isOpen
         ? openShownStatuses
         : (restingLevelStatuses.get(difficulty) ?? noStatuses),
-      columnCount: countZukanSheetColumns(sheetWidthPx, problems.length),
+      columnCount: countZukanLevelMosaicColumns(problems.length),
       hasUnseenChanges,
     };
   });
@@ -637,7 +648,6 @@ export function GameHomeScreen({
   }, [location.state, navigate, setSearchParams, chosenDifficulty]);
 
   function closeDetail() {
-    // 詳細の中の操作から閉じたときは、フォーカスを見失わないよう選んでいたマスへ戻す。
     if (
       selected !== null &&
       detailRef.current?.contains(document.activeElement)
@@ -649,7 +659,6 @@ export function GameHomeScreen({
     handleDeselect();
   }
 
-  // ほかの画面から移ってきたときにフォーカスを見失わないよう、選んでおいた問題があればそのマスへ、無ければ見出しへ置く。
   const focusOnOpen = useEffectEvent(() => {
     const target =
       selected === null
@@ -676,7 +685,6 @@ export function GameHomeScreen({
     return () => document.removeEventListener("keydown", closeDetailByEscape);
   }, [isDetailOpen]);
 
-  /** 押している途中でやめたときは、飛ばしたときと同じく見せ終えたものとする。 */
   function finishOpenLevelReveal() {
     if (openChanges !== undefined && openRevealStatus === undefined) {
       finishLevelReveal(openDifficulty, "done");
@@ -692,7 +700,7 @@ export function GameHomeScreen({
     setChosenDifficulty(difficulty);
     setSelectedKey(null);
     setSearchParams({ level: difficulty }, { replace: true });
-    // 特徴の選択肢はレベルの問題集にある値から作るので、レベルごとに選び直す。
+
     setLevelFilter(noLevelFilter);
   }
 
@@ -704,28 +712,31 @@ export function GameHomeScreen({
     changeLayerOpen("filter", open);
   }
 
-  function handleOpenLayer(layer: GameHomeLayer) {
-    if (layer === "tutorial" || layer === "howToPlay") {
+  function handleMenuChoice(item: GameHomeMenuItem) {
+    if (item === "howToPlay") {
       openGameGuide(
         navigate,
         gameId,
-        layer === "tutorial" ? "tutorial" : "how-to",
+        "how-to",
         location.pathname + location.search,
         openDifficulty,
       );
       return;
     }
-    if (layer === "filter") {
+    if (item === "performance") {
+      openGamePerformance(navigate, gameId, openDifficulty);
+      return;
+    }
+    if (item === "filter") {
       handleFilterOpenChange(true);
       return;
     }
-    changeLayerOpen(layer, true);
+    changeLayerOpen(item, true);
   }
 
   function handleFilterConditionsChange(conditions: ZukanFilterConditions) {
     finishOpenLevelReveal();
     setLevelFilter({ difficulty: openDifficulty, conditions });
-    // 並びの途中を見ていても、条件で前に集めた問題から見られるようにする。選んだマスへは寄せ直さない。
     if (scrollerRef.current !== null) {
       scrollerRef.current.scrollTop = 0;
     }
@@ -736,28 +747,22 @@ export function GameHomeScreen({
     return () => cancelPlayEntryRef.current?.();
   }, []);
 
-  /**
-   * 台紙の問題を始める。そのピースを台紙から抜いてプレイへ入る動きを見せてから始め、動きの間に画面を押すと、すぐに始める。
-   * ゲームが選んだ問題は、台紙のどこから抜いたかが分かるよう、台紙を送ってから抜く。
-   */
   function enterPlay(problem: ZukanProblem, spinsToPiece: boolean) {
     const square = findSquareElement(
       scrollerRef.current,
       openProblems.indexOf(problem),
     );
     const scroller = scrollerRef.current;
-    const screen = screenRef.current;
-    if (square === null || scroller === null || screen === null) {
+    if (square === null || scroller === null) {
       onPlayProblem(problem);
       return;
     }
-    setIsEnteringPlay(true);
+    setEnteringProblemId(problem.problemId);
     cancelPlayEntryRef.current = playZukanPlayEntry({
       square,
       scroller,
-      screen,
+      problemId: problem.problemId,
       piecePath: getZukanPiecePath(square.dataset.pieceShape ?? ""),
-      pictogramSvg,
       spinsToPiece,
       onEnter() {
         onPlayProblem(problem);
@@ -778,8 +783,8 @@ export function GameHomeScreen({
       return;
     }
     playPlayStartSound();
-    // 条件に当たらなかった問題は後ろへ並べ替えて薄くしているので、抜くピースを今の姿で見せるよう、絞り込みを外す。
-    // 抜くピースの位置は外したあとの並びで測るので、外した台紙を先に描き切る。
+    // 条件に当たらなかった問題は後ろへ並べ替えて薄くしているので、入るピースを今の姿で見せるよう、絞り込みを外す。
+    // 入るピースの位置は外したあとの並びで測るので、外した台紙を先に描き切る。
     flushSync(() => {
       finishOpenLevelReveal();
       setLevelFilter(noLevelFilter);
@@ -792,22 +797,14 @@ export function GameHomeScreen({
     enterPlay(problem, false);
   }
 
-  const tutorialPlayStart: TutorialPlayStart = {
-    difficulty: openDifficulty,
-    // チュートリアルを終えて始めるときは、台紙が見えていないので、動かさずに始める。
-    onStart() {
-      const problem = findRandomProblem();
-      if (problem !== null) {
-        playPlayStartSound();
-        onPlayProblem(problem);
-      }
-    },
-  };
-
   function handleDetailOverlayHeightChange(height: number) {
     // 重ねた詳細は「ランダムに遊ぶ」の行も覆うので、台紙を覆う高さからその行の分を除く。
     setDetailOverlayHeight(
-      Math.max(height - getOuterHeight(playRandomRowRef.current), 0),
+      Math.max(
+        height -
+          getHeightBelowSheet(playRandomRowRef.current, scrollerRef.current),
+        0,
+      ),
     );
   }
 
@@ -815,144 +812,141 @@ export function GameHomeScreen({
     <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col">
       <div
         aria-hidden="true"
-        data-browser-surface="child"
-        className="pointer-events-none fixed inset-0 -z-10"
-      >
-        {ground}
-      </div>
-      {/* 開いたときは、地の上に表示を短く浮かび上がらせる。プレイへ入る動きでは、地を残してこの中の表示だけを引く。動きの間は、動きを飛ばす操作だけを受け、画面の操作は受けない。 */}
+        data-browser-surface="self"
+        className="pointer-events-none fixed inset-0 -z-10 bg-brand"
+      />
       <div
         ref={screenRef}
-        inert={isEnteringPlay}
-        className="flex min-h-0 flex-1 animate-in flex-col px-4 pt-1 duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none sm:px-6 sm:pt-3 lg:pb-6"
+        inert={enteringProblemId !== null}
+        className="game-home flex min-h-0 flex-1 animate-in flex-col duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"
       >
-        <GameHomeHeading
-          gameId={gameId}
-          gameTitle={gameTitle}
-          pictogramSvg={pictogramSvg}
-          pictogramShowcaseSvg={pictogramShowcaseSvg}
-          shownSolvedCount={shownSolvedCount}
-          problemCount={zukan.problemCount}
-          titleRef={titleRef}
-          actionsRef={headerActionsRef}
-        >
-          <GameHomeMenu
-            buttonRef={menuButtonRef}
-            filterConditionCount={filterConditionCount}
-            onOpenLayer={handleOpenLayer}
+        <div className="game-home__frame flex min-h-0 flex-1 flex-col">
+          <div
+            aria-hidden="true"
+            data-screen-shared="frame"
+            className="game-home__frame-edge"
           />
-        </GameHomeHeading>
-        {renderHowToPlayDialog({
-          open: openLayer === "howToPlay",
-          onClose() {
-            changeLayerOpen("howToPlay", false);
-          },
-          // 遊び方を閉じてチュートリアルを開く。開く層を1つに保つので、閉じる操作を挟まずに替える。
-          onOpenTutorial:
-            renderTutorial && (() => changeLayerOpen("tutorial", true)),
-        })}
-        {renderTutorial?.({
-          open: openLayer === "tutorial",
-          onClose() {
-            changeLayerOpen("tutorial", false);
-          },
-          playStart: tutorialPlayStart,
-        })}
-        <ZukanLegend
-          open={openLayer === "legend"}
-          onOpenChange={(open) => changeLayerOpen("legend", open)}
-          anchorRef={menuButtonRef}
-        />
-        <ZukanFilter
-          conditions={filterConditions}
-          matchedCount={arrangement.matchedCount}
-          featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
-          performanceAxes={performanceAxes}
-          optionCounts={filterOptionCounts}
-          unfilteredOptionCounts={unfilteredOptionCounts}
-          open={isFilterOpen}
-          onOpenChange={handleFilterOpenChange}
-          anchorRef={menuButtonRef}
-          onConditionsChange={handleFilterConditionsChange}
-        />
-        <GameHomePerformance
-          allRecords={records}
-          playRecordDisplay={playRecordDisplay}
-          difficulty={openDifficulty}
-          open={openLayer === "performance"}
-          onOpenChange={(open) => changeLayerOpen("performance", open)}
-          anchorRef={menuButtonRef}
-        />
-
-        <Tabs
-          value={openDifficulty}
-          onValueChange={handleLevelChange}
-          // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
-          activationMode="manual"
-          className="mt-2 min-h-0 flex-1 sm:mt-3"
-        >
-          <GameLevelCards levels={levelCards} />
-
-          {/* スマートフォンでは、状態ごとの数と台紙を1枚の盤に載せ、その下に「ランダムに遊ぶ」を置く。
-            PC では、盤に台紙だけを載せ、横の列に「ランダムに遊ぶ」・状態ごとの数・選んだ問題の詳細を上から並べる。 */}
-          <div className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8">
-            <div
-              aria-hidden="true"
-              className="col-start-1 row-span-2 row-start-1 rounded-lg bg-background lg:row-span-3 lg:row-start-1"
+          <GameHomeHeading
+            gameId={gameId}
+            gameTitle={gameTitle}
+            pictogram={pictogram}
+            shownSolvedCount={shownSolvedCount}
+            problemCount={zukan.problemCount}
+            titleRef={titleRef}
+            actionsRef={headerActionsRef}
+          >
+            <GameHomeMenu
+              buttonRef={menuButtonRef}
+              filterConditionCount={filterConditionCount}
+              onChoose={handleMenuChoice}
             />
-            {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
+          </GameHomeHeading>
+          <ZukanLegend
+            open={openLayer === "legend"}
+            onOpenChange={(open) => changeLayerOpen("legend", open)}
+            statusCountsRef={statusCountsRef}
+          />
+          <ZukanFilter
+            conditions={filterConditions}
+            matchedCount={arrangement.matchedCount}
+            featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
+            performanceAxes={performanceAxes}
+            optionCounts={filterOptionCounts}
+            unfilteredOptionCounts={unfilteredOptionCounts}
+            open={isFilterOpen}
+            onOpenChange={handleFilterOpenChange}
+            anchorRef={menuButtonRef}
+            onConditionsChange={handleFilterConditionsChange}
+          />
+
+          <Tabs
+            value={openDifficulty}
+            onValueChange={handleLevelChange}
+            // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
+            activationMode="manual"
+            className="mt-1 min-h-0 flex-1 gap-0"
+          >
+            <GameLevelCards levels={levelCards} />
+
+            {}
+            <div
+              data-frame-board=""
+              className="game-home__board relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8"
+            >
+              {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
               状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}
-            <div className="col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4">
-              <ZukanProblemStatusCounts counts={openStatusCounts} />
-              <ZukanMatchedCount
-                matchedCount={isFiltering ? arrangement.matchedCount : null}
-                problemCount={openProblems.length}
-              />
-            </div>
-            <TabsContent
-              value={openDifficulty}
-              // 台紙のマスへ Tab で入れるので、見えない囲みを Tab の止まり先にしない。
-              tabIndex={-1}
-              className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
-            >
-              <ZukanProblemSheet
-                difficulty={openDifficulty}
-                problemsInNumberOrder={openProblems}
-                arrangedProblems={arrangement.problems}
-                matchedCount={isFiltering ? arrangement.matchedCount : null}
+              <div
+                ref={statusCountsRef}
+                data-screen-content=""
+                className="game-home__status-counts col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
+              >
+                <ZukanProblemStatusCounts counts={openStatusCounts} />
+                <ZukanMatchedCount
+                  matchedCount={isFiltering ? arrangement.matchedCount : null}
+                  problemCount={openProblems.length}
+                />
+              </div>
+              <TabsContent
+                value={openDifficulty}
+                // 台紙のマスへ Tab で入れるので、見えない囲みを Tab の止まり先にしない。
+                tabIndex={-1}
+                className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
+              >
+                <ZukanProblemSheet
+                  difficulty={openDifficulty}
+                  problemsInNumberOrder={openProblems}
+                  arrangedProblems={arrangement.problems}
+                  shownStatusesInNumberOrder={openShownStatuses}
+                  matchedCount={isFiltering ? arrangement.matchedCount : null}
+                  numberDigitCount={numberDigitCount}
+                  selectedProblemId={selected?.problem.problemId ?? null}
+                  enteringProblemId={enteringProblemId}
+                  changes={openChanges}
+                  changeStages={changeStages}
+                  scrollerRef={scrollerRef}
+                  returnedScrollTop={returnedView?.sheetScrollTop ?? null}
+                  coveredBottomHeight={sheetCoveredBottomHeight}
+                  onSelect={handleSelect}
+                  onDeselect={handleDeselect}
+                />
+              </TabsContent>
+              <div
+                ref={playRandomRowRef}
+                data-screen-content=""
+                data-frame-foot=""
+                data-frame-surface=""
+                className="game-home__play-random col-start-1 row-start-3 grid lg:col-start-2 lg:row-start-1"
+              >
+                <Button
+                  ref={playRandomRef}
+                  variant="frame-rail"
+                  size="frame-rail"
+                  onClick={handlePlayRandom}
+                >
+                  <Shuffle aria-hidden="true" />
+                  ランダムに遊ぶ
+                </Button>
+              </div>
+              <ZukanProblemDetail
+                ref={detailRef}
+                coveredSheetScrollerRef={scrollerRef}
+                problem={detailProblem}
                 numberDigitCount={numberDigitCount}
-                selectedProblemId={selected?.problem.problemId ?? null}
-                changes={openChanges}
-                changeStages={changeStages}
-                scrollerRef={scrollerRef}
-                coveredBottomHeight={sheetCoveredBottomHeight}
-                onWidthChange={setSheetWidthPx}
-                onSelect={handleSelect}
-                onDeselect={handleDeselect}
+                describeProblem={describeProblem}
+                onPlay={handlePlayProblem}
+                onClose={closeDetail}
+                onOverlayHeightChange={handleDetailOverlayHeightChange}
               />
-            </TabsContent>
-            <div
-              ref={playRandomRowRef}
-              className="col-start-1 row-start-3 mt-2 grid lg:col-start-2 lg:row-start-1 lg:mt-0"
-            >
-              <Button ref={playRandomRef} size="lg" onClick={handlePlayRandom}>
-                <Shuffle aria-hidden="true" />
-                ランダムに遊ぶ
-              </Button>
             </div>
-            <ZukanProblemDetail
-              ref={detailRef}
-              coveredSheetScrollerRef={scrollerRef}
-              problem={detailProblem}
-              numberDigitCount={numberDigitCount}
-              describeProblem={describeProblem}
-              onPlay={handlePlayProblem}
-              onClose={closeDetail}
-              onOverlayHeightChange={handleDetailOverlayHeightChange}
-            />
-          </div>
-        </Tabs>
+          </Tabs>
+        </div>
       </div>
     </div>
   );
 }
+
+export const _private = {
+  listChangeIndices,
+  listChangeStages,
+  listPendingChanges,
+};

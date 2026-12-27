@@ -12,27 +12,19 @@ import type {
   HitofudePuzzleHowToPlayFlowStep,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 
-/**
- * 流れのコマ1つ。そのコマの道と、そのコマへ進めた操作で押したマス（`pressedCell`）と、その操作で増えた引き直しの回数（`addedBacktracks`）。
- * 押す手（押して離す・押したままなぞる）は、どれも押したマスを `pressedCell` で示す。なぞるだけの手と待ったは押したマスを持たない。
- * 最初のコマは操作の前の姿なので、押したマスを持たず、増えた回数は 0。
- */
 export type HitofudePuzzleBacktrackFrame = {
   path: readonly number[];
   pressedCell: number | null;
   addedBacktracks: number;
 };
 
-/** 流れを本番の session で打ったコマと、打ち終えたときの引き直しの回数。 */
 export type HitofudePuzzleBacktrackFigure = {
   frames: readonly HitofudePuzzleBacktrackFrame[];
   backtrackCount: number;
 };
 
-/** 流れは時間を使わないので、どの操作も同じ時刻に打つ。 */
 const OPERATED_AT = 0;
 
-/** 指が `from` のマスから並べたマスを順に移る、なぞりの刻み。 */
 function listTraceSteps(
   from: number,
   cells: readonly number[],
@@ -44,10 +36,6 @@ function listTraceSteps(
   }));
 }
 
-/**
- * `cell` を押し、押したまま並べたマスをなぞって離す。本番の盤面のなぞりと同じ順に session へ渡す。
- * 遊び方の図と例で、道を引く・押す・なぞる手を session で打つときは、どれもこれを使う。経過時間は使わない。
- */
 export function strokeHitofudePuzzleSession(
   session: HitofudePuzzleSession,
   cell: number,
@@ -72,7 +60,6 @@ function getHead(session: HitofudePuzzleSession): number {
   return session.puzzleState.path.at(-1)!;
 }
 
-/** 流れの操作1つを打つ。 */
 function playStep(
   session: HitofudePuzzleSession,
   step: HitofudePuzzleHowToPlayFlowStep,
@@ -89,10 +76,6 @@ function playStep(
   }
 }
 
-/**
- * 流れを本番の session で打ち、コマを作る。始まりの道は、始点から1回のなぞりで引いたものとする。
- * 引き直しの回数は、始まりの道を引いた後から数えた値（始まりの道を引いても数えない）。コマごとに、その操作で増えた回数も持つ。
- */
 export function playHitofudePuzzleBacktrackFlow({
   board,
   start,

@@ -9,7 +9,6 @@ import { getGameResultLevel } from "@/games/result";
 
 const { calculateReflectionSpeedFullScoreMs } = _private;
 
-// 2ピースの軽い問題と、照らし直しが多く仮に置く回数が上限を超える重い問題の作業の量。どちらも試し置きでは解き切れない。
 const lightWorkload: ReflectionSolveWorkload = {
   pieceCount: 2,
   clueCount: 20,
@@ -59,7 +58,6 @@ describe("calculateReflectionSpeedFullScoreMs", () => {
 
   describe("試し置きで解き切れる問題", () => {
     test("試し置きの方が速ければ、読む時間と試し置きの時間の中間にすること", () => {
-      // 読む 17秒、試し置き 外周ヒント20本 × 0.5秒 + 1手 × 5秒 = 15秒。
       const speedFullScoreMs = calculateReflectionSpeedFullScoreMs({
         ...lightWorkload,
         trialMoveCount: 1,

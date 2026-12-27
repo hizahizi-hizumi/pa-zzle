@@ -1,6 +1,7 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createWaterSortDiagnosticSnapshot } from "@/games/water-sort/diagnostics";
 import type { WaterSortDifficulty } from "@/games/water-sort/difficulty";
 import { useWaterSortPlay } from "@/games/water-sort/play/use-water-sort-play";
@@ -22,15 +23,12 @@ export function PlayableWaterSort({
   difficulty,
   problemId,
 }: PlayableWaterSortProps) {
-  const requestedProblem = selectWaterSortProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useWaterSortPlay(
+  const requestedProblem = useRequestedProblem(
+    selectWaterSortProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useWaterSortPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: waterSortCatalogEntry,
     play,

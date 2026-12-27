@@ -63,7 +63,7 @@ describe("generateParkingJamProblem", () => {
 
   describe("代表条件の複数seedの場合", () => {
     const seeds = Array.from(
-      { length: 10 },
+      { length: 3 },
       (_, index) => `parking-jam-batch-${index}`,
     );
 

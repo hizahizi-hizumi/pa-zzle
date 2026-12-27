@@ -13,8 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/slide-puzzle/assets/pictogram.svg?raw";
-import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import type {
   SlidePuzzleBoard as SlidePuzzleBoardState,
@@ -34,8 +32,8 @@ import {
 } from "@/games/slide-puzzle/tutorial/tutorial";
 import { SlidePuzzleBoard } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
-import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
+import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-game-identity";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 import {
   completeTutorial,
@@ -49,26 +47,25 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type SlidePuzzleTutorialProps = {
-  open: boolean;
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type SlidePuzzleTutorialProgress = TutorialProgress<
   SlidePuzzleTutorialRuleId,
   SlidePuzzleTutorialBoardState
 >;
 
-/** スライドしたタイルが収まるのを見届けてから、次の印を付けるまでの間。手順を終えた手では、この間は終えた手順の一言を残す。 */
+type SlidePuzzleTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: SlidePuzzleTutorialProgress;
+  onClose: () => void;
+};
+
+// スライドしたタイルが収まるのを見届けてから次の印を出す。
 const NEXT_CUE_DELAY_MS = 450;
 
-/** 自分で探させる手順で、手が止まってから次に押すタイルに印を付けるまでの間。読みを考える間は割り込まない。 */
 const SEARCH_IDLE_CUE_DELAY_MS = 4000;
 
 const goalBoard = slidePuzzleTutorial.goal().board;
 
-/** 本番の効果音を鳴らすための進行。解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -99,7 +96,6 @@ function createOperation(
   }
 }
 
-/** 0 ならすぐ付け、`null` なら手が止まっても付けない。 */
 function getStepCueDelayMs(
   progress: SlidePuzzleTutorialProgress,
 ): number | null {
@@ -113,7 +109,6 @@ function getStepCueDelayMs(
   return progress.boardState.lastMove?.type === "slid" ? NEXT_CUE_DELAY_MS : 0;
 }
 
-/** `recallId` があれば、印の線を短く濃くして戻す。`recallId` が変わるたびにやり直す。 */
 function getTileCues(
   state: SlidePuzzleTutorialBoardState,
   acknowledged: boolean,
@@ -133,7 +128,6 @@ function getTileCues(
   return cueTile === null
     ? landedCues
     : [
-        // 印を付けるタイルには、印だけを重ねる。
         ...landedCues.filter((cue) => cue.tile !== cueTile),
         recallId === null
           ? { tile: cueTile, kind: "hint", id: 0, pointed }
@@ -144,25 +138,23 @@ function getTileCues(
 export function SlidePuzzleTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: SlidePuzzleTutorialProps) {
-  const [progress, setProgress] = useState<SlidePuzzleTutorialProgress>(() =>
-    startTutorial(slidePuzzleTutorial),
+  const [progress, setProgress] = useState<SlidePuzzleTutorialProgress>(
+    () => initialProgress ?? startTutorial(slidePuzzleTutorial),
   );
   const [operation, setOperation] = useState<SlidePuzzleOperation | null>(null);
   // 効果音は同じ `id` の動きで一度しか鳴らないので、最初からやり直しても前の回と重ならない `id` を振る。
   const operationIdRef = useRef(0);
   const [idleProgress, setIdleProgress] =
     useState<SlidePuzzleTutorialProgress | null>(null);
-  // 手を引いている間に、手順に無いタイルを押されたら、押されるたびに次に押すタイルの印の線を短く濃くして戻す。
   const [recall, setRecall] = useState<{
     progress: SlidePuzzleTutorialProgress;
     id: number;
   } | null>(null);
-  // 手を引いている間にスライドさせた手の進行。収まった合図はこの進行の間だけ見せる。
   const [acknowledgedProgress, setAcknowledgedProgress] =
     useState<SlidePuzzleTutorialProgress | null>(null);
-  // 手順を終えた手の進行と、その手の前の進行。収まったタイルを見せる間は、一言も終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: SlidePuzzleTutorialProgress;
     previous: SlidePuzzleTutorialProgress;
@@ -203,11 +195,7 @@ export function SlidePuzzleTutorial({
       ? findSlidePuzzleTutorialHintTile(boardState)
       : null;
 
-  useSlidePuzzleSoundEffects(
-    operation,
-    soundProgressByPhase[progress.phase],
-    goalBoard.length - 1,
-  );
+  useSlidePuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -249,7 +237,6 @@ export function SlidePuzzleTutorial({
   }
 
   function handleSlideTile(cellIndex: number): void {
-    // 終えた手順の収まったタイルを見せている間に押されたら、見せるのを終えて、その手を次の手順の手として受ける。
     if (lingering) {
       setLingerEndedProgress(progress);
     }
@@ -296,7 +283,6 @@ export function SlidePuzzleTutorial({
     setProgress(startTutorial(slidePuzzleTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     reset();
     setProgress(finishTutorialIntro);
@@ -320,7 +306,6 @@ export function SlidePuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /** `null` なら覆わない。タイルが動く先の空白は、盤面が抜く。 */
   function getSpotlitTiles(): SlidePuzzleTile[] | null {
     if (!solving) {
       return null;
@@ -351,10 +336,6 @@ export function SlidePuzzleTutorial({
   }
   const spotlitTiles = getSpotlitTiles();
 
-  /**
-   * 次に押すタイルの印の線を濃くし直したときと、「ヒント」で印を出したときは、前の違反の一言を下げて、
-   * 手順の一言か、残りを並べる一言に戻す。
-   */
   function getMessage(): TutorialMessage {
     if (recallId !== null || requestedHintShown) {
       return situation.step?.message ?? slidePuzzleTutorial.freePlay;
@@ -378,32 +359,34 @@ export function SlidePuzzleTutorial({
         onSceneEnd={onSceneEnd}
       >
         {(showsGoal) => (
-          // タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。
-          <div
-            className="aspect-square w-[min(100cqw,100cqh,28rem)]"
-            onClick={handleBoardAreaClick}
-          >
-            <SlidePuzzleBoard
-              board={showsGoal ? goalBoard : boardState.board}
-              operation={showsGoal ? null : operation}
-              interactionDisabled={showsGoal || !solving}
-              spotlitTiles={showsGoal ? null : spotlitTiles}
-              clearing={!showsGoal && progress.phase === "solved"}
-              cues={
-                // 完成の波を、収まった合図と重ねずに見せる。
-                showsGoal || !solving
-                  ? []
-                  : getTileCues(
-                      boardState,
-                      acknowledgedProgress === progress,
-                      cueTile,
-                      recallId,
-                      !isSlidePuzzleTutorialLureShown(situation, boardState),
-                    )
-              }
-              onSlideTile={handleSlideTile}
-              onClearAnimationComplete={handleClearAnimationComplete}
-            />
+          <div className="pt-3">
+            {/* タイルの無い所を押したときに次に押すタイルへ目を向けさせるだけで、キーで押す物は無い。 */}
+            <div
+              className="mx-auto aspect-square w-[min(100cqw,100cqh-0.75rem,28rem)]"
+              onClick={handleBoardAreaClick}
+            >
+              <SlidePuzzleBoard
+                board={showsGoal ? goalBoard : boardState.board}
+                operation={showsGoal ? null : operation}
+                interactionDisabled={showsGoal || !solving}
+                spotlitTiles={showsGoal ? null : spotlitTiles}
+                clearing={!showsGoal && progress.phase === "solved"}
+                cues={
+                  // 円が閉じるのを、収まった合図と重ねずに見せる。
+                  showsGoal || !solving
+                    ? []
+                    : getTileCues(
+                        boardState,
+                        acknowledgedProgress === progress,
+                        cueTile,
+                        recallId,
+                        !isSlidePuzzleTutorialLureShown(situation, boardState),
+                      )
+                }
+                onSlideTile={handleSlideTile}
+                onClearAnimationComplete={handleClearAnimationComplete}
+              />
+            </div>
           </div>
         )}
       </TutorialCrossFadeIntroScene>
@@ -412,11 +395,8 @@ export function SlidePuzzleTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={SLIDE_PUZZLE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<SlidePuzzleGround />}
+      game={slidePuzzleGameIdentity}
       intro={slidePuzzleTutorial.intro}
       recap={slidePuzzleTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}

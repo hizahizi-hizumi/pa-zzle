@@ -12,6 +12,7 @@
   padding: 9px var(--result-inset-right) max(12px, env(safe-area-inset-bottom))
     var(--result-inset-left);
   color: var(--foreground);
+  --muted-foreground: var(--brand-muted-foreground);
 
   /* 背景の光を内容の幅で切らないよう、面は画面幅いっぱいに取り、内容の幅は左右の余白で保つ。 */
   --result-content-width: 650px;
@@ -42,6 +43,8 @@
   --result-motion-score: 1250ms 360ms cubic-bezier(0.11, 0.84, 0.18, 1);
   --result-motion-pulse: 1950ms 120ms cubic-bezier(0.15, 0.7, 0.24, 1);
   --result-motion-second-pulse-delay: 390ms;
+  /* 解いた問題のピースに評価の色が入る動き。GameResultActions.css が使う。 */
+  --result-motion-piece: 760ms var(--ease-celebrate);
 }
 
 .result-screen[data-level="clear"] {
@@ -148,11 +151,13 @@
   /* 広がる途中で箱の端が見えないよう、光が端へ届かない大きさの箱に描く。 */
   inset: -25%;
   background: radial-gradient(
-    ellipse 50% 38.67% at 50% 46.67%,
-    color-mix(in srgb, var(--result-award-soft) 24%, var(--background)),
-    transparent 92%
+    ellipse 46% 29% at 50% 47.5%,
+    color-mix(in srgb, var(--result-award-soft) 16%, #fff),
+    color-mix(in srgb, var(--result-award-soft) 12%, rgb(255 255 255 / 0.82))
+      42%,
+    transparent
   );
-  opacity: 0.58;
+  opacity: 1;
   animation: result-06-atmosphere var(--result-motion-atmosphere) both;
 }
 
@@ -258,6 +263,23 @@
   flex: none;
 }
 
+.result-screen .result-metrics dd.result-metric-best-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.result-screen .result-metric-best-gap svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
 .result-grade-best {
   display: inline-flex;
   align-items: center;
@@ -273,6 +295,22 @@
 .result-screen .result-grade-best svg {
   width: 15px;
   height: 15px;
+}
+
+.result-grade-best-gap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 9px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-screen .result-grade-best-gap svg {
+  width: 13px;
+  height: 13px;
 }
 
 .result-quiet-moment {
@@ -295,14 +333,14 @@
   position: absolute;
   z-index: -1;
   width: min(96vw, 640px);
-  height: 122%;
+  height: 92%;
   left: 50%;
   top: 50%;
   border-radius: 50%;
   background: radial-gradient(
     ellipse,
-    color-mix(in srgb, var(--result-award-soft) 29%, var(--background)) 0%,
-    transparent 71%
+    color-mix(in srgb, var(--result-award-soft) 26%, #fff) 0%,
+    transparent 68%
   );
   transform: translate(-50%, -50%);
   animation: result-06-daybreak var(--result-motion-daybreak) both;
@@ -427,11 +465,6 @@
   color: var(--color-error, var(--destructive));
 }
 
-.result-record-detail {
-  color: var(--muted-foreground);
-  font-size: 11px;
-}
-
 .result-quiet-feedback .result-record-note.is-first {
   animation: result-06-feedback var(--result-motion-feedback) both;
 }
@@ -459,11 +492,11 @@
     transform: scale(0.3);
   }
   48% {
-    opacity: 0.95;
+    opacity: 1;
     transform: scale(1.08);
   }
   100% {
-    opacity: 0.58;
+    opacity: 1;
     transform: scale(1);
   }
 }
@@ -616,15 +649,90 @@
 }
 
 @media (min-width: 850px) {
-  .result-quiet-feedback {
-    top: calc(50% + 160px);
-  }
   .result-screen {
     --result-content-width: 780px;
     --result-gutter: 46px;
+  }
+}
+
+@media (min-width: 850px) and (min-height: 701px) {
+  .result-screen {
     padding-top: 24px;
     padding-bottom: 20px;
   }
+  .result-quiet-feedback {
+    top: calc(50% + 160px);
+  }
+}
+
+/* 2行になる保存の失敗の知らせも、次の行動の上に収める。 */
+@media (min-width: 850px) and (min-height: 701px) and (max-height: 740px) {
+  .result-quiet-feedback {
+    top: calc(50% + 138px);
+  }
+}
+
+/* 幅で決まる評価の大きさのままでは、低い画面で記録の知らせが次の行動に重なるので、幅の狭い画面と同じ大きさにする。 */
+@media (min-width: 850px) and (min-height: 601px) and (max-height: 700px) {
+  .result-screen .result-grade-name {
+    font-size: 42px;
+  }
+  .result-screen .result-grade-score b {
+    font-size: 105px;
+  }
+}
+
+/* 横持ちのスマートフォンほど低いと、評価と次の行動の間に記録の知らせを置く高さが無いので、評価の横に置く。 */
+@media (min-width: 560px) and (max-height: 520px) {
+  .result-quiet-feedback {
+    /* 評価の高さの中央。.result-quiet-moment の上への寄せに合わせる。 */
+    top: calc(50% - 10px);
+    left: calc(50% + 130px);
+    right: max(22px, env(safe-area-inset-right));
+    translate: 0 -50%;
+  }
+  .result-quiet-feedback .result-record-note {
+    justify-items: start;
+    text-align: left;
+  }
+  .result-grade-best,
+  .result-grade-best-gap {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 12px);
+    margin-top: 0;
+    white-space: nowrap;
+  }
+}
+
+/* 横に置く幅も無いので、2行の知らせを詰めて次の行動の上に収める。 */
+@media (max-width: 559px) and (max-height: 520px) {
+  .result-quiet-feedback {
+    top: calc(50% + 73px);
+  }
+  .result-quiet-feedback .result-record-note {
+    gap: 0;
+  }
+  .result-record-heading .result-record-award {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* 入りの演出は、始まりの姿で止めて置き、属性が外れてから始める。属性を付ける時機は GameResultScreen が決める。 */
+.result-screen.result-screen[data-waits-to-reveal]::before,
+.result-screen.result-screen[data-waits-to-reveal] * {
+  animation-play-state: paused;
+}
+
+/* 動きを持たない点の線の地と自己ベストとの差は、待つ間だけ隠し、入りの演出と一緒に現す。 */
+.result-grade-progress,
+.result-grade-best-gap {
+  transition: opacity var(--duration-normal) var(--ease-enter);
+}
+.result-screen[data-waits-to-reveal] .result-grade-progress,
+.result-screen[data-waits-to-reveal] .result-grade-best-gap {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

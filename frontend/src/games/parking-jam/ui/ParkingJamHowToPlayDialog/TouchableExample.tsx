@@ -12,18 +12,9 @@ import { useTouchableExample } from "@/games/parking-jam/ui/ParkingJamHowToPlayD
 
 type TouchableExampleProps = {
   example: ParkingJamHowToPlayExample;
-  /**
-   * ルールの例か。ルールの例は、残っている車の両端に出られるかの印を付け、例の下に印の凡例か試した手の結果を添える。
-   * 操作の例は、印と言葉を添えず、押す所の手がかりだけを付ける。
-   */
   judged?: boolean;
 };
 
-/**
- * 触れる例。本番の盤面部品と session で、本番のプレイと同じに、スワイプか矢印で車を出し、出られない向きでは車を当てて揺らす。
- * 印と言葉は、触った後も今の盤面から本番の判定で出し直す。
- * 押す所の手がかりは、例が見せる手を順に打っていく途中の姿でだけ次の手に付け、当たったら盤面が変わるか車を押し直すまで消す。
- */
 export function TouchableExample({
   example,
   judged = false,

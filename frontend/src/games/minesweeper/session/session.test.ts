@@ -4,6 +4,7 @@ import {
   createMinesweeperSession,
   getMinesweeperSessionResult,
   getMinesweeperSessionVisibleCells,
+  getMinesweeperVisibleCells,
   revealMinesweeperSessionCell,
   toggleMinesweeperSessionFlag,
 } from "@/games/minesweeper/session/session";
@@ -107,27 +108,94 @@ describe("MinesweeperSession operations", () => {
     expect(result.clearedAt).toBe(300);
   });
 
-  test("クリア後は未旗の地雷を結果として表示できること", () => {
-    const cleared = chordMinesweeperSessionCell(
-      toggleMinesweeperSessionFlag(initialSession, 0),
-      1,
-      300,
-    );
-    const unflaggedCleared = {
-      ...cleared,
-      puzzleState: {
-        ...cleared.puzzleState,
-        flaggedCellIndices: [],
-      },
-    };
-    const result = getMinesweeperSessionVisibleCells(unflaggedCleared);
+  test.each([
+    ["旗を置いた", [0]],
+    ["旗を置いていない", []],
+  ])(
+    "クリア後は、%s地雷を結果として表示できること",
+    (_, flaggedCellIndices) => {
+      const cleared = chordMinesweeperSessionCell(
+        toggleMinesweeperSessionFlag(initialSession, 0),
+        1,
+        300,
+      );
+      const result = getMinesweeperSessionVisibleCells({
+        ...cleared,
+        puzzleState: { ...cleared.puzzleState, flaggedCellIndices },
+      });
 
-    expect(result[0]).toEqual({ state: "mine" });
-  });
+      expect(result[0]).toEqual({ state: "mine" });
+    },
+  );
+});
+
+describe("getMinesweeperVisibleCells", () => {
+  const board = { rows: 1, columns: 3, mineCellIndices: [0] };
+
+  test.each([
+    {
+      condition: "周りに閉じたマスが残っている数字",
+      flagged: [0],
+      stepped: [],
+      revealed: [1],
+      cleared: false,
+      expected: false,
+    },
+    {
+      condition: "旗と開いたマスだけに囲まれ、旗の数が合う数字",
+      flagged: [0],
+      stepped: [],
+      revealed: [1, 2],
+      cleared: false,
+      expected: true,
+    },
+    {
+      condition: "踏んだ地雷だけで数が合う数字",
+      flagged: [],
+      stepped: [0],
+      revealed: [1, 2],
+      cleared: false,
+      expected: true,
+    },
+    {
+      condition: "旗の数が多すぎる数字",
+      flagged: [0, 2],
+      stepped: [],
+      revealed: [1],
+      cleared: false,
+      expected: false,
+    },
+    {
+      condition: "旗の数が合っていて、解き終えた後の数字",
+      flagged: [0],
+      stepped: [],
+      revealed: [1, 2],
+      cleared: true,
+      expected: false,
+    },
+  ])(
+    "$conditionについて、決め終えたかを $expected と答えること",
+    ({ flagged, stepped, revealed, cleared, expected }) => {
+      const cells = getMinesweeperVisibleCells(
+        board,
+        {
+          flaggedCellIndices: flagged,
+          steppedMineCellIndices: stepped,
+          revealedCellIndices: revealed,
+        },
+        cleared,
+      );
+
+      expect(cells[1]).toEqual({
+        state: "revealed",
+        adjacentMineCount: 1,
+        settled: expected,
+      });
+    },
+  );
 });
 
 describe("getMinesweeperSessionResult", () => {
-  // 0 1 * 1 0
   const problem: MinesweeperProblem = {
     board: { rows: 1, columns: 5, mineCellIndices: [2] },
     initialRevealedCellIndices: [0, 1],

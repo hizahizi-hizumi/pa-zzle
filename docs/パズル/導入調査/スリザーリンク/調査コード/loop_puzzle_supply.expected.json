@@ -1,0 +1,930 @@
+{
+ "note": "cases は並べた順に採否を決める（similar は前に採った問題と比べる）。solutions は 2 で打ち切り",
+ "rules": {
+  "margin": 1,
+  "zeroGroup": 4,
+  "loopDiff": 0.1
+ },
+ "cases": [
+  {
+   "rows": [
+    ".332.",
+    "....3",
+    ".3.13",
+    ".32..",
+    ".20.0",
+    "1.0.."
+   ],
+   "sol": "1bb5a37002a95aba",
+   "shape": {
+    "inside": 0.466667,
+    "turns": 0.8,
+    "run": 4,
+    "points": 0.714286,
+    "tips": 0.428571,
+    "thin": 1.0,
+    "margin": 1,
+    "zeros": 3,
+    "zero_share": 0.214286,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.428571,
+    "blank": 0.166667
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "21..2.",
+    "1...2.",
+    "...311",
+    "11.1.3",
+    ".0...2",
+    "0.0..1",
+    "..0.10"
+   ],
+   "sol": "1828883c8c1010224e4ac3f",
+   "shape": {
+    "inside": 0.452381,
+    "turns": 0.625,
+    "run": 6,
+    "points": 0.571429,
+    "tips": 0.210526,
+    "thin": 0.368421,
+    "margin": 1,
+    "zeros": 5,
+    "zero_share": 0.25,
+    "zero_group": 4,
+    "zero_square": 0,
+    "top_digit": 0.45,
+    "blank": 0.119048
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..1.3",
+    "33.1.",
+    ".02.2",
+    "..032",
+    "....2",
+    ".0..2"
+   ],
+   "sol": "3146142f0a2084565f",
+   "shape": {
+    "inside": 0.466667,
+    "turns": 0.714286,
+    "run": 5,
+    "points": 0.666667,
+    "tips": 0.214286,
+    "thin": 0.714286,
+    "margin": 0,
+    "zeros": 3,
+    "zero_share": 0.214286,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.357143,
+    "blank": 0.133333
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..00.",
+    "10.11",
+    ".3223",
+    "2..3.",
+    "2.013",
+    "..1.."
+   ],
+   "sol": "2511338003a19d7400",
+   "shape": {
+    "inside": 0.466667,
+    "turns": 0.666667,
+    "run": 3,
+    "points": 0.571429,
+    "tips": 0.214286,
+    "thin": 0.428571,
+    "margin": 2,
+    "zeros": 4,
+    "zero_share": 0.235294,
+    "zero_group": 3,
+    "zero_square": 0,
+    "top_digit": 0.294118,
+    "blank": 0.1
+   },
+   "reject": "margin",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "013..",
+    ".....",
+    ".2002",
+    "23.0.",
+    ".2001",
+    ".32.2"
+   ],
+   "sol": "4f0c90a8674431cd04",
+   "shape": {
+    "inside": 0.666667,
+    "turns": 0.642857,
+    "run": 4,
+    "points": 0.666667,
+    "tips": 0.15,
+    "thin": 0.3,
+    "margin": 0,
+    "zeros": 6,
+    "zero_share": 0.352941,
+    "zero_group": 5,
+    "zero_square": 0,
+    "top_digit": 0.352941,
+    "blank": 0.166667
+   },
+   "reject": "zero-group",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".0.0.",
+    ".1323",
+    "012.2",
+    "1.2..",
+    "210.1",
+    "...1."
+   ],
+   "sol": "430f9e7807c0b00280",
+   "shape": {
+    "inside": 0.533333,
+    "turns": 0.384615,
+    "run": 5,
+    "points": 0.619048,
+    "tips": 0.125,
+    "thin": 0.375,
+    "margin": 1,
+    "zeros": 4,
+    "zero_share": 0.235294,
+    "zero_group": 1,
+    "zero_square": 0,
+    "top_digit": 0.352941,
+    "blank": 0.1
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".0100",
+    "113.0",
+    ".2...",
+    ".3211",
+    "1..33",
+    "2...."
+   ],
+   "sol": "43c9e79807d1200480",
+   "shape": {
+    "inside": 0.466667,
+    "turns": 0.461538,
+    "run": 5,
+    "points": 0.619048,
+    "tips": 0.214286,
+    "thin": 0.571429,
+    "margin": 1,
+    "zeros": 4,
+    "zero_share": 0.235294,
+    "zero_group": 3,
+    "zero_square": 0,
+    "top_digit": 0.352941,
+    "blank": 0.133333
+   },
+   "reject": "similar",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "01....",
+    ".0..32",
+    ".1.11.",
+    "0.3.1.",
+    "0..2..",
+    ".3.201",
+    ".....0",
+    "3.13.."
+   ],
+   "sol": "88c15d2444c110f2c2a9411c73c",
+   "shape": {
+    "inside": 0.458333,
+    "turns": 0.619048,
+    "run": 5,
+    "points": 0.666667,
+    "tips": 0.272727,
+    "thin": 0.727273,
+    "margin": 0,
+    "zeros": 6,
+    "zero_share": 0.285714,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.333333,
+    "blank": 0.104167
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "10121.",
+    ".....3",
+    ".211..",
+    "3..23.",
+    "11.22.",
+    ".12...",
+    ".1.1.3"
+   ],
+   "sol": "1b2e5cdf055c89100116a6878",
+   "shape": {
+    "inside": 0.547619,
+    "turns": 0.571429,
+    "run": 5,
+    "points": 0.75,
+    "tips": 0.217391,
+    "thin": 0.565217,
+    "margin": 0,
+    "zeros": 1,
+    "zero_share": 0.047619,
+    "zero_group": 1,
+    "zero_square": 0,
+    "top_digit": 0.47619,
+    "blank": 0.119048
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "32.2.3",
+    "1...3.",
+    "101.2.",
+    "1.0.3.",
+    "2.2.0.",
+    "...10.",
+    "3.10.."
+   ],
+   "sol": "c78fe304ecb04402a434cb9",
+   "shape": {
+    "inside": 0.547619,
+    "turns": 0.6,
+    "run": 7,
+    "points": 0.714286,
+    "tips": 0.217391,
+    "thin": 0.565217,
+    "margin": 0,
+    "zeros": 5,
+    "zero_share": 0.238095,
+    "zero_group": 3,
+    "zero_square": 0,
+    "top_digit": 0.285714,
+    "blank": 0.142857
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "...3.3",
+    "312.23",
+    "3..1.2",
+    "3...02",
+    ".3132.",
+    ".....3",
+    "...1..",
+    ".00..."
+   ],
+   "sol": "90da6c26b380038aa916da7a",
+   "shape": {
+    "inside": 0.458333,
+    "turns": 0.809524,
+    "run": 3,
+    "points": 0.666667,
+    "tips": 0.363636,
+    "thin": 0.727273,
+    "margin": 2,
+    "zeros": 3,
+    "zero_share": 0.142857,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.428571,
+    "blank": 0.125
+   },
+   "reject": "margin",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "....2.",
+    "21102.",
+    "...1..",
+    "00222.",
+    ".02..1",
+    "0...3.",
+    ".02.20"
+   ],
+   "sol": "61218f1d209d214520113d0b",
+   "shape": {
+    "inside": 0.452381,
+    "turns": 0.722222,
+    "run": 3,
+    "points": 0.642857,
+    "tips": 0.263158,
+    "thin": 0.578947,
+    "margin": 0,
+    "zeros": 7,
+    "zero_share": 0.333333,
+    "zero_group": 5,
+    "zero_square": 0,
+    "top_digit": 0.428571,
+    "blank": 0.095238
+   },
+   "reject": "zero-group",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..2.2.",
+    "1.010.",
+    "....0.",
+    "32131.",
+    "...31.",
+    "0.023.",
+    ".01..2"
+   ],
+   "sol": "123048a7060d9e18609380237",
+   "shape": {
+    "inside": 0.642857,
+    "turns": 0.5,
+    "run": 7,
+    "points": 0.642857,
+    "tips": 0.111111,
+    "thin": 0.222222,
+    "margin": 0,
+    "zeros": 6,
+    "zero_share": 0.285714,
+    "zero_group": 3,
+    "zero_square": 0,
+    "top_digit": 0.285714,
+    "blank": 0.142857
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "...1.0",
+    "2.2...",
+    "1.2113",
+    ".01...",
+    "10..2.",
+    "2..101",
+    "2.3..2"
+   ],
+   "sol": "13a0d9d3a4189e85210026187",
+   "shape": {
+    "inside": 0.642857,
+    "turns": 0.526316,
+    "run": 6,
+    "points": 0.678571,
+    "tips": 0.111111,
+    "thin": 0.259259,
+    "margin": 0,
+    "zeros": 4,
+    "zero_share": 0.190476,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.380952,
+    "blank": 0.071429
+   },
+   "reject": "similar",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "...10.",
+    "01.10.",
+    ".....1",
+    "32.3..",
+    ".....3",
+    "13.0.3",
+    ".1.1..",
+    "0..1.3"
+   ],
+   "sol": "22288492c8c1833c9268abcc0004",
+   "shape": {
+    "inside": 0.458333,
+    "turns": 0.684211,
+    "run": 4,
+    "points": 0.603175,
+    "tips": 0.318182,
+    "thin": 0.545455,
+    "margin": 0,
+    "zeros": 5,
+    "zero_share": 0.25,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.4,
+    "blank": 0.166667
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..321..",
+    "1.1...2",
+    "..1..32",
+    ".2..0..",
+    "11..1..",
+    "..2.00.",
+    "..1..00",
+    "0.11..."
+   ],
+   "sol": "9060a07bbc0c6801c28409514827b",
+   "shape": {
+    "inside": 0.446429,
+    "turns": 0.666667,
+    "run": 4,
+    "points": 0.583333,
+    "tips": 0.2,
+    "thin": 0.4,
+    "margin": 1,
+    "zeros": 6,
+    "zero_share": 0.26087,
+    "zero_group": 4,
+    "zero_square": 0,
+    "top_digit": 0.434783,
+    "blank": 0.107143
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "3.2..3",
+    "..113.",
+    "..10.2",
+    ".3....",
+    ".....3",
+    "1..11.",
+    "02.1.0",
+    "...0.."
+   ],
+   "sol": "c1571144e3ec0102caa8931a9",
+   "shape": {
+    "inside": 0.458333,
+    "turns": 0.75,
+    "run": 3,
+    "points": 0.634921,
+    "tips": 0.318182,
+    "thin": 0.636364,
+    "margin": 1,
+    "zeros": 4,
+    "zero_share": 0.210526,
+    "zero_group": 1,
+    "zero_square": 0,
+    "top_digit": 0.368421,
+    "blank": 0.125
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".1.2.3",
+    "1..02.",
+    "20....",
+    "2..1.2",
+    "113.1.",
+    ".....1",
+    "..00..",
+    ".00.00"
+   ],
+   "sol": "dab37183c4000290435042f",
+   "shape": {
+    "inside": 0.458333,
+    "turns": 0.588235,
+    "run": 5,
+    "points": 0.539683,
+    "tips": 0.181818,
+    "thin": 0.454545,
+    "margin": 2,
+    "zeros": 8,
+    "zero_share": 0.363636,
+    "zero_group": 6,
+    "zero_square": 0,
+    "top_digit": 0.363636,
+    "blank": 0.104167
+   },
+   "reject": "margin",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..1.210",
+    "1.21...",
+    ".....1.",
+    "..2.1.0",
+    "1.21.0.",
+    "102.0.0",
+    "...2.10",
+    ".1.1..."
+   ],
+   "sol": "208884828d88a40c3f602020a0cdd808",
+   "shape": {
+    "inside": 0.446429,
+    "turns": 0.55,
+    "run": 6,
+    "points": 0.555556,
+    "tips": 0.16,
+    "thin": 0.48,
+    "margin": 1,
+    "zeros": 7,
+    "zero_share": 0.28,
+    "zero_group": 5,
+    "zero_square": 0,
+    "top_digit": 0.48,
+    "blank": 0.089286
+   },
+   "reject": "zero-group",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "22..1..",
+    ".2..3.3",
+    "223.2..",
+    "...2..2",
+    "1...111",
+    "1.2....",
+    "2..212.",
+    ".....33",
+    "211..2."
+   ],
+   "sol": "20784ae5667ffffcc27fa08da82220012b07",
+   "shape": {
+    "inside": 0.650794,
+    "turns": 0.441176,
+    "run": 9,
+    "points": 0.85,
+    "tips": 0.121951,
+    "thin": 0.463415,
+    "margin": 0,
+    "zeros": 0,
+    "zero_share": 0.0,
+    "zero_group": 0,
+    "zero_square": 0,
+    "top_digit": 0.5,
+    "blank": 0.079365
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".0.....",
+    ".000...",
+    "3...0..",
+    "..110..",
+    "221....",
+    "2.22.13",
+    "111.1..",
+    "......3",
+    ".1.23.2"
+   ],
+   "sol": "1c60506edec140c00017d0815a02a0404000",
+   "shape": {
+    "inside": 0.444444,
+    "turns": 0.666667,
+    "run": 7,
+    "points": 0.525,
+    "tips": 0.25,
+    "thin": 0.428571,
+    "margin": 2,
+    "zeros": 6,
+    "zero_share": 0.230769,
+    "zero_group": 6,
+    "zero_square": 0,
+    "top_digit": 0.346154,
+    "blank": 0.15873
+   },
+   "reject": "margin",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "....13.",
+    "1010...",
+    "...3.13",
+    "1...12.",
+    ".0.1...",
+    "..01.3.",
+    "0..31.2",
+    "2...232",
+    ".2...2."
+   ],
+   "sol": "3d7ea708a071774850698545ab0bc115103f",
+   "shape": {
+    "inside": 0.650794,
+    "turns": 0.59375,
+    "run": 6,
+    "points": 0.8,
+    "tips": 0.146341,
+    "thin": 0.439024,
+    "margin": 0,
+    "zeros": 5,
+    "zero_share": 0.185185,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.333333,
+    "blank": 0.063492
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "21.121.",
+    "...1..2",
+    ".3....2",
+    ".22.11.",
+    "3....10",
+    "12..1.0",
+    "..3..0.",
+    "......."
+   ],
+   "sol": "60610863bd8c0800800d9b530887f",
+   "shape": {
+    "inside": 0.446429,
+    "turns": 0.571429,
+    "run": 7,
+    "points": 0.583333,
+    "tips": 0.2,
+    "thin": 0.44,
+    "margin": 1,
+    "zeros": 3,
+    "zero_share": 0.136364,
+    "zero_group": 3,
+    "zero_square": 0,
+    "top_digit": 0.409091,
+    "blank": 0.125
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "3....0.",
+    "..310..",
+    "2..2.00",
+    "1...3.0",
+    "1...2..",
+    "1.1..13",
+    "..3....",
+    "0.3.1.3"
+   ],
+   "sol": "4224410512048781fc891bc1a3608201",
+   "shape": {
+    "inside": 0.446429,
+    "turns": 0.619048,
+    "run": 5,
+    "points": 0.583333,
+    "tips": 0.24,
+    "thin": 0.48,
+    "margin": 0,
+    "zeros": 6,
+    "zero_share": 0.26087,
+    "zero_group": 5,
+    "zero_square": 0,
+    "top_digit": 0.304348,
+    "blank": 0.142857
+   },
+   "reject": "zero-group",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "3332...",
+    "2....0.",
+    "1..1.20",
+    "..2..3.",
+    "..3....",
+    "32202.3",
+    ".....1.",
+    "2...31.",
+    ".3.222."
+   ],
+   "sol": "2dec623846108a0443f6822e9ebb64c5c505",
+   "shape": {
+    "inside": 0.555556,
+    "turns": 0.677419,
+    "run": 4,
+    "points": 0.775,
+    "tips": 0.2,
+    "thin": 0.485714,
+    "margin": 0,
+    "zeros": 3,
+    "zero_share": 0.111111,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.407407,
+    "blank": 0.095238
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "...3.32.",
+    "320.0..1",
+    "....0...",
+    "..0...12",
+    "3...223.",
+    "11...2..",
+    "....1.13",
+    "1.3.2...",
+    ".3......",
+    "0..1.0.1"
+   ],
+   "sol": "15e6f40860ffb0c12037c00ca80b4ee458a23032bd4",
+   "shape": {
+    "inside": 0.55,
+    "turns": 0.666667,
+    "run": 4,
+    "points": 0.727273,
+    "tips": 0.227273,
+    "thin": 0.568182,
+    "margin": 1,
+    "zeros": 6,
+    "zero_share": 0.2,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.3,
+    "blank": 0.1
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "....11.",
+    "300.00.",
+    "2.....1",
+    "...1..1",
+    "131..1.",
+    "..1...1",
+    "..3....",
+    "0120.1.",
+    "...2..."
+   ],
+   "sol": "509362c6d2ca0a0608610a89c18220040fe",
+   "shape": {
+    "inside": 0.650794,
+    "turns": 0.541667,
+    "run": 7,
+    "points": 0.6,
+    "tips": 0.097561,
+    "thin": 0.146341,
+    "margin": 0,
+    "zeros": 6,
+    "zero_share": 0.25,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.5,
+    "blank": 0.111111
+   },
+   "reject": null,
+   "solutions": 1
+  },
+  {
+   "rows": [
+    "..0....",
+    "1.0....",
+    "3...0..",
+    "2.22.0.",
+    ".......",
+    "2...3..",
+    "11.3..3",
+    ".0...21",
+    ".1....2"
+   ],
+   "sol": "206c7249c5c5c0c0003f9051688001804000",
+   "shape": {
+    "inside": 0.444444,
+    "turns": 0.47619,
+    "run": 7,
+    "points": 0.525,
+    "tips": 0.107143,
+    "thin": 0.25,
+    "margin": 2,
+    "zeros": 5,
+    "zero_share": 0.25,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.3,
+    "blank": 0.126984
+   },
+   "reject": "margin",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".1......",
+    ".2.00001",
+    "1....0.1",
+    "3.1..13.",
+    "3.1.1...",
+    ".122.1.3",
+    "1......2",
+    "..2..21.",
+    ".13...32",
+    "3.1....."
+   ],
+   "sol": "6c9929364a42e0c2205010146a4d8d8dd81470601ff",
+   "shape": {
+    "inside": 0.65,
+    "turns": 0.588235,
+    "run": 8,
+    "points": 0.686869,
+    "tips": 0.173077,
+    "thin": 0.288462,
+    "margin": 0,
+    "zeros": 5,
+    "zero_share": 0.151515,
+    "zero_group": 5,
+    "zero_square": 0,
+    "top_digit": 0.424242,
+    "blank": 0.1
+   },
+   "reject": "zero-group",
+   "solutions": 1
+  },
+  {
+   "rows": [
+    ".233.",
+    "3....",
+    "31.3.",
+    "..23.",
+    "0.02.",
+    "..0.1"
+   ],
+   "sol": "185dac4e820a4b6ab",
+   "shape": {
+    "inside": 0.466667,
+    "turns": 0.8,
+    "run": 4,
+    "points": 0.714286,
+    "tips": 0.428571,
+    "thin": 1.0,
+    "margin": 1,
+    "zeros": 3,
+    "zero_share": 0.214286,
+    "zero_group": 2,
+    "zero_square": 0,
+    "top_digit": 0.428571,
+    "blank": 0.166667
+   },
+   "reject": "similar",
+   "solutions": 1
+  }
+ ],
+ "counts": [
+  {
+   "rows": [
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    ".....",
+    "....."
+   ],
+   "solutions": 2
+  },
+  {
+   "rows": [
+    "3.3",
+    "...",
+    "3.3"
+   ],
+   "solutions": 2
+  },
+  {
+   "rows": [
+    "0000",
+    "0000",
+    "0000",
+    "0000"
+   ],
+   "solutions": 0
+  }
+ ]
+}

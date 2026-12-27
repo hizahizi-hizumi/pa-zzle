@@ -19,8 +19,11 @@ import {
 } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
 
+const emptyHand = Object.fromEntries(
+  tsumeShogiHandPieceTypes.map((type) => [type, 0]),
+) as TsumeShogiHandCounts;
 const hand = {
-  ...Object.fromEntries(tsumeShogiHandPieceTypes.map((type) => [type, 0])),
+  ...emptyHand,
   gold: 1,
   silver: 2,
 } as TsumeShogiHandCounts;
@@ -71,6 +74,25 @@ afterEach(() => {
 });
 
 describe("TsumeShogiHand", () => {
+  describe("持駒を選んでいる場合", () => {
+    beforeEach(() => {
+      render(renderHand("available", null));
+    });
+
+    test.each([
+      { name: "金 1枚", selected: true },
+      { name: "銀 2枚", selected: false },
+    ])(
+      "$name に持ち上げた影が付くかどうかが $selected であること",
+      ({ name, selected }) => {
+        const lifted =
+          getHandPiece(name).querySelector("svg")?.style.filter !== "";
+
+        expect(lifted).toBe(selected);
+      },
+    );
+  });
+
   describe("押せる場合", () => {
     beforeEach(() => {
       render(renderHand("available", null));
@@ -119,7 +141,7 @@ describe("TsumeShogiHand", () => {
 
   describe("動きを減らす設定で着手させなかった入力を受けた場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),
@@ -147,6 +169,26 @@ describe("TsumeShogiHand", () => {
       );
 
       expect(flashed).toBe(false);
+    });
+  });
+
+  describe("持駒が無い場合", () => {
+    beforeEach(() => {
+      render(
+        <TsumeShogiHand
+          hand={emptyHand}
+          selectedPieceType={null}
+          availability="available"
+          rejection={null}
+          onSelectHandPiece={onSelectHandPiece}
+        />,
+      );
+    });
+
+    test("攻方の持駒が無いことを字で示すこと", () => {
+      const pieces = screen.getByRole("group", { name: "攻方の持駒" });
+
+      expect(pieces.textContent).toBe("攻方の持駒なし");
     });
   });
 

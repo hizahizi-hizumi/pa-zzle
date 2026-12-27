@@ -1,6 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
-import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import type {
   NanpureOperation,
   NanpureResult,
@@ -12,10 +11,8 @@ import type {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
-import { NanpureGround } from "@/games/nanpure/ui/NanpureGround";
-import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureInputPanel } from "@/games/nanpure/ui/NanpurePlay/NanpureInputPanel";
-import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
 import { NanpureResultScreen } from "@/games/nanpure/ui/result/NanpureResultScreen";
 import { useNanpureSoundEffects } from "@/games/nanpure/ui/use-nanpure-sound-effects";
 import type {
@@ -75,7 +72,6 @@ export function NanpurePlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onClearAnimationComplete,
   onOpenDiagnostics,
   renderSettingsDialog,
@@ -85,17 +81,16 @@ export function NanpurePlay({
   const interactionEnabled = progress === "playing";
   const selectedIsEditable =
     selectedCellIndex !== null && clues[selectedCellIndex] === null;
-  const selectedHasAnswer =
-    selectedCellIndex !== null && board[selectedCellIndex] !== null;
-  const selectedHasNotes =
-    selectedCellIndex !== null && (notes[selectedCellIndex]?.length ?? 0) > 0;
+  const selectedAnswer =
+    selectedCellIndex === null ? null : (board[selectedCellIndex] ?? null);
+  const selectedNotes =
+    selectedCellIndex === null ? [] : (notes[selectedCellIndex] ?? []);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={NANPURE_DISPLAY_NAME}
-      background={<NanpureGround />}
+      game={nanpureGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: mistakeCount },
         { type: "elapsed-time", elapsedMs },
@@ -108,19 +103,8 @@ export function NanpurePlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <NanpureHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <NanpureTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <NanpureResultScreen
           difficulty={difficulty}
@@ -133,37 +117,44 @@ export function NanpurePlay({
         />
       )}
     >
-      <main className="flex shrink-0 justify-center px-2 pt-1 sm:px-6 sm:pt-3">
-        <NanpureClearAnimation
-          active={progress === "clearing"}
-          onComplete={onClearAnimationComplete}
-        >
-          <NanpureBoard
-            board={board}
-            clues={clues}
-            notes={notes}
-            selectedCellIndex={selectedCellIndex}
-            conflictCellIndices={conflictCellIndices}
-            mistakeCellIndices={mistakeCellIndices}
-            interactionDisabled={!interactionEnabled}
-            onSelectCell={onSelectCell}
+      <div className="min-h-0 flex-1 px-2 pb-3 sm:px-6 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]">
+        {/* 高さの足りない画面でも盤面と入力の両方が収まるよう、入力の高さを除いた残りで盤面の大きさを決める。
+            入力の高さは、上の余白 1.125rem・数字 3.875rem・間 0.75rem・操作 3rem に、端数を足して丸めた値。 */}
+        <div className="mx-auto flex flex-col max-sm:h-full sm:mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
+          <main className="max-sm:my-auto">
+            <NanpureClearAnimation
+              active={progress === "clearing"}
+              onComplete={onClearAnimationComplete}
+            >
+              <NanpureBoard
+                board={board}
+                clues={clues}
+                notes={notes}
+                selectedCellIndex={
+                  progress === "playing" ? selectedCellIndex : null
+                }
+                conflictCellIndices={conflictCellIndices}
+                mistakeCellIndices={mistakeCellIndices}
+                interactionDisabled={!interactionEnabled}
+                onSelectCell={onSelectCell}
+              />
+            </NanpureClearAnimation>
+          </main>
+          <NanpureInputPanel
+            notesMode={notesMode}
+            interactionEnabled={interactionEnabled}
+            selectedIsEditable={selectedIsEditable}
+            selectedAnswer={selectedIsEditable ? selectedAnswer : null}
+            selectedNotes={selectedNotes}
+            completedDigits={completedDigits}
+            canUndo={canUndo}
+            onUndo={onUndo}
+            onErase={onErase}
+            onToggleNotesMode={onToggleNotesMode}
+            onInputDigit={onInputDigit}
           />
-        </NanpureClearAnimation>
-      </main>
-
-      <NanpureInputPanel
-        notesMode={notesMode}
-        interactionEnabled={interactionEnabled}
-        selectedIsEditable={selectedIsEditable}
-        selectedHasAnswer={selectedHasAnswer}
-        selectedHasNotes={selectedHasNotes}
-        completedDigits={completedDigits}
-        canUndo={canUndo}
-        onUndo={onUndo}
-        onErase={onErase}
-        onToggleNotesMode={onToggleNotesMode}
-        onInputDigit={onInputDigit}
-      />
+        </div>
+      </div>
     </GamePlayFrame>
   );
 }

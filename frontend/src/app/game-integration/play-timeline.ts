@@ -1,3 +1,6 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   findGameCatalogEntry,
   gameCatalog,
@@ -7,8 +10,6 @@ import type {
   RecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   getPlayRecordMetricValue,
   PLAY_SCORE_METRIC_ID,
@@ -22,16 +23,11 @@ import {
   type FindZukanNumber,
 } from "@/features/zukan/zukan-number";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
-export type PlayTimelineEntryDestination =
-  | { kind: "result"; game: GameCatalogEntry; record: PlayRecord }
-  | {
-      kind: "game-home";
-      game: GameCatalogEntry;
-      /** 今の問題集で引けない問題なら `undefined`。 */
-      problemId: ProblemId | undefined;
-    };
+type PlayTimelineEntryDestination = {
+  game: GameCatalogEntry;
+  problemId: ProblemId | undefined;
+};
 
 export function listCatalogPlayTimelineEntries(
   records: readonly PlayRecord[],
@@ -93,7 +89,7 @@ export function describePlayTimelineEntry(
 
   return {
     gameName: game.name,
-    pictogramSvg: game.pictogramSvg,
+    pictogram: game.pictogram,
     levelLabel:
       comparisonKey === null ? null : display.getComparisonLabel(comparisonKey),
     zukanNumber:
@@ -108,8 +104,6 @@ export function describePlayTimelineEntry(
             PLAY_SCORE_METRIC_ID,
           )
         : null,
-    resultUnavailable:
-      entry.kind === "cleared" && !game.hasRecordResult(entry.record),
   };
 }
 
@@ -117,11 +111,7 @@ export function findPlayTimelineEntryDestination(
   entry: PlayTimelineEntry,
 ): PlayTimelineEntryDestination {
   const game = requireEntryGame(entry);
-  if (entry.kind === "cleared" && game.hasRecordResult(entry.record)) {
-    return { kind: "result", game, record: entry.record };
-  }
   return {
-    kind: "game-home",
     game,
     problemId: findEntryProblemTarget(game, entry)?.problemId,
   };

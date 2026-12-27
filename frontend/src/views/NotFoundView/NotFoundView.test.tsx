@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 describe("NotFoundView", () => {
-  test("ギミックを操作しなくても見出しとパズル一覧へ戻るリンクを表示すること", () => {
+  test("ギミックを操作しなくても見出しとパズル選択へ戻るリンクを表示すること", () => {
     renderNotFoundView();
 
     expect(
@@ -90,34 +90,24 @@ describe("NotFoundView", () => {
     ).toBeTruthy();
     expect(
       screen
-        .getByRole("link", { name: "パズル一覧へ戻る" })
+        .getByRole("link", { name: "パズル選択へ戻る" })
         .getAttribute("href"),
     ).toBe("/");
   });
 
   describe("ポインタ以外で起動した場合", () => {
-    const ordinals = ["1つ目", "2つ目"] as const;
-    let pieces: Record<(typeof ordinals)[number], HTMLElement>;
+    let piece: HTMLElement;
 
     beforeEach(() => {
       renderNotFoundView();
-      pieces = {
-        "1つ目": screen.getByRole("button", {
-          name: "1つ目の0のピースをドラッグして戻す",
-        }),
-        "2つ目": screen.getByRole("button", {
-          name: "2つ目の0のピースをドラッグして戻す",
-        }),
-      };
+      piece = screen.getByRole("button", { name: upperPieceLabel });
     });
 
-    test.each(ordinals)("%sのピースを穴へはめること", (ordinal) => {
-      fireEvent.click(pieces[ordinal], { detail: 0 });
+    test("ピースを穴へはめること", () => {
+      fireEvent.click(piece, { detail: 0 });
 
-      expect(pieces[ordinal].getAttribute("aria-label")).toBe(
-        `${ordinal}の0のピースがはまりました`,
-      );
-      expect(pieces[ordinal].getAttribute("aria-disabled")).toBe("true");
+      expect(piece.getAttribute("aria-label")).toBe(upperPiecePlacedLabel);
+      expect(piece.getAttribute("aria-disabled")).toBe("true");
     });
   });
 

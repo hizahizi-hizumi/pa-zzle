@@ -27,7 +27,6 @@ function listFoundTiles(findings: TechniqueFindings): [number, string][] {
     : [];
 }
 
-/** 初期配置から解いた経過を再生し、各ラウンドの直前の局面で、そのラウンドより浅い手筋が確定を見つけたものを返す。 */
 function listShallowerFindings(
   givens: TakuzuBoard,
   rounds: ReturnType<typeof traceTakuzuHumanSolve>["rounds"],
@@ -58,7 +57,7 @@ describe("findTechnique.adjacency", () => {
     ["列の中で並んだ2つの隣", ["A...", "A...", "....", "...."], [[8, "b"]]],
   ] as const;
 
-  test.each(cases)("%s に反対のタイルを求めること", (_, rows, expected) => {
+  test.each(cases)("%s に反対の数字を求めること", (_, rows, expected) => {
     const result = findTechnique.adjacency(
       createSolveState(parseTakuzuBoard(rows)),
     );
@@ -72,7 +71,7 @@ describe('findTechnique["count-completion"]', () => {
     parseTakuzuBoard(["A..A", "....", "....", "...."]),
   );
 
-  test("片方のタイルが半分そろった行の空きマスに反対のタイルを求めること", () => {
+  test("片方の数字が半分そろった行の空きマスに反対の数字を求めること", () => {
     const result = findTechnique["count-completion"](state);
 
     expect(listFoundTiles(result)).toEqual([
@@ -82,7 +81,6 @@ describe('findTechnique["count-completion"]', () => {
   });
 });
 
-/** 1行目が完成済みで、4行目の置き方の片方が1行目と同じ並びになる盤面。 */
 const rowsWithCompletedDuplicate = [
   "AABABB",
   "......",
@@ -93,7 +91,7 @@ const rowsWithCompletedDuplicate = [
 ];
 
 describe('findTechnique["single-remaining"]', () => {
-  describe("片方のタイルが残り1個の行", () => {
+  describe("片方の数字が残り1個の行", () => {
     const state = createSolveState(
       parseTakuzuBoard([
         "AAB...",
@@ -152,7 +150,7 @@ describe('findTechnique["duplicate-avoidance"]', () => {
 });
 
 describe('findTechnique["general-line"]', () => {
-  describe("両方のタイルが残り2個以上の行", () => {
+  describe("両方の数字が残り2個以上の行", () => {
     const state = createSolveState(
       parseTakuzuBoard([
         "A..B..A.",
@@ -175,7 +173,6 @@ describe('findTechnique["general-line"]', () => {
 });
 
 describe("traceTakuzuHumanSolve", () => {
-  // レベル2 の問題は、個数の完成（B）が要り、隣接・挟み（A）だけでは解き切れない。
   const { problem } = toTakuzuPooledProblem(listTakuzuPoolEntries("2")[0]!);
 
   describe("手筋で解き切れる問題", () => {

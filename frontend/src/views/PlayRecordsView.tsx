@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -19,12 +20,17 @@ import {
 } from "@/app/game-integration/play-timeline";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
 import type { PlayTimelineEntry } from "@/features/records/play-timeline";
 import {
   readPlayAttemptsSnapshot,
-  readPlayRecords,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
+import { ArrivingRecordsNotice } from "@/features/records/ui/ArrivingRecordsNotice";
+import {
+  isDocumentVisible,
+  subscribeDocumentVisibility,
+} from "@/lib/document-visibility";
 import { Link, useNavigate } from "@/router";
 import { CollectionScreen } from "@/views/PlayRecordsView/CollectionScreen";
 import {
@@ -37,8 +43,7 @@ import {
 } from "@/views/play-records-location-state";
 
 export function PlayRecordsView() {
-  const [records] = useState(() => readPlayRecords());
-  const [now] = useState(() => Date.now());
+  const { records, isArriving } = useArrivingPlayRecords();
   // 直前のプレイ画面の離脱は、この画面を描画したあとに保存されるので、保存へ追従する。
   const attempts = useSyncExternalStore(
     subscribePlayAttempts,
@@ -48,12 +53,25 @@ export function PlayRecordsView() {
     () => listCatalogPlayTimelineEntries(records, attempts),
     [records, attempts],
   );
+  const [now, setNow] = useState(() => Date.now());
+  const [datedEntries, setDatedEntries] = useState(entries);
+  // 開いた時刻のままでは、開いた後に遊んだ分が、まだ来ていない時刻のものとして外れる。
+  if (datedEntries !== entries) {
+    setDatedEntries(entries);
+    setNow(Date.now());
+  }
+  useEffect(
+    () =>
+      subscribeDocumentVisibility(() => {
+        if (isDocumentVisible()) setNow(Date.now());
+      }),
+    [],
+  );
   const navigate = useNavigate();
   const navigateHistory = useReactRouterNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const locationState = location.state;
-  // 一覧から開いたプレイから戻ったときは、一覧を同じ所まで描き、同じ位置へ戻す。
   const [returnedPosition] = useState(() =>
     readPlayRecordsLocationState(locationState),
   );
@@ -86,19 +104,8 @@ export function PlayRecordsView() {
           ),
         },
       );
-      const destination = findPlayTimelineEntryDestination(entry);
-      if (destination.kind === "result") {
-        navigate("/puzzles/:game/result/:recordId", {
-          params: {
-            game: destination.game.id,
-            recordId: destination.record.id,
-          },
-        });
-        return;
-      }
-      createGameNavigation(navigate, destination.game).openGameHome(
-        destination.problemId,
-      );
+      const { game, problemId } = findPlayTimelineEntryDestination(entry);
+      createGameNavigation(navigate, game).openGameHome(problemId);
     },
     [navigate, navigateHistory, location.pathname, location.search],
   );
@@ -106,7 +113,7 @@ export function PlayRecordsView() {
   return (
     <section className="mx-auto w-full max-w-5xl">
       <HomeBackLink />
-      <header className="mt-2 mb-4">
+      <header className="mt-1 mb-3">
         <h1 className="text-screen-title">記録</h1>
       </header>
       <Tabs
@@ -118,26 +125,34 @@ export function PlayRecordsView() {
         }
       >
         <div>
-          <TabsList>
+          <TabsList variant="flat">
             <TabsTrigger value="collection">コレクション</TabsTrigger>
             <TabsTrigger value="history">プレイ履歴</TabsTrigger>
           </TabsList>
         </div>
         <TabsContent value="collection">
-          <CollectionScreen records={records} now={now} />
+          {isArriving && records.length === 0 ? (
+            <ArrivingRecordsNotice />
+          ) : (
+            <CollectionScreen records={records} now={now} />
+          )}
         </TabsContent>
         <div className="max-w-3xl">
           <TabsContent value="history">
-            <PlayRecordsScreen
-              newestFirstEntries={entries}
-              now={now}
-              describeEntry={describePlayTimelineEntry}
-              onOpenEntry={openEntry}
-              shownEntryCount={shownEntryCount}
-              onShownEntryCountChange={changeShownEntryCount}
-              emptyAction={<Link to="/">パズルを選ぶ</Link>}
-              showHeading={false}
-            />
+            {isArriving && entries.length === 0 ? (
+              <ArrivingRecordsNotice />
+            ) : (
+              <PlayRecordsScreen
+                newestFirstEntries={entries}
+                now={now}
+                describeEntry={describePlayTimelineEntry}
+                onOpenEntry={openEntry}
+                shownEntryCount={shownEntryCount}
+                onShownEntryCountChange={changeShownEntryCount}
+                emptyAction={<Link to="/">パズル選択へ</Link>}
+                showHeading={false}
+              />
+            )}
           </TabsContent>
         </div>
       </Tabs>

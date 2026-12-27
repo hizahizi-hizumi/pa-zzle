@@ -16,7 +16,6 @@ import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowTo
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -26,7 +25,7 @@ afterEach(() => {
 });
 
 function getDialog(): HTMLElement {
-  return screen.getByRole("dialog", { name: "リフレクションの遊び方" });
+  return screen.getByRole("dialog", { name: "ミラーパズルの遊び方" });
 }
 
 function openTab(name: string): HTMLElement {
@@ -69,7 +68,7 @@ describe("ReflectionHowToPlayDialog", () => {
     beforeEach(() => {
       const panel = openTab("操作");
       const [, moveExampleBoard] = within(panel).getAllByRole("group", {
-        name: "リフレクション盤面",
+        name: "ミラーパズル盤面",
       });
       piece = within(moveExampleBoard as HTMLElement).getByRole("button", {
         name: "1行1列 右上がりの鏡",
@@ -87,15 +86,14 @@ describe("ReflectionHowToPlayDialog", () => {
 
       expect(result).toEqual({ pressed: "false", closed: 0 });
     });
+  });
 
-    test("選びを解いた後の Esc で、層を閉じること", () => {
-      pressEscape();
-      pressEscape();
-
-      const closed = onClose.mock.calls.length;
-
-      expect(closed).toBe(1);
+  test("入口に、ゴールの盤面を見せること", () => {
+    const goals = within(getDialog()).queryAllByRole("img", {
+      name: "ゴールの盤面",
     });
+
+    expect(goals).toHaveLength(1);
   });
 
   test("何をするパズルかを一文で言うこと", () => {
@@ -114,13 +112,13 @@ describe("ReflectionHowToPlayDialog", () => {
     const headings = readHeadings(panel, 3);
 
     expect(headings).toEqual([
-      "数字から入れた光がその数だけマスを通り印のとおりに進むようにピースを置きます。合った数字は緑になります。",
+      "数字から入れた光がその数だけマスを通り印のとおりに進むようにピースを置きます。合った数字は色が薄くなります。",
       "別の所から出る光は出た先の数字も同じ数字にそろえます。",
       "斜め鏡は光を直角に曲げます。",
       "反射鏡はどの向きの光もはね返します。戻る分のマスも数えます。",
       "両面鏡は鏡に沿って進む光をそのまま通します。正面から当たる光ははね返します。",
       "ブラックホールは光を吸い込みます。ブラックホールのマスまで数えます。",
-      "手持ちのピースをすべて置いてどの数字も緑になれば完成です。",
+      "手持ちのピースをすべて置いてどの数字も合えば完成です。",
     ]);
   });
 

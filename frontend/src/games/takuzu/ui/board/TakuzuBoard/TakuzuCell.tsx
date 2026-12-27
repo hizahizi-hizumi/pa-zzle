@@ -1,18 +1,32 @@
 import { useCallback } from "react";
 
+import { useCellSecondaryClick } from "@/components/cell-secondary-click";
+import { playPartStyles } from "@/components/play-part-styles";
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getTakuzuCellPosition } from "@/games/takuzu/puzzle/board";
 import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 import type { TakuzuCellView } from "@/games/takuzu/session/session";
-import { takuzuCellSurfaceClassName } from "@/games/takuzu/ui/board/board-surface-style";
 import { getTakuzuCellAccessibleName } from "@/games/takuzu/ui/board/cell-accessible-name";
-import { takuzuCellButtonClassName } from "@/games/takuzu/ui/board/cell-button-style";
+import {
+  takuzuCellButtonClassName,
+  takuzuFocusFrameClassName,
+} from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
+import {
+  clearedGivenDigitClassName,
+  getClearedDigitDelayStyle,
+} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
-import { useTakuzuCellSecondaryClick } from "@/games/takuzu/ui/board/use-cell-secondary-click";
-import { runViolationCellClassName } from "@/games/takuzu/ui/board/violation-mark-style";
-import { violationMarkTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
+import { getTerminalBoardPaddingInCell } from "@/games/takuzu/ui/board/terminal-geometry";
+import {
+  runViolationDigitClassNames,
+  runViolationFaceClassName,
+} from "@/games/takuzu/ui/board/violation-mark-style";
+import {
+  violationDigitTimingClassName,
+  violationMarkTimingClassName,
+} from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TakuzuCellProps = {
@@ -21,9 +35,7 @@ type TakuzuCellProps = {
   view: TakuzuCellView;
   lineViolationNames: readonly string[];
   disabled: boolean;
-  /** 揺れの合図は盤面が掛けるので、マスは印と応えだけを描く。 */
   cue: TakuzuCellCue | undefined;
-  /** チュートリアルで、盤面の覆いからこのマスを抜き、元の明るさで見せる。 */
   spotlit: boolean;
   focusable: boolean;
   onElementChange: (
@@ -34,8 +46,9 @@ type TakuzuCellProps = {
   onFocus: (cellIndex: number) => void;
 };
 
-/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に、角の立ったマスの形で引く。 */
-const cueOutlinePlacementClassName = "pointer-events-none absolute inset-1";
+/** 印と応えの線は、隣り合うマスの線と重ならないよう、マスの縁から少し内側に引く。下の辺は、マスの下線に付かないよう縁へ寄せる。 */
+const cueOutlinePlacementClassName =
+  "pointer-events-none absolute inset-x-1 top-1 bottom-0.5";
 
 export function TakuzuCell({
   size,
@@ -50,9 +63,9 @@ export function TakuzuCell({
   onCycle,
   onFocus,
 }: TakuzuCellProps) {
-  const { handlePointerDown, handleContextMenu } =
-    useTakuzuCellSecondaryClick();
+  const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { row, column } = getTakuzuCellPosition(size, cellIndex);
+  const padding = getTerminalBoardPaddingInCell(size);
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
     [cellIndex, onElementChange],
@@ -84,27 +97,44 @@ export function TakuzuCell({
       className={cn(
         "group relative flex min-h-0 min-w-0 items-center justify-center",
         takuzuCellButtonClassName,
-        takuzuCellSurfaceClassName,
-        row !== size - 1 && "border-b border-b-border",
-        column !== size - 1 && "border-r border-r-border",
       )}
+      style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
+      {/* 盤の外枠の内側の余白を押しても、いちばん近いマスに届くよう、端のマスの押せる範囲を余白まで広げる。 */}
       <span
         aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0",
-          violationMarkTimingClassName,
-          runViolationCellClassName,
-        )}
+        className="absolute"
+        style={{
+          top: row === 0 ? `-${padding.block}` : 0,
+          bottom: row === size - 1 ? `-${padding.block}` : 0,
+          left: column === 0 ? `-${padding.inline}` : 0,
+          right: column === size - 1 ? `-${padding.inline}` : 0,
+        }}
       />
-      <TutorialSpotlight active={spotlit} className="inset-0" />
+      {!view.given && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute inset-0",
+            runViolationFaceClassName,
+            violationMarkTimingClassName,
+          )}
+        />
+      )}
+      <span
+        aria-hidden="true"
+        data-focus-frame=""
+        className={takuzuFocusFrameClassName}
+      />
+      {/* 隣り合うマスを抜いたとき、小数の位置で丸めた継ぎ目に覆いの線が残らないよう、1px ずつ重ねて抜く。 */}
+      <TutorialSpotlight active={spotlit} className="-inset-px" />
       {cue?.kind === "fitted" && (
         <span
           aria-hidden="true"
           data-cell-cue={cue.kind}
           className={cueOutlinePlacementClassName}
         >
-          <TutorialCue kind="acknowledgement" id={cue.id} />
+          <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />
         </span>
       )}
       {(cue?.kind === "hint" || cue?.kind === "recall") && (
@@ -117,26 +147,33 @@ export function TakuzuCell({
             <TutorialCue
               kind="pointer"
               placement="center"
+              ground="light"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           ) : (
             <TutorialCue
               kind="mark"
+              ground="light"
               recallId={cue.kind === "recall" ? cue.id : null}
             />
           )}
         </span>
       )}
       {/*
-        固定マスを押したときの揺れと完成の波は、格子を崩さないよう中のタイルだけに掛ける。
-        タイルは常に独立した合成レイヤーに置く。動くときだけレイヤーに上がると、後ろに描くマスがまとめて
-        レイヤーに分け直され、ほかのタイルが小数ピクセルずれて描き直されるため、動きの始まりと終わりに盤面全体が揺れて見える。
-        固定か置いたものかは、チュートリアルの導入で置いたタイルだけを消して始めの盤面へ戻すのに使う。
+        数字を常に独立した合成レイヤーに置く。動きの始めと終わりだけレイヤーが変わると、
+        他の数字も小数ピクセルずれて盤面全体が揺れて見えるため。
       */}
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
-        data-clear-wave-step={row + column}
-        className="relative size-[80%] will-change-transform"
+        data-clear-wave-step={row}
+        className={cn(
+          "relative size-full will-change-transform",
+          view.given ? playPartStyles.given : playPartStyles.own,
+          runViolationDigitClassNames[view.given ? "given" : "placed"],
+          violationDigitTimingClassName,
+          view.given && clearedGivenDigitClassName,
+        )}
+        style={getClearedDigitDelayStyle(column)}
       >
         <TakuzuCellFace
           key={view.cell}

@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   createMinesweeperFlagOperation,
   createMinesweeperOpeningOperation,
   type MinesweeperOperation,
 } from "@/games/minesweeper/play/use-minesweeper-play";
-import type { MinesweeperInputMode } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import {
   chordMinesweeperExampleCell,
   createMinesweeperExampleBoard,
@@ -27,18 +27,16 @@ export type MinesweeperTouchableExample = {
   chordCell: (cellIndex: number) => void;
 };
 
-/**
- * 触れる例の状態。本番のプレイと同じ関数で、開く・旗を置く・外す・まとめて開くを行い、盤面が変わった手だけ本番と同じ音を鳴らす。
- * 盤面が変わらない手（旗のマスや開いたマスを押す、旗の数がそろわない数字を押す）は、本番と同じく何も返さない。
- * 例は時間と回数を持たず、完成しても本番のクリア音は鳴らさない。
- * 手を打つたびに、最初の姿（盤面と、旗に切り替えていないこと）から変わったかを例を並べる面に知らせ、最初の姿に戻すときは面が例を作り直す。
- */
 export function useTouchableExample(
   rows: MinesweeperHowToPlayFigureRows,
+  initialMode: MinesweeperInputMode = "reveal",
 ): MinesweeperTouchableExample {
-  const [initial] = useState(() => createMinesweeperExampleBoard(rows));
-  const [example, setExample] = useState(initial);
-  const [mode, setMode] = useState<MinesweeperInputMode>("reveal");
+  const [initial] = useState(() => ({
+    example: createMinesweeperExampleBoard(rows),
+    mode: initialMode,
+  }));
+  const [example, setExample] = useState(initial.example);
+  const [mode, setMode] = useState(initial.mode);
   const [operation, setOperation] = useState<MinesweeperOperation | null>(null);
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
@@ -56,7 +54,8 @@ export function useTouchableExample(
     setOperation(createOperation(operationIdRef.current));
     setExample(next);
     reportChange(
-      isMinesweeperExampleChanged(next, initial) || mode !== "reveal",
+      isMinesweeperExampleChanged(next, initial.example) ||
+        mode !== initial.mode,
     );
   }
 
@@ -94,7 +93,8 @@ export function useTouchableExample(
   function changeMode(nextMode: MinesweeperInputMode): void {
     setMode(nextMode);
     reportChange(
-      isMinesweeperExampleChanged(example, initial) || nextMode !== "reveal",
+      isMinesweeperExampleChanged(example, initial.example) ||
+        nextMode !== initial.mode,
     );
   }
 

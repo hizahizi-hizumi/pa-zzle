@@ -25,8 +25,8 @@ describe("TakuzuClearAnimation", () => {
 
     test("完成演出を待たずに完了を通知すること", () => {
       render(
-        <TakuzuClearAnimation active onComplete={onComplete}>
-          <button type="button" data-clear-wave-step={0} />
+        <TakuzuClearAnimation active cleared size={4} onComplete={onComplete}>
+          <button type="button" />
         </TakuzuClearAnimation>,
       );
 
@@ -37,8 +37,13 @@ describe("TakuzuClearAnimation", () => {
   describe("完成演出に入っていない場合", () => {
     test("完了を通知しないこと", () => {
       render(
-        <TakuzuClearAnimation active={false} onComplete={onComplete}>
-          <button type="button" data-clear-wave-step={0} />
+        <TakuzuClearAnimation
+          active={false}
+          cleared={false}
+          size={4}
+          onComplete={onComplete}
+        >
+          <button type="button" />
         </TakuzuClearAnimation>,
       );
 

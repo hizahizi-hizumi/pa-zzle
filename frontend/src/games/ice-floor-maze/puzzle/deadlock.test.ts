@@ -34,7 +34,7 @@ function slideInOrder(
 }
 
 describe("findIceFloorMazeDeadlock", () => {
-  // 8×8 の研究用盤面（下の Python 一致の8×8と同じ）。開始位置 12、ゴール 29。
+  // 下の Python との一致を確認するテストと同じ固定盤面。
   const board = parseIceFloorMazeBoard([
     "#...#.#.",
     "........",
@@ -64,15 +64,10 @@ describe("findIceFloorMazeDeadlock", () => {
   });
 
   describe("要素のある盤面の場合", () => {
-    // G # 2 3 b 5 6
     const brittleBoard = parseIceFloorMazeBoard([".#..b.."]);
-    // G # 2 c 4
     const thinBoard = parseIceFloorMazeBoard([".#.c."]);
-    // G b 2 3 4
     const reachableBoard = parseIceFloorMazeBoard([".b..."]);
-    // 0 1 2 s G
     const snowGoalBoard = parseIceFloorMazeBoard(["...s."]);
-    // 0 1 m G #
     const blockGoalBoard = parseIceFloorMazeBoard(["..m.#"]);
     const elementCases = [
       [

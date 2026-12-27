@@ -1,46 +1,56 @@
 import type { CSSProperties, Ref } from "react";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
-import type { WaterSortState } from "@/games/water-sort/puzzle/state";
 import {
-  WATER_SORT_BOTTLE_ASPECT_RATIO,
+  isCompleteWaterSortBottle,
+  type WaterSortBottle,
+  type WaterSortState,
+} from "@/games/water-sort/puzzle/state";
+import {
+  STANDARD_TUBE_ASPECT_RATIO,
+  STOPPER_HEAD_TOP,
+  TUBE_HEIGHT,
+} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
+import {
   WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY,
   WaterSortBoard,
 } from "@/games/water-sort/ui/board/WaterSortBoard";
 import {
+  getBottleRowColumns,
   getBottleRowGap,
   getBottleRowWidth,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
+import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { cn } from "@/lib/utils";
+
+const playScene = getPlaySceneAttributes(waterSortGroundDesign);
 
 type HowToPlayBoardProps = {
   bottles: WaterSortState;
-  /**
-   * - `example`: ルールと操作の例。ゴールの盤面と同じ大きさに見えるボトルで描く。
-   * - `goal`: 入口のゴールの盤面。ボトルの幅は置き場所が `--water-sort-figure-bottle` で決める。
-   */
   size: "example" | "goal";
   sourceBottleIndex: number | null;
   operation: WaterSortOperation | null;
-  /** 渡すと、ボトルを本番の盤面と同じく押せる。渡さない盤面は、本番の盤面と同じく押せないボトルにする（カーソルも普通の形）。 */
   onSelectBottle?: (bottleIndex: number) => void;
-  /** 押す所の手がかりを付けるボトル。ボトルの外に沿う破線の枠と、右下の外の指のアイコンを、動かさずに描く。 */
   hintedBottleIndex?: number | null;
   onClearAnimationComplete?: () => void;
   ref?: Ref<HTMLDivElement>;
 };
 
+/** 注ぐときに口より上へ出る試験管を収める、上の余白。試験管の幅を 1 とする。 */
+export const HOW_TO_PLAY_POUR_ROOM_RATIO = 1.7;
+
 function ignoreBottleSelection() {}
 
-/**
- * 本番の盤面部品で描く、遊び方の盤面。ボトルを1段に並べ、本番と同じく選んだボトルを持ち上げ、注ぐ動きと揺れで応える。
- * ボトルの間は、本番のプレイ画面と同じ、ボトルの幅に対する比にする。
- * 注ぐボトルは注ぎ先の口の上へ移って傾き、注ぎ先の上へボトルの幅の約2倍まで届く。
- * ゴールの盤面は、その高さを盤面の上に取り、一文に重ならないようにする。
- * 例は、動きの無いときに上が空かないよう、選んだボトルの持ち上げ（本番の盤面と同じ 14px）だけを盤面の上に取り、面の上の余白をその上の余白にする。
- * 注ぐ間の傾いたボトルは面の上へはみ出して描き、遊び方の送る領域が帯の下で切る。周りの並びは動かさない。
- */
+/** 試験管の幅を 1 とした、点線で囲む高さ。点線が栓の頭に重ならないよう、口から上に出た頭も含める。 */
+function getHintHeightRatio(bottle: WaterSortBottle): number {
+  const hintedHeight = isCompleteWaterSortBottle(bottle)
+    ? TUBE_HEIGHT - STOPPER_HEAD_TOP
+    : TUBE_HEIGHT;
+  return hintedHeight / TUBE_HEIGHT / STANDARD_TUBE_ASPECT_RATIO;
+}
+
 export function HowToPlayBoard({
   bottles,
   size,
@@ -53,25 +63,26 @@ export function HowToPlayBoard({
 }: HowToPlayBoardProps) {
   const gap = getBottleRowGap(bottles.length);
   const columns: CSSProperties = {
-    gridTemplateColumns: `repeat(${bottles.length}, minmax(0, 1fr))`,
+    gridTemplateColumns: getBottleRowColumns(bottles.length),
     columnGap: gap,
   };
   return (
     <div
       ref={ref}
+      {...playScene}
       className={cn(
         "relative box-content shrink-0",
-        size === "goal" && "pt-[calc(var(--water-sort-figure-bottle)*2)]",
-        // 注ぐボトルは注ぎ先の口の上で傾き、傾いた角が口からボトルの幅の約2倍上まで届く。その高さに 8px を足した分を、面の上の余白と合わせて取り、
-        // 動きを面の中に収める（選んだボトルの持ち上げもこの高さに収まる）。
+        size === "goal" && "pt-(--pour-room)",
+        // 傾いた試験管と持ち上げた試験管を例の面の中に収める。
         size === "example" &&
-          "pt-[calc(var(--water-sort-figure-bottle)*2+8px-var(--how-to-play-panel-padding-block,0px))]",
+          "pt-[calc(var(--pour-room)+8px-var(--how-to-play-panel-padding-block,0px))]",
       )}
       style={
         {
+          ...playScene.style,
           width: getBottleRowWidth(bottles.length),
-          // 本番の盤面部品に、遊び方の図と同じボトルの間を渡す。
           [WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY]: gap,
+          "--pour-room": `calc(var(--water-sort-figure-bottle) * ${HOW_TO_PLAY_POUR_ROOM_RATIO})`,
         } as CSSProperties
       }
     >
@@ -84,6 +95,8 @@ export function HowToPlayBoard({
         onClearAnimationComplete={onClearAnimationComplete}
         layout="single-row"
         spacing="howToPlay"
+        // ゴールの盤面は専用のスキップを持つ。
+        clearFinaleSkippableByTouch={false}
       />
       {hintedBottleIndex === null ? null : (
         <span
@@ -96,7 +109,7 @@ export function HowToPlayBoard({
             className="relative"
             style={{
               gridColumn: hintedBottleIndex + 1,
-              aspectRatio: WATER_SORT_BOTTLE_ASPECT_RATIO,
+              height: `calc(var(--water-sort-figure-bottle) * ${getHintHeightRatio(bottles[hintedBottleIndex] ?? [])})`,
             }}
           >
             <HowToPlayPressHint

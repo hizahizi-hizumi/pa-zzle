@@ -1,0 +1,53 @@
+import { createPearlLoopResult } from "@/games/pearl-loop/play/use-pearl-loop-play";
+import { getPearlLoopScoreCriteria } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen/score-criteria";
+
+describe("getPearlLoopScoreCriteria", () => {
+  const performance = { elapsedMs: 60_000, restartCount: 1, undoCount: 2 };
+  const workload = {
+    threadCount: 28,
+    pearlCount: 10,
+    roundCount: 10,
+    stallCount: 2,
+    lookaheadCount: 0,
+  };
+  const result = createPearlLoopResult(performance, workload);
+
+  test("速さだけを採点し、基準時間を求める式を言うこと", () => {
+    const criteria = getPearlLoopScoreCriteria(result);
+
+    expect(criteria).toHaveLength(1);
+    expect(criteria[0]?.description).toContain(
+      "基準時間は盤面把握5秒 + 輪の糸28本 × 1秒 + 真珠10個 × 2秒 + 決められる所を探し直す10回 × 1秒 + 真珠どうしや糸の両端を見比べる所2回 × 3秒。",
+    );
+  });
+
+  test("先読みの要る問題では、先を読む所を、見比べる所と分けて言うこと", () => {
+    const [speed] = getPearlLoopScoreCriteria(
+      createPearlLoopResult(performance, {
+        ...workload,
+        stallCount: 5,
+        lookaheadCount: 2,
+      }),
+    );
+
+    expect(speed?.description).toContain(
+      "真珠どうしや糸の両端を見比べる所3回 × 3秒 + 先を読む所2回 × 18秒。",
+    );
+  });
+
+  test("基本の読みだけで進む問題では、止まる所の項を言わないこと", () => {
+    const [speed] = getPearlLoopScoreCriteria(
+      createPearlLoopResult(performance, { ...workload, stallCount: 0 }),
+    );
+
+    expect(speed?.description).toContain("決められる所を探し直す10回 × 1秒。");
+  });
+
+  test("引き直し・×・待った・盤面を戻すでは減点しないと言うこと", () => {
+    const [speed] = getPearlLoopScoreCriteria(result);
+
+    expect(speed?.description).toContain(
+      "糸の引き直し・×の付け外し・「待った」・「盤面を戻す」では減点しない。",
+    );
+  });
+});

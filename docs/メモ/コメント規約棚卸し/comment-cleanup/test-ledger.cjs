@@ -1,0 +1,30 @@
+'use strict';
+const assert = require('node:assert/strict');
+const { ledgerDirectory, parseCsv, readLedger, selectComments } = require('./ledger.cjs');
+const header = 'record_type,path,line,column,candidate_id,verdict,reason_and_action';
+const relative = 'frontend/src/example.ts';
+const record = (line, verdict, reason, column = '1') => ({ record_type: 'comment', path: relative, line: String(line), column, verdict, reason_and_action: reason });
+const redundant = '関数名と型で表現済み。削除。';
+const rows = parseCsv(header + '\r\ncomment,' + relative + ',1,1,,違反,"a,""b""\r\nc"\r\n', header);
+assert.equal(rows[0].reason_and_action, 'a,"b"\r\nc');
+assert.throws(() => parseCsv(header + '\ncomment,a,1,1,,違反,"a', header), /引用符/);
+assert.throws(() => parseCsv(header + '\ncomment,a,1,1,,違反,"a"b', header), /引用符/);
+assert.throws(() => parseCsv(header + '\ncomment,a,1,1,,違反', header), /列数/);
+const files = new Map([[ledgerDirectory + '台帳.csv', 'work_id,group,first_file,last_file,file_count,initial_candidate_count,status,notes\n01-01,src,1,1,1,1,完了,\n'], [ledgerDirectory + '01-01.csv', header + '\ncomment,' + relative + ',1,1,,違反,' + redundant + '\n']]);
+const ledger = readLedger(p => files.get(p), [...files.keys()]);
+assert.equal(ledger.get(relative)[0].work_id, '01-01');
+assert.throws(() => readLedger(p => files.get(p), [ledgerDirectory + '台帳.csv']), /集合/);
+const comments = Array.from({length: 7}, (_, i) => ({line: i + 1, column: 1, protected: i === 6 ? 'tool-directive' : null}));
+for (const reason of [redundant, '仕様へ移す。', '名前を変更し型で表現する。', '必要なら確認。', '']) {
+  assert.equal(selectComments(comments, [record(1, '違反', reason)], true).decisions[0].reason, 'delete');
+  for (const verdict of ['適合', '一部違反', '対象外', '要追加確認', '未確認']) assert.notEqual(selectComments(comments, [record(1, verdict, reason)], true).decisions[0].reason, 'delete');
+}
+const records = [record(1, '違反', redundant), record(2, '適合', redundant), record(3, '一部違反', redundant), record(4, '要追加確認', redundant), record(5, '違反', redundant), record(5, '適合', redundant), record(7, '違反', redundant)];
+assert.deepEqual(selectComments(comments, records, true).decisions.map(c => c.reason), ['delete', 'keep', 'manual', 'manual', 'ambiguous-ledger-coordinate', 'unrecorded', 'protected']);
+assert.equal(selectComments(comments, records, false).decisions[0].reason, 'audit-base-mismatch');
+assert.equal(selectComments(comments, [...records, record(1, '違反', '文書へ移す。')], true).decisions[0].reason, 'delete');
+const unmatched = selectComments(comments, [...records, record(8, '違反', redundant), record(1, '違反', redundant, '')], true);
+assert.equal(unmatched.decisions[0].reason, 'delete');
+assert.equal(unmatched.unmatched.length, 2);
+assert.equal(selectComments(comments, [...records, { record_type: 'file', verdict: '要追加確認' }], true).decisions[0].reason, 'delete');
+console.log('PASS: CSV・台帳・削除判定・保留・座標照合');

@@ -6,8 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type { ReflectionLaserView } from "@/games/reflection/play/use-reflection-play";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
@@ -32,13 +30,13 @@ import {
   reflectionTutorial,
 } from "@/games/reflection/tutorial/tutorial";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
-import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { listReflectionStockPieces } from "@/games/reflection/ui/ReflectionStock";
 import {
   ReflectionTutorialStage,
   type ReflectionTutorialView,
 } from "@/games/reflection/ui/ReflectionTutorial/ReflectionTutorialStage";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 import {
   completeTutorial,
@@ -51,32 +49,23 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type ReflectionTutorialProps = {
-  open: boolean;
-  /** ゲームのホームから開いたときに渡す。渡さなければプレイ中に開いたとして扱う。 */
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
-
 type ReflectionTutorialProgress = TutorialProgress<
   ReflectionTutorialRuleId,
   ReflectionTutorialBoardState
 >;
 
-/** 置いた音の知らせの番号を、回ごとに重ならないようにずらす幅。1回の手の数はこれより十分少ない。 */
+type ReflectionTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: ReflectionTutorialProgress;
+  onClose: () => void;
+};
+
+/** 各回の音の通知IDが同じにならないように、回ごとにずらす。 */
 const RUN_OPERATION_ID_STRIDE = 100_000;
 
-/**
- * 手順どおりに置いてから、次の手順の一言と印に替えるまでの間。
- * 置いた結果の光と緑になった数字を、置いた手順の一言のまま見て取れるだけ残す。
- */
 const NEXT_STEP_DELAY_MS = 1400;
 
-/**
- * 手を引いている間に印の無い所を押されたときの、印の押し直し。印の線を短く濃くして戻す。
- * - `id`: 押されるたびに増やし、続けて押されても押し直す。
- * - `progress`: 押されたときの進行。手が進んだら押し直しを終える。
- */
 type ReflectionTutorialRecall = {
   id: number;
   progress: ReflectionTutorialProgress;
@@ -128,16 +117,15 @@ function hasSpotlight({
 export function ReflectionTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: ReflectionTutorialProps) {
-  const [progress, setProgress] = useState<ReflectionTutorialProgress>(() =>
-    startTutorial(reflectionTutorial),
+  const [progress, setProgress] = useState<ReflectionTutorialProgress>(
+    () => initialProgress ?? startTutorial(reflectionTutorial),
   );
   const [recall, setRecall] = useState<ReflectionTutorialRecall | null>(null);
-  // 「ヒント」を押したときの進行。次の手で手がかりを消し、1回で答えまで見せないようにする。
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<ReflectionTutorialProgress | null>(null);
-  // 手順を終えた手の進行と、その手の前の進行。置いた結果を見せる間は、一言を終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: ReflectionTutorialProgress;
     previous: ReflectionTutorialProgress;
@@ -182,7 +170,6 @@ export function ReflectionTutorial({
     return () => window.clearTimeout(timer);
   }, [open, progress, lingering]);
 
-  // 本番と同じく、数字キーでストックの種類を押し、Esc で選んでいるものを解除する。
   // Esc はチュートリアルを閉じる操作でもあるので、何か選んでいる間だけ選択の解除に使い、閉じる操作より先に受ける。
   const selecting = boardState.session.selection !== null;
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -269,7 +256,6 @@ export function ReflectionTutorial({
     setProgress(startTutorial(reflectionTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -285,7 +271,6 @@ export function ReflectionTutorial({
     playStart?.onStart();
   }
 
-  /** 見せる物が無ければ空で、覆わない。 */
   function getSpotlight(): ReflectionTutorialSpotlight {
     if (!playing || lingering) {
       return noSpotlight;
@@ -333,7 +318,6 @@ export function ReflectionTutorial({
   }
 
   function renderBoard(intro: TutorialStageBoardIntro) {
-    // 手順の印と光は、始めの盤面に替え終えてから出す。
     const marksShown = intro.scene === null;
     const { session } = boardState;
     const solvingView: ReflectionTutorialView = {
@@ -343,7 +327,6 @@ export function ReflectionTutorial({
       laser: marksShown
         ? createLaserView(
             boardState,
-            // 手がかりは、手を引く間と同じく、決め手の今の光と一緒に見せる。
             hint?.reasonEntries[0] ??
               getReflectionTutorialLaserEntry(situation, boardState, lingering),
           )
@@ -376,10 +359,6 @@ export function ReflectionTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  /**
-   * 置いた結果を見せる間は、終えた手順の一言のままにする。
-   * ただし操作を教える手順の結果は、次の手順で伝える数字の例になるので、その間から次の手順の一言を出す。
-   */
   function getPlayingMessage(): TutorialMessage {
     if (hint !== null) {
       return hint.message;
@@ -405,11 +384,8 @@ export function ReflectionTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={REFLECTION_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<ReflectionGround />}
+      game={reflectionGameIdentity}
       intro={reflectionTutorial.intro}
       recap={reflectionTutorial.rules.map((rule) => rule.label)}
       message={message}

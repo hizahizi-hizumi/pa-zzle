@@ -38,7 +38,6 @@ import {
   type TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 
-/** 例の盤面に、操作を順に行う。玉方の応手を待つ手は、本番と同じく間を置いた後の応手まで進める。 */
 function performAll(
   board: TsumeShogiExampleBoard,
   actions: readonly TsumeShogiExampleAction[],
@@ -49,14 +48,12 @@ function performAll(
   }, board);
 }
 
-/** 手がかりに従って押す操作。 */
 function toAction(
   hint: NonNullable<ReturnType<typeof getTsumeShogiExampleHint>>,
 ): TsumeShogiExampleAction {
   return hint;
 }
 
-/** 本番の session で、選んでいる駒を `to` へ指したときに、着手させるか（成るかを選ばせる手も含む）。 */
 function acceptsByProduction(
   session: TsumeShogiSession,
   to: TsumeShogiSquare,
@@ -221,6 +218,26 @@ describe("listTsumeShogiCandidateMarks", () => {
         });
         expect(allowed).toBe(isTsumeShogiCheckmate(after));
       }
+    });
+  });
+
+  describe("着手させなかった後に、選んだ駒を押して選ぶのをやめた場合", () => {
+    const deselected = performAll(
+      createTsumeShogiExampleBoard(checkRuleExample),
+      [
+        { type: "square", square: { file: 3, rank: 4 } },
+        { type: "square", square: { file: 3, rank: 3 } },
+      ],
+    );
+
+    test("札を付けないこと", () => {
+      const marks = listTsumeShogiCandidateMarks(
+        deselected,
+        "check",
+        checkRuleExample.crop,
+      );
+
+      expect(marks).toEqual([]);
     });
   });
 
@@ -390,12 +407,6 @@ describe("findTsumeShogiExampleRejectionReason", () => {
       "二段目に桂馬を打つ手",
       forcedPromotionRuleExamples[1],
       { kind: "drop", pieceType: "knight", to: { file: 1, rank: 2 } },
-      "dead-piece",
-    ],
-    [
-      "一段目に歩を打つ手",
-      doublePawnRuleExamples[0],
-      { kind: "drop", pieceType: "pawn", to: { file: 2, rank: 1 } },
       "dead-piece",
     ],
     [

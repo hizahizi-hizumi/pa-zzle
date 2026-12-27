@@ -8,10 +8,6 @@ afterEach(cleanup);
 
 const operationLabels = ["盤面を戻す", "リセット", "別の問題"] as const;
 
-/**
- * 項目の見え方。名前・取り消しの色かどうか・アイコンを並べる。
- * 本番のメニューの項目と遊び方の図の項目は、同じ項目の定義から描くので、同じ印が付く。
- */
 function describeItem(name: string | null | undefined, item: Element): string {
   return [
     name,
@@ -41,6 +37,7 @@ describe("HowToPlayMenuOperations", () => {
         onStartNewProblem={vi.fn()}
         onOpenGameHome={vi.fn()}
         onBackToAppHome={vi.fn()}
+        onOpenHowToPlay={vi.fn()}
         onOpenSettings={vi.fn()}
       />,
     );
@@ -90,7 +87,7 @@ describe("HowToPlayMenuOperations", () => {
       .map((paragraph) => paragraph.textContent);
 
     expect(texts).toEqual([
-      "「…」を押して選びます。",
+      "画面の右上の「…」を押すとここに並ぶ項目を選べます。",
       "盤面を戻す：戻す。",
       "リセット：やり直す。",
       "別の問題：変える。",

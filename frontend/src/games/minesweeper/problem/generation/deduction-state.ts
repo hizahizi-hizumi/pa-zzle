@@ -6,11 +6,8 @@ import {
 } from "@/games/minesweeper/puzzle/board";
 import { collectMinesweeperRevealCellIndices } from "@/games/minesweeper/puzzle/rules";
 
-/**
- * 推論に使える可視情報で表した局面。
- * 盤面の地雷配置は開示済みマスの数字と0連鎖の開示にだけ使い、未確定マスの中身は推論に使わない。
- */
 export type MinesweeperDeductionState = {
+  // 未確定マスの地雷配置は推論に使わず、開示済み数字と安全マスの開示にだけ使う。
   board: MinesweeperBoard;
   neighborCellIndices: readonly (readonly number[])[];
   adjacentMineCounts: readonly number[];
@@ -18,7 +15,6 @@ export type MinesweeperDeductionState = {
   knownMineCellIndices: ReadonlySet<number>;
 };
 
-/** 開示済みの数字1つが未確定マスへ課す「この集合にちょうど mineCount 個の地雷がある」という制約。 */
 export type MinesweeperNumberConstraint = {
   cellIndices: readonly number[];
   mineCount: number;
@@ -89,10 +85,6 @@ export function isMinesweeperDeductionComplete(
   return state.revealedCellIndices.size === safeCellCount;
 }
 
-/**
- * 未確定マスに隣接する開示済み数字ごとの制約を、未確定マス集合の昇順で返す。
- * 同じ未確定マス集合を持つ制約は同じ情報なので1つにまとめる。
- */
 export function collectMinesweeperNumberConstraints(
   state: MinesweeperDeductionState,
 ): MinesweeperNumberConstraint[] {
@@ -115,6 +107,7 @@ export function collectMinesweeperNumberConstraints(
     const cellIndices = undeterminedNeighbors.sort(
       (left, right) => left - right,
     );
+    // 同じ未確定マス集合なら、既知の地雷を除いた残りの地雷数も同じになる。
     constraintsByCellKey.set(cellIndices.join(","), {
       cellIndices,
       mineCount:
@@ -139,7 +132,6 @@ function compareConstraints(
   return left.cellIndices.length - right.cellIndices.length;
 }
 
-/** 確定した安全マスを0連鎖込みで開示し、確定した地雷を既知地雷として記録した局面を返す。 */
 export function applyMinesweeperDeduction(
   state: MinesweeperDeductionState,
   deduction: MinesweeperDeduction,

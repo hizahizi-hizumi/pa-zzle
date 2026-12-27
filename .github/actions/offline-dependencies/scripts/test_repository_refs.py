@@ -23,9 +23,10 @@ def local_repository(tmp_path: Path) -> tuple[Path, str]:
     run("-C", str(seed), "config", "user.name", "test")
     for path, contents in {
         ".github/actions/offline-dependencies/inputs.env": "SOURCE=fixture\n",
-        "frontend/package.json": '{"packageManager":"bun@1.2.3"}',
+        "package.json": '{"packageManager":"bun@1.2.3"}',
         ".node-version": "24\n",
-        "frontend/bun.lock": "lock contents",
+        "bun.lock": "lock contents",
+        "bunfig.toml": "[install]\n",
     }.items():
         target = seed / path
         target.parent.mkdir(parents=True, exist_ok=True)

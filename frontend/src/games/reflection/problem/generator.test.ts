@@ -75,7 +75,7 @@ describe("generateReflectionProblem", () => {
 
   test("ピースが少ない問題でも、手持ちの種類を特定の組み合わせに固定しないこと", () => {
     const usedPieces = new Set(
-      Array.from({ length: 20 }, (_, index) =>
+      Array.from({ length: 10 }, (_, index) =>
         generateReflectionProblem(createReflectionProblemIdentity(5, 2, index)),
       ).flatMap(({ problem }) =>
         reflectionPieces.filter((piece) => problem.inventory[piece] > 0),

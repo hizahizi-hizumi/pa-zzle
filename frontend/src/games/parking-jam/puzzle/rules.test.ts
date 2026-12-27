@@ -156,7 +156,7 @@ describe("findParkingJamExitContact", () => {
       { blocker: { kind: "wall" }, freeCellCount: 0 },
     ],
     [
-      "道路につながっている車線では、途中で最初に当たる植え込みを示す",
+      "道路につながっている車線では、途中で最初に当たる柱を示す",
       { vehicleId: "a", direction: "right" },
       {
         blocker: { kind: "fixed-area", cell: { row: 1, column: 5 } },

@@ -1,54 +1,25 @@
-/**
- * 雪原に開いた凍った湖を真上から見た絵の色で、共通UIの意味色（`primary`・`ring`・`success` など）は流用しない。
- * 光は左上から当たる。氷から立ち上がるものは、上と左の縁（`…Lit`）が明るく、下と右の縁（`…Shade`）が暗い。
- * 明るさは、水面がいちばん暗く、駒、岩、氷、雪の順に明るい。白は、雪と、氷に付いた跡にだけ使う。
- */
 export const iceFloorMazeTone = {
-  /** 盤の周囲の雪原。 */
-  snowfield: "#dfe8f1",
-  ice: "#b9e0f4",
-  /** 厚い氷の下の、湖の真ん中の深い水の色と、岸の近くの浅い明るさ。 */
-  iceDeep: "#3f8fc8",
-  iceShallow: "#ffffff",
-  iceSheen: "#ffffff",
-  iceJoint: "rgba(52,120,172,0.2)",
-  sunkenEdgeLit: "#e8f7fd",
-  sunkenEdgeShade: "#74aed6",
-  /** 氷から立ち上がるものが氷へ落とす影。 */
-  shadow: "rgba(28,72,124,0.19)",
-  /** 外壁（雪の土手）。 */
-  wall: "#edf2f7",
-  wallLit: "#ffffff",
-  wallShade: "#9fb4ca",
-  wallCastShadow: "rgba(36,88,140,0.2)",
-  rock: "#97a6b8",
-  rockLit: "#c2ccd8",
-  rockShade: "#5f7088",
-  brittleRock: "#bdb4a8",
-  brittleRockLit: "#e8e2d9",
-  brittleRockShade: "#8c8379",
-  rubble: "#a39a8e",
-  thinIce: "#9ccdea",
-  thinIceCrack: "#ffffff",
-  water: "#2b6a9c",
-  waterEdgeShade: "#1f4f78",
-  wave: "rgba(214,238,250,0.9)",
-  floor: "#a9cbb0",
-  floorGrit: "#5d8a6b",
-  snow: "#ffffff",
-  snowShade: "#b7cbe0",
-  snowGrain: "#cfdded",
-  iceBlock: "#cfeaf8",
-  iceBlockLit: "#ffffff",
-  iceBlockShade: "#4a8bbd",
-  piece: "#4338ca",
-  pieceShade: "#241f73",
-  pieceLight: "#a5b4fc",
-  goal: "#f59e0b",
-  goalSparkle: "#fbbf24",
-  goalGlow: "#ffffff",
-  trail: "rgba(255,255,255,0.95)",
-  /** 止め役にぶつかって散る氷のかけらと、その縁。 */
-  chip: "#ffffff",
-  chipEdge: "rgba(56,122,180,0.8)",
+  ice: "color-mix(in oklab, var(--play-ground-color) 52%, var(--play-touch))",
+  /** 解けたときに、ゴールから盤面の氷へ広がる明るさ。 */
+  litIce: "var(--play-touch)",
+  rock: "var(--play-wall)",
+  brittleRock: "color-mix(in oklab, var(--play-wall) 76%, var(--play-touch))",
+  brittleRockCrack: "var(--play-line-color)",
+  rubble:
+    "color-mix(in oklab, var(--play-ground-color) 72%, var(--play-line-color))",
+  // 白いひびが見える濃さにする。背景の色をそのまま濃くするだけでは床と似るので、鮮やかさも上げる。
+  thinIce:
+    "oklch(from var(--play-ground-color) calc(l - 0.055) min(c + 0.03, 0.115) h)",
+  thinIceCrack: "var(--play-touch)",
+  water: "var(--play-line-color)",
+  waterRipple: "var(--play-touch)",
+  floor: "var(--play-ground-color)",
+  floorTread: "var(--play-line-color)",
+  snowMound: "color-mix(in oklab, var(--play-wall) 62%, var(--play-touch))",
+  piece: "var(--play-own-color)",
+  goal: "var(--play-given)",
+  goalSparkle: "var(--play-touch)",
+  trail: "color-mix(in oklab, transparent 45%, var(--play-line-color))",
+  chip: "var(--play-touch)",
+  chipEdge: "var(--play-line-color)",
 } as const;

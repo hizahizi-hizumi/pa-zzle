@@ -7,35 +7,17 @@ import {
 } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 
-/**
- * 盤面の上の点。マス幅を 1 とし、左上のマスの左上の角を原点にする。マス (row, column) の中心は (column + 0.5, row + 0.5)。
- * 押した位置の判定はこの座標で行い、描くときは `toViewPoint` で絵の座標へ写す。
- */
+/** マス幅を1とし、左上のマスの左上の角を原点とする盤面座標。 */
 export type BoardPoint = { x: number; y: number };
 
-/**
- * 島の真円の半径（輪郭線の中心まで）。マスの間隔の9割余りまで広げ、390px 幅の 10×10 でも輪郭線の外まで直径 35px ほど、数字 20px ほどを保つ。
- * 島は上下左右に隣り合わないので、斜めに隣り合う島（中心の間 1.41）とも重ならない。
- */
 export const ISLAND_RADIUS = 0.46;
 
-/**
- * 外周の島のマスの縁から絵の縁までの海の幅。外周の島の陸から絵の縁まで半マスほどの海を残し、島が縁に詰まって見えないようにする。
- * 画面端から始まるタッチはブラウザの戻る操作に取られるので、この海が外周の島を画面端から離す余白も兼ねる。
- */
+/** 画面端からのタッチがブラウザの戻る操作に取られないよう、外周の島を端から離す。 */
 export const BOARD_MARGIN = 0.4;
 
-/**
- * 9×9 以上の盤面の海の幅。390px 幅のスマホでマスが小さくなる盤面では、余白を詰めて島を大きく描く。
- * 外周の島の陸は、画面の左右の余白と陸の周りのマスの残りと合わせて、画面端から 16px 以上離れる。
- */
 export const WIDE_BOARD_MARGIN = 0.2;
 const WIDE_BOARD_SIDE = 9;
 
-/**
- * 盤面を描く絵の座標。マス幅を 1 とした正方形のマスで、盤面の周りに `margin` の海を置く。
- * - `width`・`height`: 絵の幅と高さ（`viewBox` の大きさ）。
- */
 export type BoardView = {
   board: BridgesBoard;
   margin: number;
@@ -56,7 +38,20 @@ export function createBoardView(board: BridgesBoard): BoardView {
   };
 }
 
-/** 盤面を描いた枠の、画面上の位置と大きさ。 */
+const PHONE_BOARD_SIDE = 345;
+const SMALLEST_FULL_WIDTH_BOARD_SIDE = 7;
+
+/** 島から島までの外側の縁の幅。マス幅を1とする。 */
+export function getIslandSpan({ width, height }: BridgesBoard): number {
+  return Math.max(width, height) - 1 + 2 * ISLAND_RADIUS;
+}
+
+/** スマートフォンの画面でのマス幅。小さい図では、7マスの盤面のマス幅にそろえる。 */
+export function getPhoneCellSize(board: BridgesBoard): number {
+  const smallestSpan = SMALLEST_FULL_WIDTH_BOARD_SIDE - 1 + 2 * ISLAND_RADIUS;
+  return PHONE_BOARD_SIDE / Math.max(getIslandSpan(board), smallestSpan);
+}
+
 export type BoardFrame = {
   left: number;
   top: number;
@@ -105,10 +100,8 @@ export function getEdgeViewSegment(
 
 export type BoardRect = { x: number; y: number; width: number; height: number };
 
-/** 辺の帯の太さ。2本の橋の2枚の板を収め、島の陸より細くして、どの2島の間かを読めるようにする。 */
 const EDGE_BAND_WIDTH = 0.5;
 
-/** 両端の島の陸の縁から縁までを、`thickness` の太さで線に沿わせた帯。`from`・`to` は線の両端（島の中心）。 */
 function getBand(
   from: BoardPoint,
   to: BoardPoint,
@@ -171,16 +164,9 @@ export function getIslandViewRect(view: BoardView, island: number): BoardRect {
   };
 }
 
-/** 2本の橋の、平行な2枚の板の中心どうしの間隔。2枚の間に海が見え、1本と2本を形で見分けられる幅にする。 */
-export const DOUBLE_BRIDGE_SPACING = 0.3;
-
-/**
- * 橋の本数ぶんの板を、辺の中心線から横へずらす量。
- * `spacing` は2枚の板の中心どうしの間隔（マス幅を 1 とした値）。
- */
 export function getBridgeLineOffsets(
   count: BridgeCount,
-  spacing = DOUBLE_BRIDGE_SPACING,
+  spacing: number,
 ): readonly number[] {
   if (count === 0) return [];
   return count === 1 ? [0] : [-spacing / 2, spacing / 2];
@@ -191,16 +177,10 @@ export type BoardTarget =
   | { kind: "edge"; edge: number }
   | { kind: "ambiguous"; ascendingEdges: readonly [number, number] };
 
-/**
- * 描いた島の半径（`ISLAND_RADIUS` に輪郭線の外側の半分を足した所）とほぼ同じにする。斜めに隣り合う島（中心の間 1.41）の的は、2島の間の線から半マス離れた所で止まり、線の当たり範囲と
- * 重ならない。
- */
 export const ISLAND_HIT_RADIUS = 0.5;
 
-/** 隣の行・列の平行な線の範囲と、真ん中で接する。 */
 export const LINE_HIT_HALF_WIDTH = 0.5;
 
-/** 最も近い2本の線までの距離の差がこれより小さいと、どちらの線かを位置で決めない。交点の中心から片側 0.1 マスほどの帯になる。 */
 export const AMBIGUOUS_DISTANCE_GAP = 0.2;
 
 const pointTolerance = 1e-9;
@@ -315,13 +295,8 @@ export function findEdgeBetween(
 
 const DRAG_ANGLE_TOLERANCE = (25 * Math.PI) / 180;
 
-/**
- * なぞって離した所を相手の島に届いたとみなす、相手の島の中心からの縦横の幅。島を押したとみなす範囲より少し広くし、
- * 指で隠れた島の縁で離しても届いたとする。相手の島を通り過ぎて離したときも、線から外れていなければ届いたとする。
- */
 const DRAG_LANDING_REACH = 0.7;
 
-/** `cyclesOnRelease` は、指が相手の島に届く前は `false`。 */
 export type DragAim = { edge: number; cyclesOnRelease: boolean };
 
 export function findDragAim(

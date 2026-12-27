@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ビルディングパズル">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M73 18V100M36 59H108"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="miter" stroke-linecap="butt" d="M36 16V102H110"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M43 42H62V55H43ZM46.5 46.5H51.5V52H46.5ZM53.5 46.5H58.5V52H53.5Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M44 42L50.4 34H68V45.7L62 54M62 42L68 34"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M80 30H99V55H80ZM83.5 46.5H88.5V52H83.5ZM90.5 46.5H95.5V52H90.5ZM83.5 34.5H88.5V40H83.5ZM90.5 34.5H95.5V40H90.5Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M81 30L87.4 22H105V45.7L99 54M99 30L105 22"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M43 72H62V97H43ZM46.5 88.5H51.5V94H46.5ZM53.5 88.5H58.5V94H53.5ZM46.5 76.5H51.5V82H46.5ZM53.5 76.5H58.5V82H53.5Z"/>
+  <path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M44 72L50.4 64H68V87.7L62 96M62 72L68 64"/>
+  <path fill="var(--game-pictogram-soft)" fill-rule="evenodd" d="M80 84H99V97H80ZM83.5 88.5H88.5V94H83.5ZM90.5 88.5H95.5V94H90.5Z"/>
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M81 84L87.4 76H105V87.7L99 96M99 84L105 76"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M9 27.5H25L31 39L25 50.5H9ZM13.31 46L22.76 46L22.76 43.93L16.75 43.93L16.75 43.83L19.15 41.39C21.85 38.77 22.56 37.53 22.56 36C22.56 33.69 20.68 32 17.91 32C15.17 32 13.24 33.7 13.24 36.32L15.6 36.32C15.6 34.9 16.49 34.02 17.87 34.02C19.19 34.02 20.17 34.83 20.17 36.12C20.17 37.29 19.45 38.12 18.11 39.49L13.31 44.21L13.31 46Z"/>
+  <path fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M9 69.5H25L31 81L25 92.5H9ZM13.4 88L22.6 88L22.6 85.95L19.6 85.95L19.6 74L16.83 74L13.76 76.2L13.76 78.59L17.02 76.24L17.12 76.24L17.12 85.95L13.4 85.95L13.4 88Z"/>
+</svg>

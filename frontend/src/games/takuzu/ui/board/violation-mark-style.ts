@@ -1,28 +1,27 @@
 import type { TakuzuLine } from "@/games/takuzu/puzzle/board";
 
-/**
- * 違反の印は、盤面と遊び方の図で同じ見え方にする。
- * 共通の `error` 色ではなく、盤面の中だけで使うゲーム固有の色にする。
- */
+/** 3つ以上並んだ数字のうち、直せる入れた数字だけを赤い面に載せ、最初からある数字は字だけを赤くする。 */
+export const runViolationFaceClassName = "bg-play-wrong";
 
-export const runViolationCellClassName = "bg-rose-100/80 dark:bg-rose-950/50";
+export const runViolationDigitClassNames = {
+  given:
+    "group-data-violated:text-play-wrong group-focus-visible:group-data-violated:text-[color-mix(in_oklab,var(--play-wrong)_75%,black)]",
+  placed: "group-data-violated:text-play-touch",
+} as const;
 
-/** 違反を数や文字で添えるときの色。線の色と同じ系統にする。 */
-export const lineViolationTextClassName = "text-rose-500 dark:text-rose-400";
+export const lineViolationTextClassName = "text-play-wrong";
 
-/** 個数超過・重複の行・列の、盤面の縁の外に置く細い線の色。 */
-export const lineViolationBarClassName =
-  "rounded-full bg-rose-400 dark:bg-rose-400/80";
+export const lineViolationBarClassName = "bg-play-wrong";
 
-/** 行・列の端のマスに対して、印を盤面の縁の外へ置く位置。行は左右の外、列は上下の外に置く。 */
+/** 数字の「1」やマスの下線に見えないよう、盤の外枠の線の上に、行・列の端から端までの長さで付ける。 */
 export const lineViolationBarPlacementClassNames = {
   row: {
-    start: "top-[25%] bottom-[25%] right-[calc(100%+6px)] w-0.5",
-    end: "top-[25%] bottom-[25%] left-[calc(100%+6px)] w-0.5",
+    start: "inset-y-px left-0 w-1",
+    end: "inset-y-px right-0 w-1",
   },
   column: {
-    start: "left-[25%] right-[25%] bottom-[calc(100%+6px)] h-0.5",
-    end: "left-[25%] right-[25%] top-[calc(100%+6px)] h-0.5",
+    start: "inset-x-px top-0 h-1",
+    end: "inset-x-px bottom-0 h-1",
   },
 } as const satisfies Record<
   TakuzuLine["axis"],

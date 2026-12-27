@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -21,7 +22,6 @@ import {
   isCurrentIceFloorMazeProblemIdentity,
   restoreIceFloorMazeProblem,
 } from "@/games/ice-floor-maze/problem/problem";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type IceFloorMazeDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "ice-floor-maze",
@@ -37,7 +37,7 @@ const iceFloorMazeDiagnosticFormat: InternalDiagnosticFormat<IceFloorMazeDiagnos
     game: "ice-floor-maze",
     parseDifficulty: parseDifficultyLevel,
     isProblemIdentity: isCurrentIceFloorMazeProblemIdentity,
-    // 分類と特徴は診断を開いたときの写しで、問題の再現には identity だけを使う。読み戻しでは形の大枠だけを確かめる。
+    // 問題は診断時の分類・特徴を再計算せず、identity だけで復元する。
     readDetails(
       { difficultyAssessment, difficultyAnalysis },
       { difficulty, problemIdentity },
@@ -60,7 +60,6 @@ const iceFloorMazeDiagnosticFormat: InternalDiagnosticFormat<IceFloorMazeDiagnos
     },
   };
 
-/** プレイ時には分析しないため、診断を開いたときだけ呼ぶ。 */
 export function createIceFloorMazeDiagnosticSnapshot(input: {
   difficulty: IceFloorMazeDifficulty;
   problemIdentity: IceFloorMazeProblemIdentity;

@@ -12,7 +12,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -23,7 +23,6 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -33,7 +32,6 @@ const { GOAL_START_HOLD_MS, GOAL_PLACE_INTERVAL_MS, placeGoalPieces } =
 
 const pieceCount = goalFigure.order.length;
 
-/** ゴールの盤面に置いてあるピースの数。本番の盤面部品で描くので、マスの読み上げ名で数える。 */
 function countPlacedPieces(): number {
   const labels = Object.values(reflectionPieceLabels);
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
@@ -53,7 +51,7 @@ function getReplayButton(): HTMLButtonElement {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 
 afterEach(() => {
@@ -122,7 +120,6 @@ describe("GoalPlayback", () => {
       expect(countPlacedPieces()).toBe(pieceCount);
       expect(button.disabled).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 

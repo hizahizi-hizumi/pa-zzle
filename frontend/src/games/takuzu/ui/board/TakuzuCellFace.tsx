@@ -1,87 +1,90 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef } from "react";
 
-import type { TakuzuCell, TakuzuTile } from "@/games/takuzu/puzzle/board";
-import { cn } from "@/lib/utils";
+import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
+import {
+  TERMINAL_CELL_HEIGHT,
+  TERMINAL_CELL_WIDTH,
+  TERMINAL_DIGIT_WIDTH,
+  TERMINAL_DIGIT_X,
+} from "@/games/takuzu/ui/board/terminal-geometry";
+import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
+import { prefersReducedMotion } from "@/lib/motion";
 
-/** `board` は盤面のマスで、置いたタイルをその場で現れさせる。`figure` は遊び方の図のマスで、動かさない。 */
-export type TakuzuCellFaceSize = "board" | "figure";
+export type TakuzuCellFaceSize = "board" | "figure" | "symbol";
 
-/**
- * 固定タイルと置いたタイルは、ナンプレの与えられた数字と入力した数字と同じく、色の濃淡だけで分ける。
- * 固定は前景色、置いたタイルはゲーム固有の青。形はどちらも同じにする。
- */
-const toneClassNames = {
-  given: "text-foreground",
-  placed: "text-sky-700 dark:text-sky-300",
-} as const;
+const cellViewBox = `0 0 ${TERMINAL_CELL_WIDTH} ${TERMINAL_CELL_HEIGHT}`;
 
-// 遊び方の図も盤面と同じ質感に見せるため、丸の線の太さは盤面と図で同じにする。
-const circleStrokeWidth = 9;
+const viewBoxes = {
+  board: cellViewBox,
+  figure: cellViewBox,
+  // 文に添える正方形の記号では、下線を省き、数字を真ん中に大きく見せる。
+  symbol: "1 2 16 16",
+} as const satisfies Record<TakuzuCellFaceSize, string>;
 
-// 置いたタイルだけを、その場で小さく現れさせる。固定タイルは最初から盤面にあるので動かさない。
-const placedTileAppearanceClassName =
-  "animate-in fade-in-0 zoom-in-90 duration-(--duration-fast) motion-reduce:animate-none";
+const UNDERLINE_Y = 19;
+const UNDERLINE_THICKNESS = 8 / 9;
+
+const TYPED_DIGIT_FLICKER_MS = 180;
+
+const TYPED_DIGIT_FLICKER_EASING = "linear";
+const typedDigitFlickerKeyframes: Keyframe[] = [
+  { opacity: 0 },
+  { opacity: 1, offset: 0.3 },
+  { opacity: 0.5, offset: 0.5 },
+  { opacity: 1 },
+];
 
 type TakuzuCellFaceProps = {
   cell: TakuzuCell;
   given: boolean;
   size: TakuzuCellFaceSize;
-  /**
-   * 描き始めから現れ終えた姿で描くか。遊び方の例で、最初の姿からあるタイルを動かさないときに渡す。
-   * 読むのは描き始めだけで、タイルが替わったら `key` を替えて描き直す。渡さなければ置いたタイルを現れさせる。
-   */
+  /** 数字が替わったら key を替えて描き直し、点灯の初期状態を決め直す。 */
   settledOnMount?: boolean;
 };
 
-/** 置いたタイルを現れさせ直すときは、置いたタイルごとに `key` を替えて描き直す。 */
 export function TakuzuCellFace({
   cell,
   given,
   size,
   settledOnMount = false,
 }: TakuzuCellFaceProps) {
-  // 現れ終えたら現れ方の動きを外す。残すと、盤面を表示から外して戻したとき（display: none）に
-  // CSS の動きが始めから流れ直し、置いてあったタイルが一度消えて現れ直す。
-  const [appeared, setAppeared] = useState(settledOnMount);
+  const digitRef = useRef<SVGPathElement>(null);
+  const flickers =
+    cell !== null && !given && size === "board" && !settledOnMount;
 
-  if (cell === null) {
-    return null;
-  }
+  useLayoutEffect(() => {
+    if (!flickers || prefersReducedMotion()) {
+      return;
+    }
+    digitRef.current?.animate?.(typedDigitFlickerKeyframes, {
+      duration: TYPED_DIGIT_FLICKER_MS,
+      easing: TYPED_DIGIT_FLICKER_EASING,
+    });
+  }, [flickers]);
 
   return (
     <svg
       aria-hidden="true"
-      viewBox="0 0 100 100"
-      className={cn(
-        "size-full",
-        given ? toneClassNames.given : toneClassNames.placed,
-        !given &&
-          size === "board" &&
-          !appeared &&
-          placedTileAppearanceClassName,
-      )}
-      onAnimationEnd={() => setAppeared(true)}
+      viewBox={viewBoxes[size]}
+      className="block size-full"
     >
-      {renderTileShape(cell)}
+      {cell === null && size !== "symbol" ? (
+        <rect
+          x={TERMINAL_DIGIT_X}
+          y={UNDERLINE_Y}
+          width={TERMINAL_DIGIT_WIDTH}
+          height={UNDERLINE_THICKNESS}
+          className="fill-play-rule-strong"
+        />
+      ) : null}
+      {cell === null ? null : (
+        <path
+          ref={digitRef}
+          data-takuzu-digit=""
+          d={terminalGlyphPaths[cell]}
+          fill="currentColor"
+        />
+      )}
     </svg>
-  );
-}
-
-// A は塗りの四角、B は輪郭の丸。色を見なくても形だけで見分けられる。
-function renderTileShape(tile: TakuzuTile) {
-  if (tile === "a") {
-    return (
-      <rect x="20" y="20" width="60" height="60" rx="6" fill="currentColor" />
-    );
-  }
-  return (
-    <circle
-      cx="50"
-      cy="50"
-      r={31 - circleStrokeWidth / 2}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={circleStrokeWidth}
-    />
   );
 }

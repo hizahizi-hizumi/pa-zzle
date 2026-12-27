@@ -59,7 +59,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version-file: work/frontend/package.json
+          bun-version-file: work/package.json
 
       - name: Fetch shadcn components
         shell: bash
@@ -87,17 +87,17 @@ jobs:
           unexpected="$(
             git -C work status --porcelain=v1 --untracked-files=all \
               | sed -E 's/^.. //' \
-              | grep -v '^frontend/' \
+              | grep -vE '^(frontend/|bun\.lock$)' \
               || true
           )"
 
           if [[ -n "$unexpected" ]]; then
-            echo "shadcn changed files outside frontend:" >&2
+            echo "shadcn changed files outside frontend and bun.lock:" >&2
             echo "$unexpected" >&2
             exit 1
           fi
 
-          git -C work add -A frontend
+          git -C work add -A
 
           if git -C work diff --cached --quiet; then
             echo "shadcn produced no changes" >&2
@@ -109,7 +109,6 @@ jobs:
             --cached \
             --binary \
             --full-index \
-            -- frontend \
             > "$patch_name"
 
           echo "name=$patch_name" >> "$GITHUB_OUTPUT"

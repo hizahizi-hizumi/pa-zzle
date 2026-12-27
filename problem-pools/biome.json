@@ -1,0 +1,71 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "root": false,
+  "extends": "//",
+  "files": {
+    "includes": ["**", "!node_modules"]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "@/**",
+                  "!@/games/**",
+                  "@/games/play",
+                  "@/games/play-sound-effects",
+                  "@/games/*/ui/**",
+                  "@/games/*/play/**",
+                  "react*",
+                  "react*/**"
+                ],
+                "message": "[dependency/problem-pools-screen] problem-pools が frontend から参照するのは、ゲームのルール・問題・難易度などの画面以外の層だけにする。"
+              },
+              {
+                "group": [
+                  "@/../**",
+                  "@/**/../**",
+                  "@/**/./**",
+                  "@/**//**",
+                  "@pa-zzle/../**",
+                  "@pa-zzle/**/../**",
+                  "@pa-zzle/**/./**",
+                  "@pa-zzle/**//**"
+                ],
+                "message": "[dependency/canonical-import] @/ と @pa-zzle/ の参照には . や .. を含めず、正規パスを使う。"
+              },
+              {
+                "group": [
+                  "pa-zzle-frontend",
+                  "pa-zzle-frontend/**",
+                  "@pa-zzle/**",
+                  "!@pa-zzle/shared/**",
+                  "../**/frontend/**",
+                  "../**/shared/**",
+                  "../**/backend/**"
+                ],
+                "message": "[dependency/problem-pools-boundary] problem-pools は、frontend のゲームを @/games/... で、共通の契約を @pa-zzle/shared/... で参照し、backend へ依存しない。"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["vitest.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}

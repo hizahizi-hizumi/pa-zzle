@@ -1,8 +1,16 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
   type BridgesResult,
@@ -24,21 +32,14 @@ import {
 } from "@/games/bridges/score";
 import type { BridgesSessionResult } from "@/games/bridges/session/session";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const BRIDGES_GAME_ID = "bridges";
 const BRIDGES_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
 type BridgesPlayRecordPayload = {
   difficulty: BridgesDifficulty;
-  /** 再プレイで問題集から同じ問題を引くのに使う。 */
   problemIdentity: BridgesRecordedProblemIdentity;
   workload: BridgesSolveWorkload;
-  /** 待った・盤面を戻した回数・入力回数・交差に阻まれた回数は評価に使わないが、評価規則を見直すときの材料として残す。 */
   performance: BridgesSessionResult;
 };
 
@@ -57,7 +58,6 @@ type CreateBridgesPlayRecordInput = {
   result: BridgesSessionResult;
 };
 
-/** 待ったは入力1回ぶんを取り消すので、入力回数を超えない。 */
 function isBridgesPerformance(value: unknown): value is BridgesSessionResult {
   return (
     isRecordObject(value) &&
@@ -103,7 +103,6 @@ export function isBridgesPlayRecord(
   );
 }
 
-/** 読み戻した記録に余分な項目があっても結果へ持ち込まない。 */
 function copyPerformance({
   elapsedMs,
   undoCount,
@@ -142,7 +141,6 @@ export type BridgesRecordedResult = {
   result: BridgesResult;
 };
 
-/** 今の版の記録で、今の生成器の問題のときだけ作れる。 */
 export function restoreBridgesRecordedResult(
   record: PlayRecord,
 ): BridgesRecordedResult | null {
@@ -195,55 +193,27 @@ export function createBridgesPlayRecord({
   };
 }
 
-export function getBridgesPlayRecordScore(record: PlayRecord): number | null {
-  if (!isBridgesPlayRecord(record)) {
-    return null;
-  }
+export const getBridgesPlayRecordScore = createPlayRecordValueReader(
+  isBridgesPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateBridgesPlayScore({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }).total,
+);
 
-  const { workload, performance } = record.payload;
-  return calculateBridgesPlayScore({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  }).total;
-}
+export const getBridgesPlayRecordTimeDelta = createPlayRecordValueReader(
+  isBridgesPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateBridgesTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
+);
 
-export function getBridgesPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isBridgesPlayRecord(record)) {
-    return null;
-  }
-
-  const { workload, performance } = record.payload;
-  return calculateBridgesTimeDeltaMs({
-    elapsedMs: performance.elapsedMs,
-    workload,
-  });
-}
-
-export type BridgesPlayRecordMetricId = "play-score" | "time-delta-ms";
-
-export const bridgesPlayRecordDefinition = {
+export const bridgesPlayRecordDefinition = createPlayRecordDefinition({
   gameId: BRIDGES_GAME_ID,
   isRecord: isBridgesPlayRecord,
-  getComparisonKey(record) {
-    return isBridgesPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    return isBridgesPlayRecord(record)
-      ? { elapsedMs: record.payload.performance.elapsedMs }
-      : null;
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getBridgesPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getBridgesPlayRecordTimeDelta,
-    },
-  ],
-} satisfies PlayRecordDefinition<BridgesPlayRecordMetricId>;
+  getScore: getBridgesPlayRecordScore,
+  getTimeDelta: getBridgesPlayRecordTimeDelta,
+});

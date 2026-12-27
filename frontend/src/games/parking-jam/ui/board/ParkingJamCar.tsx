@@ -1,365 +1,169 @@
-import type { CSSProperties } from "react";
-
+import {
+  playLiftedOutlineClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
 import type { ParkingJamVehicle } from "@/games/parking-jam/puzzle/board";
-import { PARKING_JAM_CELL } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
+import {
+  PARKING_JAM_CELL_UNIT,
+  parkingJamBoardGeometry,
+} from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
+import {
+  getParkingJamOutlinePath,
+  type ParkingJamShape,
+} from "@/games/parking-jam/ui/board/parking-jam-shape";
+import { parkingJamToneClassNames } from "@/games/parking-jam/ui/board/parking-jam-tone";
+import { cn } from "@/lib/utils";
 
 type ParkingJamCarProps = {
   vehicle: ParkingJamVehicle;
-  glassFill: string;
+  pixelLength: number;
 };
 
-function isVehicleFacingPositiveDirection(vehicle: ParkingJamVehicle): boolean {
-  const idWeight = [...vehicle.id].reduce(
-    (sum, character) => sum + character.charCodeAt(0),
-    0,
+/** 屋根の端から窓の端まで。 */
+const ROOF_HALF_LENGTH = 12 * PARKING_JAM_CELL_UNIT;
+const WINDOW_LENGTH = 9 * PARKING_JAM_CELL_UNIT;
+/** 窓の両端が、車体の縁から離れる幅。屋根の側を広く離し、窓を台形に見せる。 */
+const WINDOW_OUTER_INSET = 5.5 * PARKING_JAM_CELL_UNIT;
+const WINDOW_ROOF_INSET = 9 * PARKING_JAM_CELL_UNIT;
+/** 窓の外側の縁のふくらみ。 */
+const WINDOW_BULGE = 3 * PARKING_JAM_CELL_UNIT;
+
+export const PARKING_JAM_TRUCK_CAB_LENGTH = 34 * PARKING_JAM_CELL_UNIT;
+const TRUCK_CAB_GAP_PX = 3;
+/** 運転席の後ろの端から窓まで。 */
+const TRUCK_WINDOW_OFFSET = 13 * PARKING_JAM_CELL_UNIT;
+
+/** 長い向きを横軸に取り、`roofX` から `side` の向きへ開く窓を描く。 */
+function getWindowPath(roofX: number, side: 1 | -1, halfWidth: number): string {
+  const outerX = roofX + side * WINDOW_LENGTH;
+  const roofHalf = halfWidth - WINDOW_ROOF_INSET;
+  const outerHalf = halfWidth - WINDOW_OUTER_INSET;
+  return [
+    `M${roofX} ${-roofHalf}L${outerX} ${-outerHalf}`,
+    `Q${outerX + side * WINDOW_BULGE * 2} 0 ${outerX} ${outerHalf}`,
+    `L${roofX} ${roofHalf}`,
+    `Q${roofX + side * WINDOW_BULGE} 0 ${roofX} ${-roofHalf}Z`,
+  ].join("");
+}
+
+/** 中心を原点に、長い向きを横軸に取った車体の部分。3マスの車は荷台と運転席に分ける。 */
+function listBodyParts(
+  vehicle: ParkingJamVehicle,
+  halfLength: number,
+  halfWidth: number,
+  pixelLength: number,
+): { body: ParkingJamShape; parts: readonly ParkingJamShape[] } {
+  const { start, end } = parkingJamBoardGeometry.getVehicleCornerRadii(
+    vehicle,
+    pixelLength,
   );
-  return idWeight % 2 === 0;
-}
-
-type ParkingJamVehicleVisualType = "short" | "long";
-
-type ParkingJamCarPalette = {
-  body: string;
-  roof: string;
-  highlight: string;
-  accent: string;
-};
-
-type ParkingJamCarPanel = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rx: number;
-};
-
-type ParkingJamCarVisualSpec = {
-  frontGlassPath: string;
-  rearGlassPath: string;
-  hoodPanelPath: string | null;
-  roofPanel: ParkingJamCarPanel;
-  seamPaths: readonly string[];
-};
-
-const PARKING_JAM_CAR_PALETTES: Record<
-  ParkingJamVehicleVisualType,
-  ParkingJamCarPalette
-> = {
-  short: {
-    body: "#d46e67",
-    roof: "#ed948a",
-    highlight: "rgb(255 255 255 / 0.18)",
-    accent: "#8d3934",
-  },
-  long: {
-    body: "#617b95",
-    roof: "#7f9bb7",
-    highlight: "rgb(255 255 255 / 0.16)",
-    accent: "#41566c",
-  },
-};
-
-function getVehicleVisualType(
-  vehicle: ParkingJamVehicle,
-): ParkingJamVehicleVisualType {
-  return vehicle.length === 3 ? "long" : "short";
-}
-
-function getVehiclePalette(vehicle: ParkingJamVehicle): ParkingJamCarPalette {
-  return PARKING_JAM_CAR_PALETTES[getVehicleVisualType(vehicle)];
-}
-
-function getVehicleVisualSpec(
-  vehicle: ParkingJamVehicle,
-  x: number,
-  y: number,
-  vehicleWidth: number,
-  vehicleHeight: number,
-  facingPositive: boolean,
-): ParkingJamCarVisualSpec {
-  const horizontal = vehicle.orientation === "horizontal";
-  const longBody = getVehicleVisualType(vehicle) === "long";
-  const hoodLength = longBody ? 22 : 46;
-  const glassDepth = longBody ? 23 : 24;
-  const rearDeckLength = longBody ? 15 : 24;
-  const glassOuterEndInset = longBody ? 14 : 15;
-  const glassInnerEndInset = longBody ? 18 : 20;
-  const cabinInset = longBody ? 13 : 15;
-
-  if (horizontal) {
-    const start = x;
-    const end = x + vehicleWidth;
-    const crossStart = y;
-    const crossEnd = y + vehicleHeight;
-    const frontGlassFront = facingPositive
-      ? end - hoodLength
-      : start + hoodLength;
-    const frontGlassRear = facingPositive
-      ? frontGlassFront - glassDepth
-      : frontGlassFront + glassDepth;
-    const rearGlassRear = facingPositive
-      ? start + rearDeckLength
-      : end - rearDeckLength;
-    const rearGlassFront = facingPositive
-      ? rearGlassRear + glassDepth
-      : rearGlassRear - glassDepth;
-    const roofStart = Math.min(frontGlassRear, rearGlassFront);
-    const roofEnd = Math.max(frontGlassRear, rearGlassFront);
-
-    const frontGlassPath = facingPositive
-      ? `M ${frontGlassRear} ${crossStart + glassInnerEndInset} L ${frontGlassFront} ${crossStart + glassOuterEndInset} L ${frontGlassFront} ${crossEnd - glassOuterEndInset} L ${frontGlassRear} ${crossEnd - glassInnerEndInset} Z`
-      : `M ${frontGlassFront} ${crossStart + glassOuterEndInset} L ${frontGlassRear} ${crossStart + glassInnerEndInset} L ${frontGlassRear} ${crossEnd - glassInnerEndInset} L ${frontGlassFront} ${crossEnd - glassOuterEndInset} Z`;
-    const rearGlassPath = facingPositive
-      ? `M ${rearGlassRear} ${crossStart + glassOuterEndInset} L ${rearGlassFront} ${crossStart + glassInnerEndInset} L ${rearGlassFront} ${crossEnd - glassInnerEndInset} L ${rearGlassRear} ${crossEnd - glassOuterEndInset} Z`
-      : `M ${rearGlassFront} ${crossStart + glassInnerEndInset} L ${rearGlassRear} ${crossStart + glassOuterEndInset} L ${rearGlassRear} ${crossEnd - glassOuterEndInset} L ${rearGlassFront} ${crossEnd - glassInnerEndInset} Z`;
-    const hoodPanelPath = longBody
-      ? null
-      : facingPositive
-        ? `M ${frontGlassFront + 4} ${y + 10} L ${end - 24} ${y + 13} L ${end - 24} ${y + vehicleHeight - 13} L ${frontGlassFront + 4} ${y + vehicleHeight - 10} Z`
-        : `M ${x + 24} ${y + 13} L ${frontGlassFront - 4} ${y + 10} L ${frontGlassFront - 4} ${y + vehicleHeight - 10} L ${x + 24} ${y + vehicleHeight - 13} Z`;
-
-    return {
-      frontGlassPath,
-      rearGlassPath,
-      hoodPanelPath,
-      roofPanel: {
-        x: roofStart - 1,
-        y: y + cabinInset - 2,
-        width: roofEnd - roofStart + 2,
-        height: vehicleHeight - (cabinInset - 2) * 2,
-        rx: longBody ? 11 : 13,
-      },
-      seamPaths: facingPositive
-        ? [
-            `M ${end - hoodLength * 0.45} ${y + 10} V ${y + vehicleHeight - 10}`,
-            `M ${start + rearDeckLength * 0.5} ${y + 12} V ${y + vehicleHeight - 12}`,
-          ]
-        : [
-            `M ${start + hoodLength * 0.45} ${y + 10} V ${y + vehicleHeight - 10}`,
-            `M ${end - rearDeckLength * 0.5} ${y + 12} V ${y + vehicleHeight - 12}`,
-          ],
-    };
+  const body: ParkingJamShape = {
+    x: -halfLength,
+    y: -halfWidth,
+    width: halfLength * 2,
+    height: halfWidth * 2,
+    radii: [start, end, end, start],
+  };
+  if (vehicle.length !== 3) {
+    return { body, parts: [body] };
   }
-
-  const start = y;
-  const end = y + vehicleHeight;
-  const crossStart = x;
-  const crossEnd = x + vehicleWidth;
-  const frontGlassFront = facingPositive
-    ? end - hoodLength
-    : start + hoodLength;
-  const frontGlassRear = facingPositive
-    ? frontGlassFront - glassDepth
-    : frontGlassFront + glassDepth;
-  const rearGlassRear = facingPositive
-    ? start + rearDeckLength
-    : end - rearDeckLength;
-  const rearGlassFront = facingPositive
-    ? rearGlassRear + glassDepth
-    : rearGlassRear - glassDepth;
-  const roofStart = Math.min(frontGlassRear, rearGlassFront);
-  const roofEnd = Math.max(frontGlassRear, rearGlassFront);
-
-  const frontGlassPath = facingPositive
-    ? `M ${crossStart + glassInnerEndInset} ${frontGlassRear} L ${crossStart + glassOuterEndInset} ${frontGlassFront} L ${crossEnd - glassOuterEndInset} ${frontGlassFront} L ${crossEnd - glassInnerEndInset} ${frontGlassRear} Z`
-    : `M ${crossStart + glassOuterEndInset} ${frontGlassFront} L ${crossStart + glassInnerEndInset} ${frontGlassRear} L ${crossEnd - glassInnerEndInset} ${frontGlassRear} L ${crossEnd - glassOuterEndInset} ${frontGlassFront} Z`;
-  const rearGlassPath = facingPositive
-    ? `M ${crossStart + glassOuterEndInset} ${rearGlassRear} L ${crossStart + glassInnerEndInset} ${rearGlassFront} L ${crossEnd - glassInnerEndInset} ${rearGlassFront} L ${crossEnd - glassOuterEndInset} ${rearGlassRear} Z`
-    : `M ${crossStart + glassInnerEndInset} ${rearGlassFront} L ${crossStart + glassOuterEndInset} ${rearGlassRear} L ${crossEnd - glassOuterEndInset} ${rearGlassRear} L ${crossEnd - glassInnerEndInset} ${rearGlassFront} Z`;
-  const hoodPanelPath = longBody
-    ? null
-    : facingPositive
-      ? `M ${x + 10} ${frontGlassFront + 4} L ${x + 13} ${end - 24} L ${x + vehicleWidth - 13} ${end - 24} L ${x + vehicleWidth - 10} ${frontGlassFront + 4} Z`
-      : `M ${x + 13} ${y + 24} L ${x + 10} ${frontGlassFront - 4} L ${x + vehicleWidth - 10} ${frontGlassFront - 4} L ${x + vehicleWidth - 13} ${y + 24} Z`;
-
+  const cabStart = halfLength - PARKING_JAM_TRUCK_CAB_LENGTH;
   return {
-    frontGlassPath,
-    rearGlassPath,
-    hoodPanelPath,
-    roofPanel: {
-      x: x + cabinInset - 2,
-      y: roofStart - 1,
-      width: vehicleWidth - (cabinInset - 2) * 2,
-      height: roofEnd - roofStart + 2,
-      rx: longBody ? 11 : 13,
-    },
-    seamPaths: facingPositive
-      ? [
-          `M ${x + 10} ${end - hoodLength * 0.45} H ${x + vehicleWidth - 10}`,
-          `M ${x + 12} ${start + rearDeckLength * 0.5} H ${x + vehicleWidth - 12}`,
-        ]
-      : [
-          `M ${x + 10} ${start + hoodLength * 0.45} H ${x + vehicleWidth - 10}`,
-          `M ${x + 12} ${end - rearDeckLength * 0.5} H ${x + vehicleWidth - 12}`,
-        ],
+    body,
+    parts: [
+      {
+        ...body,
+        width:
+          body.width -
+          PARKING_JAM_TRUCK_CAB_LENGTH -
+          TRUCK_CAB_GAP_PX * pixelLength,
+        radii: [start, start, start, start],
+      },
+      {
+        ...body,
+        x: cabStart,
+        width: PARKING_JAM_TRUCK_CAB_LENGTH,
+        radii: [start, end, end, start],
+      },
+    ],
   };
 }
 
-export function ParkingJamCar({ vehicle, glassFill }: ParkingJamCarProps) {
-  const horizontal = vehicle.orientation === "horizontal";
-  const vehicleWidth =
-    (horizontal ? vehicle.length : 1) * PARKING_JAM_CELL - 20;
-  const vehicleHeight =
-    (horizontal ? 1 : vehicle.length) * PARKING_JAM_CELL - 20;
-  const x = vehicle.column * PARKING_JAM_CELL + 10;
-  const y = vehicle.row * PARKING_JAM_CELL + 10;
-  const facingPositive = isVehicleFacingPositiveDirection(vehicle);
-  const frontX = horizontal
-    ? facingPositive
-      ? x + vehicleWidth - 7
-      : x + 7
-    : null;
-  const frontY = horizontal
-    ? null
-    : facingPositive
-      ? y + vehicleHeight - 7
-      : y + 7;
-  const palette = getVehiclePalette(vehicle);
-  const visualSpec = getVehicleVisualSpec(
+/** 2マスの車はどちらへも出られるので、前と後ろを同じ形にする。 */
+function listWindowPaths(
+  vehicle: ParkingJamVehicle,
+  halfLength: number,
+  halfWidth: number,
+): readonly string[] {
+  return vehicle.length === 3
+    ? [
+        getWindowPath(
+          halfLength - PARKING_JAM_TRUCK_CAB_LENGTH + TRUCK_WINDOW_OFFSET,
+          1,
+          halfWidth,
+        ),
+      ]
+    : ([1, -1] as const).map((side) =>
+        getWindowPath(side * ROOF_HALF_LENGTH, side, halfWidth),
+      );
+}
+
+export function ParkingJamCar({ vehicle, pixelLength }: ParkingJamCarProps) {
+  const { x, y, width, height } = parkingJamBoardGeometry.getVehicleBody(
     vehicle,
-    x,
-    y,
-    vehicleWidth,
-    vehicleHeight,
-    facingPositive,
+    pixelLength,
   );
-  const wheelOffsetStart = vehicle.length >= 3 ? 0.14 : 0.18;
-  const wheelOffsetEnd = vehicle.length >= 3 ? 0.72 : 0.64;
-  const paletteStyle = {
-    "--parking-jam-car-body": palette.body,
-    "--parking-jam-car-roof": palette.roof,
-    "--parking-jam-car-highlight": palette.highlight,
-    "--parking-jam-car-accent": palette.accent,
-  } as CSSProperties;
+  const horizontal = vehicle.orientation === "horizontal";
+  const halfLength = Math.max(width, height) / 2;
+  const halfWidth = Math.min(width, height) / 2;
+  const { body, parts } = listBodyParts(
+    vehicle,
+    halfLength,
+    halfWidth,
+    pixelLength,
+  );
+  const bodyPath = getParkingJamOutlinePath(body);
+
+  const placement = `translate(${x + width / 2} ${y + height / 2})${horizontal ? "" : " rotate(-90)"}`;
 
   return (
-    <g style={paletteStyle}>
-      <rect
-        x={x}
-        y={y}
-        width={vehicleWidth}
-        height={vehicleHeight}
-        rx="20"
-        className="parking-jam-car__body"
-      />
-      <rect
-        x={x + 6}
-        y={y + 6}
-        width={vehicleWidth - 12}
-        height={vehicleHeight * 0.18}
-        rx="8"
-        className="parking-jam-car__highlight"
-      />
-      {visualSpec.hoodPanelPath ? (
+    <>
+      <g transform={placement}>
         <path
-          d={visualSpec.hoodPanelPath}
-          className="parking-jam-car__hood-panel"
+          d={bodyPath}
+          className={`parking-jam-car__focus-ring ${parkingJamToneClassNames.focusRing}`}
         />
-      ) : null}
-      <rect
-        x={visualSpec.roofPanel.x}
-        y={visualSpec.roofPanel.y}
-        width={visualSpec.roofPanel.width}
-        height={visualSpec.roofPanel.height}
-        rx={visualSpec.roofPanel.rx}
-        className="parking-jam-car__roof-panel"
-      />
-      <path
-        d={visualSpec.frontGlassPath}
-        fill={glassFill}
-        className="parking-jam-car__glass"
-      />
-      <path
-        d={visualSpec.rearGlassPath}
-        fill={glassFill}
-        className="parking-jam-car__rear-glass"
-      />
-      {visualSpec.seamPaths.map((seamPath) => (
-        <path key={seamPath} d={seamPath} className="parking-jam-car__detail" />
-      ))}
-      <circle
-        cx={horizontal ? (frontX ?? 0) : x + vehicleWidth * 0.28}
-        cy={horizontal ? y + vehicleHeight * 0.28 : (frontY ?? 0)}
-        r="5"
-        className="parking-jam-car__front-light"
-      />
-      <circle
-        cx={horizontal ? (frontX ?? 0) : x + vehicleWidth * 0.72}
-        cy={horizontal ? y + vehicleHeight * 0.72 : (frontY ?? 0)}
-        r="5"
-        className="parking-jam-car__front-light"
-      />
-      {horizontal ? (
-        <>
-          <rect
-            x={x + vehicleWidth * wheelOffsetStart}
-            y={y - 3}
-            width={vehicleWidth * 0.18}
-            height="7"
-            rx="3.5"
-            className="parking-jam-car__wheel"
+        <path
+          d={bodyPath}
+          className={`parking-jam-car__focus-ring ${parkingJamToneClassNames.focusRingGap}`}
+        />
+      </g>
+      {/* 縦向きの車でも影が画面の下へ落ちるよう、車体の向きを変える要素の外側で影を付ける。 */}
+      <g className="parking-jam-car__body">
+        <g transform={placement}>
+          {parts.map((part) => (
+            <path
+              key={part.x}
+              d={getParkingJamOutlinePath(part)}
+              className={playPartStyles.touch}
+            />
+          ))}
+          {listWindowPaths(vehicle, halfLength, halfWidth).map((path) => (
+            <path
+              key={path}
+              d={path}
+              className={parkingJamToneClassNames.carWindow}
+            />
+          ))}
+          <path
+            d={bodyPath}
+            className={cn(
+              "parking-jam-car__selected-ring fill-none",
+              playLiftedOutlineClassNames.onLightFace,
+            )}
           />
-          <rect
-            x={x + vehicleWidth * wheelOffsetEnd}
-            y={y - 3}
-            width={vehicleWidth * 0.18}
-            height="7"
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-          <rect
-            x={x + vehicleWidth * wheelOffsetStart}
-            y={y + vehicleHeight - 4}
-            width={vehicleWidth * 0.18}
-            height="7"
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-          <rect
-            x={x + vehicleWidth * wheelOffsetEnd}
-            y={y + vehicleHeight - 4}
-            width={vehicleWidth * 0.18}
-            height="7"
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-        </>
-      ) : (
-        <>
-          <rect
-            x={x - 3}
-            y={y + vehicleHeight * wheelOffsetStart}
-            width="7"
-            height={vehicleHeight * 0.18}
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-          <rect
-            x={x - 3}
-            y={y + vehicleHeight * wheelOffsetEnd}
-            width="7"
-            height={vehicleHeight * 0.18}
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-          <rect
-            x={x + vehicleWidth - 4}
-            y={y + vehicleHeight * wheelOffsetStart}
-            width="7"
-            height={vehicleHeight * 0.18}
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-          <rect
-            x={x + vehicleWidth - 4}
-            y={y + vehicleHeight * wheelOffsetEnd}
-            width="7"
-            height={vehicleHeight * 0.18}
-            rx="3.5"
-            className="parking-jam-car__wheel"
-          />
-        </>
-      )}
-    </g>
+        </g>
+      </g>
+    </>
   );
 }

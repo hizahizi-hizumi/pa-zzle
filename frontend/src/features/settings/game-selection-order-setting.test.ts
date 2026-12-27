@@ -143,10 +143,27 @@ describe("パズルの表示設定", () => {
     expect(window.localStorage.getItem(hiddenStorageKey)).toBeNull();
   });
 
-  test("すべて表示へ戻しても並び順は保持すること", () => {
+  test.each([
+    ["前へ", "d", 0, ["d", "hidden", "a", "c"]],
+    ["後ろへ", "a", 2, ["c", "hidden", "d", "a"]],
+  ])(
+    "表示するゲームを%s動かしても、非表示のゲームの位置を変えないこと",
+    (_, gameId, destination, expected) => {
+      const order = gameSelectionOrderSetting.moveVisibleGame(
+        ["a", "hidden", "c", "d"],
+        ["a", "c", "d"],
+        gameId,
+        destination,
+      );
+
+      expect(order).toEqual(expected);
+    },
+  );
+
+  test("表示に戻しても並び順は保持すること", () => {
     gameSelectionOrderSetting.setOrder(["nanpure", "water-sort"]);
     gameSelectionOrderSetting.setGameHidden("nanpure", true, available);
-    gameSelectionOrderSetting.showAllGames();
+    gameSelectionOrderSetting.setGameHidden("nanpure", false, available);
 
     expect(gameSelectionOrderSetting.getSnapshot()).toEqual([
       "nanpure",

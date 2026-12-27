@@ -48,6 +48,7 @@ describe("SlidePuzzlePlay", () => {
     renderSettingsDialog: () => null,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
 
   function renderPlay(progress: GameProgress, board: readonly number[]) {
@@ -114,6 +115,7 @@ describe("SlidePuzzlePlay", () => {
       ["別の問題", "onStartNewProblem"],
       ["問題選択", "onOpenGameHome"],
       ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
     ] as const;
 
     test.each(menuCases)(
@@ -128,28 +130,6 @@ describe("SlidePuzzlePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
-
-    test("遊び方を自動では開かないこと", () => {
-      const dialog = screen.queryByRole("dialog", {
-        name: "スライドパズルの遊び方",
-      });
-
-      expect(dialog).toBeNull();
-    });
-
-    test("メニューの 遊び方 で遊び方を開くこと", () => {
-      fireEvent.pointerDown(
-        screen.getByRole("button", { name: "その他の操作" }),
-        { button: 0, ctrlKey: false },
-      );
-      fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-
-      const dialog = screen.getByRole("dialog", {
-        name: "スライドパズルの遊び方",
-      });
-
-      expect(dialog).toBeTruthy();
-    });
 
     test("検証情報を渡さなければメニューへ表示しないこと", () => {
       fireEvent.pointerDown(
@@ -225,7 +205,7 @@ describe("SlidePuzzlePlay", () => {
     test("スコアと手数・時間を基準との差つきで表示すること", () => {
       const score = screen.getByText("77点（100点満点）");
       const moveCount = screen.getByText("42手");
-      const moveDelta = screen.getByLabelText("最短手数より多い +12");
+      const moveDelta = screen.getByLabelText("最短手数より多い +12手");
       const elapsedTime = screen.getByText("01:20");
       const timeDelta = screen.getByLabelText("基準時間より長い +00:10");
 

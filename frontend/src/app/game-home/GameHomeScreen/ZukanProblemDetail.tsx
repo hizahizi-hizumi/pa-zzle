@@ -9,13 +9,13 @@ import {
   useState,
 } from "react";
 import { DifficultyLevelPieces } from "@/app/game-home/GameHomeScreen/ZukanProblemDetail/DifficultyLevelPieces";
-import { zukanProblemStatusLabels } from "@/app/game-home/GameHomeScreen/zukan-problem-appearance";
 import { withPlayStartSound } from "@/components/app-decision-sound";
 import { getGameResultStyle } from "@/components/game-result-style";
 import type { ProblemFeature } from "@/components/problem-features";
 import { Button } from "@/components/ui/button";
 import { formatPlayedDate } from "@/features/records/ui/format-played-at";
 import { formatZukanNumber } from "@/features/zukan/ui/zukan-number-format";
+import { zukanProblemStatusLabels } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import {
   getZukanProblemStatus,
   type ZukanProblem,
@@ -26,17 +26,13 @@ import { getGameResultLevel } from "@/games/result";
 import { formatElapsedTime } from "@/lib/format-elapsed-time";
 
 type ZukanProblemDetailProps = {
-  /** 詳細を描いている間の要素。閉じる動きの間も描き、閉じ終えると `null` になる。 */
   ref: RefObject<HTMLElement | null>;
   coveredSheetScrollerRef: RefObject<HTMLElement | null>;
-  /** 選んでいなければ `null` で、詳細を閉じる。 */
   problem: ZukanProblem | null;
   numberDigitCount: number;
-  /** 特徴を求められなければ `null`。 */
   describeProblem: (problem: ZukanProblem) => readonly ProblemFeature[] | null;
   onPlay: (problem: ZukanProblem) => void;
   onClose: () => void;
-  /** 台紙の下端に重ねている高さ（px）が変わったとき。重ねていないときは 0。 */
   onOverlayHeightChange: (height: number) => void;
 };
 
@@ -47,13 +43,12 @@ export function isZukanDetailOverlayingSheet(): boolean {
   return window.matchMedia?.(OVERLAY_MEDIA_QUERY).matches ?? false;
 }
 
-/** 重ねるときに、台紙のスクロール領域の上端から覆わずに残す高さ（px）。台紙の上の余白と、選んだマスを含むマスの3行ほど。 */
+/** 選んだマスを含む数行を覆わず残せる高さにする。 */
 const UNCOVERED_SHEET_HEIGHT_PX = 64;
 
 /** 解いた問題の詳細が収まる高さで、選ぶ問題を変えても縁が動かないようにする。 */
 const MIN_OVERLAY_HEIGHT = "8rem";
 
-/** 低い画面で台紙を覆い尽くさないよう、重ねるときは台紙の上端からマスの数行を覆わない高さに収め、収まらない中身は詳細の中でスクロールさせる。 */
 function limitOverlayHeight(
   element: HTMLElement,
   coverLimit: HTMLElement | null,
@@ -152,7 +147,7 @@ export function ZukanProblemDetail({
     setShownProblem(problem);
   }
   const isClosing = problem === null;
-  // 画面を開いたときに選んでおいた問題は、画面と一緒に出ているものとして滑らせて出さない。一度閉じたら、次からは滑らせる。
+  // 初めから選ばれている問題は画面と一緒に現れるので、詳細の登場演出を重ねない。
   const [entersWithMotion, setEntersWithMotion] = useState(problem === null);
   if (isClosing && !entersWithMotion) {
     setEntersWithMotion(true);
@@ -163,7 +158,6 @@ export function ZukanProblemDetail({
   );
   const reportOverlayHeight = useEffectEvent(onOverlayHeightChange);
 
-  // 閉じる動きの無い幅や動きを減らす設定では、閉じたらすぐ描くのをやめる。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing && (element === null || !hasRunningAnimation(element))) {
@@ -172,7 +166,7 @@ export function ZukanProblemDetail({
   }, [isClosing, ref]);
 
   // 閉じ始めたら重ねていないものとし、閉じる動きと一緒に台紙を下ろせるようにする。
-  // 出した直後の高さは描く前に知らせ、台紙が選んだマスへ一度で寄せられるようにする。以後の高さの変わりは ResizeObserver で追う。
+  // 台紙が選んだマスへ一度で寄せられるよう、初回の高さは描画前に知らせる。
   useLayoutEffect(() => {
     const element = ref.current;
     if (isClosing || element === null) {
@@ -212,12 +206,13 @@ export function ZukanProblemDetail({
 
   return (
     <aside
+      data-screen-content=""
       ref={ref}
       aria-label="選んだ問題"
       onAnimationEnd={handleAnimationEnd}
-      className={`absolute -inset-x-4 bottom-0 z-10 overflow-y-auto overscroll-contain border-t-(length:--border-width-normal) bg-background px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] duration-(--duration-normal) motion-reduce:animate-none sm:-inset-x-6 sm:px-6 lg:static lg:col-start-2 lg:row-start-3 lg:mt-4 lg:min-h-0 lg:animate-none lg:self-start lg:overflow-visible lg:rounded-lg lg:border-0 lg:p-4 ${isClosing ? "pointer-events-none animate-out ease-exit fill-mode-forwards slide-out-to-bottom" : entersWithMotion ? "animate-in ease-enter slide-in-from-bottom" : ""}`}
+      className={`game-home__detail absolute inset-x-0 bottom-0 z-10 overflow-y-auto overscroll-contain border-t-(length:--border-width-normal) bg-background px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] duration-(--duration-normal) motion-reduce:animate-none sm:px-6 lg:static lg:col-start-2 lg:row-start-3 lg:mt-4 lg:flex lg:max-h-[calc(100%-1rem)] lg:min-h-0 lg:animate-none lg:flex-col lg:self-start lg:overflow-hidden lg:rounded-lg lg:border-0 lg:p-4 ${isClosing ? "pointer-events-none animate-out ease-exit fill-mode-forwards slide-out-to-bottom" : entersWithMotion ? "animate-in ease-enter slide-in-from-bottom" : ""}`}
     >
-      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-y-4">
+      <div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-2 lg:mx-0 lg:min-h-0 lg:grid-cols-[minmax(0,1fr)_auto] lg:grid-rows-[auto_minmax(0,1fr)_auto] lg:gap-y-4">
         <div className="min-w-0 lg:col-span-full">
           <p className="flex flex-wrap items-center gap-x-2">
             <span className="flex items-center gap-2">
@@ -247,11 +242,12 @@ export function ZukanProblemDetail({
             遊ぶ
           </Button>
         </div>
-        {/* 閉じるボタンは始める操作と並べる。PC の狭い列では番号と難易度の行に並べると難易度が折り返すので、始める操作の横に置く。 */}
+        {/* PC の狭い列では番号の横に置くと難易度が折り返すため。 */}
         <div className="lg:order-last">
           <Button
             variant="ghost"
             size="icon"
+            touchTarget="expanded"
             aria-label="閉じる"
             onClick={onClose}
           >
@@ -259,8 +255,9 @@ export function ZukanProblemDetail({
           </Button>
         </div>
         {shownProblem.kind === "solved" ? (
-          // 名前と値の組は、スマートフォンでは2組ずつ、PC では1組ずつの列に揃え、組の途中で折り返さない。値の補足（最短手数）は、収まらない幅では値の下へ送る。
-          <dl className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:grid-cols-[auto_minmax(0,1fr)]">
+          <dl // 高さが足りないときは成績だけを送らせ、「遊ぶ」と閉じるをいつも見せる。
+            className="col-span-full grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 text-meta text-muted-foreground tabular-nums min-[360px]:grid-cols-[auto_auto_auto_minmax(0,1fr)] min-[360px]:gap-x-3 lg:max-h-full lg:grid-cols-[auto_minmax(0,1fr)] lg:overflow-y-auto"
+          >
             {listSolvedProblemFacts(shownProblem).map(({ label, value }) => (
               <div
                 key={label}

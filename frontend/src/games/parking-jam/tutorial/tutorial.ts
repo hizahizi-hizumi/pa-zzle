@@ -23,17 +23,16 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 
-export type ParkingJamTutorialRuleId = "straight" | "road" | "planter" | "car";
+export type ParkingJamTutorialRuleId = "straight" | "road" | "pillar" | "car";
 
 export type ParkingJamTutorialAction = ParkingJamMove;
 
-export type ParkingJamTutorialBlocker = "road" | "planter" | "car";
+export type ParkingJamTutorialBlocker = "road" | "pillar" | "car";
 
 export type ParkingJamTutorialStep = TutorialStep<ParkingJamTutorialRuleId> & {
   vehicleId: ParkingJamVehicleId;
-  // どちらへも出られる手順では、手前の道路へ出る向きにする。
   exitDirection: ParkingJamDirection;
-  // 手順で示すルールで出られない手。その手の車と、その手でぶつかるものが、印の車をどう出すかを決める（決め手）。操作を教える手順では `null`。
+  // 手順の決め手を示すため、印の車を出す判断に関係する手を使う。
   ruledOutMove: ParkingJamMove | null;
 };
 
@@ -63,7 +62,7 @@ export type ParkingJamTutorialMove = ParkingJamMove &
 
 export type ParkingJamTutorialBoardState = {
   puzzle: ParkingJamState;
-  // 盤面に反応した手の数。同じ車への動きをやり直す目印に使う。
+  // 同じ車への反応を再始動する目印に使う。
   moveCount: number;
   lastMove: ParkingJamTutorialMove | null;
 };
@@ -73,27 +72,6 @@ type ParkingJamTutorialSituation = TutorialSituation<
   ParkingJamTutorialStep
 >;
 
-/**
- * 6×6の駐車場に8台（うち3台は3マスの長い車）と植え込み1つ。
- *
- * ```text
- *          上の道路: 2〜3列
- *        1 2 3 4 5 6
- *   1    . d . . f f
- *   2    . d . . e e     左の道路: 1〜5行
- *   3    g g g h h h
- *   4    . . . a a .     右の道路: 4〜6行
- *   5    c c c . # .
- *   6    . b b . . .
- *          下の道路: 2〜4列
- * ```
- *
- * - `a`: どちらへも出られる。最初に出させて、操作を教える。
- * - `b`: 左は道路がなく、右へ出る。
- * - `c`: 右は植え込みにぶつかり、左へ出る。
- * - `d`: 下は `g` にぶつかり、上へ出る。`e` の左を塞いでいるので、先に出させる。
- * - 手を離した後: `e`・`f`・`g` は左へ出られる。`h` は右に道路がなく、左は `g` に塞がれているので、`g` を先に出すと読ませる。
- */
 const board: ParkingJamBoard = {
   width: 6,
   height: 6,
@@ -132,7 +110,7 @@ const steps: readonly ParkingJamTutorialStep[] = [
     ruledOutMove: null,
   },
   {
-    message: { headline: "道路につながる向きへ出します", detail: null },
+    message: { headline: "出口のある向きへ出します", detail: null },
     introducedRuleId: "road",
     vehicleId: "b",
     exitDirection: "right",
@@ -140,17 +118,17 @@ const steps: readonly ParkingJamTutorialStep[] = [
   },
   {
     message: {
-      headline: "植え込みにはぶつかります\n植え込みのない向きへ出します",
+      headline: "柱にはぶつかります\n柱のない向きへ出します",
       detail: null,
     },
-    introducedRuleId: "planter",
+    introducedRuleId: "pillar",
     vehicleId: "c",
     exitDirection: "left",
     ruledOutMove: { vehicleId: "c", direction: "right" },
   },
   {
     message: {
-      headline: `植え込みだけでなくほかの車にもぶつかります\n${clearTheWayMessage}`,
+      headline: `柱だけでなくほかの車にもぶつかります\n${clearTheWayMessage}`,
       detail: null,
     },
     introducedRuleId: "car",
@@ -178,7 +156,7 @@ function getParkingJamTutorialGoal(): ParkingJamTutorialBoardState {
 
 const contactBlockers = {
   wall: "road",
-  "fixed-area": "planter",
+  "fixed-area": "pillar",
   vehicle: "car",
 } as const satisfies Record<
   ParkingJamExitContact["blocker"]["kind"],
@@ -315,8 +293,8 @@ function describeFix(fix: ParkingJamTutorialFix | null): string | null {
 }
 
 const violationHeadlines = {
-  road: "この先は道路につながっていません",
-  planter: "植え込みにぶつかりました",
+  road: "この先に出口はありません",
+  pillar: "柱にぶつかりました",
   car: "ほかの車にぶつかりました",
 } as const satisfies Record<ParkingJamTutorialBlocker, string>;
 
@@ -449,13 +427,13 @@ export const parkingJamTutorial: Tutorial<
   ParkingJamTutorialAction
 > = {
   intro: {
-    purpose: "駐車場の車を\nすべて道路へ出すパズルです",
+    purpose: "駐車場の車を\nすべて外へ出すパズルです",
     goalCaption: "駐車場を空にすると完成です",
   },
   rules: [
     { id: "straight", label: "車は前か後ろへ出します" },
-    { id: "road", label: "道路につながる向きへ出します" },
-    { id: "planter", label: "植え込みのない向きへ出します" },
+    { id: "road", label: "出口のある向きへ出します" },
+    { id: "pillar", label: "柱のない向きへ出します" },
     { id: "car", label: "ぶつかる車を先に出します" },
   ],
   steps,

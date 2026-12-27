@@ -2,7 +2,10 @@ import {
   calculateParkingJamPlayScore,
   calculateParkingJamSpeedFullScoreMs,
   calculateParkingJamTimeDeltaMs,
+  PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
   PARKING_JAM_SCORE_MAXIMUMS,
+  PARKING_JAM_SPEED_ZERO_SCORE_RATIO,
+  PARKING_JAM_UNDO_PENALTY,
   type ParkingJamPlayScoreInput,
 } from "@/games/parking-jam/score";
 
@@ -35,7 +38,6 @@ describe("calculateParkingJamTimeDeltaMs", () => {
 });
 
 describe("calculateParkingJamPlayScore", () => {
-  // 基準時間は 5 秒 + 9台 × 3 秒 + 6台 × 3 秒 = 50 秒。
   const speedReference = { vehicleCount: 9, initialBlockedVehicleCount: 6 };
   const speedFullScoreMs = 50_000;
   const perfectInput: ParkingJamPlayScoreInput = {
@@ -190,6 +192,45 @@ describe("calculateParkingJamPlayScore", () => {
         total: 0,
         breakdown: { accuracy: 0, speed: 0, stability: 0 },
       });
+    });
+  });
+
+  describe("遊び方の採点のタブが0点になると言う所の場合", () => {
+    const zeroScoreSpeedReference = {
+      vehicleCount: 3,
+      initialBlockedVehicleCount: 1,
+    };
+    const zeroScoreInput: ParkingJamPlayScoreInput = {
+      speedReference: zeroScoreSpeedReference,
+      elapsedMs:
+        calculateParkingJamSpeedFullScoreMs(zeroScoreSpeedReference) *
+        PARKING_JAM_SPEED_ZERO_SCORE_RATIO,
+      failedMoveCount: PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT,
+      undoCount: Math.ceil(
+        PARKING_JAM_SCORE_MAXIMUMS.stability / PARKING_JAM_UNDO_PENALTY,
+      ),
+      restartCount: 0,
+    };
+    const justBeforeAccuracyZeroInput: ParkingJamPlayScoreInput = {
+      speedReference: zeroScoreSpeedReference,
+      elapsedMs: 0,
+      failedMoveCount: PARKING_JAM_ACCURACY_ZERO_FAILED_MOVE_COUNT - 1,
+      undoCount: 0,
+      restartCount: 0,
+    };
+
+    test("遊び方が0点になると言う回数と倍率で、どの評価も0点になること", () => {
+      const { breakdown } = calculateParkingJamPlayScore(zeroScoreInput);
+
+      expect(breakdown).toEqual({ accuracy: 0, speed: 0, stability: 0 });
+    });
+
+    test("0点になると言う回数の1回手前では、正確さがまだ0点にならないこと", () => {
+      const { breakdown } = calculateParkingJamPlayScore(
+        justBeforeAccuracyZeroInput,
+      );
+
+      expect(breakdown.accuracy).toBeGreaterThan(0);
     });
   });
 });

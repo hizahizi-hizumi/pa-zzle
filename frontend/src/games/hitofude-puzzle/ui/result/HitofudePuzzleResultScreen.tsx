@@ -19,10 +19,6 @@ type HitofudePuzzleResultScreenProps = GamePlayResultScreenProps<
   HitofudePuzzleResult
 >;
 
-/**
- * 内訳はこのプレイの点と操作の回数、基準時間だけにする。問題の作業の量（通るマス・分かれ道・先読み）は、
- * 成績と並べると自分の成績と読み違えられるので、採点基準の基準時間の式の中で、この問題の値として示す。
- */
 function listScoreBreakdown(result: HitofudePuzzleResult) {
   return [
     ...listScoreBreakdownMetrics(result.score, HITOFUDE_PUZZLE_SCORE_MAXIMUMS),
@@ -45,7 +41,6 @@ export function HitofudePuzzleResultScreen({
     <GameResultScreen
       gameName={HITOFUDE_PUZZLE_DISPLAY_NAME}
       difficultyLabel={getDifficultyLabel(difficulty)}
-      // 待った・盤面を戻すの回数は点に入らないので内訳に置き、主な成績は時間と、正確さの元の引き直しにする。
       metrics={[
         createElapsedTimeMetric(result),
         createCountMetric(

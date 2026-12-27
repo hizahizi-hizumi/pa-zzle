@@ -6,22 +6,19 @@ import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 export type GameLevelCard = {
   difficulty: DifficultyLevel;
   problemCount: number;
-  /** 変化をまだ見せていないレベルでは前回の数。 */
   shownSolvedCount: number;
-  /** そのレベルの全問を番号の順に並べる。変化をまだ見せていない問題は前回の状態。 */
   shownStatuses: readonly ZukanProblemStatus[];
   columnCount: number;
   hasUnseenChanges: boolean;
 };
 
 type GameLevelCardsProps = {
-  /** 問題のある難易度だけを、難易度の昇順に並べる。 */
   levels: readonly GameLevelCard[];
 };
 
 export function GameLevelCards({ levels }: GameLevelCardsProps) {
   return (
-    <TabsList layout="card" aria-label="レベル">
+    <TabsList layout="frame-rail" aria-label="レベル" data-screen-content="">
       {levels.map(
         ({
           difficulty,
@@ -35,8 +32,9 @@ export function GameLevelCards({ levels }: GameLevelCardsProps) {
             key={difficulty}
             value={difficulty}
             data-difficulty={difficulty}
+            className="group/level"
           >
-            <span className="relative block">
+            <span className="relative block landscape-phone:w-6 landscape-phone:flex-none">
               <ZukanLevelMosaic
                 shownStatuses={shownStatuses}
                 columnCount={columnCount}
@@ -49,7 +47,7 @@ export function GameLevelCards({ levels }: GameLevelCardsProps) {
                 />
               )}
             </span>
-            <span className="flex flex-col text-meta whitespace-nowrap md:flex-row md:items-baseline md:justify-between md:gap-1">
+            <span className="flex flex-col text-meta whitespace-nowrap md:flex-row md:items-baseline md:justify-between md:gap-1 landscape-phone:flex-row landscape-phone:justify-center landscape-phone:gap-1">
               <span className="font-medium">
                 {getDifficultyLabel(difficulty)}
               </span>

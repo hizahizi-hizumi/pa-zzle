@@ -1,5 +1,7 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createMinesweeperDiagnosticSnapshot } from "@/games/minesweeper/diagnostics";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import { useMinesweeperPlay } from "@/games/minesweeper/play/use-minesweeper-play";
@@ -11,7 +13,6 @@ import {
 import { selectMinesweeperProblemById } from "@/games/minesweeper/problem-selection";
 import { MinesweeperDiagnostics } from "@/games/minesweeper/ui/MinesweeperDiagnostics";
 import { MinesweeperPlay } from "@/games/minesweeper/ui/MinesweeperPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMinesweeperProps = {
   difficulty: MinesweeperDifficulty;
@@ -22,15 +23,12 @@ export function PlayableMinesweeper({
   difficulty,
   problemId,
 }: PlayableMinesweeperProps) {
-  const requestedProblem = selectMinesweeperProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useMinesweeperPlay(
+  const requestedProblem = useRequestedProblem(
+    selectMinesweeperProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useMinesweeperPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: minesweeperCatalogEntry,
     play,
@@ -57,6 +55,8 @@ export function PlayableMinesweeper({
         mistakeCount={play.mistakeCount}
         visibleCells={play.visibleCells}
         operation={play.operation}
+        inputMode={play.inputMode}
+        onChangeInputMode={play.changeInputMode}
         onRevealCell={play.revealCell}
         onToggleFlag={play.toggleFlag}
         onChordCell={play.chordCell}

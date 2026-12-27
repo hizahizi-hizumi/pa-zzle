@@ -4,11 +4,8 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 
-/**
- * 盤面は1マスを1単位とする座標で描く。左上のマスの左上が原点。
- * 外壁は盤面の外側を囲む枠で、その太さもマスの単位で表す。
- */
-export const ICE_FLOOR_MAZE_WALL_THICKNESS = 0.18;
+/** 盤面の端で弾む球が切れないよう、氷の外に空ける幅。 */
+export const ICE_FLOOR_MAZE_BOARD_MARGIN = 0.13;
 
 export type IceFloorMazePoint = { x: number; y: number };
 
@@ -20,14 +17,15 @@ export function getIceFloorMazeCellCenter(
   return { x: x + 0.5, y: y + 0.5 };
 }
 
+/** 盤面の SVG 座標は左上のマスの左上を原点とし、1マスを1単位とする。 */
 export function getIceFloorMazeBoardViewBox(
   board: Pick<IceFloorMazeBoard, "width" | "height">,
 ): { minX: number; minY: number; width: number; height: number } {
   return {
-    minX: -ICE_FLOOR_MAZE_WALL_THICKNESS,
-    minY: -ICE_FLOOR_MAZE_WALL_THICKNESS,
-    width: board.width + ICE_FLOOR_MAZE_WALL_THICKNESS * 2,
-    height: board.height + ICE_FLOOR_MAZE_WALL_THICKNESS * 2,
+    minX: -ICE_FLOOR_MAZE_BOARD_MARGIN,
+    minY: -ICE_FLOOR_MAZE_BOARD_MARGIN,
+    width: board.width + ICE_FLOOR_MAZE_BOARD_MARGIN * 2,
+    height: board.height + ICE_FLOOR_MAZE_BOARD_MARGIN * 2,
   };
 }
 

@@ -7,6 +7,7 @@
 ### リポジトリ全体
 
 ```sh
+bun install --frozen-lockfile # 全パッケージの依存をリポジトリの直下に入れる
 ./scripts/verify.sh # 通常開発環境での全品質検証
 ./scripts/chatgpt-verify.sh <offline-dependencies.tar.zst> # ChatGPT実行環境での全品質検証
 ```
@@ -21,34 +22,41 @@ bun run --cwd frontend test # Vitest の1回実行
 bun run --cwd frontend build # プロダクションビルド
 ```
 
-### Semantic lint
-
-- `tools/semantic-lint` と `.semantic-lint/` は運用を停止している。実行・保守・rule 追加をしない。
-- Repository Snapshot と Offline Dependencies を使う ChatGPT 実行環境では、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
-- Vite を直接使う画面確認では、依存アーティファクトの `frontend/node_modules` を配置し、次を実行する。
-
-```sh
-frontend/node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 127.0.0.1 --port 3000
-```
-
-- ChatGPT環境で画面確認する場合は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
-
 ### Backend
 
 ```sh
-uv run --directory backend pytest # pytest のテスト実行
-uv run --directory backend mypy . # mypy の型チェック
-uv run --directory backend ruff check . # Ruff の静的解析
+bun run --cwd backend dev # API の手元サーバー起動
+bun run --cwd backend check # Biome のチェック
+bun run --cwd backend typecheck # TypeScript の型検査
+bun run --cwd backend test # Vitest の1回実行
 ```
 
-### GitHub Actions
-
-- 外部アクションは `.github/workflows/actions.lock` でコミットに固定する。`uses:` を追加・変更したら lockfile を更新する。
+### Shared
 
 ```sh
-gh extension install github/gh-actions-lock # 初回のみ
-gh actions-lock # 全ワークフローを走査して actions.lock を更新
+bun run --cwd shared check # Biome のチェック
+bun run --cwd shared typecheck # TypeScript の型検査
+bun run --cwd shared test # Vitest の1回実行
 ```
+
+### Problem pools
+
+```sh
+bun run --cwd problem-pools generate <game> --verify # 同梱の問題集の検証（付けないと作り直して上書きする）
+bun run --cwd problem-pools analyze <game> # 問題の分布の分析
+bun run --cwd problem-pools check # Biome のチェック
+bun run --cwd problem-pools typecheck # TypeScript の型検査
+bun run --cwd problem-pools test # Vitest の1回実行
+```
+
+### Semantic lint
+
+- `tools/semantic-lint` と `.semantic-lint/` は運用を停止している。実行・保守・rule 追加をしない。
+
+### ChatGPT 実行環境
+
+- Repository Snapshot と Offline Dependencies を使うときは、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
+- 画面確認は、`docs/開発/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
 
 ## 検証
 
@@ -56,14 +64,77 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
 - 恒久的な検証には、既存のテスト基盤・静的解析・ビルドツールなどの汎用的な検証手段を用いること。
   - 特定の変更や不具合だけを対象とする検証を、再発防止だけを理由に追加しない。
 - 画面変更の確認は、`docs/開発/画面レビュー手順.md` に従って、実際の描画・操作・途中状態・画面遷移・エラーを確認する。
-- 人間の動作確認は、Cloudflare のプレビューURLで行う。仕組みと設定は `frontend/README.md` の「PRプレビュー」を参照。
+- 人間の動作確認は、Cloudflare のプレビューURLで行う。仕組みと設定は `README.md` の「PRプレビュー」を参照。
   - 確認を頼むときは、スキルの手順が別のURLを決めていなければ、Branch Preview URL を渡す。
   - Branch Preview URL は、リモートへ push したブランチの最新コミットのチェック `Workers Builds: pa-zzle` の結果に Preview Alias URL として出ているものをそのまま使う。PR が無くても出る。
   - リモートへ push した後は、そのチェックが終わるまで PO に返信しない。
     - チェックの状態は、確かめるたびにコミットのチェック一覧（`gh api repos/<owner>/<repo>/commits/<sha>/check-runs`）から引き直す。完了すると別の ID のチェックに置き換わる。
-  - push した後は、PO への返信ごとに、末尾へそのセッションで push したブランチごとに1行ずつ `Preview <ブランチ名>: <URL>` を書く。
-    - PR があるブランチは、ブランチ名の代わりに `#<PR番号>` を書く。
-  - チェックが成功以外で終わったときは、URLの代わりにチェックの状態と原因を書く。
+
+## 言葉の使い方
+
+- 返信・質問・報告・サブエージェントへの指示で、常に守る。
+- 読む人は作業の経過もコードも見ていないものとして書く。
+
+### 何が起きるかを書く
+
+- 条件や状態は、短い言葉にまとめず、そのまま書く。
+  - ×「両端が決まったら赤くします」
+  - ○「船の両隣が海か盤面の端になり、もう伸ばせなくなったら赤くします」
+- 画面や動きの話は、何をすると何が見えるかで書く。
+  - ×「決まった時の返しを無くしました」
+  - ○「海を付けたときに出ていた波と音を無くしました」
+- 名詞をつなげず、誰が何をするか、何がどうなるかを動詞で書く。
+  - ×「一覧の印の時機の食い違いを解消」
+  - ○「船を置くとすぐ、一覧にも印が付くようにしました」
+- 「それ」「その区別」で済ませず、指すものを書く。
+  - ×「その区別が必要かを考える」
+  - ○「置いた船を2種類の見た目に分ける必要があるかを考える」
+- 理由は、途中を飛ばさずに書く。
+  - ×「答えを漏らさないためです」
+  - ○「正しい船のときだけ音が鳴ると、音で正解が分かってしまうためです」
+
+### 言葉を選ぶ
+
+- 定着した用語は、和語や造語に替えない。
+  - ×「枝」「版」「正本」 ○「ブランチ」「バージョン」「元のファイル」
+- たとえや大まかな言い方をせず、事実を書く。
+  - ×「作りが半分しか直っていません」
+  - ○「船の見た目だけを変え、一覧の印は前のまま残していました」
+- 同じ物は、最後まで同じ名前で呼ぶ。
+
+### 伝える順番
+
+- 最初の1文で、聞かれたことに答える。経緯はその後に書く。
+- 読む人の判断が変わらないことは書かない。
+- 確認したこと、推測、確認していないことを分けて書く。
+- 決めてほしいことは、何を選ぶと何が変わるかまで書く。
+
+## 作業報告
+
+- PR の作成・変更または push の後は、PO への返信ごとに、末尾へそのセッションで作成・変更した PR と push したブランチの確認先を次の例の形で書く。
+  - PR の最新状態に応じて先頭に 🩶（ドラフト）、🟢（レビュー可能）、🟡（レビュー可能だが最新コミットの CI に失敗あり）、🟣（マージ済み）、🟥（未マージでクローズ）を付ける。
+  - Preview を取得できないときは、状態と原因を書く。
+  - 1件の場合:
+
+    ```md
+    🟢 [#123 設定画面を改善する](PR_URL) ｜ [Preview](PREVIEW_URL)
+    ```
+
+  - 複数件の場合:
+
+    ```md
+    🩶 [#123 設定画面を改善する](PR_URL_1) ｜ [Preview](PREVIEW_URL_1)
+
+    🟢 [#124 問題選択画面を改善する](PR_URL_2) ｜ [Preview](PREVIEW_URL_2)
+
+    🟡 [#127 採点処理を改善する](PR_URL_6) ｜ Preview（ビルド失敗: 型検査エラー）
+
+    🟣 [#125 操作時の表示を修正する](PR_URL_3) ｜ [Preview](PREVIEW_URL_3)
+
+    🟥 [#126 不要な実装を削除する](PR_URL_4) ｜ [Preview](PREVIEW_URL_4)
+
+    fix/other-change ｜ [Preview](PREVIEW_URL_5)
+    ```
 
 ## 文書
 
@@ -75,11 +146,12 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
   - 画面・機能・演出を足す・変える、アプリとゲームの分担を判断する: `APP.md`
   - ゲームを作る・変える: `GAME.md`
   - 画面を足す・変える・レビューする: `docs/プロダクト/画面/` の該当する画面の文書
+  - プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図を作る・変える・レビューする: `PUZZLE-DESIGN.md`。正確な値は `frontend/styles/puzzle.css`
   - UI を作る・変える・レビューする: `DESIGN.md`。正確な値は `frontend/styles/globals.css` の `@theme`
   - 難易度を作る・変える: `docs/パズル/README.md` から難易度文書
   - 決まりを変える・新しく決める前に、関係する過去の意思決定を確かめる: `docs/adr/`（`index.csv` から探す）
 
-- レビューや作業で決めたことは、同じ変更の中で、振る舞いはコードとテストに、守るべき決まりは該当する文書かルールに、将来の意思決定を揃えるべきプロジェクト全体の意思決定は ADR に反映する。
+- レビューや作業で決めたことは、同じ変更の中で、振る舞いはコードとテストに、守るべき決まりは該当する文書かルールに、`docs/adr/README.md` の作成基準を満たす意思決定は ADR に反映する。
 
 - 文書・ルールを直すときは、指摘された箇所への継ぎ足しではなく、全文を読み直して一続きに読める形に書き直す。ADR の本文は書き換えない。
 - 書き終えたら、文脈を引き継がないサブエージェントに全文を読ませ、継ぎ目・重複・ほかの文書との食い違いを指摘させる。
@@ -92,6 +164,17 @@ gh actions-lock # 全ワークフローを走査して actions.lock を更新
 - 確認事項は、番号だけでなく内容を書く。
 - 見た目は、ブラウザで表示したスクリーンショットで確かめてから見せる。
 - ゲームの実装は、文脈を引き継がないサブエージェントに、作る側と遊ぶ側の両方の目線でレビューさせてから見せる。
+- 作ったものをレビュー役・試遊役などに見せて指摘を直すことを繰り返す「見直し」は、最初を含めて2回までにし、2回目を最後の回とする。最後の回の指摘は違反と不具合だけを直して先へ進み、残りは人間に任せる。トークンの費用を抑えるため。
+- 直して測り直す・流し直すことを繰り返す「測り直し」（難易度の検査、上流へ戻ってからの通し直し、検証を通すための直しなど）は、最初に測った後、直して測り直すのを3回までにする。3回で終わらなければ、当たる検査や失敗が最も少ない回の結果を採り、残った検査・失敗を報告に書いて人間に任せる。
+  - 1回の見直しの中で、検査を通すためにする直しは、その回の測り直しとして数える。
+- PO と最終レビューの指摘そのものは、すべて直す。回数の上限は、直した後の確かめ（AI の見直しと検査）にだけかける。指摘1回ごとに、見直しは1回（最後の回）、測り直しは3回までにする。
+- 見直しと測り直しの回数は、前の手順から作り直したとき・作業を再開したとき・新しい作業カードで起動し直されたときも0に戻さない。
+- 上限で残ったものは、スキルが「必ず守る」とするものや PO の指摘でも、未達として報告に書いて先へ進む。
+- `loop-review` のレビューの回数（引数かスクリプトが決める）と、試遊役の1問あたりの操作の上限は、見直しと測り直しの回数に当てはめない。人間の返事やマージで終わる繰り返しと、項目・段・候補のように数の決まった並びを順に回す繰り返しも数えない。
+
+## Issue運用
+
+- Issueの作成・更新・着手・完了判断では `docs/開発/Issue運用.md` を読む。
 
 ## Git運用
 

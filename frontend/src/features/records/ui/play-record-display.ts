@@ -2,8 +2,12 @@ import type {
   PlayRecordDefinition,
   PlayRecordMetricId,
 } from "@/features/records/play-record-definition";
-import { formatDurationInWords } from "@/lib/format-elapsed-time";
 import {
+  formatDurationInWords,
+  formatElapsedTime,
+} from "@/lib/format-elapsed-time";
+import {
+  floorTimeDeltaToSecond,
   formatCountDelta,
   formatElapsedTimeDelta,
 } from "@/lib/format-performance-delta";
@@ -20,8 +24,10 @@ export type PlayRecordMetricDisplay = {
   id: string;
   label: string;
   formatValue: (value: number) => string;
-  /** 自己ベストを更新した幅。良くなった向きの差を0以上の値で受け取る。 */
+  /** `formatValue` が端数を落とすときの、落とした後の値。差を、画面に出す値どうしの差に合わせるために使う。 */
+  toShownValue?: (value: number) => number;
   formatImprovement: (amount: number) => string;
+  formatGap: (amount: number) => string;
   referenceValue?: number;
   axis?: PlayRecordMetricAxisDisplay;
 };
@@ -42,9 +48,6 @@ type PlayRecordDisplaySource<Definition extends PlayRecordDefinition> = Omit<
   metrics: Record<PlayRecordMetricId<Definition>, PlayRecordMetricPresentation>;
 };
 
-/**
- * 指標は記録定義の並び順で表示する。
- */
 export function createPlayRecordDisplay<
   Definition extends PlayRecordDefinition,
 >({
@@ -69,7 +72,7 @@ export function getPlayRecordMetricDisplay(
   return display.metrics.find((metric) => metric.id === metricId);
 }
 
-type PlayRecordCountUnit = "回" | "手" | "本" | "マス";
+type PlayRecordCountUnit = "回" | "手" | "個" | "本" | "台" | "マス";
 
 export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
   label: "スコア",
@@ -79,6 +82,9 @@ export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
   formatImprovement(amount: number) {
     return `+${amount}点`;
   },
+  formatGap(amount: number) {
+    return `${amount}点`;
+  },
   referenceValue: 100,
   axis: { kind: "integer", minimum: 0, maximum: 100 },
 };
@@ -86,15 +92,15 @@ export const playScoreMetricPresentation: PlayRecordMetricPresentation = {
 export const timeDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "基準時間との差",
   formatValue: formatElapsedTimeDelta,
+  toShownValue: floorTimeDeltaToSecond,
   formatImprovement(amount: number) {
-    const wholeSecondsMs = Math.floor(amount / 1_000) * 1_000;
-    return `${formatDurationInWords(wholeSecondsMs)}短縮`;
+    return `${formatDurationInWords(amount)}短縮`;
   },
+  formatGap: formatElapsedTime,
   referenceValue: 0,
   axis: { kind: "duration-ms" },
 };
 
-/** 少ないほど良い回数。 */
 export function createCountMetricPresentation(
   label: string,
   unit: PlayRecordCountUnit,
@@ -107,6 +113,9 @@ export function createCountMetricPresentation(
     formatImprovement(amount: number) {
       return `${amount}${unit}減`;
     },
+    formatGap(amount: number) {
+      return `${amount}${unit}`;
+    },
     referenceValue: 0,
     axis: { kind: "integer", minimum: 0 },
   };
@@ -114,9 +123,14 @@ export function createCountMetricPresentation(
 
 export const moveDeltaMetricPresentation: PlayRecordMetricPresentation = {
   label: "最短手数との差",
-  formatValue: formatCountDelta,
+  formatValue(value: number) {
+    return `${formatCountDelta(value)}手`;
+  },
   formatImprovement(amount: number) {
     return `${amount}手減`;
+  },
+  formatGap(amount: number) {
+    return `${amount}手`;
   },
   referenceValue: 0,
   axis: { kind: "integer", minimum: 0 },

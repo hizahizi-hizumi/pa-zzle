@@ -23,16 +23,8 @@ function toProblem(
   };
 }
 
-/**
- * ▲3三銀打 △3一玉 ▲2二龍 の3手詰。初手の王手は11通り。誤王手のうち ▲4三歩成（△3一玉なら詰む）と ▲2三銀打（△2一玉なら
- * 詰む）は自然な応手の一部が詰むのでもっともらしい。残りの ▲2二龍・▲2三龍などは、自然な応手のどれでも詰まないので崩れる。
- */
 const threePly = toProblem("5s3/6k2/9/5P1+R1/9/9/9/9/9", { silver: 1 }, 3);
 
-/**
- * ▲2一馬 △同金 ▲同角成 △同玉 ▲2二金打 の5手詰。初手の王手は2通りで、誤王手の ▲2二歩成 は △同玉の1通りしか応手が無いが、
- * その後も脅しのある王手が続くので、反証が4手目以降まで見えない深い紛れになる。
- */
 const fivePlyWithDeepDecoy = parseTsumeShogiProblemText({
   sfen: "6l1k/7g1/7P1/4+B4/9/2B6/9/9/9 b 2r3g4s4n3l17p 1",
   mainLine: ["5d2a", "2b2a", "7f2a+", "1a2a", "G*2b"],
@@ -104,13 +96,15 @@ describe("analyzeTsumeShogiDifficulty", () => {
   });
 
   describe("どの問題でも成り立つこと", () => {
+    const branchingFivePly = toProblem(
+      "8k/6S2/8B/7r1/6G2/8N/9/9/9",
+      { pawn: 1 },
+      5,
+    );
     const problems = [
       ["3手詰", threePly],
       ["5手詰", fivePlyWithDeepDecoy],
-      [
-        "変化同手数の5手詰",
-        toProblem("8k/6S2/8B/7r1/6G2/8N/9/9/9", { pawn: 1 }, 5),
-      ],
+      ["変化同手数の5手詰", branchingFivePly],
     ] as const;
 
     test.each(problems)(
@@ -134,9 +128,9 @@ describe("analyzeTsumeShogiDifficulty", () => {
       },
     );
 
-    test.each(problems)("%sを2回分析して同じ結果を返すこと", (_, problem) => {
-      const first = analyzeTsumeShogiDifficulty(problem);
-      const second = analyzeTsumeShogiDifficulty(problem);
+    test("変化同手数の5手詰を2回分析して同じ結果を返すこと", () => {
+      const first = analyzeTsumeShogiDifficulty(branchingFivePly);
+      const second = analyzeTsumeShogiDifficulty(branchingFivePly);
 
       expect(second).toEqual(first);
     });

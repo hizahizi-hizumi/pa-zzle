@@ -28,11 +28,11 @@ const goal = createTakuzuExampleBoard(goalFigure);
 const givenCount = goal.givens.cells.filter((cell) => cell !== null).length;
 const tileCount = goal.board.cells.filter((cell) => cell !== null).length;
 
-/** ゴールの盤面の絵に描かれているタイルの数。 */
+/** ゴールの盤面の絵に描かれている数字の数。空いたマスの絵は入力を待つ下線だけで、数字の画素のまとまりを持たない。 */
 function countDrawnTiles(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll("svg").length;
+    .querySelectorAll("[data-takuzu-digit]").length;
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -41,10 +41,7 @@ function getReplayButton(): HTMLButtonElement {
   });
 }
 
-/**
- * 埋めている途中とクリア演出の途中にだけ盤面に重ねる、最後の姿まで飛ばす所。
- * 指とマウスだけで受け、読み上げには出さないので、名前で探す。
- */
+/** 読み上げ対象外なので role ではなくラベルで検索する。 */
 function querySkipTarget(): HTMLElement | null {
   return screen.queryByLabelText("埋め終えた姿まで飛ばす");
 }
@@ -55,12 +52,18 @@ function advance(ms: number): void {
   });
 }
 
-/** クリア演出の動き。既定では終わらないまま、止められたことだけを記録する。 */
 const cancel = vi.fn();
 function createUnfinishedAnimation(): Animation {
   return { finished: new Promise(() => {}), cancel } as unknown as Animation;
 }
 const animate = vi.fn(createUnfinishedAnimation);
+
+function countClearWaveAnimations(): number {
+  return animate.mock.contexts.filter(
+    (element) =>
+      element instanceof Element && element.matches("[data-clear-light]"),
+  ).length;
+}
 
 beforeEach(() => {
   cancel.mockClear();
@@ -78,19 +81,19 @@ afterEach(() => {
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback goal={goalFigure} />);
     });
 
-    test("始まりの盤面の最初からあるタイルだけを見せ、見せ直すボタンを出さないこと", () => {
+    test("始まりの盤面の最初からある数字だけを見せ、見せ直すボタンを出さないこと", () => {
       const drawn = countDrawnTiles();
 
       expect(drawn).toBe(givenCount);
       expect(getReplayButton().disabled).toBe(true);
     });
 
-    test("始まりの盤面を見せた後、置いたタイルを1枚ずつ置いていくこと", () => {
+    test("始まりの盤面を見せた後、空きのマスに数字を1つずつ入れていくこと", () => {
       advance(GOAL_START_HOLD_MS + GOAL_PLACE_INTERVAL_MS);
 
       expect(countDrawnTiles()).toBe(givenCount + 1);
@@ -140,7 +143,7 @@ describe("GoalPlayback", () => {
       test("その後、クリア演出を再生しないこと", () => {
         advance(GOAL_START_HOLD_MS + (tileCount + 4) * GOAL_PLACE_INTERVAL_MS);
 
-        expect(animate).not.toHaveBeenCalled();
+        expect(countClearWaveAnimations()).toBe(0);
         expect(countDrawnTiles()).toBe(tileCount);
       });
     });
@@ -151,12 +154,12 @@ describe("GoalPlayback", () => {
       });
 
       test("盤面を押すと、クリア演出を止め、埋め終えた姿のまま盤面を押す所を消すこと", () => {
-        const startedAnimations = animate.mock.results.length;
+        const startedAnimations = countClearWaveAnimations();
 
         fireEvent.click(querySkipTarget() as HTMLElement);
 
-        expect(startedAnimations).toBe(tileCount);
-        expect(cancel).toHaveBeenCalledTimes(tileCount);
+        expect(startedAnimations).toBe(1);
+        expect(cancel).toHaveBeenCalledOnce();
         expect(countDrawnTiles()).toBe(tileCount);
         expect(querySkipTarget()).toBeNull();
       });
@@ -173,7 +176,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback goal={goalFigure} />);
     });

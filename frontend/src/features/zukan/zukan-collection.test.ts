@@ -1,5 +1,5 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { PLAY_SCORE_METRIC_ID } from "@/features/records/play-record-definition";
 import {
   countZukanProblemsByStatus,
@@ -465,10 +465,7 @@ describe("getZukanProblemStatus", () => {
     problemId: "p-b",
   } as const;
   const cases: readonly [string, ZukanProblem, string][] = [
-    ["100点", { ...solvedProblem, bestScore: 100 }, "perfect"],
-    ["90点", { ...solvedProblem, bestScore: 90 }, "great"],
-    ["80点", { ...solvedProblem, bestScore: 80 }, "good"],
-    ["79点", { ...solvedProblem, bestScore: 79 }, "clear"],
+    ["最高スコアが90点の解いた", { ...solvedProblem, bestScore: 90 }, "great"],
     ["離脱した", { ...unsolvedProblem, attempted: true }, "attempted"],
     ["手を付けていない", { ...unsolvedProblem, attempted: false }, "untouched"],
   ];

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ぬりかべ">
+  <path d="M46 18V102M74 18V102M18 46H102M18 74H102" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <clipPath id="nurikabe-pictogram-sea"><path d="M46 18L74 18L74 74L18 74L18 46L46 46Z"/></clipPath>
+  <path d="M25 18L-59 102M32 18L-52 102M39 18L-45 102M46 18L-38 102M53 18L-31 102M60 18L-24 102M67 18L-17 102M74 18L-10 102M81 18L-3 102M88 18L4 102M95 18L11 102M102 18L18 102M109 18L25 102M116 18L32 102M123 18L39 102M130 18L46 102M137 18L53 102M144 18L60 102M151 18L67 102M158 18L74 102M165 18L81 102M172 18L88 102M179 18L95 102" clip-path="url(#nurikabe-pictogram-sea)" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2"/>
+  <path d="M46 18L74 18L74 74L18 74L18 46L46 46Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2"/>
+  <path d="M340 0V574H338L90 427L50 549L340 730H483V0Z" transform="matrix(0.02466 0 0 -0.02466 25.429 41.000)" fill="var(--game-pictogram-strong)"/>
+  <path d="M286 -10Q222 -10 171.5 2.0Q121 14 72 38L105 155Q155 131 195.0 120.5Q235 110 279 110Q363 110 407.5 144.5Q452 179 452 244Q452 299 419.5 327.5Q387 356 326 356Q291 356 267.5 344.5Q244 333 222 305H92L115 730H561V610H241L232 446H234Q263 459 290.0 465.0Q317 471 350 471Q466 471 530.5 410.0Q595 349 595 238Q595 118 515.5 54.0Q436 -10 286 -10Z" transform="matrix(0.02432 0 0 -0.02432 79.888 96.757)" fill="var(--game-pictogram-strong)"/>
+  <rect x="18" y="18" width="84" height="84" rx="2" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+</svg>

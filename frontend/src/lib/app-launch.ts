@@ -101,7 +101,6 @@ function setTitle(next: AppLaunchTitle) {
   }
 }
 
-// 画面のテストで、開き方ごとに始め直すために使う。
 function resetAppLaunch() {
   stopWaitingForSounds?.();
   launched = false;

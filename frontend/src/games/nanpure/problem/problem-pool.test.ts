@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { generateNanpureProblem } from "@/games/nanpure/problem/generator";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
@@ -10,7 +11,6 @@ import {
   toNanpurePooledProblem,
   toNanpurePoolIdentity,
 } from "@/games/nanpure/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 const { problem } = generateNanpureProblem(
   createNanpureProblemIdentity("naked-single", 0),
@@ -22,6 +22,29 @@ describe("encodeNanpurePoolProblem", () => {
 
     expect(encoded).toMatch(/^[1-9]{81}[0-9a-f]{21}$/);
     expect(encoded.slice(0, 81)).toBe(problem.solution.join(""));
+  });
+});
+
+describe("問題集のヒントの保存形式", () => {
+  const clueIndices = [0, 2, 3, 4, 79, 80];
+  const fixedProblem = {
+    solution: problem.solution,
+    clues: problem.solution.map((digit, index) =>
+      clueIndices.includes(index) ? digit : null,
+    ),
+  };
+  const encoded = `${problem.solution.join("")}b80000000000000000018`;
+
+  test("先頭のマスを最上位ビットとし末尾の余りを0で埋めること", () => {
+    const actual = encodeNanpurePoolProblem(fixedProblem);
+
+    expect(actual).toBe(encoded);
+  });
+
+  test("保存済みのビット順からヒントを復元すること", () => {
+    const decoded = decodeNanpurePoolProblem(encoded);
+
+    expect(decoded).toEqual(fixedProblem);
   });
 });
 

@@ -17,7 +17,7 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/GoalPlayback";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
@@ -28,14 +28,12 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
 
 const { GOAL_START_HOLD_MS, GOAL_SLIDE_INTERVAL_MS, goalOperations } = _private;
 
-/** 終わらないクリアの波。完了は、波を返し終えたことを待つ間に飛ばす操作で確かめる。 */
 const animate = vi.fn(function createFinishedAnimation(): Animation {
   return {
     finished: Promise.resolve(),
@@ -43,7 +41,6 @@ const animate = vi.fn(function createFinishedAnimation(): Animation {
   } as unknown as Animation;
 });
 
-/** 始まりの盤面から、本番の遷移で `count` 手スライドさせた盤面。 */
 function slideGoalTiles(count: number): SlidePuzzleBoard {
   return goalFigure.tappedTiles
     .slice(0, count)
@@ -84,7 +81,7 @@ const lastStepAt =
   GOAL_START_HOLD_MS + (stepCount - 1) * GOAL_SLIDE_INTERVAL_MS;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   animate.mockClear();
   Element.prototype.animate = animate as unknown as Element["animate"];
 });
@@ -94,7 +91,6 @@ afterEach(() => {
   vi.useRealTimers();
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
@@ -117,7 +113,7 @@ describe("GoalPlayback", () => {
       expect(boards).toEqual(firstBoards);
     });
 
-    test("最後の手で完成し、本番のクリアの波を返し終えてから見せ直すボタンを出し、音は鳴らさないこと", async () => {
+    test("最後の手で完成し、本番の円が閉じる動きを返し終えてから見せ直すボタンを出し、音は鳴らさないこと", async () => {
       await advance(lastStepAt);
       const disabledBeforeClear = getReplayButton().disabled;
       await advance(1000);
@@ -126,36 +122,44 @@ describe("GoalPlayback", () => {
       const disabledAfterClear = getReplayButton().disabled;
 
       expect(board).toEqual(solvedBoard);
-      expect(animate).toHaveBeenCalledTimes(8);
+      expect(animate).toHaveBeenCalled();
       expect(disabledBeforeClear).toBe(true);
       expect(disabledAfterClear).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
-    test("並べている途中に盤面を押すと、完成した姿へ飛ばして見せ直すボタンを出すこと", async () => {
-      await advance(GOAL_START_HOLD_MS);
-      fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
+    describe("並べている途中の場合", () => {
+      beforeEach(async () => {
+        await advance(GOAL_START_HOLD_MS);
+      });
 
-      const board = readGoalBoard();
-      const disabled = getReplayButton().disabled;
+      test("盤面を押すと、完成した姿へ飛ばして見せ直すボタンを出すこと", () => {
+        fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
 
-      expect(board).toEqual(solvedBoard);
-      expect(animate).not.toHaveBeenCalled();
-      expect(disabled).toBe(false);
+        const board = readGoalBoard();
+        const disabled = getReplayButton().disabled;
+
+        expect(board).toEqual(solvedBoard);
+        expect(animate).not.toHaveBeenCalled();
+        expect(disabled).toBe(false);
+      });
     });
 
-    test("見せ直すボタンで、始まりの盤面からもう一度並べること", async () => {
-      await advance(lastStepAt);
-      await advance(1000);
-      fireEvent.click(getReplayButton());
-      const restarted = readGoalBoard();
-      await advance(GOAL_START_HOLD_MS);
+    describe("完成した姿を見せている場合", () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByLabelText("完成した姿まで飛ばす"));
+      });
 
-      const board = readGoalBoard();
+      test("見せ直すボタンで、始まりの盤面からもう一度並べること", async () => {
+        fireEvent.click(getReplayButton());
+        const restarted = readGoalBoard();
+        await advance(GOAL_START_HOLD_MS);
 
-      expect(restarted).toEqual(firstBoards[0]);
-      expect(board).toEqual(firstBoards[1]);
+        const board = readGoalBoard();
+
+        expect(restarted).toEqual(firstBoards[0]);
+        expect(board).toEqual(firstBoards[1]);
+      });
     });
   });
 

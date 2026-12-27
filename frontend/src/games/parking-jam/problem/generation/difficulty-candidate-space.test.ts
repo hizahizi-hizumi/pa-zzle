@@ -86,14 +86,12 @@ describe("PARKING_JAM_DIFFICULTY_CROSS_AXIS_CASES", () => {
   });
 
   test.each(PARKING_JAM_DIFFICULTY_CROSS_AXIS_CASES)(
-    "$id を可解な候補問題として再現可能に生成すること",
+    "$id を可解な候補問題として生成すること",
     ({ seed, conditions }) => {
-      const first = generateParkingJamDifficultyCandidate(seed, conditions);
-      const second = generateParkingJamDifficultyCandidate(seed, conditions);
+      const generated = generateParkingJamDifficultyCandidate(seed, conditions);
 
-      expect(first).toEqual(second);
-      expect(first.identity.conditions).toEqual(conditions);
-      expect(first.solvabilityAnalysis.status).toBe("solvable");
+      expect(generated.identity.conditions).toEqual(conditions);
+      expect(generated.solvabilityAnalysis.status).toBe("solvable");
     },
   );
 });

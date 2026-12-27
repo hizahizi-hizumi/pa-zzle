@@ -17,7 +17,6 @@ function mirrorUpDown({ x, y }: Point, _width: number, height: number): Point {
   return { x, y: height - 1 - y };
 }
 
-/** 正方形の盤面だけで形を保つ。 */
 function rotateClockwise({ x, y }: Point, width: number): Point {
   return { x: width - 1 - y, y: x };
 }
@@ -80,7 +79,6 @@ function transformProblem(
   };
 }
 
-/** 先頭は元の問題と同じ。 */
 export function listIceFloorMazeSymmetries(
   problem: IceFloorMazeProblem,
 ): IceFloorMazeProblem[] {
@@ -113,7 +111,6 @@ function formatSymmetryKey(problem: IceFloorMazeProblem): string {
   ].join(":");
 }
 
-/** 回転・反転で重なる問題に共通の正規化キー。 */
 export function getIceFloorMazeSymmetryKey(
   problem: IceFloorMazeProblem,
 ): string {

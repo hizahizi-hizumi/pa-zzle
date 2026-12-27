@@ -2,13 +2,22 @@ import { routes } from "@generouted/react-router";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
+import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
-
-// 生成されたルート表をそのまま使い、ルートの一致からレイアウトと見つからない画面を選ぶ流れを通す。
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,
+}));
+vi.mock("@/lib/feature-flags", () => ({
+  isFeatureEnabled: (flag: string) => flag !== "/puzzles/takuzu",
+  isFeatureUnreleased: () => false,
+}));
+
+vi.mock("@/views/GameHowToView", () => ({
+  GameHowToView(): never {
+    throw new Error("broken screen");
+  },
 }));
 
 type AppRouter = ReturnType<typeof createMemoryRouter>;
@@ -55,7 +64,7 @@ afterEach(() => {
 describe("AppPage", () => {
   describe("ページを持たないディレクトリのルートで終わるURLの場合", () => {
     beforeEach(() => {
-      renderAppAt("/puzzles/unknown-game");
+      renderAppAt("/puzzles/water-sort/play");
     });
 
     test("見つからない画面を出すこと", () => {
@@ -68,6 +77,42 @@ describe("AppPage", () => {
   describe("どのルートにも一致しないURLの場合", () => {
     beforeEach(() => {
       renderAppAt("/missing/page");
+    });
+
+    test("見つからない画面を出すこと", () => {
+      const heading = screen.getByRole("heading", { name: notFoundHeading });
+
+      expect(heading).toBeTruthy();
+    });
+  });
+
+  describe.each([
+    ["ホーム", "/puzzles/unknown-game"],
+    ["プレイ画面", "/puzzles/unknown-game/play/problem-1"],
+  ])("無いゲームの%sのURLの場合", (_, path) => {
+    beforeEach(() => {
+      renderAppAt(path);
+    });
+
+    test("見つからない画面を出すこと", () => {
+      const heading = screen.getByRole("heading", { name: notFoundHeading });
+
+      expect(heading).toBeTruthy();
+    });
+  });
+
+  describe.each([
+    ["ホーム", takuzuCatalogEntry.homePath],
+    [
+      "プレイ画面",
+      `/puzzles/takuzu/play/${takuzuCatalogEntry.listPoolProblemIds("1")[0]}`,
+    ],
+    ["遊び方", "/puzzles/takuzu/how-to"],
+    ["チュートリアル", "/puzzles/takuzu/tutorial"],
+    ["結果", "/puzzles/takuzu/result/record-1"],
+  ])("隠しているゲームの%sのURLの場合", (_, path) => {
+    beforeEach(() => {
+      renderAppAt(path);
     });
 
     test("見つからない画面を出すこと", () => {
@@ -91,6 +136,19 @@ describe("AppPage", () => {
     });
   });
 
+  describe("画面を描いている途中で例外が出た場合", () => {
+    beforeEach(() => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      renderAppAt("/puzzles/water-sort/how-to");
+    });
+
+    test("画面を表示できなかったことを出すこと", () => {
+      const message = screen.getByText("画面を表示できませんでした");
+
+      expect(message).toBeTruthy();
+    });
+  });
+
   describe("記録画面のURLの場合", () => {
     beforeEach(() => {
       renderAppAt("/records");
@@ -102,17 +160,5 @@ describe("AppPage", () => {
       expect(main.className).toContain(containedClassName);
       expect(main.className).not.toContain(viewportClassName);
     });
-  });
-});
-
-describe("廃止した図鑑のURLの場合", () => {
-  beforeEach(() => {
-    renderAppAt(`${waterSortCatalogEntry.homePath}/zukan`);
-  });
-
-  test("旧URLの転送先を設けず、見つからない画面を表示すること", () => {
-    const heading = screen.getByRole("heading", { name: notFoundHeading });
-
-    expect(heading).toBeTruthy();
   });
 });

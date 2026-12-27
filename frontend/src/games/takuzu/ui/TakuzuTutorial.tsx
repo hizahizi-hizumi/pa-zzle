@@ -6,8 +6,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/takuzu/assets/pictogram.svg?raw";
-import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
 import {
   getTakuzuLineCellIndices,
@@ -37,9 +35,10 @@ import {
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
-import { TakuzuGround } from "@/games/takuzu/ui/TakuzuGround";
+import { getFittedTerminalBoardStyle } from "@/games/takuzu/ui/board/terminal-geometry";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
+import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 import { useTakuzuSoundEffects } from "@/games/takuzu/ui/use-takuzu-sound-effects";
 import {
   completeTutorial,
@@ -54,8 +53,8 @@ import {
 
 type TakuzuTutorialProps = {
   open: boolean;
-  /** ゲームのホームから開いたときだけ渡す。渡さなければプレイ中に開いたとみなす。 */
   playStart?: TutorialPlayStart;
+  initialProgress?: TakuzuTutorialProgress;
   onClose: () => void;
 };
 
@@ -64,32 +63,24 @@ type TakuzuTutorialProgress = TutorialProgress<
   TakuzuTutorialBoardState
 >;
 
-/**
- * 空き→四角→丸と切り替える途中の四角が一瞬だけ違反になっても一言が替わらないよう、違反が続いたときだけ応える。
- * 盤面の違反の印の遅れ（240ms）より長く取り、ゆっくり続けて押す間隔（300〜400ms）でも出ず、手を止めればすぐ分かる長さにする。
- */
+/** 盤面の外に出る列の違反の印が、上の進み具合や下の題名に付かないよう、盤面の上と下に空ける長さ。 */
+const BOARD_BLOCK_MARGIN = "0.175rem";
+
 const VIOLATION_REACTION_DELAY_MS = 500;
 
-// 教わったばかりの2回タップを、確かめながらゆっくり押す間隔でも出ないよう、違反の一言と揺れより長く取る。
 const TOWARD_STEP_VIOLATION_REVEAL_DELAY_MS = 1000;
 
-/** 置いたマスへの応えと決め手を残して見せてから、次の印とその決め手に替える。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
-/** 2マスを自分で埋める手順で、手が止まってから指を出すまでの間。 */
 const IDLE_HINT_DELAY_MS = 4000;
 
 const goalBoardState = takuzuTutorial.goal();
 
-/** 手を引いている間に印の無いマスを押されたときの、印の押し直し。 */
 type TakuzuTutorialRecall = {
-  /** 押されるたびに増やし、続けて押されても押し直す。 */
   id: number;
-  /** 押されたときの進行。手が進んだら押し直しを終える。 */
   progress: TakuzuTutorialProgress;
 };
 
-/** 本番と同じ効果音を、本番のプレイの進行に当てはめて鳴らす。解けた盤面の演出の間が、本番の完成演出の間に当たる。 */
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -97,7 +88,6 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/** 手を離した後に手がかりを求められるか。違反がある間は、直すことに向かわせるため求めさせない。 */
 function canRequestHint(progress: TakuzuTutorialProgress): boolean {
   const { lastMove } = progress.boardState;
   return (
@@ -105,7 +95,6 @@ function canRequestHint(progress: TakuzuTutorialProgress): boolean {
   );
 }
 
-/** 印は手を置くたびには付け直さず、押し直すとき（`recallId`）だけ線を濃くする。 */
 function getCellCues(
   state: TakuzuTutorialBoardState,
   hintCellIndices: readonly number[],
@@ -119,7 +108,6 @@ function getCellCues(
         cellIndex,
         kind: recallId === null ? "hint" : "recall",
         id: recallId ?? 0,
-        // 指は1本だけにして、置く順を迷わせない。
         pointed: pointed && order === 0,
       }),
     ),
@@ -154,10 +142,11 @@ function listViolatingCellIndices(
 export function TakuzuTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: TakuzuTutorialProps) {
-  const [progress, setProgress] = useState<TakuzuTutorialProgress>(() =>
-    startTutorial(takuzuTutorial),
+  const [progress, setProgress] = useState<TakuzuTutorialProgress>(
+    () => initialProgress ?? startTutorial(takuzuTutorial),
   );
   const [idleProgress, setIdleProgress] =
     useState<TakuzuTutorialProgress | null>(null);
@@ -170,7 +159,6 @@ export function TakuzuTutorial({
   const [recall, setRecall] = useState<TakuzuTutorialRecall | null>(null);
   const [lingerEndedProgress, setLingerEndedProgress] =
     useState<TakuzuTutorialProgress | null>(null);
-  // 手順を終えた手の進行と、その手の前の進行。置いたマスと決め手を残して見せる間は、一言も終えた手順のままにする。
   const [finishedStep, setFinishedStep] = useState<{
     progress: TakuzuTutorialProgress;
     previous: TakuzuTutorialProgress;
@@ -196,7 +184,6 @@ export function TakuzuTutorial({
     towardStepSettled,
   );
 
-  // ルールを教える手順を終えたら、置いたマスと決め手を少し残して見せてから、次の手順か手を離した後へ替える。
   const finishedSituation =
     progress.phase === "playing" && finishedStep?.progress === progress
       ? getTutorialSituation(takuzuTutorial, finishedStep.previous)
@@ -205,7 +192,6 @@ export function TakuzuTutorial({
     finishedSituation?.step?.lesson && lingerEndedProgress !== progress
       ? finishedSituation.step
       : null;
-  // 2マスを自分で埋める手順は、手が止まったら指を出して、最初の1手を助ける。
   const choosingStepCells =
     guiding && (situation.step?.cellIndices.length ?? 0) > 1;
   const idleHintDelayMs =
@@ -213,7 +199,6 @@ export function TakuzuTutorial({
       ? IDLE_HINT_DELAY_MS
       : null;
   const idle = idleHintDelayMs !== null && idleProgress === progress;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable =
     !guiding && lingeringStep === null && canRequestHint(progress);
   const idleHint =
@@ -222,7 +207,6 @@ export function TakuzuTutorial({
       : null;
   const stepCueShown =
     progress.phase === "playing" && guiding && lingeringStep === null;
-  // 手を離した後に違反が続いたら、直す所を迷わせないよう、置き直すマスに印を付ける。
   const violationFixCellIndex =
     !guiding && violationSettled
       ? findTakuzuTutorialViolationFixCellIndex(situation, boardState)
@@ -234,7 +218,6 @@ export function TakuzuTutorial({
       : violationFixCellIndex !== null
         ? [violationFixCellIndex]
         : [];
-  // 押すマスが1つに決まる手順だけ、すぐ指で指す。2マスを自分で選んで埋める手順は、手が止まるまで印だけにして、順番と形を決めさせる。
   const pointed = stepCueShown && (!choosingStepCells || idle);
 
   useTakuzuSoundEffects(
@@ -280,7 +263,6 @@ export function TakuzuTutorial({
     }
   }
 
-  /** 手の後、盤面が変わらないまま `delayMs` が過ぎたら、その手の進行を `settle` に渡す。 */
   function scheduleReaction(
     next: TakuzuTutorialProgress,
     delayMs: number,
@@ -310,7 +292,6 @@ export function TakuzuTutorial({
     setOperation({ ...notice, id: operationIdRef.current });
   }
 
-  /** 印の無いマスを押されたら、赤は使わず、印の線を短く濃くして目を向けさせる。 */
   function recallHint(): void {
     setRecall((current) => ({ id: (current?.id ?? 0) + 1, progress }));
   }
@@ -381,13 +362,11 @@ export function TakuzuTutorial({
     setProgress(startTutorial(takuzuTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
   }
 
-  // 終えたかどうかは残さないので、閉じたら次に開いたとき入口から始まるようにする。
   function handleClose(): void {
     restart();
     onClose();
@@ -400,10 +379,6 @@ export function TakuzuTutorial({
 
   const spotlitCellIndices = getSpotlitCellIndices();
 
-  /**
-   * 見せる物が無ければ `null` で、覆わない。
-   * - ルールに合わないところのマスは、どこがルールに当たっているかを読めるよう抜く。手を離した後は、巡回の途中で瞬かないよう、違反が続いたときだけ抜く。
-   */
   function getSpotlitCellIndices(): number[] | null {
     if (progress.phase !== "playing") {
       return null;
@@ -436,7 +411,6 @@ export function TakuzuTutorial({
     return cellIndices.length === 0 ? null : cellIndices;
   }
 
-  /** 始めの盤面の場面では、解き終えた盤面から置いたタイルを消し、消し終えたら始めの盤面に替える。 */
   function renderBoard({
     scene,
     playing,
@@ -445,9 +419,21 @@ export function TakuzuTutorial({
     const goalShown = scene === "goal" || (scene === "start" && playing);
     const shownBoardState = goalShown ? goalBoardState : boardState;
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)]">
+      <div
+        style={{
+          ...getFittedTerminalBoardStyle(shownBoardState.board.size, {
+            maxWidth: "28.5rem",
+            blockSpace: `2 * ${BOARD_BLOCK_MARGIN}`,
+          }),
+          marginBlock: BOARD_BLOCK_MARGIN,
+        }}
+      >
         <TakuzuClearAnimation
           active={progress.phase === "solved" || (scene === "goal" && playing)}
+          cleared={
+            progress.phase === "solved" || progress.phase === "completed"
+          }
+          size={shownBoardState.board.size}
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }
@@ -468,7 +454,6 @@ export function TakuzuTutorial({
               interactionDisabled={progress.phase !== "playing"}
               spotlitCellIndices={scene === null ? spotlitCellIndices : null}
               cues={
-                // 完成の波と完成した盤面に、最後の手の合図を残さない。
                 progress.phase === "playing" && scene === null
                   ? getCellCues(boardState, hintCellIndices, recallId, pointed)
                   : []
@@ -482,7 +467,6 @@ export function TakuzuTutorial({
     );
   }
 
-  // 終えた手順を残して見せる間は、置いたマスと決め手に合わせて、一言も終えた手順のままにする。
   const shownProgress =
     lingeringStep && finishedStep ? finishedStep.previous : progress;
   const shownSituation = getTutorialSituation(takuzuTutorial, shownProgress);
@@ -500,12 +484,10 @@ export function TakuzuTutorial({
     violationSettled: shownProgress === progress && violationSettled,
   });
   const shownStep = shownSituation.step;
-  // 考えずに1回押した四角がルールに当たったまま手が止まったら、そのルールの違反として言う。
   const midwayViolationMessage =
     guiding && towardStepSettled
       ? describeTakuzuTutorialMidwayViolation(situation, boardState)
       : null;
-  // 手がかりには、そのマスを決めるルールの一言を添える。
   const hintMessage =
     idleHint?.ruleId && baseMessage === takuzuTutorial.freePlay
       ? describeTakuzuTutorialRule(idleHint.ruleId)
@@ -518,11 +500,8 @@ export function TakuzuTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={TAKUZU_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<TakuzuGround />}
+      game={takuzuGameIdentity}
       intro={takuzuTutorial.intro}
       recap={takuzuTutorial.rules.map((rule) => rule.label)}
       message={message}

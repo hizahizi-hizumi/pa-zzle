@@ -5,7 +5,6 @@ import {
   cycleBridgesSessionEdge,
 } from "@/games/bridges/session/session";
 
-// 解は上の2島に2本、左の2島に1本で、要る橋は3本。
 const problem = parseBridgesBoard([
   "3.2...",
   "......",

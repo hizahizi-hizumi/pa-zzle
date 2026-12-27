@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ループパズル">
+  <path d="M40 20L80 20L80 40L100 40L100 80L80 80L80 100L60 100L60 80L20 80L20 40L40 40Z" fill="var(--game-pictogram-soft)"/>
+  <g fill="var(--game-pictogram-soft)"><circle cx="20" cy="20" r="3"/><circle cx="20" cy="100" r="3"/><circle cx="40" cy="60" r="3"/><circle cx="40" cy="100" r="3"/><circle cx="60" cy="40" r="3"/><circle cx="60" cy="60" r="3"/><circle cx="80" cy="60" r="3"/><circle cx="100" cy="20" r="3"/><circle cx="100" cy="100" r="3"/></g>
+  <path d="M40 20L80 20L80 40L100 40L100 80L80 80L80 100L60 100L60 80L20 80L20 40L40 40Z" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4" stroke-linejoin="round"/>
+  <g fill="var(--game-pictogram-strong)"><circle cx="20" cy="40" r="4"/><circle cx="20" cy="60" r="4"/><circle cx="20" cy="80" r="4"/><circle cx="40" cy="20" r="4"/><circle cx="40" cy="40" r="4"/><circle cx="40" cy="80" r="4"/><circle cx="60" cy="20" r="4"/><circle cx="60" cy="80" r="4"/><circle cx="60" cy="100" r="4"/><circle cx="80" cy="20" r="4"/><circle cx="80" cy="40" r="4"/><circle cx="80" cy="80" r="4"/><circle cx="80" cy="100" r="4"/><circle cx="100" cy="40" r="4"/><circle cx="100" cy="60" r="4"/><circle cx="100" cy="80" r="4"/></g>
+</svg>

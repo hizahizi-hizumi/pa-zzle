@@ -8,13 +8,11 @@ import {
 
 afterEach(cleanup);
 
-/** 3×3 の盤面。左上から始め、上の段を右端まで通った道。 */
 const board: HitofudePuzzleBoardState = { size: 3, holes: [8], start: 0 };
 const path = [0, 1, 2] as const;
 
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
-/** 3×3 の盤面を 300px 四方に置いたときの、マスの中央。 */
 function getCellCenter(cell: number) {
   return {
     clientX: ((cell % 3) + 0.5) * 100,
@@ -84,6 +82,26 @@ describe("HitofudePuzzleBoard", () => {
       const begun = onBeginStroke.mock.calls;
 
       expect(begun).toEqual([[5]]);
+    });
+
+    test.each([
+      ["道の先端に指を置くと、先端の丸を持ち上げる", 2, "held"],
+      [
+        "先端から離れたマスに指を置いても、先端の丸を持ち上げない",
+        6,
+        "resting",
+      ],
+    ])("%sこと", (_, cell, expected) => {
+      fireEvent.pointerDown(getBoardGroup(), {
+        ...touch,
+        ...getCellCenter(cell),
+      });
+
+      const head = getBoardGroup()
+        .querySelector("[data-head]")
+        ?.getAttribute("data-head");
+
+      expect(head).toBe(expected);
     });
   });
 

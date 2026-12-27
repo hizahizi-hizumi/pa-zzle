@@ -25,7 +25,6 @@ export type IceFloorMazeChangeableCell = Extract<
   "brittle-rock" | "thin-ice" | "snow" | "sliding-block"
 >;
 
-/** `cells` は行優先で並べ、マスの番号は `y * width + x`。 */
 export type IceFloorMazeBoard = {
   width: number;
   height: number;
@@ -73,7 +72,6 @@ export function assertIceFloorMazeBoard(board: IceFloorMazeBoard): void {
   }
 }
 
-/** 固定問題やテストで盤面を読みやすく書くための記法。 */
 export function parseIceFloorMazeBoard(
   rows: readonly string[],
 ): IceFloorMazeBoard {
@@ -136,7 +134,6 @@ export function isIceFloorMazeChangeableCell(
   );
 }
 
-/** 要素（もろい岩・薄い氷・雪・滑る氷の塊）の無い、解いている途中で変わらない盤面か。床は変わらないので、床があってもよい。 */
 export function isIceFloorMazeStaticBoard(board: IceFloorMazeBoard): boolean {
   return !board.cells.some(isIceFloorMazeChangeableCell);
 }

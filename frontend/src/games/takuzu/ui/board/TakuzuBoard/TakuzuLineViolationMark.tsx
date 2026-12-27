@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TakuzuLine } from "@/games/takuzu/puzzle/board";
 import {
   lineViolationBarClassName,
@@ -12,30 +13,33 @@ type TakuzuLineViolationMarkProps = {
   size: number;
   line: TakuzuLine;
   violated: boolean;
+  /** チュートリアルの覆いの下でも、違反の印を元の明るさで見せるか。 */
+  spotlit: boolean;
 };
 
 type LineEdge = "start" | "end";
 
 const lineEdges = ["start", "end"] as const satisfies readonly LineEdge[];
 
-function getEdgeCellArea(
+/** 盤面の縁の余白のうち、その行・列の端にあたる所。 */
+function getEdgePaddingArea(
   size: number,
   { axis, index }: TakuzuLine,
   edge: LineEdge,
 ): CSSProperties {
   // 絶対配置のグリッドの子は、終わりの線を省くとグリッドの端まで広がるため、1本分の範囲を明示する。
-  const lineTrack = `${index + 1} / span 1`;
-  const edgeTrack = `${edge === "start" ? 1 : size} / span 1`;
+  const lineTrack = `${index + 2} / span 1`;
+  const edgeTrack = `${edge === "start" ? 1 : size + 2} / span 1`;
   return axis === "row"
     ? { gridRow: lineTrack, gridColumn: edgeTrack }
     : { gridRow: edgeTrack, gridColumn: lineTrack };
 }
 
-/** 個数超過・重複の違反がある行・列の印。マスには付けず、盤面の縁の外の両端に置く。 */
 export function TakuzuLineViolationMark({
   size,
   line,
   violated,
+  spotlit,
 }: TakuzuLineViolationMarkProps) {
   return lineEdges.map(function renderEdgeMark(edge) {
     return (
@@ -44,8 +48,9 @@ export function TakuzuLineViolationMark({
         aria-hidden="true"
         data-violated={violated || undefined}
         className="group pointer-events-none absolute inset-0"
-        style={getEdgeCellArea(size, line, edge)}
+        style={getEdgePaddingArea(size, line, edge)}
       >
+        <TutorialSpotlight active={violated && spotlit} className="inset-0" />
         <span
           className={cn(
             "absolute",

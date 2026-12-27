@@ -1,55 +1,48 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import {
   getSlidePuzzleBoardSize,
+  isSlidePuzzleSolved,
   SLIDE_PUZZLE_BLANK,
   type SlidePuzzleBoard as SlidePuzzleBoardState,
   type SlidePuzzleTile as SlidePuzzleTileNumber,
 } from "@/games/slide-puzzle/puzzle/state";
-import {
-  CLEAR_WAVE_DURATION_MS,
-  clearWaveKeyframes,
-  getClearWaveTileDelayMs,
-} from "@/games/slide-puzzle/ui/board/clear-wave";
-import { SlidePuzzleBlankSpotlight } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleBlankSpotlight";
+import { SlidePuzzleClosedRing } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleClosedRing";
+import { SlidePuzzleHole } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleHole";
 import { SlidePuzzleTile } from "@/games/slide-puzzle/ui/board/SlidePuzzleBoard/SlidePuzzleTile";
-import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 import {
-  MOTION_EASING,
-  playAnimations,
-  playRejectionShake,
-  type RejectionShakeTiming,
-} from "@/lib/motion";
+  SlidePuzzleCells,
+  TILE_GAP_PX,
+} from "@/games/slide-puzzle/ui/board/SlidePuzzleCells";
+import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
+import { playRejectionShake, type RejectionShakeTiming } from "@/lib/motion";
 
 type SlidePuzzleBoardProps = {
   board: SlidePuzzleBoardState;
   operation: SlidePuzzleOperation | null;
   interactionDisabled: boolean;
   clearing: boolean;
-  /** タイルに重ねる合図。1枚に1つまで。 */
   cues?: readonly SlidePuzzleTileCue[];
   spotlitTiles?: readonly SlidePuzzleTileNumber[] | null;
-  /** タイルの面に重ね、面と一緒にスライド・揺れ・持ち上がる、遊び方だけの見せ方（押す所の手がかりなど）。 */
   tileAdornments?: ReadonlyMap<SlidePuzzleTileNumber, ReactNode>;
   onSlideTile: (tileIndex: number) => void;
   onClearAnimationComplete: () => void;
 };
-
-const CLEAR_HOLD_MS = 240;
 
 const invalidTileShakeTiming: RejectionShakeTiming = {
   durationMs: 220,
   easing: "ease-out",
 };
 
+// 隣のタイルとの隙間は細いので、縮めて空けた分の中で揺らし、隣へ食い込ませない。
 const invalidTileShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-5%)" },
-  { transform: "translateX(5%)" },
-  { transform: "translateX(-2.5%)" },
-  { transform: "translateX(0)" },
+  { transform: "scale(1)" },
+  { transform: "translateX(-2.5%) scale(0.94)" },
+  { transform: "translateX(2.5%) scale(0.94)" },
+  { transform: "translateX(-1.5%) scale(0.96)" },
+  { transform: "scale(1)" },
 ];
 
 export function SlidePuzzleBoard({
@@ -65,7 +58,6 @@ export function SlidePuzzleBoard({
 }: SlidePuzzleBoardProps) {
   const tileFaceRefs = useRef(new Map<number, HTMLSpanElement>());
   const boardSize = getSlidePuzzleBoardSize(board);
-  const tileCount = board.length - 1;
   const tiles = board
     .map((tile, cellIndex) => ({ tile, cellIndex }))
     .filter(({ tile }) => tile !== SLIDE_PUZZLE_BLANK)
@@ -84,23 +76,6 @@ export function SlidePuzzleBoard({
     );
   }, [board, operation]);
 
-  useEffect(() => {
-    if (!clearing) {
-      return;
-    }
-
-    const facesInTileOrder = Array.from({ length: tileCount }, (_, index) =>
-      tileFaceRefs.current.get(index + 1),
-    );
-    return playAnimations({
-      animate: () => animateClearWave(facesInTileOrder),
-      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
-      reducedMotionHoldMs: 0,
-      unanimatedHoldMs: 0,
-      onFinished: onClearAnimationComplete,
-    });
-  }, [clearing, onClearAnimationComplete, tileCount]);
-
   return (
     <div
       role="group"
@@ -108,13 +83,30 @@ export function SlidePuzzleBoard({
       {...(spotlitTiles !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className="@container size-full rounded-[1rem] bg-muted p-[1%]"
+      style={{
+        // マスの一辺が半端な px だと、画素に丸めたときに隙間の太さが縦と横で変わる。
+        width: `calc(round(down, 100% + ${TILE_GAP_PX * 2}px, ${boardSize}px) - ${TILE_GAP_PX * 2}px)`,
+      }}
+      className="mx-auto aspect-square"
     >
-      <div className="relative size-full">
-        {spotlitTiles !== null && (
-          <SlidePuzzleBlankSpotlight
-            cellIndex={board.indexOf(SLIDE_PUZZLE_BLANK)}
+      <SlidePuzzleCells>
+        {/* タイルが空白へ滑り込む間も穴が見えたままになるよう、穴はどのマスにも置き、タイルで隠す。 */}
+        {board.map((tile, cellIndex) => (
+          <SlidePuzzleHole
+            // biome-ignore lint/suspicious/noArrayIndexKey: 穴はタイルではなくマスに属し、並びが変わらない
+            key={cellIndex}
+            cellIndex={cellIndex}
             boardSize={boardSize}
+            blank={tile === SLIDE_PUZZLE_BLANK}
+            spotlit={spotlitTiles !== null && tile === SLIDE_PUZZLE_BLANK}
+            slideAnimated={operation !== null}
+          />
+        ))}
+        {isSlidePuzzleSolved(board) && (
+          <SlidePuzzleClosedRing
+            boardSize={boardSize}
+            clearing={clearing}
+            onClearAnimationComplete={onClearAnimationComplete}
           />
         )}
         {tiles.map(({ tile, cellIndex }) => (
@@ -139,20 +131,7 @@ export function SlidePuzzleBoard({
             onPress={onSlideTile}
           />
         ))}
-      </div>
+      </SlidePuzzleCells>
     </div>
-  );
-}
-
-function animateClearWave(
-  elements: readonly (HTMLElement | undefined)[],
-): Animation[] {
-  return elements.flatMap(
-    (element, order) =>
-      element?.animate?.(clearWaveKeyframes, {
-        duration: CLEAR_WAVE_DURATION_MS,
-        delay: getClearWaveTileDelayMs(order),
-        easing: MOTION_EASING.celebrate,
-      }) ?? [],
   );
 }

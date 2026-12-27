@@ -23,7 +23,6 @@ afterEach(() => {
   cleanup();
 });
 
-// 基準時間 5 + 64 × 0.5 + 10 × 3 + 4 × 3 + min(130, 45) × 1 = 124秒（02:04）、0点になる時間 06:12。
 const workload = {
   openCellCount: 64,
   fatalBranchCount: 10,
@@ -32,7 +31,6 @@ const workload = {
   longestRefutationLength: 20,
 };
 
-// 21秒超過で速さ55点、引き直し2回で正確さ34点。待った・盤面を戻すの回数は点に入らない。
 const performance: HitofudePuzzleSessionResult = {
   elapsedMs: 145_000,
   backtrackCount: 2,
@@ -62,6 +60,7 @@ describe("HitofudePuzzlePlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: ComponentProps<typeof HitofudePuzzlePlay> = {
     difficulty: "4",
@@ -222,7 +221,6 @@ describe("HitofudePuzzlePlay", () => {
     });
   });
 
-  /** 盤面を一辺 300px の正方形として置いたときの、マスの中心の座標。 */
   function getCellCenter(cell: number) {
     const cellWidth = 300 / board.size;
     return {
@@ -238,7 +236,6 @@ describe("HitofudePuzzlePlay", () => {
   }
 
   describe("プレイ中に道が行き止まりになった場合", () => {
-    // 先端の右上の 2 へ延ばすと、左の列の 3・6 を残して先へ延ばせなくなる。
     const beforeDeadEnd = [0, 1, 4, 7, 8, 5];
     const deadEnd = [...beforeDeadEnd, 2];
     const animate = vi.fn();
@@ -429,54 +426,6 @@ describe("HitofudePuzzlePlay", () => {
       expect(callbacks.onBeginStroke).toHaveBeenCalledWith(0);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
     });
-
-    describe("遊び方からチュートリアルを始めた場合", () => {
-      function getTutorialDialog(): HTMLElement {
-        return screen.getByRole("dialog", {
-          name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-          description: "チュートリアル",
-        });
-      }
-
-      beforeEach(() => {
-        fireEvent.pointerDown(
-          screen.getByRole("button", { name: "その他の操作" }),
-          { button: 0, ctrlKey: false },
-        );
-        fireEvent.click(screen.getByRole("menuitem", { name: "遊び方" }));
-        fireEvent.click(
-          screen.getByRole("button", {
-            name: "チュートリアルで遊んで覚える",
-          }),
-        );
-      });
-
-      test("チュートリアルを開くこと", () => {
-        const dialog = getTutorialDialog();
-
-        expect(dialog).toBeTruthy();
-      });
-
-      test("チュートリアルの中で矢印キーを押しても、プレイの先端を動かさないこと", () => {
-        fireEvent.keyDown(getTutorialDialog(), { key: "ArrowRight" });
-
-        expect(callbacks.onMoveHeadToward).not.toHaveBeenCalled();
-      });
-
-      test("閉じるとチュートリアルを閉じて同じプレイの盤面へ戻ること", () => {
-        fireEvent.click(
-          within(getTutorialDialog()).getByRole("button", { name: "閉じる" }),
-        );
-        const dialog = screen.queryByRole("dialog", {
-          name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-        });
-        const boardGroup = getBoardGroup();
-
-        expect(dialog).toBeNull();
-        expect(boardGroup).toBeTruthy();
-        expect(callbacks.onReplay).not.toHaveBeenCalled();
-      });
-    });
   });
 
   describe("キーボードで盤面を操作する場合", () => {
@@ -537,7 +486,6 @@ describe("HitofudePuzzlePlay", () => {
   });
 
   describe("穴のある盤面の場合", () => {
-    // 右上の角（2）と真ん中（4）が穴。
     const holedBoard = parseHitofudePuzzleBoard(["S . #", ". # .", ". . ."]);
 
     beforeEach(() => {

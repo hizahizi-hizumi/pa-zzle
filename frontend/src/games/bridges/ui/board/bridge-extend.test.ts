@@ -2,7 +2,6 @@ import { parseBridgesBoard } from "@/games/bridges/puzzle/board";
 import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 
 describe("getBridgeExtendMs", () => {
-  // 辺0 = 島0-島1（2マス）、辺1 = 島0-島2（9マス）。
   const board = parseBridgesBoard([
     "1.1.......",
     "..........",

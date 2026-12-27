@@ -1,8 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createBridgesDiagnosticSnapshot } from "@/games/bridges/diagnostics";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
@@ -18,7 +20,6 @@ import type { BridgesProblemIdentity } from "@/games/bridges/problem/problem";
 import { selectBridgesProblemById } from "@/games/bridges/problem-selection";
 import { BridgesDiagnostics } from "@/games/bridges/ui/BridgesDiagnostics";
 import { BridgesPlay } from "@/games/bridges/ui/BridgesPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableBridgesProps = {
   difficulty: BridgesDifficulty;
@@ -42,15 +43,12 @@ export function PlayableBridges({
   difficulty,
   problemId,
 }: PlayableBridgesProps) {
-  const requestedProblem = selectBridgesProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useBridgesPlay(
+  const requestedProblem = useRequestedProblem(
+    selectBridgesProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useBridgesPlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: bridgesCatalogEntry,
     play,
@@ -75,8 +73,8 @@ export function PlayableBridges({
         bridges={play.bridges}
         islandStatuses={play.islandStatuses}
         separatedGroupCount={play.separatedGroupCount}
-        undoCount={play.undoCount}
         edgeNotice={play.edgeNotice}
+        undoCount={play.undoCount}
         canUndo={play.canUndo}
         canRestart={play.canRestart}
         onCycleEdge={play.cycleEdge}
@@ -92,3 +90,5 @@ export function PlayableBridges({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

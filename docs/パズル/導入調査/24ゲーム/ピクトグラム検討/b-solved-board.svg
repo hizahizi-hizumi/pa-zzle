@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="メイク24">
+  <path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" d="M24 24H96V56H24ZM18 18L24 24M102 18L96 24M102 62L96 56M18 62L24 56"/>
+  <rect x="18" y="18" width="84" height="44" rx="3" fill="none" stroke="var(--game-pictogram-strong)" stroke-width="4"/>
+  <path fill="var(--game-pictogram-strong)" d="M40.45 52H57.43V47.96H47.28V47.78L50.91 44.2C55.82 39.68 57.11 37.46 57.11 34.77C57.11 30.61 53.73 27.68 48.65 27.68C43.68 27.68 40.23 30.69 40.23 35.36H44.93C44.93 33.03 46.38 31.61 48.62 31.61C50.76 31.61 52.34 32.93 52.34 35.07C52.34 37 51.13 38.36 48.96 40.48L40.45 48.46ZM60.86 47.73H72.35V52H77.07V47.73H80.06V43.77H77.07V28H70.9L60.86 43.85ZM72.44 43.77H65.82V43.58L72.25 33.41H72.44Z"/>
+  <rect x="16" y="68" width="41.5" height="15.5" rx="2.5" fill="var(--game-pictogram-soft)"/>
+  <rect x="62.5" y="68" width="41.5" height="15.5" rx="2.5" fill="var(--game-pictogram-soft)"/>
+  <rect x="16" y="88.5" width="41.5" height="15.5" rx="2.5" fill="var(--game-pictogram-soft)"/>
+  <rect x="62.5" y="88.5" width="41.5" height="15.5" rx="2.5" fill="var(--game-pictogram-soft)"/>
+</svg>

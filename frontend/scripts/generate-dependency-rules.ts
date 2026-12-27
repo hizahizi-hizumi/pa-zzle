@@ -3,10 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import {
-  createDependencyRuleOverrides,
-  listConcreteGames,
-} from "./dependency-rules";
+import { createDependencyRuleOverrides } from "./dependency-rules";
 
 const frontendDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -15,9 +12,7 @@ const frontendDirectory = path.resolve(
 const biomeConfigPath = path.join(frontendDirectory, "biome.json");
 
 const biomeConfig = JSON.parse(readFileSync(biomeConfigPath, "utf8"));
-biomeConfig.overrides = createDependencyRuleOverrides(
-  listConcreteGames(path.join(frontendDirectory, "src/games")),
-);
+biomeConfig.overrides = createDependencyRuleOverrides();
 writeFileSync(biomeConfigPath, `${JSON.stringify(biomeConfig, null, 2)}\n`);
 
 const formatted = spawnSync(

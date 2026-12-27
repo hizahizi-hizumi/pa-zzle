@@ -1,0 +1,891 @@
+import { fukumenzanGuideExampleProblems } from "@/games/fukumenzan/problem/guide-examples";
+import { getFukumenzanEquationStructure } from "@/games/fukumenzan/puzzle/equation";
+import {
+  isFukumenzanSolved,
+  listFukumenzanMiscalculatedColumns,
+} from "@/games/fukumenzan/puzzle/rules";
+import {
+  createInitialFukumenzanState,
+  type FukumenzanDigit,
+  type FukumenzanPuzzleState,
+  fukumenzanDigits,
+} from "@/games/fukumenzan/puzzle/state";
+import {
+  placeFukumenzanDigit,
+  returnFukumenzanDigit,
+  toggleFukumenzanCandidate,
+} from "@/games/fukumenzan/puzzle/transitions";
+import type {
+  Tutorial,
+  TutorialMessage,
+  TutorialMoveOutcome,
+  TutorialSituation,
+  TutorialStep,
+} from "@/games/tutorial";
+
+export type FukumenzanTutorialRuleId = "same" | "sum" | "different";
+
+// 盤面を変えない選択やメモの切り替えは、チュートリアルの進行とは分ける。
+export type FukumenzanTutorialAction =
+  | { type: "place"; letter: number; digit: FukumenzanDigit }
+  | { type: "return"; letter: number }
+  | { type: "candidate"; letter: number; digit: FukumenzanDigit };
+
+export type FukumenzanTutorialStep = TutorialStep<FukumenzanTutorialRuleId> & {
+  kind: "operation" | "placement" | "candidates";
+  letter: number;
+  reasonPlaces: readonly number[];
+  cuedDigit: FukumenzanDigit | null;
+  candidateDigits: readonly FukumenzanDigit[];
+  notesMode: boolean;
+  pointer: { place: number; placement: "center" | "below" } | null;
+};
+
+export type FukumenzanTutorialMove = {
+  letter: number;
+  fitsStep: boolean;
+  reasonPlaces: readonly number[];
+};
+
+export type FukumenzanTutorialBoardState = {
+  puzzleState: FukumenzanPuzzleState;
+  // 同じ文字への合図も操作ごとに再生できるようにする。
+  moveCount: number;
+  lastMove: FukumenzanTutorialMove | null;
+};
+
+export type FukumenzanTutorialSituation = TutorialSituation<
+  FukumenzanTutorialRuleId,
+  FukumenzanTutorialStep
+>;
+
+export type FukumenzanTutorialCueTarget =
+  | { kind: "notes" }
+  | { kind: "letter"; letter: number }
+  | { kind: "card"; digit: FukumenzanDigit };
+
+export type FukumenzanTutorialHint =
+  | { kind: "wrong-digit"; letter: number; message: TutorialMessage }
+  | {
+      kind: "decided" | "candidates";
+      letter: number;
+      reasonPlaces: readonly number[];
+      message: TutorialMessage;
+    };
+
+export const FUKUMENZAN_TUTORIAL_PROBLEM =
+  fukumenzanGuideExampleProblems.tutorial;
+
+const structure = getFukumenzanEquationStructure(FUKUMENZAN_TUTORIAL_PROBLEM);
+
+export const FUKUMENZAN_TUTORIAL_LETTERS = structure.letters;
+
+const solutionByLetter: Readonly<Record<string, FukumenzanDigit>> = {
+  Y: 8,
+  A: 4,
+  T: 1,
+  E: 6,
+  M: 0,
+  U: 2,
+};
+
+const solution: readonly FukumenzanDigit[] = structure.letters.map(
+  (letterText) => solutionByLetter[letterText]!,
+);
+
+function letterOf(letterText: string): number {
+  const letter = structure.letters.indexOf(letterText);
+  if (letter < 0) {
+    throw new RangeError(`Fukumenzan tutorial has no letter ${letterText}`);
+  }
+  return letter;
+}
+
+function nameLetter(letter: number): string {
+  return structure.letters[letter]!;
+}
+
+const placeNames = ["一の位", "十の位", "百の位", "千の位", "万の位"] as const;
+
+function namePlace(place: number): string {
+  return placeNames[place]!;
+}
+
+const ALL_DIGITS_MASK = 0b11_1111_1111;
+
+function listMaskDigits(mask: number): FukumenzanDigit[] {
+  return fukumenzanDigits.filter((digit) => (mask >> digit) & 1);
+}
+
+function countMaskDigits(mask: number): number {
+  return listMaskDigits(mask).length;
+}
+
+// 文字・繰り上がりの候補はビット集合。carries[0]は一の位への入力、末尾は最上位からの出力。
+type FukumenzanTutorialKnowledge = {
+  letters: readonly number[];
+  carries: readonly number[];
+};
+
+// ルールを無効にするのは、そのルールが手の決め手であることを検査するため。
+type FukumenzanTutorialReading = {
+  different: boolean;
+  sameLetter?: boolean;
+  sum?: boolean;
+};
+
+type FukumenzanColumnReading = {
+  letters: ReadonlyMap<number, number>;
+  carryIn: number;
+  carryOut: number;
+};
+
+function createKnowledge(
+  placedDigits: readonly (FukumenzanDigit | null)[],
+  { different }: FukumenzanTutorialReading,
+  assumed: ReadonlyMap<number, number> = new Map(),
+): FukumenzanTutorialKnowledge {
+  const usedMask = placedDigits.reduce<number>(
+    (mask, digit) => (digit === null ? mask : mask | (1 << digit)),
+    0,
+  );
+  const { columns } = structure;
+  const carryMask = (1 << FUKUMENZAN_TUTORIAL_PROBLEM.addends.length) - 1;
+  return {
+    letters: placedDigits.map((digit, letter) =>
+      digit === null
+        ? (assumed.get(letter) ?? ALL_DIGITS_MASK) &
+          (different ? ~usedMask : ALL_DIGITS_MASK)
+        : 1 << digit,
+    ),
+    carries: Array.from({ length: columns.length + 1 }, (_, place) => {
+      if (place === 0 || place === columns.length) {
+        return 0b1;
+      }
+      // 固定の式は2つの数の足し算で答えが1桁長いため、最上位への繰り上がりは1になる。
+      return place === columns.length - 1 ? 0b10 : carryMask;
+    }),
+  };
+}
+
+function readColumn(
+  knowledge: FukumenzanTutorialKnowledge,
+  place: number,
+  { different, sameLetter = true, sum = true }: FukumenzanTutorialReading,
+): FukumenzanColumnReading | null {
+  const { addendLetters, resultLetter } = structure.columns[place]!;
+  const letters = [...new Set([...addendLetters, resultLetter])];
+  if (!sum) {
+    return {
+      letters: new Map(
+        letters.map((letter) => [letter, knowledge.letters[letter]!]),
+      ),
+      carryIn: knowledge.carries[place]!,
+      carryOut: knowledge.carries[place + 1]!,
+    };
+  }
+  // 桁の項。`null` は、同じ文字に同じ数字が入ることを使わない読みで、2つ目からの同じ文字を何も分からない数字として読む項。
+  const seenLetters = new Set<number>();
+  const terms = [...addendLetters, resultLetter].map((letter) => {
+    const independent = !sameLetter && seenLetters.has(letter);
+    seenLetters.add(letter);
+    return independent ? null : letter;
+  });
+  const addendTerms = terms.slice(0, -1);
+  const resultTerm = terms.at(-1)!;
+  const freeTermIndices = terms.flatMap((term, index) =>
+    term === null ? [index] : [],
+  );
+  const values = new Map<number, number>();
+  const freeValues = new Map<number, number>();
+  const found = new Map(letters.map((letter) => [letter, 0]));
+  let carryIn = 0;
+  let carryOut = 0;
+
+  function readTerm(term: number | null, index: number): number {
+    return term === null ? freeValues.get(index)! : values.get(term)!;
+  }
+
+  function collect(): void {
+    for (const carry of listMaskDigits(knowledge.carries[place]!)) {
+      const total = addendTerms.reduce<number>(
+        (partial, term, index) => partial + readTerm(term, index),
+        carry,
+      );
+      const outgoing = Math.floor(total / 10);
+      if (
+        total % 10 !== readTerm(resultTerm, terms.length - 1) ||
+        !((knowledge.carries[place + 1]! >> outgoing) & 1)
+      ) {
+        continue;
+      }
+      for (const letter of letters) {
+        found.set(letter, found.get(letter)! | (1 << values.get(letter)!));
+      }
+      carryIn |= 1 << carry;
+      carryOut |= 1 << outgoing;
+    }
+  }
+
+  function assignFree(index: number): void {
+    if (index === freeTermIndices.length) {
+      collect();
+      return;
+    }
+    for (const digit of fukumenzanDigits) {
+      freeValues.set(freeTermIndices[index]!, digit);
+      assignFree(index + 1);
+    }
+  }
+
+  function assign(index: number): void {
+    if (index === letters.length) {
+      assignFree(0);
+      return;
+    }
+    const letter = letters[index]!;
+    for (const digit of listMaskDigits(knowledge.letters[letter]!)) {
+      if (different && [...values.values()].includes(digit)) {
+        continue;
+      }
+      values.set(letter, digit);
+      assign(index + 1);
+      values.delete(letter);
+    }
+  }
+
+  assign(0);
+  return carryIn === 0 ? null : { letters: found, carryIn, carryOut };
+}
+
+/** 文字の候補は変えず、繰り上がりだけを、どの桁で読んでも変わらなくなるまで絞る。合わない盤面なら `null`。 */
+function closeCarries(
+  knowledge: FukumenzanTutorialKnowledge,
+  reading: FukumenzanTutorialReading,
+): FukumenzanTutorialKnowledge | null {
+  const carries = [...knowledge.carries];
+  for (let changed = true; changed; ) {
+    changed = false;
+    for (let place = 0; place < structure.columns.length; place += 1) {
+      const column = readColumn({ ...knowledge, carries }, place, reading);
+      if (column === null) {
+        return null;
+      }
+      const carryIn = carries[place]! & column.carryIn;
+      const carryOut = carries[place + 1]! & column.carryOut;
+      if (carryIn !== carries[place] || carryOut !== carries[place + 1]) {
+        carries[place] = carryIn;
+        carries[place + 1] = carryOut;
+        changed = true;
+      }
+    }
+  }
+  return { ...knowledge, carries };
+}
+
+type FukumenzanDecidedLetter = {
+  letter: number;
+  digit: FukumenzanDigit;
+  place: number;
+};
+
+// 候補を覚えずに読む人を表すため、桁をまたいで文字の候補は絞らない。
+function findDecidedLetters(
+  knowledge: FukumenzanTutorialKnowledge,
+  reading: FukumenzanTutorialReading,
+): FukumenzanDecidedLetter[] {
+  const closed = closeCarries(knowledge, reading);
+  if (closed === null) {
+    return [];
+  }
+  const decided = new Map<number, FukumenzanDecidedLetter>();
+  for (let place = 0; place < structure.columns.length; place += 1) {
+    const column = readColumn(closed, place, reading);
+    for (const [letter, mask] of column?.letters ?? []) {
+      if (
+        countMaskDigits(closed.letters[letter]!) > 1 &&
+        countMaskDigits(mask) === 1 &&
+        !decided.has(letter)
+      ) {
+        decided.set(letter, {
+          letter,
+          digit: listMaskDigits(mask)[0]!,
+          place,
+        });
+      }
+    }
+  }
+  return [...decided.values()];
+}
+
+function readLetterCandidates(
+  knowledge: FukumenzanTutorialKnowledge,
+  letter: number,
+  place: number,
+  reading: FukumenzanTutorialReading,
+): readonly FukumenzanDigit[] {
+  const closed = closeCarries(knowledge, reading);
+  const mask =
+    closed === null
+      ? 0
+      : (readColumn(closed, place, reading)?.letters.get(letter) ?? 0);
+  return listMaskDigits(mask & (closed?.letters[letter] ?? 0));
+}
+
+type FukumenzanCandidateReading = {
+  letter: number;
+  candidates: readonly FukumenzanDigit[];
+  candidatePlace: number;
+  place: number;
+  digit: FukumenzanDigit;
+};
+
+function findCandidateReading(
+  knowledge: FukumenzanTutorialKnowledge,
+): FukumenzanCandidateReading | null {
+  const reading = { different: true };
+  for (let letter = 0; letter < knowledge.letters.length; letter += 1) {
+    if (countMaskDigits(knowledge.letters[letter]!) === 1) {
+      continue;
+    }
+    for (
+      let candidatePlace = 0;
+      candidatePlace < structure.columns.length;
+      candidatePlace += 1
+    ) {
+      const candidates = readLetterCandidates(
+        knowledge,
+        letter,
+        candidatePlace,
+        reading,
+      );
+      if (candidates.length < 2 || candidates.length > 3) {
+        continue;
+      }
+      const narrowed = {
+        ...knowledge,
+        letters: knowledge.letters.with(
+          letter,
+          candidates.reduce<number>((mask, digit) => mask | (1 << digit), 0),
+        ),
+      };
+      for (let place = 0; place < structure.columns.length; place += 1) {
+        if (place === candidatePlace) {
+          continue;
+        }
+        const decided = readLetterCandidates(narrowed, letter, place, reading);
+        if (decided.length === 1) {
+          return {
+            letter,
+            candidates,
+            candidatePlace,
+            place,
+            digit: decided[0]!,
+          };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const sumRuleLabel =
+  "全ての桁で上の数字と繰り上がりを足すと\nその一の位が答えの数字になります";
+
+const T = letterOf("T");
+const U = letterOf("U");
+const M = letterOf("M");
+const Y = letterOf("Y");
+
+const steps: readonly FukumenzanTutorialStep[] = [
+  {
+    kind: "operation",
+    letter: T,
+    reasonPlaces: [],
+    cuedDigit: 1,
+    candidateDigits: [],
+    notesMode: false,
+    pointer: null,
+    introducedRuleId: "same",
+    message: {
+      headline: "Tを押してから下の1の札を押すと\n全てのTに1が入ります",
+      detail:
+        "答えは上の数より1桁長いので\n答えの左はしには繰り上がりの1が入ります",
+    },
+  },
+  {
+    kind: "placement",
+    letter: U,
+    reasonPlaces: [0],
+    cuedDigit: null,
+    candidateDigits: [],
+    notesMode: false,
+    pointer: null,
+    introducedRuleId: "sum",
+    message: {
+      headline: sumRuleLabel,
+      detail: "一の位のUに札を入れます",
+    },
+  },
+  {
+    kind: "placement",
+    letter: M,
+    reasonPlaces: [3, 4],
+    cuedDigit: null,
+    candidateDigits: [],
+    notesMode: false,
+    pointer: null,
+    introducedRuleId: "different",
+    message: {
+      headline: "0〜9の札は1枚ずつしかないので\n違う文字には違う数字が入ります",
+      detail:
+        "千の位の上の数字と繰り上がりを足すと\n10か11なのでMに入るのは0か1です",
+    },
+  },
+  {
+    kind: "candidates",
+    letter: Y,
+    reasonPlaces: [3, 4],
+    cuedDigit: null,
+    candidateDigits: [8, 9],
+    notesMode: true,
+    // 答えの行の Y の下は札なので、百の位の Y の下（決め手でない E）から指し、候補の帯と決め手の桁を隠さない。
+    pointer: { place: 2, placement: "below" },
+    introducedRuleId: null,
+    message: {
+      headline:
+        "メモをオンにして文字と札を押すと\nその文字に入るかもしれない数字を小さく書けます",
+      detail: "千の位を見て\nYに入るかもしれない数字を全部書きます",
+    },
+  },
+  {
+    kind: "placement",
+    letter: Y,
+    reasonPlaces: [1],
+    cuedDigit: null,
+    candidateDigits: [],
+    notesMode: false,
+    pointer: { place: 2, placement: "below" },
+    introducedRuleId: null,
+    message: {
+      headline: "Yに入るのは8か9です\n十の位を見てどちらかに決めます",
+      detail:
+        "十の位は繰り上がりが無くAを2つ足すだけなので\nYに入るのは偶数です",
+    },
+  },
+];
+
+export const FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
+
+const steppedLetters: ReadonlySet<number> = new Set(
+  steps
+    .filter((step) => step.kind !== "candidates")
+    .map(({ letter }) => letter),
+);
+
+function hasSameDigits(
+  left: readonly FukumenzanDigit[],
+  right: readonly FukumenzanDigit[],
+): boolean {
+  return (
+    left.length === right.length &&
+    left.every((digit, index) => digit === right[index])
+  );
+}
+
+function fulfillsStep(
+  step: FukumenzanTutorialStep,
+  { placedDigits, candidateDigits }: FukumenzanPuzzleState,
+): boolean {
+  return step.kind === "candidates"
+    ? hasSameDigits(candidateDigits[step.letter]!, step.candidateDigits)
+    : placedDigits[step.letter] === solution[step.letter];
+}
+
+function acceptsStepAction(
+  step: FukumenzanTutorialStep,
+  { placedDigits }: FukumenzanPuzzleState,
+  action: FukumenzanTutorialAction,
+): boolean {
+  if (action.letter !== step.letter) {
+    return false;
+  }
+  switch (step.kind) {
+    case "operation":
+      return action.type === "place" && action.digit === step.cuedDigit;
+    // ほかの文字から札を運ぶと、その文字が空になり手順の前提が崩れる。
+    case "placement":
+      return (
+        action.type === "return" ||
+        (action.type === "place" &&
+          (placedDigits[action.letter] === action.digit ||
+            !placedDigits.includes(action.digit)))
+      );
+    case "candidates":
+      return action.type === "candidate";
+  }
+}
+
+function applyAction(
+  puzzleState: FukumenzanPuzzleState,
+  action: FukumenzanTutorialAction,
+): FukumenzanPuzzleState {
+  switch (action.type) {
+    case "place":
+      return placeFukumenzanDigit(puzzleState, action.letter, action.digit);
+    case "return":
+      return returnFukumenzanDigit(puzzleState, action.letter);
+    case "candidate":
+      return toggleFukumenzanCandidate(
+        puzzleState,
+        action.letter,
+        action.digit,
+      );
+  }
+}
+
+export function getFukumenzanTutorialMiscalculatedColumns(
+  { earnedRuleIds }: FukumenzanTutorialSituation,
+  { puzzleState }: FukumenzanTutorialBoardState,
+): readonly number[] {
+  return earnedRuleIds.includes("sum")
+    ? listFukumenzanMiscalculatedColumns(
+        FUKUMENZAN_TUTORIAL_PROBLEM,
+        puzzleState,
+      )
+    : [];
+}
+
+function perform(
+  situation: FukumenzanTutorialSituation,
+  state: FukumenzanTutorialBoardState,
+  action: FukumenzanTutorialAction,
+): { state: FukumenzanTutorialBoardState; outcome: TutorialMoveOutcome } {
+  const { step } = situation;
+  if (step !== null && !acceptsStepAction(step, state.puzzleState, action)) {
+    return { state, outcome: "ignored" };
+  }
+  const puzzleState = applyAction(state.puzzleState, action);
+  if (puzzleState === state.puzzleState) {
+    return { state, outcome: "ignored" };
+  }
+  const fitsStep = step !== null && fulfillsStep(step, puzzleState);
+  const next: FukumenzanTutorialBoardState = {
+    puzzleState,
+    moveCount: state.moveCount + 1,
+    lastMove: {
+      letter: action.letter,
+      fitsStep,
+      reasonPlaces: fitsStep ? step.reasonPlaces : [],
+    },
+  };
+  if (isFukumenzanSolved(FUKUMENZAN_TUTORIAL_PROBLEM, puzzleState)) {
+    return { state: next, outcome: "solved" };
+  }
+  if (fitsStep) {
+    return { state: next, outcome: "stepped" };
+  }
+  return {
+    state: next,
+    outcome:
+      getFukumenzanTutorialMiscalculatedColumns(situation, next).length > 0
+        ? "violated"
+        : "continued",
+  };
+}
+
+function describeViolation(
+  situation: FukumenzanTutorialSituation,
+  state: FukumenzanTutorialBoardState,
+): TutorialMessage {
+  const places = getFukumenzanTutorialMiscalculatedColumns(situation, state);
+  const { step } = situation;
+  return {
+    headline:
+      places.length === 0
+        ? "足し算が合わない桁があります"
+        : `${places.map(namePlace).join("と")}の足し算が合いません`,
+    detail:
+      step !== null
+        ? `${nameLetter(step.letter)}に別の札を入れます`
+        : "枠で囲まれた文字に入れた札を見直します",
+  };
+}
+
+export function getFukumenzanTutorialViolationLetters(
+  situation: FukumenzanTutorialSituation,
+  state: FukumenzanTutorialBoardState,
+): readonly number[] {
+  const places = getFukumenzanTutorialMiscalculatedColumns(situation, state);
+  if (places.length === 0) {
+    return [];
+  }
+  const { step } = situation;
+  if (step !== null) {
+    return [step.letter];
+  }
+  const letters = places.flatMap((place) => {
+    const { addendLetters, resultLetter } = structure.columns[place]!;
+    return [...addendLetters, resultLetter];
+  });
+  return [...new Set(letters)]
+    .filter((letter) => {
+      const digit = state.puzzleState.placedDigits[letter];
+      return (
+        digit !== null &&
+        !(steppedLetters.has(letter) && digit === solution[letter])
+      );
+    })
+    .sort((left, right) => left - right);
+}
+
+export function describeFukumenzanTutorialMistake(
+  { step }: FukumenzanTutorialSituation,
+  { puzzleState, lastMove }: FukumenzanTutorialBoardState,
+): TutorialMessage | null {
+  if (step === null || lastMove?.letter !== step.letter || lastMove.fitsStep) {
+    return null;
+  }
+  const letterText = nameLetter(step.letter);
+  if (step.kind === "candidates") {
+    const wrong = puzzleState.candidateDigits[step.letter]!.find(
+      (digit) => !step.candidateDigits.includes(digit),
+    );
+    return wrong === undefined
+      ? null
+      : {
+          headline: `${wrong}は${letterText}に入りません`,
+          detail: `${wrong}の札をもう一度押すと\n書いた${wrong}を消せます`,
+        };
+  }
+  const digit = puzzleState.placedDigits[step.letter];
+  if (digit === null || digit === undefined) {
+    return null;
+  }
+  const placedDigits = puzzleState.placedDigits.with(step.letter, null);
+  const reading = { different: true };
+  const knowledge =
+    closeCarries(createKnowledge(placedDigits, reading), reading) ??
+    createKnowledge(placedDigits, reading);
+  const assumed = {
+    ...knowledge,
+    letters: knowledge.letters.with(step.letter, 1 << digit),
+  };
+  const otherPlaces = structure.columns
+    .map((_, place) => place)
+    .filter((place) => !step.reasonPlaces.includes(place));
+  const place = [...step.reasonPlaces, ...otherPlaces].find(
+    (candidate) => readColumn(assumed, candidate, reading) === null,
+  );
+  return {
+    headline:
+      place === undefined
+        ? `${letterText}に${digit}は入りません`
+        : `${letterText}が${digit}だと\n${namePlace(place)}の足し算が合いません`,
+    detail: `${letterText}に別の札を入れます`,
+  };
+}
+
+export function describeFukumenzanTutorialStep(
+  { step }: FukumenzanTutorialSituation,
+  { puzzleState }: FukumenzanTutorialBoardState,
+  notesMode: boolean,
+): TutorialMessage | null {
+  if (step === null) {
+    return null;
+  }
+  if (step.kind !== "candidates") {
+    return notesMode === step.notesMode
+      ? null
+      : {
+          ...step.message,
+          detail: `メモをオフにして${nameLetter(step.letter)}に札を入れます`,
+        };
+  }
+  if (!notesMode) {
+    return null;
+  }
+  const written = puzzleState.candidateDigits[step.letter]!.filter((digit) =>
+    step.candidateDigits.includes(digit),
+  ).length;
+  return written === 0
+    ? null
+    : {
+        ...step.message,
+        detail: `${nameLetter(step.letter)}に入るかもしれない数字はあと${step.candidateDigits.length - written}つです`,
+      };
+}
+
+export function getFukumenzanTutorialCueTarget(
+  { step }: FukumenzanTutorialSituation,
+  {
+    notesMode,
+    selectedLetter,
+  }: { notesMode: boolean; selectedLetter: number | null },
+): FukumenzanTutorialCueTarget | null {
+  if (step === null) {
+    return null;
+  }
+  if (notesMode !== step.notesMode) {
+    return { kind: "notes" };
+  }
+  if (
+    step.kind === "operation" &&
+    step.cuedDigit !== null &&
+    selectedLetter === step.letter
+  ) {
+    return { kind: "card", digit: step.cuedDigit };
+  }
+  return { kind: "letter", letter: step.letter };
+}
+
+export function describeFukumenzanTutorialIgnoredPress(
+  { step }: FukumenzanTutorialSituation,
+  { puzzleState }: FukumenzanTutorialBoardState,
+  press: {
+    kind: "place" | "used-slot";
+    letter: number;
+    digit: FukumenzanDigit;
+  },
+): TutorialMessage | null {
+  if (step === null || press.letter !== step.letter) {
+    return null;
+  }
+  if (press.kind === "place" && step.kind === "candidates") {
+    return {
+      headline: `札を入れる前にメモをオンにして\n${nameLetter(step.letter)}に入るかもしれない数字を書きます`,
+      detail: null,
+    };
+  }
+  const holder = puzzleState.placedDigits.indexOf(press.digit);
+  return holder < 0 || step.kind !== "placement"
+    ? null
+    : {
+        headline: `${press.digit}の札はもう${nameLetter(holder)}に入っています`,
+        detail: `${nameLetter(step.letter)}に別の札を入れます`,
+      };
+}
+
+export function isFukumenzanTutorialLetterSelectable(
+  { step }: FukumenzanTutorialSituation,
+  letter: number,
+): boolean {
+  return step === null || step.letter === letter;
+}
+
+export function canToggleFukumenzanTutorialNotes(
+  { step }: FukumenzanTutorialSituation,
+  notesMode: boolean,
+): boolean {
+  return step === null || step.notesMode !== notesMode;
+}
+
+export function findFukumenzanTutorialHint(
+  { step }: FukumenzanTutorialSituation,
+  { puzzleState }: FukumenzanTutorialBoardState,
+): FukumenzanTutorialHint | null {
+  if (step !== null) {
+    return null;
+  }
+  const wrongLetter = puzzleState.placedDigits.findIndex(
+    (digit, letter) => digit !== null && digit !== solution[letter],
+  );
+  if (wrongLetter >= 0) {
+    return {
+      kind: "wrong-digit",
+      letter: wrongLetter,
+      message: {
+        headline: `${nameLetter(wrongLetter)}に入れた札は答えと違います`,
+        detail: `${nameLetter(wrongLetter)}に別の札を入れます`,
+      },
+    };
+  }
+  const knowledge = createKnowledge(puzzleState.placedDigits, {
+    different: true,
+  });
+  const [decided] = findDecidedLetters(knowledge, { different: true });
+  if (decided !== undefined) {
+    return {
+      kind: "decided",
+      letter: decided.letter,
+      reasonPlaces: [decided.place],
+      message: {
+        headline: `${namePlace(decided.place)}を見て${nameLetter(decided.letter)}を決めます`,
+        detail: null,
+      },
+    };
+  }
+  const reading = findCandidateReading(knowledge);
+  if (reading === null) {
+    return null;
+  }
+  return {
+    kind: "candidates",
+    letter: reading.letter,
+    reasonPlaces: [reading.candidatePlace, reading.place],
+    message: {
+      headline: `${nameLetter(reading.letter)}に入るのは${reading.candidates.join("か")}です\n${namePlace(reading.place)}を見て${reading.candidates.length === 2 ? "どちらか" : "どれか"}に決めます`,
+      detail: null,
+    },
+  };
+}
+
+export function getFukumenzanTutorialProgressRatio(stepIndex: number): number {
+  return (
+    Math.min(stepIndex, steps.length) / FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT
+  );
+}
+
+function createBoardState(
+  puzzleState: FukumenzanPuzzleState,
+): FukumenzanTutorialBoardState {
+  return { puzzleState, moveCount: 0, lastMove: null };
+}
+
+export const fukumenzanTutorial: Tutorial<
+  FukumenzanTutorialRuleId,
+  FukumenzanTutorialStep,
+  FukumenzanTutorialBoardState,
+  FukumenzanTutorialAction
+> = {
+  intro: {
+    purpose: "文字に0〜9の数字を入れて\n正しい足し算の式にするパズルです",
+    goalCaption: "同じ文字には同じ数字が入ります",
+  },
+  rules: [
+    { id: "same", label: "同じ文字には同じ数字が入ります" },
+    { id: "sum", label: sumRuleLabel },
+    { id: "different", label: "違う文字には違う数字が入ります" },
+  ],
+  steps,
+  freePlay: { headline: "残りの文字にも札を入れてみましょう", detail: null },
+  completion: {
+    home: {
+      headline: "完成です",
+      detail: "数の左はしに0が入らないことなど\nほかのルールは遊び方にあります",
+    },
+    play: {
+      headline: "完成です",
+      detail:
+        "遊んでいた問題と同じルールです\n数の左はしに0が入らないことなど\nほかのルールは遊び方にあります",
+    },
+  },
+  start: () =>
+    createBoardState(createInitialFukumenzanState(FUKUMENZAN_TUTORIAL_PROBLEM)),
+  goal: () =>
+    createBoardState({
+      placedDigits: solution,
+      candidateDigits: solution.map(() => []),
+    }),
+  perform,
+  describeViolation,
+};
+
+export const _private = {
+  solution,
+  createKnowledge,
+  readColumn,
+  findDecidedLetters,
+  findCandidateReading,
+  readLetterCandidates,
+};

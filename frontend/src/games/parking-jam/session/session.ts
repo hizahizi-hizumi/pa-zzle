@@ -27,7 +27,6 @@ export type ParkingJamSession = GameSession<
   restartCount: number;
 };
 
-/** `ignored` は受け付けなかった操作で、session は変わらない。 */
 export type ParkingJamSessionMoveAttempt =
   | {
       outcome: "ignored";

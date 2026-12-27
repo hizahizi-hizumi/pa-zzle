@@ -9,12 +9,12 @@ import {
   type ParkingJamDirectionControl,
 } from "@/games/parking-jam/ui/board/ParkingJamDirectionMark";
 import {
+  PARKING_JAM_FIGURE_PIXEL_LENGTH,
   type ParkingJamRectGeometry,
   type ParkingJamViewBox,
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 
-/** 盤面の座標の点を、描く範囲の左上からの割合で置く。 */
 export function placeAt(
   viewBox: ParkingJamViewBox,
   x: number,
@@ -26,7 +26,6 @@ export function placeAt(
   };
 }
 
-/** 盤面の座標の矩形を、外へ `outset` だけ広げて、描く範囲に対する割合で置く。 */
 export function placeRect(
   viewBox: ParkingJamViewBox,
   rect: ParkingJamRectGeometry,
@@ -39,12 +38,14 @@ export function placeRect(
   };
 }
 
-/** 車体の `direction` の側の端の真ん中。 */
 export function getVehicleEndPoint(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
 ): { x: number; y: number } {
-  const body = parkingJamBoardGeometry.getVehicleBody(vehicle);
+  const body = parkingJamBoardGeometry.getVehicleBody(
+    vehicle,
+    PARKING_JAM_FIGURE_PIXEL_LENGTH,
+  );
   const centerX = body.x + body.width / 2;
   const centerY = body.y + body.height / 2;
   switch (direction) {
@@ -59,12 +60,12 @@ export function getVehicleEndPoint(
   }
 }
 
-/** 本番で車を押したときに、その向きの矢印が出る所。 */
 export function getDirectionControl(
   vehicle: ParkingJamVehicle,
   direction: ParkingJamDirection,
 ): ParkingJamDirectionControl | undefined {
-  return getParkingJamDirectionControls(vehicle).find(
-    (control) => control.direction === direction,
-  );
+  return getParkingJamDirectionControls(
+    vehicle,
+    PARKING_JAM_FIGURE_PIXEL_LENGTH,
+  ).find((control) => control.direction === direction);
 }

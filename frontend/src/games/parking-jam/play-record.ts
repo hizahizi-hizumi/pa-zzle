@@ -1,6 +1,15 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonEmptyString,
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import {
   type LegacyDifficulty,
   parseDifficultyLevel,
@@ -27,12 +36,6 @@ import {
   type ParkingJamSpeedReference,
 } from "@/games/parking-jam/score";
 import type { ParkingJamSessionResult } from "@/games/parking-jam/session/session";
-import {
-  isNonEmptyString,
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PARKING_JAM_PLAY_RECORD_PAYLOAD_VERSION = 4;
 const PARKING_JAM_GAME_ID = "parking-jam";
@@ -41,10 +44,6 @@ type ParkingJamProblemFacts = {
   initialBlockedVehicleCount: number;
 };
 
-// payloadVersion 2 は play-quality-v1 で採点し、難易度モデル版・採点版を持たない。
-// 今の採点規則の基準時間を求める問題の事実を持たないので、記録一覧に残すだけで評価・自己ベストには使わない。
-// payloadVersion 2・3 は3段階（easy / normal / hard）の難易度で、レベル1〜5へ読み替えず旧区分のまま扱う。
-// problemIdentity は生成器の版が今と違う記録も読み込み、再プレイだけできないものとして扱う。
 type ParkingJamPlayRecordPayloadV2 = {
   difficulty: LegacyDifficulty;
   problemIdentity: ParkingJamRecordedProblemIdentity;
@@ -225,7 +224,6 @@ export type ParkingJamRecordedResult = {
   result: ParkingJamResult;
 };
 
-/** 今の版（レベル1〜5の難易度）の記録で、今の生成器の問題のときだけ作れる。それ以外は `null` を返す。 */
 export function restoreParkingJamRecordedResult(
   record: PlayRecord,
 ): ParkingJamRecordedResult | null {
@@ -263,75 +261,45 @@ function getSpeedReference({
   };
 }
 
-/** 今の形式だけ現在の採点規則で評価する。 */
-export function getParkingJamPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableParkingJamPlayRecord(record)) {
-    return null;
-  }
+export const getParkingJamPlayRecordScore = createPlayRecordValueReader(
+  isEvaluableParkingJamPlayRecord,
+  (record) => {
+    const { performance } = record.payload;
+    return calculateParkingJamPlayScore({
+      speedReference: getSpeedReference(record),
+      elapsedMs: performance.elapsedMs,
+      failedMoveCount: performance.failedMoveCount,
+      undoCount: performance.undoCount,
+      restartCount: performance.restartCount,
+    }).total;
+  },
+);
 
-  const { performance } = record.payload;
-  return calculateParkingJamPlayScore({
-    speedReference: getSpeedReference(record),
-    elapsedMs: performance.elapsedMs,
-    failedMoveCount: performance.failedMoveCount,
-    undoCount: performance.undoCount,
-    restartCount: performance.restartCount,
-  }).total;
-}
+export const getParkingJamPlayRecordTimeDelta = createPlayRecordValueReader(
+  isEvaluableParkingJamPlayRecord,
+  (record) =>
+    calculateParkingJamTimeDeltaMs({
+      elapsedMs: record.payload.performance.elapsedMs,
+      speedReference: getSpeedReference(record),
+    }),
+);
 
-export function getParkingJamPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableParkingJamPlayRecord(record)) {
-    return null;
-  }
-
-  return calculateParkingJamTimeDeltaMs({
-    elapsedMs: record.payload.performance.elapsedMs,
-    speedReference: getSpeedReference(record),
-  });
-}
-
-export type ParkingJamPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "failed-move-count";
-
-export const parkingJamPlayRecordDefinition = {
+export const parkingJamPlayRecordDefinition = createPlayRecordDefinition({
   gameId: PARKING_JAM_GAME_ID,
   isRecord: isParkingJamPlayRecord,
-  getComparisonKey(record) {
-    return isParkingJamPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  // 車は1回ずつ出すので、完成までの手数は問題の車の数で決まり、手数は持たない。
-  getClearPerformance(record) {
-    if (!isParkingJamPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, failedMoveCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount: failedMoveCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getParkingJamPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getParkingJamPlayRecordTimeDelta,
-    },
+  getScore: getParkingJamPlayRecordScore,
+  getTimeDelta: getParkingJamPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "failed-move-count",
       direction: "lower",
-      getValue(record) {
-        return isEvaluableParkingJamPlayRecord(record)
-          ? record.payload.performance.failedMoveCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isEvaluableParkingJamPlayRecord,
+        ({ payload }) => payload.performance.failedMoveCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<ParkingJamPlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.failedMoveCount,
+  }),
+});

@@ -1,21 +1,17 @@
+import { Link } from "react-router";
+
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Link, type Path } from "@/router";
-
-type GameHomePath = Exclude<
-  Extract<Path, `/puzzles/${string}`>,
-  `${string}/:${string}`
->;
 
 type PlayUnavailableNoticeProps = {
   title: string;
-  description?: string;
-  backTo: GameHomePath;
+  onReload?: () => void;
+  backTo: `/puzzles/${string}`;
 };
 
 export function PlayUnavailableNotice({
   title,
-  description,
+  onReload,
   backTo,
 }: PlayUnavailableNoticeProps) {
   return (
@@ -23,10 +19,16 @@ export function PlayUnavailableNotice({
       <Alert>
         <AlertTitle>{title}</AlertTitle>
         <AlertDescription>
-          {description && <p>{description}</p>}
-          <Button asChild>
-            <Link to={backTo}>問題選択へ戻る</Link>
-          </Button>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {onReload && (
+              <Button type="button" onClick={onReload}>
+                再読み込み
+              </Button>
+            )}
+            <Button asChild variant={onReload ? "outline" : "default"}>
+              <Link to={backTo}>問題選択へ戻る</Link>
+            </Button>
+          </div>
         </AlertDescription>
       </Alert>
     </div>

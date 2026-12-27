@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -7,8 +6,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
-import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
 import {
   BRIDGES_TUTORIAL_BOARD,
@@ -28,7 +25,6 @@ import {
   getBridgesTutorialStepEdges,
   getBridgesTutorialStepReason,
 } from "@/games/bridges/tutorial/tutorial";
-import { BridgesGround } from "@/games/bridges/ui/BridgesGround";
 import { BridgesHowToPlayDialog } from "@/games/bridges/ui/BridgesHowToPlayDialog";
 import { BridgesStatusAnnouncement } from "@/games/bridges/ui/BridgesPlay/BridgesStatusAnnouncement";
 import { BridgesBoard } from "@/games/bridges/ui/board/BridgesBoard";
@@ -37,6 +33,7 @@ import type {
   BridgesBoardSpotlight,
 } from "@/games/bridges/ui/board/board-cue";
 import { BOARD_SETTLE_DELAY_MS } from "@/games/bridges/ui/board-settle-delay";
+import { bridgesGameIdentity } from "@/games/bridges/ui/bridges-game-identity";
 import { useBridgesSoundEffects } from "@/games/bridges/ui/use-bridges-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -54,6 +51,7 @@ import {
 type BridgesTutorialProps = {
   open: boolean;
   playStart?: TutorialPlayStart;
+  initialProgress?: BridgesTutorialProgress;
   onClose: () => void;
 };
 
@@ -72,10 +70,7 @@ const recap = [
   "全部の島を1つにつなぐと完成です",
 ];
 
-/**
- * 手を引いている間に印の無い所を押されたときの、印の押し直し。印の線を短く濃くして戻す。
- * - `id`: 押されるたびに増やし、続けて押されても押し直す。
- */
+/** 同じ場所を続けて押しても印を押し直せるように、識別子を増やす。 */
 type BridgesTutorialRecall = {
   id: number;
   progress: BridgesTutorialProgress;
@@ -110,12 +105,7 @@ function createEdgeNotice(
       };
 }
 
-/**
- * 辺に重ねる印と応え。
- * - 手順の辺を手順の本数まで架けたら、その辺に応える。
- * - 次に押す辺（操作の手順の辺、手がかりの辺、直す辺）に印を付け、押し直すとき（`recallId`）だけ印の線を濃くする。
- *   指は操作の手順だけに添える。手がかりと直す辺は、指がすぐ下の島の数字を隠すので、輪郭だけにする。
- */
+/** 手がかりと修正する辺には、下の島の数字を指で隠さないよう輪郭だけを出す。 */
 function getCues(
   { lastMove, moveCount }: BridgesTutorialBoardState,
   markedEdges: readonly number[],
@@ -154,16 +144,16 @@ function toSpotlight(
 export function BridgesTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: BridgesTutorialProps) {
-  const [progress, setProgress] = useState<BridgesTutorialProgress>(() =>
-    startTutorial(bridgesTutorial),
+  const [progress, setProgress] = useState<BridgesTutorialProgress>(
+    () => initialProgress ?? startTutorial(bridgesTutorial),
   );
   const [settledViolationProgress, setSettledViolationProgress] =
     useState<BridgesTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<BridgesTutorialProgress | null>(null);
-  // 手を引いている間に手順に無い辺を押したときの進行と、押した辺（盤面の外なら `null`）。
   const [offStepPress, setOffStepPress] = useState<{
     progress: BridgesTutorialProgress;
     edge: number | null;
@@ -189,7 +179,6 @@ export function BridgesTutorial({
     settledViolationProgress === progress ||
     boardState.lastMove?.kind === "blocked";
 
-  // 手順を終えたら、架けた橋と決め手と一言を少し残して見せてから、次の手順か手を離した後へ替える。
   const lingeringProgress =
     solving &&
     finishedStep?.progress === progress &&
@@ -269,7 +258,6 @@ export function BridgesTutorial({
     setProgress(finishTutorialIntro);
   }
 
-  // 阻まれた手は、本番と同じ阻まれた反応を返した後の進行で応える。
   function answerOffStepPress(
     edge: number | null,
     pressedProgress: BridgesTutorialProgress = progress,
@@ -359,12 +347,12 @@ export function BridgesTutorial({
                 edgeNotice={live ? edgeNotice : null}
                 clearing={live && progress.phase === "solved"}
                 solved={
-                  live &&
-                  (progress.phase === "solved" ||
-                    progress.phase === "completed")
+                  showsGoal ||
+                  (live &&
+                    (progress.phase === "solved" ||
+                      progress.phase === "completed"))
                 }
                 interactionDisabled={!live || !solving}
-                showsSea
                 cues={
                   live
                     ? getCues(boardState, markedEdges, guiding, recallId)
@@ -426,11 +414,8 @@ export function BridgesTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={BRIDGES_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<BridgesGround />}
+      game={bridgesGameIdentity}
       intro={bridgesTutorial.intro}
       recap={recap}
       message={getMessage()}

@@ -3,33 +3,40 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { playCarouselMoveSound } from "@/components/app-decision-sound";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { prefersReducedMotion } from "@/lib/motion";
-import type { Path } from "@/router";
+import { useFramedSheetPictures } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
 import { GameSelectionSlide } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide";
+import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
 
 type GameSelectionCarouselProps = {
   games: readonly {
     name: string;
-    pictogramSvg: string;
-    pictogramShowcaseSvg?: string;
-    to: Path;
+    pictogram: GamePictogramSource;
+    sheetPreview?: GameSelectionSheetPreview;
+    to: GameHomePath;
+    isUnreleased: boolean;
   }[];
   selectedIndex: number;
   continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
   continuationId: string;
-  colorsInGame: Path | null;
-  isCovered: boolean;
   onSelect: (index: number) => void;
 };
+
+const MOUSE_DRAG_SLOP_PX = 6;
 
 type MouseGesture = {
   pointerId: number;
   startX: number;
+  startY: number;
   startScroll: number;
   dragged: boolean;
 };
@@ -37,9 +44,9 @@ type MouseGesture = {
 // iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、ひと続きの操作で端に着かないだけの周を並べ、中央の周から始める。
 const LAP_COUNT = 15;
 const MIDDLE_LAP = Math.floor(LAP_COUNT / 2);
-/** スクロールの終わりの知らせが来ないときに、止まったとみなすまでの時間。 */
+// 周の数だけ並ぶ額の中身をすべて作ると、画面を開くたびに描画が長く塞がる。額は窓が低いほど小さくなって多く見えるので、高さ 700px の窓（間隔 412px）なら幅 5000px でも端まで中身が見える枚数にする。
+const FURNISHED_SLIDE_DISTANCE = 6;
 const SCROLL_SETTLE_MS = 140;
-/** 指で触れてから、スクロールの終わりの知らせを「前のスクロールを指で止めた知らせ」とみなす時間。 */
 const TOUCH_INTERRUPT_MS = 300;
 
 // offsetLeft は整数に丸められる。隣どうしの差を間隔にすると、周の数だけ並んだ先で丸めの誤差が積み重なるので、両端の差を枚数で割る。
@@ -98,7 +105,7 @@ function updateVisualProximity(scroller: HTMLDivElement) {
   // 周を移す前後で見た目が変わらないよう、移す先になる中央の周の同じ位置にも同じ近さを付ける。
   const middleLapFocus =
     focus + middleLapShift(Math.round(focus), children.length / LAP_COUNT);
-  // 周の数だけ複製が並ぶので、中央に近いスライドと、前に近かったスライドだけを書き換える。
+  // カルーセルには周の数だけ複製があるので、毎回全スライドを書き換えないようにする。
   const near = new Set<number>();
   for (const center of [focus, middleLapFocus]) {
     for (let index = Math.floor(center); index <= Math.ceil(center); index++) {
@@ -150,8 +157,6 @@ export function GameSelectionCarousel({
   selectedIndex,
   continuation,
   continuationId,
-  colorsInGame,
-  isCovered,
   onSelect,
 }: GameSelectionCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -168,9 +173,21 @@ export function GameSelectionCarousel({
   const [activeSlide, setActiveSlide] = useState(
     middleLapSlide(selectedIndex, games.length),
   );
+  const [previousActiveSlide, setPreviousActiveSlide] = useState(activeSlide);
+  // 送り中の台紙の再描画を避けるため、停止した額だけを詳細に描く。
+  const [restingSlide, setRestingSlide] = useState(activeSlide);
   const [mouseDragging, setMouseDragging] = useState(false);
   const count = games.length;
   const orderKey = games.map(({ to }) => to).join("|");
+  const sheetPreviews = useMemo(
+    () => games.map(({ sheetPreview }) => sheetPreview),
+    [games],
+  );
+  const sheetPictures = useFramedSheetPictures(
+    scrollerRef,
+    sheetPreviews,
+    selectedIndex,
+  );
 
   const scrollToSlide = useCallback(
     (index: number, behavior: ScrollBehavior) => {
@@ -201,7 +218,15 @@ export function GameSelectionCarousel({
       const previous = focusedSlide.current;
       if (previous === index) return;
       focusedSlide.current = index;
+      setPreviousActiveSlide(previous);
       setActiveSlide(index);
+      const scroller = scrollerRef.current;
+      // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
+      // マウスで押すと、フォーカスは額の中の台紙に入る。
+      if (scroller?.contains(document.activeElement)) {
+        const slide = scroller.children[index] as HTMLElement | undefined;
+        slide?.focus({ preventScroll: true });
+      }
       if (audible && previous % count !== index % count) {
         const now = performance.now();
         if (now - lastMoveSoundAt.current >= 175) {
@@ -232,6 +257,7 @@ export function GameSelectionCarousel({
     if (mouseGesture.current?.dragged) return;
     const physicalIndex = recenterScroll(scroller);
     focusSlide(physicalIndex);
+    setRestingSlide(physicalIndex);
     isNavigating.current = false;
     const logicalIndex = physicalIndex % count;
     if (selectedGameIndex.current !== logicalIndex) {
@@ -249,6 +275,7 @@ export function GameSelectionCarousel({
       const initial = middleLapSlide(selectedIndex, count);
       focusedSlide.current = initial;
       setActiveSlide(initial);
+      setRestingSlide(initial);
       if (scrollerRef.current) clearVisualProximity(scrollerRef.current);
       scrollToSlide(initial, "instant");
       return;
@@ -286,6 +313,7 @@ export function GameSelectionCarousel({
       scrollToSlide(index, "instant");
       focusedSlide.current = index;
       setActiveSlide(index);
+      setRestingSlide(index);
     }
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -295,7 +323,6 @@ export function GameSelectionCarousel({
     mouseGesture.current = null;
     suppressClick.current = false;
     isNavigating.current = true;
-    // 指が触れている間は周を移せない。
     if (event.pointerType !== "mouse") return;
     const physicalIndex = recenterScroll(event.currentTarget);
     focusSlide(physicalIndex);
@@ -304,6 +331,7 @@ export function GameSelectionCarousel({
     mouseGesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
+      startY: event.clientY,
       startScroll: event.currentTarget.scrollLeft,
       dragged: false,
     };
@@ -313,7 +341,7 @@ export function GameSelectionCarousel({
     const gesture = mouseGesture.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     const distance = event.clientX - gesture.startX;
-    if (!gesture.dragged && Math.abs(distance) < 6) return;
+    if (!gesture.dragged && Math.abs(distance) < MOUSE_DRAG_SLOP_PX) return;
     if (!gesture.dragged) {
       gesture.dragged = true;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -326,7 +354,12 @@ export function GameSelectionCarousel({
     const gesture = mouseGesture.current;
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     mouseGesture.current = null;
-    if (!gesture.dragged) return;
+    if (!gesture.dragged) {
+      // 縦に引いて離した操作は、額を押した操作として受けない。額の中の台紙を縦に送ろうとした操作で、ゲームを開かない。
+      suppressClick.current =
+        Math.abs(event.clientY - gesture.startY) >= MOUSE_DRAG_SLOP_PX;
+      return;
+    }
     suppressClick.current = true;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -350,8 +383,14 @@ export function GameSelectionCarousel({
     scrollToSlide(target, "smooth");
   }
 
+  // ゲームのホームへ入る動きは、止まった額の台紙を寄せるので、止まり切る前に押されたら、中央の額をすぐに止まった姿にする。
+  const openSlide = useCallback(function openSlide() {
+    flushSync(() => setRestingSlide(focusedSlide.current));
+  }, []);
+
   if (!count) return null;
   const lapCount = count > 1 ? LAP_COUNT : 1;
+  const middleLapActiveSlide = activeSlide + middleLapShift(activeSlide, count);
 
   return (
     <div className="game-selection__carousel-region">
@@ -360,7 +399,6 @@ export function GameSelectionCarousel({
         role="group"
         aria-roledescription="カルーセル"
         aria-label="左右にスライドしてパズルを切り替え"
-        tabIndex={0}
         ref={scrollerRef}
         data-mouse-dragging={mouseDragging}
         onScroll={(event) => {
@@ -434,28 +472,40 @@ export function GameSelectionCarousel({
             const physicalIndex = lap * count + index;
             const active = activeSlide === physicalIndex;
             // 周を移す前後で描き替えが要らないよう、移す先になる中央の周の複製も選んでいる姿で描く。
-            const selected =
-              active ||
-              physicalIndex ===
-                activeSlide + middleLapShift(activeSlide, count);
+            const selected = active || physicalIndex === middleLapActiveSlide;
+            // Home・End キーでは送り始める前に中央の額が行き先へ替わるので、まだ見えている、直前に中央だった額の周りの中身も残す。
+            const furnished = [
+              activeSlide,
+              middleLapActiveSlide,
+              previousActiveSlide,
+            ].some(
+              (center) =>
+                Math.abs(physicalIndex - center) <= FURNISHED_SLIDE_DISTANCE,
+            );
             const showsContinuation = selected && selectedIndex === index;
             return (
               <GameSelectionSlide
                 key={`${lap}-${game.to}`}
                 name={game.name}
-                pictogramSvg={game.pictogramSvg}
-                pictogramShowcaseSvg={game.pictogramShowcaseSvg}
+                pictogram={game.pictogram}
                 to={game.to}
+                isUnreleased={game.isUnreleased}
                 physicalIndex={physicalIndex}
                 position={index + 1}
                 count={count}
                 active={active}
                 selected={selected}
-                isCovered={isCovered}
-                colorsIn={colorsInGame === game.to && selectedIndex === index}
+                resting={restingSlide === physicalIndex}
+                furnished={furnished}
                 continuation={showsContinuation ? continuation : null}
                 continuationId={continuationId}
+                sheetPreview={game.sheetPreview}
+                sheetPictureUrl={
+                  game.sheetPreview &&
+                  sheetPictures.get(game.sheetPreview.gameId)
+                }
                 onChoose={slideTo}
+                onOpen={openSlide}
               />
             );
           }),

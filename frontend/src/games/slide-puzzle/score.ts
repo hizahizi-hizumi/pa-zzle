@@ -15,10 +15,6 @@ export const SLIDE_PUZZLE_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"efficiency" | "speed">;
 
-/**
- * 基準時間のうち盤面把握にあてる時間。盤面が大きいほど把握に掛かるとみなし、
- * タイル数にほぼ比例させる（1 タイルあたり約 0.6 秒）。実プレイで校正する前の仮値。
- */
 export const slidePuzzleSpeedInitialRecognitionMsByBoardSize: Record<
   SlidePuzzleBoardSize,
   number
@@ -27,7 +23,6 @@ export const slidePuzzleSpeedInitialRecognitionMsByBoardSize: Record<
   4: 10_000,
   5: 15_000,
 };
-/** 基準時間のうち最短 1 手あたりの時間。盤面サイズによらず共通の仮値。 */
 export const SLIDE_PUZZLE_SPEED_PER_OPTIMAL_MOVE_MS = 2_000;
 export const SLIDE_PUZZLE_SPEED_ZERO_SCORE_RATIO = 2;
 

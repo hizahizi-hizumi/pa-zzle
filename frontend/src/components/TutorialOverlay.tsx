@@ -1,42 +1,143 @@
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { type ReactNode, useRef, useState } from "react";
+import type { GameIdentity } from "@/components/game-identity";
+import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import {
-  TutorialScrimFrame,
-  type TutorialScrimFrameProps,
-} from "@/components/TutorialOverlay/TutorialScrimFrame";
+  type TutorialFinish,
+  type TutorialStageBoardIntro,
+  type TutorialStageHintPlacement,
+  TutorialStageScreen,
+} from "@/components/TutorialOverlay/TutorialStageScreen";
 import {
-  TutorialStage,
-  type TutorialStageProps,
-} from "@/components/TutorialOverlay/TutorialStage";
+  type TutorialMusicState,
+  useTutorialMusicState,
+} from "@/components/tutorial-music-state";
+
+import { Dialog, DialogPortal } from "@/components/ui/dialog";
+import type { DifficultyLevel } from "@/games/difficulty";
+import type {
+  TutorialIntro,
+  TutorialMessage,
+  TutorialPhase,
+} from "@/games/tutorial";
 
 export type {
-  TutorialBoardIntro,
   TutorialFinish,
   TutorialIntroScene,
-  TutorialPlayStart,
-  TutorialRuleListItem,
-} from "@/components/TutorialOverlay/TutorialScreen";
-export type { TutorialStageBoardIntro } from "@/components/TutorialOverlay/TutorialStage";
+  TutorialStageBoardIntro,
+} from "@/components/TutorialOverlay/TutorialStageScreen";
 
-/**
- * 見せ方ごとの props。
- * - `scrim`（既定）: 手を引く間に画面全体へ覆いを重ね、次に押す所・決め手・一言を抜いて見せる。
- * - `stage`: プレイ画面と同じ地の上で、画面を覆わずに、指さしと短い一言で手を引く。
- */
-type TutorialOverlayProps =
-  | (TutorialScrimFrameProps & { presentation?: "scrim" })
-  | (TutorialStageProps & { presentation: "stage" });
+export type TutorialPlayStart = {
+  difficulty: DifficultyLevel;
+  onStart: () => void;
+};
 
-/**
- * ゲームのチュートリアルの画面（`games/<game>/ui/<Game>Tutorial.tsx`）は、次のようにこの枠へつなぐ。
- * - 進行は `games/tutorial.ts` の `startTutorial`・`performTutorialAction`・`finishTutorialIntro`・`completeTutorial` で進め、`phase` と、一言（`getTutorialMessage`）を渡す。
- * - 見せ方は `presentation` で選ぶ。
- * - `scrim` では、`guiding` を、`phase` が `playing` で `getTutorialSituation` の `step` があるときに `true` にする。`renderBoard` で本番の盤面部品を描き、次に押す所と決め手に `TutorialSpotlight`、印と合図に `TutorialCue` を置く。導入の場面（`TutorialBoardIntro`）は盤面が受け持つ。
- * - `stage` では、プレイ画面と同じ地を `background` に渡す。`renderBoard` で本番の盤面部品を描き、次に押す所に `TutorialCue` の `pointer` を置く。決め手も見せるゲームは、押す所と決め手に `TutorialSpotlight` を置き、盤面の要素に `TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE` を付けて、その間 `spotlighting` を渡す。入口の場面（`TutorialStageBoardIntro`）は盤面が受け持つ。
- * - `finish` は、ゲームのホームから開いたとき（`GameHomeTutorialControl` の `playStart` があるとき）は `home`、プレイ画面から開いたときは `play` にする。
- * - チュートリアルは、ゲームのホームからもプレイ画面からも、遊び方の中（`HowToPlayDialogControl` の `onOpenTutorial`）から開く。
- */
-export function TutorialOverlay(props: TutorialOverlayProps) {
-  if (props.presentation === "stage") {
-    return <TutorialStage {...props} />;
+type TutorialOverlayProps = {
+  open: boolean;
+  game: GameIdentity;
+  intro: TutorialIntro;
+  recap: readonly string[];
+  message: TutorialMessage;
+  phase: TutorialPhase;
+  spotlighting?: boolean;
+  progress: number;
+  progressStepCount: number;
+  finish: TutorialFinish;
+  renderBoard: (intro: TutorialStageBoardIntro) => ReactNode;
+  onIntroEnd: () => void;
+  onRestart: () => void;
+  onRequestHint?: (() => void) | null;
+  /** 渡している間だけ「次へ」を出し、読み終えた人が押して一言を先へ進める。 */
+  onAdvance?: (() => void) | null;
+  hintPlacement?: TutorialStageHintPlacement;
+  renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
+  renderPhrase?: (phrase: string) => ReactNode;
+  onClose: () => void;
+};
+
+function getMusicState(
+  open: boolean,
+  phase: TutorialPhase,
+): TutorialMusicState {
+  if (!open) {
+    return "closed";
   }
-  return <TutorialScrimFrame {...props} />;
+  return phase === "solved" || phase === "completed" ? "solved" : "solving";
+}
+
+export function TutorialOverlay({
+  open,
+  game,
+  intro,
+  recap,
+  message,
+  phase,
+  spotlighting = false,
+  progress,
+  progressStepCount,
+  finish,
+  renderBoard,
+  onIntroEnd,
+  onRestart,
+  onRequestHint = null,
+  onAdvance = null,
+  hintPlacement = "after-message",
+  renderHowToPlayDialog,
+  renderPhrase,
+  onClose,
+}: TutorialOverlayProps) {
+  useTutorialMusicState(getMusicState(open, phase));
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
+
+  // 閉じるボタンに最初のフォーカスを置くと、開いた直後から枠が出るので、画面そのものに置く。
+  function handleOpenAutoFocus(event: Event) {
+    event.preventDefault();
+    screenRef.current?.focus();
+  }
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      onClose();
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      {/* ブラウザ上端の色をプレイ画面の背景につなげるため、暗幕を敷かない。 */}
+      <DialogPortal>
+        <DialogPrimitive.Content
+          onOpenAutoFocus={handleOpenAutoFocus}
+          className="fixed inset-0 z-(--layer-overlay) flex min-h-svh flex-col overflow-hidden bg-[var(--browser-surface,var(--background))] outline-none duration-(--duration-fast) data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0"
+        >
+          <TutorialStageScreen
+            ref={screenRef}
+            game={game}
+            intro={intro}
+            recap={recap}
+            message={message}
+            phase={phase}
+            spotlighting={spotlighting}
+            progress={progress}
+            progressStepCount={progressStepCount}
+            finish={finish}
+            renderBoard={renderBoard}
+            onIntroEnd={onIntroEnd}
+            onRestart={onRestart}
+            onRequestHint={onRequestHint}
+            onAdvance={onAdvance}
+            hintPlacement={hintPlacement}
+            onOpenHowToPlay={
+              renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
+            }
+            renderPhrase={renderPhrase}
+          />
+          {renderHowToPlayDialog?.({
+            open: howToPlayOpen,
+            onClose: () => setHowToPlayOpen(false),
+          })}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    </Dialog>
+  );
 }

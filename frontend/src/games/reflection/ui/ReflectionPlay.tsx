@@ -1,21 +1,20 @@
 import { useEffect, useMemo, useRef } from "react";
-
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
 } from "@/games/play";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type {
   ReflectionLaserView,
   ReflectionOperation,
   ReflectionResult,
 } from "@/games/reflection/play/use-reflection-play";
-import type {
-  ReflectionBoard as ReflectionBoardState,
-  ReflectionInventory,
-  ReflectionPiece,
+import {
+  getReflectionInventoryPieceCount,
+  type ReflectionBoard as ReflectionBoardState,
+  type ReflectionInventory,
+  type ReflectionPiece,
 } from "@/games/reflection/puzzle/board";
 import type {
   ReflectionClue,
@@ -23,14 +22,13 @@ import type {
 } from "@/games/reflection/puzzle/laser";
 import { listReflectionClueMatches } from "@/games/reflection/puzzle/rules";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
+import { getReflectionStageStyles } from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionBoard } from "@/games/reflection/ui/board/ReflectionBoard";
-import { ReflectionGround } from "@/games/reflection/ui/ReflectionGround";
-import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import {
   listReflectionStockPieces,
   ReflectionStock,
 } from "@/games/reflection/ui/ReflectionStock";
-import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 import { ReflectionResultScreen } from "@/games/reflection/ui/result/ReflectionResultScreen";
 import { useReflectionSoundEffects } from "@/games/reflection/ui/use-reflection-sound-effects";
 
@@ -52,6 +50,13 @@ type ReflectionPlayProps = GamePlayScreenProps<
     onRemovePiece: (cellIndex: number) => void;
     onClearSelection: () => void;
   };
+
+// 縦に使うのは、盤面とストックの間（gap-7）。
+const stageStyles = getReflectionStageStyles({
+  reservedHeight: "1.75rem",
+  maximumWidth: "44rem",
+  stockSideMargin: "0.75rem",
+});
 
 function getStockKeyIndex(key: string): number | null {
   return /^[1-9]$/.test(key) ? Number(key) - 1 : null;
@@ -83,7 +88,6 @@ export function ReflectionPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onOpenDiagnostics,
   renderSettingsDialog,
 }: ReflectionPlayProps) {
@@ -95,7 +99,6 @@ export function ReflectionPlay({
   const playAreaRef = useRef<HTMLElement>(null);
   useReflectionSoundEffects(operation, progress);
 
-  // 数字キーと Esc は盤面のどこにフォーカスがあっても効かせる。クリックでボタンへフォーカスが移らないブラウザや、
   // 開いた直後のようにフォーカスが body にある場合も受けるため、window で受ける。
   useEffect(() => {
     if (!playing) return;
@@ -142,9 +145,7 @@ export function ReflectionPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
-      title={REFLECTION_DISPLAY_NAME}
-      background={<ReflectionGround />}
-      // 置き直しは点に入らないので、プレイ中は時間だけを示す。置き直しの回数は結果と記録に出す。
+      game={reflectionGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
@@ -153,19 +154,8 @@ export function ReflectionPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <ReflectionHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <ReflectionTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <ReflectionResultScreen
           difficulty={difficulty}
@@ -178,37 +168,43 @@ export function ReflectionPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-1 py-2 [container-type:size] sm:px-3">
-        <div className="relative aspect-square w-[min(100cqw,100cqh,44rem)]">
-          <ReflectionBoard
-            board={board}
-            clues={clues}
-            clueMatches={clueMatches}
-            selection={selection}
-            laser={laser}
-            interactionDisabled={!playing}
-            progress={progress}
-            onSelectCell={onSelectCell}
-            onSelectClue={onSelectClue}
-            onRemovePiece={onRemovePiece}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
+      <main className="min-h-0 flex-1 px-1 pb-1 max-sm:-mt-5 max-sm:pb-4.75 sm:px-3">
+        <div className="flex size-full flex-col items-center justify-center gap-7 max-sm:gap-0 [container-type:size]">
+          <div
+            className="relative aspect-square max-sm:my-auto"
+            style={stageStyles.board}
+          >
+            <ReflectionBoard
+              board={board}
+              clues={clues}
+              clueMatches={clueMatches}
+              selection={selection}
+              laser={laser}
+              interactionDisabled={!playing}
+              progress={progress}
+              allPiecesPlaced={getReflectionInventoryPieceCount(stock) === 0}
+              onSelectCell={onSelectCell}
+              onSelectClue={onSelectClue}
+              onRemovePiece={onRemovePiece}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
+          </div>
+          <div style={stageStyles.stock}>
+            <ReflectionStock
+              inventory={inventory}
+              stock={stock}
+              selection={selection}
+              selectedBoardPiece={
+                selection?.type === "cell"
+                  ? (board.cells[selection.cellIndex] ?? null)
+                  : null
+              }
+              disabled={!playing}
+              onSelectStockPiece={onSelectStockPiece}
+            />
+          </div>
         </div>
       </main>
-      <footer className="grid shrink-0 px-3 pb-2">
-        <ReflectionStock
-          inventory={inventory}
-          stock={stock}
-          selection={selection}
-          selectedBoardPiece={
-            selection?.type === "cell"
-              ? (board.cells[selection.cellIndex] ?? null)
-              : null
-          }
-          disabled={!playing}
-          onSelectStockPiece={onSelectStockPiece}
-        />
-      </footer>
     </GamePlayFrame>
   );
 }

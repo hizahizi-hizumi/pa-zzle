@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="ビルディングパズル">
+<style>
+@keyframes pz-skyscrapers-k-tag { 0% { transform: translateX(0); } 6.73% { transform: translateX(0); animation-timing-function: ease-in-out; } 10.19% { transform: translateX(5px); animation-timing-function: ease-in-out; } 14.42% { transform: translateX(0); } 40.38% { transform: translateX(0); animation-timing-function: ease-in-out; } 43.85% { transform: translateX(5px); animation-timing-function: ease-in-out; } 48.08% { transform: translateX(0); } 100% { transform: translateX(0); } }
+@keyframes pz-skyscrapers-k-tall { 0%, 18.27% { opacity: 0; transform: translateY(-20px); animation-timing-function: ease-out; } 22.5% { opacity: 1; transform: translateY(-20px); } 28.85% { opacity: 1; transform: translateY(-20px); animation-timing-function: cubic-bezier(.5, 0, .9, .6); } 33.08% { opacity: 1; transform: translateY(0); animation-timing-function: ease-out; } 35.38% { opacity: 1; transform: translateY(-2.5px); animation-timing-function: ease-in; } 37.69%, 100% { opacity: 1; transform: translateY(0); } }
+@keyframes pz-skyscrapers-k-tall-wall { 0%, 50% { fill: #8a5530; animation-timing-function: ease-out; } 59.62%, 100% { fill: #654639; } }
+@keyframes pz-skyscrapers-k-low-wall { 0%, 50% { fill: #e6b981; animation-timing-function: ease-out; } 59.62%, 100% { fill: #a2886e; } }
+@keyframes pz-skyscrapers-k-tall-roof { 0%, 50% { fill: #e2bd8d; animation-timing-function: ease-out; } 59.62%, 100% { fill: #9f8b76; } }
+@keyframes pz-skyscrapers-k-low-roof { 0%, 50% { fill: #fae6c2; animation-timing-function: ease-out; } 59.62%, 100% { fill: #afa699; } }
+@keyframes pz-skyscrapers-k-tall-side { 0%, 50% { fill: #613c22; animation-timing-function: ease-out; } 59.62%, 100% { fill: #4a3630; } }
+@keyframes pz-skyscrapers-k-low-side { 0%, 50% { fill: #a1825a; animation-timing-function: ease-out; } 59.62%, 100% { fill: #746455; } }
+@keyframes pz-skyscrapers-k-tall-win1 { 0%, 52.88% { fill: #5e3a20; animation-timing-function: ease-out; } 56.35%, 100% { fill: #ffd65c; } }
+@keyframes pz-skyscrapers-k-tall-win2 { 0%, 56.73% { fill: #5e3a20; animation-timing-function: ease-out; } 60.19%, 100% { fill: #ffd65c; } }
+@keyframes pz-skyscrapers-k-tall-win3 { 0%, 60.58% { fill: #5e3a20; animation-timing-function: ease-out; } 64.04%, 100% { fill: #ffd65c; } }
+@keyframes pz-skyscrapers-k-tall-win4 { 0%, 64.42% { fill: #5e3a20; animation-timing-function: ease-out; } 67.88%, 100% { fill: #ffd65c; } }
+@keyframes pz-skyscrapers-k-low-win1 { 0%, 52.88% { fill: #8c6c48; animation-timing-function: ease-out; } 56.35%, 100% { fill: #ffd65c; } }
+@media (prefers-reduced-motion: no-preference) {
+[data-pictogram-motion="play"] .pz-skyscrapers-tag { animation: pz-skyscrapers-k-tag 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall { animation: pz-skyscrapers-k-tall 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-wall { animation: pz-skyscrapers-k-tall-wall 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-low-wall { animation: pz-skyscrapers-k-low-wall 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-roof { animation: pz-skyscrapers-k-tall-roof 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-low-roof { animation: pz-skyscrapers-k-low-roof 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-side { animation: pz-skyscrapers-k-tall-side 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-low-side { animation: pz-skyscrapers-k-low-side 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-win1 { animation: pz-skyscrapers-k-tall-win1 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-win2 { animation: pz-skyscrapers-k-tall-win2 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-win3 { animation: pz-skyscrapers-k-tall-win3 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-tall-win4 { animation: pz-skyscrapers-k-tall-win4 5.2s infinite; }
+[data-pictogram-motion="play"] .pz-skyscrapers-low-win1 { animation: pz-skyscrapers-k-low-win1 5.2s infinite; }
+}
+</style>
+<g class="pz-skyscrapers-low"><path class="pz-skyscrapers-low-roof" fill="#afa699" d="M84 75L91.4 65H106L100 75Z"/><path class="pz-skyscrapers-low-side" fill="#746455" d="M100 75L106 65V86.7L100 98Z"/><path class="pz-skyscrapers-low-win1" fill="#ffd65c" d="M88.5 84.5H95.5V91.5H88.5Z"/><path class="pz-skyscrapers-low-wall" fill="#a2886e" fill-rule="evenodd" d="M84 75H100V98H84ZM89 85H95V91H89Z"/><path fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M85 75L91.4 65H106V86.7L100 97M100 75L106 65"/></g>
+<g class="pz-skyscrapers-tall"><path class="pz-skyscrapers-tall-roof" fill="#9f8b76" d="M42 36L51.4 23H80L72 36Z"/><path class="pz-skyscrapers-tall-side" fill="#4a3630" d="M72 36L80 23V83.7L72 98Z"/><path class="pz-skyscrapers-tall-win1" fill="#ffd65c" d="M48 84.5H55.5V92.5H48ZM58.5 84.5H66V92.5H58.5Z"/><path class="pz-skyscrapers-tall-win2" fill="#ffd65c" d="M48 70.3H55.5V78.3H48ZM58.5 70.3H66V78.3H58.5Z"/><path class="pz-skyscrapers-tall-win3" fill="#ffd65c" d="M48 56.1H55.5V64.1H48ZM58.5 56.1H66V64.1H58.5Z"/><path class="pz-skyscrapers-tall-win4" fill="#ffd65c" d="M48 41.9H55.5V49.9H48ZM58.5 41.9H66V49.9H58.5Z"/><path class="pz-skyscrapers-tall-wall" fill="#654639" fill-rule="evenodd" d="M42 36H72V98H42ZM48.5 85H55V92H48.5ZM59 85H65.5V92H59ZM48.5 70.8H55V77.8H48.5ZM59 70.8H65.5V77.8H59ZM48.5 56.6H55V63.6H48.5ZM59 56.6H65.5V63.6H59ZM48.5 42.4H55V49.4H48.5ZM59 42.4H65.5V49.4H59Z"/><path fill="none" stroke="var(--game-pictogram-strong)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" d="M43 36L51.4 23H80V83.7L72 97M72 36L80 23"/></g>
+<g class="pz-skyscrapers-tag"><path class="pz-skyscrapers-tag-face" fill="var(--game-pictogram-strong)" fill-rule="evenodd" d="M11 61H30L36 75L30 89H11ZM15.92 83.5L27.08 83.5L27.08 81.02L23.45 81.02L23.45 66.5L20.07 66.5L16.35 69.17L16.35 72.07L20.31 69.22L20.43 69.22L20.43 81.02L15.92 81.02L15.92 83.5Z"/></g>
+</svg>

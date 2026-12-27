@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { resolveRecordProblemPlayTarget } from "@/app/game-integration/game-catalog-entry";
-import { createProblemId } from "@/games/problem-id";
 
 describe("resolveRecordProblemPlayTarget", () => {
   const problemIdentity = { generatorVersion: "1", seed: "a" };

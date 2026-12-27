@@ -70,10 +70,7 @@ function atMost(maximum: number): NumericRange {
   return { minimum: 0, maximum };
 }
 
-// 手作りの良問に近い所に置く。
 const baseClueQuality = {
-  // 10×10 で磨いた候補の多くが数字2 31〜33%・平均 2.75〜2.8 に集まり、数字2 30%・最も多い数字 35%・平均 2.8 では
-  // L5 の各500問を作るのに数時間かかる。
   clueMean: atLeast(2.75),
   dominantClueShare: atMost(0.36),
   twoClueShare: atMost(0.32),
@@ -89,13 +86,11 @@ const upperClueQuality = {
 
 const smallBoardClueQuality = {
   ...baseClueQuality,
-  // 島が10前後と少なく、1島で割合が1割近く動くので、1段緩める。
   dominantClueShare: atMost(0.4),
   twoClueShare: atMost(0.35),
   borderBridgeShare: atMost(0.45),
 } as const satisfies Partial<BridgesLevelReading>;
 
-// 境界は人間の実プレイで確かめる前の暫定値。
 export const bridgesLevelCombinations = {
   "1": {
     boardSize: { minimum: 6, maximum: 7 },
@@ -239,7 +234,6 @@ export type BridgesLevelStructure = {
 
 const smallLayoutShape = {
   diagonalNeighborShare: atMost(0.5),
-  // 6×6〜8×8 は外周のマスが盤面の4〜6割を占め、外周の各行・列に島を置くので、外周の島の割合は問わない。
   borderIslandShare: unbounded,
   shortBridgeShare: atMost(0.6),
   longBridgeCount: atLeast(1),
@@ -247,8 +241,6 @@ const smallLayoutShape = {
 
 const layoutShape = {
   ...smallLayoutShape,
-  // 45% までにすると、9×9・10×10 で残る盤面は長い橋で広がった疎な盤面ばかりで、つながりの読みが要らず、L4・L5 に当たる候補が
-  // 0.4〜0.6% に減る（一時スクリプト）。
   borderIslandShare: atMost(0.5),
   shortBridgeShare: atMost(0.5),
 } as const satisfies Partial<BridgesLevelStructure>;
@@ -327,7 +319,6 @@ export function assessBridgesDifficulty(
         return { status: "out-of-range", reason: "requires-trial" };
       }
       const { scale, reasoning } = analysis;
-      // 素朴な解き方の戻した回数は乱数に左右されるので、分類には使わず記録だけにする。
       const features: BridgesAssessedFeatures = {
         boardSize: scale.size,
         islandCount: scale.islandCount,
@@ -363,7 +354,6 @@ export function assessBridgesDifficulty(
         longestLookaheadChain: reasoning.longestLookaheadChain,
         lastConnectivityDecidedRatio: reasoning.lastConnectivityDecidedRatio,
       };
-      // どのレベルの組み合わせも重ならないので、当たるレベルは多くても1つ。
       const difficulty = difficultyLevels.find(
         ({ id }) =>
           matchesRanges(features, bridgesLevelCombinations[id]) &&
@@ -377,7 +367,6 @@ export function assessBridgesDifficulty(
   }
 }
 
-// 磨く点が向きの読みを増やすので、そのレベルが求める読みの向きで磨く。
 const refinementGoalByLevel = {
   "1": "entry",
   "2": "count",
@@ -386,8 +375,6 @@ const refinementGoalByLevel = {
   "5": "spots",
 } as const satisfies Record<BridgesDifficulty, BridgesRefinementGoal>;
 
-// 磨かない候補は数字の読みだけで解ける盤面に、磨いた候補はつながりと1手の先読みが要る盤面に寄るので、
-// そのレベルに当たりやすい回数だけで候補を作る（どのレベルに入るかは分析で決める）。
 const refinementStepsByLevel = {
   "1": [150, 500],
   "2": [500, 1500],
@@ -399,7 +386,6 @@ const refinementStepsByLevel = {
   readonly BridgesRefinementSteps[]
 >;
 
-// 札の割合で、そのレベルの一部だけを点対称の配置にする。
 const symmetricLayoutLevels: ReadonlySet<BridgesDifficulty> = new Set([
   "3",
   "4",
@@ -417,7 +403,6 @@ export function listBridgesGenerationConditions(
     .filter((size) => isInNumericRange(size, boardSize))
     .flatMap((size) =>
       bridgesIslandDensities
-        // 置く島の数がレベルの範囲に入る割合を、同じ島の数になる割合は最も小さい1つだけ挙げる。
         .filter(
           (islandDensity, index) =>
             isInNumericRange(
@@ -431,7 +416,6 @@ export function listBridgesGenerationConditions(
               ),
         )
         .flatMap((islandDensity) =>
-          // 2本の割合・輪の割合・分割の割合はレベルの判定条件ではなく、候補の分布を寄せる生成条件なので、どのレベルにも全ての値を挙げる。
           bridgesDoubleBridgeRates.flatMap((doubleBridgeRate) =>
             bridgesExtraBridgeRates.flatMap((extraBridgeRate) =>
               bridgesSplitRates.flatMap((splitRate) =>

@@ -1,8 +1,17 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import {
   isSlidePuzzleProblemIdentityOfDifficulty,
@@ -23,12 +32,6 @@ import {
   calculateSlidePuzzlePlayScore,
   calculateSlidePuzzleTimeDeltaMs,
 } from "@/games/slide-puzzle/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SLIDE_PUZZLE_GAME_ID = "slide-puzzle";
 const SLIDE_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
@@ -178,82 +181,54 @@ export function restoreSlidePuzzleRecordedResult(
   };
 }
 
-function getSlidePuzzlePlayRecordScore(record: PlayRecord): number | null {
-  if (!isSlidePuzzlePlayRecord(record)) {
-    return null;
-  }
+const getSlidePuzzlePlayRecordScore = createPlayRecordValueReader(
+  isSlidePuzzlePlayRecord,
+  (record) => {
+    const { elapsedMs, moveCount, optimalMoveCount } =
+      record.payload.performance;
+    return calculateSlidePuzzlePlayScore({
+      elapsedMs,
+      moveCount,
+      boardSize: record.payload.problemIdentity.conditions.size,
+      optimalMoveCount,
+    }).total;
+  },
+);
 
-  const { elapsedMs, moveCount, optimalMoveCount } = record.payload.performance;
-  return calculateSlidePuzzlePlayScore({
-    elapsedMs,
-    moveCount,
-    boardSize: record.payload.problemIdentity.conditions.size,
-    optimalMoveCount,
-  }).total;
-}
+const getSlidePuzzlePlayRecordTimeDelta = createPlayRecordValueReader(
+  isSlidePuzzlePlayRecord,
+  (record) => {
+    const { elapsedMs, optimalMoveCount } = record.payload.performance;
+    return calculateSlidePuzzleTimeDeltaMs({
+      elapsedMs,
+      boardSize: record.payload.problemIdentity.conditions.size,
+      optimalMoveCount,
+    });
+  },
+);
 
-function getSlidePuzzlePlayRecordTimeDelta(record: PlayRecord): number | null {
-  if (!isSlidePuzzlePlayRecord(record)) {
-    return null;
-  }
+const getSlidePuzzlePlayRecordMoveDelta = createPlayRecordValueReader(
+  isSlidePuzzlePlayRecord,
+  ({ payload }) => calculateSlidePuzzleMoveDelta(payload.performance),
+);
 
-  const { elapsedMs, optimalMoveCount } = record.payload.performance;
-  return calculateSlidePuzzleTimeDeltaMs({
-    elapsedMs,
-    boardSize: record.payload.problemIdentity.conditions.size,
-    optimalMoveCount,
-  });
-}
-
-function getSlidePuzzlePlayRecordMoveDelta(record: PlayRecord): number | null {
-  if (!isSlidePuzzlePlayRecord(record)) {
-    return null;
-  }
-
-  const { moveCount, optimalMoveCount } = record.payload.performance;
-  return calculateSlidePuzzleMoveDelta({ moveCount, optimalMoveCount });
-}
-
-export type SlidePuzzlePlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "move-delta";
-
-export const slidePuzzlePlayRecordDefinition = {
+export const slidePuzzlePlayRecordDefinition = createPlayRecordDefinition({
   gameId: SLIDE_PUZZLE_GAME_ID,
   isRecord: isSlidePuzzlePlayRecord,
-  getComparisonKey(record) {
-    return isSlidePuzzlePlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isSlidePuzzlePlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, completionMoveCount, optimalMoveCount } =
-      record.payload.performance;
-    return {
-      elapsedMs,
-      moves: { completionMoveCount, optimalMoveCount },
-    };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getSlidePuzzlePlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getSlidePuzzlePlayRecordTimeDelta,
-    },
+  getScore: getSlidePuzzlePlayRecordScore,
+  getTimeDelta: getSlidePuzzlePlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "move-delta",
       direction: "lower",
       getValue: getSlidePuzzlePlayRecordMoveDelta,
     },
   ],
-} satisfies PlayRecordDefinition<SlidePuzzlePlayRecordMetricId>;
+  getClearCounts({ payload }) {
+    const { completionMoveCount, optimalMoveCount } = payload.performance;
+    return { moves: { completionMoveCount, optimalMoveCount } };
+  },
+});
 
 export const _private = {
   getSlidePuzzlePlayRecordScore,

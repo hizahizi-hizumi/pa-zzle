@@ -19,7 +19,6 @@ import {
   tapOperationExample,
 } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/figure-boards";
 
-/** 押したタイルを本番の遷移で順にスライドさせる。スライドしないタイルがあれば `null`。 */
 function slideTiles(
   board: SlidePuzzleBoard,
   tiles: readonly number[],

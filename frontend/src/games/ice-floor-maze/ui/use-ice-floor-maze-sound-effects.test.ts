@@ -16,7 +16,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// 0 から右へ3マス滑って 3 で止まる滑り。滑りは 141 ミリ秒で、最後の1マスを進み始めるのは 94 ミリ秒。
 const plainSlide: IceFloorMazeLastSlide = {
   id: 1,
   direction: "right",
@@ -33,20 +32,17 @@ const plainSlide: IceFloorMazeLastSlide = {
   entersTrap: false,
 };
 
-// 0 から右へ2マス滑って 2 で止まる、短い滑り。
 const shortSlide: IceFloorMazeLastSlide = {
   ...plainSlide,
   to: 2,
   path: [1, 2],
 };
 
-// 3マス目の雪 3 を 4 へ押し出し、3 で止まった。
 const snowSlide: IceFloorMazeLastSlide = {
   ...plainSlide,
   pushedSnow: { from: 3, to: 4 },
 };
 
-// 0 から右へ5マス滑る。2マス進んで塊 3 に触れ（82 ミリ秒）、塊を 6 まで押して 5 で止まる（205 ミリ秒）。
 const blockSlide: IceFloorMazeLastSlide = {
   ...plainSlide,
   to: 5,
@@ -54,7 +50,6 @@ const blockSlide: IceFloorMazeLastSlide = {
   movedBlock: { from: 3, to: 6 },
 };
 
-// 0 から右へ10マス滑る。9マス進んで塊 10 に触れ（328.5 ミリ秒）、塊を 11 まで1マス押して 10 で止まる（365 ミリ秒）。
 const lateBlockSlide: IceFloorMazeLastSlide = {
   ...plainSlide,
   to: 10,

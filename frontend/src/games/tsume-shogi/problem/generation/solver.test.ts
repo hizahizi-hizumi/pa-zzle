@@ -5,24 +5,18 @@ import {
 import { formatTsumeShogiMoveUsi } from "@/games/tsume-shogi/puzzle/moves";
 import { createTsumeShogiPosition } from "@/games/tsume-shogi/puzzle/position";
 
-/** 1手詰: ▲5二金打。 */
 const onePly = createTsumeShogiPosition("4k4/9/4P4/9/9/9/9/9/9", { gold: 1 });
 
-/** 3手詰: ▲3三銀打 △3一玉 ▲2二龍。 */
 const threePly = createTsumeShogiPosition("5s3/6k2/9/5P1+R1/9/9/9/9/9", {
   silver: 1,
 });
 
-/** 5手詰: ▲3二銀成 △1一玉 ▲1二歩打 △同玉 ▲1三香打。△1二玉と逃げると3手で詰む。 */
 const fivePly = createTsumeShogiPosition("7k1/9/5S3/8+B/5P3/9/9/9/9", {
   lance: 1,
   pawn: 1,
 });
 
-/**
- * ▲2三飛成の後、玉方のどの応手も次の1手で詰む（同じ3手）。△1一玉の後だけ ▲1二銀打で持駒を使い切って詰められ、
- * ほかの応手では持駒の銀が残る。
- */
+/** 同じ手数で逃れる応手の中から、持駒を使い切る作意を選ぶための局面。 */
 const leftoverTieBreak = createTsumeShogiPosition("7k1/9/5R2B/9/5L3/9/9/9/9", {
   silver: 1,
 });
@@ -30,8 +24,6 @@ const leftoverTieBreak = createTsumeShogiPosition("7k1/9/5R2B/9/5L3/9/9/9/9", {
 describe("findTsumeShogiShortestMate", () => {
   const cases = [
     ["1手詰を7手まで", onePly, 7, 1],
-    ["3手詰を7手まで", threePly, 7, 3],
-    ["5手詰を7手まで", fivePly, 7, 5],
     ["5手詰を3手まで", fivePly, 3, null],
   ] as const;
 

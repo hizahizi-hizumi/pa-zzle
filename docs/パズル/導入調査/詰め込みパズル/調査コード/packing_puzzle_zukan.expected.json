@@ -1,0 +1,2063 @@
+{
+ "source": "packing_puzzle_difficulty.expected.json の cases のうち問題のあるもの",
+ "cases": [
+  {
+   "seed": "packing-puzzle-1-0",
+   "rows": [
+    "DDAAA",
+    "DCAB#",
+    "DCABB",
+    "DCABB",
+    "#CCCB"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 4,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-2",
+   "rows": [
+    "CAAAA",
+    "CCAB#",
+    "CD#BE",
+    "DDBBE",
+    "DBBEE"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-4",
+   "rows": [
+    "BBBAA",
+    "BD#AA",
+    "BDDDA",
+    "BDD#A",
+    "CCCCC"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-5",
+   "rows": [
+    "DDDDE",
+    "CCE#E",
+    "CCEEE",
+    "CB#AA",
+    "BBAAA",
+    "BBB#A"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-7",
+   "rows": [
+    "CCDDD",
+    "BCEDD",
+    "BCEED",
+    "BBEE#",
+    "BAAA#",
+    "B##AA"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 5,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-8",
+   "rows": [
+    "AAAAA",
+    "##D#A",
+    "DDD#B",
+    "DCCCB",
+    "CCCBB"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-10",
+   "rows": [
+    "DDCCB",
+    "DDC#B",
+    "DDC#B",
+    "#A#BB",
+    "AAAAB"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-11",
+   "rows": [
+    "CCCEE",
+    "BCC#E",
+    "B#EEE",
+    "B#DDD",
+    "BBDA#",
+    "BAAAA"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 5,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-12",
+   "rows": [
+    "####A",
+    "DDAAA",
+    "DDAAB",
+    "CCBBB",
+    "CCC#B"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 0,
+    "longest": 3,
+    "pieces": 4,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-15",
+   "rows": [
+    "AAAAB",
+    "#ABBB",
+    "##CB#",
+    "#CCB#",
+    "EECDD",
+    "EEDDD"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-16",
+   "rows": [
+    "BBDDD",
+    "#BBCD",
+    "##CCC",
+    "#A#CC",
+    "AAAAA"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-17",
+   "rows": [
+    "##CEE",
+    "CCCEE",
+    "BBBBB",
+    "##B#D",
+    "#AADD",
+    "AAADD"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-18",
+   "rows": [
+    "DCCCC",
+    "DDBCB",
+    "#DBBB",
+    "EEAAB",
+    "EE#AA"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-20",
+   "rows": [
+    "AAAAA",
+    "#ABBB",
+    "DD#BC",
+    "DDBBC",
+    "DCCCC"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-21",
+   "rows": [
+    "AAAAC",
+    "#ACCC",
+    "BACDD",
+    "BBC#D",
+    "BEE#D",
+    "BEEED"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-23",
+   "rows": [
+    "ABBBC",
+    "AAABC",
+    "A#BBC",
+    "EE##C",
+    "EEDDC",
+    "DDDDC"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 6,
+    "pieces": 5,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-24",
+   "rows": [
+    "AAAAB",
+    "#DBBB",
+    "#DBB#",
+    "DDCCC",
+    "DCC#C"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 4,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-30",
+   "rows": [
+    "DBBB#",
+    "DBAA#",
+    "DCCAA",
+    "DC##A",
+    "DCC#A"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 4,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-1-32",
+   "rows": [
+    "AADDD",
+    "#AD#D",
+    "#AC#D",
+    "BBCCC",
+    "BB#CC"
+   ],
+   "features": {
+    "board": [
+     5,
+     5
+    ],
+    "holes": 1,
+    "longest": 3,
+    "pieces": 4,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-0",
+   "rows": [
+    "EECDD",
+    "EECDD",
+    "CCCD#",
+    "BBC##",
+    "BAAAA",
+    "BBBAA"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-2",
+   "rows": [
+    "#CCCC",
+    "BBBCC",
+    "ABBBD",
+    "A#DDD",
+    "A#DED",
+    "AAEEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-4",
+   "rows": [
+    "BBDDD",
+    "BBB#D",
+    "BAACD",
+    "#ACCC",
+    "AA#EC",
+    "AEEEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-5",
+   "rows": [
+    "FCCCDD",
+    "FC#C#D",
+    "FF#CED",
+    "FFEEEE",
+    "BBAAAA",
+    "BBB#AA"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-7",
+   "rows": [
+    "EEE#FF",
+    "DEE#FF",
+    "DDBBFF",
+    "DCCBAA",
+    "DC#BA#",
+    "CC#AAA"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-8",
+   "rows": [
+    "EECCB",
+    "EECBB",
+    "DDCBB",
+    "DD##B",
+    "DAAAA",
+    "DAA##"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-11",
+   "rows": [
+    "AA##FF",
+    "AA#CFF",
+    "CCCCDF",
+    "BBC#DF",
+    "B#DDDE",
+    "BBBEEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-12",
+   "rows": [
+    "B#AAA",
+    "BBAA#",
+    "BBCA#",
+    "BCCC#",
+    "#CCDD",
+    "#DDDD"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 4,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-13",
+   "rows": [
+    "BBBAAA",
+    "#BBCA#",
+    "##BCA#",
+    "#DCCC#",
+    "DDDCEE",
+    "DDEEEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-16",
+   "rows": [
+    "BB##A",
+    "BBB#A",
+    "B#AAA",
+    "DD##A",
+    "EDDCC",
+    "EEECC"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-17",
+   "rows": [
+    "B###DD",
+    "B#EAAD",
+    "B#EEAD",
+    "BFEEAA",
+    "BFCC#A",
+    "FFCCC#"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-18",
+   "rows": [
+    "A##BB",
+    "A#BBB",
+    "AAABC",
+    "ADDDC",
+    "EEDCC",
+    "EEDCC"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-22",
+   "rows": [
+    "BCCCC",
+    "BBB#C",
+    "BAEEC",
+    "AADEE",
+    "AAD#D",
+    "A#DDD"
+   ],
+   "features": {
+    "board": [
+     6,
+     5
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 5,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-23",
+   "rows": [
+    "FFFCCC",
+    "FF#DBC",
+    "E#DDBB",
+    "E#DABB",
+    "EDDAB#",
+    "EEAAAA"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-2-25",
+   "rows": [
+    "A#BBBC",
+    "AAABBC",
+    "#ADBCC",
+    "EEDDC#",
+    "EEDFC#",
+    "E#FFFF"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-0",
+   "rows": [
+    "FFFEGG",
+    "FFEEGG",
+    "#DDEE#",
+    "DDBEAA",
+    "CCBBBA",
+    "CCC##A"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-1",
+   "rows": [
+    "FFDDD#",
+    "FFFDC#",
+    "GFDDCC",
+    "GGGBBC",
+    "AAEEBB",
+    "AAEEEB",
+    "A###EB"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-2",
+   "rows": [
+    "BCCCCC",
+    "BBCDDD",
+    "BB##DE",
+    "BAFFDE",
+    "AAAFEE",
+    "#A#FEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-3",
+   "rows": [
+    "GGG#AA",
+    "GFG##A",
+    "FFFEAA",
+    "FDDE#A",
+    "DDEE#B",
+    "DCCBBB",
+    "DCCCBB"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-4",
+   "rows": [
+    "DFFFCC",
+    "DFECCB",
+    "DEEECB",
+    "DDAE#B",
+    "D#AE#B",
+    "#AAABB"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-5",
+   "rows": [
+    "DBBBAA",
+    "DBBAA#",
+    "DDBAAC",
+    "#D#CCC",
+    "#EEECC",
+    "GGE#FF",
+    "GGEFFF"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-7",
+   "rows": [
+    "FF#AA#",
+    "FDDAAA",
+    "FDDCA#",
+    "#ECCC#",
+    "#EECBB",
+    "EEGGBB",
+    "GGGG#B"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-8",
+   "rows": [
+    "EEEEEF",
+    "BBFFFF",
+    "#BBBC#",
+    "#ACCCC",
+    "AA#DDC",
+    "AA##DD"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-10",
+   "rows": [
+    "AA####",
+    "AAAFFF",
+    "A#EEFF",
+    "DCCEEB",
+    "DCCC#B",
+    "DDCBBB"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 3,
+    "pieces": 6,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-11",
+   "rows": [
+    "GGEEFF",
+    "GG#EEF",
+    "#BBEDF",
+    "##BBDD",
+    "ABB##D",
+    "AAAACC",
+    "#ACCCC"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-13",
+   "rows": [
+    "FFF#GG",
+    "FDEEGG",
+    "DDEE##",
+    "#DCEE#",
+    "CCCBAA",
+    "CBBBAA",
+    "C##B#A"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-14",
+   "rows": [
+    "FFEEEB",
+    "FFDEEB",
+    "#DDEBB",
+    "#DCCB#",
+    "#CCA##",
+    "#CCAAA"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-16",
+   "rows": [
+    "BBBBFF",
+    "#ABBFF",
+    "AADDDD",
+    "A#C#DE",
+    "##CEEE",
+    "CCCE##"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-17",
+   "rows": [
+    "BBBB#D",
+    "B#AB#D",
+    "#AAAAD",
+    "##AFDD",
+    "#CFFDE",
+    "#CFEEE",
+    "CCCCEE"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-18",
+   "rows": [
+    "AAAAAB",
+    "##EEAB",
+    "#EEEDB",
+    "FECDDB",
+    "FFCCDB",
+    "FF#CCC"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-19",
+   "rows": [
+    "GGFFCC",
+    "GFFFBC",
+    "GGDFBC",
+    "DDDABC",
+    "DEDAB#",
+    "EE#A##",
+    "EE#AAA"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-20",
+   "rows": [
+    "A#CCCC",
+    "AAACC#",
+    "AB##FF",
+    "DBBBFF",
+    "DDBEFF",
+    "DDEEEE"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-21",
+   "rows": [
+    "CCCEBB",
+    "DCCEBB",
+    "DDEEEB",
+    "ADD#EF",
+    "AADFFF",
+    "A#GGFF",
+    "A#GG##"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-22",
+   "rows": [
+    "FDDBBA",
+    "FD#BAA",
+    "FDBBAA",
+    "FFBCCA",
+    "EE##CC",
+    "EEECC#"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-3-30",
+   "rows": [
+    "AAAACC",
+    "#FFCC#",
+    "#EFFB#",
+    "EEEFBB",
+    "EDDDBB",
+    "##DD#B"
+   ],
+   "features": {
+    "board": [
+     6,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-0",
+   "rows": [
+    "BBBBGG",
+    "#BBDGG",
+    "#DDDGG",
+    "ADCDEE",
+    "ACCEEE",
+    "A#CEFF",
+    "A###FF"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-2",
+   "rows": [
+    "AAAADDE",
+    "##BADDE",
+    "##BBBDE",
+    "#BBFEEE",
+    "#HFFFFG",
+    "#HHIIFG",
+    "#CHHIGG",
+    "CCCIIGG"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-3",
+   "rows": [
+    "BBBC#A",
+    "B#CCAA",
+    "##CCDA",
+    "EEDDDA",
+    "EEDGGG",
+    "E##GFG",
+    "EFFFFF"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 7,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-6",
+   "rows": [
+    "GGGFFF",
+    "GGDFEF",
+    "#ADEEC",
+    "#ADDEC",
+    "#A#D#C",
+    "BAAB#C",
+    "BBBBCC"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 7,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-8",
+   "rows": [
+    "AAA#FFF",
+    "BAA#DDF",
+    "BADDDFF",
+    "BCCDE##",
+    "BCCCEGG",
+    "###EEGG",
+    "IIIHH#G",
+    "IIIHHHH"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 5
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-9",
+   "rows": [
+    "##AAAA",
+    "#EECA#",
+    "EECCA#",
+    "DECCC#",
+    "DDDDBB",
+    "DFFBB#",
+    "FFFBB#"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 6,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-10",
+   "rows": [
+    "DCCCB##",
+    "DCCBBB#",
+    "DDBBAAA",
+    "DEEAAA#",
+    "DFEEEG#",
+    "#FEFGG#",
+    "#FFFGG#"
+   ],
+   "features": {
+    "board": [
+     7,
+     7
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 7,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-12",
+   "rows": [
+    "BBBBFF",
+    "#ABAFF",
+    "AAAADF",
+    "###DD#",
+    "#GECD#",
+    "GGECCC",
+    "GGEEC#"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-13",
+   "rows": [
+    "#EEHHHH",
+    "#EEE#HG",
+    "#FDE#GG",
+    "FFDDDCG",
+    "#FDADCG",
+    "#AAABC#",
+    "AABBBC#"
+   ],
+   "features": {
+    "board": [
+     7,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 8,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-14",
+   "rows": [
+    "GG#####",
+    "GGCCC#A",
+    "GCCCAAA",
+    "GFFF#D#",
+    "FFEEEDD",
+    "HFIEEED",
+    "HIIIB##",
+    "HHHIBBB"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-21",
+   "rows": [
+    "DDDBBB",
+    "DDCB##",
+    "CCCC##",
+    "FE##A#",
+    "FEEAAA",
+    "FEGGAA",
+    "FEGG##"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-22",
+   "rows": [
+    "BB##A##",
+    "BB#AAA#",
+    "#GGGAEE",
+    "#FGGAED",
+    "FFGEEED",
+    "FFCC#DD",
+    "##CCCCD"
+   ],
+   "features": {
+    "board": [
+     7,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-33",
+   "rows": [
+    "CC##DD",
+    "CC#BBD",
+    "CABBBD",
+    "AA##BD",
+    "#AAGGD",
+    "FFFGGE",
+    "FFFEEE"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 7,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-45",
+   "rows": [
+    "###D##",
+    "EFDDD#",
+    "EFFDD#",
+    "EEFFAA",
+    "ECCBAA",
+    "ECBBBA",
+    "CCC##A"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 6,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-76",
+   "rows": [
+    "#FGBBBB",
+    "#FGGBC#",
+    "#FFGBCC",
+    "AFEGGCD",
+    "AAEDDDD",
+    "A#EEED#",
+    "AA#####"
+   ],
+   "features": {
+    "board": [
+     7,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-169",
+   "rows": [
+    "DDDDHHG",
+    "CCDHHGG",
+    "CBB#HEG",
+    "CBBBBEE",
+    "CCAAEEF",
+    "###A#EF",
+    "#AAA#FF"
+   ],
+   "features": {
+    "board": [
+     7,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 8,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-192",
+   "rows": [
+    "BB#FFE",
+    "BBDFEE",
+    "#BDF#E",
+    "DDDFGE",
+    "CCDGGE",
+    "CCAAGG",
+    "AAA###"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 1,
+    "longest": 5,
+    "pieces": 7,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-243",
+   "rows": [
+    "BB#GGG",
+    "BBBFFG",
+    "#BEFFF",
+    "#EEFDD",
+    "#ECCCD",
+    "AAACDD",
+    "A##CCD"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-294",
+   "rows": [
+    "ABBBBD",
+    "AABDDD",
+    "ACCCDE",
+    "A#C#DE",
+    "#GG#FE",
+    "#GGFFE",
+    "####FF"
+   ],
+   "features": {
+    "board": [
+     7,
+     6
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 7,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-4-428",
+   "rows": [
+    "HHCAAA#",
+    "HHCAA##",
+    "DCCCAB#",
+    "DCBBBB#",
+    "DDEEFF#",
+    "D#EEEFF",
+    "D#EGGGF",
+    "####GGG"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 8,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-6",
+   "rows": [
+    "#EF##HH",
+    "#EFFFHH",
+    "EEEGFFH",
+    "CECGGG#",
+    "CCCGGAA",
+    "DBCBAA#",
+    "DBBBBAA",
+    "DD#####"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 8,
+    "inner": 0
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-8",
+   "rows": [
+    "GGHHIII",
+    "GHHFIII",
+    "GFFF###",
+    "GEEFDD#",
+    "##ECCDD",
+    "#BEECCD",
+    "BBBBCA#",
+    "###AAAA"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-10",
+   "rows": [
+    "FF####A",
+    "FGGGG#A",
+    "FFFGGAA",
+    "#EHH#BA",
+    "#EHH#BA",
+    "EEDBBBB",
+    "EDDD##C",
+    "EDDCCCC"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 8,
+    "inner": 5
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-11",
+   "rows": [
+    "HH#A#JJJ",
+    "HGAAAIJJ",
+    "HGGGAIIJ",
+    "HGGFFFIB",
+    "CCCDFBBB",
+    "C#DDFE#B",
+    "#DD#FE#B",
+    "####EEE#"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 10,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-12",
+   "rows": [
+    "BBBBBGH",
+    "##BGGGH",
+    "FFFGEGH",
+    "F#FFEHH",
+    "##DDEEE",
+    "DDDCEC#",
+    "AAACCC#",
+    "##A#C##"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 8,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-14",
+   "rows": [
+    "##DDDEE",
+    "#BBDDDE",
+    "#BBGFEE",
+    "BBGGFFE",
+    "#GG##FF",
+    "#HGCAAA",
+    "HHCCCA#",
+    "HH###AA"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 8,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-17",
+   "rows": [
+    "DDD#####",
+    "CCDDGGGH",
+    "CC#DEGHH",
+    "CBEEEGH#",
+    "CBBEJJJ#",
+    "#BAFFJJI",
+    "##A#FFFI",
+    "#AA#IIII"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 1,
+    "longest": 4,
+    "pieces": 10,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-18",
+   "rows": [
+    "EE###AA",
+    "FEE#AA#",
+    "FFEGBA#",
+    "FHGGBBB",
+    "FHHGB##",
+    "#CHGBII",
+    "CCCCDII",
+    "CDDDDII"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-21",
+   "rows": [
+    "AAB##FF#",
+    "AABBBFF#",
+    "ABBDDFD#",
+    "ACCCDDDE",
+    "###CJJEE",
+    "#IICJJE#",
+    "IIHHGEEG",
+    "IHHHGGGG"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 10,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-32",
+   "rows": [
+    "###BCCA",
+    "#BBBBCA",
+    "EEDDCCA",
+    "EDDDC#A",
+    "EFFDG##",
+    "EFFGG##",
+    "FFHGGG#",
+    "#HHHHH#"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 8,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-35",
+   "rows": [
+    "AAAAAC##",
+    "##IH#C##",
+    "IIIHHCCD",
+    "IIFHHCCD",
+    "#FFHG#DD",
+    "BFFFGED#",
+    "BBGGGED#",
+    "B##EEEE#"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 2,
+    "longest": 5,
+    "pieces": 9,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-36",
+   "rows": [
+    "CC##HHI",
+    "CC#HHHI",
+    "CBGGGII",
+    "BBGFG##",
+    "BBFFG#D",
+    "BAAFFDD",
+    "##AFDDE",
+    "#AAAEEE"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-37",
+   "rows": [
+    "AAAAB#CC",
+    "##ABB#C#",
+    "#FGBBCC#",
+    "FFGGBIII",
+    "FEGGIIHJ",
+    "FEHHHHHJ",
+    "FEEEDDJJ",
+    "###EDDDD"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 0,
+    "longest": 5,
+    "pieces": 10,
+    "inner": 2
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-183",
+   "rows": [
+    "AAAJJ#II",
+    "##AJJ#II",
+    "##AHHHHI",
+    "GGGGHCHI",
+    "GFFFFCBB",
+    "GEFDCCCB",
+    "EEDDD#BB",
+    "EEED###B"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 10,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-330",
+   "rows": [
+    "D#II#EE",
+    "D#II#EF",
+    "DDHIEEF",
+    "#HHGFFF",
+    "#HGGG##",
+    "#HGGBCC",
+    "AAAABBC",
+    "##BBBCC"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-456",
+   "rows": [
+    "##CDDDD",
+    "CCCCEDH",
+    "#CBEEDH",
+    "BBBGEHH",
+    "##BGG##",
+    "A#BGGG#",
+    "AAAFFII",
+    "A#FF#II"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 3
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-1004",
+   "rows": [
+    "CD####B",
+    "CDDDEBB",
+    "CCDDEEB",
+    "#CCEEEB",
+    "AAAFHHH",
+    "##AFHHG",
+    "#AAFFGG",
+    "####GGG"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 0,
+    "longest": 4,
+    "pieces": 8,
+    "inner": 1
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-1058",
+   "rows": [
+    "DDDEE##",
+    "DDBEFF#",
+    "CDBEEF#",
+    "C#BBBFG",
+    "CABAHFG",
+    "CAAAHHG",
+    "C#A##HG",
+    "C####HH"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 1,
+    "longest": 6,
+    "pieces": 8,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-1144",
+   "rows": [
+    "#DDD##B",
+    "DDCCCCB",
+    "EE#HHBB",
+    "EEFHH##",
+    "EFF#HII",
+    "EFG#HII",
+    "GGGAA##",
+    "GGAAAA#"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 5
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-1384",
+   "rows": [
+    "#C#FFFF",
+    "CCII#EF",
+    "CCII#E#",
+    "#HHDEE#",
+    "HHDDDEA",
+    "GHBD#AA",
+    "GBBBB#A",
+    "GGB###A"
+   ],
+   "features": {
+    "board": [
+     8,
+     7
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 9,
+    "inner": 4
+   }
+  },
+  {
+   "seed": "packing-puzzle-5-1505",
+   "rows": [
+    "HH#II#A#",
+    "HFFIIAA#",
+    "HFFFGBAA",
+    "#F#GGBBB",
+    "#EGGCC#B",
+    "EEG#CC##",
+    "EED#CJJJ",
+    "EDDDCJJJ"
+   ],
+   "features": {
+    "board": [
+     8,
+     8
+    ],
+    "holes": 2,
+    "longest": 4,
+    "pieces": 10,
+    "inner": 5
+   }
+  }
+ ]
+}

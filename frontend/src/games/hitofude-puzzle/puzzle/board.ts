@@ -1,4 +1,4 @@
-/** 一辺 `size` の正方形の枠に置いた盤面。マス番号は枠の行優先（`row * size + column`）。 */
+// マス番号は枠の行優先（row * size + column）。
 export type HitofudePuzzleBoard = {
   size: number;
   holes: readonly number[];
@@ -34,7 +34,6 @@ export function getHitofudePuzzleCellPosition(
   return { row: Math.floor(cell / size), column: cell % size };
 }
 
-/** 穴も枠の中にある。 */
 export function isHitofudePuzzleCellOnBoard(
   size: number,
   cell: number,
@@ -57,7 +56,6 @@ export function getHitofudePuzzleNeighborCell(
   return nextRow * size + nextColumn;
 }
 
-/** 穴を考えない、枠の中で上下左右に隣り合うマス。 */
 export function listHitofudePuzzleGridNeighbors(
   size: number,
   cell: number,
@@ -96,7 +94,6 @@ export function isHitofudePuzzleHole(
   return board.holes.includes(cell);
 }
 
-/** 穴を含む。 */
 export function listHitofudePuzzleCells(size: number): number[] {
   return Array.from({ length: size * size }, (_, cell) => cell);
 }
@@ -154,10 +151,7 @@ export function assertHitofudePuzzleBoard(board: HitofudePuzzleBoard): void {
 const cellNotation = { open: ".", hole: "#", start: "S" } as const;
 const cellSeparator = " ";
 
-/**
- * 固定問題・テスト・同型の正規化キーで盤面を読みやすく書くための記法。
- * 例: 2×2 で左上が始点、右下が穴 → `["S .", ". #"]`。
- */
+// 同型の正規化キーにも使うため、表記を変えるとキーの互換性に影響する。
 export function formatHitofudePuzzleBoard(
   board: HitofudePuzzleBoard,
 ): string[] {

@@ -1,0 +1,192 @@
+import {
+  createPlayRecordId,
+  type PlayRecord,
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
+import { parseDifficultyLevel } from "@/games/difficulty";
+import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
+import {
+  createLineConnectResult,
+  type LineConnectResult,
+} from "@/games/line-connect/play/use-line-connect-play";
+import {
+  isCurrentLineConnectProblemIdentity,
+  isLineConnectRecordedProblemIdentity,
+  isLineConnectSolveWorkload,
+  type LineConnectProblemIdentity,
+  type LineConnectRecordedProblemIdentity,
+  type LineConnectSolveWorkload,
+} from "@/games/line-connect/problem/problem";
+import {
+  calculateLineConnectPlayScore,
+  calculateLineConnectSpeedScoreRule,
+} from "@/games/line-connect/score";
+import type { LineConnectSessionResult } from "@/games/line-connect/session/session";
+import { calculateTimeDeltaMs } from "@/games/score";
+
+const LINE_CONNECT_GAME_ID = "line-connect";
+const LINE_CONNECT_PLAY_RECORD_PAYLOAD_VERSION = 1;
+
+type LineConnectPlayRecordPayload = {
+  difficulty: LineConnectDifficulty;
+  problemIdentity: LineConnectRecordedProblemIdentity;
+  workload: LineConnectSolveWorkload;
+  performance: LineConnectSessionResult;
+};
+
+export type LineConnectPlayRecord = PlayRecord & {
+  gameId: typeof LINE_CONNECT_GAME_ID;
+  payloadVersion: typeof LINE_CONNECT_PLAY_RECORD_PAYLOAD_VERSION;
+  payload: LineConnectPlayRecordPayload;
+};
+
+type CreateLineConnectPlayRecordInput = {
+  difficulty: LineConnectDifficulty;
+  problemIdentity: LineConnectProblemIdentity;
+  workload: LineConnectSolveWorkload;
+  startedAt: number;
+  completedAt: number;
+  result: LineConnectSessionResult;
+};
+
+function isLineConnectPerformance(
+  value: unknown,
+): value is LineConnectSessionResult {
+  return (
+    isRecordObject(value) &&
+    isNonNegativeFiniteNumber(value.elapsedMs) &&
+    isNonNegativeInteger(value.rerouteCount) &&
+    isNonNegativeInteger(value.restartCount) &&
+    isNonNegativeInteger(value.undoCount) &&
+    isNonNegativeInteger(value.inputCount) &&
+    // つなぎ直しは、線が変わった操作の中だけで、1回に1本ずつ起きる。
+    value.rerouteCount <= value.inputCount
+  );
+}
+
+export function isLineConnectPlayRecord(
+  record: PlayRecord,
+): record is LineConnectPlayRecord {
+  if (
+    record.gameId !== LINE_CONNECT_GAME_ID ||
+    record.payloadVersion !== LINE_CONNECT_PLAY_RECORD_PAYLOAD_VERSION ||
+    !isRecordObject(record.payload)
+  ) {
+    return false;
+  }
+
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
+  return (
+    typeof difficulty === "string" &&
+    parseDifficultyLevel(difficulty) !== undefined &&
+    isLineConnectRecordedProblemIdentity(problemIdentity) &&
+    isLineConnectSolveWorkload(workload) &&
+    isLineConnectPerformance(performance)
+  );
+}
+
+export type LineConnectRecordedResult = {
+  difficulty: LineConnectDifficulty;
+  problemIdentity: LineConnectProblemIdentity;
+  result: LineConnectResult;
+};
+
+export function restoreLineConnectRecordedResult(
+  record: PlayRecord,
+): LineConnectRecordedResult | null {
+  if (
+    !isLineConnectPlayRecord(record) ||
+    !isCurrentLineConnectProblemIdentity(record.payload.problemIdentity)
+  ) {
+    return null;
+  }
+
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
+  return {
+    difficulty,
+    problemIdentity,
+    result: createLineConnectResult(performance, workload),
+  };
+}
+
+export function createLineConnectPlayRecord({
+  difficulty,
+  problemIdentity,
+  workload,
+  startedAt,
+  completedAt,
+  result,
+}: CreateLineConnectPlayRecordInput): LineConnectPlayRecord {
+  return {
+    id: createPlayRecordId([
+      LINE_CONNECT_GAME_ID,
+      startedAt,
+      completedAt,
+      problemIdentity.seed,
+    ]),
+    gameId: LINE_CONNECT_GAME_ID,
+    startedAt,
+    completedAt,
+    payloadVersion: LINE_CONNECT_PLAY_RECORD_PAYLOAD_VERSION,
+    payload: {
+      difficulty,
+      problemIdentity: {
+        ...problemIdentity,
+        conditions: { ...problemIdentity.conditions },
+      },
+      workload: {
+        cellCount: workload.cellCount,
+        lineCount: workload.lineCount,
+        readingCount: workload.readingCount,
+        lookaheadCount: workload.lookaheadCount,
+      },
+      performance: {
+        elapsedMs: result.elapsedMs,
+        rerouteCount: result.rerouteCount,
+        restartCount: result.restartCount,
+        undoCount: result.undoCount,
+        inputCount: result.inputCount,
+      },
+    },
+  };
+}
+
+export const getLineConnectPlayRecordScore = createPlayRecordValueReader(
+  isLineConnectPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateLineConnectPlayScore({ ...performance, workload }).total,
+);
+
+export const getLineConnectPlayRecordTimeDelta = createPlayRecordValueReader(
+  isLineConnectPlayRecord,
+  ({ payload: { workload, performance } }) =>
+    calculateTimeDeltaMs(
+      performance.elapsedMs,
+      calculateLineConnectSpeedScoreRule(workload),
+    ),
+);
+
+export const lineConnectPlayRecordDefinition = createPlayRecordDefinition({
+  gameId: LINE_CONNECT_GAME_ID,
+  isRecord: isLineConnectPlayRecord,
+  getScore: getLineConnectPlayRecordScore,
+  getTimeDelta: getLineConnectPlayRecordTimeDelta,
+  additionalMetrics: [
+    {
+      id: "reroute-count",
+      direction: "lower",
+      getValue: createPlayRecordValueReader(
+        isLineConnectPlayRecord,
+        ({ payload }) => payload.performance.rerouteCount,
+      ),
+    },
+  ],
+});

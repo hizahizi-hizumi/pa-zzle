@@ -1,0 +1,235 @@
+.app-title {
+  /* `BrandMark` の title の高さと、はじめる操作の高さ。 */
+  --logo-height: 4rem;
+  --start-height: 2.5rem;
+  --stack-gap: 2.5rem;
+  --stack-gap-min: 1rem;
+  --tile-max: 3.5rem;
+  --tile-min: 2.75rem;
+  --tile-gap: 0.75rem;
+  --columns-min: 4;
+  /* フォーカスの輪郭と未公開の札は絵の外へ出るので、送れるようにした並びで切れないだけ広げる。 */
+  --list-edge: 0.25rem;
+  --list-edge-bottom: 0.75rem;
+
+  --room-width: calc(
+    100vw -
+    env(safe-area-inset-left) -
+    env(safe-area-inset-right) -
+    3rem
+  );
+  --room-height: calc(
+    100dvh -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom) -
+    var(--logo-height) -
+    var(--start-height)
+  );
+  --wide: calc(var(--room-width) + var(--tile-gap));
+  --tall: calc(var(--room-height) - 2 * var(--stack-gap-min) + var(--tile-gap));
+  /* 選ばせない列の数に足し引きする、どの画面よりも大きい長さ。 */
+  --rejected: 100000px;
+  /* 列の数ごとの、横にも縦にも収まる絵の大きさ。最後の段が1つだけになる列の数は選ばせない。 */
+  --fit-4: calc(
+    min(var(--wide) / 4, var(--tall) / round(up, var(--game-count) / 4, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 4)) *
+    var(--rejected)
+  );
+  --fit-5: calc(
+    min(var(--wide) / 5, var(--tall) / round(up, var(--game-count) / 5, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 5)) *
+    var(--rejected)
+  );
+  --fit-6: calc(
+    min(var(--wide) / 6, var(--tall) / round(up, var(--game-count) / 6, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 6)) *
+    var(--rejected)
+  );
+  --fit-7: calc(
+    min(var(--wide) / 7, var(--tall) / round(up, var(--game-count) / 7, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 7)) *
+    var(--rejected)
+  );
+  --fit-8: calc(
+    min(var(--wide) / 8, var(--tall) / round(up, var(--game-count) / 8, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 8)) *
+    var(--rejected)
+  );
+  --fit-9: calc(
+    min(var(--wide) / 9, var(--tall) / round(up, var(--game-count) / 9, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 9)) *
+    var(--rejected)
+  );
+  --fit-10: calc(
+    min(var(--wide) / 10, var(--tall) / round(up, var(--game-count) / 10, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 10)) *
+    var(--rejected)
+  );
+  --fit-12: calc(
+    min(var(--wide) / 12, var(--tall) / round(up, var(--game-count) / 12, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 12)) *
+    var(--rejected)
+  );
+  --fit-15: calc(
+    min(var(--wide) / 15, var(--tall) / round(up, var(--game-count) / 15, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 15)) *
+    var(--rejected)
+  );
+  --tile-size: round(
+    down,
+    clamp(
+      var(--tile-min),
+      max(
+        var(--fit-4),
+        var(--fit-5),
+        var(--fit-6),
+        var(--fit-7),
+        var(--fit-8),
+        var(--fit-9),
+        var(--fit-10),
+        var(--fit-12),
+        var(--fit-15)
+      ),
+      var(--tile-max)
+    ),
+    1px
+  );
+  --tile-step: calc(var(--tile-size) + var(--tile-gap));
+  /* その大きさの絵が収まる列の数のうち、いちばん少ないものの幅。 */
+  --list-width: calc(
+    min(
+      var(--tile-step) *
+      4 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-4)) +
+      max(0, var(--columns-min) - 4) *
+      var(--rejected),
+      var(--tile-step) *
+      5 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-5)) +
+      max(0, var(--columns-min) - 5) *
+      var(--rejected),
+      var(--tile-step) *
+      6 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-6)) +
+      max(0, var(--columns-min) - 6) *
+      var(--rejected),
+      var(--tile-step) *
+      7 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-7)) +
+      max(0, var(--columns-min) - 7) *
+      var(--rejected),
+      var(--tile-step) *
+      8 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-8)) +
+      max(0, var(--columns-min) - 8) *
+      var(--rejected),
+      var(--tile-step) *
+      9 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-9)) +
+      max(0, var(--columns-min) - 9) *
+      var(--rejected),
+      var(--tile-step) *
+      10 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-10)) +
+      max(0, var(--columns-min) - 10) *
+      var(--rejected),
+      var(--tile-step) *
+      12 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-12)) +
+      max(0, var(--columns-min) - 12) *
+      var(--rejected),
+      var(--tile-step) *
+      15 +
+      1000 *
+      max(0px, var(--tile-size) - var(--fit-15)) +
+      max(0, var(--columns-min) - 15) *
+      var(--rejected)
+    ) -
+    var(--tile-gap)
+  );
+
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: env(safe-area-inset-top) 1.5rem env(safe-area-inset-bottom);
+}
+
+/* 高さが足りないときは、並びを送らせる前に、上下の間を詰める。 */
+.app-title__logo,
+.app-title__start {
+  display: flex;
+  flex-shrink: 9999;
+  justify-content: center;
+}
+.app-title__logo {
+  flex-basis: calc(var(--logo-height) + var(--stack-gap));
+  min-height: calc(var(--logo-height) + var(--stack-gap-min));
+  align-items: flex-start;
+}
+.app-title__start {
+  flex-basis: calc(var(--start-height) + var(--stack-gap));
+  min-height: calc(var(--start-height) + var(--stack-gap-min));
+  align-items: flex-end;
+}
+
+.app-title__games {
+  display: flex;
+  width: calc(min(var(--room-width), var(--list-width)) + 2 * var(--list-edge));
+  min-height: 0;
+  flex-wrap: wrap;
+  flex-shrink: 1;
+  gap: var(--tile-gap);
+  justify-content: center;
+  margin: calc(-1 * var(--list-edge));
+  margin-bottom: calc(-1 * var(--list-edge-bottom));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--list-edge);
+  padding-bottom: var(--list-edge-bottom);
+}
+.app-title__game {
+  position: relative;
+  width: var(--tile-size);
+  height: var(--tile-size);
+}
+
+@media (min-width: 40rem) {
+  .app-title {
+    --logo-height: 5rem;
+    --stack-gap: 3rem;
+    --tile-max: 5rem;
+    --tile-gap: 1rem;
+  }
+}
+@media (min-width: 64rem) {
+  .app-title {
+    --columns-min: 8;
+  }
+}
+@media (max-height: 480px) and (max-width: 1023px) {
+  .app-title {
+    --stack-gap: 1.25rem;
+    --tile-max: 3.5rem;
+    --tile-gap: 0.75rem;
+    --columns-min: 7;
+  }
+}

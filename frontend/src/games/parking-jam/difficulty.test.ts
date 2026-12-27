@@ -10,7 +10,6 @@ import type {
   ParkingJamDifficultyFeatures,
 } from "@/games/parking-jam/problem/difficulty-analysis";
 
-// 全レバーが1になる特徴。
 const baseFeatures: ParkingJamDifficultyFeatures = {
   vehicleCount: 8,
   boardCellCount: 64,

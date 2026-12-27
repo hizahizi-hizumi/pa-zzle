@@ -1,0 +1,134 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,1,1,,対象外,docstring「ソリティア（solitaire）スマホ操作の調査。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,45,16,,対象外,comment「# h-14 の行（56px）＋pb-2（8px）。待ったの丸 48px だけを置く帯」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,47,1,,対象外,comment「# 端末の表示領域（CSS px）。幅は index.css の min-w-[320px] と既存の調査（320 / 360 / 375 / 390px）から。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,48,1,,対象外,comment「# 「推測の高さ」はツールバーを出した Safari などの表示領域の目安で、橋をかけろの調査（bridges_mobile.py）と同じ値。実機では測っていない。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,59,22,,対象外,comment「# 7列目の上の6枚＋K〜A の13枚」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,61,1,,対象外,comment「# ---------------------------------------------------------------- 既存ゲームの最大盤面の押す対象（px）」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,77,5,,対象外,docstring「footer つきの骨格で、main の内側（container の幅と高さ）。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,98,5,,対象外,docstring「14本（7列×2段）のボトルの幅と高さ。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,108,1,,対象外,comment「# ---------------------------------------------------------------- ソリティアの札の大きさと縦の重ね方」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,128,5,,対象外,docstring「上の段（山札・捨て札・組札）と7列を縦に置いたときの寸法。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,154,5,,対象外,docstring「ずらした帯に入る札の印（数字とマーク）の字の大きさの目安（推測）。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,266,1,,対象外,comment「# ---------------------------------------------------------------- 配り方と手（認識合わせの試算（リポジトリには置いていない）を写して直したもの）」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,267,1,,対象外,"comment「# card = suit*13 + (rank-1)。suit: 0♠ 1♥ 2♦ 3♣。赤は 1,2。列は全部表向き、山札は1枚ずつ何周でもめくれる。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,295,5,,対象外,docstring「手前（末尾）から、赤黒交互・降順に並んだ所が始まる位置。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,320,16,,対象外,"comment「# (tab, stock, waste, fnd)」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,324,5,,対象外,"docstring「(優先度, 種類, 置き元, 置き先, 次の局面) の一覧。置き元・置き先は山の名前（('col', i)、('waste',)、('fnd', s)、('stock',)）。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,406,5,,対象外,"docstring「DFS（安全な札は組札へ自動で送る）。解けたら通った局面と打った手の列を返す。('win'|'lose'|'unknown', path, moves)。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,447,5,,対象外,docstring「素朴な遊び方。優先順の中から、まだ来ていない局面になる最初の手を打つ。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,469,17,,対象外,comment「# 並びの途中から動かす手と、列ごと空いた列へ動かすだけの手は使わない。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,496,5,,対象外,docstring「その配り方で、ある列が取りうる長さの上限。列 i の下から k 番目の札 c が手前に出たとき、」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,601,5,,対象外,docstring「いちばん長い列が長くなる局面を先に広げる探索で、届いたいちばん長い列の枚数。」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_mobile.py,628,1,,対象外,comment「# ---------------------------------------------------------------- 置き元の山と置き先の山だけで手が決まるか」。ソリティアスマホ操作調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,1,1,,対象外,docstring「ソリティア 採点の前提の計測（標準ライブラリだけ、seed 固定）。」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,52,5,,対象外,docstring「組札へ置いても、どの読みも損なわない札（反対色の1つ小さい札が組札に出揃っている）」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,73,1,,対象外,comment「# ---------- 山札を集合として扱う解法器 ----------」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,74,1,,対象外,comment「# 1枚めくり・何周でもなら、山札と捨て札に残る札はどれでも、めくり進めれば捨て札の右端に出せる。」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,75,1,,対象外,comment「# そこで山札と捨て札を「いつでも1枚ずつ取れる札の集合」として扱う。」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,104,5,,対象外,docstring「prune: 山札の札・組札の札を列へ置く手は、その上へすぐ置ける札（反対色で1つ小さい、」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,200,12,,対象外,comment「# f2t」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,209,5,,対象外,"docstring「戻り値: (判定 'win'/'lose'/'unknown', 探索した局面数, 解の手の並び or None)」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,244,5,,対象外,docstring「どう動かしても組札の枚数を今より増やせないなら False（「組札へ運べない」の知らせの条件の一つの読み方）」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,274,1,,対象外,comment「# ---------- 山札の順番を持つ解法器（認識合わせの試算と同じ考え方。検算用） ----------」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,298,9,,対象外,comment「# 列・組札の手は集合版と同じ。捨て札は右端の1枚だけ使える」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,334,1,,対象外,comment「# ---------- 実際の操作へ直す ----------」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,337,5,,対象外,docstring「解の手の並びのとおりに山札の札を取るとき、要るめくりの回数と、山札を戻す回数」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,364,1,,対象外,comment「# ---------- 素朴な解き方（L1 の「置ける所に置き、無ければめくる」） ----------」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,367,5,,対象外,docstring「組札へ置けるなら置く → 列を丸ごと動かす → 捨て札を列へ → めくる → 山札を戻す。」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,431,5,,対象外,docstring「pred は lo..hi で単調（False…False True…True）。最初の True の位置。hi も False なら None」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,454,1,,対象外,comment「# ---------- 計測 ----------」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,514,9,,対象外,comment「# 素朴な解き方が手詰まりになった配り方で、解けなくなった手の位置と、手詰まりまでの手」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,532,30,,対象外,comment「# lo は解ける、hi は解けないと分かった局面」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,547,13,,対象外,comment「# 解けなくした手は lo→lo+1 .. hi-1→hi のどれか。手詰まりまでに打った手（取り消す手）の数」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_scoring.py,624,5,,対象外,docstring「素朴な解き方で解けるかが、山札の順番で変わるか」。ソリティア採点の前提調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,1,1,,対象外,docstring「ソリティア導入調査（音）の計測。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,34,32,,対象外,comment「# frontend/src/lib/app-launch.ts」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,36,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,37,1,,対象外,comment「# 1. 同梱している効果音」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,38,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,40,1,,対象外,comment「# ファイル名から役割を分ける（DESIGN.md「効果音の強さ」の段階）。分け方はこの調査のためのもの。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,93,5,,対象外,docstring「ピーク（dBFS）と 50ms 窓の最大 RMS（dBFS）。ffmpeg で 48kHz・モノラル・16bit に戻して測る。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,108,20,,対象外,comment「# 50ms」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,245,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,246,1,,対象外,comment「# 3. ソリティアの1局で起きる操作（認識合わせの試算を写して、操作を数えるように直した）」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,247,1,,対象外,"comment「# card = suit*13 + (rank-1)。suit: 0♠ 1♥ 2♦ 3♣。赤は 1,2。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,248,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,272,34,,対象外,comment「# stock[0] が次にめくる札」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,292,5,,対象外,docstring「素朴な遊び方（置けたら置く・無ければめくる）。解けたら操作の列を返し、詰んだら None。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_sound.py,379,5,,対象外,docstring「認識合わせの試算の DFS（安全な組札送りは自動）で見つけた解の操作の列。打ち切りは 'unknown'、解けないなら 'lose'。」。ソリティア音調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,1,1,,対象外,実行・静的解析指令で説明コメントではない。保持。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,2,1,,対象外,docstring「ソリティア（PZL-016）問題供給の観点の調査コード。」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,39,35,,対象外,実行・静的解析指令で説明コメントではない。保持。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,42,22,,対象外,"comment「# (""n_poss_f"", ""G_lo_f"", ""G_hi_f"", ""G_lo_b7"", ""G_hi_b7"")」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,44,1,,対象外,"comment「# 札の並びの文字列: 札の番号 c（suit*13+rank-1、S,H,D,C）を1文字にする。」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,45,1,,対象外,comment「# 列1〜7 を左から、各列は奥から手前へ、続けて山札を次にめくる札から並べた52文字。」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,66,5,,対象外,docstring「並びを順列の番号（Lehmer 符号）にし、226 ビットを base64url（38文字、= なし）にする。」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,74,34,,対象外,comment「# 52! < 2^226 < 2^232」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,78,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,79,1,,対象外,comment「# キャッシュの読み込み」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,100,5,,対象外,docstring「段 T による振り分け。T1r: 4変種とも段1（L1 の候補）、T2: 段2（L2・L3 の候補）、T3r: 4変種とも段3（L4・L5 の候補）、」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,138,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,139,1,,対象外,comment「# stats」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,160,5,,対象外,comment「# 段ごとの時間」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,182,28,,対象外,comment「# 590 秒の区切りの内に終わらず止めた（難易度の資料 §6）」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,193,5,,対象外,comment「# 生成の仕方ごとの1問あたりの CPU 秒」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,221,5,,対象外,comment「# 収率の幅（400配りの小ささ）」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,226,5,,対象外,comment「# 件数ごとの生成時間」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,240,5,,対象外,comment「# 流していない段3 の評価不能: 上限5倍で既定の5倍の時間がかかり、1問も決まらないとみなす（悲観）」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,264,5,,対象外,comment「# --verify（問題集の全問を分析し直す）の時間」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,274,5,,対象外,comment「# 打ち切りの上限で決まるレベルの性質」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,294,5,,対象外,comment「# 静的な特徴で寄せる」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,315,5,,対象外,comment「# 遊ぶ人から見た件数（ランダム出題で新しい問題に当たる割合）」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,325,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,326,1,,対象外,comment「# minimal」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,330,5,,対象外,docstring「分類に要る量だけを求める（features_v7 と同じ関数を同じ順で呼び、比べる用の量を除く）。」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,389,5,,対象外,docstring「minimal の比べに使う配り方: L1・L4・L5（既定の上限）の全件、4変種で段が変わる段1・段3 の数件、」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,476,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_supply.py,477,1,,対象外,comment「# poolsize」。ソリティア問題供給調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,1,1,,対象外,実行・静的解析指令で説明コメントではない。保持。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,2,1,,対象外,docstring「ソリティア（PZL-016）図鑑と問題の特徴の観点の調査コード。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,34,36,,対象外,実行・静的解析指令で説明コメントではない。保持。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,35,51,,対象外,実行・静的解析指令で説明コメントではない。保持。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,40,1,,対象外,comment「# 図鑑の絞り込みの決まり（frontend/src/features/zukan/zukan-filter.ts の MAX_EXACT_COUNT_OPTION_COUNT）」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,44,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,45,1,,対象外,comment「# 候補の特徴（列の28枚だけで決まる。山札の中身は「見えている札の残り」なので、列の数え方と同じ情報になる）」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,49,5,,対象外,docstring「A の上の札（採る案）: 列ごとに、一番奥の A より上（手前）にある札の数を足す。同じ札は1回だけ数える。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,59,5,,対象外,docstring「K の下の札（採る案）: 列ごとに、一番上（手前）の K より下（奥）にある札の数を足す。同じ札は1回だけ数える。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,69,5,,対象外,docstring「比べる用: A ごとに上の札を数えて足す（同じ列に A が2枚あると重ねて数える）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,74,5,,対象外,docstring「比べる用: K ごとに下の札を数えて足す。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,79,5,,対象外,docstring「埋まった A: 列にあって、上に札が乗っている A の数。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,84,5,,対象外,docstring「下に札がある K: 列の一番奥にない K の数（solitaire_difficulty.static_features の kings_not_bottom）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,89,5,,対象外,docstring「列の A（山札の A は 4 − これ）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,94,5,,対象外,docstring「列の K（山札の K は 4 − これ）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,99,5,,対象外,docstring「一番奥が K の列の数。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,104,5,,対象外,docstring「一番深い A の上の札（列の A のうち最大。列に A が無ければ 0）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,109,5,,対象外,docstring「A・2 の上の札（A と 2 ごとに数えて足す）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,114,5,,対象外,docstring「A〜3 の上の札（static_features の buried_low）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,119,5,,対象外,docstring「同じマークの小さい札より上にある札（static_features の self_block）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,129,5,,対象外,docstring「並んだ所: 列の中で、赤黒交互・降順に重なっている隣どうしの数（21 − static_features の breaks）。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,134,5,,対象外,docstring「始めに列で動かせる手: 列の並びの始まりから上を別の列の一番上へ動かす手と、列の一番上の A を組札へ送る手の数。山札は数えない。」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,143,1,,対象外,"comment「# 名前: (図鑑の見出しの案, 関数, 一目で分かるか)」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,162,1,,対象外,comment「# 始めたときには分からない量（比べる用。図鑑の特徴にはしない）」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,173,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,174,1,,対象外,comment「# 読み込み」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,190,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,191,1,,対象外,comment「# 計測」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,213,5,,対象外,"docstring「図鑑の絞り込みの選択肢（zukan-filter.ts の listCountOptions と同じ決め方）。[(min, max, 問題の数)]」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。"
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,320,1,,対象外,comment「# ---------------------------------------------------------------------------」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,321,1,,対象外,comment「# 移植の期待値」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+comment,docs/パズル/導入調査/ソリティア/調査コード/solitaire_zukan.py,334,5,,対象外,comment「# 値の端: 配るだけの配り方で、採る特徴の値ごとに最初の seed」。ソリティア図鑑と問題の特徴調査.mdに対応する過去の導入調査の再現資産。research-artifacts.mdにより一律の規約整備対象外。原状保存。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/a-digit-board.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/b-disc-board.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/c-disc-cross.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/d-digit-pair.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/e-two-tone-tiles.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/f-digit-2x2.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/g-shape-partial-board.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/h-shape-pair.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/h2-shape-pair-soft.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/i-shape-tiles.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/タクズ/ピクトグラム検討/j-shape-2x2.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/ハミルトン路/ピクトグラム検討/a-painted-band.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/ハミルトン路/ピクトグラム検討/b-path-dots-frameless.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。
+file,docs/パズル/導入調査/ハミルトン路/ピクトグラム検討/q1-path-dots.svg,,,,候補なし,XML構文解析成功。XMLコメントなし。

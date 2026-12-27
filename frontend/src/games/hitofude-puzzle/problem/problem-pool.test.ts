@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { createHitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/problem/problem";
 import {
@@ -12,10 +13,8 @@ import {
   toHitofudePuzzlePoolIdentity,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
-import { createProblemId } from "@/games/problem-id";
 
 describe("encodeHitofudePuzzlePoolHoles", () => {
-  // 9マスのビット列のうち、上の中央（1番）と右下（8番）が立つ。
   const board = parseHitofudePuzzleBoard(["S # .", ". . .", ". . #"]);
 
   test("枠の全マスの順のビット列を16進で表すこと", () => {

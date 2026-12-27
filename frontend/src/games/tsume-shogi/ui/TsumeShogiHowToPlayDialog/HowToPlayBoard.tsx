@@ -17,13 +17,13 @@ import type {
   TsumeShogiRejection,
   TsumeShogiSelection,
 } from "@/games/tsume-shogi/session/session";
+import { isCoveredByTsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/promotion-picker-placement";
 import {
   findTsumeShogiBoardPiece,
   getTsumeShogiSquareHighlight,
   TSUME_SHOGI_SELECTED_PIECE_GLYPH_SELECTOR,
 } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
-import { TsumeShogiBoardWood } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardWood";
-import { TsumeShogiCoordinateLabel } from "@/games/tsume-shogi/ui/board/TsumeShogiCoordinateLabel";
+import { TsumeShogiBoardLines } from "@/games/tsume-shogi/ui/board/TsumeShogiBoardLines";
 import { TsumeShogiPromotionPicker } from "@/games/tsume-shogi/ui/board/TsumeShogiPromotionPicker";
 import { TsumeShogiSquareButton } from "@/games/tsume-shogi/ui/board/TsumeShogiSquareButton";
 import { formatTsumeShogiRank } from "@/games/tsume-shogi/ui/piece-label";
@@ -38,47 +38,35 @@ import { cn } from "@/lib/utils";
 
 type HowToPlayBoardProps = {
   crop: TsumeShogiFigureCrop;
-  /**
-   * 盤の上と右の縁に、本番と同じ筋と段を書くか。書かない小さな図（採点の流れのコマ）は、縁を細い木の帯にする。
-   */
   coordinates: boolean;
   boardPieces: readonly TsumeShogiBoardPiece[];
-  boardPieceIds: ReadonlyMap<string, string>;
   selection: TsumeShogiSelection | null;
   shownMoves: readonly TsumeShogiPlayedMove[];
   shownMovesRestored: boolean;
   promotionChoice: TsumeShogiPromotionChoice | null;
   rejection: TsumeShogiRejection | null;
   mated: boolean;
-  /** 本番の盤面と同じく、玉方の応手を待つ間や詰んだ後に押せなくする。 */
   interactionDisabled?: boolean;
-  /** 渡すと、本番の盤面と同じく升を押せる。渡さない盤面は、本番の盤面の押せない間と同じに描く。 */
   onSelectSquare?: (square: TsumeShogiSquare) => void;
   onChoosePromotion?: (promote: boolean) => void;
-  /** 次に押す升か、成るかの選択肢の手がかり。持駒の手がかりは駒台が描く。 */
   hint?: TsumeShogiExampleHint | null;
-  /** 選んでいる駒の行き先ごとの ✓ / ✕ の札。 */
   candidateMarks?: readonly TsumeShogiCandidateMark[];
-  /** 押せない図で、その前の操作で駒を指した升。押した所を囲む無彩の枠で示す。 */
   operatedSquare?: TsumeShogiSquare | null;
 };
 
-/** 升の幅（`--tsume-shogi-figure-square`）から決める、升の高さと縁の幅。升は本番と同じ縦長（横 35.2 : 縦 38.6）。 */
+/** 本番の盤面と升の縦横比をそろえる。 */
 const squareHeight = "calc(var(--tsume-shogi-figure-square) * 386 / 352)";
-/** 筋と段を書く縁のいちばん広い幅（px）。盤の大きさを置き場所から決める図は、この幅を除いて升の幅を決める。 */
 export const TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX = 21;
 
-const frameWidths = {
+/** 図の盤の右の、段の字を書く幅。盤の右端の線に、盤の下の駒台をそろえるのにも使う。 */
+export const tsumeShogiFigureFrameWidths = {
   labeled: `clamp(16px, calc(var(--tsume-shogi-figure-square) * 0.34), ${TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX}px)`,
   plain: "clamp(3px, calc(var(--tsume-shogi-figure-square) * 0.16), 6px)",
 } as const;
 
-/**
- * 切り出した左と下の端に見せる、淡く消えていく升の幅の、升の幅に対する比。小さな図は、コマを並べる幅を取るよう細くする。
- */
+/** 小さな図はコマを横に並べる幅を確保するため、消える端を細くする。 */
 const fadeRatios = { labeled: 0.5, plain: 0.25 } as const;
 
-/** 切り出した左と下の端へ、盤の木と罫線を淡く消していく。 */
 function createFadeMaskStyle(fadeWidth: string, fadeHeight: string) {
   return {
     maskImage: `linear-gradient(to right, transparent, #000 ${fadeWidth}), linear-gradient(to top, transparent, #000 ${fadeHeight})`,
@@ -91,17 +79,10 @@ function ignoreSquare() {}
 
 function ignorePromotion() {}
 
-/**
- * 遊び方の盤面。本番の盤の右上の隅を切り出し、本番の升・駒・木・筋と段の字・成るかの選択肢・揺れ・指した駒の動き・詰みの姿で描く。
- * 盤の本当の端（上と右）には本番と同じ縁と筋・段を置き、切り出した左と下の端は、升を半分だけ淡く消して盤が続くことを見せる。
- * 消えていく升は飾りで、押せない。手がかりと行き先の札は、盤面の升の上に重ね、周りの並びを動かさない。
- * 詰みの演出（`TsumeShogiClearAnimation`）は、本番と同じく `data-board-squares` の升のボタンを探すので、包めば同じに動く。
- */
 export function HowToPlayBoard({
   crop,
   coordinates,
   boardPieces,
-  boardPieceIds,
   selection,
   shownMoves,
   shownMovesRestored,
@@ -132,7 +113,8 @@ export function HowToPlayBoard({
   const highlightSource = {
     boardPieces,
     selection,
-    lastMove,
+    promotionChoice,
+    shownMoves,
     mated,
     rejectedPieceFlashing,
   };
@@ -140,15 +122,15 @@ export function HowToPlayBoard({
     ? findTsumeShogiBoardPiece(boardPieces, promotionChoice.from)
     : null;
   const frameKind = coordinates ? "labeled" : "plain";
-  const frameWidth = frameWidths[frameKind];
+  const frameWidth = tsumeShogiFigureFrameWidths[frameKind];
   const fadeWidth = `calc(var(--tsume-shogi-figure-square) * ${fadeRatios[frameKind]})`;
   const fadeHeight = `calc(${squareHeight} * ${fadeRatios[frameKind]})`;
+  const fadeMaskStyle = createFadeMaskStyle(fadeWidth, fadeHeight);
   const gridStyle = {
-    "--board-thickness": "0px",
     // 押す所の手がかりの枠と指の大きさを、升の幅に比べて決めさせる。
     "--how-to-play-unit": "var(--tsume-shogi-figure-square)",
     gridTemplateColumns: `${fadeWidth} calc(var(--tsume-shogi-figure-square) * ${crop.files}) ${frameWidth}`,
-    gridTemplateRows: `${frameWidth} calc(${squareHeight} * ${crop.ranks}) ${fadeHeight} 0px`,
+    gridTemplateRows: `${frameWidth} calc(${squareHeight} * ${crop.ranks}) ${fadeHeight}`,
   } as CSSProperties;
 
   function placeOnSquare(square: TsumeShogiSquare): CSSProperties {
@@ -166,69 +148,27 @@ export function HowToPlayBoard({
   return (
     // 成るかの選択肢や持ち上げた駒の重なり順を盤面の中に閉じ、遊び方の層が上に留めるタブの列の上に描かないようにする。
     <div className="relative isolate grid w-fit" style={gridStyle}>
-      {/* 盤の木と、消えていく升の罫線を、切り出した端へ淡く消す。 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none col-start-1 col-end-4 row-start-1 row-end-5 grid grid-cols-subgrid grid-rows-subgrid"
-        style={createFadeMaskStyle(fadeWidth, fadeHeight)}
-      >
-        <TsumeShogiBoardWood />
-        <div
-          className="col-start-1 row-start-2 grid"
-          style={{ gridTemplateRows: `repeat(${crop.ranks}, minmax(0, 1fr))` }}
-        >
-          {ranks.map((rank) => (
-            <span
-              key={rank}
-              className={cn(
-                "border-r border-b",
-                rank === 1 && "border-t",
-                tsumeShogiToneClassNames.boardLine,
-              )}
-            />
-          ))}
-        </div>
-        <div
-          className="col-start-2 row-start-3 grid"
-          style={{
-            gridTemplateColumns: `repeat(${crop.files}, minmax(0, 1fr))`,
-          }}
-        >
-          {files.map((file) => (
-            <span
-              key={file}
-              className={cn("border-r", tsumeShogiToneClassNames.boardLine)}
-            />
-          ))}
-        </div>
-        <span
-          className={cn(
-            "col-start-1 row-start-3 border-r",
-            tsumeShogiToneClassNames.boardLine,
-          )}
-        />
-      </div>
       {coordinates ? (
         <>
           <div
             aria-hidden="true"
             className={cn(
-              "relative col-start-2 row-start-1 grid items-center text-[0.75rem] leading-none",
-              tsumeShogiToneClassNames.coordinate,
+              "relative col-start-2 row-start-1 grid items-center text-center font-semibold text-[0.75rem] leading-none",
+              tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
               gridTemplateColumns: `repeat(${crop.files}, minmax(0, 1fr))`,
             }}
           >
             {files.map((file) => (
-              <TsumeShogiCoordinateLabel key={file} text={String(file)} />
+              <span key={file}>{file}</span>
             ))}
           </div>
           <div
             aria-hidden="true"
             className={cn(
-              "relative col-start-3 row-start-2 grid text-[0.75rem] leading-none",
-              tsumeShogiToneClassNames.coordinate,
+              "relative col-start-3 row-start-2 grid font-semibold text-[0.6875rem] leading-none",
+              tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
               gridTemplateRows: `repeat(${crop.ranks}, minmax(0, 1fr))`,
@@ -236,7 +176,7 @@ export function HowToPlayBoard({
           >
             {ranks.map((rank) => (
               <span key={rank} className="flex items-center justify-center">
-                <TsumeShogiCoordinateLabel text={formatTsumeShogiRank(rank)} />
+                {formatTsumeShogiRank(rank)}
               </span>
             ))}
           </div>
@@ -244,6 +184,7 @@ export function HowToPlayBoard({
       ) : null}
       <div
         ref={squaresRef}
+        // 詰み演出は本番と同じくこの要素の中の升ボタンを探す。
         data-board-squares=""
         role="group"
         aria-label="盤"
@@ -267,9 +208,6 @@ export function HowToPlayBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                pieceId={
-                  boardPieceIds.get(formatTsumeShogiSquareKey(square)) ?? null
-                }
                 clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
@@ -282,33 +220,45 @@ export function HowToPlayBoard({
                 tapHandlers={getTapHandlers(() =>
                   (onSelectSquare ?? ignoreSquare)(square),
                 )}
-                onLeftEdge={false}
-                onTopEdge={rank === 1}
+                pieceCovered={
+                  promotionChoice !== null &&
+                  isCoveredByTsumeShogiPromotionPicker(
+                    square,
+                    promotionChoice.to,
+                  )
+                }
               />
             );
           }),
         )}
-        {crop.files >= 4 && crop.ranks >= 4 ? (
-          // 星。3筋と4筋の境と、三段と四段の境が交わる点。
-          <span
-            aria-hidden="true"
-            className={cn(
-              "pointer-events-none absolute size-[clamp(3px,calc(var(--tsume-shogi-figure-square)*0.08),4px)] -translate-1/2 rounded-full",
-              tsumeShogiToneClassNames.boardStar,
-            )}
-            style={{
-              left: `${((crop.files - 3) * 100) / crop.files}%`,
-              top: `${(3 * 100) / crop.ranks}%`,
-            }}
-          />
-        ) : null}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            ...fadeMaskStyle,
+            // 上と右の端の線がマスクで切れないよう、縁まで広げた箱に掛ける。
+            inset: `calc(-1 * ${frameWidth}) calc(-1 * ${frameWidth}) calc(-1 * ${fadeHeight}) calc(-1 * ${fadeWidth})`,
+          }}
+        >
+          <div
+            className="absolute bottom-0 left-0"
+            style={{ top: frameWidth, right: frameWidth }}
+          >
+            <TsumeShogiBoardLines
+              files={crop.files}
+              ranks={crop.ranks}
+              leftExtension={fadeRatios[frameKind]}
+              bottomExtension={fadeRatios[frameKind]}
+            />
+          </div>
+        </div>
         {candidateMarks.map(({ square, allowed }) => (
           <span
             key={formatTsumeShogiSquareKey(square)}
             className="pointer-events-none absolute z-10 flex items-center justify-center"
             style={placeOnSquare(square)}
           >
-            {/* 札は升の幅の半分ほどにし、下の駒と罫線を札の分だけ隠す。 */}
+            {}
             <span className="flex size-[52%]">
               <HowToPlayVerdictMark
                 verdict={allowed ? "allowed" : "disallowed"}
@@ -322,7 +272,7 @@ export function HowToPlayBoard({
             aria-hidden="true"
             data-operated-square=""
             className={cn(
-              "pointer-events-none absolute border-2",
+              "pointer-events-none absolute z-10 border-2",
               tsumeShogiToneClassNames.howToPlayOperatedFrame,
             )}
             style={placeOnSquare(operatedSquare)}
@@ -330,15 +280,11 @@ export function HowToPlayBoard({
         ) : null}
         {hintedSquare ? (
           <span
-            className="pointer-events-none absolute"
+            className="pointer-events-none absolute z-10"
             style={placeOnSquare(hintedSquare)}
           >
             {/* 升の中央の駒を隠さないよう、指は升の角に半分外へ出して置く。 */}
-            <HowToPlayPressHint
-              ground="light"
-              outline="square"
-              pointer="outside-corner"
-            />
+            <HowToPlayPressHint outline="square" pointer="outside-corner" />
           </span>
         ) : null}
         {promotionChoice && promotingPiece ? (
@@ -369,7 +315,6 @@ export function HowToPlayBoard({
                       // 指は字の無い上の角のうち、もう一方の選択肢から離れた外側の角に置く。
                       [hintedPromotion ? "promote" : "keep"]: (
                         <HowToPlayPressHint
-                          ground="light"
                           frame="outside"
                           outline="square"
                           pointer="outside-corner"

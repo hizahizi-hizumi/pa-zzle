@@ -1,21 +1,123 @@
+import type { CSSProperties } from "react";
+
 import {
   getReflectionCellPosition,
   type ReflectionBoard,
 } from "@/games/reflection/puzzle/board";
 import {
+  isReflectionStepTurnedBack,
   isSameReflectionEntry,
   listReflectionEntries,
   type ReflectionEntry,
+  type ReflectionLaserStep,
   type ReflectionLaserTrace,
   type ReflectionSide,
+  stepReflectionPosition,
   traceReflectionLaser,
 } from "@/games/reflection/puzzle/laser";
 
-/** 盤面の図の寸法。マス1辺を1とし、外周ヒントの帯・盤面との隙間・盤面を並べる。 */
-const CLUE_TRACK = 0.8;
-/** 隙間は、外周ヒントと端のマスを押し分けられるように取る。 */
-const GAP_TRACK = 0.2;
-const BOARD_OFFSET = CLUE_TRACK + GAP_TRACK;
+/** 盤面の図の寸法は、図の幅がこの px のときの値で決め、盤面ではマスの一辺を1とした値に直して使う。 */
+export const FIGURE_WIDTH_PX = 345;
+/** 遊び方の小さい盤面は、出題する一番小さい盤面と同じマスの大きさで寸法を決める。 */
+const SMALLEST_PROBLEM_SIZE = 5;
+
+/** ストックの並びの高さと、中のピースの一辺。どちらも、幅が `FIGURE_WIDTH_PX` のときの px。 */
+export const STOCK_HEIGHT_PX = 54;
+export const stockPieceSidePx = { roomy: 38, crowded: 31 } as const;
+
+/** 数字の高さと幅が、文字の大きさに占める割合。 */
+export const DIGIT_HEIGHT_RATIO = 0.72;
+const DIGIT_WIDTH_RATIO = 0.62;
+
+/** 盤面の外に、外周の数字と枠を置く帯の幅。押せる範囲をマスと同じ大きさにするため、1マス分を取る。 */
+const BOARD_OFFSET = 1;
+
+const STOCK_MINIMUM_HEIGHT = "max(2.75rem, 9cqh)";
+const STOCK_MAXIMUM_WIDTH = "28rem";
+
+/** 盤面とストックを縦に並べる大きさ。高さが足りない画面では、マスを小さくしないよう、先にストックを低くする。 */
+export function getReflectionStageStyles({
+  reservedHeight,
+  maximumWidth,
+  stockSideMargin = "0px",
+}: {
+  /** 盤面とストックのほかに、縦に使う長さ。 */
+  reservedHeight: string;
+  maximumWidth: string;
+  stockSideMargin?: string;
+}): { board: CSSProperties; stock: CSSProperties } {
+  const boardWidth = `min(100cqw, 100cqh - ${reservedHeight} - ${STOCK_MINIMUM_HEIGHT}, ${maximumWidth})`;
+  const stockWidth = `min(${boardWidth} - ${stockSideMargin} * 2, ${STOCK_MAXIMUM_WIDTH})`;
+  return {
+    board: { width: boardWidth },
+    stock: {
+      width: stockWidth,
+      height: `max(${STOCK_MINIMUM_HEIGHT}, min(${stockWidth} * ${STOCK_HEIGHT_PX} / ${FIGURE_WIDTH_PX}, 100cqh - ${boardWidth} - ${reservedHeight}))`,
+    },
+  };
+}
+
+type ReflectionFigureScale = {
+  clueNumber: number;
+  clueMark: number;
+  clueGap: number;
+  /** 押せる範囲の端から、光を入れた数字の面までの間。`along` は盤面の辺に沿う向き、`across` は盤面から離れる向き。 */
+  clueTileInset: { along: number; across: number };
+};
+
+const figureScales = [
+  {
+    maximumSize: 6,
+    clueNumber: 20,
+    clueMark: 11,
+    clueGap: 4,
+    clueTileInset: { along: 3.5, across: 1.5 },
+  },
+  {
+    maximumSize: 7,
+    clueNumber: 17,
+    clueMark: 9.5,
+    clueGap: 3.5,
+    clueTileInset: { along: 3.5, across: 1.5 },
+  },
+  {
+    maximumSize: 8,
+    clueNumber: 16,
+    clueMark: 9,
+    clueGap: 3,
+    clueTileInset: { along: 2, across: 0.5 },
+  },
+] as const satisfies readonly (ReflectionFigureScale & {
+  maximumSize: number;
+})[];
+
+const smallestFigureScale = {
+  clueNumber: 13,
+  clueMark: 8,
+  clueGap: 2.5,
+  clueTileInset: { along: 1, across: 0.25 },
+} as const satisfies ReflectionFigureScale;
+
+function getFigureScale(size: number): ReflectionFigureScale {
+  return (
+    figureScales.find(({ maximumSize }) => size <= maximumSize) ??
+    smallestFigureScale
+  );
+}
+
+export function getReflectionCellPx(size: number): number {
+  return (
+    FIGURE_WIDTH_PX /
+    getReflectionFigureExtent(Math.max(size, SMALLEST_PROBLEM_SIZE))
+  );
+}
+
+/** 盤面の縁の線と、外周の数字の面との間。 */
+const FRAME_GAP_PX = 2;
+
+export function getReflectionFrameGap(size: number): number {
+  return FRAME_GAP_PX / getReflectionCellPx(size);
+}
 
 export type ReflectionPoint = { x: number; y: number };
 
@@ -24,7 +126,9 @@ export function getReflectionFigureExtent(size: number): number {
 }
 
 export function getReflectionFigureTracks(size: number): string {
-  return `${CLUE_TRACK}fr ${GAP_TRACK}fr repeat(${size}, minmax(0, 1fr)) ${GAP_TRACK}fr ${CLUE_TRACK}fr`;
+  const frame = getReflectionFrameGap(size);
+  const clue = BOARD_OFFSET - frame;
+  return `${clue}fr ${frame}fr repeat(${size}, minmax(0, 1fr)) ${frame}fr ${clue}fr`;
 }
 
 export function getReflectionBoardGridArea(size: number): {
@@ -34,11 +138,68 @@ export function getReflectionBoardGridArea(size: number): {
   return { gridRow: `3 / span ${size}`, gridColumn: `3 / span ${size}` };
 }
 
+type ReflectionClueLayout = {
+  numberPx: number;
+  markPx: number;
+  gapPx: number;
+  /** 光を入れた数字の面。帯の真ん中に置く。 */
+  litTilePx: { width: number; height: number };
+  /** 数字と記号だけを載せる面。`shiftPx` だけ寄せた所に置く。 */
+  tilePx: { width: number; height: number };
+  /** 縦に積んだ数字と記号は、帯の真ん中に置くと左右だけ盤面から離れて見えるので、上下と同じ近さまで寄せる長さ。右が正。 */
+  shiftPx: number;
+};
+
+const CLUE_TILE_MAXIMUM_PX = 38;
+
+export function getReflectionClueLayout(
+  size: number,
+  side: ReflectionSide,
+  distance: number,
+): ReflectionClueLayout {
+  const { clueNumber, clueMark, clueGap, clueTileInset } = getFigureScale(size);
+  const cellPx = getReflectionCellPx(size);
+  const along = Math.min(
+    cellPx - clueTileInset.along * 2,
+    CLUE_TILE_MAXIMUM_PX,
+  );
+  const across = Math.min(
+    cellPx * BOARD_OFFSET - FRAME_GAP_PX - clueTileInset.across * 2,
+    CLUE_TILE_MAXIMUM_PX,
+  );
+  const vertical = side === "top" || side === "bottom";
+  const contentHeight = clueNumber * DIGIT_HEIGHT_RATIO + clueGap + clueMark;
+  const contentWidth = Math.max(
+    clueNumber * DIGIT_WIDTH_RATIO * String(distance).length,
+    clueMark,
+  );
+  const towardBoard = vertical ? 0 : (contentHeight - contentWidth) / 2;
+  const litTilePx = vertical
+    ? { width: along, height: across }
+    : { width: across, height: along };
+  return {
+    shiftPx: side === "left" ? towardBoard : -towardBoard,
+    numberPx: clueNumber,
+    markPx: clueMark,
+    gapPx: clueGap,
+    litTilePx,
+    tilePx: { ...litTilePx, width: litTilePx.width - towardBoard * 2 },
+  };
+}
+
+/** 盤面の縁から、光を入れた数字の面までの間。 */
+export function getReflectionLitTileGap(size: number): number {
+  const cellPx = getReflectionCellPx(size);
+  const { height } = getReflectionClueLayout(size, "top", 0).litTilePx;
+  const bandPx = cellPx * BOARD_OFFSET - FRAME_GAP_PX;
+  return (FRAME_GAP_PX + (bandPx - height) / 2) / cellPx;
+}
+
 export type ReflectionLine = { x1: number; y1: number; x2: number; y2: number };
 
 export function listReflectionGridLines(size: number): ReflectionLine[] {
   const start = BOARD_OFFSET;
-  const end = BOARD_OFFSET + size;
+  const end = start + size;
   return Array.from(
     { length: size - 1 },
     (_, index) => start + index + 1,
@@ -86,55 +247,133 @@ function getCellCenter(size: number, cellIndex: number): ReflectionPoint {
   return { x: BOARD_OFFSET + column + 0.5, y: BOARD_OFFSET + row + 0.5 };
 }
 
-/** 光路はここから入り、ここへ出る。 */
-export function getReflectionClueInnerEdgeMidpoint(
-  size: number,
-  { side, index }: ReflectionEntry,
-): ReflectionPoint {
-  const along = BOARD_OFFSET + index + 0.5;
-  switch (side) {
-    case "top":
-      return { x: along, y: CLUE_TRACK };
-    case "right":
-      return { x: BOARD_OFFSET * 2 + size - CLUE_TRACK, y: along };
-    case "bottom":
-      return { x: along, y: BOARD_OFFSET * 2 + size - CLUE_TRACK };
-    case "left":
-      return { x: CLUE_TRACK, y: along };
-  }
-}
-
 export function getReflectionBoardOrigin(): ReflectionPoint {
   return { x: BOARD_OFFSET, y: BOARD_OFFSET };
 }
 
-/**
- * 盤面の縁の、外周の位置 `entry` の列（行）の中点から、盤面の内側へ `inset`（マス単位）だけ入った点。
- * 盤面の外枠は盤面の外側に描くので、盤面の縁が外枠の内側の縁になる。
- */
+/** 盤面の縁から `inset` だけ内側の点。負の値で外側になる。 */
 export function getReflectionLaserEnd(
   size: number,
-  entry: ReflectionEntry,
+  { side, index }: ReflectionEntry,
   inset: number,
 ): ReflectionPoint {
-  const anchor = getReflectionClueInnerEdgeMidpoint(size, entry);
-  const { dx, dy } = getReflectionOutwardVector(entry.side);
-  const distance = GAP_TRACK + inset;
-  return { x: anchor.x - dx * distance, y: anchor.y - dy * distance };
+  const start = BOARD_OFFSET;
+  const end = start + size;
+  const along = start + index + 0.5;
+  switch (side) {
+    case "top":
+      return { x: along, y: start + inset };
+    case "right":
+      return { x: end - inset, y: along };
+    case "bottom":
+      return { x: along, y: end - inset };
+    case "left":
+      return { x: start + inset, y: along };
+  }
 }
 
-/** 光路の両端を盤面の縁からどれだけ内側に置くか（マス単位）。端の印の大きさに合わせて決める。 */
+/** `ReflectionPieceIcon` の鏡の面は、どの鏡もマスの中心からほぼこの長さだけ手前にある。 */
+const MIRROR_FACE_DISTANCE = 0.3;
+
+function getTurnPoint(
+  size: number,
+  step: ReflectionLaserStep,
+): ReflectionPoint {
+  const center = getCellCenter(size, step.cellIndex);
+  if (!isReflectionStepTurnedBack(step)) return center;
+
+  const { row, column } = stepReflectionPosition(0, 0, step.entering);
+  return {
+    x: center.x - column * MIRROR_FACE_DISTANCE,
+    y: center.y - row * MIRROR_FACE_DISTANCE,
+  };
+}
+
+export function getReflectionCellRect(
+  size: number,
+  cellIndex: number,
+): ReflectionRect {
+  const center = getCellCenter(size, cellIndex);
+  return { x: center.x - 0.5, y: center.y - 0.5, width: 1, height: 1 };
+}
+
+type ReflectionLightHit = ReflectionPoint & {
+  /** 光を入れてから当たるまでに進んだ割合。 */
+  progress: number;
+};
+
+export function getReflectionStepProgress(
+  { path, exit }: ReflectionLaserTrace,
+  stepIndex: number,
+): number {
+  // 吸い込まれた光は、最後のマスの中心で止まる。
+  const travelledCells = exit === null ? path.length - 0.5 : path.length;
+  return (stepIndex + 0.5) / travelledCells;
+}
+
+type ReflectionLitStep = {
+  cellIndex: number;
+  progress: number;
+  passedAgain: boolean;
+};
+
+export function listReflectionLitSteps(
+  trace: ReflectionLaserTrace,
+): ReflectionLitStep[] {
+  return trace.path.map(({ cellIndex }, stepIndex) => ({
+    cellIndex,
+    progress: getReflectionStepProgress(trace, stepIndex),
+    passedAgain: trace.path
+      .slice(0, stepIndex)
+      .some((earlier) => earlier.cellIndex === cellIndex),
+  }));
+}
+
+export function listReflectionLightHits(
+  size: number,
+  trace: ReflectionLaserTrace,
+): ReflectionLightHit[] {
+  return trace.path.flatMap((step, stepIndex) =>
+    step.leaving === step.entering
+      ? []
+      : [
+          {
+            ...getCellCenter(size, step.cellIndex),
+            progress: getReflectionStepProgress(trace, stepIndex),
+          },
+        ],
+  );
+}
+
+export const PORT_WIDTH = 0.38;
+
+type ReflectionRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+/** 盤面の縁の線。光の出入りする所で切れる。 */
+export function listReflectionFrameLines(size: number): ReflectionLine[] {
+  const start = BOARD_OFFSET;
+  const end = start + size;
+  return Array.from({ length: size + 1 }, (_, index) => ({
+    from: index === 0 ? start : start + index - 0.5 + PORT_WIDTH / 2,
+    to: index === size ? end : start + index + 0.5 - PORT_WIDTH / 2,
+  })).flatMap(({ from, to }) => [
+    { x1: from, y1: start, x2: to, y2: start },
+    { x1: from, y1: end, x2: to, y2: end },
+    { x1: start, y1: from, x2: start, y2: to },
+    { x1: end, y1: from, x2: end, y2: to },
+  ]);
+}
+
 export type ReflectionLaserEndInsets = {
-  /** 入った位置（入口の印を置く端）。 */
   entry: number;
-  /** 外へ出た位置（出口の矢印を置く端）。反射は入った位置から出るので、入った側の端もこれを使う。 */
   exit: number;
 };
 
-/**
- * 光路の折れ線。入った端・曲がる／はね返るマスの中心・出た端（吸収ならそのマスの中心）を結ぶ。
- * 両端は盤面の内側に置き、光路が外枠をまたいで外へ出ないようにする。
- */
 export function getReflectionLaserPoints(
   size: number,
   entry: ReflectionEntry,
@@ -143,12 +382,8 @@ export function getReflectionLaserPoints(
 ): ReflectionPoint[] {
   const turns = trace.path
     .filter((step) => step.leaving !== step.entering)
-    .map((step) => getCellCenter(size, step.cellIndex));
-  const start = getReflectionLaserEnd(
-    size,
-    entry,
-    trace.outcome === "reflect" ? insets.exit : insets.entry,
-  );
+    .map((step) => getTurnPoint(size, step));
+  const start = getReflectionLaserEnd(size, entry, insets.entry);
   const end = trace.exit
     ? [getReflectionLaserEnd(size, trace.exit, insets.exit)]
     : [];
@@ -160,9 +395,6 @@ export type ReflectionTracedEntry = {
   trace: ReflectionLaserTrace;
 };
 
-/**
- * 全外周からの光路。別の位置へ出る光路は両端から同じ線になるので、先に並ぶ端からの1本だけを残す。
- */
 export function listDistinctReflectionLaserTraces(
   board: ReflectionBoard,
 ): ReflectionTracedEntry[] {

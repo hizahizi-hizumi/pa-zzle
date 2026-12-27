@@ -51,10 +51,6 @@ function disallowed(text: string): IceFloorMazeExampleCaption {
   return { mark: "disallowed", text };
 }
 
-/**
- * 例ごとに、手がかりの手を順に打ったときの言葉。最初は手を打つ前の言葉で、続いて手を打つごとの言葉。
- * 対で見比べる手のルールは、手の動詞で、試す前はできるかを、試した後は試した手の結果を ✓ / ✕ で言う。
- */
 const hintedCaptionCases = [
   [
     "駒は岩の手前で止まる",
@@ -117,7 +113,6 @@ const hintedCaptionCases = [
   ],
 ] as const;
 
-/** 最初の姿から、手がかりの手を順に打った盤面の並び。最初が最初の姿。 */
 function listHintedBoards(
   example: IceFloorMazeHowToPlayExample,
 ): IceFloorMazeExampleBoard[] {
@@ -263,6 +258,32 @@ describe("slideIceFloorMazeExample", () => {
   });
 });
 
+describe("isIceFloorMazeExampleChanged", () => {
+  const cases = [
+    {
+      name: "触る前",
+      board: createIceFloorMazeExampleBoard(floorRuleExample),
+      expected: false,
+    },
+    {
+      name: "滑らせた後",
+      board: slideAll(floorRuleExample, ["right"]),
+      expected: true,
+    },
+    {
+      name: "滑らせてから、最初の姿へ滑らせ戻した後",
+      board: slideAll(slideRuleExample, ["right", "left"]),
+      expected: false,
+    },
+  ] as const;
+
+  test.each(cases)("$name は $expected を返すこと", ({ board, expected }) => {
+    const changed = isIceFloorMazeExampleChanged(board);
+
+    expect(changed).toBe(expected);
+  });
+});
+
 describe("findIceFloorMazeExampleHint", () => {
   describe("手がかりが2つの手の例", () => {
     const boards = [
@@ -323,7 +344,6 @@ describe("手がかりの指の置き場所", () => {
     ...coveredGoalRuleExamples,
     slideOperationExample,
   ];
-  /** 指を置く角の縦と横の向き。SwipeHint と同じく、矢印と反対の側の角。 */
   const pointerCornerSides = {
     up: ["down", "right"],
     right: ["down", "left"],

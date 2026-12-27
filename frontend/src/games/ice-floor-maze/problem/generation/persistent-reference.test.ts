@@ -11,12 +11,12 @@ const { formatGenerationBoardRows, parseGenerationBoardRows } = stateSpace;
 
 // 期待値は docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_persistent_port_reference.py が研究用の生成 v5・v6
 // （ice_floor_persistent_generation_experiment.py: 押し出す雪・押し進む滑る岩）から書き出した値。
-// 研究用 v5 の見た目どおりの読み（静的な盤面の解）は v4 の直す前の判定なので比べない。自作依存の点は、研究用と同じく
-// 手の番号の小さい手を優先した最短解の点を比べる（製品は最短解が複数あれば最も低い解の点を使う）。
+// 静的な盤面の読みは研究用 v5 と現行で判定が異なるため比較しない。
+// 自作依存は参照値生成元と同じく方向番号優先の最短解で比較する。
 
 type Entry = (typeof reference.candidates)[number];
 
-/** 研究用の置き換えは横長の盤面を残すが、こちらは縦横を入れ替えて縦長にする。 */
+/** 研究用参照値との比較のため、製品の縦長への正規化に合わせる。 */
 function toPortrait(outside: Entry["outside"]): Entry["outside"] {
   const { width, rows, start, goal } = outside;
   const height = rows.length;

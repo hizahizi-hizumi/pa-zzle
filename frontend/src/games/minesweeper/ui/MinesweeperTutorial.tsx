@@ -5,8 +5,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
-import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
   createMinesweeperFlagOperation,
   createMinesweeperOpeningOperation,
@@ -33,17 +32,15 @@ import {
 } from "@/games/minesweeper/tutorial/tutorial";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
 import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
-import {
-  MinesweeperBoard,
-  type MinesweeperInputMode,
-} from "@/games/minesweeper/ui/board/MinesweeperBoard";
-import { MinesweeperGround } from "@/games/minesweeper/ui/MinesweeperGround";
+import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
+import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
 import { MinesweeperTutorialCover } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialCover";
 import {
-  MinesweeperTutorialStatus,
+  MinesweeperTutorialModeToggle,
   type MinesweeperTutorialToggleCue,
-} from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialStatus";
+} from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialModeToggle";
+import { minesweeperGameIdentity } from "@/games/minesweeper/ui/minesweeper-game-identity";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -57,16 +54,22 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 
-type MinesweeperTutorialProps = {
-  open: boolean;
-  playStart?: TutorialPlayStart;
-  onClose: () => void;
-};
+/** 切り替えを指す手の絵は切り替えの下へはみ出すので、その下の説明文に重ならないよう空ける。 */
+const TOGGLE_CUE_HAND_ROOM = "0.75rem";
+/** 盤が、上の進み具合の棒に付いて見えないだけの間。 */
+const BOARD_TOP_ROOM = "0.625rem";
 
 type MinesweeperTutorialProgress = TutorialProgress<
   MinesweeperTutorialRuleId,
   MinesweeperTutorialBoardState
 >;
+
+type MinesweeperTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: MinesweeperTutorialProgress;
+  onClose: () => void;
+};
 
 type MinesweeperTutorialRecall = {
   id: number;
@@ -83,7 +86,6 @@ const startCoveredCellIndices = Array.from(
   (_, cellIndex) => cellIndex,
 ).filter((cellIndex) => !startRevealedCellIndices.includes(cellIndex));
 
-/** 解けた盤面の演出の間を完成演出として、完成の音を鳴らす。 */
 const gameProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -91,7 +93,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<MinesweeperTutorialProgress["phase"], GameProgress>;
 
-/** 数字を押してまとめて開く手は、本番と同じく開く手として鳴らす。 */
 function createOperation(
   action: MinesweeperTutorialAction,
   previous: MinesweeperTutorialBoardState,
@@ -136,10 +137,11 @@ function getCellCues(
 export function MinesweeperTutorial({
   open,
   playStart,
+  initialProgress,
   onClose,
 }: MinesweeperTutorialProps) {
-  const [progress, setProgress] = useState<MinesweeperTutorialProgress>(() =>
-    startTutorial(minesweeperTutorial),
+  const [progress, setProgress] = useState<MinesweeperTutorialProgress>(
+    () => initialProgress ?? startTutorial(minesweeperTutorial),
   );
   const [mode, setMode] = useState<MinesweeperInputMode>("reveal");
   const [operation, setOperation] = useState<MinesweeperOperation | null>(null);
@@ -155,13 +157,11 @@ export function MinesweeperTutorial({
   const guiding = playing && step !== null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const { boardState } = progress;
-  // 手を離した後は、自分で解いている間に割り込まないよう、手がかりは求められたときだけ見せる。
   const hintRequestable = playing && step === null;
   const hint: MinesweeperTutorialHint | null =
     hintRequestable && hintRequestedProgress === progress
       ? findMinesweeperTutorialHint(situation, boardState)
       : null;
-  // 決め手を見せる手順では、押す所と操作を自分で選ばせるため、助けるまで印を付けない。
   const choosing = guiding && step.reasonCellIndices.length > 0;
   const stepMarked =
     guiding && (!choosing || helpedStepIndex === progress.stepIndex);
@@ -174,20 +174,14 @@ export function MinesweeperTutorial({
     ? step.operation
     : (hint?.operation ?? null);
   const modeMismatched = requiredMode !== null && requiredMode !== mode;
-  // 切り替えが要るときは、次に押す所は切り替えなので、指は切り替えを指す。
   const toggleCue: MinesweeperTutorialToggleCue | null = modeMismatched
-    ? { recallId, pointed: true }
+    ? { mode: requiredMode, recallId }
     : null;
   const spotlitCellIndices = getSpotlitCellIndices();
   const message = getMessage();
 
   useMinesweeperSoundEffects(operation, gameProgressByPhase[progress.phase]);
 
-  /**
-   * 盤面の覆いから抜いて元の明るさで見せるマス。見せる決め手が無ければ `null` で、覆わない。
-   * - 手順の間は、決めた数字と、その周りの開いていないマス。直前に手順どおりにしたマスと踏んだ地雷も抜き、その手への盤面の反応を見せる。操作を教える手順には決め手が無いので覆わない。
-   * - 手を離した後は、「ヒント」で示したマスとその決め手。
-   */
   function getSpotlitCellIndices(): number[] | null {
     if (choosing) {
       const { lastMove } = boardState;
@@ -209,7 +203,6 @@ export function MinesweeperTutorial({
     if (hint) {
       return describeMinesweeperTutorialHint(boardState, hint);
     }
-    // 印を付けた手順の操作に切り替えが合っていなければ、地雷を踏んだ後も含めて、補足で切り替えさせる。
     if (step !== null && stepMarked && modeMismatched) {
       return {
         ...tutorialMessage,
@@ -275,7 +268,6 @@ export function MinesweeperTutorial({
     setProgress(startTutorial(minesweeperTutorial));
   }
 
-  // ゴールはもう見せたので、入口を通さずに最初の手順から始める。
   function handleRestart(): void {
     restart();
     setProgress(finishTutorialIntro);
@@ -296,20 +288,17 @@ export function MinesweeperTutorial({
     playing: scenePlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
-    // 始めの盤面の場面では、解き終えた盤面に開いていないマスを閉じていき、閉じ終えたら始めの盤面に替える。
     const goalShown = scene === "goal" || (scene === "start" && scenePlaying);
     const shownBoardState = goalShown ? goalBoardState : boardState;
-    // 完成の演出と完成した盤面には、最後の手の応えを残さない。
     const cuesShown = scene === null && playing;
     return (
-      <div className="flex w-[min(100cqw,calc(100cqh-3.25rem),28rem)] flex-col gap-2">
-        <MinesweeperTutorialStatus
-          mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
-          flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
-          mode={mode}
-          toggleCue={cuesShown ? toggleCue : null}
-          onModeChange={setMode}
-        />
+      <div
+        className="flex flex-col gap-4.5"
+        style={{
+          width: `min(100cqw, 100cqh - ${INPUT_MODE_TOGGLE_AREA_HEIGHT} - ${TOGGLE_CUE_HAND_ROOM} - ${BOARD_TOP_ROOM}, 28rem)`,
+          paddingBottom: TOGGLE_CUE_HAND_ROOM,
+        }}
+      >
         <MinesweeperClearAnimation
           active={
             progress.phase === "solved" || (scene === "goal" && scenePlaying)
@@ -325,10 +314,7 @@ export function MinesweeperTutorial({
             startCoveredCellIndices={startCoveredCellIndices}
             onComplete={onSceneEnd}
           >
-            {/*
-              ゴールの盤面と解いている盤面は別の盤面として描き直す。同じマスのまま開いた面から閉じた面へ替えると、
-              マスの色の移り変わりで、閉じた面を重ねた覆いを外した瞬間に開いた面の白が透けて見える。
-            */}
+            {/* 導入からプレイへ切り替えるとき、開いたマスの表示を引き継がない。 */}
             <MinesweeperBoard
               key={goalShown ? "goal" : "play"}
               rows={MINESWEEPER_TUTORIAL_ROWS}
@@ -354,6 +340,13 @@ export function MinesweeperTutorial({
             />
           </MinesweeperTutorialCover>
         </MinesweeperClearAnimation>
+        <MinesweeperTutorialModeToggle
+          mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
+          flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
+          mode={mode}
+          cue={cuesShown ? toggleCue : null}
+          onModeChange={setMode}
+        />
       </div>
     );
   }
@@ -368,11 +361,8 @@ export function MinesweeperTutorial({
 
   return (
     <TutorialOverlay
-      presentation="stage"
       open={open}
-      title={MINESWEEPER_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
-      background={<MinesweeperGround />}
+      game={minesweeperGameIdentity}
       intro={minesweeperTutorial.intro}
       recap={MINESWEEPER_TUTORIAL_RECAP}
       message={message}

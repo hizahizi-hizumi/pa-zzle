@@ -1,7 +1,6 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
-import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import type {
   ParkingJamOperation,
   ParkingJamResult,
@@ -13,9 +12,7 @@ import type {
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBoard } from "@/games/parking-jam/ui/board/ParkingJamBoard";
-import { ParkingJamGround } from "@/games/parking-jam/ui/ParkingJamGround";
-import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog";
-import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
+import { parkingJamGameIdentity } from "@/games/parking-jam/ui/parking-jam-game-identity";
 import { ParkingJamResultScreen } from "@/games/parking-jam/ui/result/ParkingJamResultScreen";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type {
@@ -67,7 +64,6 @@ export function ParkingJamPlay({
   onOpenGameHome,
   onBackToAppHome,
   onOpenHowToPlay,
-  onOpenTutorial,
   onClearAnimationComplete,
   onOpenDiagnostics,
   renderSettingsDialog,
@@ -78,8 +74,7 @@ export function ParkingJamPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
-      title={PARKING_JAM_DISPLAY_NAME}
-      background={<ParkingJamGround />}
+      game={parkingJamGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: failedMoveCount },
         { type: "elapsed-time", elapsedMs },
@@ -92,19 +87,8 @@ export function ParkingJamPlay({
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
       onOpenHowToPlay={onOpenHowToPlay}
-      onOpenTutorial={onOpenTutorial}
       onOpenDiagnostics={onOpenDiagnostics}
       renderSettingsDialog={renderSettingsDialog}
-      renderHowToPlayDialog={({ open, onClose, onOpenTutorial }) => (
-        <ParkingJamHowToPlayDialog
-          open={open}
-          onClose={onClose}
-          onOpenTutorial={onOpenTutorial}
-        />
-      )}
-      renderTutorial={({ open, onClose }) => (
-        <ParkingJamTutorial open={open} onClose={onClose} />
-      )}
       renderResultScreen={(clearedResult) => (
         <ParkingJamResultScreen
           difficulty={difficulty}
@@ -117,7 +101,7 @@ export function ParkingJamPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-2 sm:px-6">
+      <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3.75 py-2 sm:px-6">
         <ParkingJamBoard
           board={board}
           state={state}
@@ -130,10 +114,8 @@ export function ParkingJamPlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="grid h-28 shrink-0 items-end px-4 pb-2">
-        <div className="flex h-14 items-center justify-center">
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </div>
+      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
+        <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
   );

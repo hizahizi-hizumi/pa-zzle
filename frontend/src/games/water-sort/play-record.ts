@@ -1,6 +1,14 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import {
   parseDifficultyLevel,
   parseRecordedDifficulty,
@@ -24,11 +32,6 @@ import {
   calculateWaterSortPlayScore,
   calculateWaterSortTimeDeltaMs,
 } from "@/games/water-sort/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const WATER_SORT_PLAY_RECORD_PAYLOAD_VERSION = 2;
 const WATER_SORT_GAME_ID = "water-sort";
@@ -54,7 +57,6 @@ type WaterSortPlayRecordPayloadV1 = {
 type WaterSortPlayRecordPayload = {
   difficulty: WaterSortRecordedDifficulty;
   problemIdentity: WaterSortRecordedProblemIdentity;
-  // 基準との差は保存せず、現在の評価規則で導出する。
   performance: WaterSortPlayPerformance;
 };
 
@@ -213,96 +215,68 @@ function isEvaluableWaterSortPlayRecord(
   );
 }
 
-export function getWaterSortPlayRecordCompletionMoveCount(
-  record: PlayRecord,
-): number | null {
-  return isEvaluableWaterSortPlayRecord(record)
-    ? record.payload.performance.completionMoveCount
-    : null;
-}
+export const getWaterSortPlayRecordCompletionMoveCount =
+  createPlayRecordValueReader(
+    isEvaluableWaterSortPlayRecord,
+    ({ payload }) => payload.performance.completionMoveCount,
+  );
 
-export function getWaterSortPlayRecordScore(record: PlayRecord): number | null {
-  if (!isEvaluableWaterSortPlayRecord(record)) {
-    return null;
-  }
+export const getWaterSortPlayRecordScore = createPlayRecordValueReader(
+  isEvaluableWaterSortPlayRecord,
+  ({ payload }) => {
+    const { elapsedMs, moveCount, completionMoveCount, optimalMoveCount } =
+      payload.performance;
+    return calculateWaterSortPlayScore({
+      elapsedMs,
+      moveCount,
+      completionMoveCount,
+      optimalMoveCount,
+      colorCount: payload.problemIdentity.conditions.colorCount,
+    }).total;
+  },
+);
 
-  const { elapsedMs, moveCount, completionMoveCount, optimalMoveCount } =
-    record.payload.performance;
-  return calculateWaterSortPlayScore({
-    elapsedMs,
-    moveCount,
-    completionMoveCount,
-    optimalMoveCount,
-    colorCount: record.payload.problemIdentity.conditions.colorCount,
-  }).total;
-}
+export const getWaterSortPlayRecordTimeDelta = createPlayRecordValueReader(
+  isEvaluableWaterSortPlayRecord,
+  ({ payload }) => {
+    const { elapsedMs, optimalMoveCount } = payload.performance;
+    return calculateWaterSortTimeDeltaMs({
+      elapsedMs,
+      optimalMoveCount,
+      colorCount: payload.problemIdentity.conditions.colorCount,
+    });
+  },
+);
 
-export function getWaterSortPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableWaterSortPlayRecord(record)) {
-    return null;
-  }
+export const getWaterSortPlayRecordMoveDelta = createPlayRecordValueReader(
+  isEvaluableWaterSortPlayRecord,
+  ({ payload }) => {
+    const { completionMoveCount, optimalMoveCount } = payload.performance;
+    return calculateWaterSortMoveDelta({
+      completionMoveCount,
+      optimalMoveCount,
+    });
+  },
+);
 
-  const { elapsedMs, optimalMoveCount } = record.payload.performance;
-  return calculateWaterSortTimeDeltaMs({
-    elapsedMs,
-    optimalMoveCount,
-    colorCount: record.payload.problemIdentity.conditions.colorCount,
-  });
-}
-
-export function getWaterSortPlayRecordMoveDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isEvaluableWaterSortPlayRecord(record)) {
-    return null;
-  }
-
-  return calculateWaterSortMoveDelta({
-    completionMoveCount: record.payload.performance.completionMoveCount,
-    optimalMoveCount: record.payload.performance.optimalMoveCount,
-  });
-}
-
-export type WaterSortPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "move-delta";
-
-export const waterSortPlayRecordDefinition = {
+export const waterSortPlayRecordDefinition = createPlayRecordDefinition({
   gameId: WATER_SORT_GAME_ID,
   isRecord: isWaterSortPlayRecord,
-  getComparisonKey(record) {
-    return isWaterSortPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isWaterSortPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs } = record.payload.performance;
-    if (record.payloadVersion !== WATER_SORT_PLAY_RECORD_PAYLOAD_VERSION) {
-      return { elapsedMs };
-    }
-    const { completionMoveCount, optimalMoveCount } =
-      record.payload.performance;
-    return { elapsedMs, moves: { completionMoveCount, optimalMoveCount } };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getWaterSortPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getWaterSortPlayRecordTimeDelta,
-    },
+  getScore: getWaterSortPlayRecordScore,
+  getTimeDelta: getWaterSortPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "move-delta",
       direction: "lower",
       getValue: getWaterSortPlayRecordMoveDelta,
     },
   ],
-} satisfies PlayRecordDefinition<WaterSortPlayRecordMetricId>;
+  getClearCounts(record) {
+    if (!isEvaluableWaterSortPlayRecord(record)) {
+      return {};
+    }
+    const { completionMoveCount, optimalMoveCount } =
+      record.payload.performance;
+    return { moves: { completionMoveCount, optimalMoveCount } };
+  },
+});

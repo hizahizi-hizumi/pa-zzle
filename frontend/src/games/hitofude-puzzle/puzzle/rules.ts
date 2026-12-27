@@ -59,10 +59,6 @@ export function isHitofudePuzzleDeadEnd(
   return listUnvisitedNeighbors(adjacency, new Set(path), head).length === 0;
 }
 
-/**
- * 今の道のまま延ばしても全マスを通れないと、盤面から機械的に分かる未通過マス。
- * - `deadEndCells`: 入れる隣が1つだけで、道の終点にしかなれないマス。
- */
 export type HitofudePuzzleStranding = {
   isolatedCells: readonly number[];
   deadEndCells: readonly number[];

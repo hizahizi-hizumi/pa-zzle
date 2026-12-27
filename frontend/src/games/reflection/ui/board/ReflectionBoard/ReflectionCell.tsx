@@ -1,21 +1,19 @@
-import { useCallback, useState } from "react";
+import { type CSSProperties, useCallback, useState } from "react";
 
 import type { TapHandlers } from "@/components/touch-tap";
 import {
   getReflectionCellPosition,
   type ReflectionCell as ReflectionCellState,
 } from "@/games/reflection/puzzle/board";
+import {
+  type ReflectionSide,
+  reflectionSides,
+} from "@/games/reflection/puzzle/laser";
+import { getReflectionFrameGap } from "@/games/reflection/ui/board/board-geometry";
 import type { ReflectionCue } from "@/games/reflection/ui/board/cue";
 import { ReflectionCueLayer } from "@/games/reflection/ui/board/ReflectionCueLayer";
 import { ReflectionPieceIcon } from "@/games/reflection/ui/board/ReflectionPieceIcon";
 import { reflectionPieceLabels } from "@/games/reflection/ui/piece-label";
-import { reflectionPieceToneClassNames } from "@/games/reflection/ui/reflection-tone";
-
-/** 選んだピースのマスの四隅に置く鉤形の印。ピースの色（`currentColor`）で描き、マスの地や枠は変えない。 */
-const SELECTION_CORNERS =
-  "linear-gradient(currentColor,currentColor) top left/28% 2px no-repeat,linear-gradient(currentColor,currentColor) top left/2px 28% no-repeat,linear-gradient(currentColor,currentColor) top right/28% 2px no-repeat,linear-gradient(currentColor,currentColor) top right/2px 28% no-repeat,linear-gradient(currentColor,currentColor) bottom left/28% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom left/2px 28% no-repeat,linear-gradient(currentColor,currentColor) bottom right/28% 2px no-repeat,linear-gradient(currentColor,currentColor) bottom right/2px 28% no-repeat";
-
-import { cn } from "@/lib/utils";
 
 type ReflectionCellProps = {
   size: number;
@@ -25,17 +23,32 @@ type ReflectionCellProps = {
   disabled: boolean;
   focusable: boolean;
   onElementChange: (key: string, element: HTMLButtonElement | null) => void;
-  /** 押したときの受け口。タッチは押した位置のマスで受ける（`useTouchTap`）。 */
   selectHandlers: TapHandlers;
   onFocus: (key: string) => void;
   focusKey: string;
   cues?: readonly ReflectionCue[];
-  /**
-   * 描き始めたときから置いてあるピースを、現れる動き無しで描く。マスの中身が一度でも変わった後は、置いた手のピースを現れさせる。
-   * 最初からピースを置いて始める盤面（遊び方の例）で、開いたときや最初の姿に戻したときにピースが現れ直さないようにする。
-   */
   initialPieceStill?: boolean;
 };
+
+/** 盤面の端のマスでは、枠の口にある光路の端まで浮かび上がらせる。 */
+function getSpotlightInsets(
+  size: number,
+  row: number,
+  column: number,
+): CSSProperties {
+  const touching = {
+    top: row === 0,
+    right: column === size - 1,
+    bottom: row === size - 1,
+    left: column === 0,
+  } as const satisfies Record<ReflectionSide, boolean>;
+  const inset = `${-getReflectionFrameGap(size) * 100}%`;
+  return Object.fromEntries(
+    reflectionSides
+      .filter((side) => touching[side])
+      .map((side) => [side, inset]),
+  );
+}
 
 export function ReflectionCell({
   size,
@@ -75,25 +88,19 @@ export function ReflectionCell({
       onPointerUp={selectHandlers.onPointerUp}
       onClick={selectHandlers.onClick}
       onFocus={() => onFocus(focusKey)}
-      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center text-foreground outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:bg-accent/70 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-foreground/70 disabled:cursor-default enabled:hover:bg-accent/50 enabled:active:bg-accent"
+      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given disabled:cursor-default enabled:hover:bg-play-own/10 enabled:active:bg-play-own/20"
     >
-      <ReflectionCueLayer cues={cues} place="cell" cell={cell} />
-      {selected && cell !== null ? (
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-[10%]",
-            reflectionPieceToneClassNames[cell],
-          )}
-          data-selection-mark=""
-          style={{ background: SELECTION_CORNERS }}
-        />
-      ) : null}
+      <ReflectionCueLayer
+        cues={cues}
+        place="cell"
+        cell={cell}
+        spotlightInsets={getSpotlightInsets(size, row, column)}
+      />
       {cell !== null ? (
         <ReflectionPieceIcon
           key={cell}
           piece={cell}
-          size="cell"
+          place={{ type: "cell", boardSize: size }}
           appearing={!initialPieceStill || cellChanged}
         />
       ) : null}

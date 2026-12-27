@@ -1,3 +1,7 @@
+import {
+  isRecordObject,
+  matchesFieldGuards,
+} from "@pa-zzle/shared/type-guards";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
@@ -14,11 +18,9 @@ import type {
   TsumeShogiSession,
   TsumeShogiSessionTurn,
 } from "@/games/tsume-shogi/session/session";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type TsumeShogiPlayState = {
   session: TsumeShogiSession;
-  /** 待った・盤面を戻すで戻ってきた最後の手。指し直したときのように動かして見せない。 */
   restoredTurn: TsumeShogiSessionTurn | null;
   operation: TsumeShogiOperation | null;
   progress: GameProgress;
@@ -35,21 +37,25 @@ function encodeTurn(turn: TsumeShogiSessionTurn) {
   };
 }
 
+// 1手分の項目を足したら型が合わなくなり、読み戻すときの確かめを足し忘れない。
+const turnFieldGuards = {
+  line: (value) => typeof value === "string",
+  attackerMove: isRecordObject,
+  positionAfterAttack: (value) => typeof value === "string",
+  defenderMove: (value) => value === null || isRecordObject(value),
+  positionAfterDefense: (value) => typeof value === "string",
+  canContinue: (value) => typeof value === "boolean",
+} satisfies Record<keyof TsumeShogiSessionTurn, (value: unknown) => boolean>;
+
 function decodeTurn(value: unknown): TsumeShogiSessionTurn | null {
-  if (
-    !isRecordObject(value) ||
-    typeof value.positionAfterAttack !== "string" ||
-    typeof value.positionAfterDefense !== "string"
-  ) {
+  if (!isRecordObject(value) || !matchesFieldGuards(value, turnFieldGuards)) {
     return null;
   }
+  const saved = value as ReturnType<typeof encodeTurn>;
   return {
-    ...(value as Omit<
-      TsumeShogiSessionTurn,
-      "positionAfterAttack" | "positionAfterDefense"
-    >),
-    positionAfterAttack: parseTsumeShogiPosition(value.positionAfterAttack),
-    positionAfterDefense: parseTsumeShogiPosition(value.positionAfterDefense),
+    ...saved,
+    positionAfterAttack: parseTsumeShogiPosition(saved.positionAfterAttack),
+    positionAfterDefense: parseTsumeShogiPosition(saved.positionAfterDefense),
   };
 }
 
@@ -59,7 +65,6 @@ export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
     const { problem: _problem, ...session } = state.session;
     return {
       ...state,
-      // 問題集にある初期局面を復元時の正本にする。
       session: {
         ...session,
         puzzleState: formatTsumeShogiPosition(state.session.puzzleState),
@@ -99,7 +104,7 @@ export const tsumeShogiPlayStateCodec: PlayStateCodec<TsumeShogiPlayState> = {
     ) {
       return null;
     }
-    // 同じ問題IDの最新の問題を使い、保存データの問題オブジェクトを信用しない。
+    // 保存データ内の問題は現在の問題の正本ではない。
     const session: TsumeShogiSession = {
       ...(rawSession as Omit<
         TsumeShogiSession,

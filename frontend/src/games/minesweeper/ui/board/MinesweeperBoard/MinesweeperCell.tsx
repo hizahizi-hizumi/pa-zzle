@@ -5,22 +5,15 @@ import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
-import {
-  getMinesweeperBoardCellShapeClassName,
-  getMinesweeperCellFaceClassName,
-  MinesweeperCellFace,
-} from "@/games/minesweeper/ui/board/MinesweeperCellFace";
+import { MinesweeperCellFace } from "@/games/minesweeper/ui/board/MinesweeperCellFace";
+import { getMinesweeperNumberClassName } from "@/games/minesweeper/ui/board/minesweeper-tone";
+import { cn } from "@/lib/utils";
 
 const LONG_PRESS_DELAY_MS = 450;
-/** 未開示マスを押すときだけ使う、色の反応の速さ。 */
 const HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME =
-  "transition-[filter] duration-75";
+  "transition-colors duration-75";
 
-/**
- * 印と応えの線は、マスの面の上に、面の縁から少し内側へ引く。面の縁と浮いたマスの下の縁は線と近い明るさなので、縁に重ねると線が埋もれる。
- * 角丸は、面の角丸（4px）を同じだけ内側へずらした形なので角が立つ。
- */
-const cueOutlinePlacementClassName = "pointer-events-none absolute inset-[4px]";
+const cueOutlinePlacementClassName = "pointer-events-none absolute inset-[2px]";
 
 type MinesweeperCellProps = {
   cellIndex: number;
@@ -28,7 +21,7 @@ type MinesweeperCellProps = {
   disabled: boolean;
   cue?: MinesweeperCellCue;
   spotlit?: boolean;
-  /** 遊び方の例が面の上に重ねる見せ方（押す所の手がかりや札）。押す邪魔をしないよう、渡す側が `pointer-events-none` で描く。 */
+  // 渡す側は操作を妨げないようにpointer-events-noneで描く。
   overlay?: ReactNode;
   onPress: (cellIndex: number) => void;
   onFlagPress: (cellIndex: number) => void;
@@ -57,14 +50,14 @@ function getAccessibleName(
 }
 
 function getCellClassName(view: MinesweeperVisibleCell): string {
-  const faceClassName = getMinesweeperCellFaceClassName(view);
-  const interactionClassName =
-    "relative min-w-0 touch-manipulation select-none outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none";
-
-  if (view.state === "hidden") {
-    return `${faceClassName} ${interactionClassName} ${HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME} hover:brightness-[1.015] active:brightness-[0.95]`;
-  }
-  return `${faceClassName} ${interactionClassName}`;
+  return cn(
+    "relative flex aspect-square min-h-0 min-w-0 touch-manipulation select-none items-center justify-center font-sans text-[length:calc(var(--minesweeper-cell-size)*0.56)] leading-none outline-none focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none",
+    view.state === "hidden" && [
+      HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME,
+      "active:bg-play-line/25",
+    ],
+    view.state === "revealed" && getMinesweeperNumberClassName(view),
+  );
 }
 
 export function MinesweeperCell({
@@ -144,11 +137,7 @@ export function MinesweeperCell({
       className={getCellClassName(view)}
     >
       <MinesweeperCellFace view={view} />
-      {/* 浮いたマスは下の縁まで含めた、見えるマスの形のまま覆いから抜く。 */}
-      <TutorialSpotlight
-        active={spotlit}
-        className={getMinesweeperBoardCellShapeClassName(view)}
-      />
+      <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span
           aria-hidden="true"
@@ -164,18 +153,20 @@ export function MinesweeperCell({
           data-cell-cue="hint"
           className={cueOutlinePlacementClassName}
         >
-          {cue.pointed ? (
-            // 下のマスに決め手の数字があることが多いので、指はマスの中を指す。
-            <TutorialCue
-              kind="pointer"
-              placement="center"
-              recallId={cue.kind === "recall" ? cue.id : null}
-            />
-          ) : (
-            <TutorialCue
-              kind="mark"
-              recallId={cue.kind === "recall" ? cue.id : null}
-            />
+          <TutorialCue
+            kind="mark"
+            recallId={cue.kind === "recall" ? cue.id : null}
+          />
+          {cue.pointed && (
+            // 下のマスに決め手の数字があることが多いので、指はマスの中を指し、下のマスに掛からないよう上げる。
+            <span className="absolute inset-0 -translate-y-3">
+              <TutorialCue
+                kind="pointer"
+                placement="center"
+                outlined={false}
+                recallId={cue.kind === "recall" ? cue.id : null}
+              />
+            </span>
           )}
         </span>
       )}

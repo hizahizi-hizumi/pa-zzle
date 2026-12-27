@@ -20,6 +20,7 @@ import type {
 } from "@/games/takuzu/session/session";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
+import { runViolationFaceClassName } from "@/games/takuzu/ui/board/violation-mark-style";
 
 const cells: TakuzuCellView[] = [
   { cell: "a", given: true, inViolatingRun: false },
@@ -36,7 +37,6 @@ afterEach(() => {
   cleanup();
 });
 
-/** `selector` に当たる要素を中に持つマスの位置。 */
 function getCellPositions(board: HTMLElement, selector: string): string[] {
   return within(board)
     .getAllByRole("button")
@@ -81,9 +81,9 @@ describe("TakuzuBoard", () => {
         .map((cell) => cell.getAttribute("aria-label"));
 
       expect(result).toEqual([
-        "1行1列 四角 固定",
+        "1行1列 0 固定",
         "1行2列 空き 列の個数超過",
-        "2行1列 丸 3連続",
+        "2行1列 1 3連続",
         "2行2列 空き 列の個数超過",
       ]);
     });
@@ -94,6 +94,24 @@ describe("TakuzuBoard", () => {
         .map((cell) => cell.tabIndex);
 
       expect(result).toEqual([0, -1, -1, -1]);
+    });
+
+    test("3つ並んだうち、入れた数字だけを赤い面に載せること", () => {
+      const faced = getCellPositions(
+        board,
+        `[data-violated] > .${runViolationFaceClassName}`,
+      );
+
+      expect(faced).toEqual(["2行1列"]);
+    });
+
+    test("違反の列の印を、マスの外の上と下に1つずつ置くこと", () => {
+      const markedRows = Array.from(
+        board.querySelectorAll<HTMLElement>("span[data-violated]"),
+        (mark) => mark.style.gridRow,
+      );
+
+      expect(markedRows).toEqual(["1 / span 1", "4 / span 1"]);
     });
 
     test("印も指も描かず、覆う範囲も覆いから抜くマスも示さないこと", () => {
@@ -120,7 +138,7 @@ describe("TakuzuBoard", () => {
 
     test("右クリックで逆方向の巡回を通知すること", () => {
       fireEvent.contextMenu(
-        within(board).getByRole("button", { name: "2行1列 丸 3連続" }),
+        within(board).getByRole("button", { name: "2行1列 1 3連続" }),
       );
 
       expect(onCycleCell).toHaveBeenCalledWith(2, "backward");
@@ -128,7 +146,7 @@ describe("TakuzuBoard", () => {
 
     test("タッチの長押しでは逆方向の巡回を通知しないこと", () => {
       const cell = within(board).getByRole("button", {
-        name: "2行1列 丸 3連続",
+        name: "2行1列 1 3連続",
       });
 
       fireEvent.pointerDown(cell, { pointerType: "touch" });
@@ -139,7 +157,7 @@ describe("TakuzuBoard", () => {
 
     test("固定マスへのタップも巡回として通知し、通るかをプレイに任せること", () => {
       fireEvent.click(
-        within(board).getByRole("button", { name: "1行1列 四角 固定" }),
+        within(board).getByRole("button", { name: "1行1列 0 固定" }),
       );
 
       expect(onCycleCell).toHaveBeenCalledWith(0, "forward");
@@ -147,14 +165,14 @@ describe("TakuzuBoard", () => {
 
     describe("左上のマスにフォーカスがある場合", () => {
       beforeEach(() => {
-        within(board).getByRole("button", { name: "1行1列 四角 固定" }).focus();
+        within(board).getByRole("button", { name: "1行1列 0 固定" }).focus();
       });
 
       const arrowKeyCases = [
         ["ArrowRight", "1行2列 空き 列の個数超過"],
-        ["ArrowDown", "2行1列 丸 3連続"],
-        ["ArrowLeft", "1行1列 四角 固定"],
-        ["ArrowUp", "1行1列 四角 固定"],
+        ["ArrowDown", "2行1列 1 3連続"],
+        ["ArrowLeft", "1行1列 0 固定"],
+        ["ArrowUp", "1行1列 0 固定"],
       ] as const;
 
       test.each(arrowKeyCases)(
@@ -168,7 +186,7 @@ describe("TakuzuBoard", () => {
       );
 
       test("固定マスへのキー入力も通知し、通るかをプレイに任せること", () => {
-        fireEvent.keyDown(document.activeElement ?? board, { key: "2" });
+        fireEvent.keyDown(document.activeElement ?? board, { key: "1" });
 
         expect(onPlaceCell).toHaveBeenCalledWith(0, "b");
       });
@@ -182,8 +200,8 @@ describe("TakuzuBoard", () => {
       });
 
       const tileKeyCases = [
-        ["1", "a"],
-        ["2", "b"],
+        ["0", "a"],
+        ["1", "b"],
       ] as const;
 
       test.each(tileKeyCases)(
@@ -195,7 +213,7 @@ describe("TakuzuBoard", () => {
         },
       );
 
-      const clearKeys = ["0", "Backspace", "Delete"];
+      const clearKeys = ["Backspace", "Delete"];
 
       test.each(clearKeys)(
         "%s キーでそのマスを空きにするよう通知すること",
@@ -269,7 +287,7 @@ describe("TakuzuBoard", () => {
 
     test("覆ったマスも名前を変えず、押すと巡回を通知すること", () => {
       const dimmedCell = within(board).getByRole("button", {
-        name: "1行1列 四角 固定",
+        name: "1行1列 0 固定",
       });
       fireEvent.click(dimmedCell);
 
@@ -310,10 +328,10 @@ describe("TakuzuBoard", () => {
         .animate;
     });
 
-    test("そのマスのタイルだけを揺らすこと", () => {
+    test("そのマスの数字だけを揺らすこと", () => {
       rerender(renderBoard({ id: 1, type: "invalid", cellIndex: 0 }));
       const givenCell = within(board).getByRole("button", {
-        name: "1行1列 四角 固定",
+        name: "1行1列 0 固定",
       });
 
       expect(animate).toHaveBeenCalledOnce();

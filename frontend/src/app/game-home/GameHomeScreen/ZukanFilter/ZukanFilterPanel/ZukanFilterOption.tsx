@@ -5,16 +5,18 @@ import { ToggleGroupItem } from "@/components/ui/toggle-group";
 type ZukanFilterOptionProps = {
   value: string;
   label: string;
+  /** 並びの前に付く見出しと合わせて読む短い `label` のとき、単独で分かる名前。 */
+  accessibleName?: string;
   sample?: ReactNode;
   isSelected: boolean;
   count: number;
-  /** `count` はこれを超えない。 */
   unfilteredCount: number;
 };
 
 export function ZukanFilterOption({
   value,
   label,
+  accessibleName = label,
   sample,
   isSelected,
   count,
@@ -24,7 +26,6 @@ export function ZukanFilterOption({
   const isUnavailable = count === 0 && !isSelected;
 
   function ignoreUnavailablePress(event: MouseEvent<HTMLButtonElement>) {
-    // 押したことを並びへ伝える前に止め、選ばない。
     if (isUnavailable) {
       event.preventDefault();
     }
@@ -33,7 +34,7 @@ export function ZukanFilterOption({
   return (
     <ToggleGroupItem
       value={value}
-      aria-label={`${label}、${count}問`}
+      aria-label={`${accessibleName}、${count}問`}
       // 押して外した選択肢の数が0になっても、フォーカスを見失わないよう、フォーカスがある間は押せない姿にするだけで押しても何もしない。フォーカスが離れたら押せなくする。
       disabled={isUnavailable && !isFocused}
       aria-disabled={isUnavailable || undefined}

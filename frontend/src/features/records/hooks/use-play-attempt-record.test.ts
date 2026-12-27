@@ -1,11 +1,13 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { StrictMode } from "react";
 
+import { getClientId } from "@/features/records/client-id";
 import { usePlayAttemptRecord } from "@/features/records/hooks/use-play-attempt-record";
 import {
   abandonPlayAttempt,
   readPlayAttempts,
 } from "@/features/records/play-attempt-storage";
+import { enterPlay } from "@/features/records/play-presence-storage";
 
 type HookProps = {
   startedAt: number;
@@ -17,6 +19,19 @@ const start = { difficulty: "3", problemIdentity: { seed: "a" } };
 
 function createAttempt(startedAt: number) {
   return { gameId: "test-game", startedAt, start, abandonment: null };
+}
+
+function createSavedAttempt(startedAt: number, updatedAt: number) {
+  return {
+    ...createAttempt(startedAt),
+    updatedAt,
+    context: {
+      clientId: getClientId(),
+      appRevision: null,
+      awayMs: 0,
+      howToPlayMs: 0,
+    },
+  };
 }
 
 type AttemptHook = ReturnType<typeof renderAttemptHook>;
@@ -67,7 +82,7 @@ describe("プレイを進めた場合", () => {
     await flushAbandonment();
     const attempts = readPlayAttempts();
 
-    expect(attempts).toEqual([createAttempt(1_000)]);
+    expect(attempts).toEqual([createSavedAttempt(1_000, 9_000)]);
   });
 
   test("ページを離れると、その時点の進み具合を離脱として記録すること", () => {
@@ -99,7 +114,7 @@ describe("プレイを進めた場合", () => {
     );
     const attempts = readPlayAttempts();
 
-    expect(attempts).toEqual([createAttempt(1_000)]);
+    expect(attempts).toEqual([createSavedAttempt(1_000, 9_002)]);
   });
 
   test("通常のpageshowでは離脱を解除しないこと", () => {
@@ -131,7 +146,33 @@ describe("プレイを進めた場合", () => {
       moveCount: 3,
       elapsedMs: 8_000,
     });
-    expect(next).toEqual(createAttempt(2_000));
+    expect(next).toEqual(createSavedAttempt(2_000, 9_000));
+  });
+});
+
+describe("途中で離れたプレイへ戻った場合", () => {
+  let hook: AttemptHook;
+
+  beforeEach(() => {
+    const now = vi.mocked(Date.now).mockReturnValue(1_000);
+    const leavePlay = enterPlay({ gameId: "test-game", startedAt: 1_000 });
+    now.mockReturnValue(9_000);
+    leavePlay();
+    now.mockReturnValue(12_000);
+    hook = renderAttemptHook({
+      startedAt: 1_000,
+      finished: false,
+      moveCount: 0,
+    });
+    now.mockReturnValue(14_000);
+  });
+
+  test("プレイ画面を離れると、それまでに離れていた時間を離脱に添えること", async () => {
+    hook.unmount();
+    await flushAbandonment();
+    const context = readPlayAttempts()[0]?.context;
+
+    expect(context).toMatchObject({ awayMs: 3_000, howToPlayMs: 0 });
   });
 });
 
@@ -153,7 +194,7 @@ describe("解き終えた場合", () => {
     );
     const attempts = readPlayAttempts();
 
-    expect(attempts).toEqual([createAttempt(1_000)]);
+    expect(attempts).toEqual([createSavedAttempt(1_000, 9_000)]);
   });
 
   test("プレイ画面を離れても離脱にしないこと", async () => {

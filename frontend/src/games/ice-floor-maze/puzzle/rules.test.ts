@@ -46,10 +46,6 @@ function slideInOrder(
   );
 }
 
-// 0  1  2  3  #
-// 5  #  7  8  9
-// 10 11 12 13 14
-// #  16 17 18 19
 const board = parseIceFloorMazeBoard(["....#", ".#...", ".....", "#...."]);
 
 describe("getIceFloorMazeNeighbor", () => {
@@ -146,7 +142,6 @@ describe("slideIceFloorMazePiece", () => {
 
   // 研究用 Python（docs/パズル/導入調査/氷の床迷路/調査コード/ice_floor_hardest_generation_experiment.py）の run_hand_checks と同じ盤面と手。
   describe("もろい岩の場合", () => {
-    // 0 1 2 3 b 5
     const brittleBoard = parseIceFloorMazeBoard(["....b."]);
 
     test("手前で止まり、そのもろい岩を崩すこと", () => {
@@ -179,8 +174,6 @@ describe("slideIceFloorMazePiece", () => {
     });
 
     describe("隣のもろい岩へ向けて動けない場合", () => {
-      // 0 b
-      // 2 3
       const adjacentBoard = parseIceFloorMazeBoard([".b", ".."]);
 
       test("手にならず、崩さないこと", () => {
@@ -196,7 +189,6 @@ describe("slideIceFloorMazePiece", () => {
   });
 
   describe("薄い氷の場合", () => {
-    // 0 c 2 # 4 5
     const passingBoard = parseIceFloorMazeBoard([".c.#.."]);
 
     test("通過した薄い氷を割ること", () => {
@@ -227,8 +219,6 @@ describe("slideIceFloorMazePiece", () => {
     });
 
     describe("薄い氷で止まった場合", () => {
-      // c 1
-      // 2 3
       const restingBoard = parseIceFloorMazeBoard(["c.", ".."]);
       const restingState = slideInOrder(restingBoard, 1, ["left"]);
 
@@ -280,7 +270,6 @@ describe("slideIceFloorMazePiece", () => {
   });
 
   describe("1回の滑りで薄い氷を割り、もろい岩も崩す場合", () => {
-    // 0 c 2 3 b 5
     const mixedBoard = parseIceFloorMazeBoard([".c..b."]);
 
     test("割ったマスと崩したマスの両方を返すこと", () => {
@@ -304,7 +293,6 @@ describe("slideIceFloorMazePiece", () => {
   });
 
   describe("床の場合", () => {
-    // 0 1 o 3 4
     const floorBoard = parseIceFloorMazeBoard(["..o.."]);
 
     test("滑ってきた駒が床に入ってそこで止まること", () => {
@@ -320,7 +308,6 @@ describe("slideIceFloorMazePiece", () => {
     });
 
     describe("床の先がもろい岩の場合", () => {
-      // 0 c o b
       const beforeBrittleBoard = parseIceFloorMazeBoard([".cob"]);
 
       test("床で止まり、ぶつかっていないもろい岩を崩さず、通った薄い氷を割ること", () => {
@@ -339,7 +326,6 @@ describe("slideIceFloorMazePiece", () => {
   });
 
   describe("盤面の外の場合", () => {
-    // 0 1 x 3 4
     const outsideBoard = parseIceFloorMazeBoard(["..x.."]);
 
     test("外壁と同じ止め役になること", () => {
@@ -382,11 +368,9 @@ describe("doesIceFloorMazeSlidePassGoal", () => {
 });
 
 describe("applyIceFloorMazeSlide", () => {
-  // 0 c 2 3 b 5
   const mixedBoard = parseIceFloorMazeBoard([".c..b."]);
   const initial = createIceFloorMazeInitialState(mixedBoard, 0);
   const crossing = slideIceFloorMazePiece(mixedBoard, initial, "right");
-  // 0 1 2 3
   const iceBoard = parseIceFloorMazeBoard(["...."]);
   const iceInitial = createIceFloorMazeInitialState(iceBoard, 0);
   const plain = slideIceFloorMazePiece(iceBoard, iceInitial, "right");
@@ -417,7 +401,6 @@ describe("applyIceFloorMazeSlide", () => {
 
 describe("slideIceFloorMazePiece の雪", () => {
   describe("押し出せる雪の場合", () => {
-    // 0 1 s 3 4
     const snowBoard = parseIceFloorMazeBoard(["..s.."]);
 
     test("雪を進む向きへ1マス押し出し、雪のあったマスで止まること", () => {
@@ -446,7 +429,6 @@ describe("slideIceFloorMazePiece の雪", () => {
   });
 
   describe("隣の雪を押し出せる場合", () => {
-    // 0 s 2
     const adjacentBoard = parseIceFloorMazeBoard([".s."]);
 
     test("1マスの移動でも雪を押し出して手になること", () => {
@@ -487,7 +469,6 @@ describe("slideIceFloorMazePiece の雪", () => {
   });
 
   describe("押し出す先が雪山の場合", () => {
-    // 0 1 s s 4 5
     const twoSnowBoard = parseIceFloorMazeBoard(["..ss.."]);
     const piled = slideInOrder(twoSnowBoard, 5, ["left"]);
 
@@ -503,7 +484,6 @@ describe("slideIceFloorMazePiece の雪", () => {
   });
 
   describe("押し出す先が薄い氷の場合", () => {
-    // 0 s c
     const thinBoard = parseIceFloorMazeBoard([".sc"]);
 
     test("雪山を薄い氷の上に載せ、薄い氷を割らないこと", () => {
@@ -517,7 +497,6 @@ describe("slideIceFloorMazePiece の雪", () => {
   });
 
   describe("隣の雪を押し出せない場合", () => {
-    // 0 s #
     const stuckBoard = parseIceFloorMazeBoard([".s#"]);
 
     test("手にならないこと", () => {
@@ -530,7 +509,6 @@ describe("slideIceFloorMazePiece の雪", () => {
 
 describe("slideIceFloorMazePiece の滑る氷の塊", () => {
   describe("1マス以上滑ってぶつかる場合", () => {
-    // 0 1 m 3 4 #
     const blockBoard = parseIceFloorMazeBoard(["..m..#"]);
 
     test("塊を次の止め役の手前まで押し、駒は塊の手前で止まること", () => {
@@ -556,7 +534,6 @@ describe("slideIceFloorMazePiece の滑る氷の塊", () => {
   });
 
   describe("塊が動けない場合", () => {
-    // 0 1 m #
     const stuckBoard = parseIceFloorMazeBoard(["..m#"]);
 
     test("ふつうの岩と同じく手前で止まり、塊を動かさないこと", () => {
@@ -567,7 +544,6 @@ describe("slideIceFloorMazePiece の滑る氷の塊", () => {
   });
 
   describe("隣に接した塊を押す場合", () => {
-    // 0 m 2 3
     const adjacentBoard = parseIceFloorMazeBoard([".m.."]);
 
     test("手にならず、塊を動かさないこと", () => {
@@ -595,7 +571,6 @@ describe("slideIceFloorMazePiece の滑る氷の塊", () => {
   });
 
   describe("塊が薄い氷とゴールの上を通る場合", () => {
-    // 0 1 m c 4 5
     const thinBoard = parseIceFloorMazeBoard(["..mc.."]);
     const goal = 4;
 
@@ -619,7 +594,6 @@ describe("slideIceFloorMazePiece の滑る氷の塊", () => {
   });
 
   describe("塊がゴールの上で止まった場合", () => {
-    // 0 1 m 3 #
     const goalBoard = parseIceFloorMazeBoard(["..m.#"]);
     const goal = 3;
     const covered = slideInOrder(goalBoard, 0, ["right"]);

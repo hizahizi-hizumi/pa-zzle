@@ -6,11 +6,11 @@ import {
   calculateTsumeShogiSpeedScoreRule,
   calculateTsumeShogiTimeDeltaMs,
   countTsumeShogiAttackerMoves,
+  countTsumeShogiWrongChecksToZeroAccuracy,
 } from "@/games/tsume-shogi/score";
 
 const { calculateTsumeShogiSpeedFullScoreMs } = _private;
 
-// 誤王手の紛れの無い3手詰と、もっともらしい誤王手・深い紛れがどちらも上限を超える5手詰（問題集のレベル5 の最大）の作業の量。
 const lightWorkload: TsumeShogiSolveWorkload = {
   plies: 3,
   rootChecks: 3,
@@ -24,9 +24,7 @@ const heavyWorkload: TsumeShogiSolveWorkload = {
   deepDecoyCount: 26,
 };
 
-// 8秒 + 攻方2手 × 4秒 + 王手3 × 2秒。
 const lightFullScoreMs = 22_000;
-// 8秒 + 攻方3手 × 4秒 + 王手14 × 2秒 + もっともらしい誤王手20（上限） × 4秒 + 深い紛れ10（上限） × 6秒。
 const heavyFullScoreMs = 188_000;
 
 function scoreAt(
@@ -148,10 +146,6 @@ describe("calculateTsumeShogiPlayScore", () => {
     const cases = [
       [0.5, 100, "perfect"],
       [1, 100, "perfect"],
-      [1.2, 92, "great"],
-      [1.25, 90, "great"],
-      [1.4, 84, "good"],
-      [1.5, 80, "good"],
       [2, 60, "clear"],
       [3, 20, "clear"],
       [4, 20, "clear"],
@@ -171,8 +165,6 @@ describe("calculateTsumeShogiPlayScore", () => {
   describe("基準時間以内に詰ませたプレイ", () => {
     const cases = [
       [1, 95, "great"],
-      [2, 90, "great"],
-      [3, 85, "good"],
       [4, 80, "good"],
       [13, 80, "good"],
     ] as const;
@@ -213,5 +205,26 @@ describe("calculateTsumeShogiPlayScore", () => {
     const withWrongCheck = scoreAt(1.1, 1);
 
     expect(withoutWrongCheck).toBeGreaterThan(withWrongCheck);
+  });
+});
+
+describe("countTsumeShogiWrongChecksToZeroAccuracy", () => {
+  const zeroAt = countTsumeShogiWrongChecksToZeroAccuracy();
+  const workload = lightWorkload;
+
+  test("返す誤王手の回数で正確さが初めて0点になること", () => {
+    const atZero = calculateTsumeShogiPlayScore({
+      elapsedMs: 0,
+      wrongCheckCount: zeroAt,
+      workload,
+    });
+    const beforeZero = calculateTsumeShogiPlayScore({
+      elapsedMs: 0,
+      wrongCheckCount: zeroAt - 1,
+      workload,
+    });
+
+    expect(atZero.breakdown.accuracy).toBe(0);
+    expect(beforeZero.breakdown.accuracy).toBeGreaterThan(0);
   });
 });

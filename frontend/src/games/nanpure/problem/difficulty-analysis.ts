@@ -14,19 +14,11 @@ import {
   type NanpureBoard,
 } from "@/games/nanpure/puzzle/board";
 
-/** 難易度特徴と比べるための問題の規模。挑戦ではなく作業量・生成条件の側の値。 */
 export type NanpureScaleMetrics = {
   clueCount: number;
   emptyCellCount: number;
 };
 
-/**
- * - `deepestTechnique`: 使わざるを得なかった最も深い手筋。ヒントだけで埋まっている問題では `null`。
- * - `eliminationRoundCount`: 候補を消す手筋が要ったラウンド数。数字を置く手筋では進めなくなった局面の数を表す。
- * - `longestEliminationStreak`: 候補を消す手筋が要るラウンドが続いた最長の回数。消しても次の一手がまだ見えない連続を表す。
- * - `meanAvailablePlacementCount` / `minimumAvailablePlacementCount`: 数字を置くラウンドの前に置けた異なる「マスと数字」の数の平均・最小。次の一手の見つけやすさを表す。
- * - `firstEliminationEmptyCellRatio`: 最初に候補を消す手筋が要った時点の空きマスの割合。深い読みが序盤に要るほど大きい。
- */
 export type NanpureHumanSolveFeatures = {
   deepestTechnique: NanpureTechnique | null;
   roundCountByTechnique: Readonly<Record<NanpureTechnique, number>>;

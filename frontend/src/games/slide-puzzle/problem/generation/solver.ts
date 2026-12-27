@@ -9,19 +9,18 @@ import {
   type SlidePuzzleBoardSize,
 } from "@/games/slide-puzzle/puzzle/state";
 
-/**
- * IDA* が使う許容的な下界。探索中は盤面を書き換えながら差分で更新する。
- */
 export type SlidePuzzleHeuristic = {
   boardSize: SlidePuzzleBoardSize;
-  /** 盤面全体から下界を求め、差分更新の内部状態を作り直す。 */
   reset(cells: Uint8Array): number;
-  /** `cells` は移動後の盤面。`tile` が `from` から `to` へ動いた後の下界を返す。 */
-  update(cells: Uint8Array, tile: number, from: number, to: number): number;
+  update(
+    cellsAfterMove: Uint8Array,
+    tile: number,
+    from: number,
+    to: number,
+  ): number;
 };
 
 type SlidePuzzleSolveOptions = {
-  /** 展開するノード数の上限。正の整数で、超えたら `limit-exceeded` を返す。省略すると上限なし。 */
   nodeLimit?: number;
   heuristic?: SlidePuzzleHeuristic;
 };
@@ -37,11 +36,9 @@ type SlidePuzzleSolveResult =
 type SolverTables = {
   cellCount: number;
   neighborCells: readonly (readonly number[])[];
-  /** `tile * cellCount + cellIndex` で引く、タイルのゴールまでの距離。 */
   tileDistances: Uint8Array;
   goalRowOfTile: Int8Array;
   goalColumnOfTile: Int8Array;
-  /** 行（列）の中のタイルを、その行（列）の中のゴール順 + 1（ゴールが外なら 0）の桁として並べた値で引く線形衝突。 */
   lineConflicts: Uint8Array;
 };
 
@@ -76,11 +73,12 @@ function lengthOfLongestIncreasingSubsequence(values: readonly number[]) {
 }
 
 /**
- * 行（または列）の中にゴールがあるタイルのうち、順序を正すために列（行）外へ
+ * 線形衝突（Hansson, Mayer & Yung 1992）。行（または列）の中にゴールがあるタイルのうち、順序を正すために列（行）外へ
  * 一度退避させる必要がある枚数 × 2。退避したタイルは最低 2 手余計に動く。
  */
 function createLineConflictTable(boardSize: SlidePuzzleBoardSize): Uint8Array {
   const digitBase = boardSize + 1;
+  // 添字は行・列内のゴール順+1を桁に並べ、ゴールが外なら0とする。
   const table = new Uint8Array(digitBase ** boardSize);
   for (let key = 0; key < table.length; key += 1) {
     const goalOrders: number[] = [];
@@ -152,11 +150,6 @@ export function getSlidePuzzleNeighborCells(
   return getSolverTables(boardSize).neighborCells;
 }
 
-/**
- * マンハッタン距離総和 + 線形衝突（Hansson, Mayer & Yung 1992）。
- * 同じ行・列にゴールがあり、ゴールの前後が逆になっているタイルは、
- * 少なくとも一方が行・列の外へ一度出る必要がある。
- */
 function createSlidePuzzleManhattanLinearConflictHeuristic(
   boardSize: SlidePuzzleBoardSize,
 ): SlidePuzzleHeuristic {
@@ -256,9 +249,7 @@ function isGoal(cells: Uint8Array): boolean {
   return true;
 }
 
-/**
- * 反復深化 A*（Korf 1985）で、タイル 1 枚の移動を 1 手とした最短手数を求める。
- */
+// 反復深化A*（Korf 1985）。
 export function solveSlidePuzzleOptimally(
   board: SlidePuzzleBoard,
   options: SlidePuzzleSolveOptions = {},
@@ -290,7 +281,6 @@ export function solveSlidePuzzleOptimally(
     return { status: "solved", optimalMoveCount: 0, expandedNodeCount };
   }
 
-  // 上限を超えた f 値の最小値を返す。解に届いたら -1 を返す。
   function search(
     depth: number,
     bound: number,

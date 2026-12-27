@@ -1,6 +1,14 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
-import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPlayRecordDefinition,
+  createPlayRecordValueReader,
+} from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import {
@@ -18,24 +26,14 @@ import {
   calculateMinesweeperTimeDeltaMs,
 } from "@/games/minesweeper/score";
 import type { MinesweeperSessionResult } from "@/games/minesweeper/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const MINESWEEPER_PLAY_RECORD_PAYLOAD_VERSION = 1;
 const MINESWEEPER_GAME_ID = "minesweeper";
 
-/** 速さの基準に使う問題の `minimumOpenCount` も一緒に残す。 */
 type MinesweeperRecordedPerformance = MinesweeperSessionResult & {
   minimumOpenCount: number;
 };
 
-/**
- * - `problemIdentity`: 再プレイで問題集から同じ問題を引くのに使う。
- * - `performance`: そのプレイで起きた事実。基準時間との差は保存せず、現在の評価規則で導出する。
- */
 type MinesweeperPlayRecordPayload = {
   difficulty: MinesweeperDifficulty;
   problemIdentity: MinesweeperRecordedProblemIdentity;
@@ -154,71 +152,43 @@ export function restoreMinesweeperRecordedResult(
   };
 }
 
-export function getMinesweeperPlayRecordScore(
-  record: PlayRecord,
-): number | null {
-  if (!isMinesweeperPlayRecord(record)) {
-    return null;
-  }
+export const getMinesweeperPlayRecordScore = createPlayRecordValueReader(
+  isMinesweeperPlayRecord,
+  (record) =>
+    calculateMinesweeperPlayScore({
+      ...record.payload.performance,
+      mineCount: record.payload.problemIdentity.conditions.mineCount,
+    }).total,
+);
 
-  return calculateMinesweeperPlayScore({
-    ...record.payload.performance,
-    mineCount: record.payload.problemIdentity.conditions.mineCount,
-  }).total;
-}
+export const getMinesweeperPlayRecordTimeDelta = createPlayRecordValueReader(
+  isMinesweeperPlayRecord,
+  (record) => {
+    const { elapsedMs, minimumOpenCount } = record.payload.performance;
+    return calculateMinesweeperTimeDeltaMs({
+      elapsedMs,
+      minimumOpenCount,
+      mineCount: record.payload.problemIdentity.conditions.mineCount,
+    });
+  },
+);
 
-export function getMinesweeperPlayRecordTimeDelta(
-  record: PlayRecord,
-): number | null {
-  if (!isMinesweeperPlayRecord(record)) {
-    return null;
-  }
-
-  const { elapsedMs, minimumOpenCount } = record.payload.performance;
-  return calculateMinesweeperTimeDeltaMs({
-    elapsedMs,
-    minimumOpenCount,
-    mineCount: record.payload.problemIdentity.conditions.mineCount,
-  });
-}
-
-export type MinesweeperPlayRecordMetricId =
-  | "play-score"
-  | "time-delta-ms"
-  | "mistake-count";
-
-export const minesweeperPlayRecordDefinition = {
+export const minesweeperPlayRecordDefinition = createPlayRecordDefinition({
   gameId: MINESWEEPER_GAME_ID,
   isRecord: isMinesweeperPlayRecord,
-  getComparisonKey(record) {
-    return isMinesweeperPlayRecord(record) ? record.payload.difficulty : null;
-  },
-  getClearPerformance(record) {
-    if (!isMinesweeperPlayRecord(record)) {
-      return null;
-    }
-    const { elapsedMs, mistakeCount } = record.payload.performance;
-    return { elapsedMs, mistakeCount };
-  },
-  personalBestMetrics: [
-    {
-      id: "play-score",
-      direction: "higher",
-      getValue: getMinesweeperPlayRecordScore,
-    },
-    {
-      id: "time-delta-ms",
-      direction: "lower",
-      getValue: getMinesweeperPlayRecordTimeDelta,
-    },
+  getScore: getMinesweeperPlayRecordScore,
+  getTimeDelta: getMinesweeperPlayRecordTimeDelta,
+  additionalMetrics: [
     {
       id: "mistake-count",
       direction: "lower",
-      getValue(record) {
-        return isMinesweeperPlayRecord(record)
-          ? record.payload.performance.mistakeCount
-          : null;
-      },
+      getValue: createPlayRecordValueReader(
+        isMinesweeperPlayRecord,
+        ({ payload }) => payload.performance.mistakeCount,
+      ),
     },
   ],
-} satisfies PlayRecordDefinition<MinesweeperPlayRecordMetricId>;
+  getClearCounts: ({ payload }) => ({
+    mistakeCount: payload.performance.mistakeCount,
+  }),
+});

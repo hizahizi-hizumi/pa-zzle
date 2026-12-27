@@ -1,0 +1,1373 @@
+import type { MagicSquareGrid } from "@/games/magic-square/problem/generation/solver";
+import {
+  countMaskValues,
+  fullMask,
+  hasMaskValue,
+  highestMaskValue,
+  intersectMasks,
+  isSingleValueMask,
+  listMaskValues,
+  lowestMaskValue,
+  maskOfValue,
+  rangeMask,
+  subtractMask,
+  uniteMasks,
+  type ValueMask,
+} from "@/games/magic-square/problem/generation/value-mask";
+import {
+  getMagicSquareLineCellIndices,
+  getMagicSquareMagicSum,
+  getMagicSquareMaxValue,
+  listMagicSquareLines,
+} from "@/games/magic-square/puzzle/board";
+
+type ReadEquation = {
+  cells: readonly number[];
+  coefficients: readonly number[];
+  sum: number;
+};
+
+type ReadUnit = {
+  kind: "line" | "chain" | "joint";
+  cells: readonly number[];
+  equations: readonly ReadEquation[];
+  tier: number;
+  naturalTier?: number;
+  key: string;
+  lineCount: number;
+};
+
+export type MagicSquareReadLine = {
+  cells: readonly number[];
+  sum: number;
+};
+
+export type MagicSquareReadOptions = {
+  maxTier: number;
+  memory: boolean;
+  count: "fresh" | "carry" | "cum";
+  chains: boolean;
+  tchain: number;
+  tchainSteps: number;
+  chainLimit: number;
+  tierChoice: "lowest" | "fewest";
+  hiddenMinTier: number;
+  lockMinTier: number;
+  extraLines: readonly MagicSquareReadLine[];
+  // 人の能力ではなく、計算資源の制約で止めるための上限。
+  enumCap: number;
+  batch: boolean;
+  lockNext: boolean;
+  hiddenNext: boolean;
+  hidden: boolean;
+  chainLock: boolean;
+  lockScope: "units" | "all";
+  lockEphemeral: boolean;
+  bounds: "range" | "viol" | null;
+  boundsTier: number;
+  short3Sets: number;
+  jointk: number;
+  memoMax: number | null;
+  chainTier3From: number;
+  diagChain: boolean;
+  chainLate: boolean;
+  shortJointSets: number;
+  pair1: boolean;
+  mrange: number;
+};
+
+export const defaultMagicSquareReadOptions: MagicSquareReadOptions = {
+  maxTier: 4,
+  memory: true,
+  count: "fresh",
+  chains: true,
+  tchain: 99,
+  tchainSteps: 0,
+  chainLimit: 0,
+  tierChoice: "lowest",
+  hiddenMinTier: 1,
+  lockMinTier: 2,
+  extraLines: [],
+  enumCap: 200_000,
+  batch: true,
+  lockNext: false,
+  hiddenNext: false,
+  hidden: true,
+  chainLock: true,
+  lockScope: "units",
+  lockEphemeral: false,
+  bounds: null,
+  boundsTier: 2,
+  short3Sets: 0,
+  jointk: 0,
+  memoMax: null,
+  chainTier3From: 0,
+  diagChain: true,
+  chainLate: false,
+  shortJointSets: 0,
+  pair1: false,
+  mrange: 0,
+};
+
+const MRANGE_MIN_EMPTY_COUNT = 3;
+
+export type MagicSquarePlacementKind = "one" | "cross" | "hidden";
+
+export type MagicSquareReadStep = {
+  tier: number;
+  sweeps: number;
+  placed: number;
+  found: number;
+  kinds: readonly MagicSquarePlacementKind[];
+  lock: boolean;
+  combos: readonly number[];
+  chain: number;
+  cells: readonly number[];
+};
+
+export type MagicSquareReadResult = {
+  status: "solved" | "stuck" | "contradiction";
+  steps: readonly MagicSquareReadStep[];
+  grid: readonly number[] | null;
+  cappedReads: number;
+};
+
+class ReadCapReached extends Error {}
+class ReadContradiction extends Error {}
+
+type UnitReading = {
+  support: number[];
+  required: ValueMask;
+  setCount: number;
+};
+
+function enumerateLine(
+  masks: readonly ValueMask[],
+  rest: number,
+  maxValue: number,
+  cap: number,
+): UnitReading {
+  const emptyCount = masks.length;
+  const support: number[] = Array(emptyCount).fill(0);
+  const sets = new Set<ValueMask>();
+  let required = fullMask(maxValue);
+  let count = 0;
+  if (emptyCount === 1) {
+    if (rest >= 1 && rest <= maxValue && hasMaskValue(masks[0]!, rest)) {
+      const mask = maskOfValue(rest);
+      return { support: [mask], required: mask, setCount: 1 };
+    }
+    return { support: [0], required: 0, setCount: 0 };
+  }
+  if (emptyCount === 2) {
+    const [first, second] = masks as [ValueMask, ValueMask];
+    for (const value of listMaskValues(first)) {
+      const partner = rest - value;
+      if (
+        partner !== value &&
+        partner >= 1 &&
+        partner <= maxValue &&
+        hasMaskValue(second, partner)
+      ) {
+        support[0] = uniteMasks(support[0]!, maskOfValue(value));
+        support[1] = uniteMasks(support[1]!, maskOfValue(partner));
+        const set = uniteMasks(maskOfValue(value), maskOfValue(partner));
+        sets.add(set);
+        required = intersectMasks(required, set);
+        count += 1;
+      }
+    }
+    return { support, required: count ? required : 0, setCount: sets.size };
+  }
+  if (emptyCount === 3) {
+    const [first, second, third] = masks as [ValueMask, ValueMask, ValueMask];
+    for (const value of listMaskValues(first)) {
+      for (const middle of listMaskValues(
+        subtractMask(second, maskOfValue(value)),
+      )) {
+        const last = rest - value - middle;
+        if (
+          last !== value &&
+          last !== middle &&
+          last >= 1 &&
+          last <= maxValue &&
+          hasMaskValue(third, last)
+        ) {
+          support[0] = uniteMasks(support[0]!, maskOfValue(value));
+          support[1] = uniteMasks(support[1]!, maskOfValue(middle));
+          support[2] = uniteMasks(support[2]!, maskOfValue(last));
+          const set = uniteMasks(
+            uniteMasks(maskOfValue(value), maskOfValue(middle)),
+            maskOfValue(last),
+          );
+          sets.add(set);
+          required = intersectMasks(required, set);
+          count += 1;
+        }
+      }
+    }
+    return { support, required: count ? required : 0, setCount: sets.size };
+  }
+  // 4マス以上: 候補の少ないマスから深さ優先。和の上下限で枝を切る。
+  const order = Array.from({ length: emptyCount }, (_, index) => index).sort(
+    (left, right) =>
+      countMaskValues(masks[left]!) - countMaskValues(masks[right]!),
+  );
+  const orderedMasks = order.map((index) => masks[index]!);
+  const orderedSupport: number[] = Array(emptyCount).fill(0);
+  const chosen: number[] = Array(emptyCount).fill(0);
+  let nodes = 0;
+  function search(index: number, remaining: number, used: ValueMask) {
+    nodes += 1;
+    if (nodes > cap) {
+      throw new ReadCapReached();
+    }
+    if (index === emptyCount - 1) {
+      if (
+        remaining >= 1 &&
+        remaining <= maxValue &&
+        !hasMaskValue(used, remaining) &&
+        hasMaskValue(orderedMasks[index]!, remaining)
+      ) {
+        chosen[index] = remaining;
+        const set = uniteMasks(used, maskOfValue(remaining));
+        for (let position = 0; position < emptyCount; position += 1) {
+          orderedSupport[position] = uniteMasks(
+            orderedSupport[position]!,
+            maskOfValue(chosen[position]!),
+          );
+        }
+        sets.add(set);
+        required = intersectMasks(required, set);
+        count += 1;
+      }
+      return;
+    }
+    const after = emptyCount - index - 1;
+    let restMask = 0;
+    for (let position = index + 1; position < emptyCount; position += 1) {
+      restMask = uniteMasks(restMask, orderedMasks[position]!);
+    }
+    const restValues = listMaskValues(subtractMask(restMask, used));
+    if (restValues.length < after) {
+      return;
+    }
+    const lowestRest = sumOf(restValues.slice(0, after));
+    const highestRest = sumOf(restValues.slice(-after));
+    for (const value of listMaskValues(
+      subtractMask(orderedMasks[index]!, used),
+    )) {
+      const left = remaining - value;
+      if (left < lowestRest) {
+        break;
+      }
+      if (left > highestRest) {
+        continue;
+      }
+      chosen[index] = value;
+      search(index + 1, left, uniteMasks(used, maskOfValue(value)));
+    }
+  }
+  search(0, rest, 0);
+  order.forEach((index, position) => {
+    support[index] = orderedSupport[position]!;
+  });
+  return { support, required: count ? required : 0, setCount: sets.size };
+}
+
+function sumOf(values: readonly number[]): number {
+  let sum = 0;
+  for (const value of values) {
+    sum += value;
+  }
+  return sum;
+}
+
+/**
+ * 式がいくつかある単位（鎖・組）の入れ方を全部考える。台はマスの並び順。数は単位の中で互いに違う。
+ * 候補の最も少ないマスから始め、決めたマスと同じ式に多く入るマスを次にして、式の最後のマスで式を確かめる。
+ */
+function enumerateEquations(
+  cells: readonly number[],
+  equations: readonly ReadEquation[],
+  candidates: readonly ValueMask[],
+  maxValue: number,
+  cap: number,
+): UnitReading {
+  const cellCount = cells.length;
+  const positions = new Map(cells.map((cell, position) => [cell, position]));
+  const localEquations = equations.map(
+    ({ cells: equationCells, coefficients, sum }) => ({
+      variables: equationCells.map((cell) => positions.get(cell)!),
+      coefficients,
+      sum,
+    }),
+  );
+  const order: number[] = [];
+  const left: number[] = Array.from({ length: cellCount }, (_, index) => index);
+  const popcounts = cells.map((cell) => countMaskValues(candidates[cell]!));
+  let first = left[0]!;
+  for (const index of left) {
+    if (popcounts[index]! < popcounts[first]!) {
+      first = index;
+    }
+  }
+  order.push(first);
+  left.splice(left.indexOf(first), 1);
+  const placed = new Set<number>([first]);
+  while (left.length > 0) {
+    let best = left[0]!;
+    let bestLinked = -1;
+    for (const index of left) {
+      let linked = 0;
+      for (const { variables } of localEquations) {
+        if (variables.includes(index)) {
+          for (const variable of variables) {
+            if (placed.has(variable)) {
+              linked += 1;
+            }
+          }
+        }
+      }
+      if (
+        linked > bestLinked ||
+        (linked === bestLinked && popcounts[index]! < popcounts[best]!)
+      ) {
+        best = index;
+        bestLinked = linked;
+      }
+    }
+    order.push(best);
+    placed.add(best);
+    left.splice(left.indexOf(best), 1);
+  }
+  const rank: number[] = Array(cellCount).fill(0);
+  order.forEach((index, position) => {
+    rank[index] = position;
+  });
+  const byLast = new Map<number, number[]>();
+  localEquations.forEach(({ variables }, equationIndex) => {
+    const last = Math.max(...variables.map((variable) => rank[variable]!));
+    const list = byLast.get(last);
+    if (list) {
+      list.push(equationIndex);
+    } else {
+      byLast.set(last, [equationIndex]);
+    }
+  });
+  const values: number[] = Array(cellCount).fill(0);
+  const support: number[] = Array(cellCount).fill(0);
+  const sets = new Set<ValueMask>();
+  let required = fullMask(maxValue);
+  let count = 0;
+  let nodes = 0;
+  function search(position: number, used: ValueMask) {
+    nodes += 1;
+    if (nodes > cap) {
+      throw new ReadCapReached();
+    }
+    if (position === cellCount) {
+      let set = 0;
+      for (let index = 0; index < cellCount; index += 1) {
+        const mask = maskOfValue(values[index]!);
+        support[index] = uniteMasks(support[index]!, mask);
+        set = uniteMasks(set, mask);
+      }
+      sets.add(set);
+      required = intersectMasks(required, set);
+      count += 1;
+      return;
+    }
+    const index = order[position]!;
+    const closing = byLast.get(position) ?? [];
+    let forced: number | null = null;
+    for (const equationIndex of closing) {
+      const { variables, coefficients, sum } = localEquations[equationIndex]!;
+      let accumulated = sum;
+      let own = 0;
+      variables.forEach((variable, term) => {
+        if (variable === index) {
+          own += coefficients[term]!;
+        } else {
+          accumulated -= coefficients[term]! * values[variable]!;
+        }
+      });
+      if (own === 0) {
+        continue;
+      }
+      if (accumulated % own !== 0) {
+        return;
+      }
+      const value = accumulated / own;
+      if (forced === null) {
+        forced = value;
+      } else if (forced !== value) {
+        return;
+      }
+    }
+    const mask = subtractMask(candidates[cells[index]!]!, used);
+    const options =
+      forced !== null
+        ? forced >= 1 && forced <= maxValue && hasMaskValue(mask, forced)
+          ? [forced]
+          : []
+        : listMaskValues(mask);
+    for (const value of options) {
+      values[index] = value;
+      const satisfied = closing.every((equationIndex) => {
+        const { variables, coefficients, sum } = localEquations[equationIndex]!;
+        let total = 0;
+        variables.forEach((variable, term) => {
+          total += coefficients[term]! * values[variable]!;
+        });
+        return total === sum;
+      });
+      if (satisfied) {
+        search(position + 1, uniteMasks(used, maskOfValue(value)));
+      }
+    }
+  }
+  search(0, 0);
+  return { support, required: count ? required : 0, setCount: sets.size };
+}
+
+function readUnit(
+  unit: ReadUnit,
+  candidates: readonly ValueMask[],
+  maxValue: number,
+  cap: number,
+): UnitReading {
+  if (unit.kind === "line") {
+    return enumerateLine(
+      unit.cells.map((cell) => candidates[cell]!),
+      unit.equations[0]!.sum,
+      maxValue,
+      cap,
+    );
+  }
+  return enumerateEquations(
+    unit.cells,
+    unit.equations,
+    candidates,
+    maxValue,
+    cap,
+  );
+}
+
+type LineState = {
+  lineIndex: number;
+  empties: readonly number[];
+  rest: number;
+};
+
+function listLineStates(
+  grid: readonly number[],
+  lines: readonly MagicSquareReadLine[],
+): LineState[] {
+  return lines.map(({ cells, sum }, lineIndex) => {
+    let filled = 0;
+    const empties: number[] = [];
+    for (const cell of cells) {
+      const value = grid[cell]!;
+      if (value) {
+        filled += value;
+      } else {
+        empties.push(cell);
+      }
+    }
+    return { lineIndex, empties, rest: sum - filled };
+  });
+}
+
+function lineEquation({ empties, rest }: LineState): ReadEquation {
+  return {
+    cells: empties,
+    coefficients: empties.map(() => 1),
+    sum: rest,
+  };
+}
+
+function listLineUnits(
+  grid: readonly number[],
+  lines: readonly MagicSquareReadLine[],
+): ReadUnit[] {
+  return listLineStates(grid, lines).flatMap((state) =>
+    state.empties.length > 0
+      ? [
+          {
+            kind: "line" as const,
+            cells: state.empties,
+            equations: [lineEquation(state)],
+            tier: state.empties.length,
+            key: `L${state.lineIndex}`,
+            lineCount: 1,
+          },
+        ]
+      : [],
+  );
+}
+
+function sharesCell(
+  left: readonly number[],
+  right: readonly number[],
+): boolean {
+  return left.some((cell) => right.includes(cell));
+}
+
+function listConnectedSubsets(
+  members: readonly number[],
+  adjacency: ReadonlyMap<number, readonly number[]>,
+  size: number,
+): number[][] {
+  const found = new Map<string, number[]>();
+  function grow(current: number[]) {
+    if (current.length === size) {
+      const sorted = [...current].sort((left, right) => left - right);
+      found.set(sorted.join(","), sorted);
+      return;
+    }
+    const smallest = Math.min(...current);
+    const frontier = new Set<number>();
+    for (const member of current) {
+      for (const next of adjacency.get(member) ?? []) {
+        frontier.add(next);
+      }
+    }
+    for (const next of frontier) {
+      if (!current.includes(next) && next > smallest) {
+        grow([...current, next]);
+      }
+    }
+  }
+  for (const member of members) {
+    grow([member]);
+  }
+  return [...found.values()].sort(compareNumberLists);
+}
+
+function compareNumberLists(
+  left: readonly number[],
+  right: readonly number[],
+): number {
+  for (let index = 0; index < Math.min(left.length, right.length); index += 1) {
+    if (left[index] !== right[index]) {
+      return left[index]! - right[index]!;
+    }
+  }
+  return left.length - right.length;
+}
+
+// 空き2の列の連結成分を求め、長い鎖はつながった部分集合に分ける。
+function listChainUnits(
+  grid: readonly number[],
+  lines: readonly MagicSquareReadLine[],
+  limit: number,
+): ReadUnit[] {
+  const pairs = listLineStates(grid, lines).filter(
+    ({ empties }) => empties.length === 2,
+  );
+  const parent = pairs.map((_, index) => index);
+  function find(index: number): number {
+    let current = index;
+    while (parent[current] !== current) {
+      parent[current] = parent[parent[current]!]!;
+      current = parent[current]!;
+    }
+    return current;
+  }
+  for (let left = 0; left < pairs.length; left += 1) {
+    for (let right = left + 1; right < pairs.length; right += 1) {
+      if (sharesCell(pairs[left]!.empties, pairs[right]!.empties)) {
+        parent[find(left)] = find(right);
+      }
+    }
+  }
+  const components = new Map<number, number[]>();
+  pairs.forEach((_, index) => {
+    const root = find(index);
+    const component = components.get(root);
+    if (component) {
+      component.push(index);
+    } else {
+      components.set(root, [index]);
+    }
+  });
+  const units: ReadUnit[] = [];
+  for (const component of components.values()) {
+    if (component.length < 2) {
+      continue;
+    }
+    let parts: number[][] = [component];
+    if (limit && component.length > limit) {
+      const adjacency = new Map(
+        component.map((index) => [
+          index,
+          component.filter(
+            (other) =>
+              other !== index &&
+              sharesCell(pairs[index]!.empties, pairs[other]!.empties),
+          ),
+        ]),
+      );
+      parts = listConnectedSubsets(component, adjacency, limit);
+    }
+    for (const part of parts) {
+      const cells = [
+        ...new Set(part.flatMap((index) => pairs[index]!.empties)),
+      ].sort((left, right) => left - right);
+      const lineIndices = part
+        .map((index) => pairs[index]!.lineIndex)
+        .sort((left, right) => left - right);
+      units.push({
+        kind: "chain",
+        cells,
+        equations: part.map((index) => lineEquation(pairs[index]!)),
+        tier: 2,
+        key: `K${lineIndices.join(",")}`,
+        lineCount: part.length,
+      });
+    }
+  }
+  return units;
+}
+
+// 空きのうち1マスを除く全部が単位にある列を足し、元の鎖に触れる空き2の列を除いて閉包または指定回数まで延ばす。
+function extendUnit(
+  states: readonly LineState[],
+  cells: Set<number>,
+  equations: ReadEquation[],
+  used: Set<number>,
+  maxEmpty: number,
+  steps: number,
+): number {
+  const original = new Set(cells);
+  function accepts(
+    state: LineState,
+    base: ReadonlySet<number>,
+    allowPair: boolean,
+  ): boolean {
+    const { lineIndex, empties } = state;
+    if (
+      used.has(lineIndex) ||
+      empties.length < 2 ||
+      empties.length > maxEmpty
+    ) {
+      return false;
+    }
+    const inside = empties.filter((cell) => base.has(cell)).length;
+    if (inside < empties.length - 1) {
+      return false;
+    }
+    if (empties.length === 2) {
+      return allowPair && !empties.some((cell) => original.has(cell));
+    }
+    return true;
+  }
+  function add(state: LineState) {
+    used.add(state.lineIndex);
+    equations.push(lineEquation(state));
+    for (const cell of state.empties) {
+      cells.add(cell);
+    }
+  }
+  let added = 0;
+  if (steps === 0) {
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const state of states) {
+        if (accepts(state, cells, true)) {
+          add(state);
+          if (state.empties.length >= 3) {
+            added += 1;
+          }
+          grew = true;
+        }
+      }
+    }
+    return added;
+  }
+  for (let step = 0; step < steps; step += 1) {
+    if (step > 0) {
+      let grew = true;
+      while (grew) {
+        grew = false;
+        for (const state of states) {
+          if (state.empties.length === 2 && accepts(state, cells, true)) {
+            add(state);
+            grew = true;
+          }
+        }
+      }
+    }
+    const base = new Set(cells);
+    for (const state of states) {
+      if (state.empties.length >= 3 && accepts(state, base, false)) {
+        add(state);
+        added += 1;
+      }
+    }
+  }
+  return added;
+}
+
+function extendChainUnits(
+  grid: readonly number[],
+  lines: readonly MagicSquareReadLine[],
+  chains: readonly ReadUnit[],
+  maxEmpty: number,
+  steps: number,
+): ReadUnit[] {
+  const states = listLineStates(grid, lines).filter(
+    ({ empties }) => empties.length >= 2,
+  );
+  const units: ReadUnit[] = [];
+  const seen = new Set<string>();
+  for (const chain of chains) {
+    const cells = new Set(chain.cells);
+    const equations = [...chain.equations];
+    const used = new Set(
+      chain.key
+        .slice(1)
+        .split(",")
+        .map((index) => Number(index)),
+    );
+    if (!extendUnit(states, cells, equations, used, maxEmpty, steps)) {
+      units.push(chain);
+      continue;
+    }
+    const key = `TK${[...used].sort((left, right) => left - right).join(",")}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    units.push({
+      kind: "chain",
+      cells: [...cells].sort((left, right) => left - right),
+      equations,
+      tier: chain.tier,
+      key,
+      lineCount: equations.length,
+    });
+  }
+  return units;
+}
+
+function listJointUnits(
+  grid: readonly number[],
+  lines: readonly MagicSquareReadLine[],
+  maxLines: number,
+): ReadUnit[] {
+  const states = listLineStates(grid, lines).filter(
+    ({ empties }) => empties.length >= 2 && empties.length <= 3,
+  );
+  const members = states.map((_, index) => index);
+  const adjacency = new Map(
+    members.map((index) => [
+      index,
+      members.filter(
+        (other) =>
+          other !== index &&
+          sharesCell(states[index]!.empties, states[other]!.empties),
+      ),
+    ]),
+  );
+  const units: ReadUnit[] = [];
+  for (let lineCount = 2; lineCount <= maxLines; lineCount += 1) {
+    for (const subset of listConnectedSubsets(members, adjacency, lineCount)) {
+      if (subset.every((index) => states[index]!.empties.length === 2)) {
+        continue;
+      }
+      const equations = subset.map((index) => lineEquation(states[index]!));
+      const cells = [
+        ...new Set(subset.flatMap((index) => states[index]!.empties)),
+      ].sort((left, right) => left - right);
+      const tier = Math.max(2, cells.length - equations.length + 1);
+      units.push({
+        kind: "joint",
+        cells,
+        equations,
+        tier,
+        naturalTier: tier,
+        key: `JK${subset
+          .map((index) => states[index]!.lineIndex)
+          .sort((left, right) => left - right)
+          .join(",")}`,
+        lineCount,
+      });
+    }
+  }
+  return units;
+}
+
+type ReadGeometry = {
+  size: number;
+  cellCount: number;
+  lines: readonly MagicSquareReadLine[];
+};
+
+const geometries = new Map<number, ReadGeometry>();
+
+function getReadGeometry(size: number): ReadGeometry {
+  const cached = geometries.get(size);
+  if (cached) {
+    return cached;
+  }
+  const sum = getMagicSquareMagicSum(size);
+  const geometry: ReadGeometry = {
+    size,
+    cellCount: getMagicSquareMaxValue(size),
+    lines: listMagicSquareLines(size).map((line) => ({
+      cells: getMagicSquareLineCellIndices(size, line),
+      sum,
+    })),
+  };
+  geometries.set(size, geometry);
+  return geometry;
+}
+
+function buildUnits(
+  geometry: ReadGeometry,
+  grid: readonly number[],
+  options: MagicSquareReadOptions,
+  lines: readonly MagicSquareReadLine[],
+): ReadUnit[] {
+  const units = listLineUnits(grid, lines);
+  // listMagicSquareLinesは行・列・対角線の順なので、対角線の添字は2*sizeから始まる。
+  const chainLines = options.diagChain
+    ? lines
+    : lines.filter(
+        (_, index) =>
+          index !== 2 * geometry.size && index !== 2 * geometry.size + 1,
+      );
+  if (options.chains) {
+    let chains = listChainUnits(grid, chainLines, options.chainLimit);
+    if (options.tchain) {
+      chains = extendChainUnits(
+        grid,
+        chainLines,
+        chains,
+        options.tchain,
+        options.tchainSteps,
+      );
+    }
+    if (options.chainTier3From) {
+      chains = chains.map((chain) =>
+        chain.lineCount >= options.chainTier3From
+          ? { ...chain, tier: 3 }
+          : chain,
+      );
+    }
+    units.push(...chains);
+  }
+  if (options.jointk) {
+    units.push(...listJointUnits(grid, chainLines, options.jointk));
+  }
+  return units;
+}
+
+type TierRun = {
+  placements: Map<number, number>;
+  kinds: Set<MagicSquarePlacementKind>;
+  sweeps: number;
+  lock: boolean;
+  combos: number[];
+  chain: number;
+  candidates: ValueMask[];
+  changed: boolean;
+};
+
+function hasShortcut(options: MagicSquareReadOptions): boolean {
+  return Boolean(options.short3Sets || options.shortJointSets || options.pair1);
+}
+
+export function readMagicSquare(
+  size: number,
+  givens: MagicSquareGrid,
+  overrides: Partial<MagicSquareReadOptions> = {},
+): MagicSquareReadResult {
+  const options: MagicSquareReadOptions = {
+    ...defaultMagicSquareReadOptions,
+    ...overrides,
+  };
+  const geometry = getReadGeometry(size);
+  const maxValue = geometry.cellCount;
+  const lines = [...geometry.lines, ...options.extraLines];
+  const grid = [...givens];
+  let unused = fullMask(maxValue);
+  for (const value of grid) {
+    if (value) {
+      unused = subtractMask(unused, maskOfValue(value));
+    }
+  }
+  const steps: MagicSquareReadStep[] = [];
+  let candidates: ValueMask[] | null = null;
+  let cappedReads = 0;
+
+  function filterMemo(masks: ValueMask[], empties: readonly number[]) {
+    const limit = options.memoMax;
+    if (limit === null) {
+      return masks;
+    }
+    const filtered = [...masks];
+    for (const cell of empties) {
+      const mask = masks[cell]!;
+      if (mask !== 0 && countMaskValues(mask) > limit) {
+        filtered[cell] = unused;
+      }
+    }
+    return filtered;
+  }
+
+  function applyBounds(masks: ValueMask[], tier: number) {
+    if (!options.bounds || tier < options.boundsTier) {
+      return;
+    }
+    const values = listMaskValues(unused);
+    for (const { empties, rest } of listLineStates(grid, lines)) {
+      const emptyCount = empties.length;
+      if (emptyCount < 2) {
+        continue;
+      }
+      const [lower, upper] =
+        options.bounds === "viol"
+          ? [1, rest - 1]
+          : [
+              rest - sumOf(values.slice(-(emptyCount - 1))),
+              rest - sumOf(values.slice(0, emptyCount - 1)),
+            ];
+      const mask = rangeMask(lower, upper, maxValue);
+      for (const cell of empties) {
+        masks[cell] = intersectMasks(masks[cell]!, mask);
+      }
+    }
+  }
+
+  function applyMemoRange(
+    masks: ValueMask[],
+    source: readonly ValueMask[],
+    tier: number,
+  ) {
+    if (!options.mrange || tier < options.mrange) {
+      return;
+    }
+    const values = listMaskValues(unused);
+    for (const { empties, rest } of listLineStates(grid, lines)) {
+      const emptyCount = empties.length;
+      if (emptyCount < MRANGE_MIN_EMPTY_COUNT) {
+        continue;
+      }
+      if (empties.some((cell) => source[cell] === 0)) {
+        continue;
+      }
+      const globalHigh = sumOf(values.slice(-(emptyCount - 1)));
+      const globalLow = sumOf(values.slice(0, emptyCount - 1));
+      for (const cell of empties) {
+        let high = 0;
+        let low = 0;
+        for (const other of empties) {
+          if (other !== cell) {
+            high += highestMaskValue(source[other]!);
+            low += lowestMaskValue(source[other]!);
+          }
+        }
+        const upperOthers = Math.min(high, globalHigh);
+        const lowerOthers = Math.max(low, globalLow);
+        masks[cell] = intersectMasks(
+          masks[cell]!,
+          rangeMask(rest - upperOthers, rest - lowerOthers, maxValue),
+        );
+      }
+    }
+  }
+
+  function isPairShortcut(unit: ReadUnit): boolean {
+    return (
+      enumerateLine(
+        [unused, unused],
+        unit.equations[0]!.sum,
+        maxValue,
+        options.enumCap,
+      ).setCount === 1
+    );
+  }
+
+  function sameCandidates(
+    left: readonly ValueMask[],
+    right: readonly ValueMask[],
+    empties: readonly number[],
+  ) {
+    return empties.every((cell) => left[cell] === right[cell]);
+  }
+
+  // 候補の写しから単位を巡ごとに読み、置けるか候補が変わらなくなるまで繰り返す。
+  function runTier(
+    tier: number,
+    start: readonly ValueMask[],
+    units: readonly ReadUnit[],
+    empties: readonly number[],
+    maxSweeps: number,
+    plain: boolean,
+  ): TierRun {
+    let current = [...start];
+    let sweeps = 0;
+    let lockChanged = false;
+    const combos: number[] = [];
+    let chain = 0;
+    // 「組の数を他で使わない」を次の巡から効かせ、メモに残さない読み方は、前の巡の分を、この巡の置き場所探しにだけ使う。
+    const lockNextEphemeral = options.lockNext && options.lockEphemeral;
+    let pending: { inside: ReadonlySet<number>; required: ValueMask }[] = [];
+    for (;;) {
+      sweeps += 1;
+      const next = [...current];
+      const locks = new Map<number, ValueMask>();
+      const unitCells = new Set<number>();
+      const lockLater: { inside: ReadonlySet<number>; required: ValueMask }[] =
+        [];
+      for (const unit of units) {
+        const cellCount = unit.cells.length;
+        let shortcut = 0;
+        if (plain && (unit.naturalTier ?? unit.tier) > tier) {
+          continue;
+        }
+        if (unit.tier > tier) {
+          if (
+            options.short3Sets &&
+            tier === 2 &&
+            unit.kind === "line" &&
+            cellCount === 3
+          ) {
+            shortcut = options.short3Sets;
+          } else if (
+            options.shortJointSets &&
+            tier === 2 &&
+            unit.kind === "joint" &&
+            (unit.naturalTier ?? 3) === 3
+          ) {
+            shortcut = options.shortJointSets;
+          } else if (
+            options.pair1 &&
+            tier === 1 &&
+            unit.kind === "line" &&
+            cellCount === 2 &&
+            isPairShortcut(unit)
+          ) {
+            shortcut = 1;
+          } else {
+            continue;
+          }
+        }
+        if (
+          options.chainLate &&
+          sweeps === 1 &&
+          tier >= 2 &&
+          unit.kind === "chain"
+        ) {
+          continue;
+        }
+        if (unit.kind === "line" && cellCount >= 4 && tier < 4) {
+          continue;
+        }
+        let reading: UnitReading;
+        try {
+          reading = readUnit(unit, current, maxValue, options.enumCap);
+        } catch (error) {
+          if (error instanceof ReadCapReached) {
+            cappedReads += 1;
+            continue;
+          }
+          throw error;
+        }
+        const { support, required, setCount } = reading;
+        if (shortcut && (setCount === 0 || setCount > shortcut)) {
+          continue;
+        }
+        if (sweeps === 1 && tier >= 2 && cellCount >= 2) {
+          combos.push(setCount);
+          if (unit.kind === "chain") {
+            chain = Math.max(chain, unit.lineCount);
+          }
+        }
+        if (setCount === 0) {
+          throw new ReadContradiction();
+        }
+        unit.cells.forEach((cell, index) => {
+          unitCells.add(cell);
+          next[cell] = intersectMasks(next[cell]!, support[index]!);
+        });
+        if (
+          (tier >= options.lockMinTier || (shortcut && tier === 1)) &&
+          required !== 0 &&
+          (unit.kind !== "chain" || options.chainLock)
+        ) {
+          const inside = new Set(unit.cells);
+          if (options.lockNext) {
+            lockLater.push({ inside, required });
+            continue;
+          }
+          for (const cell of empties) {
+            if (!inside.has(cell)) {
+              locks.set(cell, uniteMasks(locks.get(cell) ?? 0, required));
+            }
+          }
+        }
+      }
+      applyBounds(next, tier);
+      applyMemoRange(next, current, tier);
+      let effective = locks.size > 0 ? [...next] : next;
+      for (const [cell, required] of locks) {
+        if (options.lockScope === "units" && !unitCells.has(cell)) {
+          continue;
+        }
+        if (intersectMasks(effective[cell]!, required) !== 0) {
+          effective[cell] = subtractMask(effective[cell]!, required);
+          lockChanged = true;
+        }
+      }
+      if (lockNextEphemeral && pending.length > 0) {
+        effective = [...effective];
+        for (const { inside, required } of pending) {
+          for (const cell of empties) {
+            if (
+              !inside.has(cell) &&
+              intersectMasks(effective[cell]!, required) !== 0
+            ) {
+              effective[cell] = subtractMask(effective[cell]!, required);
+              lockChanged = true;
+            }
+          }
+        }
+      }
+      const placements = new Map<number, number>();
+      const kinds = new Set<MagicSquarePlacementKind>();
+      for (const cell of empties) {
+        const mask = effective[cell]!;
+        if (mask === 0) {
+          throw new ReadContradiction();
+        }
+        if (isSingleValueMask(mask)) {
+          placements.set(cell, lowestMaskValue(mask));
+          kinds.add(tier === 1 ? "one" : "cross");
+        }
+      }
+      if (options.hidden && tier >= options.hiddenMinTier) {
+        const hiddenSource = options.hiddenNext ? current : effective;
+        for (const value of listMaskValues(unused)) {
+          const where = empties.filter((cell) =>
+            hasMaskValue(hiddenSource[cell]!, value),
+          );
+          if (where.length === 0) {
+            if (options.hiddenNext) {
+              continue;
+            }
+            throw new ReadContradiction();
+          }
+          if (where.length === 1) {
+            const cell = where[0]!;
+            if (options.hiddenNext && !hasMaskValue(effective[cell]!, value)) {
+              continue;
+            }
+            const placed = placements.get(cell);
+            if (placed !== undefined && placed !== value) {
+              throw new ReadContradiction();
+            }
+            if (placed === undefined) {
+              kinds.add("hidden");
+            }
+            placements.set(cell, value);
+          }
+        }
+      }
+      if (new Set(placements.values()).size !== placements.size) {
+        throw new ReadContradiction();
+      }
+      let pendingChanged = false;
+      if (lockNextEphemeral) {
+        function keyOf(
+          list: readonly { inside: ReadonlySet<number>; required: ValueMask }[],
+        ) {
+          return new Set(
+            list.map(
+              ({ inside, required }) =>
+                `${[...inside].sort((left, right) => left - right).join(",")}|${required}`,
+            ),
+          );
+        }
+        const before = keyOf(pending);
+        pending = lockLater.splice(0);
+        const after = keyOf(pending);
+        pendingChanged =
+          before.size !== after.size ||
+          [...after].some((key) => !before.has(key));
+      }
+      if (lockLater.length > 0) {
+        effective = [...effective];
+        for (const { inside, required } of lockLater) {
+          for (const cell of empties) {
+            if (
+              !inside.has(cell) &&
+              intersectMasks(effective[cell]!, required) !== 0
+            ) {
+              effective[cell] = subtractMask(effective[cell]!, required);
+              lockChanged = true;
+            }
+          }
+        }
+      }
+      const filtered = filterMemo(
+        options.lockEphemeral ? next : effective,
+        empties,
+      );
+      const changed =
+        !sameCandidates(filtered, current, empties) || pendingChanged;
+      current = filtered;
+      if (
+        placements.size > 0 ||
+        !changed ||
+        (maxSweeps > 0 && sweeps >= maxSweeps)
+      ) {
+        return {
+          placements,
+          kinds,
+          sweeps,
+          lock: lockChanged,
+          combos,
+          chain,
+          candidates: current,
+          changed,
+        };
+      }
+    }
+  }
+
+  // 近道で初めて置ける場合は、実際に使った段の読み直しを基準に巡を数える。
+  function tryTier(
+    tier: number,
+    start: readonly ValueMask[],
+    units: readonly ReadUnit[],
+    empties: readonly number[],
+    maxSweeps = 0,
+  ): { tier: number; run: TierRun } {
+    if (!hasShortcut(options) || tier >= 3) {
+      return {
+        tier,
+        run: runTier(tier, start, units, empties, maxSweeps, false),
+      };
+    }
+    const plainRun = runTier(tier, start, units, empties, maxSweeps, true);
+    if (plainRun.placements.size > 0) {
+      return { tier, run: plainRun };
+    }
+    const shortcutRun = runTier(tier, start, units, empties, maxSweeps, false);
+    if (shortcutRun.placements.size === 0) {
+      return { tier, run: shortcutRun };
+    }
+    const reference = runTier(tier + 1, start, units, empties, 0, tier + 1 < 3);
+    if (
+      reference.placements.size > 0 &&
+      reference.sweeps < shortcutRun.sweeps
+    ) {
+      return {
+        tier: tier + 1,
+        run: { ...shortcutRun, sweeps: reference.sweeps },
+      };
+    }
+    return { tier: tier + 1, run: shortcutRun };
+  }
+
+  try {
+    for (;;) {
+      const empties: number[] = [];
+      for (let cell = 0; cell < maxValue; cell += 1) {
+        if (!grid[cell]) {
+          empties.push(cell);
+        }
+      }
+      if (empties.length === 0) {
+        break;
+      }
+      const base: ValueMask[] = Array(maxValue).fill(0);
+      for (const cell of empties) {
+        base[cell] =
+          candidates === null || !options.memory
+            ? unused
+            : intersectMasks(candidates[cell]!, unused);
+      }
+      const stallStart = filterMemo(base, empties);
+      const units = buildUnits(geometry, grid, options, lines);
+      let chosen: { tier: number; run: TierRun } | null = null;
+      let extraSweeps = 0;
+      if (options.tierChoice === "fewest") {
+        const first = tryTier(1, stallStart, units, empties);
+        if (first.run.placements.size > 0) {
+          chosen = first;
+        } else {
+          for (let tier = 2; tier <= Math.min(3, options.maxTier); tier += 1) {
+            const attempt = tryTier(tier, stallStart, units, empties);
+            if (
+              attempt.run.placements.size > 0 &&
+              (chosen === null || attempt.run.sweeps < chosen.run.sweeps)
+            ) {
+              chosen = attempt;
+            }
+          }
+          if (chosen === null && options.maxTier >= 4) {
+            const run = runTier(4, stallStart, units, empties, 0, false);
+            if (run.placements.size > 0) {
+              chosen = { tier: 4, run };
+            }
+          }
+        }
+      } else {
+        let carried: readonly ValueMask[] = stallStart;
+        for (let tier = 1; tier <= options.maxTier; tier += 1) {
+          const start = options.count === "fresh" ? stallStart : carried;
+          const attempt = tryTier(tier, start, units, empties);
+          if (attempt.run.placements.size > 0) {
+            chosen = attempt;
+            break;
+          }
+          if (options.count !== "fresh") {
+            carried = attempt.run.candidates;
+            if (options.count === "cum" && tier >= 2) {
+              extraSweeps += attempt.run.sweeps - 1;
+            }
+          }
+        }
+      }
+      if (chosen === null) {
+        return { status: "stuck", steps, grid, cappedReads };
+      }
+      const { tier, run } = chosen;
+      const found = run.placements.size;
+      let placements = [...run.placements].sort(
+        ([left], [right]) => left - right,
+      );
+      if (!options.batch) {
+        placements = placements.slice(0, 1);
+      }
+      candidates = run.candidates;
+      for (const [cell, value] of placements) {
+        grid[cell] = value;
+        unused = subtractMask(unused, maskOfValue(value));
+      }
+      steps.push({
+        tier,
+        sweeps: run.sweeps + (tier >= 2 ? extraSweeps : 0),
+        placed: placements.length,
+        found,
+        kinds: [...run.kinds].sort(),
+        lock: run.lock,
+        combos: run.combos,
+        chain: run.chain,
+        cells: placements.map(([cell]) => cell),
+      });
+    }
+  } catch (error) {
+    if (error instanceof ReadContradiction) {
+      return { status: "contradiction", steps, grid: null, cappedReads };
+    }
+    throw error;
+  }
+  return { status: "solved", steps, grid, cappedReads };
+}

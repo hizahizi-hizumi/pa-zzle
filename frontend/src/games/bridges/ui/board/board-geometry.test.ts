@@ -17,9 +17,6 @@ import {
   WIDE_BOARD_MARGIN,
 } from "@/games/bridges/ui/board/board-geometry";
 
-// 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。
-// 辺: 0 = 島0-島1（横 y=0.5）、1 = 島0-島2（縦 x=0.5）、2 = 島1-島4（縦 x=2.5）、3 = 島2-島3（横 y=2.5）。
-// 辺2と辺3が (2.5, 2.5) で交わる。
 const board = parseBridgesBoard(["1.1..", ".....", "1...1", ".....", "..1.."]);
 
 describe("getIslandCenter", () => {
@@ -33,7 +30,7 @@ describe("getIslandCenter", () => {
 describe("getEdgeViewSegment", () => {
   const view = createBoardView(board);
 
-  test("両端の島の中心を、周りの海の余白だけずらして結ぶこと", () => {
+  test("両端の島の中心を、周りの余白だけずらして結ぶこと", () => {
     const segment = getEdgeViewSegment(view, 2);
 
     expect(segment).toEqual({
@@ -44,7 +41,7 @@ describe("getEdgeViewSegment", () => {
 });
 
 describe("createBoardView", () => {
-  test("9×9 より小さい盤面には、周りに広い海の余白を置くこと", () => {
+  test("9×9 より小さい盤面には、周りに広い余白を置くこと", () => {
     const view = createBoardView(board);
 
     expect(view).toMatchObject({
@@ -53,7 +50,7 @@ describe("createBoardView", () => {
     });
   });
 
-  test("9×9 以上の盤面では、海の余白を詰めて島を大きく描くこと", () => {
+  test("9×9 以上の盤面では、余白を詰めて島を大きく描くこと", () => {
     const wide = parseBridgesBoard(
       Array.from({ length: 9 }, (_, row) =>
         row % 2 === 0 ? "1.......1" : ".........",
@@ -78,7 +75,7 @@ describe("toBoardPoint", () => {
     height: view.height * 100,
   };
 
-  test("絵の上の点を、周りの海の余白を除いた盤面の座標へ戻すこと", () => {
+  test("絵の上の点を、周りの余白を除いた盤面の座標へ戻すこと", () => {
     const point = toBoardPoint(
       view,
       frame,
@@ -95,17 +92,11 @@ describe("getBridgeLineOffsets", () => {
   test.each([
     [0, []],
     [1, [0]],
-    [2, [-0.15, 0.15]],
+    [2, [-0.17, 0.17]],
   ] as const)("%s本の橋の線のずれが %j であること", (count, expected) => {
-    const offsets = getBridgeLineOffsets(count);
+    const offsets = getBridgeLineOffsets(count, 0.34);
 
     expect(offsets).toEqual(expected);
-  });
-
-  test("2枚の板の間隔を渡すと、その間隔で中心線を挟むこと", () => {
-    const offsets = getBridgeLineOffsets(2, 0.34);
-
-    expect(offsets).toEqual([-0.17, 0.17]);
   });
 });
 
@@ -126,11 +117,11 @@ describe("findBoardTarget", () => {
     ["横の線の近く", { x: 1.5, y: 0.75 }, { kind: "edge", edge: 0 }],
     ["縦の線の近く", { x: 0.25, y: 1.5 }, { kind: "edge", edge: 1 }],
     [
-      "横の線から 0.4 マス離れた海",
+      "横の線から 0.4 マス離れた余白",
       { x: 1.5, y: 0.9 },
       { kind: "edge", edge: 0 },
     ],
-    ["どの線からも 1 マス離れた海", { x: 1.5, y: 1.5 }, null],
+    ["どの線からも 1 マス離れた余白", { x: 1.5, y: 1.5 }, null],
     ["両端の島の外側", { x: 3.5, y: 0.5 }, null],
     [
       "交点から縦の線に沿って離れた所",
@@ -234,7 +225,6 @@ describe("findIslandToward", () => {
 });
 
 describe("交わる2本の線のどちらからもほとんど同じだけ離れた所を押した場合", () => {
-  // 8×8 の盤面。縦の 1–4（(1,1)-(5,1)）と横の 2–2（(3,0)-(3,2)）が、横の2島の真ん中 (1.5, 3.5) で交わる。
   const crossBoard = parseBridgesBoard([
     "3.3....2",
     ".1..1...",
@@ -294,7 +284,6 @@ describe("誤操作が起きやすい形の当たり判定", () => {
   }
 
   describe("間が1マスの短い橋と、線のそばの斜め隣の島", () => {
-    // 島 (0,0)・(0,2) を結ぶ横の線（y=0.5）と、その線の斜め下の島 (1,1)（中心 (1.5, 1.5)）。
     const shortBoard = parseBridgesBoard(["1.1", ".1."]);
     const shortEdge = findBridgesEdgeToward(
       shortBoard,
@@ -333,7 +322,6 @@ describe("誤操作が起きやすい形の当たり判定", () => {
   });
 
   describe("隣り合う行で平行に並ぶ2本の線", () => {
-    // 上の線は (0,0)-(0,2)（y=0.5）、下の線は (1,1)-(1,3)（y=1.5）。x が 1.5〜2.5 の間で並ぶ。
     const parallelBoard = parseBridgesBoard(["1.1.", ".1.1"]);
     const upper = findBridgesEdgeToward(
       parallelBoard,

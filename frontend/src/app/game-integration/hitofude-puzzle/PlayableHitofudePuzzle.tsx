@@ -1,8 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { hitofudePuzzleCatalogEntry } from "@/app/game-integration/hitofude-puzzle/hitofude-puzzle-catalog-entry";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { createHitofudePuzzleDiagnosticSnapshot } from "@/games/hitofude-puzzle/diagnostics";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import {
@@ -18,7 +20,6 @@ import type { HitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/prob
 import { selectHitofudePuzzleProblemById } from "@/games/hitofude-puzzle/problem-selection";
 import { HitofudePuzzleDiagnostics } from "@/games/hitofude-puzzle/ui/HitofudePuzzleDiagnostics";
 import { HitofudePuzzlePlay } from "@/games/hitofude-puzzle/ui/HitofudePuzzlePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableHitofudePuzzleProps = {
   difficulty: HitofudePuzzleDifficulty;
@@ -42,18 +43,12 @@ export function PlayableHitofudePuzzle({
   difficulty,
   problemId,
 }: PlayableHitofudePuzzleProps) {
-  const requestedProblem = selectHitofudePuzzleProblemById(
+  const requestedProblem = useRequestedProblem(
+    selectHitofudePuzzleProblemById,
     difficulty,
     problemId,
   );
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useHitofudePuzzlePlay(
-    difficulty,
-    requestedProblem,
-    undefined,
-    problemId,
-  );
+  const play = useHitofudePuzzlePlay(difficulty, requestedProblem, problemId);
   const { screenProps, diagnostics } = usePlayableGame({
     game: hitofudePuzzleCatalogEntry,
     play,
@@ -99,3 +94,5 @@ export function PlayableHitofudePuzzle({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

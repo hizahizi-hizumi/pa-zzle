@@ -48,20 +48,8 @@ describe("MinesweeperHowToPlayDialog", () => {
       render(<MinesweeperHowToPlayDialog open onClose={vi.fn()} />);
     });
 
-    test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-      const tabs = within(getDialog())
-        .getAllByRole("tab")
-        .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-      expect(tabs).toEqual([
-        ["ルール", "true"],
-        ["操作", "false"],
-        ["採点", "false"],
-      ]);
-    });
-
-    test("ゴールの盤面を、1つだけ描くこと", () => {
-      const goals = within(getDialog()).getAllByRole("img", {
+    test("入口に、ゴールの盤面を見せること", () => {
+      const goals = within(getDialog()).queryAllByRole("img", {
         name: "ゴールの盤面",
       });
 
@@ -75,7 +63,7 @@ describe("MinesweeperHowToPlayDialog", () => {
 
       expect(rules).toEqual([
         "数字の周りの8マスにはその数だけ地雷があります。",
-        "地雷が全部でいくつかは上の「地雷」に出ます。数字とこの数だけで推測しなくてもどのマスも地雷かどうかが分かります。",
+        "地雷が全部でいくつかは盤の下の「地雷」に出ます。数字とこの数だけで推測しなくてもどのマスも地雷かどうかが分かります。",
         "地雷を踏んでも続けられます。地雷ではないマスがすべて開けば完成です。",
       ]);
     });

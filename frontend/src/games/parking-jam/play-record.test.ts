@@ -1,4 +1,4 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { PARKING_JAM_DIFFICULTY_MODEL_VERSION } from "@/games/parking-jam/difficulty";
 import {
   createParkingJamPlayRecord,

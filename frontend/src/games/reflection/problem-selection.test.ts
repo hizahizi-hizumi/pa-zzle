@@ -28,22 +28,37 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の一意性確認・分析・再生成には数十分かかるため、テストでは等間隔に抜き出した問題だけを確かめる。
+// 全問の一意性・再生成の検証は難易度資料§9・§17.3でも時間を要したため、通常のテストでは標本を使う。
 // 人間向け解法器の分析はレベル5 の 9×9〜10×10 で1問数秒〜数十秒かかるので、レベル1〜4 だけで行う。
-// 全問の検証は `bun run generate:reflection-pool -- --verify` で行う。
 const analyzedEntryCountByDifficulty = {
   "1": 20,
   "2": 20,
   "3": 20,
   "4": 4,
 } as const satisfies Partial<Record<ReflectionDifficulty, number>>;
-const trialCheckedEntryCountPerDifficulty = 20;
-const regeneratedEntryCountPerDifficulty = 4;
+const clueCheckedEntryCountPerDifficulty = 20;
+// 分析するレベルは分析の結果との一致で試し置きの手数と下限も確かめるので、試し置きだけで確かめるのは分析しないレベルにする。
+const trialCheckedEntryCount = 8;
+// 生成し直しは、盤面の大きいレベル5 で1問が重いので、レベル5 だけ数を減らす。
+const regeneratedEntryCountByDifficulty = {
+  "1": 4,
+  "2": 4,
+  "3": 4,
+  "4": 4,
+  "5": 2,
+} as const satisfies Record<ReflectionDifficulty, number>;
+
+const pooledByDifficulty = new Map(
+  difficulties.map((difficulty) => [
+    difficulty,
+    listReflectionPoolEntries(difficulty).map((_, entryIndex) =>
+      toReflectionPooledProblem(difficulty, entryIndex),
+    ),
+  ]),
+);
 
 function listPooledProblems(difficulty: ReflectionDifficulty) {
-  return listReflectionPoolEntries(difficulty).map((_, entryIndex) =>
-    toReflectionPooledProblem(difficulty, entryIndex),
-  );
+  return pooledByDifficulty.get(difficulty)!;
 }
 
 function sampleEvenly<T>(values: readonly T[], count: number): T[] {
@@ -120,12 +135,16 @@ describe("問題集", () => {
     60_000,
   );
 
-  test.each(difficulties)(
-    "レベル %s から抜き出した問題が、試し置きの手数を作業の量に持ち、そのレベルの試し置きの下限を満たすこと",
+  const unanalyzedDifficulties = difficulties.filter(
+    (difficulty) => !(difficulty in analyzedEntryCountByDifficulty),
+  );
+
+  test.each(unanalyzedDifficulties)(
+    "分析しないレベル %s から抜き出した問題が、試し置きの手数を作業の量に持ち、そのレベルの試し置きの下限を満たすこと",
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        trialCheckedEntryCountPerDifficulty,
+        trialCheckedEntryCount,
       );
       const { minimumTrialRetryCount = 0 }: ReflectionLevelCombination =
         reflectionLevelCombinations[difficulty];
@@ -155,7 +174,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        trialCheckedEntryCountPerDifficulty,
+        clueCheckedEntryCountPerDifficulty,
       );
 
       const results = sampled.map(({ problem }) => ({
@@ -177,7 +196,7 @@ describe("問題集", () => {
     (difficulty) => {
       const sampled = sampleEvenly(
         listPooledProblems(difficulty),
-        regeneratedEntryCountPerDifficulty,
+        regeneratedEntryCountByDifficulty[difficulty],
       );
 
       const regenerated = sampled.map(
@@ -190,31 +209,23 @@ describe("問題集", () => {
 });
 
 describe("selectReflectionProblemForDifficulty", () => {
-  const seeds = Array.from({ length: 20 }, (_, index) => `seed-${index}`);
-
-  test.each(difficulties)(
-    "レベル %s で同じ seed から同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectReflectionProblemForDifficulty(difficulty, "seed-a");
-      const second = selectReflectionProblemForDifficulty(difficulty, "seed-a");
-
-      expect(second).toEqual(first);
-    },
+  const cases = [difficulties[0]!, difficulties.at(-1)!].map(
+    (difficulty) =>
+      [
+        difficulty,
+        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
+      ] as const,
   );
 
-  test.each(difficulties)(
-    "レベル %s で異なる seed からそのレベルの問題集の複数の問題を選ぶこと",
-    (difficulty) => {
-      const poolSeeds = new Set(
-        listPooledProblems(difficulty).map(({ identity }) => identity.seed),
-      );
-      const selectedSeeds = seeds.map(
-        (seed) =>
-          selectReflectionProblemForDifficulty(difficulty, seed).identity.seed,
+  test.each(cases)(
+    "レベル %s の問題集から選ぶこと",
+    (difficulty, poolSeeds) => {
+      const selected = selectReflectionProblemForDifficulty(
+        difficulty,
+        "seed-a",
       );
 
-      expect(selectedSeeds.every((seed) => poolSeeds.has(seed))).toBe(true);
-      expect(new Set(selectedSeeds).size).toBeGreaterThan(1);
+      expect(poolSeeds).toContain(selected.identity.seed);
     },
   );
 

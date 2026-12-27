@@ -460,10 +460,7 @@ export function restoreParkingJamProblem(
   return createGeneratedProblem(identity, restoreBoard(identity));
 }
 
-/**
- * 可解性と難易度の解析は生成時に済んでいるため、
- * 問題集から選んだ問題や記録の問題を遊ぶときはこちらを使い、プレイ時に重い解析を走らせない。
- */
+/** 生成時に検証済みの問題で、プレイ時の重い解析を避けるために使う。 */
 export function restoreParkingJamProblemWithoutAnalysis(
   identity: ParkingJamProblemIdentity,
 ): ParkingJamIdentifiedProblem {

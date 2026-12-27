@@ -5,16 +5,11 @@ import {
   getBridgesNetwork,
 } from "@/games/bridges/puzzle/board";
 
-/**
- * 解法器が辺ごとに持つ、橋の本数の範囲。`lower[e]`〜`upper[e]` 本のどれかが架かる。
- * 解法器は範囲を狭めていき、全辺で `lower` と `upper` が等しくなれば橋が決まる。
- */
 export type BridgeBounds = {
   lower: number[];
   upper: number[];
 };
 
-/** 範囲が成り立たなくなった（本数・交差・つながりの規則が破れた）ことを知らせる。 */
 export class BridgesContradiction extends Error {
   constructor() {
     super("Bridges bounds are contradictory");
@@ -130,7 +125,6 @@ export function areAllBridgeComponentsJoined(
   return new Set(findBridgeComponentRoots(context, lower)).size === 1;
 }
 
-/** 架けうる辺（上限が1以上）だけで全島がつながりうるか。`skippedEdge` の辺は無いものとする。 */
 export function canBridgesStillConnect(
   { board, network, endpoints }: BridgesSolverContext,
   upper: readonly number[],
@@ -158,7 +152,6 @@ export function canBridgesStillConnect(
   return reached.size === board.islands.length;
 }
 
-/** 架かると決まった橋でできた組のうち、全島ではないのに組の全員の本数が足りて閉じた組があるか。 */
 export function hasClosedBridgeComponent(
   context: BridgesSolverContext,
   lower: readonly number[],

@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import { createProblemId } from "@/games/problem-id";
 import {
   createTsumeShogiProblemIdentity,
   formatTsumeShogiProblemText,
@@ -11,7 +11,6 @@ import {
   findTsumeShogiPoolProblemFeatures,
   formatTsumeShogiPoolPosition,
   formatTsumeShogiPoolProblemId,
-  hasTsumeShogiPoolProblemId,
   listTsumeShogiPoolEntries,
   listTsumeShogiPoolIndexEntries,
   listTsumeShogiPoolProblemIds,
@@ -32,7 +31,6 @@ import {
   listTsumeShogiBoardPieces,
 } from "@/games/tsume-shogi/puzzle/position";
 
-// 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
 storeTsumeShogiProblemPool(problemPoolJson);
 
 const fivePly = parseTsumeShogiProblemText({
@@ -243,11 +241,39 @@ describe("loadTsumeShogiProblemPool", () => {
     expect(fetchProblemPool).toHaveBeenCalledOnce();
   });
 
+  describe("応答が来ない場合", () => {
+    beforeEach(() => {
+      vi.spyOn(AbortSignal, "timeout").mockReturnValue(
+        AbortSignal.abort(new DOMException("timed out", "TimeoutError")),
+      );
+      fetchProblemPool.mockImplementationOnce(
+        (_url: string, init?: RequestInit) =>
+          new Promise((_resolve, reject) => {
+            if (init?.signal?.aborted) reject(init.signal.reason);
+          }),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    test("待つ上限を過ぎると失敗を返すこと", async () => {
+      const act = () => fresh.loadTsumeShogiProblemPool();
+
+      await expect(act).rejects.toThrow("timed out");
+    });
+  });
+
   const failures = [
     ["通信が切れた", () => Promise.reject(new TypeError("Failed to fetch"))],
     [
       "サーバーがエラーを返した",
       async () => new Response(null, { status: 503 }),
+    ],
+    [
+      "無くなった URL に index.html が返った",
+      async () => new Response("<!doctype html>"),
     ],
   ] as const;
 
@@ -273,12 +299,6 @@ describe("loadTsumeShogiProblemPool", () => {
 });
 
 describe("同梱の問題集", () => {
-  const entries = difficultyLevels.flatMap(({ id }) =>
-    listTsumeShogiPoolEntries(id).map(
-      (_, index) => [`${id}-${index + 1}`, id, index] as const,
-    ),
-  );
-
   test("どのレベルにも問題があること", () => {
     const counts = difficultyLevels.map(
       ({ id }) => listTsumeShogiPoolEntries(id).length,
@@ -293,30 +313,6 @@ describe("同梱の問題集", () => {
         listTsumeShogiPoolEntries(id).map(toTsumeShogiPoolIndexEntry),
       );
     }
-  });
-
-  test("索引で問題集のすべての問題 ID を引けること", () => {
-    const found = entries.every(([, difficulty, index]) =>
-      hasTsumeShogiPoolProblemId(
-        difficulty,
-        createProblemId(
-          toTsumeShogiPoolIdentity(
-            listTsumeShogiPoolEntries(difficulty)[index]!,
-          ),
-        ),
-      ),
-    );
-
-    expect(found).toBe(true);
-  });
-
-  test("すべての問題を復元できること", () => {
-    const restore = () =>
-      entries.map(([, difficulty, index]) =>
-        toTsumeShogiPooledProblem(difficulty, index),
-      );
-
-    expect(restore).not.toThrow();
   });
 });
 

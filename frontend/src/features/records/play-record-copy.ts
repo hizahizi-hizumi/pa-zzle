@@ -1,4 +1,4 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 
 const PLAY_RECORDS_COPY_FORMAT_VERSION = 1;
 

@@ -1,27 +1,29 @@
-import { useEffect, useMemo, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { ReflectionBoard } from "@/games/reflection/puzzle/board";
-import { listDistinctReflectionLaserTraces } from "@/games/reflection/ui/board/board-geometry";
+import {
+  getReflectionCellRect,
+  getReflectionStepProgress,
+  listDistinctReflectionLaserTraces,
+  type ReflectionTracedEntry,
+} from "@/games/reflection/ui/board/board-geometry";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { reflectionLightColors } from "@/games/reflection/ui/reflection-light-colors";
+import { playAnimations } from "@/lib/motion";
 
 type ReflectionClearLightProps = {
   board: ReflectionBoard;
-  /** `true` の間に一度だけ、光路を伸ばす演出を再生する。 */
   active: boolean;
   onComplete: () => void;
+  /** 灯ったマスより上、光の線より下に描く物。 */
+  children?: ReactNode;
 };
 
-const stepSelector = "[data-clear-light-step]";
+const delaySelector = "[data-clear-light-delay]";
 
-/** 全光路を伸ばし切るまでの時間。光路の本数によらず同じ長さにする。 */
 export const CLEAR_LIGHT_SPREAD_MS = 640;
 export const CLEAR_LIGHT_DRAW_MS = 420;
-/**
- * 全光路が点いた盤面を、結果画面へ切り替える前に見せておく時間。
- * 揃った光路の形がこのゲームの報酬なので、伸ばし終えた後や動きを減らす設定でも、静止した全光路を読める間を残す。
- * 全光路が点いたときの音（`assets/sounds/cleared-chord.flac`）は、この間に鳴り終える長さで作っているので、変えるなら作り直す。
- */
+/** 全光路が点いたときの音（cleared-chord.flac）が鳴り終わるまで保持する。保持時間を変えるなら音も見直す。 */
 const CLEAR_LIGHT_HOLD_MS = 700;
 const CLEAR_LIGHT_TOTAL_MS =
   CLEAR_LIGHT_SPREAD_MS + CLEAR_LIGHT_DRAW_MS + CLEAR_LIGHT_HOLD_MS;
@@ -30,20 +32,47 @@ const lineKeyframes: Keyframe[] = [
   { strokeDashoffset: 1 },
   { strokeDashoffset: 0 },
 ];
-const arrowKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
-function getStep(element: Element): number {
-  return Number((element as HTMLElement).dataset.clearLightStep ?? 0);
+const CELL_LIGHT_MS = 120;
+
+type LitCell = { cellIndex: number; delayMs: number };
+
+function getStaggerMs(traceCount: number): number {
+  return traceCount > 1 ? CLEAR_LIGHT_SPREAD_MS / (traceCount - 1) : 0;
 }
 
-/**
- * 揃った盤面の全光路を、外周ヒントの並び順（上・右・下・左）に少しずつずらして入口から伸ばし、結果へ進める。
- * 光路はピースの下に描くので、ピースの形は隠さない。動きを減らす設定では伸ばさずに全光路を出し、同じ間だけ見せてから結果へ進める。
- */
+/** 光が通らないマスは、最後の光路が伸びきるのと同時に灯し、盤面全体を灯して終える。 */
+function listLitCells(
+  { cells }: ReflectionBoard,
+  traces: readonly ReflectionTracedEntry[],
+): LitCell[] {
+  const staggerMs = getStaggerMs(traces.length);
+  const lastMs = (traces.length - 1) * staggerMs + CLEAR_LIGHT_DRAW_MS;
+  return cells.map(function findFirstLight(_, cellIndex) {
+    const arrivals = traces.flatMap(({ trace }, step) =>
+      trace.path.flatMap((pathStep, stepIndex) =>
+        pathStep.cellIndex === cellIndex
+          ? [
+              step * staggerMs +
+                getReflectionStepProgress(trace, stepIndex) *
+                  CLEAR_LIGHT_DRAW_MS,
+            ]
+          : [],
+      ),
+    );
+    return { cellIndex, delayMs: Math.min(lastMs, ...arrivals) };
+  });
+}
+
+function getDelayMs(element: Element): number {
+  return Number((element as HTMLElement).dataset.clearLightDelay ?? 0);
+}
+
 export function ReflectionClearLight({
   board,
   active,
   onComplete,
+  children,
 }: ReflectionClearLightProps) {
   const groupRef = useRef<SVGGElement>(null);
   const traces = useMemo(
@@ -51,34 +80,34 @@ export function ReflectionClearLight({
     [board],
   );
 
-  useEffect(() => {
+  // 描く前に始めないと、すべての光路が一瞬見えてから消える。
+  useLayoutEffect(() => {
     if (!active) return;
 
     return playAnimations({
       animate() {
-        const steps = Array.from(
-          groupRef.current?.querySelectorAll(stepSelector) ?? [],
-        );
-        const lastStep = Math.max(0, ...steps.map(getStep));
-        const staggerMs = lastStep > 0 ? CLEAR_LIGHT_SPREAD_MS / lastStep : 0;
-        return steps.flatMap(function animateStep(element) {
-          const delay = getStep(element) * staggerMs;
-          const line = element.querySelector("[data-laser-line]");
-          const arrow = element.querySelector("[data-laser-arrow]");
-          return [
-            line?.animate?.(lineKeyframes, {
+        const group = groupRef.current;
+        const lines = Array.from(
+          group?.querySelectorAll("[data-laser-line]") ?? [],
+          (line) =>
+            line.animate?.(lineKeyframes, {
               duration: CLEAR_LIGHT_DRAW_MS,
-              delay,
-              easing: MOTION_EASING.celebrate,
+              delay: getDelayMs(line.closest(delaySelector) ?? line),
               fill: "backwards",
             }),
-            arrow?.animate?.(arrowKeyframes, {
-              duration: CLEAR_LIGHT_DRAW_MS / 2,
-              delay: delay + CLEAR_LIGHT_DRAW_MS / 2,
+        );
+        const cells = Array.from(
+          group?.querySelectorAll("[data-lit-cell]") ?? [],
+          (cell) =>
+            cell.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+              duration: CELL_LIGHT_MS,
+              delay: getDelayMs(cell),
               fill: "backwards",
             }),
-          ].filter((animation) => animation !== undefined);
-        });
+        );
+        return [...lines, ...cells].filter(
+          (animation) => animation !== undefined,
+        );
       },
       completion: { type: "after-duration", durationMs: CLEAR_LIGHT_TOTAL_MS },
       reducedMotionHoldMs: CLEAR_LIGHT_HOLD_MS,
@@ -88,16 +117,31 @@ export function ReflectionClearLight({
   }, [active, onComplete]);
 
   return (
-    <g ref={groupRef} strokeDasharray="1 1">
-      {traces.map(({ entry, trace }, step) => (
-        <ReflectionLaserPath
-          key={`${entry.side}:${entry.index}`}
-          size={board.size}
-          entry={entry}
-          trace={trace}
-          clearStep={step}
+    <g ref={groupRef}>
+      {listLitCells(board, traces).map(({ cellIndex, delayMs }) => (
+        <rect
+          key={cellIndex}
+          {...getReflectionCellRect(board.size, cellIndex)}
+          data-lit-cell=""
+          data-clear-light-delay={delayMs}
+          fill={reflectionLightColors["passed-again"]}
         />
       ))}
+      {children}
+      <g strokeDasharray="1 1">
+        {traces.map((traced, step) => (
+          <g
+            key={`${traced.entry.side}:${traced.entry.index}`}
+            data-clear-light-delay={step * getStaggerMs(traces.length)}
+          >
+            <ReflectionLaserPath
+              size={board.size}
+              {...traced}
+              endMarksShown={false}
+            />
+          </g>
+        ))}
+      </g>
     </g>
   );
 }

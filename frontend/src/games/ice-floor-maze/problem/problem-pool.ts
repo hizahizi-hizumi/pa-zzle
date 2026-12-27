@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
 import {
   ICE_FLOOR_MAZE_GENERATOR_VERSION,
@@ -6,9 +7,8 @@ import {
   restoreIceFloorMazeProblem,
 } from "@/games/ice-floor-maze/problem/problem";
 import problemPoolJson from "@/games/ice-floor-maze/problem/problem-pool.json";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
-/** `seed` は盤面そのものの符号なので、実行時に生成器・難易度分析を走らせずに問題を復元できる。 */
 export type IceFloorMazeProblemPoolEntry = readonly [
   seed: string,
   width: number,
@@ -29,7 +29,6 @@ type IceFloorMazeDecodedPoolEntry = {
   optimalMoveCount: number;
 };
 
-/** `optimalMoveCount` は評価の基準に使う。 */
 export type IceFloorMazePooledProblem = IceFloorMazeIdentifiedProblem & {
   optimalMoveCount: number;
 };
@@ -70,14 +69,12 @@ const poolIndex = createProblemPoolIndex(
   (entry) => decodeIceFloorMazePoolEntry(entry).identity,
 );
 
-/** 問題集の並び順で返す。 */
 export function listIceFloorMazePoolProblemIds(
   difficulty: IceFloorMazeDifficulty,
 ): readonly ProblemId[] {
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** 問題集に無い ID・別の難易度の ID には `null` を返す。 */
 export function findIceFloorMazePoolEntryByProblemId(
   difficulty: IceFloorMazeDifficulty,
   problemId: string,

@@ -1,16 +1,14 @@
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { BridgePlank } from "@/games/bridges/ui/board/BridgesFigure/BridgePlank";
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-import type {
-  LitDeckWave,
-  PlankLayout,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+import type { LitDeckWave } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+import { offsetSegment } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
+import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
 import {
   getPlankOffsets,
   getPlankWidth,
-  offsetSegment,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
-import type { BoardSegment } from "@/games/bridges/ui/board/board-geometry";
+  type PlankLayout,
+} from "@/games/bridges/ui/board/plank-layout";
 
 type BridgePlanksProps = {
   segment: BoardSegment;
@@ -30,7 +28,6 @@ export function BridgePlanks({
       <BridgePlank
         segment={offsetSegment(segment, offset)}
         width={getPlankWidth(count, layout)}
-        seams={layout.seams}
         litWave={litWave}
       />
     </g>

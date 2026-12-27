@@ -7,6 +7,7 @@ import {
   isZukanSpanInView,
   isZukanStampTargetVisible,
   joinZukanVerticalSpans,
+  listZukanFirstShownIndices,
   planZukanStamps,
   readZukanStamp,
   type ZukanChangeAppearance,
@@ -20,8 +21,10 @@ import {
   type ZukanStampTarget,
 } from "@/app/game-home/GameHomeScreen/zukan-stamp-effects";
 import { zukanStampSounds } from "@/app/game-home/GameHomeScreen/zukan-stamp-sound";
+import { isZukanPieceHeldOver } from "@/features/zukan/ui/zukan-held-piece";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { prepareSoundEffects } from "@/lib/audio/sound-effects";
+import { afterScreenTransition } from "@/lib/screen-transition";
 
 export type ZukanStampProgress = {
   startedSlotCount: number;
@@ -35,9 +38,9 @@ const notStarted: ZukanStampProgress = {
   landedSlotCount: 0,
 };
 
-/** 台紙を寄せるスクロールの長さ。ブラウザのなめらかなスクロールより短く決まった長さにし、押す間を空けすぎない。 */
 const SHEET_SCROLL_DURATION_MS = 220;
-/** 押してから離すまでに動いた距離がこれ未満なら、スクロールではなくタップとみなす。 */
+/** 選んで開いた問題のピースがはまり切るのを見せてから、ほかの変化へ送る。 */
+const FIRST_PIECE_SETTLE_MS = 300;
 const TAP_SLOP_PX = 10;
 const SKIP_TAP_CLICK_WAIT_MS = 600;
 
@@ -65,22 +68,15 @@ function readSpan(element: Element): ZukanVerticalSpan {
   return { top, bottom };
 }
 
-/** `MOTION_EASING.standard` と同じ向きの形を、スクロール位置の計算に使う。 */
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 }
 
 type SheetScrollConditions = {
-  /** 寄せている途中でも、これが成り立ったら寄せ終えたものとする。 */
   isReached: () => boolean;
-  /** 利用者が台紙を触ったなど、寄せるのをやめて先へ進むか。 */
   isInterrupted: () => boolean;
 };
 
-/**
- * 台紙を `top` へ `SHEET_SCROLL_DURATION_MS` で寄せ、寄せ終えるか、途中で `isReached` か `isInterrupted` が成り立ったら `onSettled` を呼ぶ。
- * 動かす必要が無ければすぐ呼ぶ。戻り値は寄せるのをやめる関数で、やめたあとは呼ばない。
- */
 function scrollSheet(
   scroller: HTMLElement,
   top: number | null,
@@ -137,8 +133,8 @@ function findChangesScrollTop(
   indices: readonly number[],
 ): number | null {
   const span = findSquaresSpan(scroller, [
-    indices[0] ?? 0,
-    indices.at(-1) ?? 0,
+    Math.min(...indices),
+    Math.max(...indices),
   ]);
   return span === null
     ? null
@@ -149,26 +145,35 @@ function findChangesScrollTop(
       );
 }
 
+function scrollToDetailSquare(
+  scroller: HTMLElement,
+  detailProblemIndex: number | null,
+): void {
+  if (detailProblemIndex !== null) {
+    jumpToSquares(scroller, [detailProblemIndex]);
+  }
+}
+
+function jumpToSquares(
+  scroller: HTMLElement,
+  indices: readonly number[],
+): void {
+  const top = findChangesScrollTop(scroller, indices);
+  if (top !== null) {
+    scroller.scrollTop = top;
+  }
+}
+
 type StampRunCallbacks = {
   onProgress: (progress: ZukanStampProgress) => void;
-  /** 最後のマスの動きが終わったか、飛ばしたとき。 */
   onEnd: () => void;
-  /** タップで飛ばしたとき。`target` はタップした要素。`onEnd` より先に呼ぶ。 */
   onSkippedByTap: (target: EventTarget | null) => void;
 };
 
-/**
- * 台紙 `scroller` の、押す順に並べた位置 `indices` のマスを押していく。
- * 変化したマス全体が見えるよう台紙をスクロールし、スクロールの終わりと前回の姿を見せる最短の時間を待ってから押し始める。
- * 押す回ごとに、次のマスが見えていなければ追ってスクロールし、次のマスが見えたところで押す。押す前に見えていないマスは動かさず、その回にマスの姿だけを変える。
- * 回ごとに、押したマスのうち最も重い変化のマスだけが音を鳴らす。押す前に見えていないマスは鳴らさない。
- * 利用者が台紙をスクロールし始めたら、追うスクロールはやめる。タップ（ほとんど動かさずに離す）かキーを押すと最後の姿まで飛ばす。
- * 粒や衝撃波は台紙の外に重ねた層に描き、飛ばしたときもやめたときも層ごと片付ける。
- * 戻り値は、`onEnd` を呼ばずにやめる関数。
- */
 function runZukanStamps(
   scroller: HTMLElement,
   indices: readonly number[],
+  detailProblemIndex: number | null,
   { onProgress, onEnd, onSkippedByTap }: StampRunCallbacks,
 ): () => void {
   const slots = groupZukanStampSlots(indices);
@@ -182,7 +187,6 @@ function runZukanStamps(
     ),
   );
   const effectLayer = createZukanStampEffectLayer(scroller);
-  const lastIndex = indices.at(-1) ?? 0;
   const timers = new Set<number>();
   const cancels: (() => void)[] = [];
   const pointerStarts = new Map<number, { x: number; y: number }>();
@@ -225,9 +229,36 @@ function runZukanStamps(
       onEnd();
     }
   }
-  function endIfDone() {
-    if (progress.startedSlotCount === slots.length && runningStampCount === 0) {
+  // 押している途中で終えると、飛ばそうとしたタップが、その下のマスを選ぶ操作として届く。
+  let endsOnRelease = false;
+  function skipToEnd() {
+    scrollToDetailSquare(scroller, detailProblemIndex);
+    end();
+  }
+  function endAfterRelease() {
+    if (pointerStarts.size > 0) {
+      endsOnRelease = true;
+    } else {
       end();
+    }
+  }
+  function endIfReleased() {
+    if (endsOnRelease && pointerStarts.size === 0) {
+      end();
+    }
+  }
+  function endIfDone() {
+    if (progress.startedSlotCount !== slots.length || runningStampCount > 0) {
+      return;
+    }
+    const top =
+      detailProblemIndex === null || !followsScroll
+        ? null
+        : findChangesScrollTop(scroller, [detailProblemIndex]);
+    if (top === null) {
+      endAfterRelease();
+    } else {
+      scrollThen(top, endAfterRelease);
     }
   }
   // 見えていないマスの回はすぐ着くので、前の回より先に着くことがある。前の回が着くまでは数え上げない。
@@ -289,7 +320,10 @@ function runZukanStamps(
     });
     const nextSlot = slot + 1;
     if (nextSlot < slots.length) {
-      wait((slotStartMs[nextSlot] ?? 0) - (slotStartMs[slot] ?? 0), () =>
+      const intervalMs =
+        (slotStartMs[nextSlot] ?? 0) - (slotStartMs[slot] ?? 0);
+      const leavesFirstPiece = slot === 0 && indices[0] === detailProblemIndex;
+      wait(intervalMs + (leavesFirstPiece ? FIRST_PIECE_SETTLE_MS : 0), () =>
         followThenStamp(nextSlot),
       );
     }
@@ -299,7 +333,11 @@ function runZukanStamps(
   function followThenStamp(slot: number) {
     const slotIndices = slots[slot] ?? [];
     const next = findSquaresSpan(scroller, slotIndices);
-    const rest = findSquaresSpan(scroller, [slotIndices[0] ?? 0, lastIndex]);
+    const restIndices = slots.slice(slot).flat();
+    const rest = findSquaresSpan(scroller, [
+      Math.min(...restIndices),
+      Math.max(...restIndices),
+    ]);
     const top =
       followsScroll && next && rest
         ? findZukanFollowScrollTop(
@@ -335,11 +373,13 @@ function runZukanStamps(
       Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLOP_PX
     ) {
       onSkippedByTap(event.target);
-      end();
+      skipToEnd();
     }
+    endIfReleased();
   }
   function handlePointerCancel(event: PointerEvent) {
     pointerStarts.delete(event.pointerId);
+    endIfReleased();
   }
   function stopFollowingScroll() {
     followsScroll = false;
@@ -349,7 +389,7 @@ function runZukanStamps(
     ["pointerup", handlePointerUp],
     ["pointercancel", handlePointerCancel],
     ["wheel", stopFollowingScroll],
-    ["keydown", end],
+    ["keydown", skipToEnd],
   ] as const;
 
   function stop() {
@@ -376,48 +416,42 @@ function runZukanStamps(
       stampSlot(0);
     }
   }
-  wait(slotStartMs[0] ?? 0, () => {
+  const firstSquare = findSquare(scroller, indices[0] ?? 0);
+  // 運ばれてきたピースが上で待っているマスは、間を置かずに落とす。
+  const isCarriedIn = firstSquare !== null && isZukanPieceHeldOver(firstSquare);
+  wait(isCarriedIn ? 0 : (slotStartMs[0] ?? 0), () => {
     isHeld = true;
     startWhenReady();
   });
-  scrollThen(findChangesScrollTop(scroller, indices), () => {
-    isScrolled = true;
-    startWhenReady();
-  });
+  scrollThen(
+    findChangesScrollTop(scroller, listZukanFirstShownIndices(indices)),
+    () => {
+      isScrolled = true;
+      startWhenReady();
+    },
+  );
 
   return stop;
 }
 
 type ZukanChangeRevealOptions = {
-  /** 今変化を見せるレベル。見せる変化が無いときと、ページが見えていないときは `null`。 */
   difficulty: DifficultyLevel | null;
   appearance: ZukanChangeAppearance;
-  /** 押す順に並べた、変化したマスの台紙の中の位置。 */
-  changeIndices: readonly number[];
-  /** 開いている台紙のスクロール領域。マスは `data-index` に台紙の中の位置を持つ。 */
+  changeIndicesInStampOrder: readonly number[];
+  detailProblemIndex: number | null;
   scrollerRef: RefObject<HTMLElement | null>;
-  /**
-   * 演出を飛ばしたタップのクリックも届ける要素か。見方・絞り込みのように、押せば最後の姿まで飛ばしたうえで、そのまま開いてよい操作。
-   * ほかの要素では、飛ばすためのタップでマスを選んだりリンクを開いたりしないよう、続くクリックを届けない。
-   */
   isClickThroughTarget: (target: EventTarget | null) => boolean;
-  /**
-   * レベル `difficulty` の変化を見せ終えたとき。押していく演出では、最後まで押したときか飛ばしたとき。
-   * 動きを減らす設定では、印を載せた台紙を見せたとき。途中でやめたときは呼ばない。
-   */
   onShown: (
     difficulty: DifficultyLevel,
     appearance: ZukanChangeAppearance,
   ) => void;
 };
 
-/**
- * `difficulty` が変わったり `null` になったりしたときと、画面を離れたときは、`onShown` を呼ばずにやめ、進みを初めに戻す。
- */
 export function useZukanChangeReveal(
   options: ZukanChangeRevealOptions,
 ): ZukanStampProgress {
-  const { difficulty, appearance, changeIndices, scrollerRef } = options;
+  const { difficulty, appearance, changeIndicesInStampOrder, scrollerRef } =
+    options;
   const [progress, setProgress] = useState<ProgressState | null>(null);
   const latest = useRef(options);
   const stopSuppressingClick = useRef(cancelNothing);
@@ -440,45 +474,57 @@ export function useZukanChangeReveal(
     [],
   );
 
-  const changeCount = changeIndices.length;
+  const changeCount = changeIndicesInStampOrder.length;
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (difficulty === null || scroller === null || changeCount === 0) {
       return;
     }
     const revealingDifficulty = difficulty;
-    const indices = latest.current.changeIndices;
+    const { changeIndicesInStampOrder: indices, detailProblemIndex } =
+      latest.current;
     function notifyShown() {
       latest.current.onShown(revealingDifficulty, appearance);
     }
 
     if (appearance === "marked") {
-      const top = findChangesScrollTop(scroller, indices);
-      if (top !== null) {
-        scroller.scrollTo?.({ top });
-      }
+      jumpToSquares(scroller, indices);
+      scrollToDetailSquare(scroller, detailProblemIndex);
       notifyShown();
       return;
     }
 
-    const stop = runZukanStamps(scroller, indices, {
-      onProgress(next) {
-        setProgress({ ...next, difficulty: revealingDifficulty });
-      },
-      onEnd: notifyShown,
-      onSkippedByTap(target) {
-        stopSuppressingClick.current();
-        stopSuppressingClick.current = latest.current.isClickThroughTarget(
-          target,
-        )
-          ? cancelNothing
-          : suppressNextClick();
-      },
+    // 画面の行き来の動きと重ねると、どちらも読み取れなくなるので、行き来の動きが終わってから押し始める。
+    let stop = cancelNothing;
+    const cancelWaiting = afterScreenTransition(function startStamps() {
+      stop = runStamps(scroller, indices);
     });
     return function stopStamps() {
+      cancelWaiting();
       stop();
       setProgress(null);
     };
+
+    function runStamps(
+      target: HTMLElement,
+      stampIndices: typeof indices,
+    ): () => void {
+      return runZukanStamps(target, stampIndices, detailProblemIndex, {
+        onProgress(next) {
+          setProgress({ ...next, difficulty: revealingDifficulty });
+        },
+        onEnd: notifyShown,
+        onSkippedByTap(target) {
+          stopSuppressingClick.current();
+          // 演出を飛ばすためのタップで別の操作が誤って起きないよう、必要な場合は続くクリックを捨てる。
+          stopSuppressingClick.current = latest.current.isClickThroughTarget(
+            target,
+          )
+            ? cancelNothing
+            : suppressNextClick();
+        },
+      });
+    }
   }, [difficulty, appearance, changeCount, scrollerRef]);
 
   return progress !== null && progress.difficulty === difficulty

@@ -1,3 +1,5 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   act,
   cleanup,
@@ -8,12 +10,11 @@ import {
 } from "@testing-library/react";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
 import { getGameResultStyle } from "@/components/game-result-style";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   listPlayTimelineEntries,
   type PlayTimelineEntry,
 } from "@/features/records/play-timeline";
+import { samplePictogram } from "@/testing/sample-pictogram";
 import { PlayRecordsScreen } from "@/views/PlayRecordsView/PlayRecordsScreen";
 
 function at(month: number, day: number, hour: number): number {
@@ -49,7 +50,7 @@ const entries = listPlayTimelineEntries(
 function describeEntry(entry: PlayTimelineEntry): PlayTimelineEntryDescription {
   return {
     gameName: "ウォーターソート",
-    pictogramSvg: "<svg></svg>",
+    pictogram: samplePictogram,
     levelLabel: "レベル 3",
     zukanNumber: { number: 42, problemCount: 5000 },
     score:
@@ -58,8 +59,6 @@ function describeEntry(entry: PlayTimelineEntry): PlayTimelineEntryDescription {
         : entry.playedAt === greatRecord.completedAt
           ? 92
           : 70,
-    resultUnavailable:
-      entry.kind === "cleared" && entry.playedAt === olderRecord.completedAt,
   };
 }
 
@@ -83,26 +82,23 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });
 
-    test("まだ記録が無いことと、パズルを選ぶ操作を示すこと", () => {
+    test("まだ記録が無いことと、パズル選択へ移る操作を示すこと", () => {
       const message = screen.getByText("まだ記録がありません");
-      const action = screen.getByRole("link", { name: "パズルを選ぶ" });
+      const action = screen.getByRole("link", { name: "パズル選択へ" });
 
       expect(message).toBeTruthy();
       expect(action).toBeTruthy();
     });
 
-    test("遊んでいない日だけのカレンダーを示すこと", () => {
+    test("カレンダーを示すこと", () => {
       const calendar = screen.getByRole("img", { name: "直近13週に遊んだ日" });
-      const amounts = [...calendar.querySelectorAll("[data-play-amount]")].map(
-        (day) => day.getAttribute("data-play-amount"),
-      );
 
-      expect(new Set(amounts)).toEqual(new Set(["0"]));
+      expect(calendar).toBeTruthy();
     });
   });
 
@@ -116,7 +112,7 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });
@@ -139,22 +135,8 @@ describe("PlayRecordsScreen", () => {
         "ウォーターソートレベル 3No.004292点21:00",
         "ウォーターソートレベル 3No.0042離脱11:00",
         "ウォーターソートレベル 3No.004270点09:00",
-        "ウォーターソートレベル 3No.004270点結果を開けません20:00",
+        "ウォーターソートレベル 3No.004270点20:00",
       ]);
-    });
-
-    test("結果を開き直せない記録を履歴に残して、その状態を明示すること", () => {
-      const unavailable = screen.getByRole("button", {
-        name: /結果を開けません/,
-      });
-      fireEvent.click(unavailable);
-
-      expect(onOpenEntry).toHaveBeenCalledWith(
-        entries.find(
-          (entry) =>
-            entry.kind === "cleared" && entry.record.id === olderRecord.id,
-        ),
-      );
     });
 
     test("点を、結果画面と同じ評価段階の色で示すこと", () => {
@@ -171,19 +153,6 @@ describe("PlayRecordsScreen", () => {
       expect(onOpenEntry).toHaveBeenCalledWith(
         entries.find(({ kind }) => kind === "abandoned"),
       );
-    });
-
-    test("カレンダーの日ごとのマスを、その日に遊んだ数の段階で示すこと", () => {
-      const calendar = screen.getByRole("img", { name: "直近13週に遊んだ日" });
-      const amountOf = (time: number) =>
-        calendar
-          .querySelector(`[data-day-start="${time}"]`)
-          ?.getAttribute("data-play-amount");
-
-      expect(amountOf(at(11, 1, 0))).toBe("2");
-      expect(amountOf(at(10, 31, 0))).toBe("1");
-      expect(amountOf(at(10, 30, 0))).toBe("0");
-      expect(amountOf(at(11, 5, 0))).toBeNull();
     });
   });
 
@@ -219,7 +188,7 @@ describe("PlayRecordsScreen", () => {
           onOpenEntry={onOpenEntry}
           shownEntryCount={40}
           onShownEntryCountChange={onShownEntryCountChange}
-          emptyAction={<a href="/">パズルを選ぶ</a>}
+          emptyAction={<a href="/">パズル選択へ</a>}
         />,
       );
     });

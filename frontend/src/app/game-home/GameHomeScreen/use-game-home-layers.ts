@@ -1,17 +1,10 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-/** ゲームのホームで開く層。チュートリアルは遊び方の中から、ほかは見出しのメニューから開く。 */
-export type GameHomeLayer =
-  | "howToPlay"
-  | "tutorial"
-  | "legend"
-  | "filter"
-  | "performance";
+export type GameHomeLayer = "legend" | "filter";
 
 export type GameHomeLayerControl = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** 層を寄せて出す、メニューのボタン。 */
   anchorRef: RefObject<HTMLButtonElement | null>;
 };
 
@@ -21,7 +14,6 @@ type GameHomeLayers = {
   changeLayerOpen: (layer: GameHomeLayer, open: boolean) => void;
 };
 
-/** 閉じた層の中か、行き先を失った位置にあるフォーカス。層の外の要素を押して閉じたときは、押した要素から動かさない。 */
 function isFocusLeftByLayer(): boolean {
   const active = document.activeElement;
   return (
@@ -31,15 +23,12 @@ function isFocusLeftByLayer(): boolean {
   );
 }
 
-/**
- * 見出しのメニューから開く層を1つずつ開き、閉じたらメニューのボタンへフォーカスを戻す。
- * 層はメニューのボタンを引き金として持たず、閉じても自分ではフォーカスを戻さないので、閉じた姿を描いたあとに戻す。
- */
 export function useGameHomeLayers(): GameHomeLayers {
   const [openLayer, setOpenLayer] = useState<GameHomeLayer | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const returnsFocusRef = useRef(false);
 
+  // 層はメニューのボタンを Trigger として持たないため、閉じた姿を描いたあとにフォーカスを戻す。
   useEffect(() => {
     if (openLayer === null && returnsFocusRef.current) {
       returnsFocusRef.current = false;

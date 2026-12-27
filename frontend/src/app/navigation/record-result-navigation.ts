@@ -1,15 +1,10 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useEffect } from "react";
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
+import { afterScreenTransition } from "@/lib/screen-transition";
 import { useNavigate } from "@/router";
 
-/**
- * 記録の結果画面へ移るので、結果を見たまま再読み込みしても、記録から結果画面を開き直し、次の問題が始まらない。
- *
- * 記録の保存成否に関係なく、プレイから独立した結果画面へ移る。
- * 保存失敗時の結果はブラウザ履歴の state から表示する。
- */
 export function useRecordResultNavigation(
   resultReached: boolean,
   record: PlayRecord | null,
@@ -23,10 +18,13 @@ export function useRecordResultNavigation(
     if (!resultReached || !record || !recordOutcome) {
       return;
     }
-    navigate("/puzzles/:game/result/:recordId", {
-      params: { game: record.gameId, recordId: record.id },
-      replace: true,
-      state: createRecordResultLocationState(recordOutcome, record),
+    // クリア済みのプレイを開き直すと、プレイ画面へ入る動きの途中で結果が決まる。動きの途中の行き来は捨てられるので、終わるまで待つ。
+    return afterScreenTransition(() => {
+      navigate("/puzzles/:game/result/:recordId", {
+        params: { game: record.gameId, recordId: record.id },
+        replace: true,
+        state: createRecordResultLocationState(recordOutcome, record),
+      });
     });
   }, [navigate, record, recordOutcome, resultReached]);
 

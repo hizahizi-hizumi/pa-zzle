@@ -10,28 +10,28 @@ import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
+import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
-import { POUR_ANIMATION_DURATION_MS } from "@/games/water-sort/ui/board/pour/pour-animation";
-import { WATER_SORT_BOTTLE_ASPECT_RATIO } from "@/games/water-sort/ui/board/WaterSortBoard";
+import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
+import { STANDARD_TUBE_ASPECT_RATIO } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { BottleSizeScope } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/BottleSizeScope";
 import { getBottleRowWidthRatio } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
 import { goalFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
-import { HowToPlayBoard } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
+import {
+  HOW_TO_PLAY_POUR_ROOM_RATIO,
+  HowToPlayBoard,
+} from "@/games/water-sort/ui/WaterSortHowToPlayDialog/HowToPlayBoard";
 import { onHowToPlayScroll } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/how-to-play-scroll";
+import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
-/** 始まりの盤面を見せておく間。どの色がどこに混ざっているかを読み取れる長さにする。 */
 const GOAL_START_HOLD_MS = 700;
 
-/**
- * 1手ずつ注ぎ始める間。前の手のボトルが元の場所へ戻り切ってから次の手を始め、動くボトルを1本ずつにする。
- * 2本を同時に動かすと、傾いたボトルや戻るボトルが重なって、どこからどこへ注いだのか追えないため。
- */
-const GOAL_POUR_INTERVAL_MS = POUR_ANIMATION_DURATION_MS + 100;
+/** 同時に動く試験管が重なると注ぎ元と注ぎ先を追いにくくなるため。 */
+const GOAL_POUR_GAP_MS = 100;
 
-/** 始まりの盤面から1手ずつ注いだ盤面。最後がゴールの盤面。 */
 const goalStates: readonly WaterSortState[] = listGoalStates();
 
 function listGoalStates(): WaterSortState[] {
@@ -43,9 +43,23 @@ function listGoalStates(): WaterSortState[] {
   return states;
 }
 
+const goalPourStartTimes: readonly number[] = listGoalPourStartTimes();
+
+function listGoalPourStartTimes(): number[] {
+  const times: number[] = [];
+  let next = GOAL_START_HOLD_MS;
+  goalFigure.moves.forEach((move, index) => {
+    times.push(next);
+    const before = goalStates[index]?.[move.destinationBottleIndex] ?? [];
+    const after = goalStates[index + 1]?.[move.destinationBottleIndex] ?? [];
+    next +=
+      getPourTiming(after.length - before.length).durationMs + GOAL_POUR_GAP_MS;
+  });
+  return times;
+}
+
 const pourCount = goalFigure.moves.length;
 
-/** 盤面を `step` 手目まで注いだ姿にする、本番の盤面への操作の知らせ。0手目は知らせない。 */
 function getPourOperation(
   step: number,
   playCount: number,
@@ -67,21 +81,22 @@ function getPourOperation(
   };
 }
 
-/**
- * ボトルの幅。置き場所の幅に5本と間が収まり、高さ（広い画面で渡される）に、注ぐ動きの余白・ボトル・見せ直すボタンの段と、
- * 遊び方の層が盤面の下に置くボタンの段が収まる大きさにし、例のボトルより大きくしない。
- */
+const playScene = getPlaySceneAttributes(waterSortGroundDesign);
+
+/** 試験管の幅を 1 とした、左右と下の地の余白。 */
+const GOAL_GROUND_MARGIN_RATIO = 0.3;
+const goalGroundMargin = `calc(var(--water-sort-figure-bottle) * ${GOAL_GROUND_MARGIN_RATIO})`;
+const goalGroundStyle: CSSProperties = {
+  ...playScene.style,
+  paddingInline: goalGroundMargin,
+  paddingBottom: goalGroundMargin,
+};
+
+/** 地の余白と再生・下部ボタンの段まで置き場所に収める。 */
 const goalSizeStyle = {
-  "--water-sort-figure-bottle": `min(calc(100cqw / ${getBottleRowWidthRatio(goalFigure.start.length)}), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${2 + 1 / WATER_SORT_BOTTLE_ASPECT_RATIO}), var(--water-sort-example-bottle))`,
+  "--water-sort-figure-bottle": `min(calc(100cqw / (${getBottleRowWidthRatio(goalFigure.start.length)} + ${GOAL_GROUND_MARGIN_RATIO * 2})), calc((100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px)) / ${HOW_TO_PLAY_POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO + GOAL_GROUND_MARGIN_RATIO}), var(--water-sort-example-bottle))`,
 } as CSSProperties;
 
-/**
- * 入口のゴールの盤面。開いたときに1回、始まりの盤面から本番と同じ注ぐ動きで1手ずつ注いでそろえ、最後の手で本番の完成の動きを返す。音は鳴らさない。
- * 注いでいる途中に盤面を押すか、盤面を含む領域を送ると、残りを飛ばして、そろえ終えた最後の姿をすぐ見せる。
- * そろえ終えた後は、見せ直すボタンを出す。見せ直すのはこのボタンだけにする。
- * 盤面の外枠を置き場所に直接置き、遊び方の層が下に置くボタンを盤面と同じ幅にする。
- * 動きを減らす設定では、始まりの盤面を短く見せてから、ゴールの盤面を動かさずに見せる。
- */
 export function GoalPlayback() {
   const [playCount, setPlayCount] = useState(0);
   const [step, setStep] = useState(0);
@@ -94,7 +109,6 @@ export function GoalPlayback() {
     setSettled(true);
   }, []);
 
-  // 注いでいく間合いはタイマーで刻む。見せ直すたびに刻み直すので、見せ直した回数で張り直す。
   // biome-ignore lint/correctness/useExhaustiveDependencies: 見せ直した回数は、刻み直す合図としてだけ使う
   useEffect(() => {
     if (settled || skipped) {
@@ -110,14 +124,9 @@ export function GoalPlayback() {
         }, GOAL_START_HOLD_MS),
       );
     } else {
-      for (let next = 1; next <= pourCount; next += 1) {
-        timers.push(
-          window.setTimeout(
-            () => setStep(next),
-            GOAL_START_HOLD_MS + (next - 1) * GOAL_POUR_INTERVAL_MS,
-          ),
-        );
-      }
+      goalPourStartTimes.forEach((startMs, index) => {
+        timers.push(window.setTimeout(() => setStep(index + 1), startMs));
+      });
     }
     return () => {
       for (const timer of timers) {
@@ -149,7 +158,14 @@ export function GoalPlayback() {
       <div style={goalSizeStyle}>
         <HowToPlayGoalFrame
           board={
-            <div role="img" aria-label="ゴールの盤面">
+            // HowToPlayGoalFrame が盤面の箱に斜めの境目を重ね、右端に再生ボタンを揃えるので、地も余白も箱に含める。
+            <div
+              {...playScene}
+              role="img"
+              aria-label="ゴールの盤面"
+              className="bg-play-ground"
+              style={goalGroundStyle}
+            >
               <HowToPlayBoard
                 ref={boardRef}
                 size="goal"
@@ -173,6 +189,6 @@ export function GoalPlayback() {
 
 export const _private = {
   GOAL_START_HOLD_MS,
-  GOAL_POUR_INTERVAL_MS,
+  goalPourStartTimes,
   getPourOperation,
 };

@@ -9,7 +9,6 @@ import {
 import type { MinesweeperProblem } from "@/games/minesweeper/problem/problem";
 import { getMinesweeperCellCount } from "@/games/minesweeper/puzzle/board";
 
-/** 難易度特徴と比べるための盤面規模の指標。 */
 export type MinesweeperScaleMetrics = {
   cellCount: number;
   mineCount: number;
@@ -19,12 +18,6 @@ export type MinesweeperScaleMetrics = {
   safeCellCountToReveal: number;
 };
 
-/**
- * 人間向け推論モデルで解き切った経過から求めた特徴。
- * 発見数はラウンドごとの「その段階で確定を与える最小の制約集合」の数で、1のラウンドは進め方が1通りしかない隘路を表す。
- * 初期開示だけで解き終わっている問題ではラウンドが無いため、ラウンドから求める値は `null` になる。
- * `containmentEquivalentRoundCount` から `chainedGroupRoundCount` までは、PZL-003「難易度」の手の分け方で難易度2〜5の手に当たるラウンドの数。
- */
 export type MinesweeperHumanSolveFeatures = {
   highestDeductionLevel: MinesweeperDeductionLevel | null;
   roundCountByDeductionLevel: Readonly<
@@ -46,11 +39,6 @@ export type MinesweeperHumanSolveFeatures = {
   chainedGroupRoundCount: number;
 };
 
-/**
- * - `analyzed`: 人間向け推論モデルで推測なしに解き切れた。
- * - `unsupported`: 推測は不要だが人間向け推論モデルの範囲外（`technique-limit`）か、計算量上限で評価できない（`computation-limit`）。
- * - `invalid`: 可視情報だけでは確定できない局面が残り、推測が必要（問題として成立しない）。
- */
 export type MinesweeperDifficultyAnalysis =
   | {
       status: "analyzed";

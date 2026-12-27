@@ -63,8 +63,8 @@ describe("readTakuzuLineKnowledge", () => {
 describe("isTakuzuLinePatternConsistent", () => {
   const knowledge = readTakuzuLineKnowledge(["a", null, "b", null]);
   const cases = [
-    ["置かれたタイルと一致する並び", 0b0100, true],
-    ["置かれたタイルと食い違う並び", 0b0011, false],
+    ["入っている数字と一致する並び", 0b0100, true],
+    ["入っている数字と食い違う並び", 0b0011, false],
   ] as const;
 
   test.each(cases)("%s を判定できること", (_, pattern, expected) => {

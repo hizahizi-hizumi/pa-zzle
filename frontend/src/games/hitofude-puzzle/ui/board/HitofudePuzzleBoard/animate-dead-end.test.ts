@@ -8,7 +8,6 @@ import {
   hitofudePuzzleFigureParts,
 } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
 
-/** 先端（2）から延ばせるマスが無い 3×3 の盤面。 */
 const board = parseHitofudePuzzleBoard(["S . .", ". . .", ". . ."]);
 const path = [0, 1, 4, 5, 2];
 
@@ -42,7 +41,7 @@ describe("animateDeadEnd", () => {
     figure = container.querySelector("svg")!;
   });
 
-  test("先端の輪だけを動かすこと", () => {
+  test("先端の丸だけを動かすこと", () => {
     animateDeadEnd(figure);
 
     expect(animatedElements).toEqual([

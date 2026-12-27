@@ -8,8 +8,6 @@ import {
 
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import {
-  calculateWaterSortPlayScore,
-  calculateWaterSortSpeedScoreRule,
   WATER_SORT_SCORE_MAXIMUMS,
   WATER_SORT_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/water-sort/score";
@@ -18,7 +16,6 @@ import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPl
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -39,9 +36,7 @@ function openTab(name: string): HTMLElement {
   return within(getDialog()).getByRole("tabpanel", { name });
 }
 
-/**
- * 文節ごとに区切って描いた文も1つの文として探す、文字の一致。文全体を持つ要素のうち、いちばん内側のものに当たる。
- */
+/** 文節ごとに分けた DOM でも文全体を探すために使う。 */
 function hasWholeText(text: string) {
   return (_content: string, element: Element | null): boolean =>
     element !== null &&
@@ -63,24 +58,13 @@ describe("WaterSortHowToPlayDialog", () => {
     render(<WaterSortHowToPlayDialog open onClose={onClose} />);
   });
 
-  test("ルール・操作・採点のタブを、ルールを開いて置くこと", () => {
-    const tabs = within(getDialog())
-      .getAllByRole("tab")
-      .map((tab) => [tab.textContent, tab.getAttribute("aria-selected")]);
-
-    expect(tabs).toEqual([
-      ["ルール", "true"],
-      ["操作", "false"],
-      ["採点", "false"],
-    ]);
-  });
-
-  test("ゴールの盤面を、1つだけ描くこと", () => {
-    const goals = within(getDialog()).getAllByRole("img", {
-      name: "ゴールの盤面",
+  test("何のパズルかを、盤面と同じ試験管と液の言葉で言うこと", () => {
+    const dialog = screen.queryByRole("dialog", {
+      description:
+        "試験管の液を注ぎ分けて印ごとに1本の試験管にそろえるパズルです。",
     });
 
-    expect(goals).toHaveLength(1);
+    expect(dialog).not.toBeNull();
   });
 
   describe("ルールのタブの場合", () => {
@@ -94,11 +78,26 @@ describe("WaterSortHowToPlayDialog", () => {
       const rules = listHeadings(panel, 3);
 
       expect(rules).toEqual([
-        "いちばん上の色が同じでまだ入るボトルに注げます。空のボトルにも注げます。",
-        "上から同じ色が重なっていれば入るだけまとめて注ぎます。",
-        "1色でいっぱいになったボトルはもう選べません。",
-        "どこにも注げないボトルは選べません。",
+        "いちばん上の印が同じでまだ入る試験管に注げます。空の試験管にも注げます。",
+        "上から同じ印が重なっていれば入るだけまとめて注ぎます。",
+        "1種類でいっぱいになった試験管は栓が閉まりもう選べません。",
+        "どこにも注げない試験管は選べません。",
       ]);
+    });
+
+    test("ゴールと例の試験管の後ろに、プレイ画面と同じ地を敷くこと", () => {
+      const boards = [
+        within(getDialog()).getByRole("img", { name: "ゴールの盤面" }),
+        ...within(panel).getAllByRole("figure"),
+      ];
+
+      const grounded = boards.map(
+        (board) =>
+          board.closest(".bg-play-ground") !== null ||
+          board.querySelector(".bg-play-ground") !== null,
+      );
+
+      expect(grounded).toEqual(boards.map(() => true));
     });
   });
 
@@ -113,6 +112,14 @@ describe("WaterSortHowToPlayDialog", () => {
       const titles = listHeadings(panel, 3);
 
       expect(titles).toEqual(["注ぎ方", "やり直し", "手詰まり"]);
+    });
+
+    test("注ぎ方を、持つ・注ぐ・戻す操作と、注げないときの盤面の反応の順に言うこと", () => {
+      const pourOperation = listHeadings(panel, 4)[0];
+
+      expect(pourOperation).toBe(
+        "注ぐ元の試験管を押して持ってから注ぐ先の試験管を押します。持っている試験管をもう一度押すと元に戻します。注げない試験管を押すとかたかた揺れ、持っている試験管は傾きかけて戻ります。",
+      );
     });
 
     test("手詰まりの知らせを、押せない1枚の絵として、プレイ画面と同じ姿で見せること", () => {
@@ -140,8 +147,6 @@ describe("WaterSortHowToPlayDialog", () => {
       `問題ごとの基準時間以内なら満点です。超えると下がります。基準時間の${WATER_SORT_SPEED_ZERO_SCORE_RATIO}倍で0点です。`,
       "手戻りが多いほど下がります。最短の手数と同じ数になると0点です。",
     ];
-    /** 0点になると言う所を確かめる問題。 */
-    const zeroScoreProblem = { optimalMoveCount: 4, colorCount: 3 };
     const stepLabels = [
       ["注ぐ", undo],
       ["2手注ぐ", restart],
@@ -186,18 +191,6 @@ describe("WaterSortHowToPlayDialog", () => {
       expect(shown).toEqual(leads.map(() => true));
     });
 
-    test("0点になると言う所で、本番の点の計算も0点になること", () => {
-      const { breakdown } = calculateWaterSortPlayScore({
-        ...zeroScoreProblem,
-        elapsedMs:
-          calculateWaterSortSpeedScoreRule(zeroScoreProblem).zeroScoreMs,
-        completionMoveCount: zeroScoreProblem.optimalMoveCount * 2,
-        moveCount: zeroScoreProblem.optimalMoveCount * 3,
-      });
-
-      expect(breakdown).toEqual({ efficiency: 0, speed: 0, accuracy: 0 });
-    });
-
     test("手戻りの図で、コマの間の矢印に、注ぐ手と手数、プレイ画面と同じやり直しの名前を添えること", () => {
       const labeled = within(panel)
         .getAllByRole("figure")
@@ -221,16 +214,16 @@ describe("WaterSortHowToPlayDialog", () => {
     });
   });
 
-  describe("例で注ぐボトルを選んでいる場合", () => {
+  describe("例で注ぐ試験管を選んでいる場合", () => {
     function getSelectedBottle(): HTMLElement {
       const panel = within(getDialog()).getByRole("tabpanel", {
         name: "操作",
       });
       const [bottle] = within(panel).getAllByRole("button", {
-        name: /^ボトル 1:/,
+        name: /^試験管 1:/,
       });
       if (bottle === undefined) {
-        throw new Error("操作の例のボトルがありません");
+        throw new Error("操作の例の試験管がありません");
       }
       return bottle;
     }

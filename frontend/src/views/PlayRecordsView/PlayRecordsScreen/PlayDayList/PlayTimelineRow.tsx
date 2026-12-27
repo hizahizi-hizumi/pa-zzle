@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
-import { GamePictogram } from "@/components/GamePictogram";
+import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { getGameResultStyle } from "@/components/game-result-style";
 import {
   Item,
@@ -30,21 +30,15 @@ function PlayTimelineRowContent({
   describeEntry,
   onOpen,
 }: PlayTimelineRowProps) {
-  const {
-    gameName,
-    pictogramSvg,
-    levelLabel,
-    zukanNumber,
-    score,
-    resultUnavailable,
-  } = describeEntry(entry);
+  const { gameName, pictogram, levelLabel, zukanNumber, score } =
+    describeEntry(entry);
 
   return (
-    <Item asChild variant="outline" size="sm" className="w-full">
+    <Item asChild size="sm" className="w-full">
       <button type="button" onClick={() => onOpen(entry)}>
         <ItemMedia>
-          <span className="size-8">
-            <GamePictogram svg={pictogramSvg} />
+          <span className="size-10">
+            <GamePictogramPlate source={pictogram} />
           </span>
         </ItemMedia>
         <ItemContent className="min-w-0">
@@ -68,16 +62,13 @@ function PlayTimelineRowContent({
             {entry.kind === "abandoned" ? (
               <span>離脱</span>
             ) : (
-              <>
-                {score !== null && (
-                  <span
-                    className={`font-semibold ${getGameResultStyle(getGameResultLevel(score)).scoreClassName}`}
-                  >
-                    {playScoreMetricPresentation.formatValue(score)}
-                  </span>
-                )}
-                {resultUnavailable && <span>結果を開けません</span>}
-              </>
+              score !== null && (
+                <span
+                  className={`font-semibold ${getGameResultStyle(getGameResultLevel(score)).scoreClassName}`}
+                >
+                  {playScoreMetricPresentation.formatValue(score)}
+                </span>
+              )
             )}
           </ItemDescription>
         </ItemContent>

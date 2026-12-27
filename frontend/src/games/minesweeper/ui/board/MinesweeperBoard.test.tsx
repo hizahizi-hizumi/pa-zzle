@@ -7,7 +7,7 @@ import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard"
 describe("MinesweeperBoard", () => {
   const cells: readonly MinesweeperVisibleCell[] = [
     { state: "hidden" },
-    { state: "revealed", adjacentMineCount: 1 },
+    { state: "revealed", adjacentMineCount: 1, settled: false },
     { state: "hidden" },
     { state: "hidden" },
   ];
@@ -99,52 +99,30 @@ describe("MinesweeperBoard", () => {
     expect(onToggleFlag).not.toHaveBeenCalled();
   });
 
-  test("盤面の立体表現を維持して未開示マスを操作できること", () => {
-    render(
-      <MinesweeperBoard
-        rows={2}
-        columns={2}
-        cells={cells}
-        mode="reveal"
-        interactionDisabled={false}
-        onRevealCell={onRevealCell}
-        onToggleFlag={onToggleFlag}
-        onChordCell={onChordCell}
-      />,
-    );
-    const hiddenCell = screen.getByLabelText("マス 1 未開示");
+  describe("旗と地雷が見えている場合", () => {
+    beforeEach(() => {
+      render(
+        <MinesweeperBoard
+          rows={1}
+          columns={2}
+          cells={[{ state: "flagged" }, { state: "mine" }]}
+          mode="reveal"
+          interactionDisabled={false}
+          onRevealCell={onRevealCell}
+          onToggleFlag={onToggleFlag}
+          onChordCell={onChordCell}
+        />,
+      );
+    });
 
-    fireEvent.click(hiddenCell);
+    test.each([
+      ["旗", "マス 1 旗"],
+      ["地雷", "マス 2 地雷"],
+    ])("%sのマスに名前を付け、数字ではなく絵を出すこと", (_, name) => {
+      const cell = screen.getByRole("button", { name });
 
-    expect(hiddenCell.className).toContain("rounded-[4px]");
-    expect(onRevealCell).toHaveBeenCalledWith(0);
-  });
-});
-
-describe("立体盤面の駒", () => {
-  const cells: readonly MinesweeperVisibleCell[] = [
-    { state: "flagged" },
-    { state: "mine" },
-  ];
-
-  test("旗と地雷を専用の形で描き設置した旗を揺らさないこと", () => {
-    render(
-      <MinesweeperBoard
-        rows={1}
-        columns={2}
-        cells={cells}
-        mode="reveal"
-        interactionDisabled={false}
-        onRevealCell={vi.fn()}
-        onToggleFlag={vi.fn()}
-        onChordCell={vi.fn()}
-      />,
-    );
-    const flagCell = screen.getByLabelText("マス 1 旗");
-    const mineCell = screen.getByLabelText("マス 2 地雷");
-
-    expect(flagCell.querySelector("svg path[d^='M10 5']")).not.toBeNull();
-    expect(mineCell.querySelector("svg circle[cx='16']")).not.toBeNull();
-    expect(flagCell.className).not.toContain("active:brightness");
+      expect(cell.querySelector("svg")).not.toBeNull();
+      expect(cell.textContent).toBe("");
+    });
   });
 });

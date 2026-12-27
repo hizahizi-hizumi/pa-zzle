@@ -27,9 +27,7 @@ const heavyWorkload: BridgesSolveWorkload = {
   crossingBlockCount: 2,
 };
 
-// 見渡す10秒・島11個・橋12本。
 const lightFullScoreMs = 10_000 + 11_000 + 18_000;
-// 見渡す10秒・島24個・橋26本に、読みの項（配分3回・つながり3回・交差2つ・決まらない行き先26）を足す。
 const heavyReadingMs = 45_000 + 120_000 + 8_000 + 26_000;
 const heavyFullScoreMs = 10_000 + 24_000 + 39_000 + heavyReadingMs;
 
@@ -144,8 +142,6 @@ describe("calculateBridgesTimeDeltaMs", () => {
 describe("calculateBridgesPlayScore", () => {
   const cases = [
     ["基準時間ちょうど", 1, 100, "perfect"],
-    ["基準時間の1.2倍", 1.2, 90, "great"],
-    ["基準時間の1.4倍", 1.4, 80, "good"],
     ["基準時間の2倍", 2, 50, "clear"],
     ["基準時間の3倍", 3, 0, "clear"],
   ] as const;

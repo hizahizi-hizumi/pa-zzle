@@ -21,10 +21,9 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_EXIT_INTERVAL_MS, goalStates } = _private;
 
-/** 本番の盤面部品が描く車の読み上げ名と、走り去る動きを付けた車か。 */
 function readGoalCars(): { name: string | null; exiting: boolean }[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
-    .queryAllByRole("button")
+    .queryAllByLabelText(/向きの車/)
     .map((car) => ({
       name: car.getAttribute("aria-label"),
       exiting: [...car.classList].some((name) =>
@@ -33,7 +32,6 @@ function readGoalCars(): { name: string | null; exiting: boolean }[] {
     }));
 }
 
-/** 本番の盤面部品と同じ書き方の、車の読み上げ名。 */
 function describeVehicle(vehicleId: string): string {
   const vehicle = goalFigure.board.vehicles.find(({ id }) => id === vehicleId);
   if (!vehicle) {
@@ -42,16 +40,18 @@ function describeVehicle(vehicleId: string): string {
   return `${vehicle.orientation === "horizontal" ? "横向き" : "縦向き"}の車 行${vehicle.row + 1} 列${vehicle.column + 1}`;
 }
 
-/** `step` 台出した後の、止まっている車と走り去っている車の読み上げ名。 */
 function expectedCars(step: number): { name: string; exiting: boolean }[] {
   const remaining = goalStates[step]?.remainingVehicleIds ?? [];
   const exitingId = goalFigure.moves[step - 1]?.vehicleId;
-  return goalFigure.board.vehicles
-    .filter(({ id }) => remaining.includes(id) || id === exitingId)
-    .map(({ id }) => ({
+  const parkedIds = goalFigure.board.vehicles
+    .map(({ id }) => id)
+    .filter((id) => remaining.includes(id));
+  return [...parkedIds, ...(exitingId === undefined ? [] : [exitingId])].map(
+    (id) => ({
       name: describeVehicle(id),
       exiting: id === exitingId,
-    }));
+    }),
+  );
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -70,8 +70,8 @@ function advance(ms: number): void {
   });
 }
 
-const lastExitAt =
-  GOAL_START_HOLD_MS + (goalFigure.moves.length - 1) * GOAL_EXIT_INTERVAL_MS;
+const exitCount = goalFigure.moves.length;
+const lastExitAt = GOAL_START_HOLD_MS + (exitCount - 1) * GOAL_EXIT_INTERVAL_MS;
 
 afterEach(() => {
   cleanup();
@@ -81,7 +81,7 @@ afterEach(() => {
 describe("GoalPlayback", () => {
   describe("動きを減らす設定でない場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(false);
       render(<GoalPlayback />);
     });
@@ -94,16 +94,20 @@ describe("GoalPlayback", () => {
       expect(replayDisabled).toBe(true);
     });
 
-    test("1台ずつ、本番の遷移で出せる車を本番の走り去る動きで出していくこと", () => {
-      const seen: ReturnType<typeof readGoalCars>[] = [];
-      for (let step = 1; step <= goalFigure.moves.length; step += 1) {
-        advance(step === 1 ? GOAL_START_HOLD_MS : GOAL_EXIT_INTERVAL_MS);
-        seen.push(readGoalCars());
-      }
+    test("始まりの盤面を見せた後、1台目を本番の走り去る動きで出すこと", () => {
+      advance(GOAL_START_HOLD_MS);
 
-      expect(seen).toEqual(
-        goalFigure.moves.map((_, index) => expectedCars(index + 1)),
-      );
+      const cars = readGoalCars();
+
+      expect(cars).toEqual(expectedCars(1));
+    });
+
+    test("最後の車を出す時刻に、最後の車だけを本番の走り去る動きで出すこと", () => {
+      advance(lastExitAt);
+
+      const cars = readGoalCars();
+
+      expect(cars).toEqual(expectedCars(exitCount));
     });
 
     describe("出している途中の場合", () => {
@@ -151,7 +155,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       render(<GoalPlayback />);
     });
@@ -171,5 +175,27 @@ describe("GoalPlayback", () => {
       expect(cars).toEqual([]);
       expect(replayDisabled).toBe(false);
     });
+  });
+});
+
+describe("goalStates", () => {
+  const expectedRemaining = goalFigure.moves.map((_, index) =>
+    goalFigure.board.vehicles
+      .map(({ id }) => id)
+      .filter(
+        (id) =>
+          !goalFigure.moves
+            .slice(0, index + 1)
+            .some(({ vehicleId }) => vehicleId === id),
+      ),
+  );
+
+  test("始まりの盤面から、手の順に1台ずつ出した盤面を並べ、最後を空の駐車場にすること", () => {
+    const remaining = goalStates
+      .slice(1)
+      .map(({ remainingVehicleIds }) => [...remainingVehicleIds].sort());
+
+    expect(remaining).toEqual(expectedRemaining.map((ids) => [...ids].sort()));
+    expect(remaining.at(-1)).toEqual([]);
   });
 });

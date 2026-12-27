@@ -17,7 +17,6 @@ import {
   type IceFloorMazeStateGraph,
 } from "@/games/ice-floor-maze/puzzle/state-graph";
 
-/** ゴールで止まった状態への最短の手順のうち、各手で上・右・下・左の順に先の向きを選んだもの。 */
 function findFirstShortestSolution(
   graph: IceFloorMazeStateGraph,
   goal: number,
@@ -99,10 +98,7 @@ const stepByDirection = {
   left: [-1, 0],
 } as const satisfies Record<IceFloorMazeDirection, readonly [number, number]>;
 
-/**
- * 研究用 Python の slow_moves と同じ、盤面の文字と塊のあるマスを1マスずつ書き換える独立の実装。
- * 崩れたもろい岩は `.`、割れた薄い氷は `w`、押し出した雪は `.`、雪山は `P`。動けなければ `null`。
- */
+/** 研究用 Python の slow_moves を参照する、プレイ実装とは独立した比較用の実装。 */
 function slideOneCellAtATime(
   board: IceFloorMazeBoard,
   grid: readonly string[],
@@ -189,8 +185,6 @@ function slideOneCellAtATime(
 }
 
 describe("exploreIceFloorMazeStates", () => {
-  // 0 c 2 3 b 5
-  // 6 7 8 9 # 11
   const board = parseIceFloorMazeBoard([".c..b.", "....#."]);
   const origin = createIceFloorMazeInitialState(board, 0);
 

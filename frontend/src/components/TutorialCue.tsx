@@ -1,42 +1,75 @@
 import { Check, Pointer } from "lucide-react";
+import type { CSSProperties, ReactNode } from "react";
 
+import {
+  TutorialCueRouteHand,
+  type TutorialCueRoutePoint,
+} from "@/components/TutorialCue/TutorialCueRouteHand";
 import { cn } from "@/lib/utils";
 
-/** 指の印。覆い（`TutorialFocusScrim`）が、指の所も覆いから抜くために探す。 */
 export const TUTORIAL_CUE_HAND_ATTRIBUTE = "data-tutorial-cue-hand";
 
 export type TutorialCueSwipeDirection = "up" | "down" | "left" | "right";
 
-/**
- * - `mark`: 次に押す所の印。`recallId` は印の無い所が押されるたびに変え、変わると印の線を短く濃くして戻す。押されていなければ `null`。
- * - `pointer`: 次に押す所を、輪郭の印に加えて、押すしぐさをする指で指す。`recallId` は `mark` と同じ。
- *   `placement` は指を置く所。`below`（既定）は押す物のすぐ下から下の縁を指す。`center` は押す物の中央を指し、下に別の物が詰まっているマス目で使う。
- *   `swipe` はスワイプで動かす物に渡す向き。指が押すしぐさの代わりに、その向きへ滑るしぐさを繰り返す。
- *   `outlined` を `false` にすると、輪郭の印を描かず指だけを出す。動かす物と着く所が別で、着く所に `mark` を付けるときに、印を1つにするために使う。
- * - `acknowledgement`: 本番に同じ合図が無いときの、手が成立した瞬間の応え。`id` が変わるとやり直す。
- * - `achievement`: 本番に同じ合図が無いときの、盤面の一部を仕上げたことへの応え。
- */
-type TutorialCueProps =
-  | { kind: "mark"; recallId: number | null }
-  | {
-      kind: "pointer";
-      recallId: number | null;
-      placement?: "below" | "center";
-      swipe?: TutorialCueSwipeDirection;
-      outlined?: boolean;
-    }
-  | { kind: "acknowledgement"; id: number }
-  | { kind: "achievement" };
+/** 指がなぞって着く所の、始めの所からのずれ。CSS の長さで渡す。 */
+export type TutorialCueTraceOffset = { x: string; y: string };
 
-/** 押す物の形に沿わせるため、置き場所の要素いっぱいに、その要素と同じ角丸で描く。 */
+type TutorialCuePointerMotion =
+  | {
+      swipe?: TutorialCueSwipeDirection;
+      /** 滑る長さを、印の枠いくつ分かで表した数。着く所の印まで届かせるときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+      swipeSpan?: number;
+      traceTo?: undefined;
+      route?: undefined;
+    }
+  | {
+      swipe?: undefined;
+      swipeSpan?: undefined;
+      /** 渡すと、指が始めの所からここまでなぞる。縦と横に同時に動かすときに渡す。動きを減らす設定では、始める所を指したままにする。 */
+      traceTo?: TutorialCueTraceOffset;
+      route?: undefined;
+    }
+  | {
+      swipe?: undefined;
+      swipeSpan?: undefined;
+      traceTo?: undefined;
+      /** 印の置き場所から始まる折れ曲がった道を、指でなぞって見せる。動きがやり直されないよう、同じ道の間は同じ配列を渡す。 */
+      route: readonly TutorialCueRoutePoint[];
+    };
+
+type TutorialCuePointerProps = {
+  kind: "pointer";
+  recallId: number | null;
+  placement?: "below" | "center";
+  outlined?: boolean;
+} & TutorialCuePointerMotion;
+
+type TutorialCueKindProps =
+  | { kind: "mark"; recallId: number | null }
+  | TutorialCuePointerProps
+  | { kind: "acknowledgement"; id: number }
+  | {
+      kind: "achievement";
+      /** `corner` は、上の縁の中央に数字や上の物がある所で、それを隠さないよう右上の角に置く。 */
+      placement?: "edge" | "corner";
+    };
+
+export type TutorialCueGround = "theme" | "dark" | "light";
+
+type TutorialCueProps = TutorialCueKindProps & { ground?: TutorialCueGround };
+
+const groundClassNames = {
+  dark: "contents rounded-[inherit] [--foreground:rgb(255_255_255/0.92)]",
+  light:
+    "contents rounded-[inherit] [--background:oklch(1_0_0)] [--foreground:oklch(0.145_0_0)] [--ring:oklch(0.4_0_0)]",
+} as const satisfies Record<Exclude<TutorialCueGround, "theme">, string>;
+
 const fillPlacementClassName =
   "pointer-events-none absolute inset-0 rounded-[inherit]";
 
-/** 動きを減らす設定でも、位置や大きさを変えないので同じに見せる。 */
 const fadeAwayClassName =
   "fill-mode-forwards animate-out fade-out-0 delay-(--duration-slow) duration-(--duration-slow) ease-standard";
 
-/** 指が滑る向き。滑る長さは、向きが読み取れて、隣の物まで届かない長さにする。動きを減らす設定では、滑った先に指を止めて向きを示す。 */
 const swipeClassNames = {
   up: "[--tutorial-swipe-y:-2.25rem] motion-reduce:-translate-y-9",
   down: "[--tutorial-swipe-y:2.25rem] motion-reduce:translate-y-9",
@@ -44,21 +77,111 @@ const swipeClassNames = {
   right: "[--tutorial-swipe-x:2.25rem] motion-reduce:translate-x-9",
 } as const satisfies Record<TutorialCueSwipeDirection, string>;
 
-/**
- * チュートリアルの印と合図。
- * どこまで囲むかと角丸は押す物の形からゲームが決め、置き場所の要素に持たせる。
- *
- * 盤面部品は、押す物（マス・タイルなど）の中に `relative` で角丸を持つ置き場所を置き、その中にこの部品を描く。
- *
- * ```tsx
- * <button type="button" className="relative rounded-md">
- *   {face}
- *   {cue?.kind === "hint" && <TutorialCue kind="mark" recallId={cue.recallId} />}
- *   {cue?.kind === "fitted" && <TutorialCue kind="acknowledgement" id={cue.id} />}
- * </button>
- * ```
- */
-export function TutorialCue(props: TutorialCueProps) {
+const swipeOffsets = {
+  up: { property: "--tutorial-swipe-y", frameLength: "-100cqh" },
+  down: { property: "--tutorial-swipe-y", frameLength: "100cqh" },
+  left: { property: "--tutorial-swipe-x", frameLength: "-100cqw" },
+  right: { property: "--tutorial-swipe-x", frameLength: "100cqw" },
+} as const satisfies Record<
+  TutorialCueSwipeDirection,
+  { property: string; frameLength: string }
+>;
+
+/** 指の動く長さを、滑る向きの決まった長さのほかで決めるときの値。 */
+function getPointerMotionStyle({
+  swipe,
+  swipeSpan,
+  traceTo,
+}: TutorialCuePointerMotion): CSSProperties | undefined {
+  if (traceTo) {
+    return {
+      "--tutorial-swipe-x": traceTo.x,
+      "--tutorial-swipe-y": traceTo.y,
+    } as CSSProperties;
+  }
+  if (swipe && swipeSpan !== undefined) {
+    const { property, frameLength } = swipeOffsets[swipe];
+    return {
+      [property]: `calc(${swipeSpan} * ${frameLength})`,
+    } as CSSProperties;
+  }
+  return undefined;
+}
+
+export function TutorialCue({ ground = "theme", ...props }: TutorialCueProps) {
+  const cue = renderCue(props);
+  if (ground === "theme") {
+    return cue;
+  }
+  // 置き場所の角丸を受け継いで描く印のために、包みも角丸を受け継ぐ。
+  return <span className={groundClassNames[ground]}>{cue}</span>;
+}
+
+function renderPointer(props: TutorialCuePointerProps): ReactNode {
+  const moves = props.swipe !== undefined || props.traceTo !== undefined;
+  // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで薄く分かれないよう、指の所も丸く抜く。
+  const handAttribute = { [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" };
+  const icon = (
+    <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
+  );
+  // 指先で、下の縁の中央か、押す物の中央を指す。指先はアイコンの中央より少し左にある。
+  const pointer = (
+    <span
+      key={`pointer-${props.recallId}`}
+      aria-hidden="true"
+      data-tutorial-cue="pointer"
+      data-placement={props.placement ?? "below"}
+      data-swipe={props.swipe}
+      className={cn(
+        "pointer-events-none absolute z-10 -ml-3.5 flex size-8 origin-top",
+        // 中を指すときは、置いた物を隠さないよう、中央より右下に指先を置く。
+        props.placement === "center"
+          ? "top-[60%] left-[60%]"
+          : "top-full left-1/2",
+        props.recallId !== null &&
+          "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
+      )}
+    >
+      {props.route ? (
+        <TutorialCueRouteHand
+          {...handAttribute}
+          route={props.route}
+          className="flex size-8"
+        >
+          {icon}
+        </TutorialCueRouteHand>
+      ) : (
+        <span
+          {...handAttribute}
+          className={cn(
+            "flex size-8 motion-reduce:animate-none",
+            moves ? "animate-tutorial-swipe" : "animate-tutorial-tap",
+            props.swipe &&
+              props.swipeSpan === undefined &&
+              swipeClassNames[props.swipe],
+          )}
+          style={getPointerMotionStyle(props)}
+        >
+          {/* 中央の丸い波紋は、盤面の丸いタイルなどに見えるため出さない。 */}
+          {props.placement !== "center" && !moves && (
+            <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
+          )}
+          {icon}
+        </span>
+      )}
+    </span>
+  );
+  return props.swipeSpan === undefined && props.route === undefined ? (
+    pointer
+  ) : (
+    // 印の枠の大きさを、滑る長さと通る所の単位にする。
+    <span className="pointer-events-none absolute inset-0 z-10 [container-type:size]">
+      {pointer}
+    </span>
+  );
+}
+
+function renderCue(props: TutorialCueKindProps): ReactNode {
   switch (props.kind) {
     case "mark":
     case "pointer":
@@ -88,7 +211,6 @@ export function TutorialCue(props: TutorialCueProps) {
                 />
               )}
               {props.recallId !== null && (
-                // 印の無い所を押したことへの応えが見落とされないよう、外から印へ輪を寄せて、目を印へ連れていく。
                 <span
                   key={`ring-${props.recallId}`}
                   aria-hidden="true"
@@ -100,44 +222,7 @@ export function TutorialCue(props: TutorialCueProps) {
               )}
             </>
           )}
-          {props.kind === "pointer" && (
-            // 指先で、下の縁の中央か、押す物の中央を指す。指先はアイコンの中央より少し左にある。
-            // 印の無い所が押されるたびに、指を大きく出し直して、ここだと気づかせる。
-            <span
-              key={`pointer-${props.recallId}`}
-              aria-hidden="true"
-              data-tutorial-cue="pointer"
-              data-placement={props.placement ?? "below"}
-              data-swipe={props.swipe}
-              className={cn(
-                "pointer-events-none absolute z-10 -ml-3.5 flex size-8 origin-top",
-                // 中を指すときは、置いた物を隠さないよう、中央より右下に指先を置く。
-                props.placement === "center"
-                  ? "top-[60%] left-[60%]"
-                  : "top-full left-1/2",
-                props.recallId !== null &&
-                  "animate-in zoom-in-300 duration-(--duration-slow) ease-celebrate motion-reduce:animate-none",
-              )}
-            >
-              {/* 動きを減らす設定では、指を縁に寄せたまま止める。 */}
-              <span
-                // 指は盤面の物の中に描くので、盤面の覆いより上へは出せない。抜いた物の外へ出た指が覆いで暗く分かれないよう、指の所も丸く抜く。
-                {...{ [TUTORIAL_CUE_HAND_ATTRIBUTE]: "" }}
-                className={cn(
-                  "flex size-8 motion-reduce:animate-none",
-                  props.swipe
-                    ? ["animate-tutorial-swipe", swipeClassNames[props.swipe]]
-                    : "animate-tutorial-tap",
-                )}
-              >
-                {/* 押す物の中を指すときは波紋を出さない。丸い波紋が、盤面の物（丸いタイルなど）に見えるため。滑るしぐさにも出さない。 */}
-                {props.placement !== "center" && !props.swipe && (
-                  <span className="absolute -top-2 left-0.5 size-6 animate-tutorial-tap-ripple rounded-full border-(length:--border-width-strong) border-foreground opacity-0 motion-reduce:animate-none" />
-                )}
-                <Pointer className="size-8 fill-background stroke-foreground drop-shadow-sm" />
-              </span>
-            </span>
-          )}
+          {props.kind === "pointer" && renderPointer(props)}
         </>
       );
     case "achievement":
@@ -154,7 +239,13 @@ export function TutorialCue(props: TutorialCueProps) {
           <span
             aria-hidden="true"
             data-tutorial-cue="achievement"
-            className="pointer-events-none absolute -top-3 left-1/2 z-10 -ml-2.5 flex size-5 animate-in items-center justify-center rounded-full bg-foreground text-background duration-(--duration-slow) ease-celebrate zoom-in-0 motion-reduce:animate-none"
+            data-placement={props.placement ?? "edge"}
+            className={cn(
+              "pointer-events-none absolute z-10 flex size-5 animate-in items-center justify-center rounded-full bg-foreground text-background duration-(--duration-slow) ease-celebrate zoom-in-0 motion-reduce:animate-none",
+              props.placement === "corner"
+                ? "-top-2.5 -right-2.5"
+                : "-top-3 left-1/2 -ml-2.5",
+            )}
           >
             <Check className="size-3.5" strokeWidth={3} />
           </span>

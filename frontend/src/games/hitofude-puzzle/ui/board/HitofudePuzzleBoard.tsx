@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import type { HitofudePuzzleBlockedMove } from "@/games/hitofude-puzzle/play/use-hitofude-puzzle-play";
 import {
@@ -18,7 +19,6 @@ import {
   listHitofudePuzzleCells,
 } from "@/games/hitofude-puzzle/puzzle/board";
 import type { HitofudePuzzleTraceStep } from "@/games/hitofude-puzzle/puzzle/transitions";
-import { findArrowKeyDirection } from "@/games/hitofude-puzzle/ui/arrow-key-direction";
 import { animateBlockedMove } from "@/games/hitofude-puzzle/ui/board/animate-blocked-move";
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 import {
@@ -38,30 +38,15 @@ import { cn } from "@/lib/utils";
 
 type HitofudePuzzleBoardProps = {
   board: HitofudePuzzleBoardState;
-  /** 始点から先端までに通ったマスの番号。 */
   path: readonly number[];
   isDeadEnd: boolean;
   blockedMove: HitofudePuzzleBlockedMove | null;
   solved: boolean;
-  /** クリアしてから演出を終えるまで `true`。 */
   clearing: boolean;
   interactionDisabled: boolean;
-  /** マスに重ねる合図。1マスに1つまで。 */
   cues?: readonly HitofudePuzzleCellCue[];
-  /** チュートリアルで、盤面の中だけを薄く覆い、元の明るさで残すマス。`null` なら覆わない。通常のプレイでは渡さない。 */
   spotlitCells?: readonly number[] | null;
-  /**
-   * 左から何列のマスを見せるか。遊び方の例で、穴だけの右の列を切り落として盤面を短く見せるときにだけ渡す。
-   * 見せない列のマスは見えなくし、盤面の外と同じく、押してもなぞっても受けない。渡さなければ全部の列を見せる。
-   */
   visibleColumns?: number;
-  /**
-   * 指でスクロールを止める範囲。渡さなければ `board`。
-   * - `board`: 盤面の全体で止め、指を置いたらすぐになぞり始める。プレイ画面とチュートリアルは送らない画面なのでこれにする。
-   * - `stroke-start`: なぞりが始まる所（道の先端と道のマス）だけで止め、ほかのマスの上では指で縦に送れるようにする。
-   *   遊び方の例のように送る画面に置く盤面で使う。止める所は、マスが小さくても指で始められるよう 44px 四方からにする。
-   *   止めないマスを指で押したときは、離したときに押した手として受け、送るために置いた指では道を変えない。
-   */
   touchScrollLock?: HitofudePuzzleTouchScrollLock;
   onBeginStroke: (cell: number) => void;
   onTraceStroke: (step: HitofudePuzzleTraceStep) => void;
@@ -71,17 +56,14 @@ type HitofudePuzzleBoardProps = {
 
 export type HitofudePuzzleTouchScrollLock = "board" | "stroke-start";
 
-/** 指でスクロールを止める所の、指で始められる大きさ（px）。 */
 const TOUCH_TARGET_MIN_PX = 44;
 
 const TOUCH_LOCK_ATTRIBUTE = "data-touch-lock-cell";
 
-/** 指を置いた所が、スクロールを止める所か。 */
 function isTouchLockTarget(target: EventTarget): boolean {
   return target instanceof Element && target.hasAttribute(TOUCH_LOCK_ATTRIBUTE);
 }
 
-/** スクロールを止める所の置き場所。マスの中央を中心に、マスか 44px 四方の大きい方にする。 */
 function getTouchLockStyle(size: number, cell: number): CSSProperties {
   const { row, column } = getHitofudePuzzleCellPosition(size, cell);
   const cellSide = `${100 / size}%`;
@@ -93,17 +75,11 @@ function getTouchLockStyle(size: number, cell: number): CSSProperties {
   };
 }
 
-/**
- * キーボードで盤面に入ったときに止まるマス。盤面の Tab の止まり先は1つで、普段は道の先端にする。
- * Shift と矢印キーで先端以外のマスへ移せ、先端が動くと先端へ戻る。
- */
 type KeyboardFocus = {
-  /** 止まり先を決めたときの先端。 */
   head: number;
   cell: number;
 };
 
-/** スクロールを止めないマスに置いた指。離すまで、送るために置いた指か押した指かが決まらない。 */
 type PendingTouchPress = {
   pointerId: number;
   cell: number;
@@ -112,19 +88,9 @@ type PendingTouchPress = {
 type FingerDrag = {
   pointerId: number;
   point: BoardPoint;
-  /** 指が今いるとみなすマス。 */
   cell: number;
 };
 
-/**
- * 指・マウスでなぞると道が延び、直前のマスへ戻ると縮む。マスを押すと、道のマスならそこまで巻き戻し、
- * 先端の隣のマスなら延ばして、そのままなぞり続けられる。延ばせないマスを押しても、なぞりは始まる。
- * 押してから離すまでが待ったの1単位になる。
- * 盤面は Pointer Events だけで受け、スクロールを止める範囲（`touchScrollLock`）と長押しのメニューに指を奪わせない。
- * マスのボタンはキーボードと支援技術から押す受け口で、ポインターの押下は受けない。
- * 矢印キーは先端を動かす操作（プレイ画面が受ける）なので、Tab の止まり先は先端のマス1つにし、
- * マスの間を移るのは Shift と矢印キーにする。先端が動くと、盤面にあるフォーカスも先端へ移す。
- */
 export function HitofudePuzzleBoard({
   board,
   path,
@@ -145,6 +111,7 @@ export function HitofudePuzzleBoard({
   const { size } = board;
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
+  const [fingerCell, setFingerCell] = useState<number | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const holes = new Set(board.holes);
   const visited = new Set(path);
@@ -171,7 +138,7 @@ export function HitofudePuzzleBoard({
     }
   }, [blockedMove]);
 
-  // 行き止まりになった瞬間にだけ先端を膨らませる。最初から行き止まりの盤面（遊び方の例）は、触る前は動かさない。
+  // 最初から行き止まりの遊び方の例は、触る前に動かさない。
   const wasDeadEndRef = useRef(isDeadEnd);
   useLayoutEffect(() => {
     const becameDeadEnd = isDeadEnd && !wasDeadEndRef.current;
@@ -236,6 +203,7 @@ export function HitofudePuzzleBoard({
     }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragRef.current = { pointerId: event.pointerId, point, cell };
+    setFingerCell(cell);
     onBeginStroke(cell);
   }
 
@@ -247,6 +215,7 @@ export function HitofudePuzzleBoard({
     const point = toBoardPoint(event);
     const { steps, cell } = listFingerSteps(size, drag.point, point, drag.cell);
     dragRef.current = { ...drag, point, cell };
+    setFingerCell(cell);
     for (const step of steps) {
       if (isCellShown(step.to)) {
         onTraceStroke(step);
@@ -278,6 +247,7 @@ export function HitofudePuzzleBoard({
       return;
     }
     dragRef.current = null;
+    setFingerCell(null);
     onEndStroke();
   }
 
@@ -316,7 +286,6 @@ export function HitofudePuzzleBoard({
     onEndStroke();
   }
 
-  // 受け付けない盤面（解き終えた例など）ではなぞりが始まらないので、指のスクロールを止めない。
   const touchLockCells =
     touchScrollLock === "stroke-start" && !interactionDisabled
       ? path.filter((cell) => isCellShown(cell))
@@ -348,7 +317,10 @@ export function HitofudePuzzleBoard({
         path={path}
         isDeadEnd={isDeadEnd}
         solved={solved}
+        headHeld={fingerCell === head}
         blockedCell={blockedMove?.cell ?? null}
+        outlined={spotlitCells !== null}
+        visibleColumns={visibleColumns}
       />
       <div
         className="relative grid size-full"

@@ -25,7 +25,6 @@ afterEach(() => {
   cleanup();
 });
 
-// 基準時間は 10 + 24×1 + 26×1.5 + 3×15 + 3×40 + 26×1 = 264秒。0点になる時間は、読みの割合 191/264 から 5.2倍の 1,372.8秒。
 const workload = {
   islandCount: 24,
   edgeCount: 32,
@@ -35,7 +34,6 @@ const workload = {
   countReasoningUndecidedEdgeCount: 26,
 };
 
-// 23秒超過で速さ98点。待った・盤面を戻す・阻まれた回数は点に入らない。
 const performance: BridgesSessionResult = {
   elapsedMs: 287_000,
   undoCount: 2,
@@ -46,8 +44,6 @@ const performance: BridgesSessionResult = {
 const result = createBridgesResult(performance, workload);
 
 describe("BridgesPlay", () => {
-  // 島: 0 (0,0)、1 (0,2)、2 (2,0)、3 (2,4)、4 (4,2)。
-  // 辺: 0 = 島0-島1（横）、1 = 島0-島2（縦）、2 = 島1-島4（縦）、3 = 島2-島3（横）。辺2と辺3が交わる。
   const board = parseBridgesBoard([
     "1.1..",
     ".....",
@@ -66,6 +62,7 @@ describe("BridgesPlay", () => {
     onStartNewProblem: vi.fn(),
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
   };
   const baseProps: ComponentProps<typeof BridgesPlay> = {
     difficulty: "5",
@@ -77,8 +74,8 @@ describe("BridgesPlay", () => {
     bridges: [0, 0, 0, 0],
     islandStatuses: ["short", "short", "short", "short", "short"],
     separatedGroupCount: null,
-    undoCount: performance.undoCount,
     edgeNotice: null,
+    undoCount: performance.undoCount,
     canUndo: false,
     canRestart: false,
     ...callbacks,
@@ -246,11 +243,6 @@ describe("BridgesPlay", () => {
         "1行1列と1行3列の間 橋1本",
       ],
       [
-        "橋を2本にした",
-        { id: 2, change: "changed", edge: 0, count: 2 },
-        "1行1列と1行3列の間 橋2本",
-      ],
-      [
         "橋を外した",
         { id: 3, change: "changed", edge: 0, count: 0 },
         "1行1列と1行3列の間 橋なし",
@@ -304,7 +296,7 @@ describe("BridgesPlay", () => {
     }
 
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     });
 
     afterEach(() => {

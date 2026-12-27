@@ -1,22 +1,8 @@
-/**
- * 効果音と BGM が共有する、音を出す AudioContext と、全ての音が通る最後の出口と、音声ファイルの読み解き。
- * どちらも同じ AudioContext から鳴らし、音量を掛ける出口（GainNode）はそれぞれが持って `getAudioOutput` につなぐ。
- *
- * ブラウザは利用者が操作するまで音を出させないため、AudioContext は利用者の操作の中で作り動かす。
- * 音を出したい側は `requestAudioContextUnlock` で操作を待ち、動き出したことは `subscribeAudioContextRunning` で受け取る。
- * メディア要素の再生のように操作の中でしか許されないことは、`subscribeUserGesture` で同じ操作の中で行う。
- */
-
 const UNLOCK_EVENTS = ["pointerdown", "pointerup", "touchend", "keydown"];
-/** 同梱する音声ファイルと同じにし、読み解くときに速さを変えない。 */
 const DECODING_SAMPLE_RATE = 48000;
 /**
- * 全ての音が通る最後の出口の圧縮。効果音が重なったときや音量を上げたときに、音が割れないよう抑える。
- * 初期の音量では一つの効果音にも曲にもほぼ掛からず、最大の音量でも出口のピークを -1 dBFS より下に保つ。
- * 値は DynamicsCompressorNode の単位（dB・比・秒）。
- *
- * DynamicsCompressorNode は仕様どおり、圧縮の設定に応じて通る音すべてを持ち上げる（この設定で約 4.5 dB）。
- * 効果音と BGM の音量は、この持ち上げを含めて決める。
+ * 同時発音による音割れを抑えるため、出力を圧縮する。
+ * 効果音と BGM の音量は DynamicsCompressorNode の補償ゲインを含めて決める。
  */
 const OUTPUT_LIMITING = {
   threshold: -8,
@@ -127,10 +113,6 @@ function notifyRunning() {
   }
 }
 
-/**
- * 何度呼んでもよい。
- * 操作のときに `wantsAudio` が偽を返せば、その操作では作らない（鳴らさない設定の間に AudioContext を作らないため）。
- */
 export function requestAudioContextUnlock(wantsAudio: () => boolean): void {
   if (!getAudioContextClass()) {
     return;
@@ -171,6 +153,7 @@ export function subscribeUserGesture(
 }
 
 function unlockOnUserGesture() {
+  // 音を出したいものが一つもない操作では、AudioContext を作らない。
   if (!wantsUnlock()) {
     return;
   }
@@ -180,6 +163,7 @@ function unlockOnUserGesture() {
     return;
   }
   resumeAudioContext(context);
+  // メディア要素の再生など、利用者の操作内でしか許されない処理も同じ操作中に行う。
   for (const onGesture of gestureListeners) {
     onGesture(context);
   }

@@ -6,9 +6,7 @@ import {
 } from "@/lib/internal-diagnostics";
 
 export type InternalDiagnosticsDialog<Snapshot> = {
-  /** 開いている間だけ値を持つ。 */
   snapshot: Snapshot | null;
-  /** 内部診断を使えないビルドでは `undefined`。 */
   open: (() => void) | undefined;
   close: () => void;
 };

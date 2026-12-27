@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="accent" d="M41 9H91V69H66V24.5H41Z"/>
+  <rect data-tone="silver" x="11.3" y="30.8" width="48.4" height="57.9" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M21.49 74.73 32.45 44.66H38.59L49.51 74.73H44.52L41.93 67.2H29.07L26.48 74.73ZM40.53 63.08 35.54 48.54H35.46L30.47 63.08Z"/>
+  <path data-tone="plate" d="M80.36 41.73V23.28H80.3L72.33 28.01L71.04 24.08L80.36 18.27H84.96V41.73Z"/>
+</svg>

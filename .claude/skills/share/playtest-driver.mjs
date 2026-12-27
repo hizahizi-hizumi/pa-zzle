@@ -1,18 +1,19 @@
 // 試遊のためにブラウザを開いたまま常駐し、HTTP で1操作ずつ受けて、操作のたびにビューポートを撮る。
 // 1回の node 呼び出しごとにブラウザを開き直すと盤面の状態が消えるため、常駐させる。
 //
-// 端末: iphone は Playwright の devices['iPhone 13']（390×664 = Safari の表示領域相当、タッチ、isMobile）、
-// pc は 1280×800。画像は scale: 'css'（画像の1px = CSS の1px）なので、画像から読んだ座標をそのまま tap に使える。
+// 端末（--device）: iphone-16・iphone-6・pc。iphone-16 と iphone-6 はタッチ、pc はマウスで操作する。
+//   どの端末をいつ使うかは docs/開発/画面レビュー手順.md の「2. 実ブラウザで描画する」を正とする。
+// 動きを減らす設定（--reduced-motion）: 付けると prefers-reduced-motion: reduce で開く。
 //
 // 使い方:
-//   起動（背景で。リポジトリのルートから）: node .claude/skills/share/playtest-driver.mjs serve --url <アプリの URL> --device <iphone|pc> --out <画像の出力先> --port <ポート>
+//   起動（背景で。リポジトリのルートから）: node .claude/skills/share/playtest-driver.mjs serve --url <アプリの URL> --device <iphone-16|iphone-6|pc> [--reduced-motion] --out <画像の出力先> --port <ポート>
 //   操作:           node .claude/skills/share/playtest-driver.mjs send --port <ポート> <操作> [引数...]
 //   （serve の起動直後の send は、つながるまで最長30秒待つ）
 // 操作:
 //   goto <パス>                 アプリの URL からのパスを開く
-//   tap <x> <y>                 iphone はタッチのタップ、pc はクリック
-//   swipe <x1> <y1> <x2> <y2>   iphone はタッチのドラッグ（CDP の Input.dispatchTouchEvent）、pc はマウスのドラッグ
-//   path <x1> <y1> <x2> <y2> [<x3> <y3> ...]  折れ線をなぞる（指を離さずに角を曲がる）。iphone はタッチ、pc はマウス
+//   tap <x> <y>                 タッチの端末はタップ、pc はクリック
+//   swipe <x1> <y1> <x2> <y2>   タッチの端末はタッチのドラッグ（CDP の Input.dispatchTouchEvent）、pc はマウスのドラッグ
+//   path <x1> <y1> <x2> <y2> [<x3> <y3> ...]  折れ線をなぞる（指を離さずに角を曲がる）。タッチの端末はタッチ、pc はマウス
 //   key <キー>                  キーを押す（Playwright のキー名: ArrowLeft、Escape、z など）
 //   trace <ミリ秒> <セレクタ> then <操作> [引数...]  セレクタに合う要素（最大20。セレクタの受け方は rect と同じ）の
 //                               位置と大きさを毎フレーム記録しながら操作を行い、ミリ秒が過ぎてから撮る
@@ -38,8 +39,10 @@
 //   trace <番号> frames=<フレーム数> dx=<最初からの横のずれの最大> dy=<縦> dw=<幅の変化の最大> dh=<高さ>、
 //   frames は1枚1行で frame <番号> <画像のパス> +<操作の後のミリ秒>ms）。quit は quit とだけ返す
 // ブラウザエラー: pageerror と console.error を <画像の出力先>/browser-errors.log に追記する。
+// Playwright: リポジトリの scripts/playwright-load.cjs で読み込むので、NODE_PATH は要らない。見つからなければ serve は
+//   探した場所と指定に使える環境変数を出し、終了コード 2 で終わる。
 
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -54,31 +57,26 @@ const DEFAULT_ZOOM = 4;
 const MAX_ZOOM = 8;
 const MAX_RECTS = 20;
 
-// playwright はリポジトリの依存に無く、環境の全体インストール（NODE_PATH や /opt/node*/lib/node_modules）から読む。
-function loadPlaywright() {
-  const globalModuleDirectories = [
-    ...(process.env.NODE_PATH ?? "").split(path.delimiter).filter(Boolean),
-    ...(existsSync("/opt") ? readdirSync("/opt", { withFileTypes: true }) : [])
-      .filter((entry) => entry.isDirectory() && entry.name.startsWith("node"))
-      .map((entry) => path.join("/opt", entry.name, "lib", "node_modules")),
-  ];
-  for (const base of [import.meta.url, ...globalModuleDirectories.map((directory) => path.join(directory, "_"))]) {
-    try {
-      return createRequire(base)("playwright");
-    } catch {}
+const require = createRequire(import.meta.url);
+
+function loadPlaywrightOrExit() {
+  const { loadPlaywright } = require("../../../scripts/playwright-load.cjs");
+  try {
+    return loadPlaywright();
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(2);
   }
-  console.error("ERROR: playwright が見つからない。NODE_PATH に playwright のある node_modules を指定する");
-  process.exit(2);
 }
 
-function contextOptionsFor(device, devices) {
-  if (device === "iphone") {
-    const { defaultBrowserType: _webkitOnly, ...iphone13 } = devices["iPhone 13"];
-    return iphone13;
+function contextOptionsOrExit(device, reducedMotion, devices) {
+  const { screenCheckContextOptions } = require("../../../scripts/screen-check-devices.cjs");
+  try {
+    return { ...screenCheckContextOptions(device, devices), reducedMotion: reducedMotion ? "reduce" : "no-preference" };
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(2);
   }
-  if (device === "pc") return { viewport: { width: 1280, height: 800 } };
-  console.error(`ERROR: --device は iphone か pc: ${device}`);
-  process.exit(2);
 }
 
 function requireOptions(values, names) {
@@ -96,19 +94,21 @@ async function serve(args) {
     options: {
       url: { type: "string" },
       device: { type: "string" },
+      "reduced-motion": { type: "boolean", default: false },
       out: { type: "string" },
       port: { type: "string" },
     },
   });
   requireOptions(values, ["url", "device", "out", "port"]);
-  const { chromium, devices } = loadPlaywright();
+  const { chromium, devices } = loadPlaywrightOrExit();
+  const contextOptions = contextOptionsOrExit(values.device, values["reduced-motion"], devices);
   const baseUrl = values.url.replace(/\/$/, "");
-  const isTouch = values.device === "iphone";
+  const isTouch = contextOptions.hasTouch === true;
   mkdirSync(values.out, { recursive: true });
   const errorLog = path.join(values.out, "browser-errors.log");
 
   const browser = await chromium.launch();
-  const context = await browser.newContext(contextOptionsFor(values.device, devices));
+  const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   page.on("pageerror", (error) => appendFileSync(errorLog, `pageerror: ${error.message}\n`));
@@ -232,6 +232,7 @@ async function serve(args) {
     const lines = [];
     for (let index = 1; index <= shots; index++) {
       const file = path.join(values.out, `${String(shotNumber + 1).padStart(3, "0")}-frames-${String(index).padStart(2, "0")}.png`);
+      // 画像の座標をそのまま tap のCSS座標として使えるようにする。
       await page.screenshot({ path: file, scale: "css" });
       lines.push(`frame ${index} ${file} +${Date.now() - startedAtMs}ms`);
       if (index < shots) await page.waitForTimeout(gap);
@@ -239,13 +240,13 @@ async function serve(args) {
     return lines.join("\n");
   }
 
-  // 前に撮った画像と今の画像で違う画素の割合（%）。PNG の読み解きはブラウザの別のページの canvas に任せる。
   let diffPage = null;
   let previousShot = null;
   async function changedPercent(current) {
     const before = previousShot;
     previousShot = current;
     if (!before) return null;
+    // 操作中のページを変えずにPNGをcanvasで比較する。
     diffPage ??= await context.newPage();
     return diffPage.evaluate(
       async ({ a, b }) => {
@@ -278,7 +279,6 @@ async function serve(args) {
   }
 
   // 縮小した画像を引き伸ばすのではなく、CDP の clip.scale でその倍率で描き直すので、細い線・重なり・境界が見える。
-  // clip は文書の座標なので、ビューポートの座標にスクロール量を足す。
   function zoomClip(x, y, width, height, magnification = DEFAULT_ZOOM) {
     const [left, top, w, h, scale] = [x, y, width, height, magnification].map(Number);
     if (![left, top, w, h].every(Number.isFinite) || w <= 0 || h <= 0) {
@@ -292,6 +292,7 @@ async function serve(args) {
     const scrolled = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
     const { data } = await cdp.send("Page.captureScreenshot", {
       format: "png",
+      // CDPのclipは文書座標なので、ビューポート座標から変換する。
       clip: { ...clip, x: clip.x + scrolled.x, y: clip.y + scrolled.y },
     });
     writeFileSync(file, Buffer.from(data, "base64"));
@@ -331,6 +332,7 @@ async function serve(args) {
     "load-storage": async (file) => {
       const entries = JSON.parse(readFileSync(file, "utf8"));
       await page.evaluate((items) => {
+        window.localStorage.clear();
         for (const [key, value] of Object.entries(items)) window.localStorage.setItem(key, value);
       }, entries);
       await page.reload({ waitUntil: "networkidle" });
@@ -392,7 +394,11 @@ async function serve(args) {
       response.end(`ERROR: ${name}: ${error.message.split("\n")[0]}\n`);
     }
   });
-  server.listen(Number(values.port), HOST, () => console.log(`serving ${values.device} on ${HOST}:${values.port}`));
+  const { width, height } = contextOptions.viewport;
+  const motionNote = values["reduced-motion"] ? " reduced-motion" : "";
+  server.listen(Number(values.port), HOST, () =>
+    console.log(`serving ${values.device} ${width}x${height}${motionNote} on ${HOST}:${values.port}`),
+  );
 }
 
 async function send(args) {
@@ -428,7 +434,7 @@ const [command, ...rest] = process.argv.slice(2);
 if (command === "serve") await serve(rest);
 else if (command === "send") await send(rest);
 else {
-  console.error("使い方: node .claude/skills/share/playtest-driver.mjs serve --url <URL> --device <iphone|pc> --out <出力先> --port <ポート>");
+  console.error("使い方: node .claude/skills/share/playtest-driver.mjs serve --url <URL> --device <iphone-16|iphone-6|pc> [--reduced-motion] --out <出力先> --port <ポート>");
   console.error("        node .claude/skills/share/playtest-driver.mjs send --port <ポート> <goto|tap|swipe|path|key|trace|frames|scroll|wait|shot|zoom|rect|save-storage|load-storage|quit> [引数...]");
   process.exit(2);
 }

@@ -3,12 +3,9 @@ import {
   type GameSession,
   type GameSessionStatus,
   getSessionElapsedMs,
+  type SessionTiming,
 } from "@/games/session";
 
-/**
- * `clearing` はクリアしてから完成演出を終えるまで。
- * 完成演出の間も session はクリア済みで、経過時間は止まっている。
- */
 export type GameProgress = "playing" | "clearing" | "result";
 
 export function getProgressAfterSessionChange(
@@ -60,10 +57,7 @@ export function completePlayClearAnimation<
 const elapsedTimeTickMs = 1_000;
 
 export function useSessionElapsedMs(
-  session: Pick<
-    GameSession<unknown, unknown>,
-    "status" | "startedAt" | "clearedAt"
-  >,
+  session: SessionTiming & Pick<GameSession<unknown, unknown>, "status">,
 ): number {
   const [now, setNow] = useState(() => Date.now());
   const playing = session.status === "playing";
@@ -96,7 +90,6 @@ export type GamePlay<Difficulty, ProblemIdentity, Session, Result> = {
   elapsedMs: number;
   result: Result | null;
   replay: () => void;
-  startNewProblem: () => void;
   completeClearAnimation: () => void;
 };
 
@@ -106,7 +99,6 @@ export type RestartableGamePlay = {
 };
 
 export type UndoableGamePlay = {
-  /** 取り消せる盤面操作があるプレイ中だけ `true`。 */
   canUndo: boolean;
   undo: () => void;
 };
@@ -119,22 +111,32 @@ export type ResultRecordImprovement = {
   improvement: string;
 };
 
-/** 結果画面で使う表示値。記録の保存形式や表示定義を共通ゲームへ持ち込まない。 */
+export type ResultRecordComparison = {
+  id: string;
+  label: string;
+  previous: string;
+  current: string;
+  delta: string;
+};
+
+// 共通ゲームが記録の保存形式・表示定義に依存しないための境界。
 export type ResultRecordFeedback =
-  | { kind: "none" }
+  | { kind: "none"; comparisons?: readonly ResultRecordComparison[] }
   | { kind: "first-record" }
   | { kind: "failed" }
-  | { kind: "updated"; improvements: readonly ResultRecordImprovement[] };
+  | {
+      kind: "updated";
+      improvements: readonly ResultRecordImprovement[];
+      comparisons?: readonly ResultRecordComparison[];
+    };
 
 export type GamePlayResultScreenProps<Difficulty, Result> = {
   difficulty: Difficulty;
   result: Result;
   recordFeedback: ResultRecordFeedback;
-  /** 省略すると押せない状態で出す。 */
   onReplay?: () => void;
   onStartNewProblem: () => void;
   onOpenGameHome: () => void;
-  /** 省略すると検証情報を開く操作を出さない。 */
   onOpenDiagnostics?: () => void;
 };
 
@@ -143,8 +145,7 @@ export type GamePlayScreenProps<Difficulty, Result> = Omit<
   "result" | "onReplay"
 > & {
   onBackToAppHome: () => void;
-  onOpenHowToPlay?: () => void;
-  onOpenTutorial?: () => void;
+  onOpenHowToPlay: () => void;
   progress: GameProgress;
   elapsedMs: number;
   result: Result | null;

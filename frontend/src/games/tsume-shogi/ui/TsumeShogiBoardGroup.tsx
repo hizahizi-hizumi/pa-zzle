@@ -1,73 +1,93 @@
 import type { CSSProperties, ReactNode } from "react";
 
+import {
+  TSUME_SHOGI_SQUARE_HEIGHT,
+  TSUME_SHOGI_SQUARE_WIDTH,
+} from "@/games/tsume-shogi/ui/board/piece-shape";
+import { TSUME_SHOGI_CROPPED_RANK_RATIO } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
 import { TsumeShogiPieceBox } from "@/games/tsume-shogi/ui/TsumeShogiPieceBox";
+import { cn } from "@/lib/utils";
 
-/**
- * 盤の縁と表記の寸法。盤の木の四辺に同じ幅の縁（`--board-frame`）を取り、上の縁に筋、右の縁に段を書く。
- * 四辺が同じ幅なので、盤の木そのものが左右の中央に来る。幅の広い画面ほど縁を太くする。
- * 320px でも盤を画面の縁に付けず、卓に置いた盤に見える余白を左右に残す（`--board-gutter`）。
- * 盤の大きさもこの部品で決める。遊び方の盤も、本番と同じ見た目にするためこの寸法で描く。
- * `--board-thickness` は盤の手前に見える側面の高さ。升を歪めず、天面の下に足す。
- * `--piece-box-height`・`--komadai-height` は盤の上下の駒箱の札・駒台の欄の高さ、`--komadai-gap` は盤と駒台の間。
- */
+/** 升の外の、筋と段の字を書く木の余りの幅。盤の幅に対する比。 */
+const BOARD_FRAME_RATIO = 13 / 355;
+const SQUARE_HEIGHT_RATIO =
+  TSUME_SHOGI_SQUARE_HEIGHT / TSUME_SHOGI_SQUARE_WIDTH;
+const BOARD_HEIGHT_RATIO =
+  2 * BOARD_FRAME_RATIO + (1 - 2 * BOARD_FRAME_RATIO) * SQUARE_HEIGHT_RATIO;
+
+/** チュートリアルの駒は玉の初めの段から数段のうちに収まるので、残りの段を切って升を本番に近い大きさにする。 */
+export const TSUME_SHOGI_TUTORIAL_RANK_COUNT = 5;
+const TUTORIAL_RANKS_PER_SQUARE_WIDTH =
+  (TSUME_SHOGI_TUTORIAL_RANK_COUNT + TSUME_SHOGI_CROPPED_RANK_RATIO) *
+  SQUARE_HEIGHT_RATIO;
+
 export const tsumeShogiBoardFrameStyle = {
-  "--board-gutter": "clamp(4px, calc(4px + (100cqw - 320px) / 35), 6px)",
-  "--board-frame": "clamp(12px, calc(12px + (100cqw - 320px) / 35), 14px)",
-  "--board-thickness": "clamp(5px, calc(5px + (100cqw - 320px) / 40), 8px)",
-  "--piece-box-height": "1.5rem",
-  "--komadai-height": "3.75rem",
-  "--komadai-gap": "10px",
+  "--piece-box-height": "1.3125rem",
+  "--komadai-height":
+    "calc(var(--komadai-gap) + var(--hand-piece-height, 2.4375rem) + 0.8125rem)",
+  "--komadai-gap": "0.875rem",
 } as CSSProperties;
 
-/**
- * 盤の幅。盤の木の縁（`tsumeShogiBoardFrameStyle`）を含め、升は実物の盤と同じ縦長（横 35.2 : 縦 38.6）。
- * 盤の高さには手前に見える側面（`--board-thickness`）を含める。
- * 盤の上下に玉方の駒箱の札・攻方の駒台（`--piece-box-height`・`--komadai-height`）、その下に直前の手（1.25rem）を置き、
- * 隙間を除いた高さと、左右の余白（`--board-gutter`）を除いた幅のどちらにも収まる大きさにする。PC では 40rem まで広げる。
- * 親の盤を置く欄（`container-type: size`）の寸法を参照する。
- */
 const tsumeShogiBoardGroupSizeStyle = {
   ...tsumeShogiBoardFrameStyle,
-  "--board-chrome":
-    "calc(var(--board-thickness) + var(--piece-box-height) + var(--komadai-height) + 1.25rem + 3 * 0.25rem)",
-  "--board-width":
-    "min(calc(100cqw - 2 * var(--board-gutter)), calc((100cqh - var(--board-chrome) - 2 * var(--board-frame)) * 352 / 386 + 2 * var(--board-frame)), 40rem)",
+  "--board-available-height":
+    "calc(100cqh - var(--piece-box-height) - var(--komadai-height) - var(--below-komadai-height))",
+} as CSSProperties;
+
+const playSizeStyle = {
+  ...tsumeShogiBoardGroupSizeStyle,
+  // 棋譜の3行目が、駒台の高さから下へはみ出す分。
+  "--below-komadai-height": "0.625rem",
+  // 升を指で押し分けられる大きさにするため、盤を画面の幅いっぱい近くまで広げる。
+  "--board-gutter": "clamp(4px, calc(4px + (100cqw - 320px) / 35), 6px)",
+  "--board-width": `min(calc(100cqw - 2 * var(--board-gutter)), calc(var(--board-available-height) / ${BOARD_HEIGHT_RATIO}), 40rem)`,
+  "--board-frame": `calc(var(--board-width) * ${BOARD_FRAME_RATIO})`,
+  "--board-bottom": "var(--board-frame)",
+  "--board-height": `calc((var(--board-width) - 2 * var(--board-frame)) * ${SQUARE_HEIGHT_RATIO} + 2 * var(--board-frame))`,
+} as CSSProperties;
+
+const tutorialSizeStyle = {
+  ...tsumeShogiBoardGroupSizeStyle,
+  // 駒台の下に棋譜の行を置く。持駒の下に出る指が、盤のすぐ下の説明の文に重ならない高さも兼ねる。
+  "--below-komadai-height": "2rem",
+  // 盤が大きい画面では筋と段の字も大きくなるので、縁に収まる太さまで広げる。
+  "--board-frame": "clamp(0.875rem, 2.2cqw, 1.5rem)",
+  "--board-width": `min(100cqw, calc((var(--board-available-height) - var(--board-frame)) / ${TUTORIAL_RANKS_PER_SQUARE_WIDTH} * 9 + 2 * var(--board-frame)), 40rem)`,
+  "--board-bottom": `calc((var(--board-width) - 2 * var(--board-frame)) / 9 * ${SQUARE_HEIGHT_RATIO * TSUME_SHOGI_CROPPED_RANK_RATIO})`,
+  "--board-height": `calc((var(--board-width) - 2 * var(--board-frame)) / 9 * ${TUTORIAL_RANKS_PER_SQUARE_WIDTH} + var(--board-frame))`,
 } as CSSProperties;
 
 type TsumeShogiBoardGroupProps = {
   board: ReactNode;
   hand: ReactNode;
-  status: ReactNode;
+  statusBelowKomadai?: ReactNode;
   context?: "play" | "tutorial";
 };
 
-/** プレイ画面とチュートリアルで同じ並びにする。 */
 export function TsumeShogiBoardGroup({
   board,
   hand,
-  status,
+  statusBelowKomadai,
   context = "play",
 }: TsumeShogiBoardGroupProps) {
   return (
     <div
-      className="flex w-(--board-width) flex-col gap-1"
-      style={
-        context === "tutorial"
-          ? ({
-              ...tsumeShogiBoardGroupSizeStyle,
-              "--board-gutter": "0px",
-            } as CSSProperties)
-          : tsumeShogiBoardGroupSizeStyle
-      }
+      className={cn(
+        "flex w-(--board-width) flex-col sm:[--hand-piece-height:3.25rem]",
+        context === "play" && "max-sm:h-full",
+      )}
+      style={context === "tutorial" ? tutorialSizeStyle : playSizeStyle}
     >
-      <div className="h-(--piece-box-height)">
-        <TsumeShogiPieceBox />
+      <div className={cn(context === "play" && "max-sm:my-auto")}>
+        <div className="h-(--piece-box-height) px-(--board-frame)">
+          <TsumeShogiPieceBox />
+        </div>
+        <div className="relative h-(--board-height)">{board}</div>
       </div>
-      <div className="relative h-[calc((var(--board-width)-2*var(--board-frame))*386/352+2*var(--board-frame)+var(--board-thickness))]">
-        {board}
+      <div className="h-(--komadai-height) px-(--board-frame)">{hand}</div>
+      <div className="h-(--below-komadai-height) px-(--board-frame) pt-1">
+        {statusBelowKomadai}
       </div>
-      <div className="h-(--komadai-height)">{hand}</div>
-      <div className="relative h-5">{status}</div>
     </div>
   );
 }

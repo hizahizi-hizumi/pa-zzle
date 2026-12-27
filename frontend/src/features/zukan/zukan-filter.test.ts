@@ -489,39 +489,6 @@ describe("countZukanFilterOptions", () => {
     });
   });
 
-  test("ほかの種類の条件に当たる問題だけを数え、同じ種類で選んでいる選択肢は数に関わらないこと", () => {
-    const counts = countZukanFilterOptions(
-      problems,
-      {
-        statuses: ["perfect", "untouched"],
-        features: { colors: [key(4)] },
-        performances: ["over-optimal-moves"],
-      },
-      levelFeatures,
-    );
-
-    expect(counts).toEqual({
-      statuses: {
-        perfect: 0,
-        great: 0,
-        good: 0,
-        clear: 0,
-        attempted: 0,
-        untouched: 0,
-      },
-      features: {
-        colors: { [key(4)]: 0, [key(5)]: 0, [key(6)]: 0 },
-        empty: { [key(1)]: 0, [key(2)]: 0 },
-      },
-      performances: {
-        "no-mistakes": 0,
-        "with-mistakes": 0,
-        "optimal-moves": 1,
-        "over-optimal-moves": 0,
-      },
-    });
-  });
-
   test("成績の選択肢は、同じ軸で選んでいる選択肢に関わらず、ほかの軸の成績の条件をかけて数えること", () => {
     const counts = countZukanFilterOptions(
       problems,
@@ -540,13 +507,13 @@ describe("countZukanFilterOptions", () => {
     });
   });
 
-  test("ほかの種類の条件を組み合わせても、選択肢ごとに数えること", () => {
+  test("ほかの種類の条件に当たる問題だけを数え、同じ種類で選んでいる選択肢は数に関わらないこと", () => {
     const counts = countZukanFilterOptions(
       problems,
       {
         statuses: ["perfect", "great", "untouched"],
         features: { empty: [key(1)] },
-        performances: [],
+        performances: ["no-mistakes"],
       },
       levelFeatures,
     );
@@ -558,11 +525,11 @@ describe("countZukanFilterOptions", () => {
         good: 0,
         clear: 0,
         attempted: 0,
-        untouched: 1,
+        untouched: 0,
       },
       features: {
-        colors: { [key(4)]: 1, [key(5)]: 0, [key(6)]: 1 },
-        empty: { [key(1)]: 2, [key(2)]: 1 },
+        colors: { [key(4)]: 1, [key(5)]: 0, [key(6)]: 0 },
+        empty: { [key(1)]: 1, [key(2)]: 1 },
       },
       performances: {
         "no-mistakes": 1,

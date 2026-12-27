@@ -10,7 +10,7 @@ type NanpureClearAnimationProps = {
 
 export const CLEAR_PULSE_MS = 700;
 const CLEAR_HOLD_MS = 200;
-/** 動かせない環境でも、脈打つ演出と同じ間を置いてから結果へ進める。 */
+/** Web Animations が利用できない環境でも、演出と同じ間を置いて結果へ進める。 */
 const CLEAR_UNANIMATED_HOLD_MS = CLEAR_PULSE_MS + CLEAR_HOLD_MS;
 
 const clearPulseKeyframes: Keyframe[] = [
@@ -49,12 +49,6 @@ export function NanpureClearAnimation({
   return (
     <div ref={containerRef} className="relative">
       {children}
-      {active && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-violet-200/15 dark:bg-violet-700/10"
-        />
-      )}
     </div>
   );
 }

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="四角に切れ">
+  <path d="M16 16h19.42v18.75h-19.42zM38.42 16h19.42v18.75h-19.42zM60.83 16h19.42v18.75h-19.42zM16 37.75h19.42v18.75h-19.42zM38.42 37.75h19.42v18.75h-19.42zM60.83 37.75h19.42v18.75h-19.42z" fill="var(--game-pictogram-strong)"/>
+  <path d="M88.25 17h14.75v17.75h-14.75zM88.25 39.75h14.75v17.75h-14.75zM88.25 62.5h14.75v17.75h-14.75zM88.25 85.25h14.75v17.75h-14.75z" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M17 64.5h16.75v16.75h-16.75zM38.75 64.5h16.75v16.75h-16.75zM17 86.25h16.75v16.75h-16.75zM38.75 86.25h16.75v16.75h-16.75z" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+  <path d="M64.5 64.5h14.75v16.75h-14.75zM64.5 86.25h14.75v16.75h-14.75z" fill="none" stroke="var(--game-pictogram-soft)" stroke-width="2"/>
+</svg>

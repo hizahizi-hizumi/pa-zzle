@@ -10,10 +10,11 @@ import type { SlidePuzzleProblemIdentity } from "@/games/slide-puzzle/problem/pr
 import {
   decodeSlidePuzzlePoolEntry,
   listSlidePuzzlePoolEntries,
+  listSlidePuzzlePoolProblemIds,
 } from "@/games/slide-puzzle/problem/problem-pool";
 import {
   restoreSlidePuzzlePooledProblem,
-  selectSlidePuzzleProblemForDifficulty,
+  selectSlidePuzzleProblemById,
 } from "@/games/slide-puzzle/problem-selection";
 import { isSolvableSlidePuzzleBoard } from "@/games/slide-puzzle/puzzle/rules";
 
@@ -59,7 +60,7 @@ describe("問題集", () => {
     },
   );
 
-  // 重い盤面はテストで解かず、3×3 と 4×4 の短い問題だけを見る。
+  // 探索コストの高い盤面を避けて回帰検査の作業量を抑える。
   const shortCases = [
     ...listSlidePuzzlePoolEntries("1").slice(0, 10),
     ...[...listSlidePuzzlePoolEntries("2")]
@@ -84,28 +85,19 @@ describe("問題集", () => {
   );
 });
 
-describe("selectSlidePuzzleProblemForDifficulty", () => {
-  test.each(difficulties)(
-    "レベル %s の問題集から同じ seed で同じ問題を選ぶこと",
-    (difficulty) => {
-      const first = selectSlidePuzzleProblemForDifficulty(difficulty, "seed-a");
-      const second = selectSlidePuzzleProblemForDifficulty(
-        difficulty,
-        "seed-a",
-      );
+describe("selectSlidePuzzleProblemById", () => {
+  const [seed, size, scrambleLength, optimalMoveCount] =
+    listSlidePuzzlePoolEntries("3")[0]!;
+  const [problemId] = listSlidePuzzlePoolProblemIds("3");
 
-      expect(second).toEqual(first);
-      expect(
-        listSlidePuzzlePoolEntries(difficulty).some(
-          ([seed, boardSize, scrambleLength, optimalMoveCount]) =>
-            seed === first.identity.seed &&
-            boardSize === first.identity.conditions.size &&
-            scrambleLength === first.identity.conditions.scrambleLength &&
-            optimalMoveCount === first.optimalMoveCount,
-        ),
-      ).toBe(true);
-    },
-  );
+  test("渡したレベルの問題集の項目を、その最短手数とともに選ぶこと", () => {
+    const selected = selectSlidePuzzleProblemById("3", problemId!);
+
+    expect(selected).toMatchObject({
+      identity: { seed, conditions: { size, scrambleLength } },
+      optimalMoveCount,
+    });
+  });
 });
 
 describe("restoreSlidePuzzlePooledProblem", () => {

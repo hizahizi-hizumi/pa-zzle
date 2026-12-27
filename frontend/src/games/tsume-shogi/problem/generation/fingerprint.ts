@@ -15,14 +15,6 @@ import {
   tsumeShogiHandPieceTypes,
 } from "@/games/tsume-shogi/puzzle/position";
 
-/**
- * 問題集の重複と偏りを見分けるための指紋（PZL-009 の「難易度」）。どれも左右反転（筋 f と 10-f の入れ替え）で同じ値になる。
- * - `position`: 初期局面（盤面と攻方の持駒）。
- * - `solution`: 作意の各手を、初期局面の玉の位置からの相対位置と駒の種類で表した列。
- * - `motif`: 作意の各手の形（打つ・成る・取る・捨駒・玉方が玉で応じるか駒で応じるか）の列。
- * - `attack`: 作意の攻方の各手を、駒の種類（成る手は成ることも）と、移動先の、その手の直前の玉の位置からの相対位置で
- *   表した列。打つか動かすか、どこから動かしたか、玉方の応手は含めない。
- */
 export type TsumeShogiProblemFingerprint = {
   position: string;
   solution: string;

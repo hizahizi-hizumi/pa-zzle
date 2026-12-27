@@ -15,8 +15,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/reflection/assets/pictogram.svg?raw";
-import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import {
   REFLECTION_SCORE_MAXIMUMS,
   REFLECTION_SPEED_ZERO_SCORE_RATIO,
@@ -41,19 +39,16 @@ import {
   TouchableExample,
   type TouchableExampleCaption,
 } from "@/games/reflection/ui/ReflectionHowToPlayDialog/TouchableExample";
+import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-identity";
 
 type ReflectionHowToPlayDialogProps = {
   open: boolean;
   onClose: () => void;
-  /** 遊び方を閉じてチュートリアルを開く。開いた画面が渡す。 */
   onOpenTutorial?: () => void;
 };
 
-const game = { name: REFLECTION_DISPLAY_NAME, pictogramSvg };
-
 const { restart } = PLAY_OPERATION_LABELS;
 
-/** 対の2つの例を、左と右の別の盤面として並べるルール。 */
 function renderPairRule(
   text: string,
   [left, right]: ReflectionHowToPlayExamplePair,
@@ -72,7 +67,6 @@ function renderPairRule(
   );
 }
 
-/** 操作の例1つ。まとまりの見出しの下に、一文と、言葉を添えない触れる例を置く。 */
 function renderOperation(text: string, example: ReflectionHowToPlayExample) {
   return (
     <li>
@@ -86,8 +80,6 @@ function renderOperation(text: string, example: ReflectionHowToPlayExample) {
   );
 }
 
-// 何が残り何が0に戻るかは、本番の session に合わせる。盤面を戻すは経過時間と置き直しの回数を引き継ぎ、
-// リセットと別の問題は新しいプレイを始める。待ったは本番に無いので並べない。
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
@@ -103,10 +95,6 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-/**
- * キーボードの表。矢印キーは盤面の中のフォーカスを、マスと外周の数字の間で動かす。
- * 数字キーと Esc は、プレイ画面がどこにフォーカスがあっても受ける。
- */
 const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["↑", "↓", "←", "→"],
@@ -124,26 +112,17 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Esc"], description: "ピースを/選ぶのを/やめます。" },
 ];
 
-/** 結果画面と同じ順に、評価の項目を満点と並べる。 */
 const scoreItems = Object.entries(REFLECTION_SCORE_MAXIMUMS) as [
   keyof typeof REFLECTION_SCORE_MAXIMUMS,
   number,
 ][];
 
-// 結果画面の採点基準と同じく、問題ごとの基準時間との差で決まり、どこまで下がるかを言う。
 const scoreLeads = {
   speed: `問題ごとの/基準時間以内なら/満点です。/超えると/点が/下がります。/基準時間の/${REFLECTION_SPEED_ZERO_SCORE_RATIO}倍かかると/0点です。`,
 } as const satisfies Record<keyof typeof REFLECTION_SCORE_MAXIMUMS, string>;
 
-/**
- * 結果画面の採点基準と同じく、点に入らないものを評価の項目の後に別のまとまりで並べる。
- * 置き直しは結果に示すが評価には使わず（score.ts は経過時間だけで採点する）、盤面を戻して回収したピースは本番の session でも数えない。
- */
 const notScoredLead = `置き直し・/「${restart}」・/光路の確認は/何回でも/点は下がりません。`;
 
-/**
- * 遊び方。触れる例は、本番の盤面とストックの部品と session の操作で動かす（`TouchableExample`）。
- */
 export function ReflectionHowToPlayDialog({
   open,
   onClose,
@@ -152,7 +131,7 @@ export function ReflectionHowToPlayDialog({
   return (
     <HowToPlayOverlay
       open={open}
-      game={game}
+      game={reflectionGameIdentity}
       description="外周の数字どおりに/光が進むように/手持ちのピースを/すべて盤面に置く/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
@@ -160,7 +139,7 @@ export function ReflectionHowToPlayDialog({
       rules={
         <>
           {renderPairRule(
-            "数字から/入れた光が/その数だけ/マスを通り/印のとおりに/進むように/ピースを置きます。/合った数字は/緑になります。",
+            "数字から/入れた光が/その数だけ/マスを通り/印のとおりに/進むように/ピースを置きます。/合った数字は/色が薄くなります。",
             countRuleExamples,
             "match",
           )}
@@ -190,7 +169,7 @@ export function ReflectionHowToPlayDialog({
             "light",
           )}
           <HowToPlayRule
-            text="手持ちのピースを/すべて置いて/どの数字も/緑になれば/完成です。"
+            text="手持ちのピースを/すべて置いて/どの数字も/合えば/完成です。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -244,7 +223,6 @@ export function ReflectionHowToPlayDialog({
             >
               <HowToPlayScoreRow
                 measure="基準時間"
-                // score.ts の基準時間は、外周の数字の本数・ピースの数と、外周の数字から読んで決める手間（照らし直す局面・仮に置く回数）から決まる。
                 text="外周の数字と/ピースが/多くて/解く手間の/かかる問題ほど/長くなります。"
               />
             </HowToPlaySection>

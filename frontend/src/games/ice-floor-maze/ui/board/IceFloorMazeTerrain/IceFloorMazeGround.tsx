@@ -1,148 +1,110 @@
-import { useId } from "react";
+import { type Ref, useId } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
-import { ICE_FLOOR_MAZE_WALL_THICKNESS } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import {
-  createIceFloorMazeBoundaryPath,
+  getIceFloorMazeCellCenter,
+  type IceFloorMazePoint,
+} from "@/games/ice-floor-maze/ui/board/board-geometry";
+import {
   createIceFloorMazeDrawnCellPath,
+  createIceFloorMazeEdgePath,
   createIceFloorMazeEnclosedOutsidePath,
   createIceFloorMazeJointPath,
   listIceFloorMazeEnclosedOutsideCells,
 } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
-type IceFloorMazeGroundProps = {
-  board: IceFloorMazeBoard;
+/** 解けたときに、ゴールを中心に広がって氷を明るくする円。 */
+export type IceFloorMazeIceLight = {
+  goal: number;
+  /** 盤面の全体まで広がった姿で見せるか。 */
+  lit: boolean;
+  ref: Ref<SVGCircleElement>;
 };
 
-/** 外壁の縁の明暗の幅。真上から見て、外側の上と左の縁が明るく、下と右の縁が暗い。 */
-const WALL_BEVEL = 0.04;
-/** 外壁が氷へ落とす影の幅。光が左上から当たるので、上と左の外壁の影だけが氷に載る。 */
-const WALL_CAST_SHADOW_WIDTH = 0.16;
-/** 目地は、氷の継ぎ目のごく薄い線にする。氷は1枚の面に見え、何マス滑るかは線で数えられる。 */
-const JOINT_WIDTH = 0.02;
+type IceFloorMazeGroundProps = {
+  board: IceFloorMazeBoard;
+  light: IceFloorMazeIceLight | null;
+};
 
-/**
- * 氷の奥行き。厚い氷の下に湖の水があり、岸の近くは浅く明るく、真ん中へ向かって青が深くなる。
- * 中心を少し右下へ寄せ、光の当たる左上を明るく見せる。位置と半径は盤面の大きさに対する割合。
- */
-const ICE_DEPTH = {
-  center: { x: 0.52, y: 0.54 },
-  radius: 0.74,
-  deepOpacity: 0.24,
-  midOpacity: 0.1,
-  shallowOpacity: 0.17,
-} as const;
-/**
- * 磨かれた氷の面に渡る光の帯。太い帯の脇に細い帯を添える。マスごとの模様ではなく、湖全体を左上から右下へ渡る。
- * `at` は位置、`band` は太さ（どちらも盤面の幅と高さの和に対する割合）。
- */
-const iceSheenBands = [
-  { at: 0.3, band: 0.07, opacity: 0.16 },
-  { at: 0.37, band: 0.012, opacity: 0.13 },
-  { at: 0.72, band: 0.1, opacity: 0.12 },
-] as const;
+/** 広がる前の円の半径。 */
+const LIGHT_RADIUS = 0.5;
 
-/**
- * 雪原に開いた湖として、氷の面と、湖を囲む外壁（雪の土手）を描く。
- * 氷は、真ん中へ向かって深くなる青の上に、磨かれた面の淡い光が渡る。どちらも、マス目の線と要素の邪魔をしない薄さに留める。
- */
-export function IceFloorMazeGround({ board }: IceFloorMazeGroundProps) {
-  const idPrefix = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const iceDepthId = `${idPrefix}-ice-depth`;
-  const iceClipId = `${idPrefix}-ice-clip`;
+/** `center` から盤面のいちばん遠い角まで、円を広げる倍率。 */
+function getIceFloorMazeIceLightSpread(
+  { width, height }: Pick<IceFloorMazeBoard, "width" | "height">,
+  center: IceFloorMazePoint,
+): number {
+  return (
+    Math.hypot(
+      Math.max(center.x, width - center.x),
+      Math.max(center.y, height - center.y),
+    ) / LIGHT_RADIUS
+  );
+}
+
+export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
+  const iceClipId = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}-ice-clip`;
   const palette = iceFloorMazeTone;
-  const { width, height } = board;
-  const span = width + height;
-  const drawnCellPath = createIceFloorMazeDrawnCellPath(board);
   // 盤面に囲まれた盤面の外には岩場が載るので、その下も氷の面にする。
   const enclosed = listIceFloorMazeEnclosedOutsideCells(board);
   const icePath =
-    drawnCellPath + createIceFloorMazeEnclosedOutsidePath(board, enclosed);
-  const wallStroke = {
-    d: drawnCellPath,
-    strokeWidth: ICE_FLOOR_MAZE_WALL_THICKNESS * 2,
-    strokeLinejoin: "round",
-  } as const;
+    createIceFloorMazeDrawnCellPath(board) +
+    createIceFloorMazeEnclosedOutsidePath(board, enclosed);
+  const lightCenter = light && getIceFloorMazeCellCenter(board, light.goal);
 
   return (
     <>
-      <defs>
-        <radialGradient
-          id={iceDepthId}
-          gradientUnits="userSpaceOnUse"
-          cx={width * ICE_DEPTH.center.x}
-          cy={height * ICE_DEPTH.center.y}
-          r={Math.max(width, height) * ICE_DEPTH.radius}
-        >
-          <stop
-            offset="0"
-            stopColor={palette.iceDeep}
-            stopOpacity={ICE_DEPTH.deepOpacity}
-          />
-          <stop
-            offset="0.62"
-            stopColor={palette.iceDeep}
-            stopOpacity={ICE_DEPTH.midOpacity}
-          />
-          <stop
-            offset="1"
-            stopColor={palette.iceShallow}
-            stopOpacity={ICE_DEPTH.shallowOpacity}
-          />
-        </radialGradient>
-        <clipPath id={iceClipId}>
-          <path d={icePath} />
-        </clipPath>
-      </defs>
+      <path data-ice="" d={icePath} fill={palette.ice} />
+      {light && lightCenter && (
+        <>
+          <defs>
+            <clipPath id={iceClipId}>
+              <path d={icePath} />
+            </clipPath>
+          </defs>
+          <g clipPath={`url(#${iceClipId})`}>
+            <circle
+              ref={light.ref}
+              data-ice-light=""
+              cx={lightCenter.x}
+              cy={lightCenter.y}
+              r={LIGHT_RADIUS}
+              fill={palette.litIce}
+              opacity={light.lit ? 1 : 0}
+              style={{
+                transformBox: "fill-box",
+                transformOrigin: "center",
+                transform: `scale(${getIceFloorMazeIceLightSpread(board, lightCenter)})`,
+              }}
+            />
+          </g>
+        </>
+      )}
       <path
-        {...wallStroke}
-        transform={`translate(${WALL_BEVEL} ${WALL_BEVEL})`}
-        fill={palette.wallShade}
-        stroke={palette.wallShade}
+        d={createIceFloorMazeJointPath(board)}
+        className={playPartStyles.rule}
       />
-      <path
-        {...wallStroke}
-        transform={`translate(${-WALL_BEVEL} ${-WALL_BEVEL})`}
-        fill={palette.wallLit}
-        stroke={palette.wallLit}
-      />
-      <path
-        data-wall=""
-        {...wallStroke}
-        fill={palette.wall}
-        stroke={palette.wall}
-      />
-      <path d={icePath} fill={palette.ice} />
-      <g clipPath={`url(#${iceClipId})`}>
-        <rect width={width} height={height} fill={`url(#${iceDepthId})`} />
-        {iceSheenBands.map(({ at, band, opacity }) => (
-          <line
-            key={at}
-            x1={span * at}
-            y1={-1}
-            x2={span * at - height - 2}
-            y2={height + 1}
-            stroke={palette.iceSheen}
-            strokeOpacity={opacity}
-            strokeWidth={span * band}
-          />
-        ))}
-        <path
-          d={createIceFloorMazeJointPath(board)}
-          fill="none"
-          stroke={palette.iceJoint}
-          strokeWidth={JOINT_WIDTH}
-        />
-        <path
-          d={createIceFloorMazeBoundaryPath(board, enclosed)}
-          fill="none"
-          stroke={palette.wallCastShadow}
-          strokeWidth={WALL_CAST_SHADOW_WIDTH}
-          strokeLinecap="square"
-          transform={`translate(${WALL_CAST_SHADOW_WIDTH / 2} ${WALL_CAST_SHADOW_WIDTH / 2})`}
-        />
-      </g>
     </>
+  );
+}
+
+type IceFloorMazeWallProps = {
+  board: IceFloorMazeBoard;
+};
+
+/** 駒が止まる壁。欠けたマスの縁も同じ線で囲む。端のマスの面に線が隠れないよう、マスの上に描く。 */
+export function IceFloorMazeWall({ board }: IceFloorMazeWallProps) {
+  return (
+    <path
+      data-wall=""
+      d={createIceFloorMazeEdgePath(
+        board,
+        listIceFloorMazeEnclosedOutsideCells(board),
+      )}
+      strokeLinecap="square"
+      className={playPartStyles.barrier}
+    />
   );
 }

@@ -1,30 +1,28 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import {
+  getAbandonedPlayAttempts,
+  type PlayAttempt,
+} from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   type ClearedProblemSource,
   toClearedProblem,
 } from "@/features/records/cleared-problem";
-import {
-  getAbandonedPlayAttempts,
-  type PlayAttempt,
-} from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordClearPerformance } from "@/features/records/play-record-definition";
 import {
   type DifficultyLevel,
   difficultyLevels,
   parseDifficultyLevel,
 } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { type GameResultLevel, getGameResultLevel } from "@/games/result";
 
 export type ZukanPlaySource = ClearedProblemSource & {
-  /** 試行の問題を今の問題集で引けないときは `null` を返す。 */
   attemptProblemPlayTarget: (
     attempt: PlayAttempt,
   ) => { difficulty: string; problemId: ProblemId } | null;
 };
 
 export type ZukanGameSource = ZukanPlaySource & {
-  /** 問題集の並び順で返す。 */
   listPoolProblemIds: (difficulty: DifficultyLevel) => readonly ProblemId[];
 };
 
@@ -38,9 +36,7 @@ export type ZukanSolvedProblem = ZukanProblemSlot & {
   kind: "solved";
   bestScore: number;
   fastestElapsedMs: number;
-  /** 手数を数えないゲームでは `null`。 */
   fewestMoves: ClearMoves | null;
-  /** ミスを数えないゲームでは `null`。 */
   fewestMistakes: number | null;
   firstCompletedAt: number;
 };
@@ -54,13 +50,11 @@ export type ZukanProblem = ZukanSolvedProblem | ZukanUnsolvedProblem;
 
 export type ZukanDifficultySection = {
   difficulty: DifficultyLevel;
-  /** 番号の順。 */
   problems: readonly ZukanProblem[];
   solvedCount: number;
 };
 
 export type GameZukan = {
-  /** 難易度の昇順。 */
   sections: readonly ZukanDifficultySection[];
   problemCount: number;
   solvedCount: number;
@@ -264,14 +258,11 @@ export function deriveGameZukan(
 }
 
 export type ZukanContinuation = {
-  /** 最も新しくクリアまたは離脱したプレイの難易度。そのゲームの図鑑の `latestPlayedDifficulty` と同じ。 */
   difficulty: DifficultyLevel;
-  /** そのプレイをクリアまたは離脱した時刻。 */
   playedAt: number;
   attemptedCount: number;
 };
 
-/** 図鑑と同じ履歴を使い、問題集の全問は並べない。 */
 export function deriveZukanContinuation(
   game: ZukanPlaySource,
   records: readonly PlayRecord[],
@@ -295,6 +286,12 @@ export function deriveZukanContinuation(
 }
 
 export type ZukanProblemStatus = GameResultLevel | "attempted" | "untouched";
+
+export function isSolvedZukanStatus(
+  status: ZukanProblemStatus,
+): status is GameResultLevel {
+  return status !== "attempted" && status !== "untouched";
+}
 
 export function getZukanProblemStatus(
   problem: ZukanProblem,
@@ -323,4 +320,36 @@ export function countZukanProblemsByStatus(
     counts[getStatus(problem)] += 1;
   }
   return counts;
+}
+
+export type ZukanSheetPlace = {
+  gameId: string;
+  difficulty: DifficultyLevel;
+  problemId: ProblemId;
+  index: number;
+  problemCount: number;
+};
+
+export function findZukanSheetPlace(
+  game: ZukanGameSource,
+  record: PlayRecord,
+): ZukanSheetPlace | null {
+  const target = game.recordProblemPlayTarget(record);
+  const difficulty = difficultyLevels.find(
+    ({ id }) => id === target?.difficulty,
+  )?.id;
+  if (target === null || difficulty === undefined) {
+    return null;
+  }
+  const problemIds = game.listPoolProblemIds(difficulty);
+  const index = problemIds.indexOf(target.problemId);
+  return index === -1
+    ? null
+    : {
+        gameId: game.id,
+        difficulty,
+        problemId: target.problemId,
+        index,
+        problemCount: problemIds.length,
+      };
 }

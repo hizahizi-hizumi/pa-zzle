@@ -1,0 +1,80 @@
+import type { FukumenzanWorkload } from "@/games/fukumenzan/problem/workload";
+import {
+  calculateSpeedScore,
+  calculateTimeDeltaMs,
+  createSpeedScoreRule,
+  type PlayScore,
+  type ScoreMaximums,
+  type SpeedScoreRule,
+  sumPlayScore,
+} from "@/games/score";
+
+export const FUKUMENZAN_SCORE_MAXIMUMS = {
+  speed: 100,
+} as const satisfies ScoreMaximums<"speed">;
+
+export const FUKUMENZAN_SPEED_INITIAL_RECOGNITION_MS = 20_000;
+export const FUKUMENZAN_SPEED_PER_LETTER_DECISION_MS = 10_000;
+export const FUKUMENZAN_SPEED_PER_LETTER_CELL_MS = 1_000;
+// 枝18手×1.5秒と値の選択3秒の見積もり（覆面算実装前提調査D-07・§7）。
+export const FUKUMENZAN_SPEED_PER_SPLIT_MS = 30_000;
+// 橋1本の操作時間の半分を仮置きし、札を運ぶ操作は押す2回と同じに見積もる。
+export const FUKUMENZAN_SPEED_PRESS_MS = 750;
+export const FUKUMENZAN_SPEED_PRESSES_PER_LETTER = 12;
+export const FUKUMENZAN_SPEED_ZERO_SCORE_RATIO = 3;
+
+export type FukumenzanPlayScore = PlayScore<
+  keyof typeof FUKUMENZAN_SCORE_MAXIMUMS
+>;
+
+type FukumenzanPlayScoreInput = {
+  elapsedMs: number;
+  workload: FukumenzanWorkload;
+};
+
+export function calculateFukumenzanSpeedFullScoreMs({
+  letterCount,
+  letterCellCount,
+  splitCount,
+}: FukumenzanWorkload): number {
+  return (
+    FUKUMENZAN_SPEED_INITIAL_RECOGNITION_MS +
+    letterCount *
+      (FUKUMENZAN_SPEED_PER_LETTER_DECISION_MS +
+        FUKUMENZAN_SPEED_PRESSES_PER_LETTER * FUKUMENZAN_SPEED_PRESS_MS) +
+    letterCellCount * FUKUMENZAN_SPEED_PER_LETTER_CELL_MS +
+    splitCount * FUKUMENZAN_SPEED_PER_SPLIT_MS
+  );
+}
+
+export function calculateFukumenzanSpeedScoreRule(
+  workload: FukumenzanWorkload,
+): SpeedScoreRule {
+  return createSpeedScoreRule(
+    calculateFukumenzanSpeedFullScoreMs(workload),
+    FUKUMENZAN_SPEED_ZERO_SCORE_RATIO,
+  );
+}
+
+export function calculateFukumenzanTimeDeltaMs({
+  elapsedMs,
+  workload,
+}: FukumenzanPlayScoreInput): number {
+  return calculateTimeDeltaMs(
+    elapsedMs,
+    calculateFukumenzanSpeedScoreRule(workload),
+  );
+}
+
+export function calculateFukumenzanPlayScore({
+  elapsedMs,
+  workload,
+}: FukumenzanPlayScoreInput): FukumenzanPlayScore {
+  const speed = calculateSpeedScore(
+    FUKUMENZAN_SCORE_MAXIMUMS.speed,
+    elapsedMs,
+    calculateFukumenzanSpeedScoreRule(workload),
+  );
+
+  return sumPlayScore({ speed });
+}

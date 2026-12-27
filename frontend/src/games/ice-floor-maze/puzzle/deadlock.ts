@@ -3,7 +3,6 @@ import type { IceFloorMazeState } from "@/games/ice-floor-maze/puzzle/state";
 import { exploreIceFloorMazeStates } from "@/games/ice-floor-maze/puzzle/state-graph";
 
 export type IceFloorMazeDeadlock = {
-  /** 詰みの状態から滑りを重ねて移れる状態の数。その状態自身を含む。どれも詰みの状態になる。 */
   reachableStateCount: number;
 };
 

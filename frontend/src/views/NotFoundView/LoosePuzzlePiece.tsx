@@ -8,7 +8,7 @@ import {
 } from "@/views/NotFoundView/useSnapPiece";
 
 type LoosePuzzlePieceProps = {
-  /** ピースに印刷された絵柄。盤面と同じ座標で描く。 */
+  /** 絵柄は盤面と同じ座標系で描く。 */
   children: ReactNode;
   label: string;
   onStatusChange: (status: SnapPieceStatus) => void;
@@ -23,7 +23,6 @@ type LoosePuzzlePieceProps = {
 };
 
 const looseTiltDegrees = 4;
-// フォーカスリングと傾きが要素の外へはみ出さない余白。
 const ringAllowance = 4;
 
 export function LoosePuzzlePiece({
@@ -57,7 +56,6 @@ export function LoosePuzzlePiece({
       : start.x < slot.x
         ? -looseTiltDegrees
         : looseTiltDegrees;
-  // はまったピースは盤面の継ぎ目と同じ線にして盤面に溶け込ませ、外れている間だけ太い輪郭で動かせることを示す。
   const strokeWidth = piece.isPlaced ? 1 : 3;
   const padding = tabExtent + ringAllowance;
   const boxSize = pieceSize + padding * 2;
@@ -102,7 +100,14 @@ export function LoosePuzzlePiece({
           className="stroke-ring/50 opacity-0 group-focus-visible:opacity-100"
           strokeWidth="6"
         />
-        <path d={path} className="fill-background" />
+        <path
+          d={path}
+          className={
+            piece.isPlaced
+              ? "fill-sheet-board"
+              : "fill-[#f8f8f6] drop-shadow-[2px_4px_4px_rgb(25_34_42/0.3)]"
+          }
+        />
         <path
           d={path}
           fill="none"

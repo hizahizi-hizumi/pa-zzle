@@ -1,11 +1,11 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback } from "react";
-
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
+import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createTsumeShogiDiagnosticSnapshot } from "@/games/tsume-shogi/diagnostics";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
 import {
@@ -18,6 +18,7 @@ import {
   tsumeShogiPlayRecordDefinition,
 } from "@/games/tsume-shogi/play-record";
 import type { TsumeShogiProblemIdentity } from "@/games/tsume-shogi/problem/problem";
+import type { TsumeShogiProblemPoolReference } from "@/games/tsume-shogi/problem/problem-pool";
 import { selectTsumeShogiProblemById } from "@/games/tsume-shogi/problem-selection";
 import { TsumeShogiDiagnostics } from "@/games/tsume-shogi/ui/TsumeShogiDiagnostics";
 import { TsumeShogiPlay } from "@/games/tsume-shogi/ui/TsumeShogiPlay";
@@ -27,41 +28,48 @@ type PlayableTsumeShogiProps = {
   problemId: ProblemId;
 };
 
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    TsumeShogiDifficulty,
+    TsumeShogiProblemIdentity,
+    TsumeShogiResult
+  >,
+  poolReference: TsumeShogiProblemPoolReference,
+) {
+  return createTsumeShogiPlayRecord({
+    ...completed,
+    poolReference,
+    workload: completed.result.workload,
+  });
+}
+
 export function PlayableTsumeShogi({
   difficulty,
   problemId,
 }: PlayableTsumeShogiProps) {
-  const requestedProblem = selectTsumeShogiProblemById(difficulty, problemId);
-  if (requestedProblem === null)
-    throw new Error("指定された問題を復元できません");
-  const play = useTsumeShogiPlay(
+  const requestedProblem = useRequestedProblem(
+    selectTsumeShogiProblemById,
     difficulty,
-    requestedProblem,
-    undefined,
     problemId,
   );
+  const play = useTsumeShogiPlay(difficulty, requestedProblem, problemId);
   const { poolReference } = play;
-  // 記録には遊んだ問題の問題集の位置も残す。問題が替わるまでは同じ関数を渡し、記録を作り直さない。
-  const createPlayRecord = useCallback(
+  // 問題が替わるまでは同じ関数を渡し、記録を作り直さない。
+  const createPoolPlayRecord = useCallback(
     (
       completed: CompletedGamePlay<
         TsumeShogiDifficulty,
         TsumeShogiProblemIdentity,
         TsumeShogiResult
       >,
-    ) =>
-      createTsumeShogiPlayRecord({
-        ...completed,
-        poolReference,
-        workload: completed.result.workload,
-      }),
+    ) => createPlayRecord(completed, poolReference),
     [poolReference],
   );
   const { screenProps, diagnostics } = usePlayableGame({
     game: tsumeShogiCatalogEntry,
     play,
     playRecordDefinition: tsumeShogiPlayRecordDefinition,
-    createPlayRecord,
+    createPlayRecord: createPoolPlayRecord,
     createPlayAttemptProgress: createTsumeShogiPlayAttemptProgress,
     createDiagnosticSnapshot(buildRevision) {
       return createTsumeShogiDiagnosticSnapshot({
@@ -86,7 +94,6 @@ export function PlayableTsumeShogi({
         shownMoves={play.shownMoves}
         shownMovesRestored={play.shownMovesRestored}
         precedingMoveTo={play.precedingMoveTo}
-        boardPieceIds={play.boardPieceIds}
         selection={play.selection}
         promotionChoice={play.promotionChoice}
         rejection={play.rejection}
@@ -110,3 +117,5 @@ export function PlayableTsumeShogi({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

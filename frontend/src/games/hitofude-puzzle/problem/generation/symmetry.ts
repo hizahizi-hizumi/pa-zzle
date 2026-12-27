@@ -54,7 +54,6 @@ function mirrorHitofudePuzzleBoardLeftRight(
 
 export type HitofudePuzzleBoardOrientation = {
   board: HitofudePuzzleBoard;
-  /** 元の盤面のマスを `board` のマスへ写す。解の道など、元の盤面のマスで表した値を写した盤面へ移すのに使う。 */
   transformCell: CellTransform;
 };
 

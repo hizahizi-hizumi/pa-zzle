@@ -1,0 +1,205 @@
+import {
+  type MagicSquareReadOptions,
+  type MagicSquareReadResult,
+  readMagicSquare,
+} from "@/games/magic-square/problem/generation/read-model";
+import {
+  listMagicSquareAlternativeReadings,
+  magicSquareVirtualLines4,
+} from "@/games/magic-square/problem/generation/reading-parts";
+import {
+  countMagicSquareSolutions,
+  type MagicSquareGrid,
+} from "@/games/magic-square/problem/generation/solver";
+
+// 人の難易度ではなく、完全な解法器の計算を止めるための上限。
+export const MAGIC_SQUARE_SOLUTION_SEARCH_NODE_CAP = 2_000_000;
+
+export type MagicSquareReadingFeatures = {
+  status: MagicSquareReadResult["status"];
+  entryCellCount: number;
+  firstTier: number;
+  firstSweeps: number;
+  tierMax: number;
+  placeCount: number;
+  stuckPlaceCount: number;
+  tier3PlaceCount: number;
+  tier2SweepsMax: number;
+  tier3SweepsMax: number;
+  stuckSweepsMax: number;
+  stuckSweepTotal: number;
+  reworkedPlaceCount: number;
+  threeSweepPlaceCount: number;
+  hiddenOnlyPlaceCount: number;
+  lockPlaceCount: number;
+  chainLineCountMax: number;
+  combinationCountMedian: number;
+  combinationCountMax: number;
+};
+
+function median(values: readonly number[]): number {
+  if (values.length === 0) {
+    return 0;
+  }
+  const sorted = [...values].sort((left, right) => left - right);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? sorted[middle]!
+    : (sorted[middle - 1]! + sorted[middle]!) / 2;
+}
+
+function maximum(values: readonly number[]): number {
+  return values.reduce((largest, value) => Math.max(largest, value), 0);
+}
+
+export function summarizeMagicSquareReading(
+  result: MagicSquareReadResult,
+): MagicSquareReadingFeatures {
+  const { steps } = result;
+  const [first] = steps;
+  const stuck = steps.filter(({ tier }) => tier >= 2);
+  const combinationCounts = stuck.flatMap(({ combos }) => combos);
+  return {
+    status: result.status,
+    entryCellCount: first && first.tier === 1 ? first.found : 0,
+    firstTier: first?.tier ?? 0,
+    firstSweeps: first?.sweeps ?? 0,
+    tierMax: maximum(steps.map(({ tier }) => tier)),
+    placeCount: steps.length,
+    stuckPlaceCount: stuck.length,
+    tier3PlaceCount: steps.filter(({ tier }) => tier >= 3).length,
+    tier2SweepsMax: maximum(
+      steps.filter(({ tier }) => tier === 2).map(({ sweeps }) => sweeps),
+    ),
+    tier3SweepsMax: maximum(
+      steps.filter(({ tier }) => tier >= 3).map(({ sweeps }) => sweeps),
+    ),
+    stuckSweepsMax: maximum(stuck.map(({ sweeps }) => sweeps)),
+    stuckSweepTotal: stuck.reduce((total, { sweeps }) => total + sweeps, 0),
+    reworkedPlaceCount: stuck.filter(({ sweeps }) => sweeps >= 2).length,
+    threeSweepPlaceCount: stuck.filter(({ sweeps }) => sweeps >= 3).length,
+    hiddenOnlyPlaceCount: steps.filter(
+      ({ kinds }) => kinds.length === 1 && kinds[0] === "hidden",
+    ).length,
+    lockPlaceCount: stuck.filter(({ lock }) => lock).length,
+    chainLineCountMax: maximum(stuck.map(({ chain }) => chain)),
+    combinationCountMedian: median(combinationCounts),
+    combinationCountMax: maximum(combinationCounts),
+  };
+}
+
+export function measureMagicSquareReading(
+  size: number,
+  givens: MagicSquareGrid,
+  options: Partial<MagicSquareReadOptions> = {},
+): MagicSquareReadingFeatures {
+  return summarizeMagicSquareReading(readMagicSquare(size, givens, options));
+}
+
+export function measureMagicSquareVirtualReading(
+  size: number,
+  givens: MagicSquareGrid,
+  options: Partial<MagicSquareReadOptions> = {},
+): MagicSquareReadingFeatures | null {
+  return size === 4
+    ? measureMagicSquareReading(size, givens, {
+        ...options,
+        extraLines: magicSquareVirtualLines4,
+      })
+    : null;
+}
+
+export function isMagicSquareTier1Minimal(
+  size: number,
+  givens: MagicSquareGrid,
+): boolean {
+  function solvesByTier1(grid: MagicSquareGrid) {
+    return readMagicSquare(size, grid, { maxTier: 1 }).status === "solved";
+  }
+  if (!solvesByTier1(givens)) {
+    return false;
+  }
+  return givens.every(
+    (value, cell) =>
+      !value ||
+      !solvesByTier1(
+        givens.map((other, index) => (index === cell ? 0 : other)),
+      ),
+  );
+}
+
+export type MagicSquareAlternativeReading = {
+  id: string;
+  features: MagicSquareReadingFeatures;
+  measureVirtual: () => MagicSquareReadingFeatures | null;
+};
+
+export type MagicSquareDifficultyFeatures = {
+  boardSize: number;
+  givenCount: number;
+  emptyCellCount: number;
+  reading: MagicSquareReadingFeatures;
+  virtualReading: MagicSquareReadingFeatures | null;
+  tier1Minimal: boolean;
+  solutionSearchNodeCount: number;
+};
+
+export type MagicSquareDifficultyAnalysis =
+  | {
+      status: "analyzed";
+      features: MagicSquareDifficultyFeatures;
+      listAlternativeReadings: () => Iterable<MagicSquareAlternativeReading>;
+    }
+  | {
+      status: "invalid";
+      reason: "no-solution" | "multiple-solutions" | "search-capped";
+    };
+
+export function analyzeMagicSquareDifficulty(
+  size: number,
+  givens: MagicSquareGrid,
+): MagicSquareDifficultyAnalysis {
+  const search = countMagicSquareSolutions(size, givens, {
+    limit: 2,
+    nodeCap: MAGIC_SQUARE_SOLUTION_SEARCH_NODE_CAP,
+  });
+  if (search.capped) {
+    return { status: "invalid", reason: "search-capped" };
+  }
+  if (search.count !== 1) {
+    return {
+      status: "invalid",
+      reason: search.count === 0 ? "no-solution" : "multiple-solutions",
+    };
+  }
+  const reading = measureMagicSquareReading(size, givens);
+  const givenCount = givens.filter(Boolean).length;
+  return {
+    status: "analyzed",
+    features: {
+      boardSize: size,
+      givenCount,
+      emptyCellCount: givens.length - givenCount,
+      reading,
+      virtualReading: measureMagicSquareVirtualReading(size, givens),
+      tier1Minimal:
+        reading.status === "solved" &&
+        reading.tierMax === 1 &&
+        isMagicSquareTier1Minimal(size, givens),
+      solutionSearchNodeCount: search.nodes,
+    },
+    // 部品の組み合わせは5,507通りあり重いため、読みを必要な分だけ計算する。
+    *listAlternativeReadings() {
+      for (const { id, options } of listMagicSquareAlternativeReadings()) {
+        yield {
+          id,
+          features: measureMagicSquareReading(size, givens, options),
+          // 仮想の列を使う読みはレベル比較時だけ必要なため、要求されるまで計算しない。
+          measureVirtual() {
+            return measureMagicSquareVirtualReading(size, givens, options);
+          },
+        };
+      }
+    },
+  };
+}

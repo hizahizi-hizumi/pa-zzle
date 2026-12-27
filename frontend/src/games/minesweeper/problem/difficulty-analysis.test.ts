@@ -8,7 +8,6 @@ import {
 } from "@/games/minesweeper/problem/generator";
 import type { MinesweeperProblem } from "@/games/minesweeper/problem/problem";
 
-/** 問題集合の分析で使った `ms-<rows>x<columns>-<mines>-<index>` 形式の seed から問題を復元する。 */
 function restoreCorpusProblem(seed: string): MinesweeperProblem {
   const [rows, columns, mineCount] = /^ms-(\d+)x(\d+)-(\d+)-\d+$/
     .exec(seed)!

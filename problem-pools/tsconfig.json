@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["bun", "vitest/globals"],
+    "paths": {
+      "@/*": ["../frontend/src/*"]
+    }
+  },
+  "include": ["./**/*.ts", "../frontend/src/vite-env.d.ts"]
+}

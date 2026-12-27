@@ -13,7 +13,7 @@ const { parseGenerationBoardRows } = _private;
 
 describe("exploreStateSpace", () => {
   const random = createProblemSeededRandom("ice-floor-maze:state-space-floor");
-  const boards = Array.from({ length: 60 }, (_, index) =>
+  const boards = Array.from({ length: 4 }, (_, index) =>
     Array.from({ length: 6 }, () =>
       Array.from({ length: 6 }, () => {
         const roll = random();

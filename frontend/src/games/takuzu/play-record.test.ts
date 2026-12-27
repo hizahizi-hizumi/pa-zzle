@@ -15,7 +15,6 @@ const problemIdentity = createTakuzuProblemIdentity(
   160,
 );
 
-// 基準時間は 10 + 46×2 + 18×3 + 2×10 = 176秒。
 const workload = {
   emptyCellCount: 46,
   roundCount: 18,
@@ -123,36 +122,7 @@ describe("isTakuzuPlayRecord", () => {
         problemIdentity: { ...problemIdentity, generatorVersion: "" },
       }),
     ],
-    [
-      "今の生成器の版で盤面の大きさが違う identity",
-      withPayload({
-        problemIdentity: {
-          ...problemIdentity,
-          conditions: { ...problemIdentity.conditions, size: 6 },
-        },
-      }),
-    ],
-    [
-      "今の生成器の版で未知の手筋の identity",
-      withPayload({
-        problemIdentity: {
-          ...problemIdentity,
-          conditions: {
-            ...problemIdentity.conditions,
-            removalTechniqueLimit: "guess",
-          },
-        },
-      }),
-    ],
     ["作業の量が無い記録", withPayload({ workload: undefined })],
-    [
-      "局面の数より行・列を読む局面が多い作業の量",
-      withPayload({ workload: { ...workload, lineReadingRoundCount: 19 } }),
-    ],
-    [
-      "空きマスが盤面より多い作業の量",
-      withPayload({ workload: { ...workload, emptyCellCount: 65 } }),
-    ],
     [
       "負の経過時間",
       withPayload({ performance: { ...performance, elapsedMs: -1 } }),

@@ -9,7 +9,6 @@ import {
 
 import { applyTsumeShogiMove } from "@/games/tsume-shogi/puzzle/moves";
 import { listTsumeShogiBoardPieces } from "@/games/tsume-shogi/puzzle/position";
-import { TsumeShogiPieceDefs } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceDefs";
 import { goalFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -24,16 +23,13 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { goalFrames, GOAL_START_HOLD_MS } = _private;
 
-/** 作意をすべて指した、詰んだ局面。 */
 const matedPosition = goalFigure.problem.mainLine.reduce(
   applyTsumeShogiMove,
   goalFigure.problem.initialPosition,
 );
 
-/** 始まりの盤面から最後の姿までにかかる時間。 */
 const playbackMs = goalFrames.reduce((total, { holdMs }) => total + holdMs, 0);
 
-/** ゴールの盤面に描かれている駒のある升の読み上げ名。本番の盤面部品で描くので、本番と同じ名前を持つ。 */
 function readGoalPieces(): string[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .getAllByRole("button")
@@ -48,11 +44,7 @@ function getReplayButton(): HTMLButtonElement {
 }
 
 function renderGoal(): void {
-  render(
-    <TsumeShogiPieceDefs>
-      <GoalPlayback />
-    </TsumeShogiPieceDefs>,
-  );
+  render(<GoalPlayback />);
 }
 
 afterEach(() => {
@@ -86,7 +78,7 @@ describe("goalFrames", () => {
 describe("GoalPlayback", () => {
   describe("開いた場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
     });
 
@@ -99,7 +91,7 @@ describe("GoalPlayback", () => {
     });
 
     test("時間が経つと作意を指していき、詰んだ姿で止めること", () => {
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
+      // 詰み演出の長さは詰んだ姿を描いてから決まるため、actを分ける。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });
@@ -122,7 +114,7 @@ describe("GoalPlayback", () => {
 
   describe("指している途中で盤面を押した場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS + 10);
@@ -139,9 +131,9 @@ describe("GoalPlayback", () => {
 
   describe("詰んだ姿で見せ直すボタンを押した場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderGoal();
-      // 詰ませた後、詰みの演出を終えるまで進める。演出の長さは、詰んだ姿を描いてから決まる。
+      // 詰み演出の長さは詰んだ姿を描いてから決まるため、actを分ける。
       act(() => {
         vi.advanceTimersByTime(playbackMs);
       });
@@ -160,7 +152,7 @@ describe("GoalPlayback", () => {
 
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       vi.mocked(prefersReducedMotion).mockReturnValue(true);
       renderGoal();
     });

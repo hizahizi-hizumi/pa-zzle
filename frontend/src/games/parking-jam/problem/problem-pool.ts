@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
 import {
   PARKING_JAM_GENERATOR_VERSION,
@@ -10,9 +11,8 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
-/** `ParkingJamGenerationConditions` の各値を定義順に並べる。 */
 export type ParkingJamProblemPoolConditions = readonly [
   width: number,
   height: number,
@@ -24,7 +24,6 @@ export type ParkingJamProblemPoolConditions = readonly [
   blockingPlacementProbability: number,
 ];
 
-/** 生成条件は問題集の条件表の番号で持ち、seed は候補番号から `createParkingJamPoolSeed` で再構成する。 */
 export type ParkingJamProblemPoolEntry = readonly [
   conditionIndex: number,
   candidateIndex: number,
@@ -117,6 +116,7 @@ export function listParkingJamPoolEntries(
   return problemPool.levels[difficulty];
 }
 
+// seed は生成条件ごとの系列なので、問題集の中で一意ではない。
 const poolIndex = createProblemPoolIndex(problemPool.levels, (entry) =>
   toParkingJamPoolIdentity(entry),
 );
@@ -127,7 +127,6 @@ export function listParkingJamPoolProblemIds(
   return poolIndex.listProblemIds(difficulty);
 }
 
-/** seed（`pj-pool-<候補番号>`）は生成条件ごとの系列なので問題集の中で一意でなく、問題 ID は生成条件も含む identity 全体から求める。 */
 export function findParkingJamPoolEntryByProblemId(
   difficulty: ParkingJamDifficulty,
   problemId: string,
@@ -139,7 +138,6 @@ function getParkingJamProblemPoolDifficultyModelVersion(): string {
   return problemPool.difficultyModelVersion;
 }
 
-/** 固定物（植え込み）は、つながった1か所を1つと数える。 */
 export type ParkingJamProblemFeatures = {
   rows: number;
   columns: number;

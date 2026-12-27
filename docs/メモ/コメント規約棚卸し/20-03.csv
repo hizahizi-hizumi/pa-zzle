@@ -1,0 +1,96 @@
+record_type,path,line,column,candidate_id,verdict,reason_and_action
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,57,3,,違反,playStartの有無によるfinish.entryの分岐とGAME-010「開いた場所と終え方」、ホーム・プレイ別テストに重複。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,59,3,,違反,initialProgress ?? startTutorialとrestart/handleClose/handleRestart、開き直し・もう一度のテストに明示。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,69,1,,違反,巡回途中の違反を強調しない意図はPZL-005「チュートリアル」にあり、500msと240msの大小は定数で読める。300〜400msが利用者の間隔との根拠は確認できず、数値の理由は測定記録がなければ削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,75,1,,違反,1000msと500msの大小は定数、途中の0の扱いはPZL-005とTakuzuTutorial.test.tsxの違反遅延ケースにある。ゆっくり押す間隔との関係は実測根拠のある文書へ。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,78,1,,違反,NEXT_STEP_CUE_DELAY_MSとlingeringStepの分岐、589行の手順終了後の描画テストで表現済み。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,81,1,,違反,IDLE_HINT_DELAY_MSとchoosingStepCells/idleHintDelayMs、653行のテストで表現済み。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,86,1,,違反,TakuzuTutorialRecallの名前・recallHint・performの分岐、印を濃くし直すテストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,88,3,,違反,recallHintのid加算とTutorialCueへのrecallId受渡しで読める。同一操作の繰返しテストあり。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,90,3,,違反,recall?.progress === progressによるrecallIdの導出で表現済み。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,94,1,,違反,soundProgressByPhaseの対応表とuseTakuzuSoundEffectsの呼出し、game-structure.mdのチュートリアル効果音規約、904行のテストと重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,102,1,,違反,canRequestHintの条件と838行の違反中ヒント非表示テストで表せる。直すことへ向かわせる意図は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,110,1,,違反,getCellCuesのkind/idとrecallIdの導出、414・486行のテストで表現済み。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,124,9,,違反,pointed && order === 0で指の本数を表現。順番を迷わせない体験の意図は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,176,3,,違反,finishedStepのprogress/previousとlingeringStep/shownProgress、589行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,182,3,,適合,restartでoperationIdRefを初期化しない理由。useOperationSoundが前回idと一致する通知を除外するので連番の維持が必要。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,202,3,,違反,finishedSituation/lingeringStepとNEXT_STEP_CUE_DELAY_MS、589・765行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,211,3,,違反,choosingStepCellsとidleHintDelayMs/pointed、653行のテストとGAME-010の手が止まった場合の規定に重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,219,3,,違反,hintRequestable/idleHintとGAME-010の自発的ヒントのみの規定、808・820行のテストに重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,228,3,,違反,violationSettled/findTakuzuTutorialViolationFixCellIndexと856行のテスト、GAME-010の違反後の印の規定に重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,240,3,,違反,stepCueShown && (!choosingStepCells 
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,286,3,,違反,scheduleReactionのタイマーとperformのcancelPendingReactionで表現済み。関数名を必要なら安定待ちと分かる名前にする。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,316,3,,違反,recallHintの状態更新とgetCellCues/TutorialCue、486行のテストで表現済み。赤を使わない体験方針は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,387,3,,違反,restartの後にfinishTutorialIntroを呼ぶコードとGAME-010「もう一度」、966行のテストに重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,393,3,,違反,handleCloseのrestartとGAME-010の完了非保存・導入開始の規定、398行のテストに重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,406,3,,違反,nullとfocusedCellIndices/violatingCellIndicesの条件、856行のテストで表現済み。巡回途中の違反を強調しない意図はPZL-005。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,442,3,,違反,goalShownとTakuzuTutorialRewindのactive/onComplete、1006行の導入テストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,474,17,,違反,cuesのphase/scene条件と317・904行のテストで表現済み。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,488,3,,違反,shownProgressの条件と589行のテストで表現済み。176行のコメントとも重複。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,506,3,,違反,towardStepSettledとdescribeTakuzuTutorialMidwayViolation、565・740行のテストとPZL-005の入力途中の扱いで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial.tsx,511,3,,違反,idleHint.ruleIdとdescribeTakuzuTutorialRuleの呼出し、820行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind.tsx,6,3,,違反,activeのeffect条件とplayAnimationsの解除、fill:bothで表現。必要ならactive切替のテストへ。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind.tsx,12,1,,違反,placedTileSelectorがplacedに限定し、TakuzuCellのgiven/placed属性と1006行の導入テストで区別。削除。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind.tsx,24,1,,違反,TakuzuTutorialRewind、rewindKeyframes、getWaveStep、onCompleteと1006行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind.tsx,47,15,,違反,getWaveStepとREWIND_STAGGER_MS、TakuzuCellのdata-clear-wave-step={row}およびClearAnimationの同属性参照で読める。削除。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard.test.tsx,39,1,,違反,getCellPositionsのselector引数・querySelector・aria-labelの位置抽出で表現済み。必要ならgetMatchingCellPositionsに改名。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard.tsx,46,3,,違反,cuesの任意型と既定値[]、通常盤面の99行のテストとgame-structure.mdの任意props規定に重複。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard.tsx,48,3,,違反,spotlitCellIndicesの名前とnull既定値、TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTEの条件、259行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard.tsx,148,5,,適合,p-3だけでは余白の理由が分からず、縁外の印がはみ出さないための制約。TakuzuLineViolationMarkの配置と導入前提調査§9.1の12px余白の記録で裏付け。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuCell.tsx,24,3,,違反,TakuzuCellCueKindがfitted/hint/recallのみで、TakuzuBoardのuseLayoutEffectが揺れを所有するためコードから読める。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuCell.tsx,26,3,,違反,spotlitの名前とTutorialSpotlight active={spotlit}、TakuzuBoard.test.tsxの259行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuCell.tsx,37,1,,適合,inset-1だけでは隣接する印と重ねない理由を表せない。隣接マスごとに独立のTutorialCueを描く実装と整合。形状の説明はクラス名で読めるので理由に絞る。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuCell.tsx,130,8,,一部違反,数字だけを動かすことはanimateGivenCellRejectionのセレクタと313行の盤面テスト、given/placedの用途はRewindのセレクタで表現済み。will-change-transformを常時付ける理由は導入前提調査§9.1「盤面とヘッダーを動かさない」に裏付けがあり、その理由だけ対象クラスの直上に残す。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark.tsx,26,3,,適合,絶対配置グリッドの自動終端とspan 1の選択理由。getEdgeCellAreaで明示する値とCSSの配置仕様が整合。
+comment,frontend/src/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark.tsx,34,1,,違反,lineEdgesとgetEdgeCellArea/lineViolationBarPlacementClassNamesで表現済み。PZL-005と導入前提調査§9.1にも違反範囲の区別がある。
+file,frontend/src/games/takuzu/ui/board/TakuzuCellFace.test.tsx,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+comment,frontend/src/games/takuzu/ui/board/TakuzuCellFace.tsx,8,1,,違反,board/figureの型とflickers条件、TakuzuCellFace.test.tsxの盤面だけ点灯するテストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/TakuzuCellFace.tsx,16,1,,違反,TYPED_DIGIT_FLICKER_MS、typedDigitFlickerKeyframesと点灯テストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/TakuzuCellFace.tsx,31,3,,一部違反,settledOnMountの既定値とflickers条件、点灯テストは重複。keyによる再描画の契約はTakuzuCell/HowToPlayFigureの呼出しが裏付けるが、必要なら再描画テストにし、非自明な再点灯の理由だけ残す。
+comment,frontend/src/games/takuzu/ui/board/TakuzuCellFace.tsx,38,1,,違反,空きのrect・glow/coreのpathとglyphRows、PZL-005の画素・にじみの規定、TakuzuCellFace.test.tsxで表現済み。keyの契約は31行と重複し呼出側・テストへ。
+comment,frontend/src/games/takuzu/ui/board/animate-given-cell-rejection.ts,8,1,,違反,givenCellShakeKeyframesのtranslateXとopacityの列で回数・割合・収束を表現済み。文字の乱れという体験上の意図は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/board/board-surface-style.ts,1,1,,違反,TakuzuBoardとHowToPlayFigureが共有するスタイルの宣言・参照で表現済み。空行で宣言から離れている。削除。
+comment,frontend/src/games/takuzu/ui/board/board-surface-style.ts,3,1,,一部違反,4pxの影と色はクラスで表現済み。TutorialSpotlightが盤面の箱を覆うため縁を外へ描く理由はTakuzuBoardの覆い範囲と整合し残す。
+comment,frontend/src/games/takuzu/ui/board/board-surface-style.ts,10,1,,一部違反,border-2と2pxの影はクラスの言い換え。図の置き場所に収める制約は図のレイアウトとの関係として必要なら残す。
+comment,frontend/src/games/takuzu/ui/board/board-surface-style.ts,16,1,,違反,bg-(--terminal-screen)と盤面のgrid構成、PZL-005の平らな面の規定に重複。
+comment,frontend/src/games/takuzu/ui/board/cell-accessible-name.ts,13,1,,違反,listTakuzuLineViolationNamesの型・空配列分岐・文字列とTakuzuBoardのget参照で表現済み。
+comment,frontend/src/games/takuzu/ui/board/cell-accessible-name.ts,26,1,,違反,getTakuzuCellAccessibleNameの配列順とTakuzuBoard.test.tsxの78行の読み上げテストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/cell-button-style.ts,1,1,,違反,クラスのfocus-visible/hover/active/disabled/aria-disabled条件と共有利用先で読める。外観契約を名前・共通スタイルで表す。
+comment,frontend/src/games/takuzu/ui/board/cell-button-style.ts,8,1,,違反,takuzuCurrentCellClassNameの値はfocus-visibleと重複するためコメントで同期を求めず、共通クラスの定数化または一致テストで表す。HowToPlayFigureが利用。
+comment,frontend/src/games/takuzu/ui/board/cell-cue.ts,1,1,,違反,kindの意味と遷移はgetMoveCues/getCellCues/recallHintおよびTakuzuCellの描画分岐・チュートリアルテストで表現済み。体験の意図はGAME-010へ。
+comment,frontend/src/games/takuzu/ui/board/cell-cue.ts,12,3,,違反,id/recallIdの利用とTakuzuTutorial.test.tsxの486行の再通知テストで表現済み。必要ならcueの再生識別子と分かる名前へ。
+comment,frontend/src/games/takuzu/ui/board/cell-cue.ts,14,3,,違反,pointedの名前とTakuzuCellのpointer/mark分岐、TakuzuBoard.test.tsxの251行のテストで表現済み。
+file,frontend/src/games/takuzu/ui/board/clear/TakuzuClearAnimation.test.tsx,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+comment,frontend/src/games/takuzu/ui/board/clear/TakuzuClearAnimation.tsx,11,1,,違反,waveCellSelectorとgetWaveStep、TakuzuCell/HowToPlayFigureのdata-clear-wave-step={row}で表現済み。
+comment,frontend/src/games/takuzu/ui/board/clear/TakuzuClearAnimation.tsx,34,1,,違反,clearWaveKeyframesと行番号に応じたdelay、onFinishedと共通クリア演出規約、チュートリアル904行のテストで表現済み。
+comment,frontend/src/games/takuzu/ui/board/keyboard-input.ts,3,1,,違反,TakuzuPlacementKeyの名前とkey/cellの型で表現済み。
+comment,frontend/src/games/takuzu/ui/board/keyboard-input.ts,9,1,,違反,TakuzuArrowKeyMoveのkey列挙とrowOffset/columnOffsetの型で表現済み。
+comment,frontend/src/games/takuzu/ui/board/keyboard-input.ts,16,1,,違反,takuzuPlacementKeysの値とTakuzuBoard/HowToPlayDialogのmapで共有・順序・キー対応を表現済み。PZL-005の0/1入力体験とも重複。
+comment,frontend/src/games/takuzu/ui/board/keyboard-input.ts,27,1,,違反,takuzuArrowKeysとTakuzuBoard/HowToPlayDialogの参照で表現済み。削除。
+comment,frontend/src/games/takuzu/ui/board/terminal-glyph.ts,3,1,,違反,glyphRowsの5文字7行、a/bの形とtakuzuTileNamesで表現済み。
+comment,frontend/src/games/takuzu/ui/board/terminal-glyph.ts,9,1,,違反,TERMINAL_PIXEL_PITCHとoriginX/originY、TakuzuCellFaceのviewBoxから縦98pxが読める。削除。
+comment,frontend/src/games/takuzu/ui/board/terminal-glyph.ts,48,1,,一部違反,画素中心を結合し層ごとに一つのpathにする構造はglyphPathとTakuzuCellFaceで確認でき、要素数抑制の理由は実装から裏付けられる。約1000要素・テスト時間倍以上の計測記録は基準の文書・テストに見当たらず、測定根拠を残せない数値は削除し、要素数削減の理由だけにする。
+comment,frontend/src/games/takuzu/ui/board/tile-names.ts,3,1,,違反,takuzuTileNamesの値とcell-accessible-nameなどの利用側で表現済み。削除。
+comment,frontend/src/games/takuzu/ui/board/use-cell-secondary-click.ts,8,3,,違反,handlePointerDownの型・実装とTakuzuCellのonPointerDownで表現済み。
+comment,frontend/src/games/takuzu/ui/board/use-cell-secondary-click.ts,10,3,,違反,handleContextMenuの型と呼出側、129行の長押しテストで表現可能。また実装はtouch以外を許すので「マウスだけ」は厳密には一致しない。削除。
+comment,frontend/src/games/takuzu/ui/board/use-cell-secondary-click.ts,17,1,,違反,"useTakuzuCellSecondaryClickとTakuzuCellのonCycle(cellIndex, ""backward"")、121行の右クリックテストで表現済み。"
+comment,frontend/src/games/takuzu/ui/board/use-cell-secondary-click.ts,30,5,,一部違反,タッチの長押しから逆巡回させない理由は129行のテストがcontextmenu発火を再現し裏付ける。実装が除外するのはtouchのみで「マウスに限る」は過剰な説明。理由だけ残す。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-style.ts,3,1,,違反,共有スタイルの参照先、PZL-005の控えめな違反表示、導入前提調査§9.1の共通errorとの区別に重複。現在の決まりとして必要な色の意図はPZL-005へ。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-style.ts,10,1,,違反,lineViolationTextClassNameとlineViolationBarClassNameのrose系クラスに明示。必要なら共通色の定義へ。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-style.ts,13,1,,違反,overfilledDigitMarkClassNameの配置と色はクラスで表現済み。行・列全体と3連続を区別する意図はPZL-005に明記。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-style.ts,20,1,,違反,lineViolationBarClassNameと配置の定数、TakuzuLineViolationMarkで表現済み。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-style.ts,23,1,,違反,row/columnとstart/endのクラス、4pxの枠はboard-surface-styleで表現済み。縁外の印の規定は導入前提調査§9.1。
+file,frontend/src/games/takuzu/ui/board/violation-mark-timing.test.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-timing.ts,1,1,,違反,巡回途中の違反抑制はPZL-005に明記、120/200msで印が出ない実測は導入前提調査§9.1にある。240msと即時消去はクラス、言葉との同期はuseShownVerdictとviolation-mark-timing.test.tsで表現済み。削除。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-timing.ts,8,1,,一部違反,data-violatedの条件・待ち時間はクラスと同期テストで表現済み。Tailwindの静的抽出のため定数の文字列展開でなくリテラルが必要という理由は残す。
+comment,frontend/src/games/takuzu/ui/board/violation-mark-timing.ts,15,1,,適合,即時表示自体は名前・クラスで読めるが、HowToPlayFigureが印と判定を同一描画で替えるためuseShownVerdict側で遅延する理由は分散実装から読み取りにくい。理由だけ残す。
+file,frontend/src/games/takuzu/ui/play-record-display.test.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+file,frontend/src/games/takuzu/ui/play-record-display.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+file,frontend/src/games/takuzu/ui/problem-features.test.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+file,frontend/src/games/takuzu/ui/problem-features.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+file,frontend/src/games/takuzu/ui/result/TakuzuResultScreen.tsx,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+file,frontend/src/games/takuzu/ui/result/TakuzuResultScreen/score-criteria.ts,,,,候補なし,基準SHAの全行を確認。TypeScript構文木のトークン間抽出とコメント開始記号の照合でコメント候補なし。
+comment,frontend/src/games/takuzu/ui/terminal-scene-colors.ts,1,1,,違反,80年代のPCと明るさによる区別はPZL-005、個々の変数の意味は名前とTakuzuGround/TakuzuBoard/TakuzuCellFace/HowToPlayFigure等の参照で表現済み。外側に色クラスを付ける契約は共有部品・型またはテストへ。
+comment,frontend/src/games/takuzu/ui/use-takuzu-sound-effects.ts,36,1,,違反,tilePlacedSoundsのa/b別音源で表現済み。数字を音高で区別する体験上の意図は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/use-takuzu-sound-effects.ts,64,3,,違反,rowLayersの長さ・音源選択式・offsetMsと最後のchord、TakuzuTutorial.test.tsxの904行の音の順序テストで表現済み。音高の設計意図は必要ならPZL-005へ。
+comment,frontend/src/games/takuzu/ui/use-takuzu-sound-effects.ts,116,3,,違反,delayMs: CLEAR_WAVE_PEAK_MSとCLEAR_WAVE_PEAK_OFFSET、TakuzuTutorial.test.tsxの904行の同期テストで表現済み。

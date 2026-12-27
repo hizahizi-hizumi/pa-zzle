@@ -37,7 +37,6 @@ const context = {
   })),
 } as unknown as AudioContext;
 
-/** 再生の結果を受け取るのを待つ。 */
 function settle(): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }

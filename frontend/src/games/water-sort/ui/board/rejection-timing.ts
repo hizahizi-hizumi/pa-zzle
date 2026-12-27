@@ -1,0 +1,1 @@
+export const WATER_SORT_REJECTION_DURATION_MS = 420;
