@@ -35,7 +35,7 @@ const CROSSING_OUTLINE_UNITS = 1.5;
  * 上を通る胴を描き直す範囲の、中心どうしの間に対する割合。
  * すぐ手前の胴は、下の胴から折り返してきて縁が掛かることがあるので、掛かる所まで描き直す。
  */
-const CROSSING_FACE_REACH = { before: 0.6, after: 0.75 } as const;
+export const CROSSING_FACE_REACH = { before: 0.6, after: 0.75 } as const;
 const CURVE_SAMPLE_COUNT = 8;
 
 function mix(from: BoardPoint, to: BoardPoint, ratio: number): BoardPoint {

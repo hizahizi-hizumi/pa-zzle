@@ -1,18 +1,20 @@
-import {
-  BEAD_RADIUS,
-  BODY_WIDTH,
-} from "@/games/number-snake/ui/board/board-geometry";
+import { BODY_WIDTH } from "@/games/number-snake/ui/board/board-geometry";
 import { NumberSnakeEyes } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBead/NumberSnakeEyes";
 import type {
   BeadEnd,
   NumberBead,
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
+import {
+  emphasizedScales,
+  numberEmphasisTransitionClassName,
+} from "@/games/number-snake/ui/board/number-emphasis";
 
 type NumberSnakeBeadProps = {
   bead: NumberBead;
   given: boolean;
   /** 続く数字が離れているか。 */
   separated: boolean;
+  nearestToSelected: boolean;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
   /** 線の太さの単位。 */
@@ -25,6 +27,9 @@ const beadPaths = {
   tail: "M0 -28C18 -28 34 -14 46 0C34 14 18 28 0 28A28 28 0 0 1 0 -28Z",
   head: "M0 -28C13 -28 24 -26 33 -19.5C42 -13 48.5 -8 48.5 0C48.5 8 42 13 33 19.5C24 26 13 28 0 28A28 28 0 0 1 0 -28Z",
 } as const satisfies Record<BeadEnd["kind"] | "middle", string>;
+
+/** `beadPaths` の丸の半径。形を変えるときは一緒に変える。 */
+const BEAD_RADIUS = 28;
 
 /** 1匹になった後の大きさ。頭のほかは、胴の太さに収まるまで縮める。 */
 const completedScales = {
@@ -52,11 +57,15 @@ export function NumberSnakeBead({
   bead: { number, center, end },
   given,
   separated,
+  nearestToSelected,
   completed,
   boardUnit,
 }: NumberSnakeBeadProps) {
   const shape = end?.kind ?? "middle";
   const path = beadPaths[shape];
+  const scale = nearestToSelected
+    ? emphasizedScales[end ? "end" : "middle"].bead
+    : 1;
   const unfinishedColor = getUnfinishedColor(given, separated);
   return (
     <g transform={`translate(${center.x} ${center.y})`}>
@@ -66,30 +75,40 @@ export function NumberSnakeBead({
         style={{ transformOrigin: "0 0" }}
       >
         <g
-          data-bead-face={number}
-          data-unfinished-color={completed ? unfinishedColor : undefined}
-          fill="currentColor"
+          // Chromium では、SVG の要素に `transform` の動きを当てる間、その要素の `scale` が効かないので、動かす要素と分ける。
+          className={numberEmphasisTransitionClassName}
           style={{
-            color: completed ? "var(--snake-completed)" : unfinishedColor,
-            transform: `scale(${completed ? completedScales[shape] : 1})`,
+            scale,
             transformOrigin: "0 0",
           }}
         >
-          <g transform={end ? `rotate(${end.outwardAngle})` : undefined}>
-            {given &&
-              separated &&
-              separatedGivenOutlines.map(({ color, widthUnits }) => (
-                <path
-                  key={color}
-                  d={path}
-                  fill={color}
-                  stroke={color}
-                  strokeWidth={boardUnit * widthUnits * 2}
-                  strokeLinejoin="round"
-                />
-              ))}
-            <path d={path} />
-            {shape === "head" && <NumberSnakeEyes />}
+          <g
+            data-bead-face={number}
+            data-unfinished-color={completed ? unfinishedColor : undefined}
+            fill="currentColor"
+            style={{
+              color: completed ? "var(--snake-completed)" : unfinishedColor,
+              transform: `scale(${completed ? completedScales[shape] : 1})`,
+              transformOrigin: "0 0",
+            }}
+          >
+            <g transform={end ? `rotate(${end.outwardAngle})` : undefined}>
+              {given &&
+                separated &&
+                separatedGivenOutlines.map(({ color, widthUnits }) => (
+                  <path
+                    key={color}
+                    d={path}
+                    fill={color}
+                    stroke={color}
+                    // 大きくした数字でも、囲みの太さはそろえる。
+                    strokeWidth={(boardUnit * widthUnits * 2) / scale}
+                    strokeLinejoin="round"
+                  />
+                ))}
+              <path d={path} />
+              {shape === "head" && <NumberSnakeEyes />}
+            </g>
           </g>
         </g>
       </g>

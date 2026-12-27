@@ -200,11 +200,7 @@ export function NumberSnakeNumberPad({
               )}
               {...getTapHandlers(() => onSelectNumber(number))}
             >
-              <NumberSnakePadNumber
-                number={number}
-                selected={selected}
-                fillsButton={beside}
-              />
+              <NumberSnakePadNumber number={number} selected={selected} />
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"

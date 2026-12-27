@@ -64,13 +64,11 @@ describe("animatePlacement", () => {
     expect(starts).toEqual(expected);
   });
 
+  const connected = createFigure(["1 2 3", ". 4 .", ". . 9"]);
+  const removed = createFigure(["1 . 3", ". 4 .", ". . 9"]);
+
   test("数字を外すと、何も動かさないこと", () => {
-    animatePlacement(
-      boardElement,
-      3,
-      createFigure(["1 2 3", ". 4 .", ". . 9"]),
-      createFigure(["1 . 3", ". 4 .", ". . 9"]),
-    );
+    animatePlacement(boardElement, 3, connected, removed);
 
     expect(animate).not.toHaveBeenCalled();
   });

@@ -11,7 +11,6 @@ const colors = {
   "given-ink": "var(--play-touch)",
   "own-ink": "var(--play-own-color)",
   own: "var(--play-touch)",
-  marked: "var(--play-selected)",
   link: "var(--play-fixed)",
   dot: "var(--play-line-color)",
   separated: "var(--play-wrong)",
@@ -30,7 +29,6 @@ describe("numberSnakeTone", () => {
     ["離れた数字の丸と盤", "separated", "board", 1.15],
     ["1匹につながった蛇に載る数字と胴", "given-ink", "completed", 4.5],
     ["1匹につながった蛇の胴と盤", "completed", "board", 2.5],
-    ["選んでいる数字の前後のマスと盤", "marked", "board", 1.27],
     ["フォーカスの枠と盤", "focus", "board", 3],
   ] as const;
 

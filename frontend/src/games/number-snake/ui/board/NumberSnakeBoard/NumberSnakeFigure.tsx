@@ -1,4 +1,8 @@
-import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
+import {
+  isNumberSnakeGivenCell,
+  type NumberSnakeBoard,
+  type NumberSnakeNumbers,
+} from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
 import {
   getBoardUnit,
@@ -14,11 +18,11 @@ import {
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
 
 type NumberSnakeFigureProps = {
-  size: number;
+  board: NumberSnakeBoard;
   numbers: NumberSnakeNumbers;
-  givens: NumberSnakeNumbers;
   links: readonly NumberSnakeLink[];
   separatedCells: ReadonlySet<number>;
+  nearestToSelectedCells: ReadonlySet<number>;
   /** 1から最後の数字までつながるまでは `null`。 */
   completedSnake: CompletedSnake | null;
 };
@@ -27,13 +31,14 @@ const LINK_WIDTH = 11;
 
 /** 数字の下に敷く、丸とつなぐ線。1から最後の数字までつながると、1匹の蛇になる。 */
 export function NumberSnakeFigure({
-  size,
+  board,
   numbers,
-  givens,
   links,
   separatedCells,
+  nearestToSelectedCells,
   completedSnake,
 }: NumberSnakeFigureProps) {
+  const { size } = board;
   const shapeSize = size * SHAPE_CELL_SIZE;
   const boardUnit = getBoardUnit(size);
   const beads = listNumberBeads(size, numbers, links);
@@ -43,8 +48,9 @@ export function NumberSnakeFigure({
       <NumberSnakeBead
         key={`${bead.number}:${bead.cellIndex}`}
         bead={bead}
-        given={givens[bead.cellIndex] !== null}
+        given={isNumberSnakeGivenCell(board, bead.cellIndex)}
         separated={separatedCells.has(bead.cellIndex)}
+        nearestToSelected={nearestToSelectedCells.has(bead.cellIndex)}
         completed={completedSnake !== null}
         boardUnit={boardUnit}
       />

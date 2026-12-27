@@ -14,6 +14,10 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
+  /** 次に置く数字の前後でいちばん近い数字のマスか。 */
+  /** 1か最後の数字のマスか。 */
+  atEnd: boolean;
+  nearestToSelected: boolean;
   /** 1匹につながった蛇の胴に数字を載せる所の、マスの中心からのずれ。つながるまでは `null`。 */
   completedOffset: BoardPoint | null;
   disabled: boolean;
@@ -35,6 +39,8 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
+  atEnd,
+  nearestToSelected,
   completedOffset,
   disabled,
   focusable,
@@ -79,8 +85,10 @@ export function NumberSnakeCell({
         <NumberSnakeNumber
           key={view.number}
           number={view.number}
+          atEnd={atEnd}
           given={view.given}
           separated={view.separated}
+          nearestToSelected={nearestToSelected}
           completedOffset={completedOffset}
         />
       )}
@@ -88,7 +96,11 @@ export function NumberSnakeCell({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
       />
-      <TutorialSpotlight active={spotlit} className="inset-0" />
+      <TutorialSpotlight
+        active={spotlit}
+        // 角を斜めに通る線を見せない。しっぽと頭は、先が角まで届くので四角いまま見せる。
+        className={cn("inset-0", !atEnd && "rounded-full")}
+      />
       {overlay}
     </button>
   );

@@ -8,9 +8,6 @@ export type BoardPoint = { x: number; y: number };
 /** 蛇の形を描く座標は、マスの一辺を100とする。 */
 export const SHAPE_CELL_SIZE = 100;
 
-/** `SHAPE_CELL_SIZE` の座標での、数字を載せる丸の半径。 */
-export const BEAD_RADIUS = 28;
-
 /** `SHAPE_CELL_SIZE` の座標での、1匹につながった蛇の胴の太さ。 */
 export const BODY_WIDTH = 46;
 

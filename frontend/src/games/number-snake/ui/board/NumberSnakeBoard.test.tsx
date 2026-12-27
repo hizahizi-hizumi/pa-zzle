@@ -29,11 +29,10 @@ function getCell(row: number, column: number): HTMLElement {
   });
 }
 
-function listMarkedNumbers(): (string | null | undefined)[] {
-  const cells = within(getBoard()).getAllByRole("button");
+function listMarkedNumbers(): (string | null)[] {
   return Array.from(
-    getBoard().querySelectorAll("[data-marked-cell]"),
-    (mark) => cells[Number(mark.getAttribute("data-marked-cell"))]?.textContent,
+    getBoard().querySelectorAll("[data-nearest-to-selected]"),
+    (number) => number.textContent,
   );
 }
 
@@ -197,7 +196,7 @@ describe("NumberSnakeBoard", () => {
       expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5, "keyboard");
     });
 
-    test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
+    test("選んでいる数字の、盤面の前後でいちばん近い数字だけを大きくすること", () => {
       expect(listMarkedNumbers()).toEqual(["4", "2"]);
     });
 

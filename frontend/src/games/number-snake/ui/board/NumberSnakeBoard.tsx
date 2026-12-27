@@ -67,7 +67,7 @@ export type NumberSnakePressSource = "pointer" | "keyboard";
 type NumberSnakeBoardProps = {
   board: NumberSnakeBoardState;
   numbers: NumberSnakeNumbers;
-  /** 盤面の、この数字の前と後ろでいちばん近い数字に印を付ける。 */
+  /** 盤面の、この数字の前と後ろでいちばん近い数字を大きくする。 */
   selectedNumber?: number | null;
   /** なぞりを始めたマスから進めないわけになっている数字。変わったときに、その数字を揺らす。 */
   blockingNumber?: number | null;
@@ -111,7 +111,7 @@ export function NumberSnakeBoard({
     selectedNumber === null || completedSnake
       ? null
       : findSurroundingNumberSnakeNumbers(numbers, selectedNumber);
-  const markedCells = new Set(
+  const nearestToSelectedCells = new Set(
     numbers.flatMap((number, cellIndex) =>
       number !== null &&
       (number === surrounding?.before || number === surrounding?.after)
@@ -280,17 +280,13 @@ export function NumberSnakeBoard({
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerCancel}
     >
-      <NumberSnakeDots
-        size={size}
-        numbers={numbers}
-        markedCells={markedCells}
-      />
+      <NumberSnakeDots size={size} numbers={numbers} />
       <NumberSnakeFigure
-        size={size}
+        board={board}
         numbers={numbers}
-        givens={board.givens}
         links={links}
         separatedCells={separatedCells}
+        nearestToSelectedCells={nearestToSelectedCells}
         completedSnake={completedSnake}
       />
       <div
@@ -313,6 +309,8 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
+              atEnd={number === 1 || number === numbers.length}
+              nearestToSelected={nearestToSelectedCells.has(cellIndex)}
               completedOffset={
                 number === null
                   ? null
