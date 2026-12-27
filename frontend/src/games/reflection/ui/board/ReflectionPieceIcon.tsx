@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
+import { playPartStyles } from "@/components/play-part-styles";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
   getReflectionCellPx,
@@ -56,21 +57,33 @@ function getSidePx(place: ReflectionPiecePlace): number {
     : stockPieceSidePx[place.density];
 }
 
-function renderShape(piece: ReflectionPiece, sidePx: number): ReactNode {
+function renderShape(
+  piece: ReflectionPiece,
+  sidePx: number,
+  className: string,
+): ReactNode {
   if (piece === "black-hole") {
     return (
       <circle
         cx={sidePx / 2}
         cy={sidePx / 2}
         r={BLACK_HOLE_RADIUS * sidePx}
-        stroke="none"
+        className={className}
       />
     );
   }
   if (piece === "reflector") {
     const side = REFLECTOR_SIDE * sidePx;
     const start = (sidePx - side) / 2;
-    return <rect x={start} y={start} width={side} height={side} />;
+    return (
+      <rect
+        x={start}
+        y={start}
+        width={side}
+        height={side}
+        className={className}
+      />
+    );
   }
   const thickness = Math.max(
     MIRROR_THICKNESS * sidePx,
@@ -85,6 +98,7 @@ function renderShape(piece: ReflectionPiece, sidePx: number): ReactNode {
         y={center.y - thickness / 2}
         width={length * sidePx}
         height={thickness}
+        className={className}
         transform={`rotate(${angle} ${center.x} ${center.y})`}
       />
     );
@@ -95,7 +109,7 @@ function getPieceClassName(piece: ReflectionPiece, spent: boolean): string {
   if (spent) return "fill-play-recess";
   return piece === "black-hole"
     ? "fill-play-line"
-    : "fill-play-touch stroke-play-line";
+    : playPartStyles.outlinedTouch;
 }
 
 export function ReflectionPieceIcon({
@@ -126,12 +140,8 @@ export function ReflectionPieceIcon({
           unitsPerPixel={1}
         />
       ) : null}
-      <g
-        filter={recessed ? `url(#${filterId})` : undefined}
-        className={getPieceClassName(piece, spent)}
-        strokeWidth={1}
-      >
-        {renderShape(piece, sidePx)}
+      <g filter={recessed ? `url(#${filterId})` : undefined}>
+        {renderShape(piece, sidePx, getPieceClassName(piece, spent))}
       </g>
     </svg>
   );

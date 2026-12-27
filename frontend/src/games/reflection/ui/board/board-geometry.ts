@@ -61,8 +61,8 @@ type ReflectionFigureScale = {
   clueNumber: number;
   clueMark: number;
   clueGap: number;
-  /** 押せる範囲の端から、光を入れた数字の面までの間。`along` は盤面の辺に沿う向き、`across` は盤面から離れる向き。 */
-  clueTileInset: { along: number; across: number };
+  /** マスの端から、光を入れた数字の面までの間。 */
+  clueTileInset: number;
 };
 
 const figureScales = [
@@ -71,21 +71,21 @@ const figureScales = [
     clueNumber: 20,
     clueMark: 11,
     clueGap: 4,
-    clueTileInset: { along: 3.5, across: 1.5 },
+    clueTileInset: 3.5,
   },
   {
     maximumSize: 7,
     clueNumber: 17,
     clueMark: 9.5,
     clueGap: 3.5,
-    clueTileInset: { along: 3.5, across: 1.5 },
+    clueTileInset: 3.5,
   },
   {
     maximumSize: 8,
     clueNumber: 16,
     clueMark: 9,
     clueGap: 3,
-    clueTileInset: { along: 2, across: 0.5 },
+    clueTileInset: 2,
   },
 ] as const satisfies readonly (ReflectionFigureScale & {
   maximumSize: number;
@@ -95,7 +95,7 @@ const smallestFigureScale = {
   clueNumber: 13,
   clueMark: 8,
   clueGap: 2.5,
-  clueTileInset: { along: 1, across: 0.25 },
+  clueTileInset: 1.25,
 } as const satisfies ReflectionFigureScale;
 
 function getFigureScale(size: number): ReflectionFigureScale {
@@ -146,7 +146,7 @@ type ReflectionClueLayout = {
   litTilePx: { width: number; height: number };
   /** 数字と記号だけを載せる面。`shiftPx` だけ寄せた所に置く。 */
   tilePx: { width: number; height: number };
-  /** 縦に積んだ数字と記号は、帯の真ん中に置くと左右だけ盤面から離れて見えるので、上下と同じ近さまで寄せる長さ。右が正。 */
+  /** 縦に積んだ数字と記号は、帯の真ん中に置くと左右だけ盤面から離れて見えるので、2桁の数字が上下と同じ近さになるまで寄せる長さ。右が正。 */
   shiftPx: number;
 };
 
@@ -155,42 +155,35 @@ const CLUE_TILE_MAXIMUM_PX = 38;
 export function getReflectionClueLayout(
   size: number,
   side: ReflectionSide,
-  distance: number,
 ): ReflectionClueLayout {
   const { clueNumber, clueMark, clueGap, clueTileInset } = getFigureScale(size);
   const cellPx = getReflectionCellPx(size);
-  const along = Math.min(
-    cellPx - clueTileInset.along * 2,
-    CLUE_TILE_MAXIMUM_PX,
-  );
-  const across = Math.min(
-    cellPx * BOARD_OFFSET - FRAME_GAP_PX - clueTileInset.across * 2,
-    CLUE_TILE_MAXIMUM_PX,
-  );
-  const vertical = side === "top" || side === "bottom";
+  const tileSide = Math.min(cellPx - clueTileInset * 2, CLUE_TILE_MAXIMUM_PX);
   const contentHeight = clueNumber * DIGIT_HEIGHT_RATIO + clueGap + clueMark;
-  const contentWidth = Math.max(
-    clueNumber * DIGIT_WIDTH_RATIO * String(distance).length,
-    clueMark,
-  );
-  const towardBoard = vertical ? 0 : (contentHeight - contentWidth) / 2;
-  const litTilePx = vertical
-    ? { width: along, height: across }
-    : { width: across, height: along };
+  // 1桁の数字も2桁の幅で置き、同じ辺に並ぶ数字の中心と面の大きさをそろえる。
+  const contentWidth = clueNumber * DIGIT_WIDTH_RATIO * 2;
+  const towardBoard = (contentHeight - contentWidth) / 2;
+  const shifts = {
+    top: 0,
+    right: -towardBoard,
+    bottom: 0,
+    left: towardBoard,
+  } as const satisfies Record<ReflectionSide, number>;
   return {
-    shiftPx: side === "left" ? towardBoard : -towardBoard,
+    shiftPx: shifts[side],
     numberPx: clueNumber,
     markPx: clueMark,
     gapPx: clueGap,
-    litTilePx,
-    tilePx: { ...litTilePx, width: litTilePx.width - towardBoard * 2 },
+    litTilePx: { width: tileSide, height: tileSide },
+    // 左右の面は、盤面へ寄せた数字を中心に置くので、寄せた分だけ幅を縮めないと盤面に掛かる。上下もその幅にそろえる。
+    tilePx: { width: tileSide - towardBoard * 2, height: tileSide },
   };
 }
 
 /** 盤面の縁から、光を入れた数字の面までの間。 */
 export function getReflectionLitTileGap(size: number): number {
   const cellPx = getReflectionCellPx(size);
-  const { height } = getReflectionClueLayout(size, "top", 0).litTilePx;
+  const { height } = getReflectionClueLayout(size, "top").litTilePx;
   const bandPx = cellPx * BOARD_OFFSET - FRAME_GAP_PX;
   return (FRAME_GAP_PX + (bandPx - height) / 2) / cellPx;
 }
@@ -272,8 +265,8 @@ export function getReflectionLaserEnd(
   }
 }
 
-/** `ReflectionPieceIcon` の鏡の面は、どの鏡もマスの中心からほぼこの長さだけ手前にある。 */
-const MIRROR_FACE_DISTANCE = 0.3;
+/** 光を折り返す所の、マスの中心からの長さ。`ReflectionPieceIcon` のどの鏡でも、光の先が鏡の面に届く。 */
+const MIRROR_FACE_DISTANCE = 0.27;
 
 function getTurnPoint(
   size: number,
