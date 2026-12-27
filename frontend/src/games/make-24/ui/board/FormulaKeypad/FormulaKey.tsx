@@ -44,8 +44,7 @@ export function FormulaKey({
         allowsScroll ? "touch-pan-y" : "touch-none",
         keySizeClassNames[kind],
         kind === "delete" && "col-span-2",
-        // へこみの外の光を、隣のキーにかけない。
-        "border-play-rule-strong [--play-recess-rim:transparent]",
+        "border-play-rule-strong",
         kind === "number" ? playPartStyles.own : playPartStyles.given,
         !unavailable && playPartStyles.touch,
         unavailable &&

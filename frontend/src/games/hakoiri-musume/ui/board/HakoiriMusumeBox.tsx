@@ -123,7 +123,6 @@ export function HakoiriMusumeBox({
           id={floorFilterId}
           depth="deep"
           unitsPerPixel={pixel}
-          rim={false}
         />
         <path
           d={floorPath}
