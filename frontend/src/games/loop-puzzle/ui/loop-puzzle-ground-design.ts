@@ -10,7 +10,3 @@ export const loopPuzzleGroundDesign = {
     mark: "color-mix(in oklab, var(--play-own-color) 64%, var(--play-ground-color))",
   },
 } as const satisfies PlayGroundDesign;
-
-/** 完成した輪の中の面。`play-touch` は押せる物の面の色なので使わず、背景に白を混ぜる。 */
-export const loopEnclosureColor =
-  "color-mix(in oklab, var(--play-ground-color) 26%, white)";

@@ -1,7 +1,6 @@
 import { createLoopPuzzleEnclosingLines } from "@/games/loop-puzzle/puzzle/loop";
 import {
   createEnclosurePath,
-  createLoopPath,
   listLinePaths,
   traceLoop,
 } from "@/games/loop-puzzle/ui/board/loop-geometry";
@@ -17,25 +16,19 @@ function drawLines(lines: readonly number[]) {
 
 describe("listLinePaths", () => {
   test.each([
-    ["まっすぐ続く線", [0, 1], ["M0 0L200 0"]],
-    ["直角に曲がる線", [0, 4], ["M100 0L24 0A24 24 0 0 0 0 24L0 100"]],
-    [
-      "閉じた線",
-      [0, 2, 4, 5],
-      [
-        "M50 0L76 0A24 24 0 0 1 100 24L100 76A24 24 0 0 1 76 100L24 100A24 24 0 0 1 0 76L0 24A24 24 0 0 1 24 0L50 0Z",
-      ],
-    ],
+    ["まっすぐ続く線", [0, 1], ["M0 0L1 0L2 0"]],
+    ["直角に曲がる線", [0, 4], ["M1 0L0 0L0 1"]],
+    ["閉じた線", [0, 2, 4, 5], ["M0 0L1 0L1 1L0 1Z"]],
   ])("%s を、途切れない1本にすること", (_, lines, expected) => {
     const paths = listLinePaths(grid, drawLines(lines));
 
     expect(paths).toEqual(expected);
   });
 
-  test("枝分かれした点からは、丸めずに別々の線にすること", () => {
+  test("枝分かれした点からは、別々の線にすること", () => {
     const paths = listLinePaths(grid, drawLines([0, 1, 5]));
 
-    expect(paths).toEqual(["M0 0L100 0", "M100 0L200 0", "M100 0L100 100"]);
+    expect(paths).toEqual(["M0 0L1 0", "M1 0L2 0", "M1 0L1 1"]);
   });
 });
 
@@ -55,16 +48,6 @@ describe("traceLoop", () => {
     const { edges } = traceLoop(grid, edgeStates, firstEdge);
 
     expect(edges).toEqual([0, 5, 2, 4]);
-  });
-});
-
-describe("createLoopPath", () => {
-  const loop = traceLoop(grid, createLoopPuzzleEnclosingLines(grid, [0]), 2);
-
-  test("最後に閉じた線の真ん中から始めること", () => {
-    const path = createLoopPath(grid, loop);
-
-    expect(path).toMatch(/^M50 100L.*L50 100Z$/);
   });
 });
 
