@@ -1,12 +1,12 @@
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import type { NanpureExampleInputAvailability } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import type { NanpureExamplePress } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-group";
 import type { NanpureExampleControl } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
 import { nanpurePressHintPlacement } from "@/games/nanpure/ui/NanpureHowToPlayDialog/press-hint-placement";
-import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
+import { NanpureEraseButton } from "@/games/nanpure/ui/play/NanpureEraseButton";
 
 type InputControlsProps = {
   controls: readonly NanpureExampleControl[];
@@ -20,7 +20,7 @@ type InputControlsProps = {
 };
 
 /** 単独の消す・メモのボタンは片側に浮いて見えないように中央に置く。 */
-const toolPlacementClassName = "mx-auto w-[calc(2*var(--nanpure-figure-cell))]";
+const toolPlacementClassName = "mx-auto flex";
 
 export function InputControls({
   controls,
@@ -51,32 +51,34 @@ export function InputControls({
       ) : null}
       {controls.includes("erase") ? (
         <div className={toolPlacementClassName}>
-          <PlayToolButton
+          <NanpureEraseButton
             disabled={!availability.canErase}
             overlay={
               hint?.kind === "erase" ? (
-                <HowToPlayPressHint {...nanpurePressHintPlacement} />
+                <HowToPlayPressHint
+                  {...nanpurePressHintPlacement}
+                  outline="round"
+                />
               ) : null
             }
-            onClick={onErase}
-          >
-            {NANPURE_INPUT_LABELS.erase}
-          </PlayToolButton>
+            onErase={onErase}
+          />
         </div>
       ) : null}
       {controls.includes("notes") ? (
         <div className={toolPlacementClassName}>
-          <PlayToolButton
+          <MemoButton
             active={notesMode}
             overlay={
               hint?.kind === "notes" ? (
-                <HowToPlayPressHint {...nanpurePressHintPlacement} />
+                <HowToPlayPressHint
+                  {...nanpurePressHintPlacement}
+                  outline="round"
+                />
               ) : null
             }
-            onClick={onToggleNotesMode}
-          >
-            {NANPURE_INPUT_LABELS.notes}
-          </PlayToolButton>
+            onToggle={onToggleNotesMode}
+          />
         </div>
       ) : null}
     </div>

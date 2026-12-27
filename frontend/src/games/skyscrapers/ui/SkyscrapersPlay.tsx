@@ -1,13 +1,12 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
-import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 import type { SkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type {
@@ -179,15 +178,11 @@ export function SkyscrapersPlay({
           />
           <div className="flex h-12 items-center justify-between">
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
-            <div className="w-1/4 lg:landscape:w-24">
-              <PlayToolButton
-                active={inputMode === "memo"}
-                disabled={!playing}
-                onClick={onToggleMemoInput}
-              >
-                {MEMO_INPUT_LABEL}
-              </PlayToolButton>
-            </div>
+            <MemoButton
+              active={inputMode === "memo"}
+              disabled={!playing}
+              onToggle={onToggleMemoInput}
+            />
           </div>
         </footer>
       </div>

@@ -45,7 +45,7 @@ import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDi
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
 import {
-  MEMO_INPUT_LABEL,
+  MEMO_BUTTON_NAME,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -221,8 +221,8 @@ export function MagicSquareHowToPlayDialog({
               <li>
                 <HowToPlayRule
                   headingLevel={4}
-                  text={`空いたマスを/選んで/「${MEMO_INPUT_LABEL}」のボタンを/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。`}
-                  note={`同じ数を/もう一度/押すと/消えます。/「${MEMO_INPUT_LABEL}」のボタンを/もう一度/押すと/また/数を/置けます。`}
+                  text={`空いたマスを/選んで/${MEMO_BUTTON_NAME}を/押してから/数を/押すと/メモを/1マスに/${MAGIC_SQUARE_MEMO_CAPACITY}つまで/書けます。`}
+                  note={`同じ数を/もう一度/押すと/消えます。/${MEMO_BUTTON_NAME}を/もう一度/押すと/また/数を/置けます。`}
                   arrangement={memoOperationExample.arrangement}
                   examples={
                     <TouchableExample

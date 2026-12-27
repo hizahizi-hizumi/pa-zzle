@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -48,7 +48,6 @@ import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
 import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
-import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -485,15 +484,13 @@ export function FukumenzanTutorial({
               />
             </div>
             <div className="flex justify-end pt-3.5">
-              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
-                <PlayToolButton
+              <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
+                <MemoButton
                   active={notesMode}
                   disabled={!playing}
                   overlay={cueTarget?.kind === "notes" ? renderPointer() : null}
-                  onClick={handleToggleNotesMode}
-                >
-                  {FUKUMENZAN_INPUT_LABELS.notes}
-                </PlayToolButton>
+                  onToggle={handleToggleNotesMode}
+                />
               </div>
             </div>
           </div>

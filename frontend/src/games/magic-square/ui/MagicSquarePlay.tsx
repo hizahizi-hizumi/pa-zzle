@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
@@ -29,7 +29,6 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
-import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 import { cn } from "@/lib/utils";
 
 type MagicSquarePlayProps = GamePlayScreenProps<
@@ -159,13 +158,11 @@ export function MagicSquarePlay({
             onEnterValue={onEnterValue}
             undoButton={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
             memoToggle={
-              <PlayToolButton
+              <MemoButton
                 active={inputMode === "memo"}
                 disabled={!playing}
-                onClick={onToggleMemoInput}
-              >
-                {MEMO_INPUT_LABEL}
-              </PlayToolButton>
+                onToggle={onToggleMemoInput}
+              />
             }
           />
         </footer>

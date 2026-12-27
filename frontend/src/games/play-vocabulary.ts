@@ -19,6 +19,9 @@ export const PLAY_OPERATION_LABELS = Object.fromEntries(
 
 /** 押すと、数などを入れる代わりに候補を書く切り替えの名前。 */
 export const MEMO_INPUT_LABEL = "メモ";
+/** 「メモ」のボタンは絵だけなので、文ではその絵で呼ぶ。 */
+export const MEMO_BUTTON_NAME = "鉛筆のボタン";
+export const ERASE_INPUT_LABEL = "消す";
 
 export const SCORE_ITEM_LABELS = {
   accuracy: "正確さ",
