@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 
 import { useBrowserSurface } from "@/app/shell/AppShell/use-browser-surface";
+import { runScreenTransition } from "@/lib/screen-transition";
 
 describe("useBrowserSurface", () => {
   let header: HTMLElement;
@@ -65,12 +66,36 @@ describe("useBrowserSurface", () => {
     });
   });
 
-  describe("地が下の端の色を別に示す場合", () => {
-    test("下の端の面だけをその色にし、上の端とテーマ色は地の色のままにすること", async () => {
+  test("別の画面が覆っている間だけ、後ろの壁に使う色をその画面の色にすること", async () => {
+    const readCoverColor = () =>
+      document.documentElement.style.getPropertyValue(
+        "--browser-surface-cover",
+      );
+
+    act(() => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<div data-browser-surface="child"><div style="background-color:rgb(229, 238, 240)"></div></div>',
+      );
+    });
+    await waitFor(() => {
+      expect(readCoverColor()).toBe("rgb(229, 238, 240)");
+    });
+
+    act(() =>
+      document.querySelector('[data-browser-surface="child"]')?.remove(),
+    );
+    await waitFor(() => {
+      expect(readCoverColor()).toBe("");
+    });
+  });
+
+  describe("斜めの明暗のある画面が覆っている場合", () => {
+    test("上の端とテーマ色は濃い側の色に、下の端は明るい側の色にすること", async () => {
       act(() => {
         document.body.insertAdjacentHTML(
           "beforeend",
-          '<div data-browser-surface="child"><div style="background-color:rgb(224, 230, 227);--browser-bottom-paint:rgb(214, 221, 218)"></div></div>',
+          '<section><div data-browser-surface="child"><div style="background-color:rgb(200, 100, 50)"></div></div><div data-play-ground-split style="color:rgb(204, 230, 255)"></div></section>',
         );
       });
 
@@ -84,23 +109,91 @@ describe("useBrowserSurface", () => {
             "--browser-surface-bottom",
           ),
         }).toEqual({
-          theme: "rgb(224, 230, 227)",
-          top: "rgb(224, 230, 227)",
-          bottom: "rgb(214, 221, 218)",
+          theme: "rgb(160, 90, 50)",
+          top: "rgb(160, 90, 50)",
+          bottom: "rgb(200, 100, 50)",
         });
       });
 
-      act(() =>
-        document.querySelector('[data-browser-surface="child"]')?.remove(),
+      document.querySelector("section")?.remove();
+    });
+  });
+
+  describe("画面の行き来が動いている場合", () => {
+    let endMotion: () => void;
+
+    beforeEach(() => {
+      const finished = new Promise<void>((resolve) => {
+        endMotion = resolve;
+      });
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: false })),
       );
+      Object.defineProperty(document, "startViewTransition", {
+        configurable: true,
+        value: (update: () => Promise<void>) => {
+          const updateCallbackDone = update();
+          return {
+            ready: updateCallbackDone,
+            finished,
+            updateCallbackDone,
+            skipTransition: vi.fn(),
+          };
+        },
+      });
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(document, "startViewTransition");
+      vi.unstubAllGlobals();
+    });
+
+    test("動きが終わるまで前の画面の色を残し、終わったら次の画面の色にすること", async () => {
+      await runScreenTransition("enter-piece", () => {
+        document.body.insertAdjacentHTML(
+          "beforeend",
+          '<div data-browser-surface="child"><div style="background-color:rgb(229, 238, 240)"></div></div>',
+        );
+      });
+      await waitFor(() => {
+        expect(document.body.style.backgroundColor).toBe("rgb(229, 238, 240)");
+      });
+      const colorsInMotion = {
+        theme: meta.content,
+        previous: document.documentElement.style.getPropertyValue(
+          "--browser-surface-previous",
+        ),
+      };
+      endMotion();
+
+      expect(colorsInMotion).toEqual({
+        theme: "rgb(39, 49, 58)",
+        previous: "rgb(39, 49, 58)",
+      });
+      await waitFor(() => {
+        expect(meta.content).toBe("rgb(229, 238, 240)");
+      });
+
+      document.querySelector('[data-browser-surface="child"]')?.remove();
+    });
+
+    test("動いている上端の帯の色を、テーマ色へ写すこと", async () => {
+      const edge = document.createElement("div");
+      edge.dataset.browserEdge = "top";
+      edge.style.backgroundColor = "rgb(120, 130, 140)";
+      document.body.append(edge);
+
+      await runScreenTransition("enter-piece", () => {});
 
       await waitFor(() => {
-        expect(
-          document.documentElement.style.getPropertyValue(
-            "--browser-surface-bottom",
-          ),
-        ).toBe("rgb(39, 49, 58)");
+        expect(meta.content).toBe("rgb(120, 130, 140)");
       });
+      endMotion();
+      await waitFor(() => {
+        expect(meta.content).toBe("rgb(39, 49, 58)");
+      });
+      edge.remove();
     });
   });
 

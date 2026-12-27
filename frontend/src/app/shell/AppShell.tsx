@@ -32,8 +32,9 @@ export function AppShell({
 
   return (
     <div
+      // Safari は操作バーの下に、固定した画面の後ろにあるこの壁を見せるので、覆う画面があればその色にする。
       data-browser-surface={hasContentGround ? undefined : "self"}
-      className={`flex min-h-dvh flex-col font-ui ${hasContentGround ? "" : "bg-brand [--muted-foreground:var(--brand-muted-foreground)]"}`}
+      className={`flex min-h-dvh flex-col font-ui ${hasContentGround ? "" : "bg-[var(--browser-surface-cover,var(--brand))] [--muted-foreground:var(--brand-muted-foreground)]"}`}
     >
       <BrowserTopSurface />
       {hasContentGround ? (
