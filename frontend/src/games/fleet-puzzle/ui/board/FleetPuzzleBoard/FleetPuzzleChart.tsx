@@ -1,28 +1,24 @@
 import { Fragment } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import { listFleetPuzzleLineCells } from "@/games/fleet-puzzle/puzzle/board";
 import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { listFleetPuzzleShipGroups } from "@/games/fleet-puzzle/puzzle/ships";
-import { getBlankPath } from "@/games/fleet-puzzle/ui/board/blank-path";
 import {
   getCellCenter,
   getChartViewBox,
 } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import {
-  getBlankClearOffsetMs,
   getClearStepOffsetMs,
   getShipClearSteps,
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
-import { FleetPuzzleBlankCells } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleBlankCells";
 import { FleetPuzzleGivenLock } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleGivenLock";
+import { FleetPuzzleSea } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleSea";
 import { FleetPuzzleViolationMarks } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationMarks";
 import { FleetPuzzleViolationOutlines } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleViolationOutlines";
 import { FleetPuzzleShip } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShip";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
-import { WaterMark } from "@/games/fleet-puzzle/ui/board/WaterMark";
 import { cn } from "@/lib/utils";
 
 type FleetPuzzleChartProps = {
@@ -81,12 +77,6 @@ export function FleetPuzzleChart({
 }: FleetPuzzleChartProps) {
   const { size, cells } = view;
   const completed = completion !== null;
-  const blankCells = new Set(
-    completion?.blankCellIndices ??
-      cells.flatMap(({ mark }, cellIndex) =>
-        mark === null ? [cellIndex] : [],
-      ),
-  );
   const shipGroups = listFleetPuzzleShipGroups(
     size,
     cells.map(({ ship }) => ship),
@@ -95,18 +85,12 @@ export function FleetPuzzleChart({
     completion &&
     getShipClearSteps(size, completion.originCellIndex, shipGroups);
 
-  const filled = operation?.type === "line-filled" ? operation : null;
-  const blankBeforeFill = new Set([
-    ...blankCells,
-    ...(filled?.cellIndices ?? []),
-  ]);
   const placedCell =
     operation?.type === "ship-placed"
       ? operation.cellIndices.at(-1)
       : undefined;
   const placedCenter =
     placedCell === undefined ? null : getCellCenter(size, placedCell);
-  const chartClassName = completed ? "opacity-0" : undefined;
 
   return (
     <>
@@ -115,67 +99,11 @@ export function FleetPuzzleChart({
         viewBox={getChartViewBox(size)}
         className="pointer-events-none absolute inset-0 size-full"
       >
-        <rect width={size} height={size} className="fill-(--sea-water)" />
-        <g data-clear-part="chart" className={chartClassName}>
-          {cells.map(({ given }, cellIndex) =>
-            given === null ? null : (
-              <rect
-                // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
-                key={cellIndex}
-                x={cellIndex % size}
-                y={Math.floor(cellIndex / size)}
-                width={1}
-                height={1}
-                className={
-                  given === "water"
-                    ? "fill-(--sea-given-water)"
-                    : "fill-(--sea-given-ship)"
-                }
-              />
-            ),
-          )}
-          {cells.map(({ mark }, cellIndex) =>
-            mark === "water" && !blankCells.has(cellIndex) ? (
-              <WaterMark
-                // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
-                key={cellIndex}
-                center={getCellCenter(size, cellIndex)}
-              />
-            ) : null,
-          )}
-        </g>
-        {completion ? (
-          [...blankCells].map((cellIndex) => (
-            <path
-              key={cellIndex}
-              data-clear-part="blank"
-              data-clear-offset={getBlankClearOffsetMs(
-                size,
-                completion.originCellIndex,
-                cellIndex,
-              )}
-              d={getBlankPath(size, blankCells, cellIndex)}
-              // マスの継ぎ目に下の海を透けさせない。重ねて描くと、薄れる途中で重なった所だけ濃く残って線に見える。
-              shapeRendering="crispEdges"
-              className="fill-play-ground opacity-0"
-            />
-          ))
-        ) : (
-          <FleetPuzzleBlankCells view={view} />
-        )}
-        {!completed &&
-          filled?.cellIndices.map((cellIndex) => (
-            <path
-              key={`${filled.id}:${cellIndex}`}
-              data-motion="blank-clearing"
-              data-motion-order={listFleetPuzzleLineCells(
-                size,
-                filled.line,
-              ).indexOf(cellIndex)}
-              d={getBlankPath(size, blankBeforeFill, cellIndex)}
-              className="fill-play-ground opacity-0"
-            />
-          ))}
+        <FleetPuzzleSea
+          view={view}
+          operation={operation}
+          completion={completion}
+        />
       </svg>
       <FleetPuzzleGridLines size={size} hidden={completed} />
       <svg
