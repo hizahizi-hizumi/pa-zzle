@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedParkingJamResult } from "@/app/game-integration/parking-jam/RecordedParkingJamResult";
+import silhouette from "@/games/parking-jam/assets/silhouette.svg?raw";
 import {
   isParkingJamPlayRecord,
   restoreParkingJamRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const parkingJamCatalogEntry = createGameCatalogEntry({
   identity: parkingJamGameIdentity,
+  silhouette,
+  searchWords: ["駐車場", "ちゅうしゃじょう", "車", "くるま"],
   homePath: "/puzzles/parking-jam",
   playRecordDisplay: parkingJamPlayRecordDisplay,
   isPlayRecord: isParkingJamPlayRecord,

@@ -75,6 +75,55 @@ describe("gameCatalog", () => {
       expect(unknown).toBeNull();
     },
   );
+
+  test("漢字を含む名前のゲームには、検索で当てる読みがあること", () => {
+    const unreadableNames = gameCatalog
+      .filter(({ name }) => /\p{Script=Han}/u.test(name))
+      .filter(
+        ({ searchWords = [] }) =>
+          !searchWords.some((word) => !/\p{Script=Han}/u.test(word)),
+      )
+      .map(({ name }) => name);
+
+    expect(unreadableNames).toEqual([]);
+  });
+
+  describe("silhouette", () => {
+    const knownPaints = ["none", "currentColor", "var(--game-spine-face)"];
+    const silhouettes = gameCatalog.map(
+      ({ id, silhouette }) => [id, silhouette] as const,
+    );
+
+    function parse(svg: string): Element {
+      return new DOMParser().parseFromString(svg, "image/svg+xml")
+        .documentElement;
+    }
+
+    test.each(silhouettes)(
+      "%s の影絵が、背表紙の幅と地面に合う座標で描かれていること",
+      (_, silhouette) => {
+        const viewBox = parse(silhouette).getAttribute("viewBox");
+
+        expect(viewBox).toBe("-25.5 -90 51 92");
+      },
+    );
+
+    test.each(silhouettes)(
+      "%s の影絵が、背表紙の側で決まる色だけで塗られていること",
+      (_, silhouette) => {
+        const picture = parse(silhouette);
+        const unknownPaints = [picture, ...picture.querySelectorAll("*")]
+          .flatMap((shape) =>
+            ["fill", "stroke"].flatMap(
+              (name) => shape.getAttribute(name) ?? [],
+            ),
+          )
+          .filter((paint) => !knownPaints.includes(paint));
+
+        expect(unknownPaints).toEqual([]);
+      },
+    );
+  });
 });
 
 describe("problemFeatureFilter", () => {

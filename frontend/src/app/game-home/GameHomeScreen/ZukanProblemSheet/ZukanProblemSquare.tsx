@@ -63,7 +63,7 @@ function ZukanProblemSquareContent({
   const path = getZukanPiecePath(pieceShape);
 
   // 選んだピースの囲みと、ホバー・フォーカス・入るピースの線は隣のピースへはみ出すので、そのピースを手前に重ねる。選んだピースと入るピースは、隣のホバーより手前に置く。
-  // 重ね順は台紙の中に閉じ（台紙が `isolate`）、台紙の外の詳細やレベルのカードより手前には出ない。
+  // 重ね順は台紙の中に閉じ（台紙が `isolate`）、台紙の外の詳細やレベルの並びより手前には出ない。
   const layerClassName =
     isSelected || isEnteringPlay ? "z-20" : isPointed ? "z-10" : "";
   // 押す姿はマスより大きく浮くので、選んだマスも含めて周りのマスより手前に重ねる。

@@ -4,7 +4,7 @@ import { PLAY_SCORE_METRIC_ID } from "@/features/records/play-record-definition"
 import {
   countZukanProblemsByStatus,
   deriveGameZukan,
-  deriveZukanContinuation,
+  findLatestPlayedAt,
   getZukanProblemStatus,
   type ZukanGameSource,
   type ZukanProblem,
@@ -379,12 +379,12 @@ describe("deriveGameZukan", () => {
   });
 });
 
-describe("deriveZukanContinuation", () => {
+describe("findLatestPlayedAt", () => {
   describe("記録も試行も無い場合", () => {
-    test("続きを無しとすること", () => {
-      const continuation = deriveZukanContinuation(game, [], []);
+    test("null を返すこと", () => {
+      const playedAt = findLatestPlayedAt(game, [], []);
 
-      expect(continuation).toBeNull();
+      expect(playedAt).toBeNull();
     });
   });
 
@@ -408,40 +408,19 @@ describe("deriveZukanContinuation", () => {
       createAbandonedAttempt(8_000, { difficulty: "4", problemId: "p-d" }),
     ];
 
-    test("最後にクリアまたは離脱したプレイのレベルと時刻、そのレベルでクリアしていない挑戦中の問題の数を返すこと", () => {
-      const continuation = deriveZukanContinuation(game, records, attempts);
-
-      expect(continuation).toEqual({
-        difficulty: "1",
-        playedAt: 10_000,
-        attemptedCount: 1,
-      });
-    });
-
     const cases = [
-      ["クリアが最後", records, attempts],
-      ["離脱が最後", records.slice(0, 1), attempts],
-      ["離脱だけ", [], attempts],
-      ["クリアだけ", records, []],
+      ["クリアが最後", records, attempts, 10_000],
+      ["離脱が最後", records.slice(0, 1), attempts, 8_000],
+      ["離脱だけ", [], attempts, 8_000],
+      ["クリアだけ", records, [], 10_000],
     ] as const;
 
     test.each(cases)(
-      "図鑑で開くレベルと、そのレベルの挑戦中の問題の数に一致すること: %s",
-      (_, caseRecords, caseAttempts) => {
-        const continuation = deriveZukanContinuation(
-          game,
-          caseRecords,
-          caseAttempts,
-        );
-        const zukan = deriveGameZukan(game, caseRecords, caseAttempts);
+      "最後にクリアまたは離脱した時刻を返すこと: %s",
+      (_, caseRecords, caseAttempts, expected) => {
+        const playedAt = findLatestPlayedAt(game, caseRecords, caseAttempts);
 
-        const section = zukan.sections.find(
-          ({ difficulty }) => difficulty === zukan.latestPlayedDifficulty,
-        );
-        expect(continuation?.difficulty).toBe(zukan.latestPlayedDifficulty);
-        expect(continuation?.attemptedCount).toBe(
-          countZukanProblemsByStatus(section?.problems ?? []).attempted,
-        );
+        expect(playedAt).toBe(expected);
       },
     );
   });

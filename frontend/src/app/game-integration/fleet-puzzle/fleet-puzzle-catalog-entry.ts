@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedFleetPuzzleResult } from "@/app/game-integration/fleet-puzzle/RecordedFleetPuzzleResult";
+import silhouette from "@/games/fleet-puzzle/assets/silhouette.svg?raw";
 import {
   isFleetPuzzlePlayRecord,
   restoreFleetPuzzleRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const fleetPuzzleCatalogEntry = createGameCatalogEntry({
   identity: fleetPuzzleGameIdentity,
+  silhouette,
+  searchWords: ["せんかんパズル", "船", "ふね"],
   homePath: "/puzzles/fleet-puzzle",
   playRecordDisplay: fleetPuzzlePlayRecordDisplay,
   isPlayRecord: isFleetPuzzlePlayRecord,

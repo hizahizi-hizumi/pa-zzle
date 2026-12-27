@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedMinesweeperResult } from "@/app/game-integration/minesweeper/RecordedMinesweeperResult";
+import silhouette from "@/games/minesweeper/assets/silhouette.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME_WORDS } from "@/games/minesweeper/display-name";
 import {
   isMinesweeperPlayRecord,
@@ -20,6 +21,8 @@ import {
 
 export const minesweeperCatalogEntry = createGameCatalogEntry({
   identity: minesweeperGameIdentity,
+  silhouette,
+  searchWords: ["地雷", "じらい"],
   nameWords: MINESWEEPER_DISPLAY_NAME_WORDS,
   homePath: "/puzzles/minesweeper",
   playRecordDisplay: minesweeperPlayRecordDisplay,

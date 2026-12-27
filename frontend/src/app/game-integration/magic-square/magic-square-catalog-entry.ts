@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedMagicSquareResult } from "@/app/game-integration/magic-square/RecordedMagicSquareResult";
+import silhouette from "@/games/magic-square/assets/silhouette.svg?raw";
 import {
   isMagicSquarePlayRecord,
   restoreMagicSquareRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const magicSquareCatalogEntry = createGameCatalogEntry({
   identity: magicSquareGameIdentity,
+  silhouette,
+  searchWords: ["まほうじん", "数字", "すうじ"],
   homePath: "/puzzles/magic-square",
   playRecordDisplay: magicSquarePlayRecordDisplay,
   isPlayRecord: isMagicSquarePlayRecord,

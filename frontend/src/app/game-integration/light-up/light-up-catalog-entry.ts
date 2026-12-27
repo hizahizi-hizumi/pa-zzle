@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedLightUpResult } from "@/app/game-integration/light-up/RecordedLightUpResult";
+import silhouette from "@/games/light-up/assets/silhouette.svg?raw";
 import {
   isLightUpPlayRecord,
   restoreLightUpRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const lightUpCatalogEntry = createGameCatalogEntry({
   identity: lightUpGameIdentity,
+  silhouette,
+  searchWords: ["びじゅつかん"],
   homePath: "/puzzles/light-up",
   playRecordDisplay: lightUpPlayRecordDisplay,
   isPlayRecord: isLightUpPlayRecord,

@@ -2,23 +2,14 @@
 :root {
   /* 押した直後から動きが見えるよう、初めを速く、終わりをゆっくりにする。 */
   --screen-transition-ease: cubic-bezier(0.25, 0.1, 0.1, 1);
-  --screen-transition-enter-game: 640ms;
-  --screen-transition-leave-game: 520ms;
+  /* 終わりぎわを長く引かず、動き出したらすぐに収まるようにする。 */
+  --screen-book-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --screen-transition-enter-game: 320ms;
+  --screen-transition-leave-game: 280ms;
   --screen-transition-enter-piece: 720ms;
   --screen-transition-settle: 760ms;
   --screen-transition-return: 260ms;
   --screen-transition-close: 480ms;
-  /* 行き来の奥行きの中心。額のある画面では、額の中の面の中央にする。 */
-  --screen-frame-center: calc(
-    (var(--screen-frame-top, 0px) + 100vh - var(--screen-frame-bottom, 0px)) /
-    2
-  );
-  /* 寄り切る時点は keyframes の 75% と合わせる。 */
-  --screen-zoom-end: 0.75;
-  --screen-frame-fade-from: 0.15;
-  --screen-frame-fade-to: 0.6;
-  /* 引く動きで、台紙を額の中の台紙へ替え終えて、引き始める時点。keyframes の 25% と合わせる。 */
-  --screen-zoom-out-from: 0.25;
   /* 画面をピースへ絞り始めるときと、ピースが画面になり終えるときの、ピースの大きさ。ピースの辺が画面のすぐ外にある大きさにし、辺が画面の端を出入りするように見せる。 */
   --screen-piece-iris-from: 400vmax;
 }
@@ -31,284 +22,249 @@
 }
 :root[data-screen-transition]::view-transition-old(root),
 :root[data-screen-transition]::view-transition-new(root) {
-  transform-origin: 50% var(--screen-frame-center);
+  transform-origin: 50% 50%;
 }
 
-/*
- * ホームからゲームのホームへ。額に寄る。額は消えず、画面いっぱい近くまで大きくなって、ゲームのホームの盤を囲む額になる。
- * 額の中の台紙は、ゲームのホームの台紙と同じ列の数・同じピースの形で描いてあり、寄り切った所でピースどうしが重なってから替わる。
- * 額に添えた銘板は、額から離れて見出しへ移る。
- * ゲームのホームからホームへは、その逆に引く。
- * 台紙の寄り方（位置と倍率）と見せる範囲は、台紙どうしが重なる所として、画面を持つ側が変数で渡す。
- */
-:root[data-screen-transition="enter-game"]::view-transition-new(root) {
-  animation: screen-fade-in
-    calc(
-      var(--screen-transition-enter-game) *
-      (var(--screen-frame-fade-to) - var(--screen-frame-fade-from))
-    )
-    var(--ease-standard)
-    calc(var(--screen-transition-enter-game) * var(--screen-frame-fade-from))
-    both;
+/* 運ぶ距離と、左右へ分かれる背表紙の名前は、`game-spine-transit.ts` が変数で渡す。 */
+:root:is(
+  [data-screen-transition="enter-game"],
+  [data-screen-transition="leave-game"]
+) {
+  & [data-screen-shared="spine"] {
+    view-transition-name: screen-spine;
+  }
+  & [data-screen-shared="silhouette"] {
+    view-transition-name: screen-silhouette;
+  }
+  & [data-screen-shared="page"] {
+    view-transition-name: screen-page;
+  }
+  & [data-screen-shared="controls"] {
+    view-transition-name: screen-controls;
+  }
+  /* ロゴは2つの画面で位置と大きさが違うので、二重に見せずに動かす。 */
+  & [data-screen-shared="brand"] {
+    view-transition-name: screen-brand;
+  }
+  & [data-shelf-side] {
+    view-transition-name: var(--shelf-spine-name);
+  }
+  & [data-shelf-side="before"] {
+    view-transition-class: shelf-before;
+  }
+  & [data-shelf-side="after"] {
+    view-transition-class: shelf-after;
+  }
 }
-:root[data-screen-transition="leave-game"]::view-transition-new(root) {
-  animation: screen-fade-in calc(var(--screen-transition-leave-game) * 0.35)
-    var(--ease-standard)
-    calc(var(--screen-transition-leave-game) * var(--screen-zoom-out-from)) both;
+:root[data-screen-transition="enter-game"] {
+  --screen-book-duration: var(--screen-transition-enter-game);
 }
-
-/* 写した縁を引き伸ばさないよう、動く箱そのものに縁を描く。 */
-:root[data-screen-transition="enter-game"] [data-screen-shared="frame"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="frame"] {
-  view-transition-name: screen-frame;
+:root[data-screen-transition="leave-game"] {
+  --screen-book-duration: var(--screen-transition-leave-game);
 }
-:root[data-screen-transition]::view-transition-group(screen-frame) {
+:root[data-screen-transition]::view-transition-group(screen-page) {
   z-index: 1;
-  box-sizing: border-box;
-  border: var(--border-width-frame) solid;
-  border-color: var(--frame-edge-sides);
-  box-shadow: var(--shadow-frame);
 }
-:root[data-screen-transition]::view-transition-old(screen-frame),
-:root[data-screen-transition]::view-transition-new(screen-frame) {
-  /* 写しは縁を含むので、縁を描いた箱の外側に合わせる。 */
-  inset: calc(-1 * var(--border-width-frame));
-  width: calc(100% + 2 * var(--border-width-frame));
-  height: calc(100% + 2 * var(--border-width-frame));
-  animation: none;
-  mix-blend-mode: normal;
-  opacity: 0;
-}
-/* 台紙を囲む窓の縁は額の写しにだけあるので、離れる・着く間だけ写しを見せ、縁が急に消えたり出たりしないようにする。 */
-:root[data-screen-transition="enter-game"]::view-transition-old(screen-frame) {
-  animation: screen-fade-out var(--duration-fast) var(--ease-exit) both;
-  opacity: 1;
-}
-:root[data-screen-transition="leave-game"]::view-transition-new(screen-frame) {
-  opacity: 1;
-  animation: screen-fade-in var(--duration-normal) var(--ease-enter)
-    calc(var(--screen-transition-leave-game) - var(--duration-normal)) both;
-}
-/* 銘板だけが離れていく。額の上下の広い縁は額に残し、寄るにつれて、ゲームのホームの額の上下の縁の太さに変える。 */
-:root[data-screen-transition]::view-transition-image-pair(screen-frame) {
-  background-color: var(--color-frame-mat);
-  background-image:
-    linear-gradient(var(--frame-rail-face), var(--frame-rail-face)),
-    linear-gradient(var(--frame-rail-face), var(--frame-rail-face));
-  background-position: bottom, top;
-  background-repeat: no-repeat;
-  background-size:
-    100% var(--screen-frame-foot, 0px),
-    100% var(--screen-frame-head, 0px);
-}
-:root[data-screen-transition="enter-game"]::view-transition-image-pair(
-  screen-frame
-) {
-  animation:
-    screen-frame-mat-out var(--screen-transition-enter-game) linear both,
-    screen-frame-rail
-    calc(var(--screen-transition-enter-game) * var(--screen-zoom-end))
-    var(--screen-transition-ease) both;
-}
-:root[data-screen-transition="leave-game"]::view-transition-image-pair(
-  screen-frame
-) {
-  animation:
-    screen-frame-mat-in var(--screen-transition-leave-game) linear both,
-    screen-frame-rail-in
-    calc(
-      var(--screen-transition-leave-game) *
-      (1 - var(--screen-zoom-out-from))
-    )
-    var(--screen-transition-ease)
-    calc(var(--screen-transition-leave-game) * var(--screen-zoom-out-from)) both;
-}
-@keyframes screen-frame-rail {
-  from {
-    background-size:
-      100% var(--screen-frame-rail, 0px),
-      100% 0px;
-  }
-}
-@keyframes screen-frame-rail-in {
-  to {
-    background-size:
-      100% var(--screen-frame-rail, 0px),
-      100% 0px;
-  }
-}
-@keyframes screen-frame-mat-out {
-  from,
-  60% {
-    opacity: 1;
-  }
-  75%,
-  to {
-    opacity: 0;
-  }
-}
-@keyframes screen-frame-mat-in {
-  from,
-  25% {
-    opacity: 0;
-  }
-  45%,
-  to {
-    opacity: 1;
-  }
-}
-
-:root[data-screen-transition="enter-game"] [data-screen-shared="surface"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="surface"] {
-  view-transition-name: screen-surface;
-}
-:root[data-screen-transition="enter-game"] [data-screen-shared="nameplate"],
-:root[data-screen-transition="leave-game"] [data-screen-shared="nameplate"] {
-  view-transition-name: screen-nameplate;
-}
-/* 銘板は、額と同じ間に運ぶ。 */
-:root[data-screen-transition="enter-game"]::view-transition-group(*) {
-  animation-duration: calc(
-    var(--screen-transition-enter-game) *
-    var(--screen-zoom-end)
-  );
-  animation-timing-function: var(--screen-transition-ease);
-}
-:root[data-screen-transition="leave-game"]::view-transition-group(*) {
-  animation-duration: calc(
-    var(--screen-transition-leave-game) *
-    (1 - var(--screen-zoom-out-from))
-  );
-  animation-delay: calc(
-    var(--screen-transition-leave-game) *
-    var(--screen-zoom-out-from)
-  );
-  animation-timing-function: var(--screen-transition-ease);
-}
-:root[data-screen-transition]::view-transition-group(screen-surface) {
+:root[data-screen-transition]::view-transition-group(screen-controls) {
   z-index: 2;
 }
-:root[data-screen-transition]::view-transition-group(screen-nameplate) {
+:root[data-screen-transition]::view-transition-group(screen-spine) {
   z-index: 3;
 }
-/* 銘板は、額と見出しで大きさが違う。縁が二重に見えないよう、どちらも運ぶ箱に合わせて伸ばしながら替える。 */
-:root[data-screen-transition]::view-transition-old(screen-nameplate),
-:root[data-screen-transition]::view-transition-new(screen-nameplate) {
+:root[data-screen-transition]::view-transition-group(screen-silhouette) {
+  z-index: 4;
+}
+:root[data-screen-transition]::view-transition-group(screen-brand) {
+  z-index: 5;
+}
+:root[data-screen-transition]::view-transition-group(screen-brand),
+:root[data-screen-transition]::view-transition-group(screen-silhouette) {
+  animation-duration: var(--screen-book-duration);
+  animation-timing-function: var(--screen-book-ease);
+}
+/* 位置だけを動かすものと大きさも変えるものは、ブラウザが別々に進めて途中でずれる。並んで動くものは位置だけを動かし、伸び縮みは写しを切り取って見せる。 */
+:root[data-screen-transition]::view-transition-group(*.shelf-before),
+:root[data-screen-transition]::view-transition-group(*.shelf-after),
+:root[data-screen-transition]::view-transition-group(screen-spine),
+:root[data-screen-transition]::view-transition-group(screen-page),
+:root[data-screen-transition]::view-transition-old(screen-spine),
+:root[data-screen-transition]::view-transition-new(screen-spine),
+:root[data-screen-transition]::view-transition-old(screen-page),
+:root[data-screen-transition]::view-transition-new(screen-page),
+:root[data-screen-transition]::view-transition-old(screen-controls),
+:root[data-screen-transition]::view-transition-new(screen-controls) {
+  animation: var(--screen-book-duration) var(--screen-book-ease) both;
+}
+:root[data-screen-transition]::view-transition-old(*.shelf-before),
+:root[data-screen-transition]::view-transition-new(*.shelf-before),
+:root[data-screen-transition]::view-transition-old(*.shelf-after),
+:root[data-screen-transition]::view-transition-new(*.shelf-after),
+:root[data-screen-transition]::view-transition-new(screen-silhouette) {
+  animation: none;
+}
+/* 2つの画面で同じ姿なので、重ねて透かさずに1枚だけを運ぶ。背表紙は、棚より背が高いことのある、問題選択の写しを使う。 */
+:root[data-screen-transition="enter-game"]::view-transition-old(screen-spine),
+:root[data-screen-transition="leave-game"]::view-transition-new(screen-spine),
+:root[data-screen-transition]::view-transition-old(screen-silhouette) {
+  display: none;
+}
+:root[data-screen-transition="enter-game"]::view-transition-new(screen-spine),
+:root[data-screen-transition="leave-game"]::view-transition-old(screen-spine) {
   width: 100%;
-  height: 100%;
-  animation-duration: var(--duration-normal);
-  object-fit: fill;
-}
-:root[data-screen-transition="leave-game"]::view-transition-old(
-  screen-nameplate
-),
-:root[data-screen-transition="leave-game"]::view-transition-new(
-  screen-nameplate
-) {
-  animation-delay: calc(
-    var(--screen-transition-leave-game) *
-    var(--screen-zoom-out-from)
-  );
-}
-/* 画面と同じ左上を拡大の原点にするため、画面内の位置を打ち消す。 */
-:root[data-screen-transition="enter-game"]::view-transition-old(screen-surface),
-:root[data-screen-transition="leave-game"]::view-transition-new(
-  screen-surface
-) {
-  transform-origin: calc(-1 * var(--screen-sheet-left, 0px))
-    calc(-1 * var(--screen-sheet-top, 0px));
+  height: auto;
   mix-blend-mode: normal;
 }
-:root[data-screen-transition="enter-game"]::view-transition-old(
-  screen-surface
-) {
-  animation: screen-sheet-zoom var(--screen-transition-enter-game)
-    var(--screen-transition-ease) both;
-}
-:root[data-screen-transition="leave-game"]::view-transition-new(
-  screen-surface
-) {
-  animation: screen-sheet-zoom-out var(--screen-transition-leave-game) linear
-    both;
-}
-@keyframes screen-sheet-zoom {
-  75% {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 1;
+
+:root[data-screen-transition="enter-game"] {
+  &::view-transition-group(screen-spine),
+  &::view-transition-group(screen-page) {
+    animation-name: screen-book-open;
   }
-  to {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 0;
+  &::view-transition-new(screen-spine) {
+    animation-name: screen-spine-extend;
+  }
+  &::view-transition-new(screen-page) {
+    animation-name: screen-page-open;
+  }
+  &::view-transition-new(screen-controls) {
+    animation-name: screen-controls-enter;
+  }
+  &::view-transition-group(*.shelf-before) {
+    animation-name: screen-shelf-before-part;
+  }
+  &::view-transition-group(*.shelf-after) {
+    animation-name: screen-shelf-after-part;
+  }
+  &::view-transition-new(root) {
+    animation: screen-fade-in calc(var(--screen-book-duration) * 0.4)
+      calc(var(--screen-book-duration) * 0.6) linear both;
   }
 }
-/* 絵と一緒に切り抜きの大きさを変えると額の動きとずれるため、動かない箱の側で切る。 */
-:root[data-screen-transition="enter-game"]::view-transition-group(
-  screen-surface
-) {
-  animation: screen-sheet-clip var(--screen-transition-enter-game)
-    var(--screen-transition-ease) both;
+:root[data-screen-transition="leave-game"] {
+  &::view-transition-group(screen-spine) {
+    animation-name: screen-spine-return;
+  }
+  &::view-transition-group(screen-page) {
+    animation-name: screen-book-close;
+  }
+  &::view-transition-old(screen-spine) {
+    animation-name: screen-spine-retract;
+  }
+  &::view-transition-old(screen-page) {
+    animation-name: screen-page-close;
+  }
+  &::view-transition-old(screen-controls) {
+    animation-name: screen-controls-exit;
+  }
+  &::view-transition-group(*.shelf-before) {
+    animation-name: screen-shelf-before-join;
+  }
+  &::view-transition-group(*.shelf-after) {
+    animation-name: screen-shelf-after-join;
+  }
+  &::view-transition-new(root) {
+    animation: screen-fade-in calc(var(--screen-book-duration) * 0.4) linear
+      both;
+  }
 }
-:root[data-screen-transition="leave-game"]::view-transition-group(
-  screen-surface
-) {
-  animation: screen-sheet-clip-out var(--screen-transition-leave-game) linear
-    both;
+/* 広い画面の操作はページの右にあり、下から出すとページと離れて見える。 */
+@media (min-width: 1024px) {
+  :root[data-screen-transition="enter-game"]::view-transition-new(
+    screen-controls
+  ) {
+    animation: screen-fade-in calc(var(--screen-book-duration) * 0.4)
+      calc(var(--screen-book-duration) * 0.6) linear both;
+  }
+  :root[data-screen-transition="leave-game"]::view-transition-old(
+    screen-controls
+  ) {
+    animation: screen-fade-out calc(var(--screen-book-duration) * 0.2) linear
+      both;
+  }
 }
-@keyframes screen-sheet-clip {
+
+@keyframes screen-book-open {
   from {
-    clip-path: inset(
-      var(--screen-sheet-clip-top-framed, 0px) 0
-        var(--screen-sheet-clip-bottom-framed, 0px) 0
-    );
-  }
-  75%,
-  to {
-    clip-path: inset(
-      var(--screen-sheet-clip-top-open, 0px)
-        var(--screen-sheet-clip-right-open, 0px)
-        var(--screen-sheet-clip-bottom-open, 0px)
-        var(--screen-sheet-clip-left-open, 0px)
-    );
+    translate: var(--screen-book-dx, 0px) var(--screen-book-dy, 0px);
   }
 }
-@keyframes screen-sheet-clip-out {
-  from,
-  25% {
-    clip-path: inset(
-      var(--screen-sheet-clip-top-open, 0px)
-        var(--screen-sheet-clip-right-open, 0px)
-        var(--screen-sheet-clip-bottom-open, 0px)
-        var(--screen-sheet-clip-left-open, 0px)
-    );
-    animation-timing-function: cubic-bezier(0.25, 0.1, 0.1, 1);
-  }
+@keyframes screen-book-close {
   to {
-    clip-path: inset(
-      var(--screen-sheet-clip-top-framed, 0px) 0
-        var(--screen-sheet-clip-bottom-framed, 0px) 0
-    );
+    translate: var(--screen-book-dx, 0px) var(--screen-book-dy, 0px);
   }
 }
-@keyframes screen-sheet-zoom-out {
+/* 閉じるときの背表紙の枠は、棚の位置にある。 */
+@keyframes screen-spine-return {
   from {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 0;
-  }
-  25% {
-    transform: translate(var(--screen-zoom-dx, 0px), var(--screen-zoom-dy, 0px))
-      scale(var(--screen-zoom-scale, 1.2));
-    opacity: 1;
-    animation-timing-function: cubic-bezier(0.25, 0.1, 0.1, 1);
+    translate: calc(-1 * var(--screen-book-dx, 0px))
+      calc(-1 * var(--screen-book-dy, 0px));
   }
 }
-/* 台紙のほかの表示は、銘板が見出しへ着く頃に浮かべる。 */
-:root[data-screen-transition="enter-game"][data-screen-arrived]
-[data-screen-content] {
-  animation: screen-fade-in var(--duration-normal) var(--ease-enter)
-    calc(var(--screen-transition-enter-game) - var(--duration-normal)) both;
+@keyframes screen-spine-extend {
+  from {
+    clip-path: inset(0 0 var(--screen-page-extra-height, 0px) 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes screen-spine-retract {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 var(--screen-page-extra-height, 0px) 0);
+  }
+}
+@keyframes screen-page-open {
+  from {
+    clip-path: inset(0 100% var(--screen-page-extra-height, 0px) 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes screen-page-close {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 100% var(--screen-page-extra-height, 0px) 0);
+  }
+}
+@keyframes screen-controls-enter {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes screen-controls-exit {
+  to {
+    translate: 0 100%;
+  }
+}
+@keyframes screen-shelf-before-part {
+  to {
+    translate: calc(-1 * var(--screen-shelf-before-dx, 0px))
+      calc(-1 * var(--screen-book-dy, 0px));
+  }
+}
+@keyframes screen-shelf-before-join {
+  from {
+    translate: calc(-1 * var(--screen-shelf-before-dx, 0px))
+      calc(-1 * var(--screen-book-dy, 0px));
+  }
+}
+@keyframes screen-shelf-after-part {
+  to {
+    translate: var(--screen-shelf-after-dx, 0px)
+      calc(-1 * var(--screen-book-dy, 0px));
+  }
+}
+@keyframes screen-shelf-after-join {
+  from {
+    translate: var(--screen-shelf-after-dx, 0px)
+      calc(-1 * var(--screen-book-dy, 0px));
+  }
 }
 
 /*
@@ -405,8 +361,8 @@
 }
 
 /*
- * 結果・プレイからホームへ。遷移元を先に引いてから、壁と額が手前の少し大きい姿から退いてきて収まる。
- * 遷移元と額の絵を重ねて透かさない。
+ * 結果・プレイからパズル選択へ。遷移元を先に引いてから、壁と背表紙が手前の少し大きい姿から退いてきて収まる。
+ * 遷移元と背表紙の絵を重ねて透かさない。
  */
 :root[data-screen-transition="close"]::view-transition-old(root) {
   animation: screen-fade-out calc(var(--screen-transition-close) * 0.4)
@@ -415,18 +371,6 @@
 :root[data-screen-transition="close"]::view-transition-new(root) {
   animation: screen-arrive-back var(--screen-transition-close)
     var(--screen-transition-ease) both;
-}
-/* 結果のピースを額の台紙へ運ぶ間は、額と壁を動かさず、ピースの下で短く入れ替える。 */
-:root[data-screen-transition="close"][data-screen-carries-piece]::view-transition-old(
-  root
-) {
-  animation: none;
-}
-:root[data-screen-transition="close"][data-screen-carries-piece]::view-transition-new(
-  root
-) {
-  animation: screen-fade-in var(--screen-transition-return) var(--ease-standard)
-    both;
 }
 @keyframes screen-arrive-back {
   from {

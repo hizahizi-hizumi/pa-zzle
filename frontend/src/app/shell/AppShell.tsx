@@ -8,12 +8,11 @@ import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
 
 type AppShellProps = {
   children: ReactNode;
-  contentLayout?: "contained" | "full" | "fill" | "viewport";
+  contentLayout?: "contained" | "fill" | "viewport";
 };
 
 const mainClassNames = {
   contained: "mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 sm:py-8",
-  full: "w-full",
   fill: "flex w-full flex-1 flex-col",
   // アドレスバーの伸び縮みで見えている高さが変わっても収まるよう、動的なビューポートの高さからブランドの帯と下端の面の高さを引く。
   viewport:
@@ -45,7 +44,7 @@ export function AppShell({
       <div className="flex flex-1 flex-col pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         <main className={mainClassNames[contentLayout]}>{children}</main>
       </div>
-      <BrowserBottomSurface />
+      <BrowserBottomSurface seeThrough={hasContentGround} />
     </div>
   );
 }

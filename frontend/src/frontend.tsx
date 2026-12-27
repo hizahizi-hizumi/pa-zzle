@@ -11,9 +11,9 @@ import { createAppRouter } from "@/app/navigation/app-router";
 import { followHomeOrigin } from "@/app/navigation/home-origin";
 import { RandomProblemUnavailableDialog } from "@/app/RandomProblemUnavailableDialog";
 import {
-  gameFrameEnterCarrier,
-  gameFrameLeaveCarrier,
-} from "@/app/shell/game-frame-transit";
+  gameSpineEnterCarrier,
+  gameSpineLeaveCarrier,
+} from "@/app/shell/game-spine-transit";
 import { PortraitNotice } from "@/app/shell/PortraitNotice";
 import { installScreenTransitions } from "@/app/shell/screen-transitions";
 import {
@@ -65,8 +65,8 @@ startAppLaunch({
 const router = createAppRouter(routes, findResultProblemId);
 followHomeOrigin(router);
 installScreenTransitions(router, {
-  "enter-game": gameFrameEnterCarrier,
-  "leave-game": gameFrameLeaveCarrier,
+  "enter-game": gameSpineEnterCarrier,
+  "leave-game": gameSpineLeaveCarrier,
   settle: zukanPieceSettleCarrier,
   return: zukanPieceReturnCarrier,
   close: zukanPieceHomeCarrier,

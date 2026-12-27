@@ -10,7 +10,6 @@ import type { ZukanSheetPlace } from "@/features/zukan/zukan-collection";
 
 const place: ZukanSheetPlace = {
   gameId: "nanpure",
-  difficulty: "3",
   problemId: "next-problem",
   index: 17,
   problemCount: 300,
@@ -38,7 +37,7 @@ describe("getZukanPlacedPiecePath", () => {
   });
 
   describe("台紙から持ち出していない問題の場合", () => {
-    const squareShape = findZukanPieceShape(17, 300, 300, 14);
+    const squareShape = findZukanPieceShape(17, 300, 300, 13);
 
     test("これから開く台紙ではまる枠の形を返すこと", () => {
       const path = getZukanPlacedPiecePath(place);

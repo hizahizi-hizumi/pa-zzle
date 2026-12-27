@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedShuttleParkingResult } from "@/app/game-integration/shuttle-parking/RecordedShuttleParkingResult";
+import silhouette from "@/games/shuttle-parking/assets/silhouette.svg?raw";
 import {
   isShuttleParkingPlayRecord,
   restoreShuttleParkingRecordedResult,
@@ -19,6 +20,8 @@ import { shuttleParkingGameIdentity } from "@/games/shuttle-parking/ui/shuttle-p
 
 export const shuttleParkingCatalogEntry = createGameCatalogEntry({
   identity: shuttleParkingGameIdentity,
+  silhouette,
+  searchWords: ["そうげいパーキング", "車", "くるま"],
   homePath: "/puzzles/shuttle-parking",
   playRecordDisplay: shuttleParkingPlayRecordDisplay,
   isPlayRecord: isShuttleParkingPlayRecord,

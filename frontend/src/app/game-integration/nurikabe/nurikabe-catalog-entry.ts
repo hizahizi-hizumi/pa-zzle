@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedNurikabeResult } from "@/app/game-integration/nurikabe/RecordedNurikabeResult";
+import silhouette from "@/games/nurikabe/assets/silhouette.svg?raw";
 import {
   isNurikabePlayRecord,
   restoreNurikabeRecordedResult,
@@ -19,6 +20,7 @@ import {
 
 export const nurikabeCatalogEntry = createGameCatalogEntry({
   identity: nurikabeGameIdentity,
+  silhouette,
   homePath: "/puzzles/nurikabe",
   playRecordDisplay: nurikabePlayRecordDisplay,
   isPlayRecord: isNurikabePlayRecord,

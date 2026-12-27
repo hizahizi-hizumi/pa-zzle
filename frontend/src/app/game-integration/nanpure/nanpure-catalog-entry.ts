@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedNanpureResult } from "@/app/game-integration/nanpure/RecordedNanpureResult";
+import silhouette from "@/games/nanpure/assets/silhouette.svg?raw";
 import {
   isNanpurePlayRecord,
   restoreNanpureRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const nanpureCatalogEntry = createGameCatalogEntry({
   identity: nanpureGameIdentity,
+  silhouette,
+  searchWords: ["ナンバープレース", "数字", "すうじ"],
   homePath: "/puzzles/nanpure",
   playRecordDisplay: nanpurePlayRecordDisplay,
   isPlayRecord: isNanpurePlayRecord,

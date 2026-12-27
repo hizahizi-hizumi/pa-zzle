@@ -8,6 +8,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       text: [
         "screen-title",
+        "figure",
         "heading",
         "body",
         "supporting",

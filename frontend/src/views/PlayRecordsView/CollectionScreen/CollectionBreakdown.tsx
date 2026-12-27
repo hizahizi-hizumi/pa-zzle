@@ -30,12 +30,7 @@ export function CollectionBreakdown({
       <WallLabel>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-            <GameNameplate
-              name={info.name}
-              pictogram={info.pictogram}
-              size="heading"
-              headingLevel="h3"
-            />
+            <GameNameplate name={info.name} pictogram={info.pictogram} />
             {showsCounts && (
               <p className="shrink-0 font-semibold tabular-nums">
                 {game.total}問

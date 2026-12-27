@@ -152,6 +152,7 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
       gameId: game.id,
       gameTitle: game.name,
       pictogram: game.pictogram,
+      silhouette: game.silhouette,
       zukan: shownZukan,
       changes,
       onLevelChangesShown: handleLevelChangesShown,

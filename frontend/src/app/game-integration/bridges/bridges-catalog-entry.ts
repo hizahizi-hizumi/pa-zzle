@@ -1,5 +1,6 @@
 import { RecordedBridgesResult } from "@/app/game-integration/bridges/RecordedBridgesResult";
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
+import silhouette from "@/games/bridges/assets/silhouette.svg?raw";
 import {
   isBridgesPlayRecord,
   restoreBridgesRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const bridgesCatalogEntry = createGameCatalogEntry({
   identity: bridgesGameIdentity,
+  silhouette,
+  searchWords: ["橋", "はし"],
   homePath: "/puzzles/bridges",
   playRecordDisplay: bridgesPlayRecordDisplay,
   isPlayRecord: isBridgesPlayRecord,

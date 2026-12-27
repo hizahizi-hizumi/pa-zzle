@@ -251,17 +251,17 @@ describe("useGameHome", () => {
         router = renderAt("/puzzles/nanpure");
       });
 
-      test("ゲーム名を見出しに出し、解いた問題の数を問題集の全問の数と並べて示すこと", () => {
+      test("ゲーム名を見出しに出し、問題集の全問の数と、そのうち解いた数を示すこと", () => {
         const heading = screen.getByRole("heading", { level: 1 });
         const solvedCount = screen.getByText(
-          `解いた問題 1 / ${nanpureProblemCount}`,
+          `${nanpureProblemCount}問中1問を解いた`,
         );
 
         expect(heading.textContent).toBe("ナンプレ");
         expect(solvedCount).toBeTruthy();
       });
 
-      test("最後にクリアまたは離脱したレベルのカードを選んで開くこと", () => {
+      test("最後にクリアまたは離脱したレベルのタブを選んで開くこと", () => {
         const selectedTab = screen.getByRole("tab", { selected: true });
 
         expect(selectedTab.textContent).toMatch(/^レベル 4/);
@@ -285,16 +285,16 @@ describe("useGameHome", () => {
         );
       });
 
-      test("ゲームが求めたその問題の特徴に続けて、同じ問題の記録の中で最も良い最高スコア・最速タイム・最少ミスを詳細に示し、ナンプレでは最少手数を示さないこと", () => {
+      test("同じ問題の記録の中で最も良い最高スコア・最速タイム・最少ミスを、ゲームが求めたその問題の特徴と並べて詳細に示し、ナンプレでは最少手数を示さないこと", () => {
         const facts = within(getDetail())
           .getAllByRole("term")
           .slice(0, -1)
           .map((term) => [term.textContent, term.nextSibling?.textContent]);
 
         expect(facts).toEqual([
-          ["初期数字", `${countClues(solvedProblem)}個`],
           ["最高スコア", `${bestScore}点`],
-          ["最速タイム", "01:00"],
+          ["最速", "01:00"],
+          ["初期数字", `${countClues(solvedProblem)}個`],
           ["最少ミス", "0回"],
         ]);
       });

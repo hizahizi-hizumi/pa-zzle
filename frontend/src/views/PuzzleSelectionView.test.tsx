@@ -50,7 +50,7 @@ beforeAll(() => {
 const lapCount = 15;
 const middleLap = Math.floor(lapCount / 2);
 
-function selectGameByName(name: string) {
+function scrollToGame(name: string) {
   const carousel = screen.getByRole("group", {
     name: "左右にスライドしてパズルを切り替え",
   });
@@ -75,7 +75,6 @@ function selectGameByName(name: string) {
       value: 240,
     });
   }
-  fireEvent.click(links[centerLapStart + index]!);
   carousel.scrollLeft = (centerLapStart + index) * 240;
   fireEvent.scroll(carousel);
   fireEvent(carousel, new Event("scrollend", { bubbles: true }));
@@ -113,6 +112,17 @@ function getCenterLapLinks(): Element[] {
   );
 }
 
+function getSelectedGameLabel(): string | null | undefined {
+  const carousel = screen.getByRole("group", {
+    name: "左右にスライドしてパズルを切り替え",
+    // タイトルが覆っている間は、読み上げから外れている。
+    hidden: true,
+  });
+  return Array.from(carousel.children)
+    .find((link) => (link as HTMLElement).tabIndex === 0)
+    ?.getAttribute("aria-label");
+}
+
 /** テスト環境には Web Audio API がないので、効果音の読み込みを待たない。 */
 async function launchApp(showTitle: boolean) {
   await act(async () => {
@@ -129,9 +139,14 @@ afterEach(() => {
 });
 
 describe("PuzzleSelectionView", () => {
-  describe("タイトルを閉じた後の場合", () => {
+  describe("すべてのパズルが一度に見える幅の画面の場合", () => {
     beforeEach(() => {
+      vi.stubGlobal("innerWidth", 2560);
       renderAtHome();
+    });
+
+    afterEach(() => {
+      vi.unstubAllGlobals();
     });
 
     test("パズルを決まった順に、それぞれのゲームのホームへのリンクとして並べること", () => {
@@ -143,10 +158,7 @@ describe("PuzzleSelectionView", () => {
       ]);
 
       expect(shown).toEqual(
-        gameCatalog.map(({ name, homePath }, index) => [
-          `${name}${index === 0 ? "を開く" : "を選択"}`,
-          homePath,
-        ]),
+        gameCatalog.map(({ name, homePath }) => [`${name}を開く`, homePath]),
       );
     });
   });
@@ -158,9 +170,9 @@ describe("PuzzleSelectionView", () => {
     });
 
     test("そのゲームを選んでおくこと", () => {
-      const selected = screen.getByRole("link", { name: /を開く$/ });
+      const selected = getSelectedGameLabel();
 
-      expect(selected.getAttribute("aria-label")).toBe("ナンプレを開く");
+      expect(selected).toBe("ナンプレを開く");
     });
   });
 
@@ -232,21 +244,20 @@ describe("保存されたホームの並び順", () => {
           link.getAttribute("aria-label"),
           link.getAttribute("href"),
         ]);
+      const selected = getSelectedGameLabel();
 
       expect(shown).toEqual([
         ["ナンプレを開く", "/puzzles/nanpure"],
-        ["ウォーターソートを選択", "/puzzles/water-sort"],
+        ["ウォーターソートを開く", "/puzzles/water-sort"],
       ]);
+      expect(selected).toBe("ナンプレを開く");
     });
 
-    test("並び替えた2番目を選んでも対応するゲームへ進めること", () => {
-      selectGameByName("ウォーターソート");
+    test("並び替えた2番目まで送ると、そのゲームを選ぶこと", () => {
+      scrollToGame("ウォーターソート");
+      const selected = getSelectedGameLabel();
 
-      const selected = screen.getByRole("link", {
-        name: "ウォーターソートを開く",
-      });
-
-      expect(selected.getAttribute("href")).toBe("/puzzles/water-sort");
+      expect(selected).toBe("ウォーターソートを開く");
     });
   });
 
@@ -259,12 +270,9 @@ describe("保存されたホームの並び順", () => {
 
     test("並び順を戻しても、選んでいるゲームを変えないこと", () => {
       act(() => gameSelectionOrderSetting.restoreDefault());
+      const selected = getSelectedGameLabel();
 
-      const selected = screen.getByRole("link", { name: /を開く$/ });
-
-      expect(selected.getAttribute("aria-label")).toBe(
-        "ウォーターソートを開く",
-      );
+      expect(selected).toBe("ウォーターソートを開く");
     });
   });
 });
@@ -287,10 +295,11 @@ describe("パズルの非表示", () => {
         const links = getCenterLapLinks();
 
         const labels = links.map((link) => link.getAttribute("aria-label"));
+        const selected = getSelectedGameLabel();
 
         expect(labels).toHaveLength(28);
-        expect(labels[0]).toBe("ナンプレを開く");
-        expect(labels).not.toContain("ウォーターソートを選択");
+        expect(labels).not.toContain("ウォーターソートを開く");
+        expect(selected).toBe("ナンプレを開く");
       });
 
       test("表示を戻すと、元の順に戻すこと", () => {
@@ -322,12 +331,13 @@ describe("パズルの非表示", () => {
         ]),
       );
 
-      const selected = screen.getByRole("link", { name: /を開く$/ });
-
-      expect(selected.getAttribute("aria-label")).toBe(
-        "ウォーターソートを開く",
+      const selected = getSelectedGameLabel();
+      const labels = getCenterLapLinks().map((link) =>
+        link.getAttribute("aria-label"),
       );
-      expect(screen.queryByRole("link", { name: "ナンプレを選択" })).toBeNull();
+
+      expect(selected).toBe("ウォーターソートを開く");
+      expect(labels).not.toContain("ナンプレを開く");
     });
   });
 
@@ -365,14 +375,6 @@ describe("ホームから設定を開いて戻った場合", () => {
     render(<RouterProvider router={router} />);
   }
 
-  function getSelectedGameLabel(): string | null {
-    return (
-      document
-        .querySelector('[data-selected="true"]')
-        ?.getAttribute("aria-label") ?? null
-    );
-  }
-
   function saveNanpureRecord() {
     const problem = selectNanpureProblemById(
       "1",
@@ -406,7 +408,7 @@ describe("ホームから設定を開いて戻った場合", () => {
   describe("スライドパズルを選んでいた場合", () => {
     beforeEach(async () => {
       renderInBrowser();
-      selectGameByName("スライドパズル");
+      scrollToGame("スライドパズル");
       await act(() => router.navigate("/settings"));
     });
 

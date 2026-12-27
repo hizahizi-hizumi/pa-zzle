@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
+  <circle cx="0" cy="-55" r="29"/>
+  <circle fill="var(--game-spine-face)" cx="0" cy="-55" r="17.5"/>
+  <path d="M-27 2V0C-8.5 -1 -5.5 -15 -5.5 -30H5.5C5.5 -15 8.5 -1 27 0V2Z"/>
+</svg>

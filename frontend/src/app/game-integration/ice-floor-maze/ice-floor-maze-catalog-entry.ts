@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedIceFloorMazeResult } from "@/app/game-integration/ice-floor-maze/RecordedIceFloorMazeResult";
+import silhouette from "@/games/ice-floor-maze/assets/silhouette.svg?raw";
 import {
   isIceFloorMazePlayRecord,
   restoreIceFloorMazeRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const iceFloorMazeCatalogEntry = createGameCatalogEntry({
   identity: iceFloorMazeGameIdentity,
+  silhouette,
+  searchWords: ["アイスフロアめいろ", "氷", "こおり"],
   homePath: "/puzzles/ice-floor-maze",
   playRecordDisplay: iceFloorMazePlayRecordDisplay,
   isPlayRecord: isIceFloorMazePlayRecord,

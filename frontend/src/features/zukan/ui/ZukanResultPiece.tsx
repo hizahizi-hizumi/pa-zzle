@@ -35,9 +35,6 @@ export function ZukanResultPiece({ sheetPlace }: ZukanResultPieceProps) {
           data-zukan-result-piece=""
           data-piece-path={path}
           data-sheet-game-id={sheetPlace?.gameId}
-          data-sheet-problem-id={sheetPlace?.problemId}
-          data-sheet-difficulty={sheetPlace?.difficulty}
-          data-sheet-index={sheetPlace?.index}
           className="absolute -inset-1/2 block size-[200%] overflow-visible text-(--result-award-soft)"
         >
           <ZukanPieceMaterialDefs

@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTsumeShogiResult } from "@/app/game-integration/tsume-shogi/RecordedTsumeShogiResult";
+import silhouette from "@/games/tsume-shogi/assets/silhouette.svg?raw";
 import {
   isTsumeShogiPlayRecord,
   restoreTsumeShogiRecordedResult,
@@ -20,6 +21,8 @@ import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-
 
 export const tsumeShogiCatalogEntry = createGameCatalogEntry({
   identity: tsumeShogiGameIdentity,
+  silhouette,
+  searchWords: ["つめしょうぎ"],
   homePath: "/puzzles/tsume-shogi",
   synchronousProblemNavigation: true,
   preloadProblemPool() {

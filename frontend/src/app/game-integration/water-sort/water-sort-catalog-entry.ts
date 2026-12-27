@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedWaterSortResult } from "@/app/game-integration/water-sort/RecordedWaterSortResult";
+import silhouette from "@/games/water-sort/assets/silhouette.svg?raw";
 import {
   isWaterSortPlayRecord,
   restoreWaterSortRecordedResult,
@@ -19,6 +20,8 @@ import { waterSortGameIdentity } from "@/games/water-sort/ui/water-sort-game-ide
 
 export const waterSortCatalogEntry = createGameCatalogEntry({
   identity: waterSortGameIdentity,
+  silhouette,
+  searchWords: ["水", "みず", "色分け", "いろわけ"],
   homePath: "/puzzles/water-sort",
   playRecordDisplay: waterSortPlayRecordDisplay,
   isPlayRecord: isWaterSortPlayRecord,

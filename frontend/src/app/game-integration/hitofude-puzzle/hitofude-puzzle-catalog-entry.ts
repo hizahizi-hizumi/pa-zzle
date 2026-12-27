@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedHitofudePuzzleResult } from "@/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult";
+import silhouette from "@/games/hitofude-puzzle/assets/silhouette.svg?raw";
 import {
   isHitofudePuzzlePlayRecord,
   restoreHitofudePuzzleRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const hitofudePuzzleCatalogEntry = createGameCatalogEntry({
   identity: hitofudePuzzleGameIdentity,
+  silhouette,
+  searchWords: ["ひとふでパズル", "一筆書き", "ひとふでがき"],
   homePath: "/puzzles/hitofude-puzzle",
   playRecordDisplay: hitofudePuzzlePlayRecordDisplay,
   isPlayRecord: isHitofudePuzzlePlayRecord,

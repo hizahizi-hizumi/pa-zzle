@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedPearlLoopResult } from "@/app/game-integration/pearl-loop/RecordedPearlLoopResult";
+import silhouette from "@/games/pearl-loop/assets/silhouette.svg?raw";
 import {
   isPearlLoopPlayRecord,
   restorePearlLoopRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const pearlLoopCatalogEntry = createGameCatalogEntry({
   identity: pearlLoopGameIdentity,
+  silhouette,
+  searchWords: ["しんじゅつなぎ"],
   homePath: "/puzzles/pearl-loop",
   playRecordDisplay: pearlLoopPlayRecordDisplay,
   isPlayRecord: isPearlLoopPlayRecord,

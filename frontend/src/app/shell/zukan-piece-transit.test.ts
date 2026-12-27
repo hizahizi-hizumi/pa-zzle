@@ -1,14 +1,12 @@
-import type { Mock } from "vitest";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
-  subscribeZukanPieceFramed,
   zukanPieceEnterCarrier,
   zukanPieceHomeCarrier,
   zukanPieceReturnCarrier,
   zukanPieceSettleCarrier,
   zukanPieceStowCarrier,
 } from "@/app/shell/zukan-piece-transit";
-import { playPieceFramedSound } from "@/components/app-decision-sound";
+import { playPieceStowedSound } from "@/components/app-decision-sound";
 import {
   isZukanPieceHeldOver,
   takeHeldZukanPiece,
@@ -17,12 +15,12 @@ import { rememberZukanPlayPiece } from "@/features/zukan/ui/zukan-play-piece";
 import { registerZukanResultPieceFrontAligner } from "@/features/zukan/ui/zukan-result-piece-pose";
 
 vi.mock("@/components/app-decision-sound", () => ({
-  playPieceFramedSound: vi.fn(),
+  playPieceStowedSound: vi.fn(),
 }));
 
 const RESULT_HTML = `
   <span data-result-emblem="">
-    <svg data-zukan-result-piece="" viewBox="-0.5 -0.5 2 2"><path d="M0,0 Z" /></svg>
+    <svg data-zukan-result-piece="" data-sheet-game-id="nanpure" viewBox="-0.5 -0.5 2 2"><path d="M0,0 Z" /></svg>
   </span>
 `;
 
@@ -432,105 +430,64 @@ describe("zukanPieceStowCarrier", () => {
 });
 
 describe("zukanPieceHomeCarrier", () => {
-  const HOMEBOUND_RESULT_HTML = `
-      <span data-result-emblem="">
-        <svg data-zukan-result-piece="" data-sheet-game-id="nanpure" data-sheet-difficulty="3"
-          data-sheet-index="25" viewBox="-0.5 -0.5 2 2"><path d="M0,0 Z" /></svg>
-      </span>`;
-
-  let showsChange: boolean;
   let animate: ReturnType<typeof stubAnimate>;
-  let framed: Mock<(place: object) => void>;
-  let unsubscribe: () => void;
 
-  function subscribeFrame() {
-    unsubscribe = subscribeZukanPieceFramed((place) => ({
-      showsChange,
-      markFramed: () => framed(place),
-    }));
-  }
-
-  function findOutlineSpreads() {
-    return animate.mock.contexts.filter(
-      (element) =>
-        element instanceof SVGElement &&
-        element.dataset.zukanPieceRipple !== undefined,
-    );
-  }
-
-  /** 10列・3行の台紙を額に入れる。結果のピース（index 25）は、一番下の行にはまる。 */
-  function openFrame(shownBottom: number) {
+  function openShelf() {
     document.querySelector("[data-result-emblem]")?.remove();
     document.body.insertAdjacentHTML(
       "beforeend",
-      `<div data-paper=""><div data-screen-shared="surface" data-sheet-columns="10"
-        data-sheet-problem-count="30" data-sheet-game-id="nanpure" data-sheet-difficulty="3"></div></div>`,
+      '<a href="/puzzles/nanpure"><span data-screen-shared="spine"></span></a>',
     );
-    const paper = document.querySelector("[data-paper]") as HTMLElement;
-    const sheet = paper.firstElementChild as HTMLElement;
-    paper.getBoundingClientRect = () => new DOMRect(0, 0, 200, shownBottom);
-    sheet.getBoundingClientRect = () => new DOMRect(0, 0, 200, 60);
+    const spine = document.querySelector("[data-screen-shared]") as Element;
+    vi.spyOn(spine, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(100, 200, 40, 600),
+    );
   }
 
   beforeEach(() => {
     animate = stubAnimate();
-    showsChange = true;
-    framed = vi.fn();
-    subscribeFrame();
-    vi.mocked(playPieceFramedSound).mockClear();
-    SVGElement.prototype.getBoundingClientRect = () =>
-      new DOMRect(0, 0, 40, 40);
-    document.body.innerHTML = HOMEBOUND_RESULT_HTML;
+    vi.mocked(playPieceStowedSound).mockClear();
+    document.body.innerHTML = RESULT_HTML;
     zukanPieceHomeCarrier.before?.();
   });
 
   afterEach(() => {
-    unsubscribe();
     zukanPieceHomeCarrier.skip?.();
-    Reflect.deleteProperty(SVGElement.prototype, "getBoundingClientRect");
   });
 
-  describe("はまるマスが、画素の丸めの分だけ額の端からはみ出している場合", () => {
+  describe("棚にそのゲームの背表紙がある場合", () => {
     beforeEach(() => {
-      openFrame(59.5);
+      openShelf();
     });
 
-    test("額の台紙の元の場所へ運ぶこと", async () => {
+    test("ピースを背表紙の中心へ動かすこと", async () => {
+      await zukanPieceHomeCarrier.after?.(Promise.resolve());
+      const keyframes = animate.mock.calls[0]?.[0];
+
+      expect(keyframes?.at(-1)?.transform).toMatch(
+        /^translate\(120px, 500px\)/,
+      );
+    });
+
+    test("しまい終えたら音を鳴らし、運んだピースを残さないこと", async () => {
       await zukanPieceHomeCarrier.after?.(Promise.resolve());
 
-      expect(framed).toHaveBeenCalledWith({
-        gameId: "nanpure",
-        difficulty: "3",
-        index: 25,
-      });
-    });
-  });
-
-  describe("はまった1問が、前回からの変化の場合", () => {
-    beforeEach(() => {
-      openFrame(60);
-    });
-
-    test("はまったピースの輪郭を広げ、音を鳴らすこと", async () => {
-      await zukanPieceHomeCarrier.after?.(Promise.resolve());
-
-      expect(findOutlineSpreads()).toHaveLength(1);
-      expect(playPieceFramedSound).toHaveBeenCalledOnce();
+      expect(playPieceStowedSound).toHaveBeenCalledOnce();
+      expect(carriedPiece()).toBeNull();
     });
   });
 
-  describe("はまった1問が、前回から変わっていない場合", () => {
+  describe("棚の中央に別のゲームの背表紙がある場合", () => {
     beforeEach(() => {
-      showsChange = false;
-      openFrame(60);
+      openShelf();
+      document.querySelector("a")?.setAttribute("href", "/puzzles/water-sort");
     });
 
-    test("輪郭も音も添えないこと", async () => {
+    test("しまわずに消し、音を鳴らさないこと", async () => {
       await zukanPieceHomeCarrier.after?.(Promise.resolve());
 
-      expect(framed).toHaveBeenCalledOnce();
-      expect(findOutlineSpreads()).toHaveLength(0);
-      expect(playPieceFramedSound).not.toHaveBeenCalled();
+      expect(carriedPiece()).toBeNull();
+      expect(playPieceStowedSound).not.toHaveBeenCalled();
     });
   });
 
@@ -539,135 +496,73 @@ describe("zukanPieceHomeCarrier", () => {
     let screensSwapped: Promise<void>;
 
     beforeEach(() => {
-      openFrame(60);
+      openShelf();
       screensSwapped = new Promise((resolve) => {
         markScreensSwapped = resolve;
       });
     });
 
     test("終わるまで、ピースを動かし始めないこと", async () => {
-      const landing = zukanPieceHomeCarrier.after?.(screensSwapped);
-      await new Promise((resolve) => setTimeout(resolve, 100));
+      const stowing = zukanPieceHomeCarrier.after?.(screensSwapped);
+      await new Promise((resolve) => setTimeout(resolve, 0));
       const startsBeforeSwap = animate.mock.calls.length;
       markScreensSwapped();
-      await landing;
+      await stowing;
 
       expect(startsBeforeSwap).toBe(0);
-      expect(framed).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("はまったピースを、台紙がまだ描き終えていない場合", () => {
-    let sheet: Element;
-
-    beforeEach(() => {
-      openFrame(60);
-      sheet = document.querySelector("[data-sheet-columns]") as Element;
-      sheet.innerHTML = '<canvas data-sheet-painting=""></canvas>';
+      expect(animate).toHaveBeenCalledOnce();
     });
 
-    test("描き終えるまで、運んだピースを残すこと", async () => {
-      const landing = zukanPieceHomeCarrier.after?.(Promise.resolve());
-      await vi.waitFor(() => expect(framed).toHaveBeenCalledOnce());
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      const pieceWhilePainting = carriedPiece();
-      sheet.innerHTML = "";
-      await landing;
-
-      expect(pieceWhilePainting).not.toBeNull();
-      expect(carriedPiece()).toBeNull();
-    });
-
-    test("飛ばされたら、描き終えるのを待たずに運ぶ動きを終えること", async () => {
-      const landing = Promise.resolve(
-        zukanPieceHomeCarrier.after?.(Promise.resolve()),
-      ).then(() => "landed" as const);
-      await vi.waitFor(() => expect(framed).toHaveBeenCalledOnce());
+    test("待っている間に飛ばされたら、ピースを外し、動かさずに終えること", async () => {
+      const stowing = zukanPieceHomeCarrier.after?.(screensSwapped);
       zukanPieceHomeCarrier.skip?.();
-      const outcome = await Promise.race([
-        landing,
-        new Promise<"waiting">((resolve) =>
-          setTimeout(() => resolve("waiting"), 200),
-        ),
-      ]);
+      markScreensSwapped();
+      await stowing;
 
-      expect(outcome).toBe("landed");
+      expect(carriedPiece()).toBeNull();
+      expect(animate).not.toHaveBeenCalled();
+      expect(playPieceStowedSound).not.toHaveBeenCalled();
     });
   });
 
-  describe("運んでいる途中で飛ばされた場合", () => {
+  describe("運んでいる途中の場合", () => {
+    let stopMoving: () => void;
+    let stowing: Promise<void> | void;
+
     beforeEach(async () => {
-      openFrame(60);
+      openShelf();
       animate.mockReturnValue({
-        finished: new Promise(() => {}),
+        finished: new Promise<void>((resolve) => {
+          stopMoving = resolve;
+        }),
         cancel: vi.fn(),
       } as never);
-      void zukanPieceHomeCarrier.after?.(Promise.resolve());
+      stowing = zukanPieceHomeCarrier.after?.(Promise.resolve());
       await vi.waitFor(() => {
         if (animate.mock.calls.length === 0) throw new Error("飛んでいない");
       });
     });
 
-    test("ピースを外し、台紙には収まったものとすること", () => {
+    test("飛ばされたら、運んだピースを残さず、音を鳴らさないこと", async () => {
       zukanPieceHomeCarrier.skip?.();
+      stopMoving();
+      await stowing;
 
       expect(carriedPiece()).toBeNull();
-      expect(framed).toHaveBeenCalledOnce();
+      expect(playPieceStowedSound).not.toHaveBeenCalled();
     });
   });
 
-  describe("額が描かれる前に飛ばされた場合", () => {
+  describe("棚に背表紙が無い場合", () => {
     beforeEach(() => {
-      unsubscribe();
+      document.querySelector("[data-result-emblem]")?.remove();
     });
 
-    test("額が描かれたところで収まったものとすること", () => {
-      zukanPieceHomeCarrier.skip?.();
-      openFrame(60);
-      subscribeFrame();
-
-      expect(framed).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("額が描かれる前に飛ばされ、元の場所が額に見えていない場合", () => {
-    beforeEach(() => {
-      unsubscribe();
-    });
-
-    test("収まったものとしないこと", () => {
-      zukanPieceHomeCarrier.skip?.();
-      openFrame(40);
-      subscribeFrame();
-
-      expect(framed).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("動きを見せずに行き来する場合", () => {
-    beforeEach(() => {
-      unsubscribe();
-    });
-
-    test("額が描かれたところで収まったものとすること", () => {
-      zukanPieceHomeCarrier.withoutMotion?.();
-      openFrame(60);
-      subscribeFrame();
-
-      expect(framed).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("はまるマスが、額に見えていない場合", () => {
-    beforeEach(() => {
-      openFrame(40);
-    });
-
-    test("運ばずに消すこと", async () => {
+    test("運んだピースを残さず、音を鳴らさないこと", async () => {
       await zukanPieceHomeCarrier.after?.(Promise.resolve());
 
-      expect(framed).not.toHaveBeenCalled();
       expect(carriedPiece()).toBeNull();
+      expect(playPieceStowedSound).not.toHaveBeenCalled();
     });
   });
 });

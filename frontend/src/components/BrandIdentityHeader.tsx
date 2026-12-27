@@ -46,7 +46,12 @@ export function BrandIdentityHeader({
       )}
     >
       {linkToHome ? (
-        <Link to="/" aria-label="pa-zzle パズル選択" className="flex">
+        <Link
+          to="/"
+          aria-label="pa-zzle パズル選択"
+          className="flex"
+          data-screen-shared="brand"
+        >
           {brandMark}
         </Link>
       ) : (

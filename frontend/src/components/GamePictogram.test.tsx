@@ -10,7 +10,7 @@ describe("GamePictogram", () => {
       <GamePictogram
         source={{
           svg: '<svg xmlns="http://www.w3.org/2000/svg" data-picture="test"/>',
-          groundDesign: { pictogramColor: "#08f" },
+          groundDesign: { pictogramColor: "#08f", lineColor: "#024" },
         }}
       />,
     );
@@ -24,7 +24,7 @@ describe("GamePictogram", () => {
       <GamePictogram
         source={{
           svg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
-          groundDesign: { pictogramColor: "#08f" },
+          groundDesign: { pictogramColor: "#08f", lineColor: "#024" },
         }}
       />,
     );

@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedSkyscrapersResult } from "@/app/game-integration/skyscrapers/RecordedSkyscrapersResult";
+import silhouette from "@/games/skyscrapers/assets/silhouette.svg?raw";
 import {
   isSkyscrapersPlayRecord,
   restoreSkyscrapersRecordedResult,
@@ -19,6 +20,7 @@ import { skyscrapersGameIdentity } from "@/games/skyscrapers/ui/skyscrapers-game
 
 export const skyscrapersCatalogEntry = createGameCatalogEntry({
   identity: skyscrapersGameIdentity,
+  silhouette,
   homePath: "/puzzles/skyscrapers",
   playRecordDisplay: skyscrapersPlayRecordDisplay,
   isPlayRecord: isSkyscrapersPlayRecord,

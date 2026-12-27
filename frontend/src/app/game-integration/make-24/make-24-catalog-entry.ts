@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedMake24Result } from "@/app/game-integration/make-24/RecordedMake24Result";
+import silhouette from "@/games/make-24/assets/silhouette.svg?raw";
 import {
   isMake24PlayRecord,
   restoreMake24RecordedResult,
@@ -19,6 +20,15 @@ import {
 
 export const make24CatalogEntry = createGameCatalogEntry({
   identity: make24GameIdentity,
+  silhouette,
+  searchWords: [
+    "make24",
+    "メイクにじゅうよん",
+    "計算",
+    "数字",
+    "すうじ",
+    "けいさん",
+  ],
   homePath: "/puzzles/make-24",
   playRecordDisplay: make24PlayRecordDisplay,
   isPlayRecord: isMake24PlayRecord,

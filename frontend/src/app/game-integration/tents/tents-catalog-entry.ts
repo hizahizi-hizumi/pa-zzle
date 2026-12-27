@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTentsResult } from "@/app/game-integration/tents/RecordedTentsResult";
+import silhouette from "@/games/tents/assets/silhouette.svg?raw";
 import {
   isTentsPlayRecord,
   restoreTentsRecordedResult,
@@ -19,6 +20,8 @@ import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
 
 export const tentsCatalogEntry = createGameCatalogEntry({
   identity: tentsGameIdentity,
+  silhouette,
+  searchWords: ["テントとき", "キャンプ"],
   homePath: "/puzzles/tents",
   playRecordDisplay: tentsPlayRecordDisplay,
   isPlayRecord: isTentsPlayRecord,

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
+  <path d="M-44 -30C-14 -70 14 -70 44 -30V2H-44Z"/>
+  <path fill="var(--game-spine-face)" d="M-17 3V-14A17 20 0 0 1 17 -14V3Z"/>
+</svg>

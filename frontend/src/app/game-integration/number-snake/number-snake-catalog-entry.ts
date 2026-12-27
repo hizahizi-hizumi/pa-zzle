@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedNumberSnakeResult } from "@/app/game-integration/number-snake/RecordedNumberSnakeResult";
+import silhouette from "@/games/number-snake/assets/silhouette.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME_WORDS } from "@/games/number-snake/display-name";
 import {
   isNumberSnakePlayRecord,
@@ -20,6 +21,8 @@ import {
 
 export const numberSnakeCatalogEntry = createGameCatalogEntry({
   identity: numberSnakeGameIdentity,
+  silhouette,
+  searchWords: ["へび"],
   nameWords: NUMBER_SNAKE_DISPLAY_NAME_WORDS,
   homePath: "/puzzles/number-snake",
   playRecordDisplay: numberSnakePlayRecordDisplay,

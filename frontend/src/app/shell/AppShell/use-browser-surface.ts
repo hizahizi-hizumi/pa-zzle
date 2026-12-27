@@ -41,6 +41,12 @@ function readTopColor(surface: HTMLElement, groundColor: string): string {
   return `rgb(${red}, ${green}, ${blue})`;
 }
 
+// ルートの変数を書くと、同じ値でも画面全体のスタイルが計算し直される。
+function setRootProperty(name: string, value: string): void {
+  const { style } = document.documentElement;
+  if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
+}
+
 export function useBrowserSurface() {
   useEffect(() => {
     const root = document.documentElement;
@@ -113,11 +119,11 @@ export function useBrowserSurface() {
         root.style.backgroundColor = color;
       if (document.body.style.backgroundColor !== color)
         document.body.style.backgroundColor = color;
-      root.style.setProperty("--browser-surface", topColor);
-      if (isCovering) root.style.setProperty("--browser-surface-cover", color);
-      root.style.setProperty("--browser-surface-bottom", color);
-      root.style.setProperty("--browser-surface-previous", settledColors.top);
-      root.style.setProperty(
+      setRootProperty("--browser-surface", topColor);
+      if (isCovering) setRootProperty("--browser-surface-cover", color);
+      setRootProperty("--browser-surface-bottom", color);
+      setRootProperty("--browser-surface-previous", settledColors.top);
+      setRootProperty(
         "--browser-surface-bottom-previous",
         settledColors.bottom,
       );
@@ -140,13 +146,10 @@ export function useBrowserSurface() {
       root.style.backgroundColor = previousBackground;
       document.body.style.backgroundColor = previousBodyBackground;
       if (previousSurface)
-        root.style.setProperty("--browser-surface", previousSurface);
+        setRootProperty("--browser-surface", previousSurface);
       else root.style.removeProperty("--browser-surface");
       if (previousBottomSurface)
-        root.style.setProperty(
-          "--browser-surface-bottom",
-          previousBottomSurface,
-        );
+        setRootProperty("--browser-surface-bottom", previousBottomSurface);
       else root.style.removeProperty("--browser-surface-bottom");
       if (existingMeta) meta.content = previousTheme;
       else meta.remove();

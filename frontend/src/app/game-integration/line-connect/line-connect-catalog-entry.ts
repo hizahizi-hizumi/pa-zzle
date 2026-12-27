@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedLineConnectResult } from "@/app/game-integration/line-connect/RecordedLineConnectResult";
+import silhouette from "@/games/line-connect/assets/silhouette.svg?raw";
 import {
   isLineConnectPlayRecord,
   restoreLineConnectRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const lineConnectCatalogEntry = createGameCatalogEntry({
   identity: lineConnectGameIdentity,
+  silhouette,
+  searchWords: ["せんつなぎパズル"],
   homePath: "/puzzles/line-connect",
   playRecordDisplay: lineConnectPlayRecordDisplay,
   isPlayRecord: isLineConnectPlayRecord,

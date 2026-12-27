@@ -2,17 +2,9 @@ import type { ProblemIdentity } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
-  fireEvent,
   type RenderHookResult,
-  render,
   renderHook,
-  screen,
-  within,
 } from "@testing-library/react";
-import { createMemoryRouter, RouterProvider } from "react-router";
-import { GameHomeScreen } from "@/app/game-home/GameHomeScreen";
-import { useGameHome } from "@/app/game-home/game-home";
-import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
@@ -27,7 +19,6 @@ import {
   importPlayHistory,
   publishImportedPlayHistory,
 } from "@/features/records/sync/play-history-import";
-import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
@@ -37,7 +28,6 @@ import {
   listTsumeShogiPoolSeeds,
   parseTsumeShogiPoolSeed,
 } from "@/games/tsume-shogi/problem/problem-pool";
-import { PuzzleSelectionView } from "@/views/PuzzleSelectionView";
 import {
   _private,
   type AppHome,
@@ -94,33 +84,6 @@ function saveAbandonedPlay(
   );
 }
 
-type GameHomeProps = {
-  game: GameCatalogEntry;
-};
-
-function GameHome({ game }: GameHomeProps) {
-  const { screenProps } = useGameHome(game);
-  return <GameHomeScreen {...screenProps} />;
-}
-
-function renderAtHome() {
-  const router = createMemoryRouter(
-    [
-      { path: "/", element: <PuzzleSelectionView /> },
-      {
-        path: "/puzzles/nanpure",
-        element: <GameHome game={nanpureCatalogEntry} />,
-      },
-    ],
-    { initialEntries: ["/"] },
-  );
-  render(<RouterProvider router={router} />);
-}
-
-function getHeroLink(): HTMLElement {
-  return screen.getByRole("link", { name: /を開く$/ });
-}
-
 function createNanpureRecord(startedAt: number) {
   return createNanpurePlayRecord({
     difficulty: "2",
@@ -142,20 +105,9 @@ function saveSlidePuzzleThenNanpurePlays() {
   saveAbandonedPlay("nanpure", 300_000, "4", selectNanpureIdentity("4"));
 }
 
-beforeEach(() => {
-  Element.prototype.scrollIntoView = vi.fn();
-  HTMLElement.prototype.scrollTo = vi.fn();
-  window.ResizeObserver = vi.fn(function ResizeObserver() {
-    return { observe() {}, unobserve() {}, disconnect() {} };
-  }) as unknown as typeof ResizeObserver;
-});
-
 afterEach(() => {
   cleanup();
   window.localStorage.clear();
-  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
-  Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
-  Reflect.deleteProperty(window, "ResizeObserver");
 });
 
 describe("findSelectedGameIndex", () => {
@@ -273,15 +225,10 @@ describe("useAppHome", () => {
       hook = renderHook(() => useAppHome(games, { opensCovered: false }));
     });
 
-    test("最後に遊んだ詰将棋を選び、開くレベルと挑戦中の問題の数を続きとして返すこと", () => {
-      const { selectedGameIndex, selectedGameContinuation } =
-        hook.result.current;
+    test("最後に遊んだ詰将棋を選ぶこと", () => {
+      const { selectedGameIndex } = hook.result.current;
 
       expect(selectedGameIndex).toBe(3);
-      expect(selectedGameContinuation).toMatchObject({
-        difficulty: "3",
-        attemptedCount: 1,
-      });
     });
   });
 
@@ -293,28 +240,18 @@ describe("useAppHome", () => {
       hook = renderHook(() => useAppHome(games, { opensCovered: false }));
     });
 
-    test("最後に遊んだナンプレを選び、開くレベルと挑戦中の問題の数を続きとして返すこと", () => {
-      const { selectedGameIndex, selectedGameContinuation } =
-        hook.result.current;
+    test("最後に遊んだナンプレを選ぶこと", () => {
+      const { selectedGameIndex } = hook.result.current;
 
       expect(selectedGameIndex).toBe(1);
-      expect(selectedGameContinuation).toMatchObject({
-        difficulty: "4",
-        attemptedCount: 1,
-      });
     });
 
-    test("ゲームを選ぶと、そのゲームの続きを返すこと", () => {
+    test("ゲームを選ぶと、最後に遊んだゲームに代えて、そのゲームを返すこと", () => {
       act(() => hook.result.current.selectGame(2));
 
-      const { selectedGameIndex, selectedGameContinuation } =
-        hook.result.current;
+      const { selectedGameIndex } = hook.result.current;
 
       expect(selectedGameIndex).toBe(2);
-      expect(selectedGameContinuation).toMatchObject({
-        difficulty: "1",
-        attemptedCount: 1,
-      });
     });
 
     test("選ぶ前にほかのゲームの離脱が保存されると、そのゲームを最後に遊んだゲームとして選び直すこと", () => {
@@ -438,45 +375,24 @@ describe("useAppHome", () => {
   });
 
   describe("タイトルで覆って開いた場合", () => {
-    let renderedContinuations: (ZukanContinuation | null)[];
+    let renderedIndices: number[];
 
     beforeEach(() => {
       saveSlidePuzzleThenNanpurePlays();
-      renderedContinuations = [];
+      renderedIndices = [];
       renderHook(() => {
         const home = useAppHome(games, { opensCovered: true });
-        renderedContinuations.push(home.selectedGameContinuation);
+        renderedIndices.push(home.selectedGameIndex);
         return home;
       });
     });
 
-    test("最初の描画では続きを求めず、描いたあとに最後に遊んだゲームの続きを返すこと", () => {
-      const first = renderedContinuations[0];
-      const last = renderedContinuations.at(-1);
+    test("最初の描画では並びの先頭を選び、描いたあとに最後に遊んだゲームを選び直すこと", () => {
+      const first = renderedIndices[0];
+      const last = renderedIndices.at(-1);
 
-      expect(first).toBeNull();
-      expect(last).toMatchObject({ difficulty: "4", attemptedCount: 1 });
+      expect(first).toBe(0);
+      expect(last).toBe(1);
     });
-  });
-});
-
-describe("ホームで続きを示したゲームのホームへ入った場合", () => {
-  beforeEach(() => {
-    saveSlidePuzzleThenNanpurePlays();
-    renderAtHome();
-  });
-
-  test("続きと同じレベルを開き、そのレベルの挑戦中の問題の数が続きと一致すること", () => {
-    fireEvent.click(getHeroLink());
-
-    const openLevel = screen.getByRole("tab", { selected: true });
-    const statusCounts = screen.getByRole("list", {
-      name: "状態ごとの問題の数",
-    });
-
-    expect(openLevel.textContent).toMatch(/^レベル 4/);
-    expect(
-      within(statusCounts).getByRole("listitem", { name: "挑戦中 1問" }),
-    ).toBeTruthy();
   });
 });

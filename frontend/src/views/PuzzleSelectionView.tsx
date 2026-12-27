@@ -13,13 +13,21 @@ import { isFeatureUnreleased } from "@/lib/feature-flags";
 import { AppTitleScreen } from "@/views/PuzzleSelectionView/AppTitleScreen";
 import { useAppHome } from "@/views/PuzzleSelectionView/app-home";
 import { GameSelectionGallery } from "@/views/PuzzleSelectionView/GameSelectionGallery";
-import { useGameSheetPreviews } from "@/views/PuzzleSelectionView/game-sheet-previews";
 
 const games = gameCatalog.map(
-  ({ id, name, pictogram, homePath }: GameCatalogEntry) => ({
+  ({
     id,
     name,
+    searchWords,
     pictogram,
+    silhouette,
+    homePath,
+  }: GameCatalogEntry) => ({
+    id,
+    name,
+    searchWords,
+    pictogram,
+    silhouette,
     to: homePath,
     isUnreleased: isFeatureUnreleased(homePath),
   }),
@@ -57,36 +65,15 @@ export function PuzzleSelectionView() {
     () => gameCatalog.filter(({ id }) => visibleIds.includes(id)),
     [visibleIds],
   );
-  const {
-    selectedGameIndex,
-    selectedGameContinuation,
-    selectGame,
-    records,
-    attempts,
-  } = useAppHome(visibleCatalog, {
+  const { selectedGameIndex, selectGame } = useAppHome(visibleCatalog, {
     opensCovered: isCovered,
     originGameId: originGameId ?? returnedGameId,
     fallbackGameId: visibleIds[0],
   });
   const selectedId = visibleCatalog[selectedGameIndex]?.id;
-  // 並び順が同じなら、同じ並びを渡して台紙を求め直させない。
-  const orderedCatalog = useMemo(
-    () =>
-      visibleIds.flatMap((id) => {
-        const game = gameCatalog.find((entry) => entry.id === id);
-        return game ? [game] : [];
-      }),
-    [visibleIds],
-  );
-  const sheetPreviews = useGameSheetPreviews(
-    orderedCatalog,
-    selectedId,
-    records,
-    attempts,
-  );
   const orderedGames = visibleIds.flatMap((id) => {
     const game = games.find((item) => item.id === id);
-    return game ? [{ ...game, sheetPreview: sheetPreviews.get(id) }] : [];
+    return game ? [game] : [];
   });
   const orderedSelectedIndex = orderedGames.findIndex(
     ({ id }) => id === selectedId,
@@ -104,7 +91,6 @@ export function PuzzleSelectionView() {
         games={orderedGames}
         recordsTo="/records"
         selectedIndex={orderedSelectedIndex}
-        continuation={selectedGameContinuation}
         onSelect={selectOrderedGame}
       />
       <AppTitleScreen title={title} games={orderedGames} onEnter={enterApp} />
