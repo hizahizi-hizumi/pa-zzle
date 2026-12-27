@@ -71,7 +71,7 @@ export function ExampleBoard({ touchable, hinting = true }: ExampleBoardProps) {
       style={{ ...sceneAttributes.style, ...getPearlLoopFigureBoxStyle(board) }}
     >
       {/* 盤の外まで広げた押せる範囲を、隣の例と元に戻すボタンに重ねないために切り取る。 */}
-      <div className="size-full overflow-clip rounded-md bg-play-ground">
+      <div className="size-full overflow-clip rounded-md">
         <PearlLoopBoard
           board={board}
           edgeStates={example.session.puzzleState}

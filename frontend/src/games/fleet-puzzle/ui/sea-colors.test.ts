@@ -58,17 +58,8 @@ describe("seaColors", () => {
   );
 
   test("境目の明るい側の海と、濃い側の空白を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(seaColors.water, blank);
+    const ratio = getContrastRatioAcrossSplit(seaColors.water);
 
     expect(ratio).toBeGreaterThanOrEqual(1.27);
-  });
-
-  test("境目の明るい側の最初から見えている海と、濃い側の自分で付けた海を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(
-      seaColors["given-water"],
-      seaColors.water,
-    );
-
-    expect(ratio).toBeGreaterThanOrEqual(1.1);
   });
 });

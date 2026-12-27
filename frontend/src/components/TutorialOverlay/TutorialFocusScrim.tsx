@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { PLAY_GROUND_SPLIT_SLOPE } from "@/components/PlayGroundOverlay";
 import { TUTORIAL_CUE_HAND_ATTRIBUTE } from "@/components/TutorialCue";
 import {
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
@@ -41,6 +42,9 @@ const cornerRadiusProperties = [
 
 /** 盤面が背景へ薄れて見えるよう、背景の色をこの濃さで重ねる。 */
 const AREA_WASH_OPACITY = 0.72;
+
+/** 画面の真ん中を原点に、`PlayGroundOverlay` の境目の濃い側を、画面からはみ出す広さで覆う形。 */
+const SHADED_SIDE_PATH = `M-2000 ${-2000 * PLAY_GROUND_SPLIT_SLOPE}H6000V${2000 * PLAY_GROUND_SPLIT_SLOPE}H2000Z`;
 
 /** 指のまわりを抜く丸を、指の置き場所の四角からどれだけ広げるか。縁をぼかして抜くので、指の絵の端までぼかしの内側に入る広さにする。 */
 const HAND_HOLE_MARGIN_PX = 12;
@@ -255,13 +259,17 @@ export function TutorialFocusScrim({
           <g ref={handLayerRef} />
         </mask>
       </defs>
-      {/* 範囲を1つずつ塗ると重なった所が二重に薄れるので、1つのパスにつなげる。 */}
-      <path
-        d={areas.map(getHolePath).join(" ")}
-        mask={`url(#${maskId})`}
-        className="fill-play-ground"
-        fillOpacity={AREA_WASH_OPACITY}
-      />
+      <g mask={`url(#${maskId})`} opacity={AREA_WASH_OPACITY}>
+        <rect width="100%" height="100%" className="fill-play-ground" />
+        <svg x="50%" y="50%" overflow="visible">
+          <path
+            d={SHADED_SIDE_PATH}
+            fill="var(--play-ground-shade)"
+            // 下端の余白まで覆うこの絵の真ん中を、`PlayGroundOverlay` の真ん中に合わせる。
+            className="translate-y-[calc(env(safe-area-inset-bottom)/-2)] mix-blend-multiply"
+          />
+        </svg>
+      </g>
     </svg>
   );
 }

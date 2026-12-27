@@ -36,10 +36,7 @@ describe("fukumenzanGroundDesign", () => {
   });
 
   test("明るい側で選んだマスを、濃い側の背景と見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(
-      "var(--play-selected)",
-      "var(--play-ground-color)",
-    );
+    const ratio = getContrastRatioAcrossSplit("var(--play-selected)");
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

@@ -20,10 +20,7 @@ describe("slidePuzzleGroundDesign", () => {
 
   test("境目の明るい側の空白の底を、濃い側の背景と見分けられること", () => {
     expect(
-      meter.getContrastRatioAcrossSplit(
-        "var(--play-recess)",
-        "var(--play-ground-color)",
-      ),
+      meter.getContrastRatioAcrossSplit("var(--play-recess)"),
     ).toBeGreaterThanOrEqual(1.1);
   });
 });

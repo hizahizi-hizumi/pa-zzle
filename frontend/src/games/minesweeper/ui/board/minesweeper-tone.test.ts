@@ -46,7 +46,7 @@ describe("盤面の色", () => {
   );
 
   test("境目の明るい側の伏せたマスと、濃い側の背景を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(covered, ground);
+    const ratio = getContrastRatioAcrossSplit(covered);
 
     expect(ratio).toBeGreaterThanOrEqual(1.27);
   });
