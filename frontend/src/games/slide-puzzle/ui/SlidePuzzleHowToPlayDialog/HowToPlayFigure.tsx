@@ -8,10 +8,7 @@ import {
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleCells } from "@/games/slide-puzzle/ui/board/SlidePuzzleCells";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
-import {
-  EXAMPLE_GROUND_PADDING_PX,
-  HowToPlayGround,
-} from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayGround";
+import { HowToPlayGround } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayGround";
 import { cn } from "@/lib/utils";
 
 const gridClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
@@ -28,11 +25,11 @@ type HowToPlayFigureProps = {
 export function HowToPlayFigure({ board, pressedTile }: HowToPlayFigureProps) {
   const boardSize = getSlidePuzzleBoardSize(board);
   return (
-    <HowToPlayGround padding={EXAMPLE_GROUND_PADDING_PX}>
+    <HowToPlayGround>
       <div
         className="aspect-square"
         style={{
-          width: `calc(min((100cqw - 5rem) / 2, 15rem) - ${EXAMPLE_GROUND_PADDING_PX * 2}px)`,
+          width: "min((100cqw - 5rem) / 2, 15rem)",
         }}
       >
         <SlidePuzzleCells>
