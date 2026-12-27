@@ -4,7 +4,7 @@ import type {
   ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 import { SEAT_GLYPH_SCALE } from "@/games/shuttle-parking/ui/board/person-dimensions";
-import { shuttleParkingColorPaints } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import { shuttleParkingColorPaints, V } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 
 type ShuttleParkingCarBodyProps = {
   car: Pick<ShuttleParkingCar, "capacity" | "color">;
@@ -146,7 +146,7 @@ export function ShuttleParkingCarBody({
       className="block size-full overflow-visible"
     >
       <g transform={getFrontTransform(front, length)}>
-        <path d={getBodyPath(length)} className="fill-play-touch" />
+{V === "now" ? (<>        <path d={getBodyPath(length)} className="fill-play-touch" />
         <path
           d="M20 43L24.5 24.5Q50 17 75.5 24.5L80 43Q50 35.6 20 43Z"
           fill={paint.color}
@@ -182,7 +182,130 @@ export function ShuttleParkingCarBody({
             </g>
           );
         })}
+</>) : (
+          <TrialCar
+            color={paint.color}
+            glyph={paint.glyph}
+            angle={-frontAngles[front]}
+            length={length}
+            capacity={car.capacity}
+            seatedCount={seatedCount}
+            bay={place.type === "bay"}
+          />
+        )}
       </g>
     </svg>
+  );
+}
+
+function TrialCar({
+  color,
+  glyph,
+  angle,
+  length,
+  capacity,
+  seatedCount,
+  bay,
+}: {
+  color: string;
+  glyph: keyof typeof playGlyphPaths;
+  angle: number;
+  length: number;
+  capacity: number;
+  seatedCount: number;
+  bay: boolean;
+}) {
+  const tint = `color-mix(in oklab, ${color} 26%, #fffefb)`;
+  const single = V === "3";
+  const top = single ? 74 : 45;
+  const pitch = (length - top - 15) / capacity;
+  const r = Math.min(V === "2" ? 20 : 19, pitch * 0.36);
+  const glass = V === "4" ? "#fffefb" : "color-mix(in oklab, var(--play-ground-color) 82%, var(--play-line-color))";
+  const roof = V === "6" || V === "7";
+  if (roof) {
+    const seatTop = 46;
+    const seatPitch = (length - seatTop - 12) / capacity;
+    return (
+      <>
+        <path d={getBodyPath(length)} className="fill-play-touch" />
+        <path d="M21 44L25.5 25Q50 18 74.5 25L79 44Q50 36.5 21 44Z" fill={glass} />
+        {bay ? null : (
+          <path d={`M26 ${length - 24}Q50 ${length - 20.5} 74 ${length - 24}L71 ${length - 15}Q50 ${length - 12.5} 29 ${length - 15}Z`} fill={glass} />
+        )}
+        {bay ? null : (
+          <path d={playGlyphPaths[glyph]} transform={`translate(50 ${(44 + length - 24) / 2}) rotate(${angle}) scale(27)`} fill={color} />
+        )}
+        {Array.from({ length: capacity }, (_, seat) => {
+          const taken = seat < seatedCount;
+          const size = Math.min(18, seatPitch * 0.37);
+          return (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+            <g key={seat} data-seat={taken ? "taken" : "empty"} transform={`translate(50 ${seatTop + seatPitch * (seat + 0.5)})`}>
+              <circle r={size} fill="none" />
+              {bay ? (
+                <path
+                  data-seat-glyph=""
+                  d={playGlyphPaths[glyph]}
+                  transform={`rotate(${angle}) scale(${size * (taken ? 1.2 : 0.98)})`}
+                  fill={taken ? color : "none"}
+                  stroke={color}
+                  strokeWidth={taken ? 0 : 4.5 / size}
+                />
+              ) : null}
+            </g>
+          );
+        })}
+      </>
+    );
+  }
+  return (
+    <>
+      <path d={getBodyPath(length)} style={{ fill: V === "4" ? tint : "var(--play-touch)" }} />
+      {single ? (
+        <path d={playGlyphPaths[glyph]} transform={`translate(50 45) rotate(${angle}) scale(${27})`} fill={color} />
+      ) : (
+        <path d="M22 41L26 25Q50 18.5 74 25L78 41Q50 34.5 22 41Z" fill={glass} />
+      )}
+      {Array.from({ length: capacity }, (_, seat) => {
+        const taken = seat < seatedCount;
+        const y = top + pitch * (seat + 0.5);
+        return (
+          // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+          <g key={seat} data-seat={taken ? "taken" : "empty"} transform={`translate(50 ${y})`}>
+            <circle r={r} fill="none" />
+            {single ? (
+              <circle
+                data-seat-glyph=""
+                r={Math.min(taken ? 15 : 12.5, pitch * 0.36)}
+                fill={taken ? color : "none"}
+                stroke={color}
+                strokeWidth={taken ? 0 : 5}
+              />
+            ) : V === "2" ? (
+              <path
+                data-seat-glyph=""
+                d={playGlyphPaths[glyph]}
+                transform={`rotate(${angle}) scale(${r * (taken ? 1.22 : 1.02)})`}
+                fill={taken ? color : "none"}
+                stroke={color}
+                strokeLinejoin="miter"
+                strokeWidth={taken ? 0 : 5 / (r * 1.02)}
+              />
+            ) : (
+              <>
+                {taken ? <rect x={-36} y={-(pitch - 4) / 2} width={72} height={pitch - 4} fill={color} /> : null}
+                <path
+                  data-seat-glyph=""
+                  d={playGlyphPaths[glyph]}
+                  transform={`rotate(${angle}) scale(${r * 1.05})`}
+                  fill={taken ? "#fffefb" : color}
+                />
+              </>
+            )}
+          </g>
+        );
+      })}
+      {bay ? null : null}
+    </>
   );
 }

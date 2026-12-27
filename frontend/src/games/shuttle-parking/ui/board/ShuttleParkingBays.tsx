@@ -12,7 +12,7 @@ import type {
 import type { ShuttleParkingWaitingCar } from "@/games/shuttle-parking/puzzle/rules";
 import { fastForwardAnimation } from "@/games/shuttle-parking/ui/board/fast-forward";
 import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
-import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
+import { shuttleParkingColorNames, V } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
 import type { ShuttleParkingDeparture } from "@/games/shuttle-parking/ui/board/use-exit-playback";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -138,7 +138,7 @@ export function ShuttleParkingBays({
               // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが枠を表す
               key={index}
               data-bay={index}
-              className={`relative h-11.5 ${playPartStyles.slot}`}
+              className={V === "now" ? `relative h-11.5 ${playPartStyles.slot}` : "relative h-11.5 before:absolute before:inset-y-0 before:-left-[calc(var(--spacing-play-pieces)/2+0.5px)] before:w-px before:bg-play-rule-strong last:after:absolute last:after:inset-y-0 last:after:-right-[calc(var(--spacing-play-pieces)/2+0.5px)] last:after:w-px last:after:bg-play-rule-strong"}
             >
               {deadEndNotice?.bayIndex === index ? (
                 <span

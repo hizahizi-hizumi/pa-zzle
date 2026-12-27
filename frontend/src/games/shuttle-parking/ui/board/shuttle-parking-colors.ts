@@ -1,6 +1,9 @@
 import type { PlayGlyph } from "@/components/play-glyphs";
 import type { ShuttleParkingColor } from "@/games/shuttle-parking/puzzle/lot";
 
+export const V: string =
+  (globalThis as { __v?: { p?: string } }).__v?.p ?? "6";
+
 type ShuttleParkingColorPaint = {
   /** 列に並ぶ人と、車の窓・席。 */
   color: string;
