@@ -173,7 +173,7 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`盤面の下の/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」を/オンにして/点と点の間を/押すと/×を/付けられます。/同じ所を/もう一度/押すと/消えます。`}
+                text={`盤面の下の/×の/ボタンで/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」を/オンにして/点と点の間を/押すと/×を/付けられます。/同じ所を/もう一度/押すと/消えます。`}
                 note={`オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/線は/なぞっても/そのままで/押すと/×に/変わります。`}
                 arrangement="stacked"
                 examples={<TouchableCrossInputExample />}

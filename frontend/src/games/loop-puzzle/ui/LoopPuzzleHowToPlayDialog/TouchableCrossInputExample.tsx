@@ -32,14 +32,14 @@ export function TouchableCrossInputExample() {
             hintEdge={crossing && !changed ? hintEdge : null}
             touchLockDots={crossing ? everyDot : undefined}
           />
-          <div className="w-32">
+          <div className="flex">
             <LoopPuzzleCrossInputToggle
               inputMode={inputMode}
               overlay={
                 !crossing && !changed ? (
                   <HowToPlayPressHint
                     frame="edge"
-                    outline="square"
+                    outline="round"
                     pointer="outside-corner"
                   />
                 ) : null

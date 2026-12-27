@@ -165,13 +165,11 @@ export function LoopPuzzlePlay({
           }}
         >
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          <div className="w-1/3 min-w-24">
-            <LoopPuzzleCrossInputToggle
-              inputMode={inputMode}
-              disabled={progress !== "playing"}
-              onToggle={onToggleCrossInput}
-            />
-          </div>
+          <LoopPuzzleCrossInputToggle
+            inputMode={inputMode}
+            disabled={progress !== "playing"}
+            onToggle={onToggleCrossInput}
+          />
         </footer>
       </div>
     </GamePlayFrame>

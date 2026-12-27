@@ -1,6 +1,7 @@
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { PlayRoundButton } from "@/components/PlayRoundButton";
 import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
 import { LOOP_PUZZLE_CROSS_INPUT_LABEL } from "@/games/loop-puzzle/ui/input-labels";
 
@@ -18,13 +19,13 @@ export function LoopPuzzleCrossInputToggle({
   onToggle,
 }: LoopPuzzleCrossInputToggleProps) {
   return (
-    <PlayToolButton
+    <PlayRoundButton
+      icon={X}
+      accessibleName={LOOP_PUZZLE_CROSS_INPUT_LABEL}
       active={inputMode === "cross"}
       disabled={disabled}
       overlay={overlay}
       onClick={onToggle}
-    >
-      {LOOP_PUZZLE_CROSS_INPUT_LABEL}
-    </PlayToolButton>
+    />
   );
 }
