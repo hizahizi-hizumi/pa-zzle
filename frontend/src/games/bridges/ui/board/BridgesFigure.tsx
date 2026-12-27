@@ -59,7 +59,6 @@ export type {
   BridgesBlockedAttempt,
   BridgesFigureGuide,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-export { getGhostBridgeWidth } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 
 type BridgesFigureProps = {
   board: BridgesBoard;

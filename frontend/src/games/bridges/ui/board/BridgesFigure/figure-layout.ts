@@ -1,9 +1,5 @@
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import {
-  GHOST_EXTRA_WIDTH,
-  REMOVAL_EXTRA_WIDTH,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import type { BridgesBlockedAttempt } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
 import {
   type BoardPoint,
@@ -14,7 +10,6 @@ import {
 import {
   getFootprintHalfWidth,
   type PlankLayout,
-  plankLayouts,
 } from "@/games/bridges/ui/board/plank-layout";
 
 export function offsetSegment(
@@ -28,17 +23,6 @@ export function offsetSegment(
       : { x: point.x + offset, y: point.y };
   }
   return { start: shift(start), end: shift(end) };
-}
-
-export function getGhostBridgeWidth(
-  current: BridgeCount,
-  compact = false,
-): number {
-  const layout = compact ? plankLayouts.compact : plankLayouts.regular;
-  const next = ((current + 1) % 3) as BridgeCount;
-  return next === 0
-    ? getFootprintHalfWidth(current, layout) * 2 + REMOVAL_EXTRA_WIDTH
-    : getFootprintHalfWidth(next, layout) * 2 + GHOST_EXTRA_WIDTH;
 }
 
 export function getBlockedAttemptSegment(

@@ -5,8 +5,6 @@ import {
   TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
   TutorialSpotlight,
 } from "@/components/TutorialSpotlight";
-import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import { getGhostBridgeWidth } from "@/games/bridges/ui/board/BridgesFigure";
 import type {
   BridgesBoardCue,
   BridgesBoardSpotlight,
@@ -29,18 +27,14 @@ function toPlacementStyle(view: BoardView, rect: BoardRect): CSSProperties {
 
 type BridgesBoardCuesProps = {
   view: BoardView;
-  bridges: readonly BridgeCount[];
   cues: readonly BridgesBoardCue[];
   spotlight: BridgesBoardSpotlight | null;
-  compact: boolean;
 };
 
 export function BridgesBoardCues({
   view,
-  bridges,
   cues,
   spotlight,
-  compact,
 }: BridgesBoardCuesProps) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -49,18 +43,11 @@ export function BridgesBoardCues({
           key={`${cue.kind}-${cue.edge}`}
           data-cue-edge={cue.edge}
           className="absolute rounded-sm"
-          style={toPlacementStyle(
-            view,
-            getEdgeViewBand(
-              view,
-              cue.edge,
-              getGhostBridgeWidth(bridges[cue.edge]!, compact),
-            ),
-          )}
+          style={toPlacementStyle(view, getEdgeViewBand(view, cue.edge))}
         >
           {cue.kind === "mark" ? (
             cue.pointed ? (
-              // 板の帯は細く、下の縁の外には島や別の帯が詰まるので、指は帯の中に置く。
+              // 島の間の帯は細く、下の縁の外には島や別の帯が詰まるので、指は帯の中に置く。
               <TutorialCue
                 kind="pointer"
                 recallId={cue.recallId}

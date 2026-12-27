@@ -10,7 +10,7 @@ import type { BridgeCount } from "@/games/bridges/puzzle/state";
 /** マス幅を1とし、左上のマスの左上の角を原点とする盤面座標。 */
 export type BoardPoint = { x: number; y: number };
 
-export const ISLAND_RADIUS = 0.46;
+export const ISLAND_RADIUS = 0.36;
 
 /** 画面端からのタッチがブラウザの戻る操作に取られないよう、外周の島を端から離す。 */
 export const BOARD_MARGIN = 0.4;
@@ -103,23 +103,23 @@ export type BoardRect = { x: number; y: number; width: number; height: number };
 const EDGE_BAND_WIDTH = 0.5;
 
 function getBand(
-  from: BoardPoint,
-  to: BoardPoint,
-  thickness: number,
+  fromCenter: BoardPoint,
+  toCenter: BoardPoint,
+  { thickness, endInset }: { thickness: number; endInset: number },
 ): BoardRect {
   const half = thickness / 2;
-  return from.y === to.y
+  return fromCenter.y === toCenter.y
     ? {
-        x: from.x + ISLAND_RADIUS,
-        y: from.y - half,
-        width: to.x - from.x - 2 * ISLAND_RADIUS,
+        x: fromCenter.x + endInset,
+        y: fromCenter.y - half,
+        width: toCenter.x - fromCenter.x - 2 * endInset,
         height: thickness,
       }
     : {
-        x: from.x - half,
-        y: from.y + ISLAND_RADIUS,
+        x: fromCenter.x - half,
+        y: fromCenter.y + endInset,
         width: thickness,
-        height: to.y - from.y - 2 * ISLAND_RADIUS,
+        height: toCenter.y - fromCenter.y - 2 * endInset,
       };
 }
 
@@ -132,7 +132,7 @@ export function isPointInEdgeBand(
   const band = getBand(
     getIslandCenter(board.islands[from]!),
     getIslandCenter(board.islands[to]!),
-    LINE_HIT_HALF_WIDTH * 2,
+    { thickness: LINE_HIT_HALF_WIDTH * 2, endInset: LINE_HIT_END_INSET },
   );
   return (
     x >= band.x &&
@@ -142,13 +142,12 @@ export function isPointInEdgeBand(
   );
 }
 
-export function getEdgeViewBand(
-  view: BoardView,
-  edge: number,
-  thickness = EDGE_BAND_WIDTH,
-): BoardRect {
+export function getEdgeViewBand(view: BoardView, edge: number): BoardRect {
   const { start, end } = getEdgeViewSegment(view, edge);
-  return getBand(start, end, thickness);
+  return getBand(start, end, {
+    thickness: EDGE_BAND_WIDTH,
+    endInset: ISLAND_RADIUS,
+  });
 }
 
 export function getIslandViewRect(view: BoardView, island: number): BoardRect {
@@ -180,6 +179,9 @@ export type BoardTarget =
 export const ISLAND_HIT_RADIUS = 0.5;
 
 export const LINE_HIT_HALF_WIDTH = 0.5;
+
+/** 島の丸より広く取り、丸のすぐ外を押した手を、線ではなく島への手として受ける。 */
+const LINE_HIT_END_INSET = 0.46;
 
 export const AMBIGUOUS_DISTANCE_GAP = 0.2;
 
