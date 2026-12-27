@@ -4,7 +4,6 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
-import { playPartStyles } from "@/components/play-part-styles";
 import type {
   ShuttleParkingCar,
   ShuttleParkingCarId,
@@ -127,7 +126,7 @@ export function ShuttleParkingBays({
       {leadingAction ? (
         <div className="relative z-2 -my-px flex">{leadingAction}</div>
       ) : null}
-      <div className="relative z-3 min-w-0 flex-1 font-sans">
+      <div className="relative z-3 mx-[calc(var(--spacing-play-pieces)/2)] min-w-0 flex-1 font-sans">
         <div
           aria-hidden="true"
           className="grid gap-play-pieces"
@@ -138,7 +137,7 @@ export function ShuttleParkingBays({
               // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが枠を表す
               key={index}
               data-bay={index}
-              className={`relative h-11.5 ${playPartStyles.slot}`}
+              className="relative h-11.5"
             >
               {deadEndNotice?.bayIndex === index ? (
                 <span
@@ -152,6 +151,18 @@ export function ShuttleParkingBays({
             </span>
           ))}
         </div>
+        {Array.from({ length: bayCount + 1 }, (_, index) => (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが区切りを表す
+            key={index}
+            aria-hidden="true"
+            // 面で描くと、位置の端数によって線の太さがそろわないので、縁の線で描く。
+            className="absolute inset-y-0 border-l-(length:--border-width-play-rule-strong) border-play-rule-strong"
+            style={{
+              left: `calc((100% + var(--spacing-play-pieces)) * ${index / bayCount} - (var(--spacing-play-pieces) + var(--border-width-play-rule-strong)) / 2)`,
+            }}
+          />
+        ))}
         <ul
           ref={listRef}
           aria-label={`待機枠 ${bayCount}か所中${waitingCars.length}台`}

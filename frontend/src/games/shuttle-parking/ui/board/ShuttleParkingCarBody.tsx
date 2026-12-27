@@ -28,9 +28,9 @@ const FRONT_RADIUS = 30;
 const REAR_RADIUS = 5;
 const CABIN_TOP = 43;
 const CABIN_BOTTOM_INSET = 16.5;
-const maxSeatRadii = { lot: 22, driving: 22, bay: 21.1 } as const;
+const MAX_SEAT_RADIUS = 18;
 /** 席の数を数えられるよう、隣の席との間を空ける。 */
-const MAX_SEAT_RADIUS_PITCH_RATIO = 0.36;
+const MAX_SEAT_RADIUS_PITCH_RATIO = 0.34;
 /** 人が座った席を塗る面の、車の幅の方向の長さと、隣の席の面との間。 */
 const TAKEN_SEAT_FACE = { width: 72, gap: 4 } as const;
 
@@ -134,7 +134,7 @@ export function ShuttleParkingCarBody({
   const horizontal = front === "left" || front === "right";
   const seatPitch = (length - CABIN_TOP - CABIN_BOTTOM_INSET) / car.capacity;
   const seatRadius = Math.min(
-    maxSeatRadii[place.type],
+    MAX_SEAT_RADIUS,
     seatPitch * MAX_SEAT_RADIUS_PITCH_RATIO,
   );
   return (
@@ -147,9 +147,10 @@ export function ShuttleParkingCarBody({
     >
       <g transform={getFrontTransform(front, length)}>
         <path d={getBodyPath(length)} className="fill-play-touch" />
+        {/* 濃い色で塗ると席の組の色に混ざって目に入るので、窓は背景に近い淡い色にする。 */}
         <path
-          d="M20 43L24.5 24.5Q50 17 75.5 24.5L80 43Q50 35.6 20 43Z"
-          fill={paint.color}
+          d="M22 41L26 25Q50 18.5 74 25L78 41Q50 34.5 22 41Z"
+          className="fill-play-recess"
         />
         {Array.from({ length: car.capacity }, (_, seat) => {
           const taken = seat < seatedCount;

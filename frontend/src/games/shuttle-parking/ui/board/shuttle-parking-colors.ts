@@ -2,7 +2,7 @@ import type { PlayGlyph } from "@/components/play-glyphs";
 import type { ShuttleParkingColor } from "@/games/shuttle-parking/puzzle/lot";
 
 type ShuttleParkingColorPaint = {
-  /** 列に並ぶ人と、車の窓・席。 */
+  /** 列に並ぶ人と、車の席。 */
   color: string;
   /** 人の体と席の形。 */
   glyph: PlayGlyph;
