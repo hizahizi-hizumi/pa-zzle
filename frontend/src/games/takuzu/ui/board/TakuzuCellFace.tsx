@@ -119,11 +119,45 @@ function TrialFace({
       case "1":
         return text();
       case "2":
-        return cell === "a" ? (
-          <circle cx={9} cy={9} r={4.5} fill="none" stroke="currentColor" strokeWidth={given ? 1.9 : 1.5} />
-        ) : (
-          <path d="M9 3.7V14.3" stroke="currentColor" strokeWidth={given ? 1.9 : 1.5} />
-        );
+      case "2a":
+      case "2b":
+      case "2c":
+      case "2d":
+      case "2e":
+      case "2f": {
+        const thin = V === "2";
+        const w = thin ? (given ? 1.9 : 1.5) : given ? 2.2 : 1.7;
+        if (cell === "a") {
+          return (
+            <circle cx={9} cy={9} r={thin ? 4.5 : 4.8} fill="none" stroke="currentColor" strokeWidth={w} />
+          );
+        }
+        const h = 4.8 + w / 2;
+        const line = { fill: "none", stroke: "currentColor", strokeWidth: w } as const;
+        if (V === "2a") {
+          return <rect x={9 - w * 0.8} y={9 - h} width={w * 1.6} height={2 * h} fill="currentColor" />;
+        }
+        if (V === "2b") {
+          return <rect x={9 - 2.4} y={9 - h} width={4.8} height={2 * h} fill="currentColor" />;
+        }
+        if (V === "2c") {
+          return <path d={`M6 ${9 - h + w / 2}H9.6V${9 + h}`} {...line} />;
+        }
+        if (V === "2f") {
+          const b = given ? 3.6 : 3;
+          const r = 10.6;
+          return (
+            <path d={`M${r - b} ${9 - h}H${r}V${9 + h}H${r - b}V${9 - h + 4.4}L6.1 ${9 - h + 5.9}V${9 - h + 2.6}Z`} fill="currentColor" />
+          );
+        }
+        if (V === "2d") {
+          return <path d={`M5.9 ${9 - h + w / 2}H12.1M9 ${9 - h}V${9 + h}M5.9 ${9 + h - w / 2}H12.1`} {...line} />;
+        }
+        if (V === "2e") {
+          return <path d={`M6.2 ${9 - h + 3.1}L${9.7 - w * 0.1} ${9 - h + 0.7}V${9 + h}`} {...line} strokeLinejoin="miter" />;
+        }
+        return <path d="M9 3.7V14.3" {...line} />;
+      }
       case "3":
         return cell === "a" ? (
           text()

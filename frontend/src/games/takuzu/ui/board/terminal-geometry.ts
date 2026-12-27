@@ -1,6 +1,6 @@
 // 長さは、数字の画素を縦横2つに割った点の数で表す。
 export const V: string =
-  (globalThis as { __v?: { t?: string } }).__v?.t ?? "2";
+  (globalThis as { __v?: { t?: string } }).__v?.t ?? "2b";
 const old = V === "now";
 export const TERMINAL_CELL_WIDTH = 18;
 export const TERMINAL_CELL_HEIGHT = old ? 22 : 18;

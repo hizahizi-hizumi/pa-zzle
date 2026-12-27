@@ -15,7 +15,7 @@ export const lineViolationTextClassName = "text-play-wrong";
 export const lineViolationBarClassName = "bg-play-wrong";
 
 /** 数字の「1」やマスの下線に見えないよう、盤の外枠の線の上に、行・列の端から端までの長さで付ける。 */
-const TRIANGLE = V === "2" || V === "4";
+const TRIANGLE = V.startsWith("2") || V === "4";
 const triangles = {
   row: {
     start: "top-1/2 -left-2.5 size-2.5 -translate-y-1/2 [clip-path:polygon(0_0,100%_50%,0_100%)]",
