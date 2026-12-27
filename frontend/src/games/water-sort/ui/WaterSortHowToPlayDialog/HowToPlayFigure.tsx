@@ -1,7 +1,6 @@
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { isCompleteWaterSortBottle } from "@/games/water-sort/puzzle/state";
 import { HELD_TUBE_LIFT_PX } from "@/games/water-sort/ui/board/held-tube";
-import { RackRail } from "@/games/water-sort/ui/board/RackRail";
 import { TestTube } from "@/games/water-sort/ui/board/test-tube/TestTube";
 import {
   getTubeGeometry,
@@ -12,7 +11,6 @@ import {
   getBottleRowGap,
   getBottleRowWidth,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/bottle-size";
-import { FigureGround } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/FigureGround";
 import type { WaterSortHowToPlayFrame } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 
@@ -36,13 +34,6 @@ export function HowToPlayFigure({ frame }: HowToPlayFigureProps) {
         columnGap: getBottleRowGap(bottles.length),
       }}
     >
-      <FigureGround />
-      <span
-        className="absolute inset-y-0"
-        style={{ insetInline: `calc(${getBottleRowGap(bottles.length)} / -2)` }}
-      >
-        <RackRail layer="back" />
-      </span>
       {bottles.map((contents, bottleIndex) => {
         const held = bottleIndex === selectedBottleIndex;
         return (
@@ -60,9 +51,8 @@ export function HowToPlayFigure({ frame }: HowToPlayFigureProps) {
               contents={contents}
               geometry={getTubeGeometry()}
               held={held}
-              stopper={isCompleteWaterSortBottle(contents) ? "seated" : "none"}
+              stoppered={isCompleteWaterSortBottle(contents)}
             />
-            {!held && <RackRail layer="front" />}
           </span>
         );
       })}

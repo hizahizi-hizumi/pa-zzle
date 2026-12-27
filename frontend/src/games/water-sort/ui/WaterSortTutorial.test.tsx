@@ -51,8 +51,8 @@ const lastSolvingBottle = solvingBottles.at(-1) ?? 0;
 
 const longIdleMs = 60_000;
 
-const goalFirstBottle = "試験管 1: 赤、赤、赤、赤";
-const startFirstBottle = "試験管 1: 赤、赤、赤、青";
+const goalFirstBottle = "試験管 1: 丸、丸、丸、丸";
+const startFirstBottle = "試験管 1: 丸、丸、丸、三角";
 
 function tapAll(
   progress: Progress,
@@ -344,7 +344,7 @@ describe("WaterSortTutorial", () => {
 
       const headline = queryShownText(steps[1]?.message.headline ?? "");
 
-      expect(getBottleLabel(firstDestination)).toBe("試験管 4: 緑");
+      expect(getBottleLabel(firstDestination)).toBe("試験管 4: 四角");
       expect(countPouredSounds()).toBe(1);
       expect(Number(getProgressValue())).toBeGreaterThan(0);
       expect(headline).not.toBeNull();
@@ -412,12 +412,14 @@ describe("WaterSortTutorial", () => {
       renderTutorial(secondSourceSelectedProgress);
     });
 
-    test("違う色の上を押すと、注がずに鳴らし、注ぎ元を選んだまま注げないわけを言うこと", () => {
+    test("違う印の上を押すと、注がずに鳴らし、注ぎ元を選んだまま注げないわけを言うこと", () => {
       tapBottle(4);
 
       const violation = queryShownText(getViolationHeadline("different-color"));
 
-      expect(getBottleLabel(secondSource)).toBe("試験管 2: 赤、緑、緑、青");
+      expect(getBottleLabel(secondSource)).toBe(
+        "試験管 2: 丸、四角、四角、三角",
+      );
       expect(getBottle(secondSource).getAttribute("aria-pressed")).toBe("true");
       expect(violation).not.toBeNull();
       expect(getPlayedSoundNames().at(-1)).toBe("tube-rattle.flac");
@@ -483,17 +485,17 @@ describe("WaterSortTutorial", () => {
     });
   });
 
-  describe("手を離した後、1色そろう手の前の場合", () => {
+  describe("手を離した後、1種類そろう手の前の場合", () => {
     beforeEach(() => {
       renderTutorial(beforeOneColorProgress);
     });
 
-    test("1色そろえると、その試験管にだけ応え、そろった数と残りの数を言うこと", () => {
+    test("1種類そろえると、その試験管にだけ応え、そろった数と残りの数を言うこと", () => {
       tapBottle(4);
 
-      const headline = queryShownText("1色そろいました\nあと2色です");
+      const headline = queryShownText("1種類そろいました\nあと2種類です");
 
-      expect(getBottleLabel(4)).toBe("試験管 4: 緑、緑、緑、緑");
+      expect(getBottleLabel(4)).toBe("試験管 4: 四角、四角、四角、四角");
       expect(getCuedBottles(completedSelector)).toEqual([4]);
       expect(headline).not.toBeNull();
     });

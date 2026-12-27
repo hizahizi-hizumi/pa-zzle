@@ -11,7 +11,7 @@ import {
 
 export const waterSortProblemFeatureAxisDisplays = {
   "color-count": {
-    label: "色",
+    label: "印",
     valueFormat: { kind: "count", unit: "種類", rangeWidth: 3 },
   },
   "empty-bottle-count": {

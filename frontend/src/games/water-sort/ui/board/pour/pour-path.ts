@@ -8,7 +8,7 @@ import {
   getTubeOutlinePoints,
   TUBE_FULL_SURFACE_Y,
   TUBE_HEIGHT,
-  TUBE_RIM_HEIGHT,
+  TUBE_MOUTH_Y,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 export type BottleRect = {
@@ -53,8 +53,6 @@ export type SourcePose = {
   amount: number;
 };
 
-/** 口の縁の、注ぎ先に当てる角の丸み。 */
-const RIM_LIP_INSET = 1;
 const LIP_INSET_RATIO = 0.1;
 const LIP_DROP_RATIO = 0.03;
 /** 口の縁を注ぎ先の口の奥へずらす最大。奥の縁までは寄せず、流れを口の中に落とす。 */
@@ -104,13 +102,8 @@ function toPivotOffset(source: BottleRect, x: number, y: number): ScreenPoint {
 }
 
 function getRimLip(source: BottleRect, direction: PourDirection) {
-  return {
-    x:
-      direction > 0
-        ? getTubeGeometryOf(source).width - RIM_LIP_INSET
-        : RIM_LIP_INSET,
-    y: TUBE_RIM_HEIGHT,
-  };
+  const { inner } = getTubeGeometryOf(source);
+  return { x: direction > 0 ? inner.right : inner.left, y: TUBE_MOUTH_Y };
 }
 
 function getTouchingTranslate(

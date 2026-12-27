@@ -18,7 +18,7 @@ import {
 } from "@/games/water-sort/puzzle/state";
 import {
   CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
-  getClearFinaleGleamStartMs,
+  getClearFinaleMarkWaveStartMs,
 } from "@/games/water-sort/ui/board/clear-finale-timing";
 import { getPouredSlotCount } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
@@ -136,7 +136,7 @@ function playClearSound(clearingOperation: WaterSortOperation | null) {
     });
   }
   playSound(rackChimeSound, {
-    delayMs: pourDurationMs + getClearFinaleGleamStartMs(emptyCount),
+    delayMs: pourDurationMs + getClearFinaleMarkWaveStartMs(emptyCount),
   });
 }
 

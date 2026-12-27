@@ -42,7 +42,7 @@ export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
     first && (
       <span
         ref={liquidRef}
-        className="absolute inset-x-0 invisible"
+        className="invisible absolute inset-x-0"
         style={{ backgroundColor: getReagentColor(first.colorIndex) }}
       />
     )

@@ -1,23 +1,21 @@
+import type { PlayGlyph } from "@/components/play-glyphs";
 import type { ShuttleParkingColor } from "@/games/shuttle-parking/puzzle/lot";
 
 type ShuttleParkingColorPaint = {
-  /** 車体と、列に並ぶ人。 */
-  body: string;
-  /** 車の空いた席。 */
-  shade: string;
+  /** 列に並ぶ人と、車の窓・席。 */
+  color: string;
+  /** 人の体と席の形。 */
+  glyph: PlayGlyph;
 };
 
 export const shuttleParkingColorPaints = {
-  a: { body: "#e0483e", shade: "#a82c25" },
-  b: { body: "#2f6fd0", shade: "#1c4c98" },
-  c: { body: "#f3b61f", shade: "#c08a08" },
-  d: { body: "#7d4bb0", shade: "#573083" },
-  e: { body: "#2c9c5e", shade: "#1b6f41" },
-  f: { body: "#f294bd", shade: "#cf6695" },
+  a: { color: "oklch(0.58 0.15 33)", glyph: "circle" },
+  b: { color: "oklch(0.52 0.12 250)", glyph: "triangle" },
+  c: { color: "oklch(0.64 0.13 75)", glyph: "square" },
+  d: { color: "oklch(0.5 0.13 315)", glyph: "diamond" },
+  e: { color: "oklch(0.58 0.11 160)", glyph: "cross" },
+  f: { color: "oklch(0.64 0.16 355)", glyph: "down" },
 } as const satisfies Record<ShuttleParkingColor, ShuttleParkingColorPaint>;
-
-/** 車体の上でも見える、車に乗った人の色。 */
-export const SEATED_PERSON_COLOR = "#fff6e6";
 
 export const shuttleParkingColorNames = {
   a: "赤",

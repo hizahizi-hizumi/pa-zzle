@@ -16,7 +16,7 @@ type ScoreCriterionUnit =
   | "台"
   | "人"
   | "マス"
-  | "色"
+  | "種類"
   | "か所"
   | "棟";
 

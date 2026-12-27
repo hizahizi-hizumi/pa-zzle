@@ -13,7 +13,7 @@ import {
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { POUR_FALL_MS } from "@/games/water-sort/ui/board/pour/pour-timing";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
-import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
+import { getReagentStreamColor } from "@/games/water-sort/ui/board/test-tube/reagent";
 
 type PourStreamProps = {
   animation: PourAnimation;
@@ -73,7 +73,7 @@ export function PourStream({ animation, animations, clocks }: PourStreamProps) {
         top: `${top}px`,
         width: `${maxWidth}px`,
         height: `${Math.max(0, height)}px`,
-        backgroundColor: getReagentColor(animation.colorIndex),
+        backgroundColor: getReagentStreamColor(animation.colorIndex),
       }}
     />
   );

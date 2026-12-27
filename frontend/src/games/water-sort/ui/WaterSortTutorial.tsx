@@ -60,8 +60,6 @@ const goalBottles = waterSortTutorial.goal().bottles;
 
 const BOTTLE_COUNT = waterSortTutorial.start().bottles.length;
 const BOTTLE_GAPS = `${WATER_SORT_SINGLE_ROW_GAP_PX * (BOTTLE_COUNT - 1)}px`;
-/** 試験管立ての横木は、両端の試験管より隙間の半分ずつ外へ出る。 */
-const RACK_OVERHANG = `${WATER_SORT_SINGLE_ROW_GAP_PX}px`;
 
 const POINTER_ROOM = "3rem";
 
@@ -69,7 +67,7 @@ const POUR_ROOM_RATIO = 1.5;
 
 /** 注ぐ動きと選んだ試験管の持ち上げが上の見出しにかからないよう、上に余白を取る。 */
 const boardFrameStyle = {
-  "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS} - ${RACK_OVERHANG}) / ${BOTTLE_COUNT}), calc((100cqh - ${POINTER_ROOM}) / ${POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO}), 4.75rem)`,
+  "--bottle": `min(calc((100cqw - ${BOTTLE_GAPS}) / ${BOTTLE_COUNT}), calc((100cqh - ${POINTER_ROOM}) / ${POUR_ROOM_RATIO + 1 / STANDARD_TUBE_ASPECT_RATIO}), 4.75rem)`,
   width: `calc(var(--bottle) * ${BOTTLE_COUNT} + ${BOTTLE_GAPS})`,
   boxSizing: "content-box",
   paddingTop: `calc(var(--bottle) * ${POUR_ROOM_RATIO})`,

@@ -2,36 +2,36 @@ import type { CSSProperties } from "react";
 
 export type TubePoint = readonly [number, number];
 
-/** 長さは、幅 345 の盤面に描いたときの px。左上は口の縁の角。 */
+/** 長さは、幅 345 の盤面に描いたときの px。 */
 export type TubeGeometry = {
-  /** 口の縁の幅。 */
+  /** 胴の左右の空きを含めた幅。 */
   width: number;
-  /** 口の縁の上端から底まで。 */
+  /** 口の上の空きを含めた、底までの高さ。 */
   height: number;
   viewBox: string;
   inner: { left: number; right: number };
   /** 底の半円が始まる高さ。 */
   bottomArcTop: number;
   slotHeight: number;
-  /** 口の縁より下の、ガラスの形。 */
+  /** 口から底までの、ガラスの形。口が開いて見えるよう、上の辺は描かない。 */
   bodyPath: string;
 };
 
 export const TUBE_HEIGHT = 203;
-export const TUBE_RIM_HEIGHT = 6;
-/** 口の縁の両側の、胴からの張り出し。 */
-export const TUBE_RIM_OVERHANG = 3.5;
-/** 4段を満たした液面の高さ。ここより上に、試験管立ての横木と栓が入る。 */
+/** ガラスの口の高さ。傾けた液は、ここからあふれ始める。 */
+export const TUBE_MOUTH_Y = 6;
+/** 試験管の箱の左右の端から、胴までの空き。 */
+export const TUBE_SIDE_INSET = 3.5;
+/** 4段を満たした液面の高さ。ここより上に、栓が入る。 */
 export const TUBE_FULL_SURFACE_Y = 29;
 export const TUBE_SLOT_COUNT = 4;
 export const STOPPER_HEAD_TOP = -5;
-
-/** 傾けた液があふれ始める高さ。 */
-export const TUBE_MOUTH_Y = TUBE_RIM_HEIGHT / 2;
+/** 口の縁が外へ反る幅と、反り始める高さ。 */
+const LIP_FLARE = { width: 2.8, bottomY: 13 } as const;
 
 const STANDARD_TUBE_WIDTH = 50;
 export const STANDARD_TUBE_ASPECT_RATIO =
-  (STANDARD_TUBE_WIDTH + TUBE_RIM_OVERHANG * 2) / TUBE_HEIGHT;
+  (STANDARD_TUBE_WIDTH + TUBE_SIDE_INSET * 2) / TUBE_HEIGHT;
 
 /** 底の丸みで減る分だけいちばん下の段を高くし、どの段も同じ量に見せる。 */
 const BOTTOM_SLOT_EXTRA_RATIO = 0.215;
@@ -42,8 +42,8 @@ const geometryByAspectRatio = new Map<number, TubeGeometry>();
 function createTubeGeometry(aspectRatio: number): TubeGeometry {
   const width = aspectRatio * TUBE_HEIGHT;
   const inner = {
-    left: TUBE_RIM_OVERHANG,
-    right: width - TUBE_RIM_OVERHANG,
+    left: TUBE_SIDE_INSET,
+    right: width - TUBE_SIDE_INSET,
   };
   const radius = (inner.right - inner.left) / 2;
   const bottomArcTop = TUBE_HEIGHT - radius;
@@ -56,7 +56,14 @@ function createTubeGeometry(aspectRatio: number): TubeGeometry {
     slotHeight:
       (TUBE_HEIGHT - TUBE_FULL_SURFACE_Y - BOTTOM_SLOT_EXTRA_RATIO * radius) /
       TUBE_SLOT_COUNT,
-    bodyPath: `M${inner.left} ${TUBE_RIM_HEIGHT}V${bottomArcTop}A${radius} ${radius} 0 0 0 ${inner.right} ${bottomArcTop}V${TUBE_RIM_HEIGHT}Z`,
+    bodyPath: [
+      `M${inner.left - LIP_FLARE.width} ${TUBE_MOUTH_Y}`,
+      `Q${inner.left} ${TUBE_MOUTH_Y} ${inner.left} ${LIP_FLARE.bottomY}`,
+      `V${bottomArcTop}`,
+      `A${radius} ${radius} 0 0 0 ${inner.right} ${bottomArcTop}`,
+      `V${LIP_FLARE.bottomY}`,
+      `Q${inner.right} ${TUBE_MOUTH_Y} ${inner.right + LIP_FLARE.width} ${TUBE_MOUTH_Y}`,
+    ].join(""),
   };
 }
 
@@ -99,6 +106,24 @@ export function getSurfaceY(
   );
 }
 
+/** 1段の液の重心。底の丸みのあるいちばん下の段も、ほかの段と同じように液の真ん中になる。 */
+export function getSlotCenter(geometry: TubeGeometry, slot: number): TubePoint {
+  const { width, height, inner } = geometry;
+  const x = width / 2;
+  if (slot > 0) {
+    return [x, getSurfaceY(geometry, slot + 0.5)];
+  }
+  const radius = (inner.right - inner.left) / 2;
+  const straightHeight = height - getSurfaceY(geometry, 1) - radius;
+  const straightArea = 2 * radius * straightHeight;
+  const arcArea = (Math.PI * radius ** 2) / 2;
+  const centerAboveBottom =
+    (straightArea * (radius + straightHeight / 2) +
+      arcArea * (radius - (4 * radius) / (3 * Math.PI))) /
+    (straightArea + arcArea);
+  return [x, height - centerAboveBottom];
+}
+
 /** 液を収める箱の高さを 100 とした、底から液面まで。 */
 export function getFillPercent(
   geometry: TubeGeometry,
@@ -119,8 +144,11 @@ export function getBottomRadius(
   return `${((height - bottomArcTop) / boxHeight) * 100}%`;
 }
 
-/** 口の縁の幅の箱を囲む線の、CSS の border-radius に渡す底の丸みの高さ。底の丸みと離れ方が揃うよう、円にする。 */
-export function getRimBottomRadius({ width, height }: TubeGeometry): string {
+/** 試験管の箱を囲む線の、CSS の border-radius に渡す底の丸みの高さ。底の丸みと離れ方が揃うよう、円にする。 */
+export function getTubeBoxBottomRadius({
+  width,
+  height,
+}: TubeGeometry): string {
   return `${(width / 2 / height) * 100}%`;
 }
 

@@ -71,10 +71,10 @@ function hasPouredSinceTry(board: WaterSortExampleBoard): boolean {
 
 const rejectionNames = {
   empty: "空っぽ",
-  complete: "1色でいっぱい",
+  complete: "1種類でいっぱい",
   "no-destination": "どこにも注げない",
   full: "満杯",
-  "different-color": "色違い",
+  "different-color": "印違い",
 } as const satisfies Record<WaterSortRejection, string>;
 
 const destinationLabels = {

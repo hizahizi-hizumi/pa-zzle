@@ -3,8 +3,10 @@ import {
   getLipReachingTiltDeg,
   getTiltedLiquid,
   getTiltedLiquidRuns,
+  getTiltedMarks,
 } from "@/games/water-sort/ui/board/pour/tilted-liquid";
 import {
+  getSlotCenter,
   getSurfaceY,
   getTubeGeometry,
   TUBE_MOUTH_Y,
@@ -31,6 +33,39 @@ describe("getTiltedLiquidRuns", () => {
       { colorIndex: 3, fromSlot: 2, toSlot: 3 },
       { colorIndex: 0, fromSlot: 3, toSlot: 4 },
     ]);
+  });
+});
+
+describe("getTiltedMarks", () => {
+  test("立てた試験管では、止まっている試験管の印と同じ所に同じ大きさで置くこと", () => {
+    const marks = getTiltedMarks(geometry, 4, 4, 0);
+
+    marks.forEach((mark, slot) => {
+      const [x, y] = getSlotCenter(geometry, slot);
+      expect(mark?.scale).toBe(1);
+      expect(mark?.center[0]).toBeCloseTo(x, 0);
+      expect(mark?.center[1]).toBeCloseTo(y, 0);
+    });
+  });
+
+  test.each([30, 60, 75, -60])(
+    "%i度傾けても、残っている段の印を読める大きさで残すこと",
+    (tiltDeg) => {
+      const marks = getTiltedMarks(geometry, 4, 3, tiltDeg);
+
+      expect(marks[3]).toBeNull();
+      for (const mark of marks.slice(0, 3)) {
+        expect(mark?.scale).toBeGreaterThanOrEqual(0.7);
+      }
+    },
+  );
+
+  test("注がれて減っていく段の印を、消えるまで少しずつ小さくすること", () => {
+    const scales = [1, 0.4, 0.2].map(
+      (amount) => getTiltedMarks(geometry, 1, amount, 0)[0]?.scale ?? 0,
+    );
+
+    expect(scales).toEqual([1, 0.8, 0.4]);
   });
 });
 

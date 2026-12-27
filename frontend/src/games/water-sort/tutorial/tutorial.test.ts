@@ -147,7 +147,7 @@ describe("盤面", () => {
   const releasedState = playSteps(steps.length);
   const releasedStates = listReachableStates(releasedState);
 
-  test("始めの盤面が、本番と同じ形の、3色と空のボトル2本の問題であること", () => {
+  test("始めの盤面が、本番と同じ形の、3種類と空のボトル2本の問題であること", () => {
     const standard = isStandardWaterSortInitialState(startState, 3, 2);
 
     expect(standard).toBe(true);
@@ -288,10 +288,10 @@ describe("盤面", () => {
 describe("listRulesForMove", () => {
   const cases = [
     ["空のボトルへ1つ", [[0, 1], []], true, []],
-    ["同じ色の上へ1つ", [[0, 1], [1]], true, ["where"]],
+    ["同じ印の上へ1つ", [[0, 1], [1]], true, ["where"]],
     ["空のボトルへ2つ", [[0, 1, 1], []], true, ["together"]],
     [
-      "同じ色の上へ2つ",
+      "同じ印の上へ2つ",
       [
         [0, 1, 1],
         [0, 1],
@@ -299,7 +299,7 @@ describe("listRulesForMove", () => {
       true,
       ["where", "together"],
     ],
-    ["違う色の上", [[0, 1], [0]], false, ["where"]],
+    ["違う印の上", [[0, 1], [0]], false, ["where"]],
     [
       "満杯のボトル",
       [
@@ -327,7 +327,7 @@ describe("listRulesForMove", () => {
 describe("findSourceRejection", () => {
   const cases = [
     ["空のボトル", [[0, 0, 0, 1], [1, 1, 1, 0], []], 2, "empty"],
-    ["1色で満杯のボトル", [[0, 0, 0, 0], [1, 1, 1], [1]], 0, "complete"],
+    ["1種類で満杯のボトル", [[0, 0, 0, 0], [1, 1, 1], [1]], 0, "complete"],
     [
       "注ぎ先が無いボトル",
       [
@@ -339,7 +339,7 @@ describe("findSourceRejection", () => {
       "no-destination",
     ],
     [
-      "同じ色が上にあるボトルが満杯で、ほかに注ぎ先も無いボトル",
+      "同じ印が上にあるボトルが満杯で、ほかに注ぎ先も無いボトル",
       [[0, 0, 0], [1, 0], [1, 2, 2, 2], [1, 1], [2]],
       4,
       "no-room",
@@ -395,7 +395,7 @@ describe("waterSortTutorial.perform", () => {
       });
 
       test.each([
-        ["違う色の上", 0],
+        ["違う印の上", 0],
         ["印の無い空のボトル", 4],
         ["選んだ注ぎ元", 2],
       ] as const)("タップしても何も起きないこと: %s", (_name, bottleIndex) => {
@@ -412,7 +412,7 @@ describe("waterSortTutorial.perform", () => {
         selected = tapBottles(progress, [...stepTaps.slice(0, 2), 1]);
       });
 
-      test("違う色の上をタップすると、ルールに合わない手として返し、盤面を変えずに注ぎ元を選んだままにすること", () => {
+      test("違う印の上をタップすると、ルールに合わない手として返し、盤面を変えずに注ぎ元を選んだままにすること", () => {
         const next = tapBottles(selected, [3]);
 
         expect(next.violated).toBe(true);
@@ -484,7 +484,7 @@ describe("waterSortTutorial.perform", () => {
     ])[] = [
       ["注げる先が無いボトル", [2, 4], 1, "no-destination", null],
       [
-        "同じ色が上にあるボトルが満杯で、ほかに注げる先も無いボトル",
+        "同じ印が上にあるボトルが満杯で、ほかに注げる先も無いボトル",
         [2, 4, 3, 2],
         3,
         "no-room",
@@ -492,7 +492,7 @@ describe("waterSortTutorial.perform", () => {
       ],
       ["そろったボトル", [2, 4, 2, 3], 3, "complete", null],
       ["空のボトル", [], 4, "empty", null],
-      ["違う色の上", [0], 3, "different-color", 0],
+      ["違う印の上", [0], 3, "different-color", 0],
       ["満杯のボトル", [2], 0, "full", 2],
     ];
 
@@ -604,7 +604,7 @@ describe("describeWaterSortTutorialFreePlay", () => {
     twoCompleted = tapBottles(released, solvingTaps.slice(0, 8));
   });
 
-  test("そろった色が無ければ残りを自分でそろえる一言、あればそろった数と残りの数を返すこと", () => {
+  test("そろった印が無ければ残りを自分でそろえる一言、あればそろった数と残りの数を返すこと", () => {
     const headlines = [released, oneCompleted, twoCompleted].map(
       ({ boardState }) =>
         describeWaterSortTutorialFreePlay(boardState).headline,
@@ -612,12 +612,12 @@ describe("describeWaterSortTutorialFreePlay", () => {
 
     expect(headlines).toEqual([
       waterSortTutorial.freePlay.headline,
-      "1色そろいました\nあと2色です",
-      "2色そろいました\nあと1色です",
+      "1種類そろいました\nあと2種類です",
+      "2種類そろいました\nあと1種類です",
     ]);
   });
 
-  describe("まとめて注いだ同じ色が、注ぎ先に入りきらずに残った場合", () => {
+  describe("まとめて注いだ同じ印が、注ぎ先に入りきらずに残った場合", () => {
     /** 2つ空いた緑の上へ、3つ続く緑を注ぐ。 */
     const leftoverTaps = [2, 4, 3, 2] as const;
     let leftover: Progress;

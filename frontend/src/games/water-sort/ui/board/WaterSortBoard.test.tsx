@@ -140,7 +140,7 @@ describe("WaterSortBoard", () => {
     test("注水中も試験管の操作領域を残して実盤面の見た目だけ隠すこと", () => {
       const sourceBottle = screen.getByRole("button", { name: "試験管 1: 空" });
       const destinationBottle = screen.getByRole("button", {
-        name: "試験管 2: 赤、赤、赤、赤",
+        name: "試験管 2: 丸、丸、丸、丸",
       });
       expect(sourceBottle.style.visibility).toBe("");
       expect(destinationBottle.style.visibility).toBe("");
@@ -193,7 +193,7 @@ describe("WaterSortBoard", () => {
           onSelectBottle={onSelectBottle}
         />,
       );
-      const sourceBottle = screen.getByRole("button", { name: "試験管 1: 赤" });
+      const sourceBottle = screen.getByRole("button", { name: "試験管 1: 丸" });
       const destinationBottle = screen.getByRole("button", {
         name: "試験管 2: 空",
       });
@@ -301,7 +301,7 @@ describe("WaterSortBoard", () => {
 
       const sourceBottle = screen.getByRole("button", { name: "試験管 1: 空" });
       const destinationBottle = screen.getByRole("button", {
-        name: "試験管 2: 赤",
+        name: "試験管 2: 丸",
       });
       expect(
         sourceBottle.firstElementChild?.classList.contains("invisible"),
@@ -404,7 +404,7 @@ describe("WaterSortBoard", () => {
     });
   });
 
-  describe("1色でそろった試験管がある場合", () => {
+  describe("1種類でそろった試験管がある場合", () => {
     beforeEach(() => {
       render(
         <WaterSortBoard
@@ -427,7 +427,7 @@ describe("WaterSortBoard", () => {
         .filter((bottle) => bottle.querySelector("[data-rubber-stopper]"))
         .map((bottle) => bottle.getAttribute("aria-label"));
 
-      expect(stopperedBottles).toEqual(["試験管 1: 赤、赤、赤、赤"]);
+      expect(stopperedBottles).toEqual(["試験管 1: 丸、丸、丸、丸"]);
     });
   });
 
@@ -447,9 +447,9 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("押した試験管だけを、横木に掛かる口を支点に揺らすこと", () => {
+    test("押した試験管だけを、口を支点に揺らすこと", () => {
       const rejected = getBottle("試験管 2: 空");
-      const other = getBottle("試験管 1: 赤、青");
+      const other = getBottle("試験管 1: 丸、三角");
 
       expect(calls).toHaveLength(1);
       expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
@@ -478,8 +478,8 @@ describe("WaterSortBoard", () => {
     });
 
     test("押した試験管を揺らし、持っている試験管を傾けかけて引き戻すこと", () => {
-      const rejected = getBottle("試験管 2: 青");
-      const held = getBottle("試験管 1: 赤");
+      const rejected = getBottle("試験管 2: 三角");
+      const held = getBottle("試験管 1: 丸");
       const rattle = calls.find((call) => isInside(call.target, rejected));
       const withdraw = calls.find((call) => isInside(call.target, held));
 
@@ -517,7 +517,7 @@ describe("WaterSortBoard", () => {
     });
 
     test("試験管を動かさず、押した試験管を一度暗くするだけにすること", () => {
-      const rejected = getBottle("試験管 2: 青");
+      const rejected = getBottle("試験管 2: 三角");
 
       expect(calls).toHaveLength(1);
       expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
@@ -547,7 +547,7 @@ describe("WaterSortBoard", () => {
         .filter((bottle) => bottle.querySelector("[data-held]"))
         .map((bottle) => bottle.getAttribute("aria-label"));
 
-      expect(heldBottles).toEqual(["試験管 1: 赤、青"]);
+      expect(heldBottles).toEqual(["試験管 1: 丸、三角"]);
     });
   });
 

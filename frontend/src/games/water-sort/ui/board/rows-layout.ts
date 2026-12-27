@@ -1,7 +1,7 @@
 import { POUR_HEADROOM } from "@/games/water-sort/ui/board/pour/pour-path";
 import {
   TUBE_HEIGHT,
-  TUBE_RIM_OVERHANG,
+  TUBE_SIDE_INSET,
 } from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 
 /** 段に分けた盤面の寸法は、盤面の幅を 345 としたときの px。 */
@@ -20,7 +20,6 @@ const HEADROOM_PER_EXTRA_BODY_WIDTH = 0.75;
 
 type RowsLayout = {
   columnCount: number;
-  rowCount: number;
   rowsHeight: number;
   tubeWidth: number;
   columnGap: number;
@@ -55,10 +54,9 @@ export function getRowsLayout(
     proportionalBodyWidth,
     Math.max(STANDARD_TUBE_BODY_WIDTH, proportionalBodyWidth - WIDE_TUBE_INSET),
   );
-  const tubeWidth = tubeBodyWidth + TUBE_RIM_OVERHANG * 2;
+  const tubeWidth = tubeBodyWidth + TUBE_SIDE_INSET * 2;
   return {
     columnCount,
-    rowCount,
     rowsHeight,
     tubeWidth,
     columnGap: columnPitch - tubeWidth,

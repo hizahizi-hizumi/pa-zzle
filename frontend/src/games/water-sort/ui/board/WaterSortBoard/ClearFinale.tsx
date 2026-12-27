@@ -9,25 +9,21 @@ import {
 
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
 import {
-  CLEAR_FINALE_GLEAM_DURATION_MS,
-  CLEAR_FINALE_GLEAM_EASING,
   CLEAR_FINALE_HOLD_MS,
+  CLEAR_FINALE_MARK_BOUNCE_DURATION_MS,
+  CLEAR_FINALE_MARK_BOUNCE_EASING,
+  CLEAR_FINALE_MARK_WAVE_SLOT_STAGGER_MS,
   CLEAR_FINALE_PUT_AWAY_DURATION_MS,
   CLEAR_FINALE_PUT_AWAY_EASING,
   CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
   CLEAR_FINALE_REDUCED_MOTION_HOLD_MS,
-  getClearFinaleGleamStaggerMs,
-  getClearFinaleGleamStartMs,
+  getClearFinaleMarkWaveStaggerMs,
+  getClearFinaleMarkWaveStartMs,
 } from "@/games/water-sort/ui/board/clear-finale-timing";
-import {
-  getLiquidBoxStyle,
-  type TubeGeometry,
-} from "@/games/water-sort/ui/board/test-tube/test-tube-geometry";
 import { playAnimations, prefersReducedMotion } from "@/lib/motion";
 
 type ClearFinaleProps = {
   state: WaterSortState;
-  geometry: TubeGeometry;
   /** state の試験管の添字と同じ順。 */
   bottleRefs: RefObject<Array<HTMLElement | null>>;
   boardAreaRef: RefObject<HTMLElement | null>;
@@ -35,26 +31,16 @@ type ClearFinaleProps = {
   onDone: () => void;
 };
 
-type SealedTubeRect = {
-  bottleIndex: number;
-  left: number;
-  top: number;
-  width: number;
-  height: number;
-};
-
+/** 空の試験管を片付け、そろった印を下から順に弾ませる。 */
 export function ClearFinale({
   state,
-  geometry,
   bottleRefs,
   boardAreaRef,
   skippableByTouch,
   onDone,
 }: ClearFinaleProps) {
-  const [sealedTubes, setSealedTubes] = useState<SealedTubeRect[] | null>(null);
   const [skipAreaTop, setSkipAreaTop] = useState(0);
   const [done, setDone] = useState(false);
-  const gleamRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
   useLayoutEffect(() => {
@@ -72,31 +58,24 @@ export function ClearFinale({
   }, []);
 
   useLayoutEffect(() => {
-    setSealedTubes(
-      state.flatMap((contents, bottleIndex) => {
-        const element = bottleRefs.current[bottleIndex];
-        if (contents.length === 0 || !element) {
-          return [];
-        }
-        const { left, top, width, height } = element.getBoundingClientRect();
-        return [{ bottleIndex, left, top, width, height }];
-      }),
-    );
     setSkipAreaTop(
       Math.max(0, boardAreaRef.current?.getBoundingClientRect().top ?? 0),
     );
-  }, [bottleRefs, boardAreaRef, state]);
+  }, [boardAreaRef]);
 
   useEffect(() => {
-    if (!sealedTubes) {
-      return;
+    function listBottles(empty: boolean): HTMLElement[] {
+      return state.flatMap((contents, bottleIndex) => {
+        const element = bottleRefs.current[bottleIndex];
+        return (contents.length === 0) === empty && element ? [element] : [];
+      });
     }
-    const emptyElements = state.flatMap((contents, bottleIndex) => {
-      const element = bottleRefs.current[bottleIndex];
-      return contents.length === 0 && element ? [element] : [];
-    });
-    const gleamStartMs = getClearFinaleGleamStartMs(emptyElements.length);
-    const gleamStaggerMs = getClearFinaleGleamStaggerMs(sealedTubes.length);
+    const emptyElements = listBottles(true);
+    const sealedElements = listBottles(false);
+    const waveStartMs = getClearFinaleMarkWaveStartMs(emptyElements.length);
+    const waveStaggerMs = getClearFinaleMarkWaveStaggerMs(
+      sealedElements.length,
+    );
     const hiddenEmpties = prefersReducedMotion()
       ? emptyElements.flatMap((element) => {
           const animation = element.animate?.([{ opacity: 0 }], {
@@ -125,24 +104,25 @@ export function ClearFinale({
           );
           return animation ? [animation] : [];
         });
-        const gleams = gleamRefs.current.flatMap((element, index) => {
-          const animation = element?.animate?.(
-            [
-              { transform: "translateX(-150%) skewX(-18deg)", opacity: 0 },
-              { opacity: 1, offset: 0.25 },
-              { opacity: 1, offset: 0.75 },
-              { transform: "translateX(450%) skewX(-18deg)", opacity: 0 },
-            ],
-            {
-              duration: CLEAR_FINALE_GLEAM_DURATION_MS,
-              delay: gleamStartMs + index * gleamStaggerMs,
-              easing: CLEAR_FINALE_GLEAM_EASING,
-              fill: "both",
+        const markBounces = sealedElements.flatMap((element, index) =>
+          [...element.querySelectorAll("[data-reagent-mark]")].flatMap(
+            (mark, slot) => {
+              const animation = mark.animate?.(
+                [{ scale: 1 }, { scale: 1.32, offset: 0.4 }, { scale: 1 }],
+                {
+                  duration: CLEAR_FINALE_MARK_BOUNCE_DURATION_MS,
+                  delay:
+                    waveStartMs +
+                    index * waveStaggerMs +
+                    slot * CLEAR_FINALE_MARK_WAVE_SLOT_STAGGER_MS,
+                  easing: CLEAR_FINALE_MARK_BOUNCE_EASING,
+                },
+              );
+              return animation ? [animation] : [];
             },
-          );
-          return animation ? [animation] : [];
-        });
-        return [...putAway, ...gleams];
+          ),
+        );
+        return [...putAway, ...markBounces];
       },
       completion: { type: "after-animations", holdMs: CLEAR_FINALE_HOLD_MS },
       reducedMotionHoldMs: CLEAR_FINALE_REDUCED_MOTION_HOLD_MS,
@@ -155,45 +135,19 @@ export function ClearFinale({
         animation.cancel();
       }
     };
-  }, [sealedTubes, bottleRefs, state, finish]);
+  }, [bottleRefs, state, finish]);
 
   return (
-    <>
-      {sealedTubes?.map((tube, index) => (
-        <span
-          key={tube.bottleIndex}
-          aria-hidden="true"
-          className="pointer-events-none fixed"
-          style={{
-            left: tube.left,
-            top: tube.top,
-            width: tube.width,
-            height: tube.height,
-          }}
-        >
-          <span
-            className="absolute overflow-hidden"
-            style={getLiquidBoxStyle(geometry)}
-          >
-            <span
-              ref={(element) => {
-                gleamRefs.current[index] = element;
-              }}
-              className="absolute inset-y-0 left-0 w-1/4 bg-white/45 opacity-0"
-            />
-          </span>
-        </span>
-      ))}
-      {skippableByTouch && !done && (
-        <button
-          type="button"
-          aria-label="演出を飛ばす"
-          data-clear-finale-skip=""
-          className="fixed inset-x-0 bottom-0 z-10 cursor-default bg-transparent"
-          style={{ top: skipAreaTop }}
-          onClick={finish}
-        />
-      )}
-    </>
+    skippableByTouch &&
+    !done && (
+      <button
+        type="button"
+        aria-label="演出を飛ばす"
+        data-clear-finale-skip=""
+        className="fixed inset-x-0 bottom-0 z-10 cursor-default bg-transparent"
+        style={{ top: skipAreaTop }}
+        onClick={finish}
+      />
+    )
   );
 }

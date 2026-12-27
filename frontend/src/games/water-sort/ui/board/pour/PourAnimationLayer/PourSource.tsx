@@ -6,6 +6,7 @@ import {
   type PourClocks,
 } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import { TiltedLiquid } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedLiquid";
+import { TiltedMarks } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/PourSource/TiltedMarks";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import {
   getSourcePose,
@@ -53,9 +54,12 @@ function getHeldShadow(path: PourPath, elapsedMs: number) {
 export function PourSource({ animation, clocks, onFinish }: PourSourceProps) {
   const sourceRef = useRef<HTMLDivElement>(null);
   const { path } = animation;
+  function getElapsedMs(): number {
+    return clocks.getElapsedMs(animation.id);
+  }
 
   useAnimationFrame(function drawSource() {
-    const elapsedMs = clocks.getElapsedMs(animation.id);
+    const elapsedMs = getElapsedMs();
     const { style } = sourceRef.current ?? {};
     if (style) {
       style.transform = toTransform(path, elapsedMs);
@@ -113,10 +117,10 @@ export function PourSource({ animation, clocks, onFinish }: PourSourceProps) {
         held
         geometry={getTubeGeometryOf(animation.source.rect)}
         liquidOverlay={
-          <TiltedLiquid
-            animation={animation}
-            getElapsedMs={() => clocks.getElapsedMs(animation.id)}
-          />
+          <TiltedLiquid animation={animation} getElapsedMs={getElapsedMs} />
+        }
+        marksOverlay={
+          <TiltedMarks animation={animation} getElapsedMs={getElapsedMs} />
         }
       />
     </div>

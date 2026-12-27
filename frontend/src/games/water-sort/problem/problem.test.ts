@@ -4,7 +4,7 @@ import {
 } from "@/games/water-sort/problem/problem";
 
 describe("assertWaterSortProblem", () => {
-  describe("色ごとに容量分のブロックがあり、空の瓶を持つ初期状態の場合", () => {
+  describe("印ごとに容量分のブロックがあり、空の瓶を持つ初期状態の場合", () => {
     const problem: WaterSortProblem = {
       initialState: [[0, 0, 0, 1], [1, 1, 1, 0], [], []],
     };
