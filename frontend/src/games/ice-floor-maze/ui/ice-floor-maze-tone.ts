@@ -1,7 +1,7 @@
 export const iceFloorMazeTone = {
   ice: "color-mix(in oklab, var(--play-ground-color) 52%, var(--play-touch))",
-  /** 解けたときに、ゴールから盤面の氷へ広がる明るさ。 */
-  litIce: "var(--play-touch)",
+  /** 解けたときに、ゴールから盤面の氷へ広がって消える光。 */
+  iceLight: "var(--play-touch)",
   rock: "var(--play-wall)",
   brittleRock: "color-mix(in oklab, var(--play-wall) 76%, var(--play-touch))",
   brittleRockCrack: "var(--play-line-color)",
