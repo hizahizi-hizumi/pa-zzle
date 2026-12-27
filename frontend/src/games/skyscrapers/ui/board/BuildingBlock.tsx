@@ -34,7 +34,7 @@ function getRoofFill(
   return light === "visible" ? "var(--city-visible-roof)" : roof;
 }
 
-const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "P";
+const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "XT";
 
 function FlatBuilding({ size, height, light = "day", duplicated = false }: BuildingBlockProps) {
   const lit = light === "visible" || light === "completed";
@@ -88,6 +88,117 @@ function FlatBuilding({ size, height, light = "day", duplicated = false }: Build
         ))}
         <rect x={l} y={base - wall - roof} width={w} height={roof} fill={duplicated ? body : "color-mix(in oklab, var(--play-own-color) 22%, white)"} />
         {text(50, base - wall - roof / 2, 36, duplicated ? white : "var(--play-given)")}
+      </>
+    );
+  }
+  if (V[0] === "X") {
+    const t = (height - 1) / Math.max(size - 1, 1);
+    const own = "var(--play-own-color)";
+    const kind = V[1];
+    if (kind === "T") {
+      const reach = 6 + t * 34;
+      const [l, o, w] = [7, 7, 53];
+      return (
+        <>
+          <path d={`M${l + w} ${o}l${reach} ${reach}v${w}h${-w}l${-reach} ${-reach}z`} fill="var(--play-line-color)" opacity={light === "hidden" ? 0.18 : 0.36} />
+          <rect x={l} y={o} width={w} height={w} fill={body} />
+          {text(l + w / 2, o + w / 2, 41)}
+        </>
+      );
+    }
+    if (kind === "D") {
+      const top = 59 - 53 * t;
+      const rise = 59 - top;
+      const d =
+        height === 1
+          ? "M14 59H86V100H14Z"
+          : height === size
+            ? `M14 59H26V${top + rise * 0.3}H46.5V${top}H53.5V${top + rise * 0.3}H74V59H86V100H14Z`
+            : `M14 59H26V${top}H74V59H86V100H14Z`;
+      return (
+        <>
+          <path d={d} fill={body} />
+          {text(50, 79.5, 40)}
+        </>
+      );
+    }
+    if (kind === "E") {
+      const top = height === 1 ? 59 : 46 - 39 * ((height - 2) / Math.max(size - 2, 1));
+      const w = 72;
+      return (
+        <>
+          <rect x={14} y={top} width={w} height={100 - top} fill={body} />
+          {height > 1 &&
+            [0, 1, 2, 3].map((c) => (
+              <rect key={c} x={14 + 9 + c * 15.4} y={top + 6} width={7.8} height={61 - top - 6} fill={lit ? white : "rgb(0 0 0 / 0.26)"} />
+            ))}
+          {text(50, 79.5, 39)}
+        </>
+      );
+    }
+    if (kind === "F") {
+      const top = 59 - 52 * t;
+      const solid = lit || duplicated;
+      return (
+        <>
+          <rect x={15} y={top} width={70} height={100 - top} fill={solid ? body : "none"} stroke={body} strokeWidth={3.4} />
+          {text(50, 79.5, 40, solid ? white : body)}
+        </>
+      );
+    }
+    if (kind === "I") {
+      const h = 34 + 54 * t;
+      const [x0, x1, y1] = [30, 70, 95];
+      const y0 = y1 - h;
+      const m = (y0 + y1) / 2;
+      const D: Record<number, string> = {
+        1: `M40 ${y0}H52V${y1}`,
+        2: `M${x0} ${y0}H${x1}V${m}H${x0}V${y1}H${x1}`,
+        3: `M${x0} ${y0}H${x1}V${y1}H${x0}M${x0 + 8} ${m}H${x1}`,
+        4: `M${x0} ${y0}V${m}H${x1}M${x1} ${y0}V${y1}`,
+        5: `M${x1} ${y0}H${x0}V${m}H${x1}V${y1}H${x0}`,
+        6: `M${x1} ${y0}H${x0}V${y1}H${x1}V${m}H${x0}`,
+        7: `M${x0} ${y0}H${x1}V${y1}`,
+      };
+      return (
+        <>
+          {duplicated && <rect x={0} y={0} width={100} height={100} fill={body} />}
+          <path d={D[height]} fill="none" stroke={duplicated ? white : body} strokeWidth={11} strokeLinecap="butt" strokeLinejoin="miter" />
+        </>
+      );
+    }
+    if (kind === "C") {
+      const face = duplicated
+        ? body
+        : `color-mix(in oklab, var(--play-line-color) ${Math.round(t * 78)}%, color-mix(in oklab, ${own} 45%, var(--play-ground-color)))`;
+      return (
+        <>
+          <rect x={3} y={3} width={94} height={94} fill={lit ? white : light === "hidden" ? "var(--play-wall)" : face} />
+          {text(50, 50, 46, lit && !duplicated ? own : white)}
+        </>
+      );
+    }
+    if (kind === "S") {
+      const step = 53 / Math.max(size - 1, 1);
+      return (
+        <>
+          <rect x={12} y={61} width={76} height={39} fill={body} />
+          {Array.from({ length: height - 1 }, (_, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+            <rect key={k} x={12} y={61 - step * (k + 1)} width={76} height={step - 3} fill={body} />
+          ))}
+          {text(50, 80.5, 38)}
+        </>
+      );
+    }
+    const wall = 9 + 45 * t;
+    const roof = 37;
+    return (
+      <>
+        <rect x={14} y={100 - wall} width={72} height={wall} fill={body} />
+        <rect x={14} y={100 - wall - roof} width={72} height={roof} fill={duplicated ? body : `color-mix(in oklab, ${own} ${light === "hidden" ? 34 : lit ? 0 : 20}%, white)`} />
+        {duplicated && <rect x={14} y={100 - wall} width={72} height={1.6} fill={white} opacity={0.6} />}
+        {text(50, 100 - wall - roof / 2, 38, duplicated ? white : light === "hidden" ? "var(--play-done)" : "var(--play-given)")}
       </>
     );
   }
