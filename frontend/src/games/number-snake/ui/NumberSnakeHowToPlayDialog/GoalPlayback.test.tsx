@@ -50,7 +50,7 @@ function advance(ms: number): void {
   });
 }
 
-/** 胴は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の数字を数える。 */
+/** 丸と線は数字を置いた反応でも動くので、クリア演出だけが動かす道の順の数字を数える。 */
 function countClearedNumbers(): number {
   return new Set(
     animate.mock.contexts.filter(

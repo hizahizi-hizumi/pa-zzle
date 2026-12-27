@@ -53,9 +53,10 @@ describe("NumberSnakeClearAnimation", () => {
         <span data-number="1" />
         <span data-number="2" />
         <svg aria-hidden="true">
-          <g data-face="1" />
-          <g data-face="3" />
-          <g data-face="2" />
+          <path data-body-distances="0 100 241" />
+          <g data-bead-face="1" />
+          <g data-bead-face="3" />
+          <g data-bead-face="2" />
           <text data-ink="2" />
         </svg>
       </NumberSnakeClearAnimation>,
@@ -94,9 +95,9 @@ describe("NumberSnakeClearAnimation", () => {
       expect(new Set(order).size).toBe(3);
     });
 
-    test("完成した色を、重ねて描いた順ではなく、数字の小さい順に節へ通すこと", () => {
+    test("丸を、重ねて描いた順ではなく、数字の小さい順に胴へ変えること", () => {
       const starts = ["1", "2", "3"].map(
-        (number) => listAnimationStarts(`[data-face="${number}"]`)[0],
+        (number) => listAnimationStarts(`[data-bead-face="${number}"]`)[0],
       );
 
       expect(starts[0]).toBe(0);
@@ -105,20 +106,44 @@ describe("NumberSnakeClearAnimation", () => {
       );
       expect(new Set(starts).size).toBe(3);
     });
-  });
 
-  describe("置いた数字のある盤面をクリアした場合", () => {
-    beforeEach(() => {
-      renderAnimation(true);
+    test("胴を、丸を変える時刻に、その数字の所まで伸ばすこと", () => {
+      const call = animate.mock.contexts.findIndex((element) =>
+        (element as Element).matches("[data-body-distances]"),
+      );
+      const [keyframes, options] = animate.mock.calls[call] ?? [];
+      const reached = (keyframes as Keyframe[]).map(({ strokeDasharray }) =>
+        Number.parseFloat(String(strokeDasharray)),
+      );
+      const [secondBeadStart] = listAnimationStarts('[data-bead-face="2"]');
+
+      expect(reached).toEqual([0, 100, 241]);
+      expect(Number((options as KeyframeAnimationOptions).duration) / 2).toBe(
+        secondBeadStart,
+      );
     });
 
-    test("字の色を、同じ数字の節の色と同時に替えること", () => {
-      const [ink] = listAnimationStarts('[data-ink="2"]');
-      const [face] = listAnimationStarts('[data-face="2"]');
+    const recoloredCases = [
+      ["丸", "[data-bead-face='2']"],
+      ["置いた数字の字", "[data-ink]"],
+    ] as const;
 
-      expect(ink).toBe(face);
-      expect(ink).toBeGreaterThan(0);
-    });
+    test.each(recoloredCases)(
+      "%sの色を、胴が着く時刻まで前の色のまま見せること",
+      (_, selector) => {
+        const holds = animate.mock.contexts.flatMap((element, call) => {
+          const options = animate.mock.calls[call]?.[1];
+          return (element as Element).matches(selector) &&
+            typeof options === "object" &&
+            options.delay === undefined
+            ? [options.duration]
+            : [];
+        });
+        const [arrival] = listAnimationStarts('[data-bead-face="2"]');
+
+        expect(holds).toEqual([arrival]);
+      },
+    );
   });
 
   describe("動きを減らす設定の場合", () => {

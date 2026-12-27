@@ -8,8 +8,8 @@ export function getExampleBoardWidth(size: number): string {
   return `${size * EXAMPLE_CELL_PX}px`;
 }
 
-/** 数字の欄の幅。数字が4つ並び、置いて減っても変えない。 */
-export const EXAMPLE_PAD_WIDTH = "240px";
+/** 数字の欄の幅。数字が4つ並び、選んで大きくした数字に隣の数字の押す印が掛からない。数字が置かれて減っても変えない。 */
+export const EXAMPLE_PAD_WIDTH = "256px";
 
 export function getFlowBoardWidth(size: number): string {
   return `${size * FLOW_CELL_PX}px`;

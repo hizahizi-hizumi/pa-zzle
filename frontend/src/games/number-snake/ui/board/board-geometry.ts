@@ -8,8 +8,8 @@ export type BoardPoint = { x: number; y: number };
 /** 蛇の形を描く座標は、マスの一辺を100とする。 */
 export const SHAPE_CELL_SIZE = 100;
 
-/** `SHAPE_CELL_SIZE` の座標での、胴の太さ。 */
-export const BODY_WIDTH = 56;
+/** `SHAPE_CELL_SIZE` の座標での、1匹につながった蛇の胴の太さ。 */
+export const BODY_WIDTH = 46;
 
 const smallestBoardSize = Math.min(...numberSnakeBoardSizes);
 
@@ -33,6 +33,15 @@ const FINGER_SAMPLE_STEP = 1 / 12;
 export function getCellCenter(size: number, cellIndex: number): BoardPoint {
   const { row, column } = getNumberSnakeCellPosition(size, cellIndex);
   return { x: column + 0.5, y: row + 0.5 };
+}
+
+/** `SHAPE_CELL_SIZE` の座標での、マスの中心。 */
+export function getShapeCellCenter(
+  size: number,
+  cellIndex: number,
+): BoardPoint {
+  const { x, y } = getCellCenter(size, cellIndex);
+  return { x: x * SHAPE_CELL_SIZE, y: y * SHAPE_CELL_SIZE };
 }
 
 export function findCellAt(size: number, { x, y }: BoardPoint): number | null {

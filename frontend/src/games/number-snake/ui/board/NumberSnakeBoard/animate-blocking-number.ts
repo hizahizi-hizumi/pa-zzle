@@ -24,9 +24,10 @@ export function animateBlockingNumber(
   boardElement: HTMLElement,
   number: number,
 ): void {
-  for (const { element, toLength } of listNumberElements(boardElement, number, {
-    movesConnected: true,
-  })) {
+  for (const { element, toLength } of listNumberElements(
+    boardElement,
+    number,
+  )) {
     playRejectionShake(element, getShakeKeyframes(toLength), shakeTiming);
   }
 }

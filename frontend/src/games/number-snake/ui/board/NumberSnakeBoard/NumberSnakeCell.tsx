@@ -14,10 +14,12 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
-  /** 1から最後の数字までつながったか。 */
-  completed: boolean;
-  /** 数字の無いマスでは `null`。 */
-  numberOffset: BoardPoint | null;
+  /** 次に置く数字の前後でいちばん近い数字のマスか。 */
+  /** 1か最後の数字のマスか。 */
+  atEnd: boolean;
+  nearestToSelected: boolean;
+  /** 1匹につながった蛇の胴に数字を載せる所の、マスの中心からのずれ。つながるまでは `null`。 */
+  completedOffset: BoardPoint | null;
   disabled: boolean;
   focusable: boolean;
   locksTouchScroll: boolean;
@@ -37,8 +39,9 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
-  completed,
-  numberOffset,
+  atEnd,
+  nearestToSelected,
+  completedOffset,
   disabled,
   focusable,
   locksTouchScroll,
@@ -73,25 +76,31 @@ export function NumberSnakeCell({
         locksTouchScroll && "touch-none",
       )}
     >
-      {view.number === null || numberOffset === null ? (
+      {view.number === null ? (
         <span
           aria-hidden="true"
           className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-play-touch group-enabled:group-active:bg-play-touch"
         />
       ) : (
         <NumberSnakeNumber
+          key={view.number}
           number={view.number}
+          atEnd={atEnd}
           given={view.given}
           separated={view.separated}
-          completed={completed}
-          offset={numberOffset}
+          nearestToSelected={nearestToSelected}
+          completedOffset={completedOffset}
         />
       )}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 inset-ring-(--snake-focus) group-focus-visible:inset-ring-3"
       />
-      <TutorialSpotlight active={spotlit} className="inset-0" />
+      <TutorialSpotlight
+        active={spotlit}
+        // 角を斜めに通る線を見せない。しっぽと頭は、先が角まで届くので四角いまま見せる。
+        className={cn("inset-0", !atEnd && "rounded-full")}
+      />
       {overlay}
     </button>
   );

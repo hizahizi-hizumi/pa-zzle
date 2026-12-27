@@ -398,7 +398,7 @@ export function NumberSnakeTutorial({
               className="absolute inset-[4%] rounded-[24%]"
             >
               <TutorialCue kind="mark" recallId={recallId} ground="light" />
-              {/* 曲がり角では数字が右下へも寄るので、数字のあるマスでは、読める所まで指を離す。 */}
+              {/* 数字のあるマスでは、数字を読める所まで指を離す。 */}
               <span
                 className={cn(
                   "absolute inset-0",
