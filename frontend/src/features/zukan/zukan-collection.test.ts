@@ -1,5 +1,5 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { PLAY_SCORE_METRIC_ID } from "@/features/records/play-record-definition";
 import {
   countZukanProblemsByStatus,

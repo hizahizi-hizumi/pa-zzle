@@ -1,5 +1,10 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import {
   parseDifficultyLevel,
@@ -24,11 +29,6 @@ import {
   calculateWaterSortPlayScore,
   calculateWaterSortTimeDeltaMs,
 } from "@/games/water-sort/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const WATER_SORT_PLAY_RECORD_PAYLOAD_VERSION = 2;
 const WATER_SORT_GAME_ID = "water-sort";

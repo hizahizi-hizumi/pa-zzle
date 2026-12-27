@@ -1,3 +1,4 @@
+import type { ProblemIdentity } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
@@ -30,7 +31,6 @@ import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
-import type { ProblemIdentity } from "@/games/problem-id";
 import { listSlidePuzzlePoolProblemIds } from "@/games/slide-puzzle/problem/problem-pool";
 import { selectSlidePuzzleProblemById } from "@/games/slide-puzzle/problem-selection";
 import {

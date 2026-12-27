@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { pearlLoopCatalogEntry } from "@/app/game-integration/pearl-loop/pearl-loop-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { PearlLoopProblemIdentity } from "@/games/pearl-loop/problem/proble
 import { selectPearlLoopProblemById } from "@/games/pearl-loop/problem-selection";
 import { PearlLoopDiagnostics } from "@/games/pearl-loop/ui/PearlLoopDiagnostics";
 import { PearlLoopPlay } from "@/games/pearl-loop/ui/PearlLoopPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayablePearlLoopProps = {
   difficulty: PearlLoopDifficulty;

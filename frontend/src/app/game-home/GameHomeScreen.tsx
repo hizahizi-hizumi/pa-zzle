@@ -12,6 +12,7 @@ import { flushSync } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import "@/app/game-home/GameHomeScreen.css";
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
 import {
   GameHomeMenu,
@@ -85,7 +86,6 @@ import type {
 import { findZukanOpenSection } from "@/features/zukan/zukan-open-sheet";
 import { type DifficultyLevel, parseDifficultyLevel } from "@/games/difficulty";
 import type { ProblemFeatureValue } from "@/games/problem-feature";
-import type { ProblemId } from "@/games/problem-id";
 import {
   isDocumentVisible as readDocumentVisible,
   subscribeDocumentVisibility,

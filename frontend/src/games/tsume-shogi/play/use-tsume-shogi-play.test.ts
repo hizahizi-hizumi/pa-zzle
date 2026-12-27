@@ -1,7 +1,6 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
 import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import {

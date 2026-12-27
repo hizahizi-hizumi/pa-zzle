@@ -1,4 +1,4 @@
-import { createProblemId } from "@/games/problem-id";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 import {
   selectProblemAvoiding,

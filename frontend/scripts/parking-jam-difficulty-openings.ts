@@ -1,4 +1,5 @@
 /** 車のいない車線の開口は出庫順を変えないため、読み違いの誘発だけを動かせる。 */
+
 import type {
   ParkingJamBoard,
   ParkingJamRoadOpening,

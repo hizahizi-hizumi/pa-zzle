@@ -2,6 +2,7 @@
  * 魔方陣の難易度（版 8）の確かめと計測。本番の読むモデル・分類・生成器をそのまま使い、本番挙動は変えない。
  */
 
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessMagicSquareDifficulty,
@@ -35,7 +36,6 @@ import {
   restoreMagicSquarePoolEntry,
   toMagicSquarePoolIdentity,
 } from "@/games/magic-square/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const usage = `Usage: bun scripts/analyze-magic-square-difficulty.ts <command> [options]

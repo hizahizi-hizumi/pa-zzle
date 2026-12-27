@@ -6,6 +6,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessPackingPuzzleDifficulty,
@@ -61,7 +62,6 @@ import {
   dropPackingPuzzlePiece,
   tapPackingPuzzlePiece,
 } from "@/games/packing-puzzle/puzzle/transitions";
-import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 import {
   arrangePackingPuzzles,

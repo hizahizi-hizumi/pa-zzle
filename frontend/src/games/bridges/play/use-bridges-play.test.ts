@@ -1,5 +1,5 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
   _private,
@@ -19,7 +19,6 @@ import {
   cycleBridgesSessionEdge,
 } from "@/games/bridges/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { createProblemSeed } from "@/games/problem-seed";
 
 vi.mock("@/games/problem-seed", async (importOriginal) => ({

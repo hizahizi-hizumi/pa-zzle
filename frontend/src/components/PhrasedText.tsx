@@ -2,9 +2,9 @@ import { Fragment, type ReactNode } from "react";
 
 // パッケージの exports に無い場所なので、相対パスで指す。
 // biome-ignore lint/style/noRestrictedImports: パッケージの exports にない日本語モデルを参照するため。
-import { model } from "../../node_modules/budoux/module/data/models/ja.js";
+import { model } from "../../../node_modules/budoux/module/data/models/ja.js";
 // biome-ignore lint/style/noRestrictedImports: パッケージの exports にない Parser 実装を参照するため。
-import { Parser } from "../../node_modules/budoux/module/parser.js";
+import { Parser } from "../../../node_modules/budoux/module/parser.js";
 
 type PhrasedTextProps = {
   text: string;

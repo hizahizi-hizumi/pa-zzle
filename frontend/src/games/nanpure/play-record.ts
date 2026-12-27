@@ -1,5 +1,10 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import {
   type LegacyDifficulty,
@@ -22,11 +27,6 @@ import {
   calculateNanpureTimeDeltaMs,
 } from "@/games/nanpure/score";
 import type { NanpureSessionResult } from "@/games/nanpure/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const NANPURE_PLAY_RECORD_PAYLOAD_VERSION = 2;
 const NANPURE_GAME_ID = "nanpure";

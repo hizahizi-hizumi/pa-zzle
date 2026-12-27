@@ -1,9 +1,9 @@
-import type { PlayAttempt } from "@/features/records/play-attempt";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   readPlayAttempts,
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import {
   getPlayRecordSaveOutcome,

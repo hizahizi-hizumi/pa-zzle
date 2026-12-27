@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import {
   createKotobaAteProblemIdentity,
@@ -8,7 +9,7 @@ import {
 } from "@/games/kotoba-ate/problem/problem";
 import problemPoolJson from "@/games/kotoba-ate/problem/problem-pool.json";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type KotobaAteProblemPoolEntry = KotobaAteProblem & {
   answerSpelling: string;

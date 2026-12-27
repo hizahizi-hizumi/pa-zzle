@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { lightUpCatalogEntry } from "@/app/game-integration/light-up/light-up-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { LightUpProblemIdentity } from "@/games/light-up/problem/problem";
 import { selectLightUpProblemById } from "@/games/light-up/problem-selection";
 import { LightUpDiagnostics } from "@/games/light-up/ui/LightUpDiagnostics";
 import { LightUpPlay } from "@/games/light-up/ui/LightUpPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableLightUpProps = {
   difficulty: LightUpDifficulty;

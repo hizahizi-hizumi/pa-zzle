@@ -1,3 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   act,
   cleanup,
@@ -6,7 +8,6 @@ import {
 } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, useLocation, useNavigationType } from "react-router";
-
 import {
   type CompletedGamePlay,
   usePlayableGame,
@@ -16,7 +17,6 @@ import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog
 import { unreadablePlayNotice } from "@/app/game-integration/unreadable-play-notice";
 import { readPlayAttempts } from "@/features/records/play-attempt-storage";
 import { enterPlay } from "@/features/records/play-presence-storage";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   PLAY_SCORE_METRIC_ID,
   type PlayRecordDefinition,
@@ -24,7 +24,6 @@ import {
 import { readPlayRecords } from "@/features/records/storage";
 import type { GamePlay } from "@/games/play";
 import { replacesUnreadablePlay } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { selectTakuzuProblemForDifficulty } from "@/games/takuzu/problem-selection";
 
 vi.mock("@/lib/internal-diagnostics", () => ({

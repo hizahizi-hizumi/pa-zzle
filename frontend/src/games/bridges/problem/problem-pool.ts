@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
   assertBridgesProblem,
@@ -16,7 +17,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type BridgesProblemPoolEntry = readonly [
   size: number,

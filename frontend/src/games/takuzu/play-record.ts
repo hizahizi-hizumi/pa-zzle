@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TakuzuDifficulty } from "@/games/takuzu/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateTakuzuTimeDeltaMs,
 } from "@/games/takuzu/score";
 import type { TakuzuSessionResult } from "@/games/takuzu/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TAKUZU_GAME_ID = "takuzu";
 const TAKUZU_PLAY_RECORD_PAYLOAD_VERSION = 1;

@@ -1,3 +1,9 @@
+import {
+  createProblemId,
+  type ProblemIdentity,
+} from "@pa-zzle/shared/problem-id";
+import type { PlayAttemptProgress } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useEffect, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
@@ -14,8 +20,6 @@ import { useRecordResultNavigation } from "@/app/navigation/record-result-naviga
 import { usePlayAttemptRecord } from "@/features/records/hooks/use-play-attempt-record";
 import { useSavePlayRecord } from "@/features/records/hooks/use-save-play-record";
 import { useSettledPlayEnd } from "@/features/records/hooks/use-settled-play-end";
-import type { PlayAttemptProgress } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   getPlayRecordMetricValue,
   PLAY_SCORE_METRIC_ID,
@@ -25,7 +29,6 @@ import { createResultRecordFeedback } from "@/features/records/ui/result-record-
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 import type { GamePlay, GamePlayScreenProps } from "@/games/play";
 import { replacesUnreadablePlay } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 import type { PlayScore, ScoreItem } from "@/games/score";
 import type { SessionTiming } from "@/games/session";
 

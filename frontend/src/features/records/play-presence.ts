@@ -2,7 +2,7 @@ import {
   isFiniteNumber,
   isNonNegativeFiniteNumber,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
 
 export type PlayScreen = "playing" | "how-to-play";
 

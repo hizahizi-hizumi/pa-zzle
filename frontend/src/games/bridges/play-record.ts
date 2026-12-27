@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import {
@@ -24,11 +29,6 @@ import {
 } from "@/games/bridges/score";
 import type { BridgesSessionResult } from "@/games/bridges/session/session";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const BRIDGES_GAME_ID = "bridges";
 const BRIDGES_PLAY_RECORD_PAYLOAD_VERSION = 1;

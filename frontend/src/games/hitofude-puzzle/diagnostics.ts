@@ -1,4 +1,9 @@
 import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
   type InternalDiagnosticSnapshot,
@@ -25,11 +30,6 @@ import {
 } from "@/games/hitofude-puzzle/problem/problem";
 import type { HitofudePuzzlePooledProblem } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { restoreHitofudePuzzleProblem } from "@/games/hitofude-puzzle/problem-selection";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 type HitofudePuzzleUniquenessCheck = Pick<
   HitofudePuzzleSolutionSearchResult,

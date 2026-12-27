@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
 import {
   assertHitofudePuzzleProblem,
@@ -21,7 +22,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type HitofudePuzzleProblemPoolEntry = readonly [
   size: number,

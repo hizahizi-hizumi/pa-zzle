@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
@@ -37,7 +38,6 @@ import {
   createHakoiriMusumeInitialState,
   type HakoiriMusumeState,
 } from "@/games/hakoiri-musume/puzzle/state";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { HakoiriMusumePlayView } from "@/views/HakoiriMusumePlayView";
 import { PlayResultView } from "@/views/PlayResultView";

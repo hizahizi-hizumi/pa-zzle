@@ -1,11 +1,11 @@
-import type { PlayStartKey } from "@/features/records/play-attempt";
-import { parseStoredJson } from "@/lib/browser-storage";
-import { subscribeDocumentVisibility } from "@/lib/document-visibility";
+import type { PlayStartKey } from "@pa-zzle/shared/records/play-attempt";
 import {
   isFiniteNumber,
   isNonNegativeFiniteNumber,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import { parseStoredJson } from "@/lib/browser-storage";
+import { subscribeDocumentVisibility } from "@/lib/document-visibility";
 
 /** `pausedMs` は、経過時間に数えない時間の合計。 */
 export type TimedPlay = PlayStartKey & { pausedMs: number };

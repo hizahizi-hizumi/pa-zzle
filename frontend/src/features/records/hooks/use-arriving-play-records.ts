@@ -1,7 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useSyncExternalStore } from "react";
-
 import { usePlayRecords } from "@/features/records/hooks/use-play-records";
-import type { PlayRecord } from "@/features/records/play-record";
 import { getPlayHistoryImportCount } from "@/features/records/sync/play-history-import";
 import {
   isAwaitingPlayHistoryReply,

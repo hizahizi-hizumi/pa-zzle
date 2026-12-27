@@ -1,10 +1,10 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   assertKotobaAteProblem,
   createKotobaAteProblemIdentity,
   isCurrentKotobaAteProblemIdentity,
   isKotobaAteRecordedProblemIdentity,
 } from "@/games/kotoba-ate/problem/problem";
-import { createProblemId } from "@/games/problem-id";
 
 const answer = "き".repeat(4);
 const identity = createKotobaAteProblemIdentity({ answer, openedIndex: 0 });

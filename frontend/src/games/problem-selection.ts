@@ -2,7 +2,7 @@ import {
   createProblemId,
   type ProblemId,
   type ProblemIdentity,
-} from "@/games/problem-id";
+} from "@pa-zzle/shared/problem-id";
 import {
   createProblemSeed,
   hashProblemSeed,

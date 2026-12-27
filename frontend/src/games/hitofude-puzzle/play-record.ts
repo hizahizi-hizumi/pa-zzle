@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
@@ -23,11 +28,6 @@ import {
   calculateHitofudePuzzleTimeDeltaMs,
 } from "@/games/hitofude-puzzle/score";
 import type { HitofudePuzzleSessionResult } from "@/games/hitofude-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const HITOFUDE_PUZZLE_GAME_ID = "hitofude-puzzle";
 const HITOFUDE_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;

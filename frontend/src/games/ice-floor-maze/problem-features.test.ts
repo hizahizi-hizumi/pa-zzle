@@ -1,9 +1,9 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   listIceFloorMazePoolEntries,
   restoreIceFloorMazePoolEntry,
 } from "@/games/ice-floor-maze/problem/problem-pool";
 import { findIceFloorMazePoolProblemFeatures } from "@/games/ice-floor-maze/problem-features";
-import { createProblemId } from "@/games/problem-id";
 
 describe("findIceFloorMazePoolProblemFeatures", () => {
   const entry = listIceFloorMazePoolEntries("5")[0]!;

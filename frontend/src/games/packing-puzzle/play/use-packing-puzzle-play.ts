@@ -1,3 +1,4 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import {
@@ -40,7 +41,6 @@ import {
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import type { SpeedScoreRule } from "@/games/score";
 

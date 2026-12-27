@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
@@ -23,11 +28,6 @@ import {
   calculateReflectionTimeDeltaMs,
 } from "@/games/reflection/score";
 import type { ReflectionSessionResult } from "@/games/reflection/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const REFLECTION_GAME_ID = "reflection";
 const REFLECTION_PLAY_RECORD_PAYLOAD_VERSION = 2;

@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
@@ -25,11 +30,6 @@ import {
   calculatePackingPuzzleTimeDeltaMs,
 } from "@/games/packing-puzzle/score";
 import type { PackingPuzzleSessionResult } from "@/games/packing-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PACKING_PUZZLE_GAME_ID = "packing-puzzle";
 const PACKING_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;

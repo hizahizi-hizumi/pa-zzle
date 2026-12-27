@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createFukumenzanProblemIdentity } from "@/games/fukumenzan/problem/problem";
 import { listFukumenzanPoolProblemIds } from "@/games/fukumenzan/problem/problem-pool";
 import {
@@ -6,7 +7,6 @@ import {
   selectFukumenzanProblemById,
   selectFukumenzanProblemForDifficulty,
 } from "@/games/fukumenzan/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectFukumenzanProblemForDifficulty", () => {
   test("同じ seed からは同じ問題を選ぶこと", () => {

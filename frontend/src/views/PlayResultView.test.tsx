@@ -1,3 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   act,
   cleanup,
@@ -10,19 +12,16 @@ import {
   type InitialEntry,
   RouterProvider,
 } from "react-router";
-
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
 import {
   randomProblemSettings,
   _private as randomSettingsPrivate,
 } from "@/features/random-play/random-problem-settings";
 import { randomProblemUnavailable } from "@/features/random-play/random-problem-unavailable";
-import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
 import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import { PlayResultView } from "@/views/PlayResultView";
 
 vi.mock("@/lib/internal-diagnostics", () => ({

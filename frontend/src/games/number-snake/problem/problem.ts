@@ -1,17 +1,17 @@
 import {
-  assertNumberSnakeBoard,
-  type NumberSnakeBoard,
-} from "@/games/number-snake/puzzle/board";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
   isNonEmptyString,
   isNonNegativeInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import {
+  assertNumberSnakeBoard,
+  type NumberSnakeBoard,
+} from "@/games/number-snake/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 /** 答えは持たない。クリアは決まりを満たしたかで決める。 */
 export type NumberSnakeProblem = {

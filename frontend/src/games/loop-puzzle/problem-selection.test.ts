@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listLoopPuzzlePoolProblemIds } from "@/games/loop-puzzle/problem/problem-pool";
 import {
   canSelectLoopPuzzleProblemById,
@@ -5,7 +6,6 @@ import {
   selectLoopPuzzleProblemById,
   selectLoopPuzzleProblemForDifficulty,
 } from "@/games/loop-puzzle/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectLoopPuzzleProblemForDifficulty", () => {
   const poolProblemIds = listLoopPuzzlePoolProblemIds("3");

@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import type { NurikabeRecordedProblemIdentity } from "@/games/nurikabe/problem/problem";
 import { listNurikabePoolProblemIds } from "@/games/nurikabe/problem/problem-pool";
 import {
@@ -6,7 +7,6 @@ import {
   selectNurikabeProblemById,
   selectNurikabeProblemForDifficulty,
 } from "@/games/nurikabe/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectNurikabeProblemForDifficulty", () => {
   test("同じ seed から、その難易度の問題集の同じ問題を選ぶこと", () => {

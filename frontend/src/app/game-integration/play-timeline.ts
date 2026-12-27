@@ -1,3 +1,6 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   findGameCatalogEntry,
   gameCatalog,
@@ -7,8 +10,6 @@ import type {
   RecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
 import type { PlayTimelineEntryDescription } from "@/app/game-integration/play-timeline-entry-description";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import {
   getPlayRecordMetricValue,
   PLAY_SCORE_METRIC_ID,
@@ -22,7 +23,6 @@ import {
   type FindZukanNumber,
 } from "@/features/zukan/zukan-number";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayTimelineEntryDestination = {
   game: GameCatalogEntry;

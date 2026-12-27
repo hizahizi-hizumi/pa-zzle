@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateLightUpTimeDeltaMs,
 } from "@/games/light-up/score";
 import type { LightUpSessionResult } from "@/games/light-up/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const LIGHT_UP_GAME_ID = "light-up";
 const LIGHT_UP_PLAY_RECORD_PAYLOAD_VERSION = 1;

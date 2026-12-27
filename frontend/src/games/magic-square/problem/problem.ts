@@ -1,4 +1,9 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   assertMagicSquareBoard,
   getMagicSquareLineCellIndices,
   isMagicSquareValue,
@@ -10,16 +15,11 @@ import {
   isMagicSquareLineViolation,
   listMagicSquareLineEvaluations,
 } from "@/games/magic-square/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type MagicSquareProblem = {
   givens: MagicSquareBoard;

@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import { createProblemId } from "@/games/problem-id";
 import { listSolitairePoolEntries } from "@/games/solitaire/problem/problem-pool";
 import {
   canSelectSolitaireProblemById,

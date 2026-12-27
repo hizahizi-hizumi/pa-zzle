@@ -1,6 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useEffect } from "react";
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
 import { afterScreenTransition } from "@/lib/screen-transition";
 import { useNavigate } from "@/router";

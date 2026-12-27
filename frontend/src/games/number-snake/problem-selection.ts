@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import {
@@ -10,7 +11,6 @@ import {
   type NumberSnakePooledProblem,
   toNumberSnakePooledProblem,
 } from "@/games/number-snake/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 import type { ProblemSeed } from "@/games/problem-seed";
 import { selectProblemPoolEntry } from "@/games/problem-selection";
 

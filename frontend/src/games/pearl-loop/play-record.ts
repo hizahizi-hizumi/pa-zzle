@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
@@ -22,11 +27,6 @@ import {
   calculatePearlLoopTimeDeltaMs,
 } from "@/games/pearl-loop/score";
 import type { PearlLoopSessionResult } from "@/games/pearl-loop/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const PEARL_LOOP_GAME_ID = "pearl-loop";
 const PEARL_LOOP_PLAY_RECORD_PAYLOAD_VERSION = 1;

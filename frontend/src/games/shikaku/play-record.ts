@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateShikakuTimeDeltaMs,
 } from "@/games/shikaku/score";
 import type { ShikakuSessionResult } from "@/games/shikaku/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SHIKAKU_GAME_ID = "shikaku";
 const SHIKAKU_PLAY_RECORD_PAYLOAD_VERSION = 1;

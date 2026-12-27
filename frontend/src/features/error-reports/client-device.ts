@@ -1,4 +1,4 @@
-import type { ClientDevice } from "@/features/error-reports/error-report-contract";
+import type { ClientDevice } from "@pa-zzle/shared/error-reports/error-report-contract";
 
 /** Chromium 系だけにある、User-Agent の文字列の代わりの口。 */
 type UserAgentData = {

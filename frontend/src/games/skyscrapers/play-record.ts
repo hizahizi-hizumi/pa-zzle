@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { SkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateSkyscrapersTimeDeltaMs,
 } from "@/games/skyscrapers/score";
 import type { SkyscrapersSessionResult } from "@/games/skyscrapers/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SKYSCRAPERS_GAME_ID = "skyscrapers";
 const SKYSCRAPERS_PLAY_RECORD_PAYLOAD_VERSION = 1;

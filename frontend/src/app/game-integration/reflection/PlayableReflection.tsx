@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
-import type { ProblemId } from "@/games/problem-id";
 import { createReflectionDiagnosticSnapshot } from "@/games/reflection/diagnostics";
 import type { ReflectionDifficulty } from "@/games/reflection/difficulty";
 import {

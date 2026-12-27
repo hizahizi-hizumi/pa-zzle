@@ -1,7 +1,13 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
@@ -25,12 +31,6 @@ import {
   calculateSolitaireTimeDeltaMs,
 } from "@/games/solitaire/score";
 import type { SolitaireSessionResult } from "@/games/solitaire/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SOLITAIRE_GAME_ID = "solitaire";
 const SOLITAIRE_PLAY_RECORD_PAYLOAD_VERSION = 1;

@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { countFukumenzanLevelSplits } from "@/games/fukumenzan/difficulty";
 import researchCases from "@/games/fukumenzan/problem/generation/research-difficulty-cases.json";
@@ -28,7 +29,6 @@ import {
   type FukumenzanPuzzleState,
   fukumenzanDigits,
 } from "@/games/fukumenzan/puzzle/state";
-import { createProblemId } from "@/games/problem-id";
 
 /**
  * 解を数える探索。一の位の桁から順に出た文字へ違う数字を割り当て、全部の文字が埋まったら規則で確かめる。

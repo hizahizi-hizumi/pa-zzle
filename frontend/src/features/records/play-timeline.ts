@@ -2,11 +2,11 @@ import {
   type AbandonedPlayAttempt,
   getAbandonedPlayAttempts,
   type PlayAttempt,
-} from "@/features/records/play-attempt";
+} from "@pa-zzle/shared/records/play-attempt";
 import {
   CLOCK_SKEW_ALLOWANCE_MS,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
 
 export type PlayTimelineEntry =
   | { kind: "cleared"; playedAt: number; record: PlayRecord }

@@ -1,7 +1,7 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { act, renderHook } from "@testing-library/react";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
 import { subscribeZukanPieceFramed } from "@/app/shell/zukan-piece-transit";
-import type { PlayRecord } from "@/features/records/play-record";
 import { PLAY_SCORE_METRIC_ID } from "@/features/records/play-record-definition";
 import { writeZukanLastViewed } from "@/features/zukan/zukan-viewed-history";
 import { useGameSheetPreviews } from "@/views/PuzzleSelectionView/game-sheet-previews";

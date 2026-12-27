@@ -5,6 +5,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   assessMagicSquareDifficulty,
@@ -56,7 +57,6 @@ import {
   canSelectMagicSquareProblemById,
   selectMagicSquareProblemForDifficulty,
 } from "@/games/magic-square/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 const defaultPerLevel = 500;
 const defaultJobCount = 1;

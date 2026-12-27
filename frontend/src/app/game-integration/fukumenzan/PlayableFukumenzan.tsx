@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { FukumenzanProblemIdentity } from "@/games/fukumenzan/problem/probl
 import { selectFukumenzanProblemById } from "@/games/fukumenzan/problem-selection";
 import { FukumenzanDiagnostics } from "@/games/fukumenzan/ui/FukumenzanDiagnostics";
 import { FukumenzanPlay } from "@/games/fukumenzan/ui/FukumenzanPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableFukumenzanProps = {
   difficulty: FukumenzanDifficulty;

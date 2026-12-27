@@ -1,3 +1,4 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import {
   assertFleetPuzzleProblem,
@@ -21,11 +22,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import {
-  createProblemId,
-  createProblemPoolIndex,
-  type ProblemId,
-} from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 const revealPolicyByCode = {
   a: "any",

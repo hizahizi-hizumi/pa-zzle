@@ -1,13 +1,13 @@
 import {
   isSyncCursor,
   type SyncCursor,
-} from "@/features/records/sync/sync-contract";
-import { type BrowserStorage, parseStoredJson } from "@/lib/browser-storage";
+} from "@pa-zzle/shared/records/sync-contract";
 import {
   isNonEmptyString,
   isNonNegativeFiniteNumber,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import { type BrowserStorage, parseStoredJson } from "@/lib/browser-storage";
 
 export const RECORD_SYNC_STATE_KEY = "pa-zzle.record-sync.v1";
 

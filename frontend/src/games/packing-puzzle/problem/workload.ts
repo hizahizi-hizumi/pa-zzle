@@ -1,12 +1,12 @@
 import {
-  createPackingPuzzleSolution,
-  type PackingPuzzleProblemIdentity,
-} from "@/games/packing-puzzle/problem/problem";
-import {
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import {
+  createPackingPuzzleSolution,
+  type PackingPuzzleProblemIdentity,
+} from "@/games/packing-puzzle/problem/problem";
 
 type PackingPuzzleHandlingWorkload = {
   pieceCount: number;

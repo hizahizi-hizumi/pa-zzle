@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateNumberSnakeTimeDeltaMs,
 } from "@/games/number-snake/score";
 import type { NumberSnakeSessionResult } from "@/games/number-snake/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const NUMBER_SNAKE_GAME_ID = "number-snake";
 const NUMBER_SNAKE_PLAY_RECORD_PAYLOAD_VERSION = 1;

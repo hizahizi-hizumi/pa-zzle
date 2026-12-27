@@ -1,4 +1,4 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 
 export type PersonalBestMetricDefinition<MetricId extends string = string> = {
   id: MetricId;

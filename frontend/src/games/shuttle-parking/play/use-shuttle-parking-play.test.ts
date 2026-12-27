@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 import { useShuttleParkingPlay } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingIdentifiedProblem } from "@/games/shuttle-parking/problem/problem";

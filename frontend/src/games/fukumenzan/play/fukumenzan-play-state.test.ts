@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type FukumenzanPlayState,
   fukumenzanPlayStateCodec,
@@ -8,7 +9,6 @@ import {
   createFukumenzanSession,
   placeFukumenzanSessionDigit,
 } from "@/games/fukumenzan/session/session";
-import { createProblemId } from "@/games/problem-id";
 
 const pooled = selectFukumenzanProblemById(
   "1",

@@ -1,4 +1,4 @@
-import type { SyncRequest } from "@/features/records/sync/sync-contract";
+import type { SyncRequest } from "@pa-zzle/shared/records/sync-contract";
 import { postSync } from "@/features/records/sync/sync-transport";
 
 const request: SyncRequest = {

@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createKotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import { listKotobaAtePoolProblemIds } from "@/games/kotoba-ate/problem/problem-pool";
 import {
@@ -6,7 +7,6 @@ import {
   selectKotobaAteProblemById,
   selectKotobaAteProblemForDifficulty,
 } from "@/games/kotoba-ate/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectKotobaAteProblemForDifficulty", () => {
   test.each(["1", "5"] as const)(

@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -15,7 +16,6 @@ import { isIceFloorMazeBoardShapeOfDifficulty } from "@/games/ice-floor-maze/dif
 import { ICE_FLOOR_MAZE_DISPLAY_NAME } from "@/games/ice-floor-maze/display-name";
 import type { IceFloorMazeBoardShape } from "@/games/ice-floor-maze/problem/problem";
 import { selectIceFloorMazeProblemForDifficulty } from "@/games/ice-floor-maze/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 import { testPlayUrl } from "@/testing/play-url";
 import { IceFloorMazePlayView } from "@/views/IceFloorMazePlayView";

@@ -1,4 +1,4 @@
-import { createProblemId } from "@/games/problem-id";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createTsumeShogiProblemIdentity } from "@/games/tsume-shogi/problem/problem";
 import {
   storeTsumeShogiProblemPool,

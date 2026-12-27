@@ -1,4 +1,4 @@
-import type { PlayRecord } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { subscribePlayRecordSaveFailed } from "@/features/records/play-record-save-failed";
 import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";

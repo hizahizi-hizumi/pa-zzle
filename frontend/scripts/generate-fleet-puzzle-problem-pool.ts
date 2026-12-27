@@ -6,7 +6,6 @@ import {
   writeFileSync,
 } from "node:fs";
 import { gzipSync } from "node:zlib";
-
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessFleetPuzzleDifficulty,

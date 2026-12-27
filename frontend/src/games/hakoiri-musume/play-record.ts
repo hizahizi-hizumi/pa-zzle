@@ -1,7 +1,13 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
@@ -20,12 +26,6 @@ import {
   calculateHakoiriMusumePlayScore,
   calculateHakoiriMusumeTimeDeltaMs,
 } from "@/games/hakoiri-musume/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const HAKOIRI_MUSUME_GAME_ID = "hakoiri-musume";
 const HAKOIRI_MUSUME_PLAY_RECORD_PAYLOAD_VERSION = 1;

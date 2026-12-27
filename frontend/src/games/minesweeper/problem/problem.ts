@@ -1,4 +1,9 @@
 import {
+  isNonEmptyString,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   assertMinesweeperBoard,
   assertMinesweeperCellIndex,
   getMinesweeperCellCount,
@@ -9,16 +14,11 @@ import {
   getAdjacentMinesweeperMineCount,
   isMinesweeperMine,
 } from "@/games/minesweeper/puzzle/rules";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
-  isNonEmptyString,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export const MINESWEEPER_GENERATOR_VERSION = "1";
 

@@ -1,3 +1,4 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
@@ -54,7 +55,6 @@ import {
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 

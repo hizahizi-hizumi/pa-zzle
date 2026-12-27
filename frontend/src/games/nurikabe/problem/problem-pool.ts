@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import {
@@ -20,7 +21,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /** プレイ時に読むモデルを走らせずに済むよう、読みの量を問題集に保存する。 */
 export type NurikabeProblemPoolEntry = readonly [

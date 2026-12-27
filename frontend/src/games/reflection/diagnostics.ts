@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -19,7 +20,6 @@ import type {
   ReflectionProblemPoolReference,
 } from "@/games/reflection/problem/problem-pool";
 import { restoreReflectionProblem } from "@/games/reflection/problem-selection";
-import { isRecordObject } from "@/lib/type-guards";
 
 type ReflectionDiagnosticAssessment = Extract<
   ReflectionDifficultyAssessment,

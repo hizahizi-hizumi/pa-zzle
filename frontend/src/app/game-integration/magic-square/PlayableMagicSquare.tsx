@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { magicSquareCatalogEntry } from "@/app/game-integration/magic-square/magic-square-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { MagicSquareProblemIdentity } from "@/games/magic-square/problem/pr
 import { selectMagicSquareProblemById } from "@/games/magic-square/problem-selection";
 import { MagicSquareDiagnostics } from "@/games/magic-square/ui/MagicSquareDiagnostics";
 import { MagicSquarePlay } from "@/games/magic-square/ui/MagicSquarePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMagicSquareProps = {
   difficulty: MagicSquareDifficulty;

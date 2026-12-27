@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   listMagicSquarePoolEntries,
   listMagicSquarePoolProblemIds,
@@ -7,7 +8,6 @@ import {
   selectMagicSquareProblemById,
   selectMagicSquareProblemForDifficulty,
 } from "@/games/magic-square/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectMagicSquareProblemForDifficulty", () => {
   test("そのレベルの問題集から問題を選ぶこと", () => {

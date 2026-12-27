@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type GameZukan,
   getZukanProblemStatus,
   type ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import type { DifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import {
   type GameResultLevel,
   getGameResultLevel,

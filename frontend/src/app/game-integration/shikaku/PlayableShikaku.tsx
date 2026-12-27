@@ -1,10 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   type CompletedGamePlay,
   usePlayableGame,
 } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { shikakuCatalogEntry } from "@/app/game-integration/shikaku/shikaku-catalog-entry";
-import type { ProblemId } from "@/games/problem-id";
 import { createShikakuDiagnosticSnapshot } from "@/games/shikaku/diagnostics";
 import type { ShikakuDifficulty } from "@/games/shikaku/difficulty";
 import {

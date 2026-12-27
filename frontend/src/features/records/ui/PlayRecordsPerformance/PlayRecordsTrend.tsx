@@ -1,3 +1,4 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import type { ChangeEvent } from "react";
 import {
   CartesianGrid,
@@ -7,7 +8,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-
 import {
   type ChartConfig,
   ChartContainer,
@@ -19,7 +19,6 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { WallLabel } from "@/components/WallLabel";
-import type { PlayRecord } from "@/features/records/play-record";
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { formatPlayedAt } from "@/features/records/ui/format-played-at";
 import { getTrendValueAxis } from "@/features/records/ui/PlayRecordsPerformance/PlayRecordsTrend/trend-value-axis";

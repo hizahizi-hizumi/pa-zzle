@@ -1,9 +1,3 @@
-import { createClientDeviceReader } from "@/features/error-reports/client-device";
-import {
-  describeErrorEvent,
-  describeFailedResource,
-  describeThrown,
-} from "@/features/error-reports/describe-error";
 import {
   ERROR_REPORTS_PATH,
   type ErrorDescription,
@@ -13,7 +7,13 @@ import {
   type ReportingClient,
   readErrorReport,
   readReportingClient,
-} from "@/features/error-reports/error-report-contract";
+} from "@pa-zzle/shared/error-reports/error-report-contract";
+import { createClientDeviceReader } from "@/features/error-reports/client-device";
+import {
+  describeErrorEvent,
+  describeFailedResource,
+  describeThrown,
+} from "@/features/error-reports/describe-error";
 import { createPendingErrorReports } from "@/features/error-reports/pending-error-reports";
 import { describeScreen } from "@/features/error-reports/screen-location";
 import { getClientId } from "@/features/records/client-id";

@@ -1,10 +1,10 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
   type RenderHookResult,
   renderHook,
 } from "@testing-library/react";
-
 import {
   type HakoiriMusumePlay,
   useHakoiriMusumePlay,
@@ -14,7 +14,6 @@ import {
   hakoiriMusumeClassicLayout,
   parseHakoiriMusumeClassicBoard,
 } from "@/games/hakoiri-musume/puzzle/classic-board";
-import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
 // 問題集から引く問題は、seed をそのまま identity の seed にした同じ盤面の問題にする（どの問題を引いたかを seed で見分ける）。

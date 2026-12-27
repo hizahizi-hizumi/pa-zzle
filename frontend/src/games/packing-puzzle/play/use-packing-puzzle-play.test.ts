@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   usePackingPuzzlePlay,
@@ -16,7 +16,6 @@ import {
   type PackingPuzzleSession,
 } from "@/games/packing-puzzle/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 const { createPlayState } = _private;
 

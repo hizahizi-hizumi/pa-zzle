@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { cleanup, render, screen } from "@testing-library/react";
 import {
   createMemoryRouter,
@@ -9,7 +10,6 @@ import {
 } from "react-router";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { MinesweeperPlayView } from "@/views/MinesweeperPlayView";
 

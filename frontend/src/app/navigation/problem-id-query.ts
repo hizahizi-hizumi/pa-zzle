@@ -1,5 +1,5 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useSearchParams } from "react-router";
-import type { ProblemId } from "@/games/problem-id";
 
 export function createProblemIdSearch(problemId: ProblemId): string {
   return `?${new URLSearchParams({ problem: problemId })}`;

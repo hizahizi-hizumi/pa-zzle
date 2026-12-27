@@ -1,16 +1,16 @@
-import type { GameProgress } from "@/games/play";
-import { matchesShapeOf } from "@/games/play-state-shape";
 import {
   createProblemId,
   type ProblemId,
   type ProblemIdentity,
-} from "@/games/problem-id";
+} from "@pa-zzle/shared/problem-id";
+import { isFiniteNumber, isRecordObject } from "@pa-zzle/shared/type-guards";
+import type { GameProgress } from "@/games/play";
+import { matchesShapeOf } from "@/games/play-state-shape";
 import { type GameSession, isPausedMs } from "@/games/session";
 import {
   isDocumentVisible,
   subscribeDocumentVisibility,
 } from "@/lib/document-visibility";
-import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
 type PersistablePlayState = {
   session: GameSession<unknown, unknown>;

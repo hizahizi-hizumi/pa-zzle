@@ -49,15 +49,9 @@ export const featurePublicImports: Record<
 > = {
   records: {},
   zukan: {
-    records: [
-      "cleared-problem",
-      "play-attempt",
-      "play-record",
-      "play-record-definition",
-      "read-play-history",
-    ],
+    records: ["cleared-problem", "play-record-definition", "read-play-history"],
   },
-  collection: { records: ["cleared-problem", "play-record"] },
+  collection: { records: ["cleared-problem"] },
   "random-play": {
     records: ["read-play-history"],
     zukan: ["zukan-collection"],
@@ -68,7 +62,7 @@ export const featurePublicImports: Record<
     zukan: ["ui/ZukanPieceSwatch", "ui/zukan-problem-status-appearance"],
   },
   "error-reports": {
-    records: ["client-id", "play-record-save-failed", "sync/sync-contract"],
+    records: ["client-id", "play-record-save-failed"],
   },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
@@ -85,8 +79,6 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "hooks/use-record-owner-id",
     "hooks/use-save-play-record",
     "hooks/use-settled-play-end",
-    "play-attempt",
-    "play-record",
     "play-record-definition",
     "play-record-save-failed",
     "play-timeline",
@@ -94,7 +86,6 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "read-record-sync-status",
     "save-play-record",
     "sync/record-sync",
-    "sync/sync-contract",
     "ui/ArrivingRecordsNotice",
     "ui/PlayRecordsPerformance",
     "ui/format-played-at",
@@ -146,17 +137,30 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
   "error-reports": ["running-error-reporter"],
 };
 
-export const libAreas = ["audio"] as const;
-
-// Worker は DOM を持たないので、src からは画面に依存しないモジュールだけを参照する。
-const workerSourceImports = [
-  "@/features/error-reports/error-report-contract",
-  "@/features/records/play-attempt",
-  "@/features/records/play-record",
-  "@/features/records/sync/sync-contract",
-  "@/games/problem-id",
-  "@/lib/type-guards",
+// shared のうち、featureが扱うデータの契約は、参照してよいものだけをfeatureごとに明示する。
+export const featureSharedImports: Record<FeatureArea, readonly string[]> = {
+  records: [
+    "records/play-attempt",
+    "records/play-record",
+    "records/sync-contract",
+  ],
+  zukan: ["records/play-attempt", "records/play-record"],
+  collection: ["records/play-record"],
+  "random-play": [],
+  settings: [],
+  "error-reports": [
+    "error-reports/error-redaction",
+    "error-reports/error-report-contract",
+    "records/sync-contract",
+  ],
+};
+// app・viewsが使う、sharedにあるfeatureの契約。
+export const publicSharedContracts = [
+  "records/play-attempt",
+  "records/play-record",
 ] as const;
+
+export const libAreas = ["audio"] as const;
 
 const sourceAreas = [
   "app",
@@ -183,10 +187,37 @@ const absoluteImport: RestrictedImportPattern = {
 };
 
 const nonCanonicalImport: RestrictedImportPattern = {
-  group: ["@/../**", "@/**/../**", "@/**/./**", "@/**//**"],
+  group: ["@/", "@pa-zzle/"].flatMap((root) => [
+    `${root}../**`,
+    `${root}**/../**`,
+    `${root}**/./**`,
+    `${root}**//**`,
+  ]),
   message:
-    "[dependency/canonical-import] @/ の内部参照には . や .. を含めず、正規パスを使う。",
+    "[dependency/canonical-import] @/ と @pa-zzle/ の参照には . や .. を含めず、正規パスを使う。",
 };
+
+const backendImport: RestrictedImportPattern = {
+  group: ["@pa-zzle/backend", "@pa-zzle/backend/**"],
+  message:
+    "[dependency/backend-import] frontend は backend へ依存しない。両者で使うデータの契約は shared に置く。",
+};
+
+// shared の直下はどの領域の意味も持たない契約、サブディレクトリはfeatureが扱うデータの契約とする。
+const sharedFeatureContracts = "@pa-zzle/shared/*/**";
+
+function sharedFeatureContractPattern(
+  allowed: readonly string[],
+  message: string,
+): RestrictedImportPattern {
+  return {
+    group: [
+      sharedFeatureContracts,
+      ...allowed.map((module) => `!@pa-zzle/shared/${module}`),
+    ],
+    message,
+  };
+}
 
 function restrictImports(
   includes: string[],
@@ -205,6 +236,7 @@ function restrictImports(
                 absoluteImport,
                 nonCanonicalImport,
                 bunImport,
+                backendImport,
                 ...patterns,
               ],
             },
@@ -218,8 +250,8 @@ function restrictImports(
 /** 登録された領域はすべて依存境界のoverrideを生成する。 */
 function createNewAreaOverrides(): BiomeOverride[] {
   const upperLayerImports = ["@/pages/**", "@/views/**"];
-  const publicFeaturePatterns: RestrictedImportPattern[] = featureAreas.map(
-    (area) => ({
+  const publicFeaturePatterns: RestrictedImportPattern[] = [
+    ...featureAreas.map((area) => ({
       group: [
         `@/features/${area}/**`,
         ...featurePublicModules[area].map(
@@ -227,8 +259,12 @@ function createNewAreaOverrides(): BiomeOverride[] {
         ),
       ],
       message: `[dependency/public-feature-${area}] ${area} は公開契約から利用する。`,
-    }),
-  );
+    })),
+    sharedFeatureContractPattern(
+      publicSharedContracts,
+      "[dependency/public-shared-contract] shared にある機能の契約は、公開したものだけを利用する。",
+    ),
+  ];
   function restrictArea(
     source: string,
     group: string[],
@@ -299,6 +335,10 @@ function createNewAreaOverrides(): BiomeOverride[] {
             ],
             message: `[dependency/feature-public-${area}] ${area} は ${other} の公開契約だけを参照する。`,
           })),
+        sharedFeatureContractPattern(
+          featureSharedImports[area],
+          `[dependency/feature-shared-${area}] ${area} は shared にある機能の契約のうち、許可したものだけを参照する。`,
+        ),
       ];
       return [
         restrictImports(
@@ -350,6 +390,7 @@ function gamesCommonBoundaryImports(): string[] {
     "@/components/**",
     "@/app/**",
     "@/features/**",
+    sharedFeatureContracts,
     "@/games/*/**",
     "@/views/**",
     "@/pages/**",
@@ -370,6 +411,7 @@ function createApplicationLayerOverrides(): BiomeOverride[] {
             "@/lib/**",
             "@/app/**",
             "@/features/**",
+            "@pa-zzle/shared/**",
           ],
           message:
             "[dependency/pages-boundary] pages はルートと View の対応だけを持ち、画面の依存は View が合成する。",
@@ -394,6 +436,7 @@ function createApplicationLayerOverrides(): BiomeOverride[] {
             "@/games/*/**",
             "@/app/**",
             "@/features/**",
+            sharedFeatureContracts,
             "@/views/**",
             "@/pages/**",
           ],
@@ -414,6 +457,8 @@ function createApplicationLayerOverrides(): BiomeOverride[] {
             "@/views/**",
             "@/pages/**",
             "@/router",
+            "@pa-zzle/shared/**",
+            "!@pa-zzle/shared/type-guards",
             "react*",
           ],
           message:
@@ -480,6 +525,7 @@ function concreteGameBoundary(
     group: [
       "@/app/**",
       "@/features/**",
+      sharedFeatureContracts,
       ...allowedImports.map((allowed) => `!${allowed}`),
       "@/views/**",
       "@/pages/**",
@@ -513,9 +559,9 @@ function createConcreteGameOverrides(game: string): BiomeOverride[] {
       [
         // 記録に関するゲームのアダプターだけが共通記録契約へ接続する。
         concreteGameBoundary([
-          "@/features/records/play-record",
+          "@pa-zzle/shared/records/play-record",
           "@/features/records/play-record-definition",
-          "@/features/records/play-attempt",
+          "@pa-zzle/shared/records/play-attempt",
           "@/features/records/ui/play-record-display",
         ]),
         crossGame,
@@ -560,6 +606,7 @@ function createConcreteGameOverrides(game: string): BiomeOverride[] {
           gameImport("ui/**"),
           gameImport("play-record"),
           "@/features/records/**",
+          "@pa-zzle/shared/records/**",
           "react*",
         ],
         message:
@@ -577,6 +624,7 @@ function createConcreteGameOverrides(game: string): BiomeOverride[] {
           gameImport("ui/**"),
           gameImport("play-record"),
           "@/features/records/**",
+          "@pa-zzle/shared/records/**",
           "react*",
         ],
         message:
@@ -611,38 +659,31 @@ function createGameIntegrationOverrides(
   );
 }
 
-function createWorkerOverrides(): BiomeOverride[] {
-  return [
-    {
-      includes: ["worker/**/*.ts"],
-      linter: {
-        rules: {
-          style: {
-            noRestrictedImports: {
-              level: "error",
-              options: {
-                patterns: [
-                  {
-                    group: [
-                      "@/**",
-                      ...workerSourceImports.map((module) => `!${module}`),
-                      "**/src/**",
-                    ],
-                    message:
-                      "[dependency/worker-boundary] Worker は src の画面に依存しない公開モジュールだけを参照する。",
-                  },
-                ],
-              },
+// scripts と vite-plugins の中は相対パスで参照するので、src の絶対 import の規則は当てない。
+function createToolingOverride(): BiomeOverride {
+  return {
+    includes: ["scripts/**/*.ts", "vite-plugins/**/*.ts", "*.ts"],
+    linter: {
+      rules: {
+        style: {
+          noRestrictedImports: {
+            level: "error",
+            options: {
+              patterns: [
+                nonCanonicalImport,
+                backendImport,
+                {
+                  group: ["./../**", "../**/backend/**", "../**/shared/**"],
+                  message:
+                    "[dependency/package-boundary] frontend の外のファイルは相対パスで参照せず、shared は @pa-zzle/shared/... で参照する。",
+                },
+              ],
             },
           },
         },
       },
     },
-    {
-      includes: ["worker/index.ts"],
-      linter: { rules: { style: { noDefaultExport: "off" } } },
-    },
-  ];
+  };
 }
 
 function createTestOverride(): BiomeOverride {
@@ -673,7 +714,7 @@ export function createDependencyRuleOverrides(
     ...games.flatMap(createConcreteGameOverrides),
     ...createGameIntegrationOverrides(games),
     restrictImports(["src/**/*.test.mjs"], []),
-    ...createWorkerOverrides(),
+    createToolingOverride(),
     createTestOverride(),
   ];
 }

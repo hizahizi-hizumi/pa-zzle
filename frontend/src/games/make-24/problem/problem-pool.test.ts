@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   createMake24Parts,
@@ -18,7 +19,6 @@ import {
   toMake24PoolIdentity,
 } from "@/games/make-24/problem/problem-pool";
 import { isMake24TargetValue } from "@/games/make-24/puzzle/rules";
-import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 

@@ -1,8 +1,8 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { nanpureCatalogEntry } from "@/app/game-integration/nanpure/nanpure-catalog-entry";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { NanpurePlayView } from "@/views/NanpurePlayView";
 

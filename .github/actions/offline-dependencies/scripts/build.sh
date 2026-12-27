@@ -4,6 +4,7 @@ set -euo pipefail
 repo_root="${1:?repository root is required}"
 expected_sha="${2:?expected commit SHA is required}"
 input_key="${3:?input key is required}"
+scripts_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 cd "$repo_root"
 actual_sha="$(git rev-parse HEAD)"
@@ -18,7 +19,7 @@ source .github/actions/offline-dependencies/inputs.env
 actual_platform="$(uname -s | tr '[:upper:]' '[:lower:]')"
 actual_arch="$(uname -m)"
 actual_libc="$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $1}')"
-expected_bun_version="$(python3 -S .github/actions/offline-dependencies/scripts/artifact_state.py bun-version --repo-root "$repo_root")"
+expected_bun_version="$(python3 -S "$scripts_dir/artifact_state.py" bun-version --repo-root "$repo_root")"
 actual_bun_version="$(bun --version)"
 
 [[ "$actual_platform" == "$PLATFORM" ]] || {
@@ -38,21 +39,29 @@ actual_bun_version="$(bun --version)"
   exit 1
 }
 
+install_dir="$(python3 -S "$scripts_dir/artifact_state.py" install-dir --repo-root "$repo_root")"
+modules="$install_dir/node_modules"
 stage="$RUNNER_TEMP/offline-dependencies-stage"
-rm -rf "$stage" frontend/node_modules
-mkdir -p "$stage/frontend"
+rm -rf "$stage" "$modules"
+mkdir -p "$stage/$install_dir"
 
 (
-  cd frontend
+  cd "$install_dir"
   bun install --frozen-lockfile
 )
 
-rm -rf frontend/node_modules/bun frontend/node_modules/@oven
-rm -f frontend/node_modules/.bin/bun frontend/node_modules/.bin/bunx
-find frontend/node_modules -mindepth 1 -maxdepth 2 -type d -name '*linux-x64-musl*' -prune -exec rm -rf {} +
-find frontend/node_modules -type l -lname '*linux-x64-musl*' -delete
+rm -rf "$modules/bun" "$modules/@oven"
+rm -f "$modules/.bin/bun" "$modules/.bin/bunx"
+find "$modules" -mindepth 1 -maxdepth 2 -type d -name '*linux-x64-musl*' -prune -exec rm -rf {} +
+find "$modules" -type l -lname '*linux-x64-musl*' -delete
 
-mv frontend/node_modules "$stage/frontend/node_modules"
+mv "$modules" "$stage/$modules"
+
+# 同じ依存の別の版を2つのパッケージが使うと、bun は片方をパッケージの中の node_modules に入れる。
+if unarchived="$(compgen -G '*/node_modules')"; then
+  printf 'offline-dependencies: dependencies outside %s are not archived: %s\n' "$modules" "${unarchived//$'\n'/ }" >&2
+  exit 1
+fi
 
 cat > "$stage/manifest.env" <<EOF_MANIFEST
 OFFLINE_DEPENDENCIES_SCHEMA=$OFFLINE_DEPENDENCIES_SCHEMA

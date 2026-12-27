@@ -1,15 +1,15 @@
-import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
-import { countLoopPuzzleEdges } from "@/games/loop-puzzle/puzzle/grid";
-import {
-  isRecordedProblemIdentity,
-  type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isNonEmptyString,
   isNonNegativeInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import type { LoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
+import { countLoopPuzzleEdges } from "@/games/loop-puzzle/puzzle/grid";
+import type { ProblemSeed } from "@/games/problem-seed";
+import {
+  isRecordedProblemIdentity,
+  type RecordedProblemIdentity,
+} from "@/games/recorded-problem-identity";
 
 /** どの問題も答えは1つなので、答えの線は持たず、数字と輪の決まりを満たしたかでクリアを決める。 */
 export type LoopPuzzleProblem = {

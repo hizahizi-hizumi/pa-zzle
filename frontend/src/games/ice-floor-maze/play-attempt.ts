@@ -1,4 +1,4 @@
-import type { PlayAttemptProgress } from "@/features/records/play-attempt";
+import type { PlayAttemptProgress } from "@pa-zzle/shared/records/play-attempt";
 import type { IceFloorMazeSession } from "@/games/ice-floor-maze/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 

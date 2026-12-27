@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
@@ -40,7 +41,6 @@ import {
   type ZukanProblemChange,
 } from "@/features/zukan/zukan-last-viewed";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { afterScreenTransition } from "@/lib/screen-transition";
 import { goBackInBrowser } from "@/testing/browser-history";
 import { samplePictogram } from "@/testing/sample-pictogram";

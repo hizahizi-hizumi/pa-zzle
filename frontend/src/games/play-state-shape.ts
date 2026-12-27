@@ -1,4 +1,4 @@
-import { isRecordObject } from "@/lib/type-guards";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 
 /**
  * JSON から読んだ値が、見本の持つ項目をすべて同じ種類の値で持つか。

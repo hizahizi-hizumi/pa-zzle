@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { HakoiriMusumeDifficulty } from "@/games/hakoiri-musume/difficulty";
 import {
   countHakoiriMusumeProblemEmptyCells,
@@ -22,7 +23,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * - `board`: 問題の identity の `seed`（`formatHakoiriMusumeProblemSeed`）。

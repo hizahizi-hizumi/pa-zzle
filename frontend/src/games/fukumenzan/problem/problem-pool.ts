@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
 import {
   assertFukumenzanProblem,
@@ -18,7 +19,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 // identity.seedと同じ符号化を使う。
 export type FukumenzanProblemPoolEntry = string;

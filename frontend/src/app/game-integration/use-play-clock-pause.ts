@@ -1,6 +1,6 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useEffect } from "react";
 import { pauseSavedPlay } from "@/games/play-state-persistence";
-import type { ProblemId } from "@/games/problem-id";
 
 export function usePlayClockPause(
   gameId: string,

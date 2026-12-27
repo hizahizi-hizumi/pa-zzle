@@ -1,3 +1,5 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
@@ -39,10 +41,8 @@ import {
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type MinesweeperOperation =
   | {

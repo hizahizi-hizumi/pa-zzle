@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { createHakoiriMusumeProblemIdentity } from "@/games/hakoiri-musume/problem/problem";
 import {
@@ -9,7 +10,6 @@ import {
   selectHakoiriMusumeProblemById,
   selectHakoiriMusumeProblemForDifficulty,
 } from "@/games/hakoiri-musume/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectHakoiriMusumeProblemForDifficulty", () => {
   const cases = difficultyLevels.map(({ id }) => id);

@@ -1,7 +1,7 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
-import { createProblemId } from "@/games/problem-id";
 import { selectWaterSortProblemForDifficulty } from "@/games/water-sort/problem-selection";
 import { testPlayUrl } from "@/testing/play-url";
 import { WaterSortPlayView } from "@/views/WaterSortPlayView";

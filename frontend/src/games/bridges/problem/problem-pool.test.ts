@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { createBridgesProblemIdentity } from "@/games/bridges/problem/problem";
 import {
   decodeBridgesPoolProblem,
@@ -13,7 +14,6 @@ import {
 } from "@/games/bridges/problem/problem-pool";
 import { parseBridgesBoard } from "@/games/bridges/puzzle/board";
 import { difficultyLevels } from "@/games/difficulty";
-import { createProblemId } from "@/games/problem-id";
 
 describe("encodeBridgesPoolIslands", () => {
   const board = parseBridgesBoard(["1..", "...", "..1"]);

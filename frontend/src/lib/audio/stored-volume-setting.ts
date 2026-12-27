@@ -1,4 +1,4 @@
-import { isRecordObject } from "@/lib/type-guards";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 
 export const MAX_VOLUME = 10;
 export const DEFAULT_VOLUME = 5;

@@ -1,3 +1,7 @@
+import {
+  isRecordObject,
+  matchesFieldGuards,
+} from "@pa-zzle/shared/type-guards";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import type { TsumeShogiOperation } from "@/games/tsume-shogi/play/tsume-shogi-operation";
@@ -14,7 +18,6 @@ import type {
   TsumeShogiSession,
   TsumeShogiSessionTurn,
 } from "@/games/tsume-shogi/session/session";
-import { isRecordObject, matchesFieldGuards } from "@/lib/type-guards";
 
 export type TsumeShogiPlayState = {
   session: TsumeShogiSession;

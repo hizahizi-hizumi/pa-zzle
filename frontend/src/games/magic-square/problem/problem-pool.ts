@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
 import {
   countMagicSquareSeedEmptyLines,
@@ -16,7 +17,7 @@ import {
   createCountFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。問題の identity の `seed`（記法は `MagicSquareProblemIdentity`）と、読みの量（`MagicSquareReadingWorkload`）。

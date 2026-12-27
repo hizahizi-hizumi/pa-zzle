@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { lineConnectCatalogEntry } from "@/app/game-integration/line-connect/line-connect-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -18,7 +19,6 @@ import type { LineConnectProblemIdentity } from "@/games/line-connect/problem/pr
 import { selectLineConnectProblemById } from "@/games/line-connect/problem-selection";
 import { LineConnectDiagnostics } from "@/games/line-connect/ui/LineConnectDiagnostics";
 import { LineConnectPlay } from "@/games/line-connect/ui/LineConnectPlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableLineConnectProps = {
   difficulty: LineConnectDifficulty;

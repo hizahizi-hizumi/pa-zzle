@@ -1,14 +1,14 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
 import { minesweeperCatalogEntry } from "@/app/game-integration/minesweeper/minesweeper-catalog-entry";
 import {
   describePlayTimelineEntry,
   findPlayTimelineEntryDestination,
   listCatalogPlayTimelineEntries,
 } from "@/app/game-integration/play-timeline";
-import type { PlayAttempt } from "@/features/records/play-attempt";
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { createMinesweeperPlayRecord } from "@/games/minesweeper/play-record";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,

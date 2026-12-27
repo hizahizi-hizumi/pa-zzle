@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { createIdResolver, type Plugin, type Rolldown } from "vite";
+import { installedPackageDir } from "./installed-package-dir.ts";
 
 const MATERIAL_SOURCE_DIR = "src";
 const PACKAGE_LICENSE_ORIGINALS_DIR = "licenses";
@@ -94,7 +95,7 @@ export function licenseNotices({
           root,
           resolveStylesheetImport,
         )),
-        ...derivedFromPackages.map((name) => packageDirOf(name, root)),
+        ...derivedFromPackages.map((name) => installedPackageDir(name, root)),
       ]);
 
       const sections: NoticeSection[] = [];
@@ -210,7 +211,7 @@ function findPackageDir(moduleId: string, root: string): string | null {
   // `\0vite/preload-helper.js` のように、ビルドツールが配信物へ足すコード。
   const runtimeProvider = /^\0(vite|rolldown)\//.exec(moduleId)?.[1];
   if (runtimeProvider) {
-    return packageDirOf(runtimeProvider, root);
+    return installedPackageDir(runtimeProvider, root);
   }
   const packageDir = PACKAGE_PATH_PATTERN.exec(moduleId)?.[0];
   if (!packageDir && moduleId.startsWith("\0")) {
@@ -219,10 +220,6 @@ function findPackageDir(moduleId: string, root: string): string | null {
     );
   }
   return packageDir ?? null;
-}
-
-function packageDirOf(packageName: string, root: string): string {
-  return path.join(root, "node_modules", packageName);
 }
 
 async function readPackageManifest(

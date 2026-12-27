@@ -1,3 +1,4 @@
+import { isPositiveInteger, isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   assertIceFloorMazeBoard,
   countIceFloorMazeDrawnCells,
@@ -9,12 +10,11 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import { createIceFloorMazeInitialState } from "@/games/ice-floor-maze/puzzle/state";
 import { exploreIceFloorMazeStates } from "@/games/ice-floor-maze/puzzle/state-graph";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { isPositiveInteger, isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export type IceFloorMazeProblem = {
   board: IceFloorMazeBoard;

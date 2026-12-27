@@ -1,7 +1,13 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonEmptyString,
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TsumeShogiDifficulty } from "@/games/tsume-shogi/difficulty";
@@ -25,12 +31,6 @@ import {
   calculateTsumeShogiTimeDeltaMs,
 } from "@/games/tsume-shogi/score";
 import type { TsumeShogiSessionResult } from "@/games/tsume-shogi/session/session";
-import {
-  isNonEmptyString,
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TSUME_SHOGI_GAME_ID = "tsume-shogi";
 const TSUME_SHOGI_PLAY_RECORD_PAYLOAD_VERSION = 1;

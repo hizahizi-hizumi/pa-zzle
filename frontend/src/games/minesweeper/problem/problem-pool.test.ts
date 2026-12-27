@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   findMinesweeperPoolEntryByProblemId,
@@ -5,7 +6,6 @@ import {
   listMinesweeperPoolEntries,
   toMinesweeperPoolIdentity,
 } from "@/games/minesweeper/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 describe("findMinesweeperPoolEntryByProblemId", () => {
   const poolEntries = difficultyLevels.flatMap(({ id: difficulty }) =>

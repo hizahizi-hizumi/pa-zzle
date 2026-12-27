@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   randomProblemSettings,
   randomProblemStatuses,
@@ -12,7 +13,6 @@ import {
   type ZukanGameSource,
 } from "@/features/zukan/zukan-collection";
 import type { DifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 export function listRandomProblemCandidates(
   game: ZukanGameSource,

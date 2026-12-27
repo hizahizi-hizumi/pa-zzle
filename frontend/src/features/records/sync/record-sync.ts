@@ -1,3 +1,4 @@
+import { SYNC_ITEMS_MAX } from "@pa-zzle/shared/records/sync-contract";
 import { subscribePlayEnded } from "@/features/records/play-ended";
 import {
   announcePlayHistoryImport,
@@ -25,7 +26,6 @@ import {
   listUnsentHistory,
   takeSendBatch,
 } from "@/features/records/sync/send-queue";
-import { SYNC_ITEMS_MAX } from "@/features/records/sync/sync-contract";
 import { postSync } from "@/features/records/sync/sync-transport";
 import { type BrowserStorage, getDefaultStorage } from "@/lib/browser-storage";
 import {

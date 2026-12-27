@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -21,7 +22,6 @@ import {
 } from "@/games/bridges/session/session";
 import { createBoardView } from "@/games/bridges/ui/board/board-geometry";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { BridgesPlayView } from "@/views/BridgesPlayView";
 

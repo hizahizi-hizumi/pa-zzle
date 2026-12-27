@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessNumberSnakeDifficulty,
@@ -50,7 +51,6 @@ import type { NumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
 import { numberSnakeHowToPlayBoards } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
-import { createProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const defaultPerLevel = 500;

@@ -1,9 +1,15 @@
+import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import { isInNumericRange } from "@/games/difficulty";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
+} from "@/games/recorded-problem-identity";
 import { isTsumeShogiMateWithin } from "@/games/tsume-shogi/puzzle/mate-search";
 import {
   applyTsumeShogiMove,
@@ -20,12 +26,6 @@ import {
   parseTsumeShogiPosition,
   type TsumeShogiPosition,
 } from "@/games/tsume-shogi/puzzle/position";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 export type TsumeShogiProblem = {
   initialPosition: TsumeShogiPosition;

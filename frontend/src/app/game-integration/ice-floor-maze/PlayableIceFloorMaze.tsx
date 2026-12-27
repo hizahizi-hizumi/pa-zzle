@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { iceFloorMazeCatalogEntry } from "@/app/game-integration/ice-floor-maze/ice-floor-maze-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
@@ -12,7 +13,6 @@ import {
 import { selectIceFloorMazeProblemById } from "@/games/ice-floor-maze/problem-selection";
 import { IceFloorMazeDiagnostics } from "@/games/ice-floor-maze/ui/IceFloorMazeDiagnostics";
 import { IceFloorMazePlay } from "@/games/ice-floor-maze/ui/IceFloorMazePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableIceFloorMazeProps = {
   difficulty: IceFloorMazeDifficulty;

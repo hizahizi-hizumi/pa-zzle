@@ -1,6 +1,5 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import react from "@vitejs/plugin-react";
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -57,25 +56,6 @@ export default defineConfig({
           pool: "vmForks",
           include: ["src/**/*.{test,spec}.{ts,tsx}"],
           exclude: [...configDefaults.exclude, ...logicTestFiles],
-        },
-      },
-      {
-        plugins: [
-          cloudflareTest(async () => ({
-            wrangler: { configPath: path.join(rootDir, "wrangler.jsonc") },
-            miniflare: {
-              bindings: {
-                TEST_MIGRATIONS: await readD1Migrations(
-                  path.join(rootDir, "worker/migrations"),
-                ),
-              },
-            },
-          })),
-        ],
-        test: {
-          name: "worker",
-          include: ["worker/**/*.test.ts"],
-          setupFiles: ["worker/testing/apply-migrations.ts"],
         },
       },
     ],

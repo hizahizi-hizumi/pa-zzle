@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   countZukanProblemsByStatus,
   type GameZukan,
@@ -7,7 +8,6 @@ import {
 } from "@/features/zukan/zukan-collection";
 import type { DifficultyLevel } from "@/games/difficulty";
 import type { ProblemFeatureValue } from "@/games/problem-feature";
-import type { ProblemId } from "@/games/problem-id";
 
 export type ZukanFeatureAxisSource = {
   id: string;

@@ -1,7 +1,8 @@
 import {
   type PlayAttempt,
   toPlayStartKey,
-} from "@/features/records/play-attempt";
+} from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   abandonPlayAttempt,
   readPlayAttempts,
@@ -9,7 +10,6 @@ import {
   startPlayAttempt,
 } from "@/features/records/play-attempt-storage";
 import { subscribePlayEnded } from "@/features/records/play-ended";
-import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord } from "@/features/records/storage";
 import { listUnsentKeys } from "@/features/records/sync/unsent-marks";
 import type { BrowserStorage as PlayRecordStorage } from "@/lib/browser-storage";

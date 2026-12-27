@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { listNumberSnakePoolProblemIds } from "@/games/number-snake/problem/problem-pool";
 import {
@@ -6,7 +7,6 @@ import {
   selectNumberSnakeProblemById,
   selectNumberSnakeProblemForDifficulty,
 } from "@/games/number-snake/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 

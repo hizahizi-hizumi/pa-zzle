@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -15,7 +16,6 @@ import {
   extendHitofudePuzzleSessionPath,
 } from "@/games/hitofude-puzzle/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { HitofudePuzzlePlayView } from "@/views/HitofudePuzzlePlayView";
 

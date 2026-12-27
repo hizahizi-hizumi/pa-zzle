@@ -1,0 +1,58 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
+  "root": false,
+  "extends": "//",
+  "files": {
+    "includes": ["**", "!node_modules"]
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [
+              {
+                "group": [
+                  "@/**",
+                  "pa-zzle-frontend",
+                  "pa-zzle-frontend/**",
+                  "@pa-zzle/**",
+                  "./../**",
+                  "../**/frontend/**",
+                  "../**/shared/**",
+                  "../**/backend/**"
+                ],
+                "message": "[dependency/shared-boundary] shared は frontend・backend へ依存せず、自分の中を相対パスで参照する。"
+              },
+              {
+                "group": [
+                  "react*",
+                  "react*/**",
+                  "node:*",
+                  "node:*/**",
+                  "bun",
+                  "bun:*",
+                  "cloudflare:*"
+                ],
+                "message": "[dependency/shared-runtime] shared は React・Node・Bun・Cloudflare 固有のモジュールへ依存しない。"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["vitest.config.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDefaultExport": "off"
+          }
+        }
+      }
+    }
+  ]
+}

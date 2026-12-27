@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { NurikabeProblemIdentity } from "@/games/nurikabe/problem/problem";
 import { selectNurikabeProblemById } from "@/games/nurikabe/problem-selection";
 import { NurikabeDiagnostics } from "@/games/nurikabe/ui/NurikabeDiagnostics";
 import { NurikabePlay } from "@/games/nurikabe/ui/NurikabePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableNurikabeProps = {
   difficulty: NurikabeDifficulty;

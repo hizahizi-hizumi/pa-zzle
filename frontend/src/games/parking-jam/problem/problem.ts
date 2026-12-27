@@ -1,20 +1,20 @@
 import {
+  isNonEmptyString,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
+import {
   type ParkingJamBoard,
   type ParkingJamMove,
   type ParkingJamVehicleId,
   validateParkingJamBoard,
 } from "@/games/parking-jam/puzzle/board";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import {
-  isNonEmptyString,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 export const PARKING_JAM_GENERATOR_VERSION = "2";
 

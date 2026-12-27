@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import { createHitofudePuzzleProblemIdentity } from "@/games/hitofude-puzzle/problem/problem";
 import {
@@ -12,7 +13,6 @@ import {
   toHitofudePuzzlePoolIdentity,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { parseHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
-import { createProblemId } from "@/games/problem-id";
 
 describe("encodeHitofudePuzzlePoolHoles", () => {
   const board = parseHitofudePuzzleBoard(["S # .", ". . .", ". . #"]);

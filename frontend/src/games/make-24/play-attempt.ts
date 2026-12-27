@@ -1,4 +1,4 @@
-import type { PlayAttemptProgress } from "@/features/records/play-attempt";
+import type { PlayAttemptProgress } from "@pa-zzle/shared/records/play-attempt";
 import type { Make24Session } from "@/games/make-24/session/session";
 import { getSessionElapsedMs } from "@/games/session";
 

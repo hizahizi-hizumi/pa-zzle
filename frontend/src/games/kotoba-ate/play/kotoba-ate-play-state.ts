@@ -1,3 +1,4 @@
+import { isFiniteNumber, isRecordObject } from "@pa-zzle/shared/type-guards";
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import {
   type KotobaAteDraft,
@@ -20,7 +21,6 @@ import type { KotobaAteSession } from "@/games/kotoba-ate/session/session";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import { isPausedMs } from "@/games/session";
-import { isFiniteNumber, isRecordObject } from "@/lib/type-guards";
 
 export type KotobaAteRejectionReason = KotobaAteDraftRejection | "full";
 

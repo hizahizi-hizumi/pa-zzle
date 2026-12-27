@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { FukumenzanDifficulty } from "@/games/fukumenzan/difficulty";
@@ -27,11 +32,6 @@ import {
   calculateFukumenzanTimeDeltaMs,
 } from "@/games/fukumenzan/score";
 import type { FukumenzanSessionResult } from "@/games/fukumenzan/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const FUKUMENZAN_GAME_ID = "fukumenzan";
 const FUKUMENZAN_PLAY_RECORD_PAYLOAD_VERSION = 3;

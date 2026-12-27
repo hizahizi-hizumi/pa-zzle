@@ -1,3 +1,7 @@
+import {
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { GameProgress } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
 import type {
@@ -13,7 +17,6 @@ import {
   type ShikakuDrawnRectangle,
 } from "@/games/shikaku/puzzle/transitions";
 import type { ShikakuSession } from "@/games/shikaku/session/session";
-import { isNonNegativeInteger, isRecordObject } from "@/lib/type-guards";
 
 /**
  * 効果音と読み上げを操作ごとに流すため、`id` は操作ごとに増やす。

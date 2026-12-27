@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
@@ -23,11 +28,6 @@ import {
 } from "@/games/line-connect/score";
 import type { LineConnectSessionResult } from "@/games/line-connect/session/session";
 import { calculateTimeDeltaMs } from "@/games/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const LINE_CONNECT_GAME_ID = "line-connect";
 const LINE_CONNECT_PLAY_RECORD_PAYLOAD_VERSION = 1;

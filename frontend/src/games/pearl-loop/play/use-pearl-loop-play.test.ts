@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   usePearlLoopPlay,
@@ -19,7 +19,6 @@ import {
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 type HookResult = { current: ReturnType<typeof usePearlLoopPlay> };
 

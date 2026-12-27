@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import {
   _private,
   type IceFloorMazeBlockedInput,
@@ -17,7 +17,6 @@ import {
   undoIceFloorMazeSession,
 } from "@/games/ice-floor-maze/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
 // 停止点19から到達できる15・5・7のどこからもゴールに止まれない詰み通知用の盤面。

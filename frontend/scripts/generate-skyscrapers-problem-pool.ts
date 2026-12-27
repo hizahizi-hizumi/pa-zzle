@@ -5,8 +5,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import { createProblemId } from "@/games/problem-id";
 import {
   assessSkyscrapersDifficulty,
   SKYSCRAPERS_DIFFICULTY_MODEL_VERSION,

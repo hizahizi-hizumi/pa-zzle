@@ -1,3 +1,10 @@
+import {
+  createProblemId,
+  type ProblemId,
+  type ProblemIdentity,
+} from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import type { ReactNode } from "react";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import type {
@@ -5,8 +12,6 @@ import type {
   ProblemFeatureAxisDisplay,
 } from "@/components/problem-features";
 import type { ClearedProblemSource } from "@/features/records/cleared-problem";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import type { ZukanGameSource } from "@/features/zukan/zukan-collection";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
@@ -15,11 +20,6 @@ import type {
   ProblemFeatureAxis,
   ProblemFeatureValue,
 } from "@/games/problem-feature";
-import {
-  createProblemId,
-  type ProblemId,
-  type ProblemIdentity,
-} from "@/games/problem-id";
 import type { Path } from "@/router";
 
 export type GameHomePath = Exclude<

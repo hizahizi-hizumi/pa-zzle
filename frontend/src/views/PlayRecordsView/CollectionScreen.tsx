@@ -1,3 +1,4 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { gameCatalog } from "@/app/game-integration/game-catalog";
 import { toClearedProblemSource } from "@/app/game-integration/game-catalog-entry";
@@ -5,7 +6,6 @@ import {
   createCollectionJourney,
   totalCollectionCounts,
 } from "@/features/collection/collection";
-import type { PlayRecord } from "@/features/records/play-record";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
 import { CollectionBreakdown } from "@/views/PlayRecordsView/CollectionScreen/CollectionBreakdown";
 import { CollectionLegend } from "@/views/PlayRecordsView/CollectionScreen/CollectionLegend";

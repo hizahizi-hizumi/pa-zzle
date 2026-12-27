@@ -1,5 +1,5 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import { matchPath, type NavigateFunction, parsePath } from "react-router";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type GameGuide = "tutorial" | "how-to";
 

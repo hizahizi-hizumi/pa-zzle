@@ -1,6 +1,6 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 export function testPlayUrl(
   game: GameCatalogEntry,

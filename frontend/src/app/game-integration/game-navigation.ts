@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useMemo } from "react";
 import { useLocation } from "react-router";
 import type {
@@ -13,7 +14,6 @@ import {
 } from "@/features/random-play/random-problem-selection";
 import { randomProblemUnavailable } from "@/features/random-play/random-problem-unavailable";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 import { useNavigate } from "@/router";
 
 type Navigate = ReturnType<typeof useNavigate>;

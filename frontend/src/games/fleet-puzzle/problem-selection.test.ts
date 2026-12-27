@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listFleetPuzzlePoolProblemIds } from "@/games/fleet-puzzle/problem/problem-pool";
 import {
   canSelectFleetPuzzleProblemById,
@@ -5,7 +6,6 @@ import {
   selectFleetPuzzleProblemById,
   selectFleetPuzzleProblemForDifficulty,
 } from "@/games/fleet-puzzle/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 describe("selectFleetPuzzleProblemForDifficulty", () => {
   test("その難易度の問題集から問題を引くこと", () => {

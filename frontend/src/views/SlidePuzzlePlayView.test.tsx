@@ -1,7 +1,7 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/slide-puzzle-catalog-entry";
-import { createProblemId } from "@/games/problem-id";
 import { selectSlidePuzzleProblemForDifficulty } from "@/games/slide-puzzle/problem-selection";
 import { testPlayUrl } from "@/testing/play-url";
 import { SlidePuzzlePlayView } from "@/views/SlidePuzzlePlayView";

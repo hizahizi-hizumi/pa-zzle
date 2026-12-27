@@ -1,7 +1,7 @@
 import {
   ERROR_REPORTS_MAX,
   type ErrorReport,
-} from "@/features/error-reports/error-report-contract";
+} from "@pa-zzle/shared/error-reports/error-report-contract";
 import {
   createPendingErrorReports,
   type PendingErrorReports,

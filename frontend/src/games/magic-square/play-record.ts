@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { MagicSquareDifficulty } from "@/games/magic-square/difficulty";
@@ -23,11 +28,6 @@ import {
   calculateMagicSquareTimeDeltaMs,
 } from "@/games/magic-square/score";
 import type { MagicSquareSessionResult } from "@/games/magic-square/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const MAGIC_SQUARE_GAME_ID = "magic-square";
 const MAGIC_SQUARE_PLAY_RECORD_PAYLOAD_VERSION = 4;

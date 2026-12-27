@@ -26,22 +26,34 @@ run_check() {
   fi
 }
 
+packages=(frontend backend shared)
+
 run_static_checks() {
-  run_check "Frontend Biome" bun run --cwd frontend check
-  run_check "Frontend TypeScript" bun run --cwd frontend typecheck
-  run_check "Frontend build" bun run --cwd frontend build
+  local package
+  for package in "${packages[@]}"; do
+    run_check "$package Biome" bun run --cwd "$package" check
+    run_check "$package TypeScript" bun run --cwd "$package" typecheck
+  done
+  run_check "frontend build" bun run --cwd frontend build
+}
+
+run_tests() {
+  local package
+  for package in "${packages[@]}"; do
+    run_check "$package Vitest" bun run --cwd "$package" test "$@"
+  done
 }
 
 case "${1:-all}" in
   all)
     run_static_checks
-    run_check "Frontend Vitest" bun run --cwd frontend test
+    run_tests
     ;;
   static)
     run_static_checks
     ;;
   test)
-    run_check "Frontend Vitest ${2:?分け方を <番号>/<数> で指定する}" bun run --cwd frontend test --shard="$2"
+    run_tests --shard="${2:?分け方を <番号>/<数> で指定する}"
     ;;
   *)
     usage >&2

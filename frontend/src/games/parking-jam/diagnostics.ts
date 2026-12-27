@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   createInternalDiagnosticSnapshot,
   type InternalDiagnosticFormat,
@@ -21,7 +22,6 @@ import {
   type ParkingJamIdentifiedProblem,
   type ParkingJamProblemIdentity,
 } from "@/games/parking-jam/problem/problem";
-import { isRecordObject } from "@/lib/type-guards";
 
 export type ParkingJamDiagnosticSnapshot = InternalDiagnosticSnapshot<
   "parking-jam",

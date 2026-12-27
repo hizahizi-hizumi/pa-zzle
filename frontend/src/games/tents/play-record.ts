@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateTentsTimeDeltaMs,
 } from "@/games/tents/score";
 import type { TentsSessionResult } from "@/games/tents/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const TENTS_GAME_ID = "tents";
 const TENTS_PLAY_RECORD_PAYLOAD_VERSION = 1;

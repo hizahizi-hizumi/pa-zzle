@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import {
   assessIceFloorMazeDifficulty,
@@ -32,7 +33,6 @@ import {
   selectIceFloorMazeProblemById,
   selectIceFloorMazeProblemForDifficulty,
 } from "@/games/ice-floor-maze/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 const classifiedSampleSize = 24;

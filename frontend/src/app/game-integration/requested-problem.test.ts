@@ -1,11 +1,10 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   type RenderHookResult,
   renderHook,
 } from "@testing-library/react";
-
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
-import type { ProblemId } from "@/games/problem-id";
 
 type TestProblem = { problemId: ProblemId };
 type RequestedProblemProps = { problemId: ProblemId };

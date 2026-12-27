@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   findParkingJamPoolEntryByProblemId,
@@ -5,7 +6,6 @@ import {
   listParkingJamPoolEntries,
   toParkingJamPoolIdentity,
 } from "@/games/parking-jam/problem/problem-pool";
-import { createProblemId } from "@/games/problem-id";
 
 describe("findParkingJamPoolEntryByProblemId", () => {
   const poolEntries = difficultyLevels.flatMap(({ id: difficulty }) =>

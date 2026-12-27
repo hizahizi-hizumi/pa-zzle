@@ -1,5 +1,5 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
-
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import {
   _private,
@@ -15,7 +15,6 @@ import {
   toggleNanpureSessionNote,
 } from "@/games/nanpure/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import * as problemSeed from "@/games/problem-seed";
 
 afterEach(() => {

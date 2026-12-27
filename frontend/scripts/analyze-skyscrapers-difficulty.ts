@@ -4,8 +4,9 @@
  *
  *   bun run analyze:skyscrapers-difficulty -- [--trials <n>]
  */
+
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 import { assessSkyscrapersDifficulty } from "@/games/skyscrapers/difficulty";
 import {

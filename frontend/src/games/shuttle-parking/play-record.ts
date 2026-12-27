@@ -1,5 +1,11 @@
-import type { PlayRecord } from "@/features/records/play-record";
-import { createPlayRecordId } from "@/features/records/play-record";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
+import { createPlayRecordId } from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import {
@@ -23,12 +29,6 @@ import {
   type ShuttleParkingSpeedReference,
 } from "@/games/shuttle-parking/score";
 import type { ShuttleParkingSessionResult } from "@/games/shuttle-parking/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SHUTTLE_PARKING_PLAY_RECORD_PAYLOAD_VERSION = 1;
 const SHUTTLE_PARKING_GAME_ID = "shuttle-parking";

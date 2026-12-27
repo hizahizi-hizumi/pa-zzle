@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { hakoiriMusumeCatalogEntry } from "@/app/game-integration/hakoiri-musume/hakoiri-musume-catalog-entry";
 import { usePlayableGame } from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
@@ -12,7 +13,6 @@ import {
 import { selectHakoiriMusumeProblemById } from "@/games/hakoiri-musume/problem-selection";
 import { HakoiriMusumeDiagnostics } from "@/games/hakoiri-musume/ui/HakoiriMusumeDiagnostics";
 import { HakoiriMusumePlay } from "@/games/hakoiri-musume/ui/HakoiriMusumePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableHakoiriMusumeProps = {
   difficulty: HakoiriMusumeDifficulty;

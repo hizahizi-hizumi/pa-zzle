@@ -1,3 +1,4 @@
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import {
   countHakoiriMusumeCells,
   getHakoiriMusumeCellPosition,
@@ -25,12 +26,11 @@ import {
 } from "@/games/hakoiri-musume/puzzle/notation";
 import { isHakoiriMusumeCleared } from "@/games/hakoiri-musume/puzzle/rules";
 import { createHakoiriMusumeInitialState } from "@/games/hakoiri-musume/puzzle/state";
+import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
-} from "@/games/problem-id";
-import type { ProblemSeed } from "@/games/problem-seed";
-import { isRecordObject } from "@/lib/type-guards";
+} from "@/games/recorded-problem-identity";
 
 /**
  * 1問を遊ぶためのデータ。盤の作りと、始めたときの駒の並び（駒の最初のマスの順）。目標の駒は行き先ごとにちょうど1つで、

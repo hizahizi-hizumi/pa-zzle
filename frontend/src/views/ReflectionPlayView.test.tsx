@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -7,7 +8,6 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
-import { createProblemId } from "@/games/problem-id";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import { selectReflectionProblemForDifficulty } from "@/games/reflection/problem-selection";
 import { testPlayUrl } from "@/testing/play-url";

@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateFleetPuzzleTimeDeltaMs,
 } from "@/games/fleet-puzzle/score";
 import type { FleetPuzzleSessionResult } from "@/games/fleet-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const FLEET_PUZZLE_GAME_ID = "fleet-puzzle";
 const FLEET_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;

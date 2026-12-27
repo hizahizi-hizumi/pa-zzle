@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
@@ -20,7 +21,6 @@ import { getLineConnectCellPosition } from "@/games/line-connect/puzzle/board";
 import { createConnectedLineConnectLine } from "@/games/line-connect/puzzle/state";
 import { createLineConnectSession } from "@/games/line-connect/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { LineConnectPlayView } from "@/views/LineConnectPlayView";
 import { PlayResultView } from "@/views/PlayResultView";

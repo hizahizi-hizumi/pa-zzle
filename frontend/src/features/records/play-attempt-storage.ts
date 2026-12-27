@@ -7,7 +7,7 @@ import {
   type PlayAttemptAbandonment,
   type PlayStartKey,
   toPlayStartKey,
-} from "@/features/records/play-attempt";
+} from "@pa-zzle/shared/records/play-attempt";
 import { announcePlayEnded } from "@/features/records/play-ended";
 import { readPlayRecords } from "@/features/records/storage";
 import { markUnsent } from "@/features/records/sync/unsent-marks";

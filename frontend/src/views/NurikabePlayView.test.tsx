@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -9,7 +10,6 @@ import { MemoryRouter, Route, Routes } from "react-router";
 import { nurikabeCatalogEntry } from "@/app/game-integration/nurikabe/nurikabe-catalog-entry";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 import { testPlayUrl } from "@/testing/play-url";
 import { NurikabePlayView } from "@/views/NurikabePlayView";
 

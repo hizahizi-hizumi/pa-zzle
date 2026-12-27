@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
@@ -47,7 +48,6 @@ import {
 } from "@/games/nanpure/play-record";
 import { listNanpurePoolProblemIds } from "@/games/nanpure/problem/problem-pool";
 import { selectNanpureProblemById } from "@/games/nanpure/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 function selectFirstPoolProblem(difficulty: "1" | "2" | "4") {
   const problem = selectNanpureProblemById(

@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { make24CatalogEntry } from "@/app/game-integration/make-24/make-24-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { Make24ProblemIdentity } from "@/games/make-24/problem/problem";
 import { selectMake24ProblemById } from "@/games/make-24/problem-selection";
 import { Make24Diagnostics } from "@/games/make-24/ui/Make24Diagnostics";
 import { Make24Play } from "@/games/make-24/ui/Make24Play";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayableMake24Props = {
   difficulty: Make24Difficulty;

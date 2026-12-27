@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { IceFloorMazeDifficulty } from "@/games/ice-floor-maze/difficulty";
 import {
   ICE_FLOOR_MAZE_GENERATOR_VERSION,
@@ -6,7 +7,7 @@ import {
   restoreIceFloorMazeProblem,
 } from "@/games/ice-floor-maze/problem/problem";
 import problemPoolJson from "@/games/ice-floor-maze/problem/problem-pool.json";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type IceFloorMazeProblemPoolEntry = readonly [
   seed: string,

@@ -1,10 +1,10 @@
-import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
-import { listFukumenzanLetters } from "@/games/fukumenzan/puzzle/equation";
 import {
   isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
-} from "@/lib/type-guards";
+} from "@pa-zzle/shared/type-guards";
+import type { FukumenzanProblem } from "@/games/fukumenzan/problem/problem";
+import { listFukumenzanLetters } from "@/games/fukumenzan/puzzle/equation";
 
 /**
  * 1問を解く作業の量。採点の基準時間に使う。

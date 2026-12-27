@@ -1,13 +1,13 @@
 import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
 import {
   findAttemptProblemPlayDestination,
   findRecordProblemPlayDestination,
   gameCatalog,
 } from "@/app/game-integration/game-catalog";
-import type { PlayAttempt } from "@/features/records/play-attempt";
 import { PLAY_SCORE_METRIC_ID } from "@/features/records/play-record-definition";
 import type { ZukanProblem } from "@/features/zukan/zukan-collection";
 import {
@@ -17,7 +17,6 @@ import {
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { createMinesweeperPlayRecord } from "@/games/minesweeper/play-record";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,

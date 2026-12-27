@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
@@ -30,11 +35,6 @@ import {
   calculateMake24TimeDeltaMs,
 } from "@/games/make-24/score";
 import type { Make24SessionResult } from "@/games/make-24/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const MAKE_24_GAME_ID = "make-24";
 const MAKE_24_PLAY_RECORD_PAYLOAD_VERSION = 1;

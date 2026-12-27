@@ -1,3 +1,9 @@
+import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
+import {
+  isPositiveInteger,
+  isRecordObject,
+  matchesFieldGuards,
+} from "@pa-zzle/shared/type-guards";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
@@ -15,7 +21,6 @@ import {
   restorePlayState,
   savePlayState,
 } from "@/games/play-state-persistence";
-import { createProblemId, type ProblemId } from "@/games/problem-id";
 import { selectProblemAvoiding } from "@/games/problem-selection";
 import type { SpeedScoreRule } from "@/games/score";
 import type { SolitaireDifficulty } from "@/games/solitaire/difficulty";
@@ -60,11 +65,6 @@ import {
   type SolitaireSessionResult,
   undoSolitaireSession,
 } from "@/games/solitaire/session/session";
-import {
-  isPositiveInteger,
-  isRecordObject,
-  matchesFieldGuards,
-} from "@/lib/type-guards";
 
 export type SolitaireOperation =
   | {

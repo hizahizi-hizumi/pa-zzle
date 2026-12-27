@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { listLineConnectPoolProblemIds } from "@/games/line-connect/problem/problem-pool";
 import {
   canSelectLineConnectProblemById,
@@ -5,7 +6,6 @@ import {
   selectLineConnectProblemById,
   selectLineConnectProblemForDifficulty,
 } from "@/games/line-connect/problem-selection";
-import { createProblemId } from "@/games/problem-id";
 
 const difficulty = "3";
 const selected = selectLineConnectProblemForDifficulty(difficulty, "seed");

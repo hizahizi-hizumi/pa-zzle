@@ -1,10 +1,9 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { act, type RenderHookResult, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter, useLocation, useNavigationType } from "react-router";
 import type { Mock } from "vitest";
-
 import { useRecordResultNavigation } from "@/app/navigation/record-result-navigation";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
 import { afterScreenTransition } from "@/lib/screen-transition";
 

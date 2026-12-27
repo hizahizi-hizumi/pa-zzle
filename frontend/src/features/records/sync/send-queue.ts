@@ -1,4 +1,8 @@
 import {
+  SYNC_ITEM_MAX_BYTES,
+  type SyncRejection,
+} from "@pa-zzle/shared/records/sync-contract";
+import {
   listPlayAttemptStartKeys,
   readPlayAttemptsByStartKey,
 } from "@/features/records/play-attempt-storage";
@@ -7,10 +11,6 @@ import {
   readPlayRecordsById,
 } from "@/features/records/storage";
 import type { FullSendProgress } from "@/features/records/sync/record-sync-state";
-import {
-  SYNC_ITEM_MAX_BYTES,
-  type SyncRejection,
-} from "@/features/records/sync/sync-contract";
 import {
   listUnsentKeys,
   listUnsentMarks,

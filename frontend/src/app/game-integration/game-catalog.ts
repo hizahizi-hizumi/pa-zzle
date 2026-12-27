@@ -1,3 +1,5 @@
+import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
 import { fleetPuzzleCatalogEntry } from "@/app/game-integration/fleet-puzzle/fleet-puzzle-catalog-entry";
 import { fukumenzanCatalogEntry } from "@/app/game-integration/fukumenzan/fukumenzan-catalog-entry";
@@ -31,8 +33,6 @@ import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog
 import { tentsCatalogEntry } from "@/app/game-integration/tents/tents-catalog-entry";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
-import type { PlayAttempt } from "@/features/records/play-attempt";
-import type { PlayRecord } from "@/features/records/play-record";
 import { isFeatureEnabled } from "@/lib/feature-flags";
 
 const allGames: readonly GameCatalogEntry[] = [

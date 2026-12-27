@@ -10,20 +10,13 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Final, Self
 
 ARTIFACT_PREFIX: Final = "offline-dependencies-"
-BUN_PACKAGE_PATH: Final = "frontend/package.json"
-BUN_VERSION_INPUT: Final = "frontend/package.json#packageManager"
-INPUT_PATHS: Final = (
-    ".github/actions/offline-dependencies/inputs.env",
-    BUN_VERSION_INPUT,
-    ".node-version",
-    "frontend/bun.lock",
-)
 MAX_ACTIVE_KEYS: Final = 3
 MAIN_RETENTION_DAYS: Final = 7
 PR_RETENTION_DAYS: Final = 90
@@ -33,55 +26,94 @@ HTTP_NOT_FOUND: Final = 404
 ARTIFACT_PATTERN: Final = re.compile(rf"^{re.escape(ARTIFACT_PREFIX)}([0-9a-f]{{64}})\.tar\.zst$")
 
 
-def compute_key(contents: dict[str, bytes]) -> str:
+class StateError(RuntimeError):
+    pass
+
+
+class MissingInputError(StateError):
+    pass
+
+
+ReadFile = Callable[[str], bytes | None]
+
+
+@dataclass(frozen=True)
+class DependencyLayout:
+    install_dir: str
+    install_files: tuple[str, ...]
+
+    def path(self, name: str) -> str:
+        return str(PurePosixPath(self.install_dir) / name)
+
+
+ROOT_LAYOUT: Final = DependencyLayout(".", ("bun.lock", "bunfig.toml"))
+# 依存を frontend に入れる構成のまま開いている PR が、作成済みの Artifact を同じキーで使い続けるために残す。
+FRONTEND_LAYOUT: Final = DependencyLayout("frontend", ("bun.lock",))
+
+
+def detect_layout(read_file: ReadFile) -> DependencyLayout:
+    return FRONTEND_LAYOUT if read_file(ROOT_LAYOUT.path("bun.lock")) is None else ROOT_LAYOUT
+
+
+def read_required(read_file: ReadFile, path: str) -> bytes:
+    contents = read_file(path)
+    if contents is None:
+        raise MissingInputError(f"{path} is missing")
+    return contents
+
+
+def read_bun_version(read_file: ReadFile, package_path: str) -> str:
+    try:
+        package = json.loads(read_required(read_file, package_path))
+    except (ValueError, UnicodeError) as error:
+        raise StateError(f"{package_path} is invalid") from error
+    if not isinstance(package, dict):
+        raise StateError(f"{package_path} must be an object")
+    manager = package.get("packageManager")
+    if manager is None:
+        raise MissingInputError(f"{package_path} has no packageManager")
+    if not isinstance(manager, str) or not re.fullmatch(r"bun@[0-9]+\.[0-9]+\.[0-9]+", manager):
+        raise StateError(f"{package_path} must specify an exact bun@x.y.z packageManager")
+    return manager.removeprefix("bun@")
+
+
+def compute_dependency_key(read_file: ReadFile) -> str:
+    layout = detect_layout(read_file)
+    package_path = layout.path("package.json")
+    inputs_env_path = ".github/actions/offline-dependencies/inputs.env"
+    install_paths = [layout.path(name) for name in layout.install_files]
+    # 順番と見出しを変えると、作成済みの Artifact のキーと一致しなくなる。
+    inputs = [
+        (inputs_env_path, read_required(read_file, inputs_env_path)),
+        (f"{package_path}#packageManager", f"{read_bun_version(read_file, package_path)}\n".encode()),
+        (".node-version", read_required(read_file, ".node-version")),
+        *((path, read_required(read_file, path)) for path in install_paths),
+    ]
     digest = hashlib.sha256()
-    for path in INPUT_PATHS:
-        digest.update(path.encode())
+    for label, contents in inputs:
+        digest.update(label.encode())
         digest.update(b"\0")
-        digest.update(contents[path])
+        digest.update(contents)
         digest.update(b"\0")
     return digest.hexdigest()
 
 
-def declared_bun_version(package_json: bytes) -> str | None:
-    try:
-        package = json.loads(package_json)
-    except (ValueError, UnicodeError) as error:
-        raise StateError("frontend/package.json is invalid") from error
-    if not isinstance(package, dict):
-        raise StateError("frontend/package.json must be an object")
-    manager = package.get("packageManager")
-    if manager is None:
-        return None
-    if not isinstance(manager, str) or not re.fullmatch(r"bun@[0-9]+\.[0-9]+\.[0-9]+", manager):
-        raise StateError("frontend/package.json must specify an exact bun@x.y.z packageManager")
-    return manager.removeprefix("bun@")
+def working_tree_reader(repo_root: Path) -> ReadFile:
+    def read_file(path: str) -> bytes | None:
+        try:
+            return (repo_root / path).read_bytes()
+        except FileNotFoundError:
+            return None
 
-
-def bun_version_bytes(package_json: bytes) -> bytes | None:
-    version = declared_bun_version(package_json)
-    return None if version is None else f"{version}\n".encode()
-
-
-def read_repository_inputs(repo_root: Path) -> dict[str, bytes]:
-    inputs = {path: (repo_root / path).read_bytes() for path in INPUT_PATHS if path != BUN_VERSION_INPUT}
-    version = bun_version_bytes((repo_root / BUN_PACKAGE_PATH).read_bytes())
-    if version is None:
-        raise StateError("frontend/package.json has no packageManager")
-    inputs[BUN_VERSION_INPUT] = version
-    return inputs
+    return read_file
 
 
 def compute_repository_key(repo_root: Path) -> str:
-    return compute_key(read_repository_inputs(repo_root))
+    return compute_dependency_key(working_tree_reader(repo_root))
 
 
 def artifact_name(input_key: str) -> str:
     return f"{ARTIFACT_PREFIX}{input_key}.tar.zst"
-
-
-class StateError(RuntimeError):
-    pass
 
 
 @dataclass(frozen=True)
@@ -312,7 +344,7 @@ def command_resolve(repo_root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("bun-version", "key", "plan", "resolve"))
+    parser.add_argument("command", choices=("bun-version", "install-dir", "key", "plan", "resolve"))
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
     parser.add_argument("--enforce-capacity", action="store_true")
     args = parser.parse_args()
@@ -320,10 +352,10 @@ def main() -> None:
     try:
         repo_root = args.repo_root.resolve()
         if args.command == "bun-version":
-            version = declared_bun_version((repo_root / BUN_PACKAGE_PATH).read_bytes())
-            if version is None:
-                raise StateError("frontend/package.json has no packageManager")
-            print(version)
+            read_file = working_tree_reader(repo_root)
+            print(read_bun_version(read_file, detect_layout(read_file).path("package.json")))
+        elif args.command == "install-dir":
+            print(detect_layout(working_tree_reader(repo_root)).install_dir)
         elif args.command == "key":
             print(compute_repository_key(repo_root))
         elif args.command == "plan":

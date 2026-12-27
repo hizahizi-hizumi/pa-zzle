@@ -1,9 +1,9 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   type CollectionSource,
   createCollectionJourney,
   totalCollectionCounts,
 } from "@/features/collection/collection";
-import type { PlayRecord } from "@/features/records/play-record";
 
 const alpha: CollectionSource = {
   id: "alpha",

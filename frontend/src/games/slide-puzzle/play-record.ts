@@ -1,7 +1,13 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isPositiveInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import {
@@ -23,12 +29,6 @@ import {
   calculateSlidePuzzlePlayScore,
   calculateSlidePuzzleTimeDeltaMs,
 } from "@/games/slide-puzzle/score";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isPositiveInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const SLIDE_PUZZLE_GAME_ID = "slide-puzzle";
 const SLIDE_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;

@@ -1,8 +1,8 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   getPersonalBests,
   listComparableRecords,
 } from "@/features/records/personal-best";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
 import type {
   PlayRecordDisplayDefinition,

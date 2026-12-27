@@ -1,10 +1,13 @@
+import {
+  createProblemId,
+  type ProblemIdentity,
+} from "@pa-zzle/shared/problem-id";
 import type { RecordResultContext } from "@/app/game-integration/game-catalog-entry";
 import {
   type InternalDiagnosticsDialog,
   useInternalDiagnosticsDialog,
 } from "@/app/game-integration/internal-diagnostics-dialog";
 import type { GamePlayResultScreenProps } from "@/games/play";
-import { createProblemId, type ProblemIdentity } from "@/games/problem-id";
 
 export type RecordedGameResultProps<Difficulty, Identity, Result> =
   RecordResultContext & {

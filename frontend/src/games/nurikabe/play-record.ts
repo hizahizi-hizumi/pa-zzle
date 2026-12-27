@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateNurikabeTimeDeltaMs,
 } from "@/games/nurikabe/score";
 import type { NurikabeSessionResult } from "@/games/nurikabe/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const NURIKABE_GAME_ID = "nurikabe";
 const NURIKABE_PLAY_RECORD_PAYLOAD_VERSION = 1;

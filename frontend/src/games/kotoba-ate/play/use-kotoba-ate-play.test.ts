@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   type KotobaAteOperation,
@@ -17,7 +18,6 @@ import {
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import { pauseSavedPlay, savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 function repeatKana(kana: string): string {
   return kana.repeat(4);

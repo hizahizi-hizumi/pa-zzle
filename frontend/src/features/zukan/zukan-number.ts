@@ -1,5 +1,5 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
-import type { ProblemId } from "@/games/problem-id";
 
 export type ZukanNumber = {
   number: number;

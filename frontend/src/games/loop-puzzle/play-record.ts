@@ -1,7 +1,12 @@
 import {
   createPlayRecordId,
   type PlayRecord,
-} from "@/features/records/play-record";
+} from "@pa-zzle/shared/records/play-record";
+import {
+  isNonNegativeFiniteNumber,
+  isNonNegativeInteger,
+  isRecordObject,
+} from "@pa-zzle/shared/type-guards";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
@@ -22,11 +27,6 @@ import {
   calculateLoopPuzzleTimeDeltaMs,
 } from "@/games/loop-puzzle/score";
 import type { LoopPuzzleSessionResult } from "@/games/loop-puzzle/session/session";
-import {
-  isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
-  isRecordObject,
-} from "@/lib/type-guards";
 
 const LOOP_PUZZLE_GAME_ID = "loop-puzzle";
 const LOOP_PUZZLE_PLAY_RECORD_PAYLOAD_VERSION = 1;

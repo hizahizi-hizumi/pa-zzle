@@ -1,7 +1,6 @@
+import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { useEffect, useRef, useState } from "react";
-
 import { capturePlayContext } from "@/features/records/play-context";
-import type { PlayRecord } from "@/features/records/play-record";
 import type { PlayRecordDefinition } from "@/features/records/play-record-definition";
 import type { PlayRecordSaveOutcome } from "@/features/records/save-play-record";
 import { savePlayRecord } from "@/features/records/save-play-record";

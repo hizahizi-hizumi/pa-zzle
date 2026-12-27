@@ -3,9 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { parseArgs } from "node:util";
-
 import { difficultyLevels } from "@/games/difficulty";
-
 import {
   classifyHakoiriMusumeFeatures,
   type HakoiriMusumeDifficulty,

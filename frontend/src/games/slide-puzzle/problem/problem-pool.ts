@@ -1,8 +1,9 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import {
   createBoardSizeFeatureValue,
   type ProblemFeatureAxis,
 } from "@/games/problem-feature";
-import { createProblemPoolIndex, type ProblemId } from "@/games/problem-id";
+import { createProblemPoolIndex } from "@/games/problem-pool-index";
 import type { SlidePuzzleDifficulty } from "@/games/slide-puzzle/difficulty";
 import {
   SLIDE_PUZZLE_GENERATOR_VERSION,

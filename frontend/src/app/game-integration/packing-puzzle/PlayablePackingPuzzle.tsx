@@ -1,3 +1,4 @@
+import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { packingPuzzleCatalogEntry } from "@/app/game-integration/packing-puzzle/packing-puzzle-catalog-entry";
 import {
   type CompletedGamePlay,
@@ -19,7 +20,6 @@ import type { PackingPuzzleProblemIdentity } from "@/games/packing-puzzle/proble
 import { selectPackingPuzzleProblemById } from "@/games/packing-puzzle/problem-selection";
 import { PackingPuzzleDiagnostics } from "@/games/packing-puzzle/ui/PackingPuzzleDiagnostics";
 import { PackingPuzzlePlay } from "@/games/packing-puzzle/ui/PackingPuzzlePlay";
-import type { ProblemId } from "@/games/problem-id";
 
 type PlayablePackingPuzzleProps = {
   difficulty: PackingPuzzleDifficulty;

@@ -1,10 +1,10 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   act,
   cleanup,
   type RenderHookResult,
   renderHook,
 } from "@testing-library/react";
-
 import { isInMinesweeperDifficultyBoardRange } from "@/games/minesweeper/difficulty";
 import {
   _private,
@@ -24,7 +24,6 @@ import {
   toggleMinesweeperSessionFlag,
 } from "@/games/minesweeper/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 
 afterEach(cleanup);
 

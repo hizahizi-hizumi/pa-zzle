@@ -1,3 +1,4 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
 import {
   cleanup,
   fireEvent,
@@ -18,7 +19,6 @@ import {
   placeFukumenzanSessionDigit,
 } from "@/games/fukumenzan/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
-import { createProblemId } from "@/games/problem-id";
 import { FukumenzanPlayView } from "@/views/FukumenzanPlayView";
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
