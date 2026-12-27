@@ -40,7 +40,7 @@ describe("getBoardToPearlWidthRatio", () => {
   test("左右の端の真珠の縁から縁までの長さに対する、盤面の絵の幅の比を返すこと", () => {
     const ratio = getBoardToPearlWidthRatio(grid);
 
-    expect(ratio).toBeCloseTo(3.12 / 2.65);
+    expect(ratio).toBeCloseTo(3.12 / 2.48);
   });
 });
 

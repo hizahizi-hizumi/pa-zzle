@@ -15,6 +15,7 @@ import {
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { inspectPearlLoopBoard } from "@/games/pearl-loop/puzzle/rules";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import { PearlLoopPlay } from "@/games/pearl-loop/ui/PearlLoopPlay";
 import type { GameProgress } from "@/games/play";
 
@@ -42,12 +43,11 @@ afterEach(cleanup);
 
 describe("PearlLoopPlay", () => {
   const callbacks = {
-    onTapEdge: vi.fn(),
+    onToggleCrossInput: vi.fn(),
     onCycleEdge: vi.fn(),
     onBeginStroke: vi.fn(),
     onMoveStroke: vi.fn(),
     onEndStroke: vi.fn(),
-    onCancelStroke: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
@@ -61,7 +61,13 @@ describe("PearlLoopPlay", () => {
 
   function renderPlay(
     progress: GameProgress,
-    playResult: PearlLoopResult | null = null,
+    {
+      playResult = null,
+      inputMode = "thread",
+    }: {
+      playResult?: PearlLoopResult | null;
+      inputMode?: PearlLoopInputMode;
+    } = {},
   ) {
     render(
       <PearlLoopPlay
@@ -70,7 +76,7 @@ describe("PearlLoopPlay", () => {
         edgeStates={edgeStates}
         boardOrigin="returned"
         boardStatus={inspectPearlLoopBoard(board, edgeStates)}
-        erasingEdges={[]}
+        inputMode={inputMode}
         progress={progress}
         canUndo
         canRestart
@@ -102,6 +108,14 @@ describe("PearlLoopPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
+    });
+
+    test("×を付ける切り替えをオフで見せ、押すと切り替えを通知すること", () => {
+      const toggle = screen.getByRole("button", { name: "×を付ける" });
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(callbacks.onToggleCrossInput).toHaveBeenCalledOnce();
     });
 
     test("戻るボタンでゲームのホームへの移動を通知すること", () => {
@@ -136,17 +150,37 @@ describe("PearlLoopPlay", () => {
     });
   });
 
+  describe("×を付ける切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", { inputMode: "cross" });
+    });
+
+    test("オンの姿で見せること", () => {
+      const toggle = screen.getByRole("button", { name: "×を付ける" });
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+
   describe("クリア演出の途中の場合", () => {
     beforeEach(() => {
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true })),
       );
-      renderPlay("clearing", result);
+      renderPlay("clearing", { playResult: result });
     });
 
     afterEach(() => {
       vi.unstubAllGlobals();
+    });
+
+    test("×を付ける切り替えを押せなくすること", () => {
+      const toggle = screen.getByRole<HTMLButtonElement>("button", {
+        name: "×を付ける",
+      });
+
+      expect(toggle.disabled).toBe(true);
     });
 
     test("画面を押すと演出を飛ばすこと", () => {
@@ -161,7 +195,7 @@ describe("PearlLoopPlay", () => {
 
   describe("結果の場合", () => {
     beforeEach(() => {
-      renderPlay("result", result);
+      renderPlay("result", { playResult: result });
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
     });
 

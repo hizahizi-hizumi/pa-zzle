@@ -5,9 +5,9 @@ import type {
   PearlLoopBoard,
   PearlLoopPearl,
 } from "@/games/pearl-loop/puzzle/board";
-import {
-  createEmptyPearlLoopEdgeStates,
-  type PearlLoopEdgeStates,
+import type {
+  PearlLoopEdgeState,
+  PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { getPearlLoopEdgeCells } from "@/games/pearl-loop/puzzle/grid";
 import { findPearlLoopOnlyLoop } from "@/games/pearl-loop/puzzle/loop";
@@ -22,9 +22,16 @@ import {
   PEARL_RADIUS,
 } from "@/games/pearl-loop/ui/board/board-geometry";
 import { useChangeResponse } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-change-response";
+import { useSettledLoops } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-settled-loops";
+import { useThreadErased } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-erased";
 import { useThreadGrowth } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-growth";
 import { playPearlClear } from "@/games/pearl-loop/ui/board/play-pearl-clear";
 import {
+  rimTimingClassName,
+  stateMarkTimingClassName,
+} from "@/games/pearl-loop/ui/board/state-mark-timing";
+import {
+  getLink,
   getThreadPath,
   listThreadTrails,
   type ThreadTrail,
@@ -34,6 +41,7 @@ import {
   recedeIntoGround,
 } from "@/games/pearl-loop/ui/pearl-colors";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 /**
  * - `clearing`: 完成した輪と真珠だけを残す、クリア演出の途中
@@ -46,38 +54,44 @@ export type PearlLoopBoardStage =
   | "finished-loop"
   | "completed";
 
+/** 今のマウスの位置で操作を終えると、`edge` の境目が `state` になること。 */
+export type PearlLoopEdgePreview = { edge: number; state: PearlLoopEdgeState };
+
 type PearlLoopFigureProps = {
   board: PearlLoopBoard;
   edgeStates: PearlLoopEdgeStates;
-  /** なぞっている途中で、離すと消える糸。 */
-  erasingEdges: readonly number[];
   status: PearlLoopBoardStatus;
   stage: PearlLoopBoardStage;
-  /** 押すと変わる境目。 */
-  highlightedEdge: number | null;
+  preview: PearlLoopEdgePreview | null;
   focusedCell: number | null;
   onClearAnimationComplete: () => void;
 };
 
 /** マスの一辺を 1 とした寸法。 */
 const CELL_DOT_RADIUS = 0.048;
-const THREAD_WIDTH = 0.13;
-const PEARL_SHINE_PATH = "M-0.196 -0.091A0.216 0.216 0 0 1 -0.091 -0.196";
-const PEARL_SHINE_WIDTH = 0.055;
+const THREAD_WIDTH = 0.1;
+const PEARL_SHINE_PATH = "M-0.145 -0.067A0.16 0.16 0 0 1 -0.067 -0.145";
+const PEARL_SHINE_WIDTH = 0.04;
 /** 黒い真珠の縁取りも1本の輪に見えるよう、真珠との間に背景をのぞかせる。 */
 const rims = {
-  satisfied: { radius: 0.387, width: 0.05 },
+  satisfied: { radius: 0.302, width: 0.05 },
   /** 決まりに合った縁取りと明るさが近いので、太さでも見分けられるようにする。 */
-  broken: { radius: 0.3925, width: 0.065 },
+  broken: { radius: 0.3075, width: 0.065 },
 } as const;
 const BRANCHING_DOT_RADIUS = 0.15;
 /** 隣り合う真珠の赤い縁取りにも触れない長さ。 */
 const CROSS_REACH = 0.07;
-/** 押すと消える物を、残して見せる濃さ。 */
-const ERASE_PREVIEW_OPACITY = 0.4;
+/** 押すと消える物を、残して見せる濃さ。糸は、代わりに付く×が見えるよう、×より薄くする。 */
+const LEAVING_THREAD_OPACITY = 0.2;
+const LEAVING_CROSS_OPACITY = 0.4;
+/** 押すと出る物を、先に見せる濃さ。 */
+const ARRIVING_THREAD_OPACITY = 0.4;
+const ARRIVING_CROSS_OPACITY = 0.45;
+/** 薄く残した糸に重なっても見える濃さ。 */
+const ARRIVING_CROSS_ON_THREAD_OPACITY = 0.8;
 const ERASE_VEIL_REACH = 0.2;
 /** 真珠の縁に掛からない長さ。 */
-const ERASE_VEIL_REACH_TO_PEARL = 0.075;
+const ERASE_VEIL_REACH_TO_PEARL = 0.15;
 const FOCUS_INSET = 0.05;
 const FOCUS_WIDTH = 0.05;
 /** 完成した輪の真ん中に通す光。 */
@@ -100,13 +114,22 @@ const pearlAppearances = {
   },
 } as const satisfies Record<PearlLoopPearl, object>;
 
+function listLoopLinks(loops: readonly (readonly number[])[]): Set<string> {
+  return new Set(
+    loops.flatMap((cells) =>
+      cells.map((cell, index) =>
+        getLink(cell, cells[(index + 1) % cells.length] ?? cell),
+      ),
+    ),
+  );
+}
+
 export function PearlLoopFigure({
   board,
   edgeStates,
-  erasingEdges,
   status,
   stage,
-  highlightedEdge,
+  preview,
   focusedCell,
   onClearAnimationComplete,
 }: PearlLoopFigureProps) {
@@ -132,7 +155,7 @@ export function PearlLoopFigure({
     trails,
     settled,
   );
-  useChangeResponse(figureRef, { board, edgeStates, erasingEdges, status });
+  useChangeResponse(figureRef, { board, edgeStates });
 
   useLayoutEffect(() => {
     if (!clearing || figureRef.current === null) {
@@ -146,27 +169,30 @@ export function PearlLoopFigure({
     });
   }, [board, clearing, lastDrawnRef, loopCells, onClearAnimationComplete]);
 
-  const finishedLoopCells = new Set(findPearlLoopFinishedLoop(status));
+  const threadErased = useThreadErased(edgeStates);
+  const shownThreads = { board, edgeStates, threadErased };
+  const finishedLoop = findPearlLoopFinishedLoop(status);
+  const finishedLinks = listLoopLinks(
+    useSettledLoops(finishedLoop === null ? [] : [finishedLoop], shownThreads),
+  );
   // 残った糸へ目が行くよう、でき上がった輪の側を退かせる。
-  const loopReceded = finishedLoopCells.size > 0;
-  // 輪の外に糸が残っているだけの輪は、全部の真珠を通っているので赤くしない。
-  const violatedLoopCells = new Set(
-    status.prematureLoops.flatMap(({ cells, reason }) =>
-      reason === "missed-pearl" ? cells : [],
+  const loopReceded = finishedLinks.size > 0;
+  const violatedLinks = listLoopLinks(
+    useSettledLoops(
+      // 輪の外に糸が残っているだけの輪は、全部の真珠を通っているので赤くしない。
+      status.prematureLoops.flatMap(({ cells, reason }) =>
+        reason === "missed-pearl" ? [cells] : [],
+      ),
+      shownThreads,
     ),
   );
-  const highlightedState =
-    highlightedEdge === null ? null : (edgeStates[highlightedEdge] ?? null);
-  const erasingTrails = listThreadTrails(
-    board,
-    erasingEdges.reduce(
-      (states, edge) => states.with(edge, "thread"),
-      createEmptyPearlLoopEdgeStates(board),
-    ),
-  );
-  const threadedCells = new Set(
-    [...trails, ...erasingTrails].flatMap(({ cells }) => cells),
-  );
+  const previewedState =
+    preview === null ? null : (edgeStates[preview.edge] ?? null);
+  const changing = preview !== null && preview.state !== previewedState;
+  const arrivingState = changing ? preview.state : null;
+  const leavingState = changing ? previewedState : null;
+  const threadedCells = new Set(trails.flatMap(({ cells }) => cells));
+  const branchingCells = new Set(status.branchingCells);
   const recededThreadColor = recedeIntoGround(THREAD_COLOR, 40);
   const pearls = board.pearls.flatMap((pearl, cell) => {
     if (pearl === null) {
@@ -196,9 +222,11 @@ export function PearlLoopFigure({
   }
 
   function renderTrail(trail: ThreadTrail) {
-    const [start = -1] = trail.cells;
-    const violated = trail.closed && violatedLoopCells.has(start);
-    const loose = loopReceded && !finishedLoopCells.has(start);
+    // 糸は枝分かれで区切ってあるので、始めの1本が輪の糸なら、残りも輪の糸である。
+    const [start = -1, next = -1] = trail.cells;
+    const link = getLink(start, next);
+    const violated = violatedLinks.has(link);
+    const loose = loopReceded && !finishedLinks.has(link);
     const cells = trail.cells.join(" ");
     return (
       <g
@@ -219,20 +247,27 @@ export function PearlLoopFigure({
     );
   }
 
-  function renderRim({ cell, x, y, state }: (typeof pearls)[number]) {
-    if (state === "pending" || settled) {
-      return null;
-    }
-    const { radius, width } = rims[state];
+  function renderRim(
+    { cell, x, y, state }: (typeof pearls)[number],
+    rimState: keyof typeof rims,
+  ) {
+    const { radius, width } = rims[rimState];
+    const shown = state === rimState;
+    // 糸を足して外れる合った縁取りは、赤が出るまで残す。仕上がった盤面では、× へ進む途中ではないので待たない。
+    const waiting =
+      stage === "playing" &&
+      (shown || (rimState === "satisfied" && !threadErased));
     return (
       <circle
-        data-rim={cell}
-        data-clear-fade
+        key={rimState}
+        data-rim={shown ? cell : undefined}
+        data-marked={waiting ? "" : undefined}
+        data-clear-fade={shown || undefined}
         cx={x}
         cy={y}
         r={radius}
         stroke={
-          state === "broken"
+          rimState === "broken"
             ? VIOLATION_COLOR
             : loopReceded
               ? recededThreadColor
@@ -240,19 +275,24 @@ export function PearlLoopFigure({
         }
         strokeWidth={width}
         fill="none"
-        className="origin-center [transform-box:fill-box]"
+        className={cn(
+          "origin-center [transform-box:fill-box]",
+          rimTimingClassName,
+          shown ? "opacity-100" : "opacity-0 motion-safe:scale-[0.79]",
+        )}
       />
     );
   }
 
-  function renderCross(edge: number, preview: boolean) {
+  function renderCross(edge: number, arriving: boolean) {
     const { x, y } = getEdgeCenter(board, edge);
-    const erasing = !preview && edge === highlightedEdge;
+    const erasing =
+      !arriving && leavingState === "cross" && edge === preview?.edge;
     return (
       <path
         key={edge}
-        data-cross={preview ? undefined : edge}
-        data-cross-preview={preview ? edge : undefined}
+        data-cross={arriving ? undefined : edge}
+        data-cross-preview={arriving ? edge : undefined}
         data-erase-preview={erasing ? edge : undefined}
         d={`M${x - CROSS_REACH} ${y - CROSS_REACH}L${x + CROSS_REACH} ${y + CROSS_REACH}M${x + CROSS_REACH} ${y - CROSS_REACH}L${x - CROSS_REACH} ${y + CROSS_REACH}`}
         className={playPartStyles.mark}
@@ -262,7 +302,15 @@ export function PearlLoopFigure({
             : undefined
         }
         strokeLinecap="round"
-        opacity={preview ? 0.45 : erasing ? ERASE_PREVIEW_OPACITY : undefined}
+        opacity={
+          arriving
+            ? leavingState === "thread"
+              ? ARRIVING_CROSS_ON_THREAD_OPACITY
+              : ARRIVING_CROSS_OPACITY
+            : erasing
+              ? LEAVING_CROSS_OPACITY
+              : undefined
+        }
       />
     );
   }
@@ -291,7 +339,7 @@ export function PearlLoopFigure({
         x2={to.x}
         y2={to.y}
         strokeWidth={THREAD_WIDTH}
-        opacity={1 - ERASE_PREVIEW_OPACITY}
+        opacity={1 - LEAVING_THREAD_OPACITY}
         className="stroke-play-ground"
       />
     );
@@ -331,17 +379,19 @@ export function PearlLoopFigure({
           })}
         </g>
       )}
-      <g strokeWidth={THREAD_WIDTH} strokeLinecap="round" fill="none">
+      <g strokeWidth={THREAD_WIDTH} strokeLinecap="square" fill="none">
         <g data-vanishing stroke={THREAD_COLOR} />
-        <g stroke={THREAD_COLOR} opacity={ERASE_PREVIEW_OPACITY}>
-          {erasingTrails.map((trail) => (
-            <path
-              key={trail.cells.join(" ")}
-              data-erasing={trail.cells.join(" ")}
-              d={getTrailPath(trail)}
-            />
-          ))}
-        </g>
+        {preview !== null && arrivingState === "thread" && (
+          <path
+            data-thread-preview={preview.edge}
+            d={getTrailPath({
+              cells: getPearlLoopEdgeCells(board, preview.edge),
+              closed: false,
+            })}
+            stroke={THREAD_COLOR}
+            opacity={ARRIVING_THREAD_OPACITY}
+          />
+        )}
         {trails.map(renderTrail)}
         {loopCells.length > 0 && (
           <path
@@ -354,23 +404,32 @@ export function PearlLoopFigure({
           />
         )}
       </g>
-      {highlightedEdge !== null &&
-        highlightedState === "thread" &&
-        renderEraseVeil(highlightedEdge)}
+      {preview !== null &&
+        leavingState === "thread" &&
+        renderEraseVeil(preview.edge)}
       {/* 真珠の上の枝分かれは、赤い縁取りが示す。 */}
-      {status.branchingCells
-        .filter((cell) => board.pearls[cell] === null)
-        .map((cell) => ({ cell, ...getCellCenter(board, cell) }))
-        .map(({ cell, x, y }) => (
+      {board.pearls.map(function renderBranchingDot(pearl, cell) {
+        if (pearl !== null) {
+          return null;
+        }
+        const { x, y } = getCellCenter(board, cell);
+        const branching = branchingCells.has(cell);
+        return (
           <circle
-            key={cell}
-            data-branching={cell}
+            key={`${x} ${y}`}
+            data-branching={branching ? cell : undefined}
+            data-marked={branching ? "" : undefined}
             cx={x}
             cy={y}
             r={BRANCHING_DOT_RADIUS}
             fill={VIOLATION_COLOR}
+            className={cn(
+              stateMarkTimingClassName,
+              branching ? "opacity-100" : "opacity-0",
+            )}
           />
-        ))}
+        );
+      })}
       {pearls.map((pearl) => (
         <g
           key={pearl.cell}
@@ -378,7 +437,10 @@ export function PearlLoopFigure({
           data-pearl-state={pearl.state}
           className="origin-center [transform-box:fill-box]"
         >
-          {renderRim(pearl)}
+          {!settled && [
+            renderRim(pearl, "satisfied"),
+            renderRim(pearl, "broken"),
+          ]}
           <circle
             cx={pearl.x}
             cy={pearl.y}
@@ -395,9 +457,9 @@ export function PearlLoopFigure({
           />
         </g>
       ))}
-      {highlightedEdge !== null &&
-        highlightedState === null &&
-        renderCross(highlightedEdge, true)}
+      {preview !== null &&
+        arrivingState === "cross" &&
+        renderCross(preview.edge, true)}
       {!settled && stage !== "finished-loop" && (
         <g data-clear-fade>
           {edgeStates.map((state, edge) =>

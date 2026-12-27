@@ -11,6 +11,10 @@ import type {
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
+import type {
+  PearlLoopCycleDirection,
+  PearlLoopInputMode,
+} from "@/games/pearl-loop/puzzle/transitions";
 import {
   getBoardAspectRatio,
   getBoardToPearlWidthRatio,
@@ -20,6 +24,7 @@ import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import { PearlLoopCrossInputToggle } from "@/games/pearl-loop/ui/PearlLoopCrossInputToggle";
 import { PearlLoopGround } from "@/games/pearl-loop/ui/PearlLoopGround";
 import { pearlLoopGroundDesign } from "@/games/pearl-loop/ui/pearl-loop-ground-design";
 import { PearlLoopResultScreen } from "@/games/pearl-loop/ui/result/PearlLoopResultScreen";
@@ -41,13 +46,12 @@ type PearlLoopPlayProps = GamePlayScreenProps<
     edgeStates: PearlLoopEdgeStates;
     boardOrigin: PearlLoopBoardOrigin;
     boardStatus: PearlLoopBoardStatus;
-    erasingEdges: readonly number[];
-    onTapEdge: (edge: number) => void;
-    onCycleEdge: (edge: number) => void;
+    inputMode: PearlLoopInputMode;
+    onToggleCrossInput: () => void;
+    onCycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
     onBeginStroke: (cell: number) => void;
     onMoveStroke: (cell: number) => void;
     onEndStroke: () => void;
-    onCancelStroke: () => void;
   };
 
 const stageByProgress = {
@@ -55,6 +59,10 @@ const stageByProgress = {
   clearing: "clearing",
   result: "completed",
 } as const satisfies Record<GameProgress, PearlLoopBoardStage>;
+
+/** 箱の幅からは `px-6` の左右の合計（3rem）を、箱の高さからは、操作の並びの高さ（`h-12` の 3rem）とその上下の余白を引いて求める。 */
+const BOARD_WIDTH =
+  "min((100cqw - 3rem) * var(--board-width-ratio), (100cqh - 13.5px - 3rem - var(--spacing-play-controls)) * var(--board-aspect-ratio), 40rem)";
 
 export function PearlLoopPlay({
   difficulty,
@@ -66,15 +74,14 @@ export function PearlLoopPlay({
   edgeStates,
   boardOrigin,
   boardStatus,
-  erasingEdges,
+  inputMode,
   canUndo,
   canRestart,
-  onTapEdge,
+  onToggleCrossInput,
   onCycleEdge,
   onBeginStroke,
   onMoveStroke,
   onEndStroke,
-  onCancelStroke,
   onUndo,
   onRestart,
   onReplay,
@@ -122,36 +129,46 @@ export function PearlLoopPlay({
         />
       )}
     >
-      <div className="relative flex min-h-0 flex-1 flex-col">
-        {/* 盤の外まで広げた押せる範囲を、見出しと待ったのボタンに重ねないために切り取る。 */}
-        <main
-          // 盤の絵の余白が入るだけ、見出しの下の空きへ広げる。
-          className="-mt-[8.5px] flex min-h-0 flex-1 items-center justify-center overflow-clip px-6 [container-type:size]"
-        >
+      {/* 操作の左右の端を盤にそろえるため、どちらも盤の幅を測れる1つの箱に入れる。 */}
+      <div
+        // 盤の絵の余白が入るだけ、見出しの下の空きへ広げる。
+        className="relative -mt-[8.5px] flex min-h-0 flex-1 flex-col items-center [container-type:size]"
+        style={boardStyle}
+      >
+        {/* 盤の外まで広げた押せる範囲を、見出しと盤の下の操作に重ねないために切り取る。 */}
+        <main className="flex min-h-0 w-full flex-1 items-center justify-center overflow-clip px-6">
           <div
             // 端のマスの真珠の縁を、画面の左右の余白にそろえる。
-            className="aspect-(--board-aspect-ratio) w-[min(100cqw*var(--board-width-ratio),100cqh*var(--board-aspect-ratio),40rem)] shrink-0"
-            style={boardStyle}
+            className="aspect-(--board-aspect-ratio) shrink-0"
+            style={{ width: BOARD_WIDTH }}
           >
             <PearlLoopBoard
               board={board}
               edgeStates={edgeStates}
               status={boardStatus}
               stage={stageByProgress[progress]}
-              erasingEdges={erasingEdges}
+              inputMode={inputMode}
               interactionDisabled={progress !== "playing"}
-              onTapEdge={onTapEdge}
               onCycleEdge={onCycleEdge}
               onBeginStroke={onBeginStroke}
               onMoveStroke={onMoveStroke}
               onEndStroke={onEndStroke}
-              onCancelStroke={onCancelStroke}
               onClearAnimationComplete={onClearAnimationComplete}
             />
           </div>
         </main>
-        <footer className="flex shrink-0 justify-center px-4 pt-[13.5px] pb-play-controls">
+        <footer
+          className="mt-[13.5px] mb-play-controls flex h-12 shrink-0 items-center justify-between"
+          style={{ width: `calc(${BOARD_WIDTH} / var(--board-width-ratio))` }}
+        >
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          <div className="w-1/3 min-w-24">
+            <PearlLoopCrossInputToggle
+              inputMode={inputMode}
+              disabled={progress !== "playing"}
+              onToggle={onToggleCrossInput}
+            />
+          </div>
         </footer>
         {progress === "clearing" && (
           <ClearSkipButton onSkip={onClearAnimationComplete} />

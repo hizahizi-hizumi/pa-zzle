@@ -47,7 +47,7 @@ describe("listThreadTrails", () => {
 });
 
 describe("getThreadPath", () => {
-  test("曲がる所を、角の手前から丸く描くこと", () => {
+  test("曲がる所を、直角に描くこと", () => {
     const path = getThreadPath(
       [
         { x: 0.5, y: 0.5 },
@@ -57,7 +57,7 @@ describe("getThreadPath", () => {
       false,
     );
 
-    expect(path).toBe("M0.5 0.5L1.26 0.5Q1.5 0.5 1.5 0.74L1.5 1.5");
+    expect(path).toBe("M0.5 0.5L1.5 0.5L1.5 1.5");
   });
 
   test("輪は、始まりの継ぎ目を角に置かずに閉じること", () => {
@@ -71,8 +71,6 @@ describe("getThreadPath", () => {
       true,
     );
 
-    expect(path).toBe(
-      "M0.5 0L0.76 0Q1 0 1 0.24L1 0.76Q1 1 0.76 1L0.24 1Q0 1 0 0.76L0 0.24Q0 0 0.24 0Z",
-    );
+    expect(path).toBe("M0.5 0L1 0L1 1L0 1L0 0Z");
   });
 });

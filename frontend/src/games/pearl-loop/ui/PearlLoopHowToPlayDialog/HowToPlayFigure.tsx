@@ -45,12 +45,10 @@ export function HowToPlayFigure({
           status={inspectPearlLoopBoard(board, edgeStates)}
           stage={stage}
           interactionDisabled
-          onTapEdge={ignoreFigureOperation}
           onCycleEdge={ignoreFigureOperation}
           onBeginStroke={ignoreFigureOperation}
           onMoveStroke={ignoreFigureOperation}
           onEndStroke={ignoreFigureOperation}
-          onCancelStroke={ignoreFigureOperation}
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </div>
