@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { SettingsLink } from "@/app/navigation/SettingsLink";
+import { BrandMark } from "@/components/BrandMark";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import { Button } from "@/components/ui/button";
 import type { Path } from "@/router";
@@ -70,23 +71,18 @@ export function GameSelectionGallery({
       <p role="status" className="sr-only">
         {foundGames !== null && `${foundGames.length}件`}
       </p>
-      {searchText === null ? (
-        <header className="game-selection__header">
-          <div className="game-selection__actions">
-            <Link to={recordsTo} className="game-selection__records">
-              記録
-            </Link>
-            <SettingsLink touchTarget="expanded-right" />
-          </div>
-        </header>
-      ) : (
-        <GameSearchForm
-          text={searchText}
-          inputRef={searchInputRef}
-          onChange={setSearchText}
-          onClose={closeSearch}
-        />
-      )}
+      <header className="game-selection__upper-wall">
+        {searchText === null ? (
+          <BrandMark />
+        ) : (
+          <GameSearchForm
+            text={searchText}
+            inputRef={searchInputRef}
+            onChange={setSearchText}
+            onClose={closeSearch}
+          />
+        )}
+      </header>
       {foundGames === null ? (
         <GameSelectionCarousel
           games={games}
@@ -97,17 +93,25 @@ export function GameSelectionGallery({
         <GameSearchResults games={foundGames} />
       )}
       {searchText === null && (
-        <div className="game-selection__search-region">
+        <div className="game-selection__actions">
           <Button
             ref={searchEntryRef}
             type="button"
-            variant="field"
-            size="field"
+            variant="bare"
+            size="icon"
+            touchTarget="expanded"
+            aria-label="パズルを探す"
+            title="パズルを探す"
+            // 並ぶ3つのうち、この画面で遊ぶゲームを選ぶのに使うのは検索だけなので、ほかの2つより濃くする。
+            className="text-foreground"
             onClick={openSearch}
           >
-            <SearchIcon aria-hidden="true" strokeWidth={1.75} />
-            パズルを探す
+            <SearchIcon className="size-4.5" aria-hidden="true" />
           </Button>
+          <Button asChild variant="bare" size="compact" touchTarget="expanded">
+            <Link to={recordsTo}>記録</Link>
+          </Button>
+          <SettingsLink />
         </div>
       )}
     </section>

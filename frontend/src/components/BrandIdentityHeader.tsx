@@ -4,6 +4,7 @@ import { Link } from "@/router";
 
 type BrandIdentityHeaderProps = {
   linkToHome?: boolean;
+  showsBrand?: boolean;
   size?: "compact" | "regular";
   pinned?: boolean;
   seeThrough?: boolean;
@@ -26,11 +27,19 @@ const brandMarkSize = {
 
 export function BrandIdentityHeader({
   linkToHome = false,
+  showsBrand = true,
   size = "compact",
   pinned = false,
   seeThrough = false,
 }: BrandIdentityHeaderProps) {
   const brandMark = <BrandMark size={brandMarkSize[size]} />;
+  const brand = linkToHome ? (
+    <Link to="/" aria-label="pa-zzle パズル選択" className="flex">
+      {brandMark}
+    </Link>
+  ) : (
+    brandMark
+  );
 
   return (
     <header
@@ -45,18 +54,7 @@ export function BrandIdentityHeader({
         seeThrough && "z-50 bg-clip-text",
       )}
     >
-      {linkToHome ? (
-        <Link
-          to="/"
-          aria-label="pa-zzle パズル選択"
-          className="flex"
-          data-screen-shared="brand"
-        >
-          {brandMark}
-        </Link>
-      ) : (
-        brandMark
-      )}
+      {showsBrand && brand}
     </header>
   );
 }

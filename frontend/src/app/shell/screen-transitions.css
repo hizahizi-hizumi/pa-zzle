@@ -42,10 +42,6 @@
   & [data-screen-shared="controls"] {
     view-transition-name: screen-controls;
   }
-  /* ロゴは2つの画面で位置と大きさが違うので、二重に見せずに動かす。 */
-  & [data-screen-shared="brand"] {
-    view-transition-name: screen-brand;
-  }
   & [data-shelf-side] {
     view-transition-name: var(--shelf-spine-name);
   }
@@ -74,10 +70,6 @@
 :root[data-screen-transition]::view-transition-group(screen-silhouette) {
   z-index: 4;
 }
-:root[data-screen-transition]::view-transition-group(screen-brand) {
-  z-index: 5;
-}
-:root[data-screen-transition]::view-transition-group(screen-brand),
 :root[data-screen-transition]::view-transition-group(screen-silhouette) {
   animation-duration: var(--screen-book-duration);
   animation-timing-function: var(--screen-book-ease);
