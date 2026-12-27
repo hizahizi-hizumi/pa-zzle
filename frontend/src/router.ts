@@ -8,6 +8,7 @@ export type Path =
   | `/about`
   | `/about/licenses`
   | `/puzzles/:game/how-to`
+  | `/puzzles/:game/performance`
   | `/puzzles/:game/result/:recordId`
   | `/puzzles/:game/tutorial`
   | `/puzzles/bridges`
@@ -76,6 +77,7 @@ export type Path =
 
 export type Params = {
   '/puzzles/:game/how-to': { game: string }
+  '/puzzles/:game/performance': { game: string }
   '/puzzles/:game/result/:recordId': { game: string; recordId: string }
   '/puzzles/:game/tutorial': { game: string }
   '/puzzles/bridges/play/:problemId': { problemId: string }

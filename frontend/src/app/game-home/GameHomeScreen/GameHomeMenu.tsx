@@ -16,7 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export type GameHomeMenuItem = "howToPlay" | GameHomeLayer;
+export type GameHomeMenuItem = "howToPlay" | "performance" | GameHomeLayer;
 
 type GameHomeMenuProps = {
   buttonRef: RefObject<HTMLButtonElement | null>;

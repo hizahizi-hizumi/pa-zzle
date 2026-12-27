@@ -17,7 +17,6 @@ import {
   GameHomeMenu,
   type GameHomeMenuItem,
 } from "@/app/game-home/GameHomeScreen/GameHomeMenu";
-import { GameHomePerformance } from "@/app/game-home/GameHomeScreen/GameHomePerformance";
 import {
   type GameLevelCard,
   GameLevelCards,
@@ -47,6 +46,7 @@ import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zuka
 import { countZukanLevelMosaicColumns } from "@/app/game-home/GameHomeScreen/zukan-level-mosaic";
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
+import { openGamePerformance } from "@/app/navigation/performance-navigation";
 import { useReturnedView } from "@/app/navigation/returned-view";
 import { playPlayStartSound } from "@/components/app-decision-sound";
 import type {
@@ -55,8 +55,6 @@ import type {
 } from "@/components/problem-features";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import type { PlayRecord } from "@/features/records/play-record";
-import type { PlayRecordDisplayDefinition } from "@/features/records/ui/play-record-display";
 import { getZukanNumberDigitCount } from "@/features/zukan/ui/zukan-number-format";
 import { getZukanPiecePath } from "@/features/zukan/ui/zukan-piece-shape";
 import {
@@ -121,12 +119,9 @@ export type GameHomeScreenProps = {
     problem: ZukanProblem,
   ) => ReadonlyMap<string, ProblemFeatureValue> | null;
 
-  records: readonly PlayRecord[];
-
   initialFilterConditions?: ZukanFilterConditions;
 
   initialRevealedDifficulties?: readonly DifficultyLevel[];
-  playRecordDisplay: PlayRecordDisplayDefinition;
 };
 
 export type GameHomeScreenInitialStateProps = Pick<
@@ -333,8 +328,6 @@ export function GameHomeScreen({
   onLevelChangesShown,
   featureAxes,
   findProblemFeatureValues,
-  records,
-  playRecordDisplay,
   initialFilterConditions,
   initialRevealedDifficulties,
 }: GameHomeScreenProps) {
@@ -730,6 +723,10 @@ export function GameHomeScreen({
       );
       return;
     }
+    if (item === "performance") {
+      openGamePerformance(navigate, gameId, openDifficulty);
+      return;
+    }
     if (item === "filter") {
       handleFilterOpenChange(true);
       return;
@@ -860,14 +857,6 @@ export function GameHomeScreen({
             onOpenChange={handleFilterOpenChange}
             anchorRef={menuButtonRef}
             onConditionsChange={handleFilterConditionsChange}
-          />
-          <GameHomePerformance
-            allRecords={records}
-            playRecordDisplay={playRecordDisplay}
-            difficulty={openDifficulty}
-            open={openLayer === "performance"}
-            onOpenChange={(open) => changeLayerOpen("performance", open)}
-            anchorRef={menuButtonRef}
           />
 
           <Tabs

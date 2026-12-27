@@ -30,21 +30,22 @@ afterEach(() => {
 });
 
 describe("useReturnedView", () => {
-  describe.each(["/settings", "/settings/random"])(
-    "%s から戻った場合",
-    (path) => {
-      beforeEach(async () => {
-        await act(() => router.navigate(path));
-      });
+  describe.each([
+    "/settings",
+    "/settings/random",
+    "/puzzles/nanpure/performance",
+  ])("%s から戻った場合", (path) => {
+    beforeEach(async () => {
+      await act(() => router.navigate(path));
+    });
 
-      test("離れたときの値を返すこと", async () => {
-        await goBackInBrowser(router);
-        const view = await screen.findByText(/^位置/);
+    test("離れたときの値を返すこと", async () => {
+      await goBackInBrowser(router);
+      const view = await screen.findByText(/^位置/);
 
-        expect(view.textContent).toBe("位置：120");
-      });
-    },
-  );
+      expect(view.textContent).toBe("位置：120");
+    });
+  });
 
   describe("プレイから戻った場合", () => {
     beforeEach(async () => {

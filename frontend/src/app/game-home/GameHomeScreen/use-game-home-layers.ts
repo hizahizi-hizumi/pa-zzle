@@ -1,6 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 
-export type GameHomeLayer = "legend" | "filter" | "performance";
+export type GameHomeLayer = "legend" | "filter";
 
 export type GameHomeLayerControl = {
   open: boolean;

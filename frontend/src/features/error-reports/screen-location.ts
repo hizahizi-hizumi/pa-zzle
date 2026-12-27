@@ -6,6 +6,7 @@ const gameScreens = {
   "how-to": "how-to",
   tutorial: "tutorial",
   result: "result",
+  performance: "performance",
 } as const;
 
 function isGameScreen(segment: string): segment is keyof typeof gameScreens {

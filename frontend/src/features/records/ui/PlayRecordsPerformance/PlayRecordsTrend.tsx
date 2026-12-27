@@ -18,6 +18,7 @@ import {
   NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
+import { WallLabel } from "@/components/WallLabel";
 import type { PlayRecord } from "@/features/records/play-record";
 import { getPlayRecordMetricValue } from "@/features/records/play-record-definition";
 import { formatPlayedAt } from "@/features/records/ui/format-played-at";
@@ -94,7 +95,7 @@ export function PlayRecordsTrend({
   const valueAxis = getTrendValueAxis(axisValues, metric.axis);
 
   return (
-    <div>
+    <WallLabel>
       <div className="mb-3 flex justify-end">
         <NativeSelect
           size="sm"
@@ -112,6 +113,7 @@ export function PlayRecordsTrend({
 
       <ChartContainer
         config={chartConfig}
+        size="capped"
         role="img"
         aria-label={`${metric.label}の推移`}
       >
@@ -165,6 +167,6 @@ export function PlayRecordsTrend({
           />
         </LineChart>
       </ChartContainer>
-    </div>
+    </WallLabel>
   );
 }

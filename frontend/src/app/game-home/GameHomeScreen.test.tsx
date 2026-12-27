@@ -7,7 +7,14 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import {
+  createBrowserRouter,
+  MemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+  useLocation,
+} from "react-router";
 import {
   _private,
   GameHomeScreen,
@@ -33,11 +40,9 @@ import {
   type ZukanProblemChange,
 } from "@/features/zukan/zukan-last-viewed";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
-import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
-import { createNanpureProblemIdentity } from "@/games/nanpure/problem/problem";
-import { nanpurePlayRecordDisplay } from "@/games/nanpure/ui/play-record-display";
 import type { ProblemId } from "@/games/problem-id";
 import { afterScreenTransition } from "@/lib/screen-transition";
+import { goBackInBrowser } from "@/testing/browser-history";
 import { samplePictogram } from "@/testing/sample-pictogram";
 
 vi.mock("@/lib/screen-transition", async (importOriginal) => {
@@ -167,24 +172,39 @@ const findProblemFeatureValues = vi.fn(
     ]),
 );
 
-const playRecords = (["3", "3", "1"] as const).map((difficulty, index) =>
-  createNanpurePlayRecord({
-    difficulty,
-    problemIdentity: createNanpureProblemIdentity("naked-single", 41 + index),
-    startedAt: 1_000 + index * 100_000,
-    completedAt: 91_000 + index * 100_000,
-    result: {
-      elapsedMs: 90_000,
-      mistakeCount: index,
-      undoCount: 0,
-      restartCount: 0,
-    },
-  }),
-);
-
 function HowToPlayRouteFixture() {
   const location = useLocation();
   return <p>遊び方の画面：{location.state?.difficulty}</p>;
+}
+
+function PerformanceRouteFixture() {
+  const { search } = useLocation();
+  return <p>成績の画面：{search}</p>;
+}
+
+function createGameHomeScreen(
+  shownZukan: GameZukan,
+  changes: ZukanChanges = noZukanChanges,
+  initialSelectedProblemId: ProblemId | null = null,
+  initialStateProps: GameHomeScreenInitialStateProps = {},
+) {
+  return (
+    <GameHomeScreen
+      gameId="nanpure"
+      gameTitle="ナンプレ"
+      pictogram={samplePictogram}
+      zukan={shownZukan}
+      changes={changes}
+      initialSelectedProblemId={initialSelectedProblemId}
+      pickRandomProblemId={pickRandomProblemId}
+      onPlayProblem={onPlayProblem}
+      onLevelChangesShown={onLevelChangesShown}
+      describeProblem={describeProblem}
+      featureAxes={featureAxes}
+      findProblemFeatureValues={findProblemFeatureValues}
+      {...initialStateProps}
+    />
+  );
 }
 
 function createScreen(
@@ -198,29 +218,20 @@ function createScreen(
       <Routes>
         <Route
           path="/puzzles/nanpure"
-          element={
-            <GameHomeScreen
-              gameId="nanpure"
-              gameTitle="ナンプレ"
-              pictogram={samplePictogram}
-              zukan={shownZukan}
-              changes={changes}
-              initialSelectedProblemId={initialSelectedProblemId}
-              pickRandomProblemId={pickRandomProblemId}
-              onPlayProblem={onPlayProblem}
-              onLevelChangesShown={onLevelChangesShown}
-              describeProblem={describeProblem}
-              featureAxes={featureAxes}
-              findProblemFeatureValues={findProblemFeatureValues}
-              records={playRecords}
-              playRecordDisplay={nanpurePlayRecordDisplay}
-              {...initialStateProps}
-            />
-          }
+          element={createGameHomeScreen(
+            shownZukan,
+            changes,
+            initialSelectedProblemId,
+            initialStateProps,
+          )}
         />
         <Route
           path="/puzzles/nanpure/how-to"
           element={<HowToPlayRouteFixture />}
+        />
+        <Route
+          path="/puzzles/nanpure/performance"
+          element={<PerformanceRouteFixture />}
         />
       </Routes>
     </MemoryRouter>
@@ -632,23 +643,11 @@ describe("GameHomeScreen", () => {
       expect(tabStops).toEqual(["No.0005"]);
     });
 
-    test("成績を常には示さないこと", () => {
-      const performance = screen.queryByRole("dialog", { name: "成績" });
-
-      expect(performance).toBeNull();
-    });
-
-    test("メニューから成績を開くと、開いているレベルの自己ベストと推移を示すこと", async () => {
+    test("メニューから成績を選ぶと、開いているレベルの成績の画面へ移ること", async () => {
       openFromMenu("成績");
-      const performance = await screen.findByRole("dialog", { name: "成績" });
+      const performance = await screen.findByText("成績の画面：?level=3");
 
-      expect(within(performance).getByText("レベル 3")).toBeTruthy();
-      expect(
-        within(performance).getByRole("region", { name: "自己ベスト" }),
-      ).toBeTruthy();
-      expect(
-        within(performance).getByRole("combobox", { name: "推移する指標" }),
-      ).toBeTruthy();
+      expect(performance).toBeTruthy();
     });
 
     test("マスの見方を常には示さないこと", () => {
@@ -2606,6 +2605,72 @@ describe("listChangeStages", () => {
     );
 
     expect([...stages.keys()]).toEqual(["p-a"]);
+  });
+});
+
+describe("レベル 3で絞り込み、台紙を送ってから成績を開いて戻った場合", () => {
+  const scrollTop = 40;
+  let shownZukan: GameZukan;
+  let router: ReturnType<typeof createBrowserRouter>;
+
+  function ShownGameHome() {
+    return createGameHomeScreen(shownZukan);
+  }
+
+  function getSheetScroller(): HTMLElement | null {
+    let element = getSheet("レベル 3の問題").parentElement;
+    while (element && !/overflow-y-(auto|scroll)/.test(element.className)) {
+      element = element.parentElement;
+    }
+    return element;
+  }
+
+  beforeEach(async () => {
+    shownZukan = zukan;
+    window.history.replaceState(null, "", "/puzzles/nanpure");
+    router = createBrowserRouter([
+      { path: "/puzzles/nanpure", element: <ShownGameHome /> },
+      { path: "/puzzles/nanpure/performance", element: null },
+    ]);
+    render(<RouterProvider router={router} />);
+    openFromMenu("絞り込み");
+    chooseFilterOption(
+      await screen.findByRole("dialog", { name: "絞り込み" }),
+      "状態",
+      "未挑戦",
+    );
+    fireEvent.scroll(getSheetScroller()!, { target: { scrollTop } });
+    await act(() => router.navigate("/puzzles/nanpure/performance"));
+  });
+
+  afterEach(() => {
+    cleanup();
+    router.dispose();
+    window.history.replaceState(null, "", "/");
+  });
+
+  test("絞り込みの条件と台紙の位置を、離れたときのままにすること", async () => {
+    await goBackInBrowser(router);
+    const matchedCount = getShownMatchedCount();
+    const scroller = getSheetScroller();
+
+    expect(matchedCount).toBe("該当 1問");
+    expect(scroller?.scrollTop).toBe(scrollTop);
+  });
+
+  describe("成績を見ている間に、別のレベルの記録が届いた場合", () => {
+    beforeEach(() => {
+      shownZukan = { ...zukan, latestPlayedDifficulty: "5" };
+    });
+
+    test("離れたときのレベルを、絞り込んだまま開くこと", async () => {
+      await goBackInBrowser(router);
+      const openLevel = screen.getByRole("tab", { selected: true });
+      const matchedCount = getShownMatchedCount();
+
+      expect(openLevel.textContent).toMatch(/^レベル 3/);
+      expect(matchedCount).toBe("該当 1問");
+    });
   });
 });
 

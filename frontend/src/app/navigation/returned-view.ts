@@ -1,7 +1,11 @@
 import { useEffectEvent, useLayoutEffect, useState } from "react";
 import { matchPath, useLocation } from "react-router";
 
-const RETURNING_PATHS = ["/settings/*", "/about/*"];
+const RETURNING_PATHS = [
+  "/settings/*",
+  "/about/*",
+  "/puzzles/:game/performance",
+];
 
 // 履歴の1件ごとに持ち、同じ画面を新しく開いたときには使わない。
 const views = new Map<string, unknown>();
@@ -10,7 +14,7 @@ function isReturningScreen(pathname: string): boolean {
   return RETURNING_PATHS.some((path) => matchPath(path, pathname) !== null);
 }
 
-/** 設定を開いてからこの画面へ戻ったときに、離れたときに `readView` が返した値を返す。 */
+/** 設定か成績を開いてからこの画面へ戻ったときに、離れたときに `readView` が返した値を返す。 */
 export function useReturnedView<View>(readView: () => View): View | null {
   const { key } = useLocation();
   const [returnedView] = useState(

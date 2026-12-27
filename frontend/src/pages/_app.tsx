@@ -20,7 +20,7 @@ function isPagelessMatch(match: UIMatch | undefined): boolean {
   return match !== undefined && /^\d+(-\d+)*$/.test(match.id);
 }
 
-// ゲームのホームとプレイ画面はゲームごとにルートがあり、ルートの ID だけがゲームを表す。遊び方・チュートリアル・結果は全ゲームで1つのルートを使い、params がゲームを表す。
+// ゲームのホームとプレイ画面はゲームごとにルートがあり、ルートの ID だけがゲームを表す。遊び方・チュートリアル・成績・結果は全ゲームで1つのルートを使い、params がゲームを表す。
 function findMatchedGameId(match: UIMatch | undefined): string | undefined {
   const segment = /^puzzles\/([^/]+)\//.exec(match?.id ?? "")?.[1];
   return segment === "[game]" ? match?.params.game : segment;

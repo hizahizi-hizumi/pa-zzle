@@ -23,6 +23,7 @@ const screens = [
   "how-to",
   "tutorial",
   "result",
+  "performance",
   "records",
   "settings",
   "about",
