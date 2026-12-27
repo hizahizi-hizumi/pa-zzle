@@ -20,23 +20,23 @@ Repository Snapshot Artifactは対象refの最新HEADとSHAが一致するもの
 
 対象Snapshotと同じRepository Snapshot workflow runにある `repository-environment-<target>-<sha>.json` を取得する。`snapshot.sha` が対象refの最新HEADと一致することを確認し、`offline_dependencies.artifact_id` でOffline Dependenciesを取得する。過去のworkflow runから依存Artifactを探索しない。
 
-Offline Dependenciesを展開し、`manifest.env` の `INPUT_KEY` と環境マニフェストの `offline_dependencies.key`、対象Snapshotから計算したkeyが一致することを確認する。
+Offline Dependenciesの `manifest.env` の `INPUT_KEY` と環境マニフェストの `offline_dependencies.key`、対象Snapshotから計算したkeyが一致することを確認する。
 
 ```sh
 python3 .github/actions/offline-dependencies/scripts/artifact_state.py key --repo-root .
-cat /path/to/offline-dependencies/manifest.env
+tar --zstd -xOf /path/to/offline-dependencies.tar.zst ./manifest.env
 ```
 
-`frontend/node_modules` をOffline Dependenciesへ向ける。
+Offline Dependenciesの `node_modules` をリポジトリの直下に展開する。`node_modules/@pa-zzle/` のリンクは `node_modules` からの相対パスでリポジトリの `backend` と `shared` を指すため、別の場所に展開して `node_modules` ごとリンクすると切れる。
 
 ```sh
-ln -s /path/to/offline-dependencies/frontend/node_modules frontend/node_modules
+tar --zstd -xf /path/to/offline-dependencies.tar.zst -C . ./node_modules
 ```
 
 ## 2. Viteを起動する
 
 ```sh
-frontend/node_modules/.bin/vite \
+node_modules/.bin/vite \
   --config frontend/vite.chatgpt.config.ts \
   --host 127.0.0.1 \
   --port 3000 \

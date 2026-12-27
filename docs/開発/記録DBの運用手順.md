@@ -1,8 +1,8 @@
 # 記録の DB の運用手順
 
-本番の DB の記録を、人が SQL で消す・まとめる・集計する・書き出すときの手順。接続先、表の変え方、DB 全体を過去の時点に戻す手順は `frontend/README.md` の「API と記録の DB」に従う。
+本番の DB の記録を、人が SQL で消す・まとめる・集計する・書き出すときの手順。接続先、表の変え方、DB 全体を過去の時点に戻す手順は `backend/README.md` に従う。
 
-- SQL は `frontend/worker/operations/` に置く。コマンドは `frontend/` で実行する。
+- コマンドは `backend/` で実行する。
 - どのコマンドも本番の DB につながる。先に手元で試すときは、`--remote` を `--local` に変え、`bunx wrangler d1 migrations apply DB --local --env=production` で表を作る。
 - 集計と確認の SQL は `--file` で渡さない。本番では、結果の行が出ないため。
 - 書き出したファイルには全員の記録が入る。リポジトリが公開なので、リポジトリの外に置き、GitHub Actions では書き出さない。
@@ -10,7 +10,7 @@
 
 ## 書き出す
 
-月に1回と、消す・まとめる前に書き出す。表を変える前の書き出しは `frontend/README.md` の「表を変える」に従う。
+月に1回と、消す・まとめる前に書き出す。表を変える前の書き出しは `backend/README.md` の「表を変える」に従う。
 
 ```sh
 mkdir -p ~/pa-zzle-db
@@ -24,7 +24,7 @@ bunx wrangler d1 export DB --remote --env=production --output="$backup"
 
 ```sh
 user_id='<記録ID>'
-bunx wrangler d1 execute DB --remote --env=production --json --command="$(sed "s/{id}/$user_id/g" worker/operations/show-user.sql)"
+bunx wrangler d1 execute DB --remote --env=production --json --command="$(sed "s/{id}/$user_id/g" operations/show-user.sql)"
 ```
 
 - その利用者と、そこへまとめた利用者が返る。何も返らなければ、ID が違うか、もう消した利用者。
@@ -42,7 +42,7 @@ bunx wrangler d1 execute DB --remote --env=production --json --command="$(sed "s
 
    ```sh
    user_id='<消す利用者の id>'
-   bunx wrangler d1 execute DB --remote --env=production --command="$(sed "s/{id}/$user_id/g" worker/operations/delete-user.sql)"
+   bunx wrangler d1 execute DB --remote --env=production --command="$(sed "s/{id}/$user_id/g" operations/delete-user.sql)"
    ```
 
 5. 利用者をもう一度確かめ、何も返らないことを見る。
@@ -68,7 +68,7 @@ bunx wrangler d1 execute DB --remote --env=production --json --command="$(sed "s
    ```sh
    kept_id='<元の利用者の id>'
    duplicate_id='<新しい利用者の id>'
-   bunx wrangler d1 execute DB --remote --env=production --command="$(sed "s/{kept_id}/$kept_id/g; s/{duplicate_id}/$duplicate_id/g" worker/operations/merge-user.sql)"
+   bunx wrangler d1 execute DB --remote --env=production --command="$(sed "s/{kept_id}/$kept_id/g; s/{duplicate_id}/$duplicate_id/g" operations/merge-user.sql)"
    ```
 
 5. 1分ほど後に、同じコマンドをもう一度流す。1回目と重なった送信の分が、新しい利用者に残ることがあるため。流し直したときは、まとまっていても行は返らない。
@@ -101,7 +101,7 @@ bunx wrangler d1 execute DB --remote --env=production --file="$HOME/pa-zzle-db/r
 ## 集計を見る
 
 ```sh
-bunx wrangler d1 execute DB --remote --env=production --command="$(cat worker/operations/plays-by-game.sql)"
+bunx wrangler d1 execute DB --remote --env=production --command="$(cat operations/plays-by-game.sql)"
 ```
 
 | SQL | 分かること |
@@ -109,7 +109,7 @@ bunx wrangler d1 execute DB --remote --env=production --command="$(cat worker/op
 | `plays-by-game.sql` | ゲームと難易度ごとの、始めた数・クリア・離脱・時間 |
 | `plays-by-device.sql` | 同じ項目を、ゲームと端末の種類ごとに見たもの |
 | `play-days.sql` | 今日までの30日の、日ごと・人ごとの遊んだ数と時間 |
-| `errors-by-kind.sql` | 同じ場所で起きた不具合の件数・人数・端末。配信でスクリプトの名前や位置が変わると、別の行になる。1件ずつ追うときは `frontend/README.md` の「不具合を調べる」に従う |
+| `errors-by-kind.sql` | 同じ場所で起きた不具合の件数・人数・端末。配信でスクリプトの名前や位置が変わると、別の行になる。1件ずつ追うときは `backend/README.md` の「不具合を調べる」に従う |
 
 - `unended` は、始めた後に離れた記録の無いプレイ。遊んでいる途中か、アプリが落ちて離脱を残せなかったもの。
 - 時間は、離れていた時間と遊び方を開いていた時間を除く。`median_` は中央値。

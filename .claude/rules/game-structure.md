@@ -31,7 +31,7 @@ paths:
 
 ## 共通の契約
 
-- `@/games/` 直下・`@/components/`・`@/lib/`・`@/features/records/` に共通のものがある責務はそれを使う。
+- `@/games/` 直下・`@/components/`・`@/lib/`・`@/features/records/`・`@pa-zzle/shared/` に共通のものがある責務はそれを使う。
   - どの責務に共通のものがあるかは、手本がそれらから import するモジュールで確かめる。
   - 盤・盤の下の操作・見出しの操作は、手本が使わないものも含めて、`@/components/` の `Play*`・`play-*`・`UndoButton.tsx`・`touch-tap.ts` から探す。
 - 2つ以上のゲームで同じ意味を持つ契約は `@/games/` 直下へ置く。
@@ -50,7 +50,7 @@ paths:
 
 - `<Game>Problem` は、その1問を遊ぶのに要る情報だけを持つ。
 - seed・生成器の版・生成条件・生成試行回数など再現用の情報は `<Game>ProblemIdentity` に分ける。
-- 生成器は乱数を `@/games/problem-seed.ts` の `ProblemRandom` で受け、identity から同じ問題を作れるようにする。
+- 生成器は乱数を `@/games/problem-seed` の `ProblemRandom` で受け、identity から同じ問題を作れるようにする。
 - 生成手順を変えて同じ identity から別の問題が生成されるようになるときは、生成器の版を上げる。
 - 解探索の手順や探索履歴は `problem/generation/` の中に閉じる。
   - 下流で要るときは `optimalMoveCount` のような意味のある派生値へ縮約して渡す。
@@ -108,7 +108,7 @@ paths:
 
 ## 記録
 
-- ゲームと `@/app/game-integration/` で外部から読み戻す記録・試行・診断・location state の値は、`@/lib/type-guards` の型ガードで確かめる。
+- ゲームと `@/app/game-integration/` で外部から読み戻す記録・試行・診断・location state の値は、`@pa-zzle/shared/type-guards` の型ガードで確かめる。
 - 記録の identity は、生成器の版を問わず `RecordedProblemIdentity` として読み込み、記録一覧と自己ベストに残す。
 - 採点に identity の生成条件を使うゲームは、その条件を `RecordedProblemIdentity` の型引数に書く。
   - 記録からその条件を読めることをテストで確かめる。

@@ -7,6 +7,10 @@ LINE_STEPS = (200, 600, 2000)
 EXCLUDED = re.compile(
     r"(problem-pool[^/]*\.json$|(^|/)bun\.lock$|\.(png|webp|jpe?g|svg|mp3|ogg|wav)$|^docs/メモ/)"
 )
+CODE = re.compile(r"^(frontend/(src|styles)/|(backend|shared)/.+\.(ts|sql)$)")
+NON_CODE = re.compile(
+    r"(\.test\.|^(frontend/src|backend)/testing/|^(backend|shared)/[^/]+\.config\.ts$)"
+)
 FIX = re.compile(r"(^fix|直す|修正|戻す|revert|不具合|崩れ|ずれ)", re.IGNORECASE)
 PR_NUMBER = re.compile(r"#(\d+)")
 
@@ -19,9 +23,7 @@ def git(*args: str, check: bool = True) -> str:
 
 
 def is_code(path: str) -> bool:
-    if ".test." in path or path.startswith("frontend/src/testing/"):
-        return False
-    return path.startswith(("frontend/src/", "frontend/styles/"))
+    return bool(CODE.search(path)) and not NON_CODE.search(path)
 
 
 def changed_files(base: str) -> dict[str, int]:

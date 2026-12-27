@@ -1,7 +1,8 @@
 ---
 paths:
-  - "frontend/{src,scripts,worker}/**/*.test.{ts,tsx}"
-  - "frontend/{src,worker}/testing/*.ts"
+  - "frontend/{src,scripts}/**/*.test.{ts,tsx}"
+  - "{backend,shared}/**/*.test.ts"
+  - "{frontend/src,backend}/testing/*.ts"
 ---
 
 # Vitest のコーディング規約
@@ -9,7 +10,7 @@ paths:
 ## テストAPI / 実行環境
 
 - 描画・DOM 探索・`act` は Testing Library の API を使う。
-- テストの実行環境は `frontend/vitest.config.ts` の `projects` だけで決める。
+- テストの実行環境は、各パッケージの `vitest.config.ts` だけで決める。
 
 ## テスト配置
 

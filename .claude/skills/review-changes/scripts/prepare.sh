@@ -26,9 +26,9 @@ git diff --name-only --output="$work/files.txt" "$base"
 echo "work: $work"
 echo "files: $(wc -l <"$work/files.txt")"
 
-# テスト・型宣言・問題集・問題生成を除いた frontend/src・public・styles のファイル。
-screen=$(grep -E '^"?frontend/(src|public|styles)/' "$work/files.txt" \
-  | grep -Ev '\.test\.|^"?frontend/src/testing/|\.d\.ts"?$|(^|/)problem-pool[^/]*\.json"?$|(^|/)problem/generation/' \
+# テスト・型宣言・設定・問題集・問題生成を除いた frontend/src・public・styles と shared のファイル。
+screen=$(grep -E '^"?(frontend/(src|public|styles)/|shared/.+\.ts"?$)' "$work/files.txt" \
+  | grep -Ev '\.test\.|^"?frontend/src/testing/|^"?shared/[^/]+\.config\.ts"?$|\.d\.ts"?$|(^|/)problem-pool[^/]*\.json"?$|(^|/)problem/generation/' \
   || true)
 echo "== screen"
 [ -n "$screen" ] && printf '%s\n' "$screen" || true

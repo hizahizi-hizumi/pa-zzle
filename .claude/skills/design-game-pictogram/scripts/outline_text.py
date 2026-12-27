@@ -16,7 +16,7 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-FONT_FILES = "frontend/node_modules/@fontsource/m-plus-2/files"
+FONT_FILES = "node_modules/@fontsource/m-plus-2/files"
 MIN_HEIGHT = 23
 LINE_WIDTHS = (3.1, 4.6, 6.9)
 # 字の高さに対する、縦の画の太さ。書体の太さごとに、数字は「1」、漢字は「玉」の字形で測った。
@@ -50,7 +50,7 @@ def find_glyph(font_dir: Path, character: str, weight: int) -> tuple[TTFont, str
         glyph = font.getBestCmap().get(ord(character))
         if glyph is not None:
             return font, glyph
-    sys.exit(f"{character} の字形が {font_dir} に無い（bun install --cwd frontend を済ませる）")
+    sys.exit(f"{character} の字形が {font_dir} に無い（リポジトリの直下で bun install を済ませる）")
 
 
 def format_number(value: float) -> str:

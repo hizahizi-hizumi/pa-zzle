@@ -36,7 +36,7 @@ model: opus
 
 コマンドは worktree のパスを明示して書く（`git -C <worktree>`、`bun ... --cwd <worktree>/...`）。
 
-1. 起動時と、作業カードの worktree を初めて使うときに `bun install --cwd <worktree>/frontend --frozen-lockfile` を流す。
+1. 起動時と、作業カードの worktree を初めて使うときに `bun install --cwd <worktree> --frozen-lockfile` を流す。
 2. 作業カードの範囲を実装し、振る舞いの契約にテストを付ける。
    - 生成物（依存規則、問題集など）は `bun run --cwd <worktree>/frontend <script>` で作り、結果をコミットに含める。
    - ファイルの移動と削除は `git -C <worktree> mv` / `rm` で行う。
