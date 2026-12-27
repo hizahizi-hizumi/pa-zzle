@@ -236,7 +236,7 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="最初から見えている/濃い胴の数字を/押すと/その次に/置く数字を/選べます。"
+        text="最初から見えている/濃い丸の数字を/押すと/その次に/置く数字を/選べます。"
         note="選んだ数字と/盤面でいちばん近い/前後の数字のマスが/濃く/なります。"
         arrangement="stacked"
         examples={

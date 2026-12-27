@@ -1,0 +1,86 @@
+import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
+import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
+import {
+  getBoardUnit,
+  getShapeCellCenter,
+  SHAPE_CELL_SIZE,
+} from "@/games/number-snake/ui/board/board-geometry";
+import type { CompletedSnake } from "@/games/number-snake/ui/board/NumberSnakeBoard/completed-snake";
+import { NumberSnakeBead } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBead";
+import { NumberSnakeCompletedBody } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeCompletedBody";
+import {
+  listNumberBeads,
+  type NumberBead,
+} from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
+
+type NumberSnakeFigureProps = {
+  size: number;
+  numbers: NumberSnakeNumbers;
+  givens: NumberSnakeNumbers;
+  links: readonly NumberSnakeLink[];
+  separatedCells: ReadonlySet<number>;
+  /** 1から最後の数字までつながるまでは `null`。 */
+  completedSnake: CompletedSnake | null;
+};
+
+const LINK_WIDTH = 11;
+
+/** 数字の下に敷く、丸とつなぐ線。1から最後の数字までつながると、1匹の蛇になる。 */
+export function NumberSnakeFigure({
+  size,
+  numbers,
+  givens,
+  links,
+  separatedCells,
+  completedSnake,
+}: NumberSnakeFigureProps) {
+  const shapeSize = size * SHAPE_CELL_SIZE;
+  const boardUnit = getBoardUnit(size);
+  const beads = listNumberBeads(size, numbers, links);
+
+  function renderBead(bead: NumberBead) {
+    return (
+      <NumberSnakeBead
+        key={`${bead.number}:${bead.cellIndex}`}
+        bead={bead}
+        given={givens[bead.cellIndex] !== null}
+        separated={separatedCells.has(bead.cellIndex)}
+        completed={completedSnake !== null}
+        boardUnit={boardUnit}
+      />
+    );
+  }
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${shapeSize} ${shapeSize}`}
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      fill="none"
+    >
+      <g className="stroke-play-fixed" strokeWidth={LINK_WIDTH}>
+        {links.map((link) => {
+          if (link.state !== "connected") {
+            return null;
+          }
+          const [from, to] = [
+            getShapeCellCenter(size, link.cellIndices[0]),
+            getShapeCellCenter(size, link.cellIndices[1]),
+          ];
+          return (
+            <path
+              key={`${link.number}:${link.cellIndices.join("-")}`}
+              data-link={link.number}
+              d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
+              pathLength={1}
+            />
+          );
+        })}
+      </g>
+      {/* 完成した胴は、途中の丸と線を覆い、頭としっぽの下を通る。 */}
+      {beads.filter(({ end }) => end === null).map(renderBead)}
+      {completedSnake && <NumberSnakeCompletedBody snake={completedSnake} />}
+      {beads.filter(({ end }) => end !== null).map(renderBead)}
+    </svg>
+  );
+}

@@ -14,10 +14,8 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
-  /** 1から最後の数字までつながったか。 */
-  completed: boolean;
-  /** 数字の無いマスでは `null`。 */
-  numberOffset: BoardPoint | null;
+  /** 1匹につながった蛇の胴に数字を載せる所の、マスの中心からのずれ。つながるまでは `null`。 */
+  completedOffset: BoardPoint | null;
   disabled: boolean;
   focusable: boolean;
   locksTouchScroll: boolean;
@@ -37,8 +35,7 @@ export function NumberSnakeCell({
   column,
   cellIndex,
   view,
-  completed,
-  numberOffset,
+  completedOffset,
   disabled,
   focusable,
   locksTouchScroll,
@@ -73,18 +70,18 @@ export function NumberSnakeCell({
         locksTouchScroll && "touch-none",
       )}
     >
-      {view.number === null || numberOffset === null ? (
+      {view.number === null ? (
         <span
           aria-hidden="true"
           className="size-[18%] rounded-full group-enabled:group-active:size-[60%] group-enabled:group-hover:bg-play-touch group-enabled:group-active:bg-play-touch"
         />
       ) : (
         <NumberSnakeNumber
+          key={view.number}
           number={view.number}
           given={view.given}
           separated={view.separated}
-          completed={completed}
-          offset={numberOffset}
+          completedOffset={completedOffset}
         />
       )}
       <span

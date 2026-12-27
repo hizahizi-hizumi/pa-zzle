@@ -8,7 +8,7 @@ type NumberSnakePadNumberProps = {
   fillsButton: boolean;
 };
 
-/** まだ置いていない、胴の1切れ。親の大きさいっぱいに描く。 */
+/** まだ置いていない数字。親の大きさいっぱいに描く。 */
 export function NumberSnakePadNumber({
   number,
   selected,
