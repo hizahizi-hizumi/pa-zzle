@@ -6,7 +6,7 @@ import {
   iceFloorMazeSnowDrift,
 } from "@/games/ice-floor-maze/ui/board/cell-shapes";
 import type { IceFloorMazeCellClipIds } from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths";
-import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
+import { iceFloorMazeTone, iceV } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 type IceFloorMazeCellFaceProps = {
   kind: IceFloorMazeCellFaceKind;
@@ -22,18 +22,16 @@ const splitPieceStyle = {
 
 const placedObjectBounds = { left: 0.06, top: 0.06, size: 0.88 } as const;
 const { left, top, size } = placedObjectBounds;
-const right = left + size;
 const bottom = top + size;
 
 /** 割れ目から下の氷が見えるよう、左右の多角形を離して描く。 */
 const brittleHalves = [
-  `${left},${top} ${left + size * 0.52},${top} ${left + size * 0.4},${top + size * 0.34} ${left + size * 0.56},${top + size * 0.56} ${left + size * 0.42},${bottom} ${left},${bottom}`,
-  `${left + size * 0.62},${top} ${right},${top} ${right},${bottom} ${left + size * 0.52},${bottom} ${left + size * 0.66},${top + size * 0.56} ${left + size * 0.5},${top + size * 0.34}`,
+  "0,0 0.5,0 0.36,0.34 0.54,0.58 0.4,1 0,1",
+  "0.6,0 1,0 1,1 0.5,1 0.64,0.58 0.46,0.34",
 ] as const;
-const BRITTLE_ROUNDING = 0.06;
+const BRITTLE_ROUNDING = 0;
 const brittleCrack = `M${left + size * 0.42} ${top + size * 0.3}L${left + size * 0.2} ${top + size * 0.38}M${left + size * 0.6} ${top + size * 0.52}L${left + size * 0.82} ${top + size * 0.46}M${left + size * 0.46} ${top + size * 0.76}L${left + size * 0.26} ${top + size * 0.82}`;
 
-const BLOCK_ROUNDING = 0.1;
 
 /** 岩と見分けられるよう、面を塗りつぶさず、斜めの線を並べる。 */
 const floorTread =
@@ -118,7 +116,6 @@ export function IceFloorMazeCellFace({
     case "floor":
       return (
         <>
-          <rect width={1} height={1} fill={palette.floor} />
           <path
             d={floorTread}
             fill="none"
@@ -145,7 +142,7 @@ export function IceFloorMazeCellFace({
       return (
         <path
           d={iceFloorMazeSnowDrift}
-          className={playPartStyles.outlinedTouch}
+          className={iceV.ice === "transparent" ? playPartStyles.touch : playPartStyles.outlinedTouch}
         />
       );
     case "snow-mound":
@@ -159,8 +156,7 @@ export function IceFloorMazeCellFace({
             y={top}
             width={size}
             height={size}
-            rx={BLOCK_ROUNDING}
-            className={playPartStyles.outlinedTouch}
+            className={iceV.ice === "transparent" ? playPartStyles.touch : playPartStyles.outlinedTouch}
           />
           <path
             d={blockGlint}

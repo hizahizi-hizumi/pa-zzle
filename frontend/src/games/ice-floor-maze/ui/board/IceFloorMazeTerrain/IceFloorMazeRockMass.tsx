@@ -9,9 +9,6 @@ type IceFloorMazeRockMassProps = {
   enclosedOutside: ReadonlySet<number>;
 };
 
-const MASS_INSET = 0.1;
-const MASS_ROUNDING = 0.14;
-
 export function IceFloorMazeRockMass({
   board,
   cells,
@@ -23,11 +20,10 @@ export function IceFloorMazeRockMass({
 
   return (
     <path
-      d={createIceFloorMazeMassPath(board, isRockMassCell, MASS_INSET)}
+      d={createIceFloorMazeMassPath(board, isRockMassCell, 0)}
       fill={iceFloorMazeTone.rock}
       stroke={iceFloorMazeTone.rock}
-      strokeWidth={MASS_ROUNDING}
-      strokeLinejoin="round"
+      strokeWidth={0.02}
     />
   );
 }

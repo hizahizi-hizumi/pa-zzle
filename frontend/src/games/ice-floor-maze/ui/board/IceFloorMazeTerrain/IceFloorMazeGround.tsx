@@ -13,7 +13,7 @@ import {
   createIceFloorMazeJointPath,
   listIceFloorMazeEnclosedOutsideCells,
 } from "@/games/ice-floor-maze/ui/board/terrain-paths";
-import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
+import { iceFloorMazeTone, iceV } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 /** 解けたときに、ゴールを中心に広がって消える光の円。動かすまでは見えない。 */
 export type IceFloorMazeIceLight = {
@@ -71,10 +71,25 @@ export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
           </g>
         </>
       )}
-      <path
-        d={createIceFloorMazeJointPath(board)}
-        className={playPartStyles.rule}
-      />
+      {iceV.grid === "line" && (
+        <path
+          d={createIceFloorMazeJointPath(board)}
+          className={playPartStyles.rule}
+        />
+      )}
+      {iceV.grid === "dot" &&
+        board.cells.map((cell, index) =>
+          cell === "outside" || cell === "rock" ? null : (
+            <circle
+              // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+              key={index}
+              cx={(index % board.width) + 0.5}
+              cy={Math.floor(index / board.width) + 0.5}
+              r={0.045}
+              className="fill-play-rule-strong"
+            />
+          ),
+        )}
     </>
   );
 }
@@ -85,6 +100,7 @@ type IceFloorMazeWallProps = {
 
 /** 駒が止まる壁。欠けたマスの縁も同じ線で囲む。端のマスの面に線が隠れないよう、マスの上に描く。 */
 export function IceFloorMazeWall({ board }: IceFloorMazeWallProps) {
+  const palette = iceFloorMazeTone;
   return (
     <path
       data-wall=""
@@ -93,7 +109,9 @@ export function IceFloorMazeWall({ board }: IceFloorMazeWallProps) {
         listIceFloorMazeEnclosedOutsideCells(board),
       )}
       strokeLinecap="square"
-      className={playPartStyles.barrier}
+      {...(iceV.wall > 0
+        ? { fill: "none", stroke: palette.rock, strokeWidth: iceV.wall }
+        : { className: playPartStyles.barrier })}
     />
   );
 }
