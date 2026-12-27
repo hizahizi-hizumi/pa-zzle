@@ -33,7 +33,7 @@ import {
   lightUpPlacementKeys,
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
-import { LightUpFloorPlan } from "@/games/light-up/ui/board/LightUpBoard/LightUpFloorPlan";
+import { LightUpGridLines } from "@/games/light-up/ui/board/LightUpBoard/LightUpGridLines";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
@@ -197,8 +197,6 @@ export function LightUpBoard({
           gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
           "--light-up-clue-size": `calc(100cqw / ${size} * ${proportions.clueRatio})`,
           "--light-up-camera-size": `${proportions.cameraRatio * 100}%`,
-          "--light-up-wall-line-width": `${proportions.wallLineWidth}px`,
-          "--light-up-wall-line-inset": `${proportions.wallLineWidth / 2}%`,
           "--light-up-mark-line-width": `${proportions.markLineWidth}px`,
         } as CSSProperties
       }
@@ -228,16 +226,13 @@ export function LightUpBoard({
           />
         );
       })}
-      <LightUpFloorPlan size={size} cells={cells} />
+      <LightUpGridLines size={size} cells={cells} />
       {spotlightArea && (
         <span
           aria-hidden="true"
           {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-          className="pointer-events-none absolute"
-          // 外周の壁の線は半分が盤面の外へ出るので、線の外側まで覆う。端数を丸めて線が残らないよう、少し余分に広げる。
-          style={{
-            inset: `calc(-${proportions.wallLineWidth / 2 / size}% - 0.5px)`,
-          }}
+          // 盤の外枠の線は半分が盤面の外へ出るので、線の外側まで覆う。
+          className="pointer-events-none absolute -inset-px"
         />
       )}
     </div>

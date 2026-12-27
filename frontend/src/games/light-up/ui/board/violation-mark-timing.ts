@@ -14,4 +14,4 @@ export const violatedFaceTimingClassName =
   "opacity-0 transition-opacity duration-0 group-data-violated:opacity-100 group-data-violated:delay-[240ms] starting:group-data-violated:opacity-0";
 
 export const clueStateTimingClassName =
-  "transition-[color] duration-0 group-data-violated:text-play-touch group-data-violated:delay-[240ms] group-data-exact:text-play-done group-data-exact:delay-[240ms]";
+  "transition-[color] duration-0 group-data-violated:text-play-touch group-data-violated:delay-[240ms] group-data-exact:text-(--blueprint-exact-clue) group-data-exact:delay-[240ms]";
