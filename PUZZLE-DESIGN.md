@@ -68,7 +68,7 @@
 - `play-rule`: マスの区切りと、マスの並ぶ盤の外枠。`border-width-play-rule` の太さで引く。区画のある盤の外枠は、区画の区切りと同じ線にする
 - `play-rule-strong`: 行や列をいくつかまとめた区画の区切りと、並んだキーの区切り。区画は `border-width-play-rule-strong`、キーは `border-width-play-rule` の太さで引く
 - `border-width-play-barrier`: 線で引く、越えられない壁の太さ。`play-line` の色で引く
-- `play-wall`: 箱・駐車場の縁と、中にあって動かせない壁・柱・岩の塗り。`play-ground` と `play-line` の中間の濃さにして、動かして解く物より目立たせない
+- `play-wall`: 駐車場の縁と、箱や駐車場の中にあって動かせない壁・柱・岩の塗り。`play-ground` と `play-line` の中間の濃さにして、動かして解く物より目立たせない
 - `play-fixed`: 問題に最初から置いてあって動かせない、数字や印を載せる物の塗り
 - `play-recess`: 空いた所・使い終えた所・入力がそろうまで先へ進めない操作の、へこませた底
 
