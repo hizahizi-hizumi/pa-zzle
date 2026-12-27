@@ -22,12 +22,12 @@ export function getLineConnectLineUnit({
   });
 }
 
-export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.12;
+export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.06;
 
-export const LINE_CONNECT_TIGHT_THREAD_WIDTH = 0.22;
+export const LINE_CONNECT_TIGHT_THREAD_WIDTH = 0.12;
 
 /** 完成した線の太さ。 */
-export const LINE_CONNECT_SOLVED_THREAD_WIDTH = 0.3;
+export const LINE_CONNECT_SOLVED_THREAD_WIDTH = 0.16;
 
 /** 重ねた線の太さの差が段に見えない枚数。 */
 const TIGHT_THREAD_LAYER_COUNT = 5;
@@ -41,15 +41,6 @@ export const lineConnectTightThreadLayerWidths: readonly number[] = Array.from(
       (layer + 1)) /
       TIGHT_THREAD_LAYER_COUNT,
 );
-
-/**
- * 線の道筋の `d` で、マス幅を何とするか。
- * 1 のように小さくすると、ブラウザが曲がり角の長さを粗く測り、線に沿った動きが線の端に届かずに終わる。
- */
-export const LINE_CONNECT_THREAD_UNIT = 100;
-
-/** 線が曲がるマスで、角の丸みの半径。 */
-const CORNER_RADIUS = 0.32;
 
 export function getLineConnectCellCenter(
   { width }: Pick<LineConnectBoard, "width">,
@@ -82,53 +73,19 @@ function advance(
   };
 }
 
-function formatThreadPoint({ x, y }: LineConnectFigurePoint): string {
-  return [x, y]
-    .map((length) => Math.round(length * LINE_CONNECT_THREAD_UNIT * 100) / 100)
-    .join(" ");
-}
-
-function describeCorner(
-  previous: LineConnectFigurePoint,
-  corner: LineConnectFigurePoint,
-  next: LineConnectFigurePoint,
-): string {
-  if (isStraight(previous, next)) {
-    return "";
-  }
-  const turn =
-    (corner.x - previous.x) * (next.y - corner.y) -
-    (corner.y - previous.y) * (next.x - corner.x);
-  const radius = CORNER_RADIUS * LINE_CONNECT_THREAD_UNIT;
-  const start = formatThreadPoint(advance(corner, previous, CORNER_RADIUS));
-  const end = formatThreadPoint(advance(corner, next, CORNER_RADIUS));
-  return `L${start}A${radius} ${radius} 0 0 ${turn > 0 ? 1 : 0} ${end}`;
-}
-
-/** マスの中心を結び、曲がるマスの角を丸めた、途切れない1本の線の道筋。座標は `LINE_CONNECT_THREAD_UNIT` 倍にする。 */
+/** マスの中心を結ぶ、途切れない1本の線の道筋。 */
 export function describeLineConnectThread(
   board: Pick<LineConnectBoard, "width">,
   path: readonly number[],
 ): string {
-  const points = path.map((cell) => getLineConnectCellCenter(board, cell));
-  return points
-    .map(function describePoint(point, index) {
-      const previous = points[index - 1];
-      const next = points[index + 1];
-      if (previous === undefined) {
-        return `M${formatThreadPoint(point)}`;
-      }
-      return next === undefined
-        ? `L${formatThreadPoint(point)}`
-        : describeCorner(previous, point, next);
-    })
+  return path
+    .map((cell) => formatPoint(getLineConnectCellCenter(board, cell)))
+    .map((point, index) => `${index === 0 ? "M" : "L"}${point}`)
     .join("");
 }
 
-/** 点線の1つの、中央から端までの長さ。丸い端は含めない。 */
-const DASH_REACH = 0.09;
-/** 曲がるマスの点線の1つの、マスの中心から端までの長さ。角を丸めて縮む分だけ伸ばし、まっすぐな所と長さをそろえる。 */
-const CORNER_DASH_REACH = 0.12;
+/** 点線の1つの、中央から端までの長さ。 */
+const DASH_REACH = 0.13;
 
 /**
  * マスのまん中とマスの境に1つずつ置く点線。
@@ -147,21 +104,20 @@ export function describeLineConnectDashes(
       const isLast = next === undefined;
       const isCorner =
         previous !== undefined && !isLast && !isStraight(previous, next);
-      const reach = isCorner ? CORNER_DASH_REACH : DASH_REACH;
       const start = advance(
         point,
         previous ?? next ?? point,
-        previous === undefined ? -reach : reach,
+        previous === undefined ? -DASH_REACH : DASH_REACH,
       );
       const end = advance(
         point,
         next ?? previous ?? point,
-        isLast ? -reach : reach,
+        isLast ? -DASH_REACH : DASH_REACH,
       );
       const centerDash =
         held && isLast
           ? ""
-          : `M${formatPoint(start)}${isCorner ? `Q${formatPoint(point)} ` : "L"}${formatPoint(end)}`;
+          : `M${formatPoint(start)}${isCorner ? `L${formatPoint(point)}` : ""}L${formatPoint(end)}`;
       if (isLast) {
         return centerDash;
       }

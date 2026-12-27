@@ -9,8 +9,8 @@ type LineConnectLooseLineProps = {
   held: boolean;
 };
 
-const TIP_RING_RADIUS = 0.15;
-const TIP_RING_WIDTH = 0.07;
+const TIP_RING_RADIUS = 0.1;
+const TIP_RING_WIDTH = 0.05;
 
 /** まだつながっていない線。両側から引いた線が隣どうしになってもつながって見えないよう、先端に輪を残す。 */
 export function LineConnectLooseLine({

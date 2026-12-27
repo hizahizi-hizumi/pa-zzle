@@ -7,10 +7,10 @@ type LineConnectUnreachedMarkProps = {
   cell: number;
 };
 
-const REACH = 0.2;
-const MARK_WIDTH = 0.1;
+const REACH = 0.16;
+const MARK_WIDTH = 0.08;
 /** 線の上に重なっても見えるよう、白く縁取る。 */
-const OUTLINE_WIDTH = 0.2;
+const OUTLINE_WIDTH = 0.16;
 const MARK_PATH = `M${-REACH} ${-REACH}L${REACH} ${REACH}M${-REACH} ${REACH}L${REACH} ${-REACH}`;
 
 /** 進めなかったマスに、動きの間だけ見せる印。 */

@@ -9,7 +9,7 @@ type LineConnectBastingThreadProps = {
   held: boolean;
 };
 
-const THREAD_WIDTH = 0.09;
+const THREAD_WIDTH = 0.06;
 
 /** どの数字の線になるかを決めずに引いた点線。 */
 export function LineConnectBastingThread({
@@ -23,7 +23,6 @@ export function LineConnectBastingThread({
         d={describeLineConnectDashes(board, basting, { held })}
         className="stroke-play-memo"
         strokeWidth={THREAD_WIDTH}
-        strokeLinecap="round"
       />
     </g>
   );

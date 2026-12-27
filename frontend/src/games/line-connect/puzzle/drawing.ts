@@ -62,7 +62,7 @@ type LineConnectStroke = {
 /** 線は確定したものだけを持ち、なぞっている間は、なぞる前のまま変えない。 */
 export type LineConnectDrawing = LineConnectThreads & {
   stroke: LineConnectStroke | null;
-  /** 選んでいる丸か線のマス、下書きの線の端、下書きの線を引き始める空いたマス。次にここから延ばす。 */
+  /** 選んでいる丸か線のマス、下書きの線の端、下書きの線を引き始める空きマス。次にここから延ばす。 */
   selectedCell: number | null;
   /** つながった線を最後に分けた所。指を離した後の続きも、分けた側へ戻してつなげるように残す。 */
   split?: { line: number; cell: number };
@@ -413,7 +413,7 @@ function joinPressedSide(
     : joined;
 }
 
-/** `cell` で握り終えた線を、続けて延ばせるように選ぶマス。空いたマスなら、選ぶ線が無いので `null`。 */
+/** `cell` で握り終えた線を、続けて延ばせるように選ぶマス。空きマスなら、選ぶ線が無いので `null`。 */
 function findSelectableCell(
   board: LineConnectBoard,
   { lines, bastings }: LineConnectThreads,
