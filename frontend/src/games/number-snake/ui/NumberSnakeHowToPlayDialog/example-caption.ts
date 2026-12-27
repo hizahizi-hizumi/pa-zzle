@@ -1,13 +1,13 @@
 import type { HowToPlayVerdictLabels } from "@/components/HowToPlayVerdict";
 import type { NumberSnakeNumbers } from "@/games/number-snake/puzzle/board";
 import { listNumberSnakeLinks } from "@/games/number-snake/puzzle/rules";
+import type { NumberSnakeExampleTopic } from "@/games/number-snake/tutorial/figure-boards";
 import {
   countNumberSnakeNeighborCells,
   hasCrossedNumberSnakePath,
   hasSeparatedNumberSnakeNumbers,
   listNumberSnakeNumbersFitting,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
-import type { NumberSnakeExampleTopic } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 
 export type NumberSnakeExampleCaption =
   | {

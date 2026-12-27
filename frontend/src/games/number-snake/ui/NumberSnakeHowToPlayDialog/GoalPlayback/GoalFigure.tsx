@@ -1,7 +1,7 @@
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { NumberSnakeFigure } from "@/games/number-snake/tutorial/figure-boards";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
-import type { NumberSnakeFigure } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 
 type GoalFigureProps = {

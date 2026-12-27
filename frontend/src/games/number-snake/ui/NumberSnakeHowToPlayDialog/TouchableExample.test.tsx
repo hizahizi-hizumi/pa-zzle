@@ -11,7 +11,7 @@ import {
   linkedExamples,
   type NumberSnakeExampleDefinition,
   operationExamples,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
 import { TouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
 

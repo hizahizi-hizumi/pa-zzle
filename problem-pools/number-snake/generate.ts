@@ -50,7 +50,7 @@ import { selectNumberSnakeProblemForDifficulty } from "@/games/number-snake/prob
 import type { NumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
 import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
-import { numberSnakeHowToPlayBoards } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+import { numberSnakeHowToPlayBoards } from "@/games/number-snake/tutorial/figure-boards";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
 const defaultPerLevel = 500;

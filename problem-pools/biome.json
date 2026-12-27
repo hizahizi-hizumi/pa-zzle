@@ -20,7 +20,6 @@
                   "@/games/play-sound-effects",
                   "@/games/*/ui/**",
                   "@/games/*/play/**",
-                  "!@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards",
                   "react*",
                   "react*/**"
                 ],

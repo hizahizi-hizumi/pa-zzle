@@ -19,11 +19,6 @@ import {
   NUMBER_SNAKE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/number-snake/score";
 import {
-  type NumberSnakeArrowKeyMove,
-  numberSnakeArrowKeys,
-} from "@/games/number-snake/ui/board/keyboard-input";
-import { CorrectionExamples } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/CorrectionExamples";
-import {
   correctionFlows,
   crossedExample,
   filledExamples,
@@ -32,7 +27,12 @@ import {
   neighboringExamples,
   operationExamples,
   reddenedExamples,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
+import {
+  type NumberSnakeArrowKeyMove,
+  numberSnakeArrowKeys,
+} from "@/games/number-snake/ui/board/keyboard-input";
+import { CorrectionExamples } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/CorrectionExamples";
 import { GoalPlayback } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/TouchableExample";
 import { numberSnakeGameIdentity } from "@/games/number-snake/ui/number-snake-game-identity";

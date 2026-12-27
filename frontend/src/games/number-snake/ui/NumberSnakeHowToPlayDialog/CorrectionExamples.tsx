@@ -2,12 +2,12 @@ import type { ReactNode } from "react";
 
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { NumberSnakeCorrectionFlow } from "@/games/number-snake/tutorial/figure-boards";
 import { NumberSnakeBoard } from "@/games/number-snake/ui/board/NumberSnakeBoard";
 import {
   type NumberSnakeCorrectionFrame,
   playNumberSnakeCorrectionFlow,
 } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/correction-flow";
-import type { NumberSnakeCorrectionFlow } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 import { getFlowBoardWidth } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-size";
 import { numberSnakeGroundDesign } from "@/games/number-snake/ui/number-snake-ground-design";
 import { NUMBER_SNAKE_CORRECTION_LABEL } from "@/games/number-snake/ui/score-vocabulary";

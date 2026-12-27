@@ -2,9 +2,9 @@ import {
   parseNumberSnakeBoard,
   parseNumberSnakeNumbers,
 } from "@/games/number-snake/puzzle/board";
+import { correctionFlows } from "@/games/number-snake/tutorial/figure-boards";
 import { playNumberSnakeCorrectionFlow } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/correction-flow";
 import { hasSeparatedNumberSnakeNumbers } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
-import { correctionFlows } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
 
 describe("playNumberSnakeCorrectionFlow", () => {
   const countCases = [

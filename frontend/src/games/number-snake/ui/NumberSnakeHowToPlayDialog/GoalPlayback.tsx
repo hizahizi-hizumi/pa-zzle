@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
-import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
 import {
   createGoalFigure,
   goalPlacementCount,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
+import { NumberSnakeClearAnimation } from "@/games/number-snake/ui/board/clear/NumberSnakeClearAnimation";
 import { GoalFigure } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/GoalPlayback/GoalFigure";
 import { prefersReducedMotion } from "@/lib/motion";
 

@@ -17,11 +17,6 @@ import {
   listNumberSnakeSeparatedCells,
 } from "@/games/number-snake/puzzle/rules";
 import {
-  createNumberSnakeExampleSession,
-  operateNumberSnakeExample,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
-import { describeNumberSnakeExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-caption";
-import {
   crossedExample,
   filledExamples,
   fittingExample,
@@ -29,7 +24,12 @@ import {
   type NumberSnakeExampleDefinition,
   neighboringExamples,
   reddenedExamples,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
+import {
+  createNumberSnakeExampleSession,
+  operateNumberSnakeExample,
+} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
+import { describeNumberSnakeExample } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-caption";
 
 function getNumbersAfter(
   example: NumberSnakeExampleDefinition,

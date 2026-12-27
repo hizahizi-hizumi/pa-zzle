@@ -4,15 +4,15 @@ import {
   type NumberSnakeSession,
   undoNumberSnakeSession,
 } from "@/games/number-snake/session/session";
-import {
-  createNumberSnakeExampleSession,
-  operateNumberSnakeExample,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 import type {
   NumberSnakeCorrectionFlow,
   NumberSnakeCorrectionStep,
   NumberSnakeFigure,
-} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/figure-boards";
+} from "@/games/number-snake/tutorial/figure-boards";
+import {
+  createNumberSnakeExampleSession,
+  operateNumberSnakeExample,
+} from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog/example-board";
 
 export type NumberSnakeCorrectionFrame = NumberSnakeFigure & {
   /** 始めの姿では外すマス、終わりの姿では置いたマス。 */
