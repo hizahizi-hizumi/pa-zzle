@@ -10,6 +10,7 @@ import { isLoopPuzzleSolved } from "@/games/loop-puzzle/puzzle/rules";
 import {
   cycleLoopPuzzleEdge,
   type LoopPuzzleCycleDirection,
+  type LoopPuzzleInputMode,
   type LoopPuzzleStroke,
   moveLoopPuzzleStroke,
   startLoopPuzzleStroke,
@@ -94,13 +95,19 @@ export function cycleLoopPuzzleSessionEdge(
   edge: number,
   direction: LoopPuzzleCycleDirection,
   operatedAt: LoopPuzzleOperatedAt,
+  inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleSession {
   if (session.status !== "playing") {
     return session;
   }
 
   const settled = endLoopPuzzleSessionStroke(session);
-  const puzzleState = cycleLoopPuzzleEdge(settled.puzzleState, edge, direction);
+  const puzzleState = cycleLoopPuzzleEdge(
+    settled.puzzleState,
+    edge,
+    direction,
+    inputMode,
+  );
   return puzzleState === settled.puzzleState
     ? session
     : clearIfSolved(
@@ -135,6 +142,7 @@ export function moveLoopPuzzleSessionStroke(
   session: LoopPuzzleSession,
   dot: number,
   operatedAt: LoopPuzzleOperatedAt,
+  inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleSession {
   if (session.status !== "playing" || session.activeStroke === null) {
     return session;
@@ -145,6 +153,7 @@ export function moveLoopPuzzleSessionStroke(
     problem.board,
     { edgeStates: puzzleState, stroke: activeStroke.stroke },
     dot,
+    inputMode,
   );
   if (next.stroke === activeStroke.stroke) {
     return session;

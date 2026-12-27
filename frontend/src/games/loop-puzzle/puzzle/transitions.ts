@@ -9,6 +9,9 @@ import {
 
 export type LoopPuzzleCycleDirection = "forward" | "backward";
 
+/** `cross` の間は線を引かず、× だけを付け外しする。 */
+export type LoopPuzzleInputMode = "line" | "cross";
+
 const cycleOrder = [
   null,
   "line",
@@ -18,7 +21,11 @@ const cycleOrder = [
 export function getNextLoopPuzzleEdgeState(
   state: LoopPuzzleEdgeState,
   direction: LoopPuzzleCycleDirection,
+  inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleEdgeState {
+  if (inputMode === "cross") {
+    return state === "cross" ? null : "cross";
+  }
   const step = direction === "forward" ? 1 : cycleOrder.length - 1;
   return (
     cycleOrder[(cycleOrder.indexOf(state) + step) % cycleOrder.length] ?? null
@@ -37,6 +44,7 @@ export function cycleLoopPuzzleEdge(
   edgeStates: LoopPuzzleEdgeStates,
   edge: number,
   direction: LoopPuzzleCycleDirection,
+  inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleEdgeStates {
   const state = edgeStates[edge];
   return state === undefined
@@ -44,11 +52,11 @@ export function cycleLoopPuzzleEdge(
     : replaceEdgeState(
         edgeStates,
         edge,
-        getNextLoopPuzzleEdgeState(state, direction),
+        getNextLoopPuzzleEdgeState(state, direction, inputMode),
       );
 }
 
-/** 1回のなぞり。`replacedStates[i]` は、`dots[i]` から `dots[i + 1]` へ引く前の辺の状態。 */
+/** 1回のなぞり。`replacedStates[i]` は、`dots[i]` から `dots[i + 1]` へなぞる前の辺の状態。 */
 export type LoopPuzzleStroke = {
   dots: readonly number[];
   replacedStates: readonly LoopPuzzleEdgeState[];
@@ -63,11 +71,19 @@ export function startLoopPuzzleStroke(dot: number): LoopPuzzleStroke {
   return { dots: [dot], replacedStates: [] };
 }
 
-/** 隣の点へ進むと間を線にし、直前にいた点へ戻ると最後の1本を引く前の状態に戻す。隣でない点へは進まない。 */
+function getTracedEdgeState(
+  state: LoopPuzzleEdgeState,
+  inputMode: LoopPuzzleInputMode,
+): LoopPuzzleEdgeState {
+  return inputMode === "line" ? "line" : (state ?? "cross");
+}
+
+/** 隣の点へ進むと間の辺を変え、直前にいた点へ戻ると最後の1本をなぞる前の状態に戻す。隣でない点へは進まない。 */
 export function moveLoopPuzzleStroke(
   grid: LoopPuzzleGrid,
   { edgeStates, stroke }: LoopPuzzleStrokeStep,
   dot: number,
+  inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleStrokeStep {
   const current = stroke.dots.at(-1);
   const edge =
@@ -93,7 +109,11 @@ export function moveLoopPuzzleStroke(
     };
   }
   return {
-    edgeStates: replaceEdgeState(edgeStates, edge, "line"),
+    edgeStates: replaceEdgeState(
+      edgeStates,
+      edge,
+      getTracedEdgeState(state, inputMode),
+    ),
     stroke: {
       dots: [...stroke.dots, dot],
       replacedStates: [...stroke.replacedStates, state],
