@@ -9,7 +9,7 @@ type NurikabeGardenProps = {
   height: number;
   cells: readonly NurikabeCellView[];
   closedIslandCells: ReadonlySet<number>;
-  /** 完成したときに庭を白く照らす段。`cells` と同じ並び。完成していなければ `null`。 */
+  /** 完成したときに、囲み終えた庭の面を消して背景の色へ戻す段。`cells` と同じ並び。完成していなければ `null`。 */
   gardenWaveSteps: readonly (number | null)[] | null;
 };
 
@@ -64,7 +64,8 @@ export function NurikabeGarden({
               key={step}
               data-clear-garden-step={step}
               d={createCellsPath((cell) => gardenWaveSteps[cell] === step)}
-              className="fill-play-touch"
+              className="opacity-0"
+              style={{ fill: closedGardenColor }}
             />
           ),
         )

@@ -18,7 +18,7 @@ type ShikakuRectangleFaceProps = {
   rectangle: ShikakuDrawnRectangle;
   /** 薄く透かす姿で描く。 */
   faded?: boolean;
-  /** 完成したときに白く照らす段。完成していなければ `null`。 */
+  /** 完成したときに面を光らせる段。完成していなければ `null`。 */
   clearStep?: number | null;
   ref?: Ref<SVGSVGElement>;
 };
@@ -30,7 +30,6 @@ export function ShikakuRectangleFace({
   clearStep = null,
   ref,
 }: ShikakuRectangleFaceProps) {
-  const lit = clearStep !== null;
   return (
     <svg
       ref={ref}
@@ -42,19 +41,13 @@ export function ShikakuRectangleFace({
       {rectangle.isFitting ? (
         <>
           <rect
-            data-clear-part="face"
             data-clear-step={clearStep ?? undefined}
-            className={lit ? "fill-play-touch" : "fill-play-own"}
+            className="fill-play-own"
             {...getRectangleFaceBox(rectangle)}
           />
           {/* 透かした四角の下には、盤の数字が見える。重ねると、どちらの数字も読めなくなる。 */}
           {!faded && (
-            <ShikakuClues
-              board={board}
-              area={rectangle}
-              ground={lit ? "lit" : "rectangle"}
-              clearStep={clearStep}
-            />
+            <ShikakuClues board={board} area={rectangle} ground="rectangle" />
           )}
         </>
       ) : (

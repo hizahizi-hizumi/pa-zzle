@@ -217,7 +217,7 @@ describe("IceFloorMazeBoard", () => {
           render(createRockBoard({ ...rockSlide, isClearingMove: true }, true));
         });
 
-        test("止まった時刻から、氷の明かりを広げ、輪を1つずつ遅らせて広げること", () => {
+        test("止まった時刻から、氷に光を広げ、輪を1つずつ遅らせて広げること", () => {
           const delays = {
             light: listAnimationTimings("[data-ice-light]").map(
               ({ delay }) => delay,

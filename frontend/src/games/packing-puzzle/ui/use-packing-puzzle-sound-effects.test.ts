@@ -123,15 +123,11 @@ describe("usePackingPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([]);
     });
 
-    test("クリアで、同じ間を置いて余韻を鳴らすこと", () => {
+    test("クリアで、間を置かずに余韻を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        {
-          name: "cleared-chime",
-          delayMs: CLEAR_CHIME_OFFSET_MS,
-          varied: false,
-        },
+        { name: "cleared-chime", delayMs: 0, varied: false },
       ]);
     });
   });

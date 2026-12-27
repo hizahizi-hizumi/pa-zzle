@@ -187,7 +187,6 @@ export function PackingPuzzleBoard({
     lastPlacedIndex === null || lastPlacedPosition === null
       ? null
       : { shape: shapes[lastPlacedIndex]!, position: lastPlacedPosition };
-  // 全部詰まったら、最後のピースから外へ順に白く照らし、ピースの分かれ方を見せる。
   const packed = puzzleState.every(({ position }) => position !== null);
 
   return (
@@ -264,7 +263,6 @@ export function PackingPuzzleBoard({
             pieceIndex={pieceIndex}
             trayIndex={trayIndex}
             shape={shape}
-            packed={packed}
             packedDelayMs={
               packed && placedPiece !== null && position !== null
                 ? placeDurationMs +
