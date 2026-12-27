@@ -108,7 +108,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     keys: ["↑", "↓", "←", "→"],
     description: "道を/その向きへ/1マス/延ばします。/来た向きなら/縮めます。",
   },
-  { keys: ["Tab"], description: "白い筆先のマスを/選びます。" },
+  { keys: ["Tab"], description: "白い丸のマスを/選びます。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
     description: "ほかのマスを/選びます。",
@@ -209,7 +209,7 @@ export function HitofudePuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="白い筆先から/隣のマスへ/なぞって/道を延ばします。/来た道を/なぞって戻ると/道が縮みます。"
+                text="白い丸から/隣のマスへ/なぞって/道を延ばします。/来た道を/なぞって戻ると/道が縮みます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={extendOperationExample} />}
               />

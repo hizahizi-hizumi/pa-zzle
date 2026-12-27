@@ -201,15 +201,15 @@ describe("TouchableExample", () => {
     ] as const)("%s なぞって戻った後の場合", (_direction, there) => {
       beforeEach(() => trace([0.5, 1.5], there, [0.5, 1.5]));
 
-      test("星座の姿にせず、触る前と同じに見せること", () => {
+      test("完成の姿にせず、触る前と同じに見せること", () => {
         const shown = {
-          constellation: hasPart("[data-constellation]"),
+          completed: hasPart("[data-completed]"),
           verdict: getVerdict(),
           resetDisabled: getResetButton().disabled,
         };
 
         expect(shown).toEqual({
-          constellation: false,
+          completed: false,
           verdict: "できる",
           resetDisabled: true,
         });
@@ -230,11 +230,11 @@ describe("TouchableExample", () => {
       expect(hasPart("[data-branching]")).toBe(true);
     });
 
-    test("糸の無い境目を押すと、星座の姿にせず×を付けること", () => {
+    test("糸の無い境目を押すと、完成の姿にせず×を付けること", () => {
       press(1, 1.5);
 
       expect(hasPart("[data-cross]")).toBe(true);
-      expect(hasPart("[data-constellation]")).toBe(false);
+      expect(hasPart("[data-completed]")).toBe(false);
       expect(getResetButton().disabled).toBe(false);
     });
   });
@@ -327,10 +327,10 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("できるに替えて星座の姿を見せ、クリア音は鳴らさないこと", () => {
+    test("できるに替えて完成の姿を見せ、クリア音は鳴らさないこと", () => {
       act(() => vi.runAllTimers());
 
-      const finished = hasPart("[data-constellation]");
+      const finished = hasPart("[data-completed]");
 
       expect(finished).toBe(true);
       expect(getVerdict()).toBe("できる");

@@ -42,7 +42,7 @@ import {
   traceLineConnectGrip,
 } from "@/games/line-connect/puzzle/transitions";
 
-/** 盤面に引いてある糸。 */
+/** 盤面に引いてある線と下書きの線。 */
 export type LineConnectThreads = {
   lines: LineConnectLines;
   bastings: LineConnectBastings;
@@ -53,16 +53,16 @@ type LineConnectThreadGrip = LineConnectGrip | LineConnectBastingGrip;
 /** 押してから離すまでの、まだ確定していないなぞり。 */
 type LineConnectStroke = {
   startCell: number;
-  /** 握った所から動いた線かしつけ糸。動いていないか、握った所へ戻ったときは `null`。 */
+  /** 握った所から動いた線か下書きの線。動いていないか、握った所へ戻ったときは `null`。 */
   moved: LineConnectThreadGrip | null;
   /** 押した所から指が別のマスへ動いたか。握った所へ戻っても、押しただけの操作とは区別する。 */
   dragged: boolean;
 };
 
-/** 糸は確定したものだけを持ち、なぞっている間は、なぞる前のまま変えない。 */
+/** 線は確定したものだけを持ち、なぞっている間は、なぞる前のまま変えない。 */
 export type LineConnectDrawing = LineConnectThreads & {
   stroke: LineConnectStroke | null;
-  /** 選んでいる丸か線のマス、しつけ糸の端、しつけ糸を引き始める空いたマス。次にここから延ばす。 */
+  /** 選んでいる丸か線のマス、下書きの線の端、下書きの線を引き始める空いたマス。次にここから延ばす。 */
   selectedCell: number | null;
   /** つながった線を最後に分けた所。指を離した後の続きも、分けた側へ戻してつなげるように残す。 */
   split?: { line: number; cell: number };
@@ -79,12 +79,10 @@ export type LineConnectDrawingChange = {
   blockedStep: LineConnectBlockedStep | null;
 };
 
-/** しつけ糸の先端なら、`line` は `null`。 */
+/** 下書きの線の先端なら、`line` は `null`。 */
 export type LineConnectHeldHead = {
   line: number | null;
   cell: number;
-  /** なぞっている間の、先端までの道筋。先端の先に、仮につながったしつけ糸が続くことがある。 */
-  path?: readonly number[];
 };
 
 export function createLineConnectDrawing(
@@ -98,7 +96,7 @@ export function createLineConnectDrawing(
   };
 }
 
-/** なぞっている糸に、触れた同じ組の線の残りか、端から入ったしつけ糸の残りを、仮につないだもの。離せばつながり、糸から離れれば切れる。 */
+/** なぞっている線に、触れた同じ組の線の残りか、端から入った下書きの線の残りを、仮につないだもの。離せばつながり、線から離れれば切れる。 */
 function findMovedGripWithTail({
   bastings,
   stroke,
@@ -140,7 +138,7 @@ function cutBastingsByLines(
   return cutLineConnectBastings(bastings, new Set(lines.flat(2)));
 }
 
-/** なぞっている間の切断を仮の姿で映した、いま見せるしつけ糸。 */
+/** なぞっている間の切断を仮の姿で映した、いま見せる下書きの線。 */
 export function getLineConnectShownBastings(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -157,14 +155,14 @@ export function getLineConnectShownBastings(
       );
 }
 
-/** なぞっているか選んでいる糸の、いまの先端。 */
+/** なぞっているか選んでいる線の、いまの先端。 */
 export function findLineConnectHeldHead(
   board: LineConnectBoard,
   { lines, stroke, selectedCell }: LineConnectDrawing,
 ): LineConnectHeldHead | null {
   if (stroke?.moved) {
     const { line, path } = stroke.moved;
-    return { line, cell: path.at(-1)!, path };
+    return { line, cell: path.at(-1)! };
   }
   const cell = stroke?.startCell ?? selectedCell;
   return cell === null
@@ -172,11 +170,11 @@ export function findLineConnectHeldHead(
     : { line: findLineConnectLineAt(board, lines, cell), cell };
 }
 
-/** なぞっているか選んでいる糸の、いま見せている端。しつけ糸に仮につながっている間は、指のいるマスより先の、しつけ糸の反対の端。 */
+/** なぞっているか選んでいる線の、いま見せている端。下書きの線に仮につながっている間は、指のいるマスより先の、下書きの線の反対の端。 */
 export function findLineConnectThreadEnd(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
-): Pick<LineConnectHeldHead, "line" | "cell"> | null {
+): LineConnectHeldHead | null {
   const moved = findMovedGripWithTail(drawing);
   return moved === null
     ? findLineConnectHeldHead(board, drawing)
@@ -305,7 +303,7 @@ function advanceStroke(
   }
 }
 
-/** そのマスを押すと、選んでいる先端がそこへ延びるか。しつけ糸へは、端のマスだけから入る。 */
+/** そのマスを押すと、選んでいる先端がそこへ延びるか。下書きの線へは、端のマスだけから入る。 */
 export function canLineConnectSelectionReach(
   board: LineConnectBoard,
   { lines, bastings, selectedCell }: LineConnectDrawing,
@@ -415,7 +413,7 @@ function joinPressedSide(
     : joined;
 }
 
-/** `cell` で握り終えた糸を、続けて延ばせるように選ぶマス。空いたマスなら、選ぶ糸が無いので `null`。 */
+/** `cell` で握り終えた線を、続けて延ばせるように選ぶマス。空いたマスなら、選ぶ線が無いので `null`。 */
 function findSelectableCell(
   board: LineConnectBoard,
   { lines, bastings }: LineConnectThreads,
@@ -432,7 +430,7 @@ function findSelectableCell(
   return isNearerToStart ? basting[0]! : basting.at(-1)!;
 }
 
-/** 線の無いマスを押しただけで離したときの変化。選んだ先端が届けば延ばし、選んであるしつけ糸なら丸ごと外す。 */
+/** 線の無いマスを押しただけで離したときの変化。選んだ先端が届けば延ばし、選んである下書きの線なら丸ごと外す。 */
 function pressUnstitchedCell(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -470,7 +468,7 @@ function pressUnstitchedCell(
     : { drawing: { ...drawing, selectedCell: cell }, blockedStep: null };
 }
 
-/** 選んだしつけ糸の端の隣にある、線の先端か、まだ引いていない丸を押しただけで離したときの、その組の線になった姿。 */
+/** 選んだ下書きの線の端の隣にある、線の先端か、まだ引いていない丸を押しただけで離したときの、その組の線になった姿。 */
 function joinPressedTip(
   board: LineConnectBoard,
   drawing: LineConnectDrawing,
@@ -605,7 +603,7 @@ export function releaseLineConnectSelection(
     : { ...drawing, selectedCell: null };
 }
 
-/** 盤面の糸を `threads` に置き換える。選んでいた線は、同じ丸の側の先端を選び直す。 */
+/** 盤面の線と下書きの線を `threads` に置き換える。選んでいた線は、同じ丸の側の先端を選び直す。 */
 export function replaceLineConnectThreads(
   board: LineConnectBoard,
   current: LineConnectDrawing,

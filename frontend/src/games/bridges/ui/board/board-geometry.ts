@@ -164,11 +164,9 @@ export function getIslandViewRect(view: BoardView, island: number): BoardRect {
   };
 }
 
-export const DOUBLE_BRIDGE_SPACING = 0.3;
-
 export function getBridgeLineOffsets(
   count: BridgeCount,
-  spacing = DOUBLE_BRIDGE_SPACING,
+  spacing: number,
 ): readonly number[] {
   if (count === 0) return [];
   return count === 1 ? [0] : [-spacing / 2, spacing / 2];

@@ -7,9 +7,8 @@ import {
   listDistinctReflectionLaserTraces,
   type ReflectionTracedEntry,
 } from "@/games/reflection/ui/board/board-geometry";
-import { ReflectionLaserGlow } from "@/games/reflection/ui/board/clear/ReflectionLaserGlow";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
-import { reflectionLightClassNames } from "@/games/reflection/ui/reflection-tone";
+import { reflectionLightColors } from "@/games/reflection/ui/reflection-light-colors";
 import { playAnimations } from "@/lib/motion";
 
 type ReflectionClearLightProps = {
@@ -117,23 +116,6 @@ export function ReflectionClearLight({
     });
   }, [active, onComplete]);
 
-  function renderTraces(
-    renderLight: (traced: ReflectionTracedEntry) => ReactNode,
-  ) {
-    return (
-      <g>
-        {traces.map((traced, step) => (
-          <g
-            key={`${traced.entry.side}:${traced.entry.index}`}
-            data-clear-light-delay={step * getStaggerMs(traces.length)}
-          >
-            {renderLight(traced)}
-          </g>
-        ))}
-      </g>
-    );
-  }
-
   return (
     <g ref={groupRef}>
       {listLitCells(board, traces).map(({ cellIndex, delayMs }) => (
@@ -142,20 +124,22 @@ export function ReflectionClearLight({
           {...getReflectionCellRect(board.size, cellIndex)}
           data-lit-cell=""
           data-clear-light-delay={delayMs}
-          className={reflectionLightClassNames.cell}
+          fill={reflectionLightColors["passed-again"]}
         />
       ))}
       {children}
       <g strokeDasharray="1 1">
-        {renderTraces((traced) => (
-          <ReflectionLaserGlow size={board.size} {...traced} />
-        ))}
-        {renderTraces((traced) => (
-          <ReflectionLaserPath
-            size={board.size}
-            {...traced}
-            endMarksShown={false}
-          />
+        {traces.map((traced, step) => (
+          <g
+            key={`${traced.entry.side}:${traced.entry.index}`}
+            data-clear-light-delay={step * getStaggerMs(traces.length)}
+          >
+            <ReflectionLaserPath
+              size={board.size}
+              {...traced}
+              endMarksShown={false}
+            />
+          </g>
         ))}
       </g>
     </g>

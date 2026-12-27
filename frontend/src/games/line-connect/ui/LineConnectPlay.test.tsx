@@ -144,16 +144,16 @@ describe("LineConnectPlay", () => {
         "違う数字の丸の上は通れない",
       ],
       [
-        "引いたしつけ糸",
+        "引いた下書きの線",
         { id: 1, change: "basted", head: 5 },
         idleDrawing,
-        "しつけ糸の端は2行3列",
+        "下書きの線の端は2行3列",
       ],
       [
-        "消したしつけ糸",
+        "消した下書きの線",
         { id: 1, change: "unbasted", head: null },
         idleDrawing,
-        "しつけ糸を消した",
+        "下書きの線を消した",
       ],
       [
         "余ったマス",

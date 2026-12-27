@@ -1,11 +1,9 @@
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure";
 import type { BoardPoint } from "@/games/bridges/ui/board/board-geometry";
-import { BRIDGE_LANDING_MS } from "@/games/bridges/ui/board/bridge-extend";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const RETRACT_MS = 100;
-const LIFTED_SHADOW_SHIFT = { x: 0.05, y: 0.115 } as const;
 
 function collapsedTransform(horizontal: boolean): string {
   return horizontal ? "scale(0, 1)" : "scale(1, 0)";
@@ -50,20 +48,5 @@ export function playBridgeMotion(
       { transform: "none", transformOrigin },
     ],
     { duration: extendMs, easing: MOTION_EASING.enter },
-  );
-  const lifted = `translate(${LIFTED_SHADOW_SHIFT.x}px, ${LIFTED_SHADOW_SHIFT.y}px)`;
-  plank?.querySelector(`[${bridgesFigureParts.plankShadow}]`)?.animate?.(
-    [
-      { transform: lifted },
-      {
-        transform: lifted,
-        offset: extendMs / (extendMs + BRIDGE_LANDING_MS),
-      },
-      { transform: "none" },
-    ],
-    {
-      duration: extendMs + BRIDGE_LANDING_MS,
-      easing: MOTION_EASING.standard,
-    },
   );
 }

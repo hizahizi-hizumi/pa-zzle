@@ -233,7 +233,7 @@ const placing = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="最初から見えている/白い数字を/押すと/その次に/置く数字を/選べます。"
+        text="最初から見えている/濃い胴の数字を/押すと/その次に/置く数字を/選べます。"
         note="選んだ数字と/盤面でいちばん近い/前後の数字のマスが/濃く/なります。"
         arrangement="stacked"
         examples={
@@ -284,8 +284,8 @@ export function NumberSnakeHowToPlayDialog({
             examples={<TouchableExample example={crossedExample} />}
           />
           <HowToPlayRule
-            text="続く数字を/離れたマスに/置くと/両方の数字が/赤くなります。"
-            note="続く数字と/隣り合っていれば/違うマスに/置いたときも/赤くなりません。"
+            text="続く数字を/離れたマスに/置くと/両方の数字が/赤で/示されます。"
+            note="続く数字と/隣り合っていれば/違うマスに/置いたときも/赤は/付きません。"
             examples={
               <>
                 <TouchableExample example={reddenedExamples.unplaced} />

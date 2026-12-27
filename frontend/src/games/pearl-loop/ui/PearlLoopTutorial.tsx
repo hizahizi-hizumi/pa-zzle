@@ -86,7 +86,7 @@ const stageByPhase = {
   intro: "playing",
   playing: "playing",
   solved: "clearing",
-  completed: "constellation",
+  completed: "completed",
 } as const satisfies Record<TutorialPhase, PearlLoopBoardStage>;
 
 const gameProgressByPhase = {

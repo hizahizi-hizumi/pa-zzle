@@ -36,9 +36,9 @@ function listSpeedFormula({
   return [
     { label: "盤面把握", durationMs: LOOP_PUZZLE_SPEED_INITIAL_RECOGNITION_MS },
     {
-      label: "輪の柵",
+      label: "輪の線",
       count: lineCount,
-      unit: "か所",
+      unit: "本",
       durationMsPerUnit: LOOP_PUZZLE_SPEED_PER_LINE_MS,
     },
     ...readingTerms.filter(({ count }) => count > 0),
@@ -56,7 +56,7 @@ export function getLoopPuzzleScoreCriteria(
         rule: result.speedRule,
         formula: listSpeedFormula(result.workload),
         notes: [
-          `柵の立て直し・×の付け外し・${formatOperationName("undo")}・${formatOperationName("restart")}では減点しない。`,
+          `線の引き直し・×の付け外し・${formatOperationName("undo")}・${formatOperationName("restart")}では減点しない。`,
         ],
       }),
     ),

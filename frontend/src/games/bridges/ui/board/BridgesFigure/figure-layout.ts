@@ -10,7 +10,6 @@ import {
   type BoardSegment,
   type BoardView,
   getEdgeViewSegment,
-  ISLAND_RADIUS,
 } from "@/games/bridges/ui/board/board-geometry";
 import {
   getFootprintHalfWidth,
@@ -29,27 +28,6 @@ export function offsetSegment(
       : { x: point.x + offset, y: point.y };
   }
   return { start: shift(start), end: shift(end) };
-}
-
-/** 横木の継ぎ目が、始点の島の岸から、終点の `endInset` だけ手前までを等分するように引く。 */
-export function getSeamPath(
-  { start, end }: BoardSegment,
-  plankWidth: number,
-  seamPitch: number,
-  endInset: number,
-): string {
-  const horizontal = start.y === end.y;
-  const length = Math.hypot(end.x - start.x, end.y - start.y);
-  const direction = Math.sign(horizontal ? end.x - start.x : end.y - start.y);
-  const span = length - ISLAND_RADIUS - endInset;
-  const deckCount = Math.round(span / seamPitch);
-  return Array.from({ length: deckCount - 1 }, (_, index) => {
-    const along =
-      direction * (ISLAND_RADIUS + (span * (index + 1)) / deckCount);
-    return horizontal
-      ? `M${start.x + along} ${start.y - plankWidth / 2}v${plankWidth}`
-      : `M${start.x - plankWidth / 2} ${start.y + along}h${plankWidth}`;
-  }).join("");
 }
 
 export function getGhostBridgeWidth(

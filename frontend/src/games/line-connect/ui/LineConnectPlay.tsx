@@ -148,7 +148,6 @@ export function LineConnectPlay({
             board={board}
             drawing={drawing}
             notice={notice}
-            solved={!playing}
             clearing={progress === "clearing"}
             interactionDisabled={!playing}
             onBeginStroke={onBeginStroke}

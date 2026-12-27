@@ -30,7 +30,7 @@ function describeContent(
   }
   return findLineConnectBastingAt(bastings, cell) === null
     ? "空いたマス"
-    : "しつけ糸";
+    : "下書きの線";
 }
 
 export function getLineConnectCellName(

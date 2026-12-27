@@ -143,7 +143,7 @@ const steps: readonly BridgesTutorialStep[] = [
   {
     message: {
       headline: "島からは数字と同じ本数\n橋が出ます",
-      detail: "緑の島は本数がそろっています",
+      detail: "本数がそろった島は色が変わります",
     },
     introducedRuleId: "count",
     targets: [{ edge: edgeBetween([4, 3], [4, 5]), count: 2 }],
@@ -155,7 +155,7 @@ const steps: readonly BridgesTutorialStep[] = [
     },
     offStepMessage: {
       headline: "上の1の島とつないだ3の島に残りの橋を架けます",
-      detail: "緑の島は本数がそろっています",
+      detail: "本数がそろった島は色が変わります",
     },
     blockedDetail: null,
   },

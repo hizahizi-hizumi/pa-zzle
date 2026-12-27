@@ -97,7 +97,7 @@ describe("useLineConnectSoundEffects", () => {
         vi.useRealTimers();
       });
 
-      test("糸をはじく音を順に鳴らし、布の縁が閉じる時刻に和音で終えること", () => {
+      test("はじく音を順に鳴らし、丸がそろって弾む時刻に和音で終えること", () => {
         vi.advanceTimersByTime(getClearFinishMs(LINE_COUNT) - 1);
         const beforeFinish = listPlayedSounds();
         vi.advanceTimersByTime(1);
@@ -154,7 +154,7 @@ describe("useLineConnectSoundEffects", () => {
       expect(listPlayedSounds()).toEqual(expected);
     });
 
-    test("クリアで、刺し上がった布に和音だけを鳴らすこと", () => {
+    test("クリアで、完成した盤面に和音だけを鳴らすこと", () => {
       rerender({ notice: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual(["clear-finish"]);

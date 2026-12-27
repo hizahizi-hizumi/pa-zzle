@@ -299,7 +299,6 @@ export function NumberSnakeBoard({
         givens={board.givens}
         separatedNumbers={separatedNumbers}
         completed={completed}
-        spotlitCellIndices={spotlitCellIndices}
       />
       <div
         className="relative grid size-full"
@@ -321,6 +320,7 @@ export function NumberSnakeBoard({
                 given: isNumberSnakeGivenCell(board, cellIndex),
                 separated: separatedCells.has(cellIndex),
               }}
+              completed={completed}
               numberOffset={
                 number === null
                   ? null

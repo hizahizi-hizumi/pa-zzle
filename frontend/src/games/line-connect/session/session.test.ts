@@ -106,7 +106,7 @@ describe("endLineConnectSessionStroke", () => {
     expect(session.inputCount).toBe(1);
   });
 
-  test("しつけ糸だけを引いた操作は、待ったの1回分に残し、線が変わった操作には数えないこと", () => {
+  test("下書きの線だけを引いた操作は、待ったの1回分に残し、線が変わった操作には数えないこと", () => {
     const session = draw(initial, [6, 7, 8]);
 
     expect(session.puzzleState.bastings).toEqual([[6, 7, 8]]);
@@ -114,7 +114,7 @@ describe("endLineConnectSessionStroke", () => {
     expect(session.inputCount).toBe(0);
   });
 
-  test("しつけ糸に沿って動いただけの操作は、履歴を増やさないこと", () => {
+  test("下書きの線に沿って動いただけの操作は、履歴を増やさないこと", () => {
     const basted = draw(initial, [6, 7, 8]);
     const session = draw(basted, [7, 6]);
 
@@ -230,7 +230,7 @@ describe("rerouteCount", () => {
       1,
     ],
     [
-      "つないだ線の隣に、しつけ糸を引いて消した盤面",
+      "つないだ線の隣に、下書きの線を引いて消した盤面",
       draw(connected, [6, 7, 8], [8, 7, 6]),
       0,
     ],
@@ -283,7 +283,7 @@ describe("undoLineConnectSession", () => {
     expect(undone.undoCount).toBe(1);
   });
 
-  test("線の続きになったしつけ糸を、待ったで元のしつけ糸に戻すこと", () => {
+  test("線の続きになった下書きの線を、待ったで元の下書きの線に戻すこと", () => {
     const basted = draw(initial, [6, 7, 8]);
     const undone = undoLineConnectSession(draw(basted, [1, 6]));
 
@@ -323,7 +323,7 @@ describe("restartLineConnectSession", () => {
     });
   });
 
-  test("しつけ糸だけを引いた盤面も、最初の盤面に戻すこと", () => {
+  test("下書きの線だけを引いた盤面も、最初の盤面に戻すこと", () => {
     const restarted = restartLineConnectSession(draw(initial, [6, 7, 8]));
 
     expect(restarted.puzzleState).toEqual(initial.puzzleState);

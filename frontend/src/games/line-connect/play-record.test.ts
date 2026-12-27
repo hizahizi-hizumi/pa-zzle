@@ -96,7 +96,7 @@ describe("isLineConnectPlayRecord", () => {
       false,
     ],
     [
-      "しつけ糸だけの操作を戻して、線の操作より多く待ったをした",
+      "下書きの線だけの操作を戻して、線の操作より多く待ったをした",
       withPayload({ performance: { ...performance, undoCount: 10 } }),
       true,
     ],

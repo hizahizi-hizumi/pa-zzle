@@ -101,7 +101,7 @@ const narrowMessage: TutorialMessage = {
 const steps: readonly HitofudePuzzleTutorialStep[] = [
   {
     message: {
-      headline: "白い筆先から\n印のマスまでなぞります",
+      headline: "白い丸から\n印のマスまでなぞります",
       detail: null,
     },
     introducedRuleId: null,
@@ -532,7 +532,7 @@ export const hitofudePuzzleTutorial: Tutorial<
   HitofudePuzzleTutorialAction
 > = {
   intro: {
-    purpose: "全てのマスを一筆書きでなぞるパズルです",
+    purpose: "全てのマスを\n一筆書きでなぞるパズルです",
     goalCaption: "全てのマスをなぞると完成です",
   },
   rules: [

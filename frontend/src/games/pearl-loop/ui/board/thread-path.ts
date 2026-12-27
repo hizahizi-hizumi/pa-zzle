@@ -90,11 +90,10 @@ export function toPathPoint({ x, y }: BoardPoint): string {
 /** 糸が、曲がるマスの中央の手前から丸く曲がり始める長さ。となりの点までの長さを 1 とする。 */
 export const THREAD_CORNER_REACH = 0.24;
 
-/** `points` を順に結ぶ糸。閉じない糸の両端は、となりの点までの長さの `endGap` 倍だけ手前で止める。 */
+/** `points` を順に結ぶ糸。 */
 export function getThreadPath(
   points: readonly BoardPoint[],
   closed: boolean,
-  endGap = 0,
 ): string {
   const [first, second] = points;
   const last = points.at(-1);
@@ -119,9 +118,7 @@ export function getThreadPath(
     );
   const beforeLast = points.at(-2) ?? last;
   if (!closed) {
-    const start = interpolate(first, second, endGap);
-    const end = interpolate(last, beforeLast, endGap);
-    return `M${toPathPoint(start)}${bends.join("")}L${toPathPoint(end)}`;
+    return `M${toPathPoint(first)}${bends.join("")}L${toPathPoint(last)}`;
   }
   return [
     `M${toPathPoint(interpolate(first, second, 0.5))}`,

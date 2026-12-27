@@ -112,7 +112,7 @@ type LineConnectTutorialRefusal = {
 const boardAreaStyle = getBoardAreaStyle(lineConnectTutorialBoard);
 
 function getBoardAreaStyle({ width, height }: LineConnectBoardState) {
-  const cellSide = `min(100cqw / ${width}, 100cqh / ${height}, 5.25rem)`;
+  const cellSide = `min(100cqw / ${width}, (100cqh - 0.75rem) / ${height}, 5.25rem)`;
   return {
     width: `calc(${cellSide} * ${width})`,
     height: `calc(${cellSide} * ${height})`,
@@ -410,7 +410,6 @@ export function LineConnectTutorial({
               board={lineConnectTutorialBoard}
               drawing={getShownDrawing(scene, rewindingLines)}
               notice={scene === null ? boardState.notice : null}
-              solved={rewindingLines === null && (scene === "goal" || solved)}
               clearing={
                 (scene === "goal" && scenePlaying) ||
                 progress.phase === "solved"

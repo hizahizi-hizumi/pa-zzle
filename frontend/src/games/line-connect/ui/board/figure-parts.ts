@@ -4,25 +4,21 @@ export const lineConnectFigureParts = {
   terminalLine: "data-terminal-line",
   heldHead: "data-held-head",
   unreachedMark: "data-unreached-mark",
-  refusalRing: "data-refusal-ring",
+  refusedTerminal: "data-refused-terminal",
   connectedThread: "data-connected-thread",
-  connectedStitches: "data-connected-stitches",
   tighteningThread: "data-tightening-thread",
   unravelingLine: "data-unraveling-line",
-  unravelingCloth: "data-unraveling-cloth",
   unravelingThread: "data-unraveling-thread",
-  unravelingStitches: "data-unraveling-stitches",
-  finishedCloth: "data-finished-cloth",
+  solvedThread: "data-solved-thread",
+  clearTrace: "data-clear-trace",
   leftoverCell: "data-leftover-cell",
-  clearCell: "data-clear-cell",
-  clearHem: "data-clear-hem",
 } as const;
 
-/** 部品のあるマス。糸に沿った順に動かすために、線の部品に付ける。 */
-export const LINE_CONNECT_PART_CELL_ATTRIBUTE = "data-part-cell";
+/** 重ねた線の部品の、細い方からの順番。 */
+export const LINE_CONNECT_THREAD_LAYER_ATTRIBUTE = "data-thread-layer";
 
-/** 切れた線の部品が、切れた所から道筋に沿って何マス離れているか。切れた所より手前なら負。 */
-export const LINE_CONNECT_CUT_DISTANCE_ATTRIBUTE = "data-cut-distance";
+/** つながった線の、始めの丸から数えたマスの並び。線のどこから太くするかを決めるために付ける。 */
+export const LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE = "data-cells";
 
 /** 大きさの変わる動きを、部品の中心から始めるための指定。 */
 export const lineConnectPartOriginStyle = {

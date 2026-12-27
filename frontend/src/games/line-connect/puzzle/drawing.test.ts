@@ -573,7 +573,7 @@ describe("beginLineConnectStroke", () => {
   ] as const;
 
   test.each(cases)(
-    "%sを押すと、糸を変えずに、そのマスを握ること",
+    "%sを押すと、線を変えずに、そのマスを握ること",
     (_, cell, expected) => {
       const begun = beginLineConnectStroke(selected, cell);
       const head = findLineConnectHeldHead(board, begun);
@@ -620,7 +620,7 @@ describe("空いたマスを押しただけで離したときの endLineConnectS
   ] as const;
 
   test.each(startCases)(
-    "%s、しつけ糸を引き始めるマスとして選ぶこと",
+    "%s、下書きの線を引き始めるマスとして選ぶこと",
     (_, selectedCell) => {
       const change = endLineConnectStroke(
         board,
@@ -635,7 +635,7 @@ describe("空いたマスを押しただけで離したときの endLineConnectS
   );
 });
 
-describe("しつけ糸のなぞり", () => {
+describe("下書きの線のなぞり", () => {
   // 0  1  2  3
   // 4  5  6  7
   // 8  9 10 11
@@ -663,7 +663,7 @@ describe("しつけ糸のなぞり", () => {
 
   const cases = [
     [
-      "線の先端を選んでいても、その隣の空いたマスからなぞると、線を延ばさず、しつけ糸を引く",
+      "線の先端を選んでいても、その隣の空いたマスからなぞると、線を延ばさず、下書きの線を引く",
       {
         ...basted,
         lines: [[[0, 1], []], none],
@@ -680,7 +680,7 @@ describe("しつけ糸のなぞり", () => {
       { lines: [none, none], bastings: [], selectedCell: null },
     ],
     [
-      "ほかのしつけ糸の端に入ると、1本になる",
+      "ほかの下書きの線の端に入ると、1本になる",
       basted,
       [10, 11, 7],
       {
@@ -690,7 +690,7 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
-      "ほかのしつけ糸の端で曲がって離れると、つながらず、端のマスだけで切る",
+      "ほかの下書きの線の端で曲がって離れると、つながらず、端のマスだけで切る",
       { ...basted, bastings: [[5, 6, 7]] },
       [1, 5, 9],
       {
@@ -703,13 +703,13 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
-      "角を握って、すぐ先の端を越えると、元のしつけ糸の続きとして延びる",
+      "角を握って、すぐ先の端を越えると、元の下書きの線の続きとして延びる",
       { ...basted, bastings: [[6, 5, 4, 8]] },
       [4, 8, 9],
       { lines: [none, none], bastings: [[6, 5, 4, 8, 9]], selectedCell: 9 },
     ],
     [
-      "途中を握って、糸に沿って動くと、変わらない",
+      "途中を握って、線に沿って動くと、変わらない",
       basted,
       [6, 5],
       { lines: [none, none], bastings: [[4, 5, 6, 7]], selectedCell: 4 },
@@ -731,13 +731,13 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
-      "線がしつけ糸の端に入ると、反対の端まで線になる",
+      "線が下書きの線の端に入ると、反対の端まで線になる",
       basted,
       [0, 4],
       { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
     ],
     [
-      "線がしつけ糸の端で曲がって離れると、つながらず、端のマスだけで切る",
+      "線が下書きの線の端で曲がって離れると、つながらず、端のマスだけで切る",
       basted,
       [0, 4, 8],
       {
@@ -747,13 +747,13 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
-      "線がしつけ糸の端から途中まで沿って進むと、残りも線になる",
+      "線が下書きの線の端から途中まで沿って進むと、残りも線になる",
       basted,
       [0, 4, 5],
       { lines: [[[0, 4, 5, 6, 7], []], none], bastings: [], selectedCell: 7 },
     ],
     [
-      "線がしつけ糸の端から途中まで沿って進んで離れると、先の糸は残る",
+      "線が下書きの線の端から途中まで沿って進んで離れると、先の下書きの線は残る",
       basted,
       [0, 4, 5, 9],
       {
@@ -763,19 +763,19 @@ describe("しつけ糸のなぞり", () => {
       },
     ],
     [
-      "線がしつけ糸の角を斜めに進むと、糸に沿って曲がる",
+      "線が下書きの線の角を斜めに進むと、その線に沿って曲がる",
       { ...basted, bastings: [[4, 8, 9, 10]] },
       [0, 4, 9],
       { lines: [[[0, 4, 8, 9, 10], []], none], bastings: [], selectedCell: 10 },
     ],
     [
-      "線がしつけ糸の端に触れて戻ると、元のままになる",
+      "線が下書きの線の端に触れて戻ると、元のままになる",
       basted,
       [0, 4, 0],
       { lines: [none, none], bastings: [[4, 5, 6, 7]], selectedCell: 0 },
     ],
     [
-      "つながった線は、通ったマスでしつけ糸を切る",
+      "つながった線は、通ったマスで下書きの線を切る",
       { ...basted, bastings: [[2, 6, 10, 9]] },
       [12, 8, 4, 5, 6, 7, 11, 15],
       {
@@ -811,7 +811,7 @@ describe("しつけ糸のなぞり", () => {
     expect(change.drawing.lines).toBe(startedBesideLine.lines);
   });
 
-  test("なぞっている間の線は、しつけ糸を仮に切れた姿で見せ、確定したしつけ糸を変えないこと", () => {
+  test("なぞっている間の線は、下書きの線を仮に切れた姿で見せ、確定した下書きの線を変えないこと", () => {
     const crossing = trace(
       { ...basted, bastings: [[5, 9, 10, 11]] },
       [12, 13, 9],
@@ -823,7 +823,7 @@ describe("しつけ糸のなぞり", () => {
     expect(crossing.bastings).toEqual([[5, 9, 10, 11]]);
   });
 
-  test("しつけ糸の端に触れている間は、つながった線を仮に見せ、指のいるマスを先端にすること", () => {
+  test("下書きの線の端に触れている間は、つながった線を仮に見せ、指のいるマスを先端にすること", () => {
     const touching = trace(basted, [0, 4], wideBoard);
 
     const shownLines = getLineConnectShownLines(wideBoard, touching);
@@ -833,7 +833,7 @@ describe("しつけ糸のなぞり", () => {
     expect(shownLines[0]).toEqual([[0, 4, 5, 6, 7], []]);
     expect(shownBastings).toEqual([]);
     expect(touching.bastings).toBe(basted.bastings);
-    expect(head).toEqual({ line: 0, cell: 4, path: [0, 4] });
+    expect(head).toEqual({ line: 0, cell: 4 });
   });
 
   const pressTipCases = [
@@ -877,7 +877,7 @@ describe("しつけ糸のなぞり", () => {
   ])[];
 
   test.each(pressTipCases)(
-    "しつけ糸の端を選んで%sこと",
+    "下書きの線の端を選んで%sこと",
     (_, drawing, cell, expected) => {
       const pressed = draw(drawing, [cell]);
 
@@ -889,7 +889,7 @@ describe("しつけ糸のなぞり", () => {
     ["選んでいなければ、近い方の端を選ぶ", null, 5, [[4, 5, 6, 7]], 4],
     ["選んであれば、丸ごと外す", 7, 5, [], null],
     [
-      "選んだ線の先端がしつけ糸の途中の隣にあるだけなら、線を延ばさずに選ぶ",
+      "選んだ線の先端が下書きの線の途中の隣にあるだけなら、線を延ばさずに選ぶ",
       1,
       5,
       [[4, 5, 6, 7]],
@@ -910,7 +910,7 @@ describe("しつけ糸のなぞり", () => {
     },
   );
 
-  test("選んだ線の先端の隣にある端を押しただけで離すと、しつけ糸が線の続きになること", () => {
+  test("選んだ線の先端の隣にある端を押しただけで離すと、下書きの線が線の続きになること", () => {
     const pressed = draw({ ...basted, selectedCell: 0 }, [4]);
 
     expect(pressed.lines[0]).toEqual([[0, 4, 5, 6, 7], []]);
@@ -935,8 +935,8 @@ describe("しつけ糸のなぞり", () => {
 describe("canLineConnectSelectionReach", () => {
   const cases = [
     ["隣の空いたマス", 1, true],
-    ["隣のしつけ糸の端", 9, true],
-    ["隣のしつけ糸の途中", 6, false],
+    ["隣の下書きの線の端", 9, true],
+    ["隣の下書きの線の途中", 6, false],
     ["同じ線の隣のマス", 4, false],
     ["離れた空いたマス", 15, false],
   ] as const;
