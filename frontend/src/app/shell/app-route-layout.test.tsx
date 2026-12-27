@@ -64,7 +64,7 @@ afterEach(() => {
 describe("AppPage", () => {
   describe("ページを持たないディレクトリのルートで終わるURLの場合", () => {
     beforeEach(() => {
-      renderAppAt("/puzzles/unknown-game");
+      renderAppAt("/puzzles/water-sort/play");
     });
 
     test("見つからない画面を出すこと", () => {
@@ -77,6 +77,21 @@ describe("AppPage", () => {
   describe("どのルートにも一致しないURLの場合", () => {
     beforeEach(() => {
       renderAppAt("/missing/page");
+    });
+
+    test("見つからない画面を出すこと", () => {
+      const heading = screen.getByRole("heading", { name: notFoundHeading });
+
+      expect(heading).toBeTruthy();
+    });
+  });
+
+  describe.each([
+    ["ホーム", "/puzzles/unknown-game"],
+    ["プレイ画面", "/puzzles/unknown-game/play/problem-1"],
+  ])("無いゲームの%sのURLの場合", (_, path) => {
+    beforeEach(() => {
+      renderAppAt(path);
     });
 
     test("見つからない画面を出すこと", () => {

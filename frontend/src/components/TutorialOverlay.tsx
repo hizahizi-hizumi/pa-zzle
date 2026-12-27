@@ -1,7 +1,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { type ReactNode, useRef, useState } from "react";
 import type { GamePictogramSource } from "@/components/GamePictogram";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
+import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
 import {
   type TutorialFinish,

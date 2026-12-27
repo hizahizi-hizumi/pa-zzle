@@ -1,5 +1,4 @@
 import {
-  countZukanStampSlots,
   findZukanFollowScrollTop,
   findZukanHeaviestStamp,
   findZukanRevealScrollTop,
@@ -30,24 +29,6 @@ describe("getZukanStampSlot", () => {
       const slot = getZukanStampSlot(order);
 
       expect(slot).toBe(expected);
-    },
-  );
-});
-
-describe("countZukanStampSlots", () => {
-  const cases = [
-    [0, 0],
-    [3, 3],
-    [13, 13],
-    [100, 13],
-  ] as const;
-
-  test.each(cases)(
-    "変化したマスが %i 個なら %i 回に分けて押すこと",
-    (changeCount, expected) => {
-      const slotCount = countZukanStampSlots(changeCount);
-
-      expect(slotCount).toBe(expected);
     },
   );
 });

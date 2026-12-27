@@ -47,13 +47,17 @@ export function createGameNavigation(
       }
       navigate(
         {
-          pathname: game.homePath,
+          pathname: "/puzzles/:game",
           search:
             selectedProblemId === undefined
               ? ""
               : createProblemIdSearch(selectedProblemId),
         },
-        { replace: options?.replacesHistory ?? false, flushSync: true },
+        {
+          params: { game: game.id },
+          replace: options?.replacesHistory ?? false,
+          flushSync: true,
+        },
       );
     },
     backToAppHome() {
@@ -62,9 +66,9 @@ export function createGameNavigation(
     startNewProblem(difficulty, avoidedProblemId, options) {
       function openProblem(problemId: ProblemId) {
         navigate(
-          { pathname: game.playPath },
+          { pathname: "/puzzles/:game/play/:problemId" },
           {
-            params: { problemId },
+            params: { game: game.id, problemId },
             state: cameFromGameHome(locationState)
               ? { fromGameHome: true }
               : null,
@@ -113,8 +117,8 @@ export function openRecordProblemPlay(
   destination: RecordProblemPlayDestination,
   options?: { fromGameHome: boolean },
 ): void {
-  navigate(destination.playPath, {
-    params: { problemId: destination.problemId },
+  navigate("/puzzles/:game/play/:problemId", {
+    params: { game: destination.gameId, problemId: destination.problemId },
     state: options?.fromGameHome ? { fromGameHome: true } : null,
   });
 }

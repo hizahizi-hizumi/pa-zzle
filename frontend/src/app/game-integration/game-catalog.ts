@@ -1,4 +1,3 @@
-import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
 import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import { bridgesCatalogEntry } from "@/app/game-integration/bridges/bridges-catalog-entry";
 import { fleetPuzzleCatalogEntry } from "@/app/game-integration/fleet-puzzle/fleet-puzzle-catalog-entry";
@@ -82,13 +81,5 @@ export function findRecordProblemPlayDestination(
 ): RecordProblemPlayDestination | null {
   const game = findGameCatalogEntry(record.gameId);
   const target = game?.recordProblemPlayTarget(record);
-  return game && target ? { ...target, playPath: game.playPath } : null;
-}
-
-export function findAttemptProblemPlayDestination(
-  attempt: PlayAttempt,
-): RecordProblemPlayDestination | null {
-  const game = findGameCatalogEntry(attempt.gameId);
-  const target = game?.attemptProblemPlayTarget(attempt);
-  return game && target ? { ...target, playPath: game.playPath } : null;
+  return game && target ? { ...target, gameId: game.id } : null;
 }

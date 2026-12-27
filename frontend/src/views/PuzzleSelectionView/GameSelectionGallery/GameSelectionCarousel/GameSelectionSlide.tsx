@@ -1,11 +1,11 @@
 import { type CSSProperties, memo } from "react";
 import { Link } from "react-router";
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { playPlayStartSound } from "@/components/app-decision-sound";
 import { GameNameplate } from "@/components/GameNameplate";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import { Badge } from "@/components/ui/badge";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
-import type { Path } from "@/router";
 import { findFramedSheetOffsetPx } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
 import {
   FramedSheetCanvas,
@@ -16,7 +16,7 @@ import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/Game
 type GameSelectionSlideProps = {
   name: string;
   pictogram: GamePictogramSource;
-  to: Path;
+  to: GameHomePath;
   isUnreleased: boolean;
   physicalIndex: number;
   position: number;

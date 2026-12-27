@@ -20,14 +20,9 @@ import type {
   ProblemFeatureAxis,
   ProblemFeatureValue,
 } from "@/games/problem-feature";
-import type { Path } from "@/router";
+import type { FeatureFlag } from "@/lib/feature-flags";
 
-export type GameHomePath = Exclude<
-  Extract<Path, `/puzzles/${string}`>,
-  `${string}/:${string}`
->;
-
-export type GamePlayPath = Extract<Path, `/puzzles/${string}/play/:problemId`>;
+export type GameHomePath = Extract<FeatureFlag, `/puzzles/${string}`>;
 
 export type RecordProblemPlayTarget = {
   difficulty: string;
@@ -35,7 +30,7 @@ export type RecordProblemPlayTarget = {
 };
 
 export type RecordProblemPlayDestination = RecordProblemPlayTarget & {
-  playPath: GamePlayPath;
+  gameId: string;
 };
 
 export type GameNavigation = {
@@ -79,8 +74,9 @@ export type GameCatalogEntry = {
   nameWords?: readonly string[];
   pictogram: GamePictogramSource;
   homePath: GameHomePath;
-  playPath: GamePlayPath;
   synchronousProblemNavigation?: boolean;
+  /** 問題を選んでいる間に読み込んでおき、プレイ画面で待つ時間を縮める。 */
+  preloadProblemPool?: () => void;
   playRecordDisplay: PlayRecordDisplayDefinition;
   recordProblemPlayTarget: (
     record: PlayRecord,

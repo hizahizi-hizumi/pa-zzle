@@ -2,17 +2,11 @@ import { Link } from "react-router";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import type { Path } from "@/router";
-
-type GameHomePath = Exclude<
-  Extract<Path, `/puzzles/${string}`>,
-  `${string}/:${string}`
->;
 
 type PlayUnavailableNoticeProps = {
   title: string;
   onReload?: () => void;
-  backTo: GameHomePath;
+  backTo: `/puzzles/${string}`;
 };
 
 export function PlayUnavailableNotice({

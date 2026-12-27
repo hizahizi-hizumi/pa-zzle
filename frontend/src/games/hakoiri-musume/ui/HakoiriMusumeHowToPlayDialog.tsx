@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { HowToPlayDialogControl } from "@/components/HowToPlayDialog";
 import type { HowToPlayExampleArrangement } from "@/components/HowToPlayExamplePanel";
 import {
   type HowToPlayKey,
@@ -14,6 +13,7 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
+import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";

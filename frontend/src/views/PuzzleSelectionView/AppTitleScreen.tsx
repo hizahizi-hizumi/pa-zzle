@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { SettingsLink } from "@/app/navigation/SettingsLink";
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
@@ -17,13 +18,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import type { AppLaunchTitle } from "@/lib/app-launch";
-import type { Path } from "@/router";
 import "@/views/PuzzleSelectionView/AppTitleScreen.css";
 
 type AppTitleScreenGame = {
   name: string;
   pictogram: GamePictogramSource;
-  to: Path;
+  to: GameHomePath;
   isUnreleased: boolean;
 };
 

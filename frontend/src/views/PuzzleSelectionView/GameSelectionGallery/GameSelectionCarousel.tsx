@@ -8,11 +8,11 @@ import {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
+import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { playCarouselMoveSound } from "@/components/app-decision-sound";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { prefersReducedMotion } from "@/lib/motion";
-import type { Path } from "@/router";
 import { useFramedSheetPictures } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
 import { GameSelectionSlide } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide";
 import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
@@ -22,7 +22,7 @@ type GameSelectionCarouselProps = {
     name: string;
     pictogram: GamePictogramSource;
     sheetPreview?: GameSelectionSheetPreview;
-    to: Path;
+    to: GameHomePath;
     isUnreleased: boolean;
   }[];
   selectedIndex: number;

@@ -96,10 +96,6 @@ export function getZukanStampSlot(order: number): number {
   return Math.min(order, INDIVIDUAL_STAMP_LIMIT);
 }
 
-export function countZukanStampSlots(changeCount: number): number {
-  return changeCount === 0 ? 0 : getZukanStampSlot(changeCount - 1) + 1;
-}
-
 export function groupZukanStampSlots<Item>(items: readonly Item[]): Item[][] {
   const slots: Item[][] = [];
   items.forEach((item, order) => {
