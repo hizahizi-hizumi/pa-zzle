@@ -5,7 +5,8 @@
   "workspaces": [
     "frontend",
     "backend",
-    "shared"
+    "shared",
+    "problem-pools"
   ],
   "devDependencies": {
     "wrangler": "4.176.2"

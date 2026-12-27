@@ -21,9 +21,10 @@
                   "./../**",
                   "../**/frontend/**",
                   "../**/shared/**",
-                  "../**/backend/**"
+                  "../**/backend/**",
+                  "../**/problem-pools/**"
                 ],
-                "message": "[dependency/shared-boundary] shared は frontend・backend へ依存せず、自分の中を相対パスで参照する。"
+                "message": "[dependency/shared-boundary] shared は frontend・backend・problem-pools へ依存せず、自分の中を相対パスで参照する。"
               },
               {
                 "group": [

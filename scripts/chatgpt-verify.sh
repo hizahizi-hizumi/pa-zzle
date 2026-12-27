@@ -39,7 +39,7 @@ actual_libc="$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $1}')"
 [[ "$actual_arch" == "$ARCH" ]] || fail "architecture $ARCH is required, got $actual_arch"
 [[ "$actual_libc" == "$LIBC" ]] || fail "libc $LIBC is required, got ${actual_libc:-unknown}"
 
-packages=(frontend backend shared)
+packages=(frontend backend shared problem-pools)
 generated_paths=("$repo_root/node_modules" "$repo_root/frontend/dist")
 # Vite と Vitest は、パッケージの中の node_modules に作業ファイルを書く。
 for package in "${packages[@]}"; do
@@ -103,11 +103,12 @@ for path in "${generated_paths[@]}"; do
     fail "node_modules already exists: $path"
   fi
 done
-owns_generated_paths=1
 
 # パッケージ同士のリンクは node_modules からの相対パスなので、node_modules 全体を1つのリンクにすると展開先を指して切れる。
 # パッケージへのリンクは写し、外部の依存だけを展開先へのリンクにする。
 mkdir "$repo_root/node_modules"
+# mkdir に成功した側だけが後始末をするので、同時に動いたもう一方の node_modules を消さない。
+owns_generated_paths=1
 find "$dependency_dir/node_modules" -mindepth 1 -maxdepth 1 \( -type l -o -name '@pa-zzle' \) \
   -exec cp -a -t "$repo_root/node_modules" {} +
 find "$dependency_dir/node_modules" -mindepth 1 -maxdepth 1 ! -type l ! -name '@pa-zzle' \

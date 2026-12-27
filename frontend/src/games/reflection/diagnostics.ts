@@ -26,7 +26,7 @@ type ReflectionDiagnosticAssessment = Extract<
   { status: "classified" }
 >;
 
-/** 問題集は生成時の分析とgenerate:reflection-pool -- --verifyで分類を確かめるため、診断で再分析しない。 */
+/** 問題集は生成時の分析と `bun run --cwd problem-pools generate reflection --verify` で分類を確かめるため、診断で再分析しない。 */
 function assessPooledProblem(
   poolReference: ReflectionProblemPoolReference,
 ): ReflectionDiagnosticAssessment {

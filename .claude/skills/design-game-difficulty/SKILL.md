@@ -20,11 +20,11 @@ argument-hint: "<パズル名かゲーム ID> [作り直す理由 | プレイ記
 2. **閾値から始めない。**
    - 挑戦の1文 → レベルごとの一言 → つまみと特徴 → レベルごとの基準表 → 境界の値、の順に作る。
 3. **測る処理はそのパズル自身のコードに書く。**
-   - 解法器・素朴な解き方・特徴・分布の出力は、そのゲームの `problem/` と、問題集の生成スクリプト（`frontend/scripts/generate-<game>-problem-pool.ts` の統計の出力と `--verify`）か分析スクリプト（`frontend/scripts/analyze-<game>-*.ts`）に置く。
+   - 解法器・素朴な解き方・特徴・分布の出力は、そのゲームの `problem/` と、問題集の生成スクリプト（`problem-pools/<game>/generate.ts` の統計の出力と `--verify`）か分析スクリプト（`problem-pools/<game>/analyze.ts`）に置く。
    - ゲームをまたぐシミュレーション部品を使わない。
    - `/add-puzzle` の調査では、案の比較を調査コード（`docs/パズル/導入調査/<パズル名>/調査コード/<ゲーム ID>_<観点>.py`）で測り、採った案の seed ごとの結果を移植の期待値（`.expected.json`）に書き出す。
      - 採った案はゲームのコードへ移す（F2）。
-   - 一度だけ測るなら一時スクリプト（worktree の `frontend/scripts/tmp-<目的>.ts`）を使ってよい。
+   - 一度だけ測るなら一時スクリプト（worktree の `problem-pools/<game>/tmp-<目的>.ts`）を使ってよい。
      - 測り終えたら消してコミットせず、`git -C <root> status` で残っていないことを確かめる。
      - 結果には「一時スクリプト」と書く。
      - もう一度測る量や、問題の採否を決める量はゲームのコードへ移す。
@@ -95,7 +95,7 @@ argument-hint: "<パズル名かゲーム ID> [作り直す理由 | プレイ記
 値や特徴を流用せず、作り方と失敗の型を読む。
 
 - ミラーパズル: `docs/パズル/導入調査/リフレクション/リフレクション難易度.md`（難易度の資料の型の手本で、§8・§16〜18 は、一致表示のもとでの試し置きを分類に入れた作り直しと、記録から帯の中のばらつきを測った例）、`frontend/src/games/reflection/problem/generation/trial-solver.ts`（素朴な解き方を `problem/generation/` に置いた例）。
-- パーキングジャム: `docs/パズル/導入調査/パーキングジャム/パーキングジャム難易度.md`・`docs/パズル/導入調査/パーキングジャム/パーキングジャム採点.md`、`frontend/src/games/parking-jam/difficulty.ts`・`problem/difficulty-analysis.ts`、`frontend/scripts/generate-parking-jam-problem-pool.ts`。
+- パーキングジャム: `docs/パズル/導入調査/パーキングジャム/パーキングジャム難易度.md`・`docs/パズル/導入調査/パーキングジャム/パーキングジャム採点.md`、`frontend/src/games/parking-jam/difficulty.ts`・`problem/difficulty-analysis.ts`、`problem-pools/parking-jam/generate.ts`。
   - 3系統のつまみ、規模を「許す範囲」として組む形、組み合わせ外の扱い、問題特徴から求める基準時間、判定モデル版。
 - ウォーターソート: `frontend/src/games/water-sort/problem/natural-play.ts`。
   - 素朴な解き方で自然に詰む割合を測る例。

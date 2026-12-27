@@ -38,7 +38,7 @@ model: opus
 
 1. 起動時と、作業カードの worktree を初めて使うときに `bun install --cwd <worktree> --frozen-lockfile` を流す。
 2. 作業カードの範囲を実装し、振る舞いの契約にテストを付ける。
-   - 生成物（依存規則、問題集など）は `bun run --cwd <worktree>/frontend <script>` で作り、結果をコミットに含める。
+   - 問題集は `bun run --cwd <worktree>/problem-pools generate <game>` で作り、結果をコミットに含める。
    - ファイルの移動と削除は `git -C <worktree> mv` / `rm` で行う。
 3. 作業カードの項目に作り方の Skill があれば Skill ツールで起動し、次を伝える。
    - `/add-puzzle` から呼ばれたこと、作業カードの種類（新規・直し・見直しの結果・確かめの準備）と出発点、報告の書き先 `<作業ディレクトリ>/<Skill 名>-report.md`

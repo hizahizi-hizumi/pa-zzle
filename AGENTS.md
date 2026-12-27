@@ -7,7 +7,7 @@
 ### リポジトリ全体
 
 ```sh
-bun install --frozen-lockfile # frontend・backend・shared の依存をリポジトリの直下に入れる
+bun install --frozen-lockfile # 全パッケージの依存をリポジトリの直下に入れる
 ./scripts/verify.sh # 通常開発環境での全品質検証
 ./scripts/chatgpt-verify.sh <offline-dependencies.tar.zst> # ChatGPT実行環境での全品質検証
 ```
@@ -39,6 +39,16 @@ bun run --cwd shared typecheck # TypeScript の型検査
 bun run --cwd shared test # Vitest の1回実行
 ```
 
+### Problem pools
+
+```sh
+bun run --cwd problem-pools generate <game> --verify # 同梱の問題集の検証（付けないと作り直して上書きする）
+bun run --cwd problem-pools analyze <game> # 問題の分布の分析
+bun run --cwd problem-pools check # Biome のチェック
+bun run --cwd problem-pools typecheck # TypeScript の型検査
+bun run --cwd problem-pools test # Vitest の1回実行
+```
+
 ### Semantic lint
 
 - `tools/semantic-lint` と `.semantic-lint/` は運用を停止している。実行・保守・rule 追加をしない。
@@ -46,13 +56,7 @@ bun run --cwd shared test # Vitest の1回実行
 ### ChatGPT 実行環境
 
 - Repository Snapshot と Offline Dependencies を使うときは、対象 Snapshot と同じ workflow run の `repository-environment-<target>-<sha>.json` から依存アーティファクトを取得し、全品質検証ではそのアーカイブを `scripts/chatgpt-verify.sh` に渡す。
-- Vite を直接使う画面確認では、依存アーティファクトの `node_modules` をリポジトリの直下に配置し、次を実行する。
-
-```sh
-node_modules/.bin/vite --config frontend/vite.chatgpt.config.ts --host 127.0.0.1 --port 3000
-```
-
-- 画面確認は、`docs/メモ/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
+- 画面確認は、`docs/開発/ChatGPT画面確認.md` の手順に従い、`scripts/chatgpt_playwright.py` を使って描画・操作・スクリーンショット・ブラウザエラーまで確認する。
 
 ## 検証
 

@@ -3,14 +3,14 @@ paths:
   - "frontend/src/games/**/*.{ts,tsx}"
   - "frontend/src/games/*/assets/sounds/**"
   - "frontend/src/app/game-integration/**/*.{ts,tsx}"
-  - "frontend/src/views/*HomeView.tsx"
-  - "frontend/src/views/*PlayView.tsx"
-  - "frontend/src/pages/puzzles/*/index.tsx"
-  - "frontend/src/pages/puzzles/*/play/*.tsx"
+  - "frontend/src/app/game-home/**/*.{ts,tsx}"
+  - "frontend/src/views/Game{Home,Play,HowTo,Tutorial,Performance}View.tsx"
+  - "frontend/src/views/GameHomeView/**/*.tsx"
+  - "frontend/src/views/PlayResultView.tsx"
   - "frontend/src/components/HowToPlay*.{ts,tsx}"
   - "frontend/src/components/HowToPlay*/**/*.{ts,tsx}"
   - "frontend/src/components/how-to-play-*.ts"
-  - "frontend/scripts/generate-*-problem-pool.ts"
+  - "problem-pools/*/generate.ts"
 ---
 
 # ゲーム実装の標準構造
@@ -54,7 +54,7 @@ paths:
 - 生成手順を変えて同じ identity から別の問題が生成されるようになるときは、生成器の版を上げる。
 - 解探索の手順や探索履歴は `problem/generation/` の中に閉じる。
   - 下流で要るときは `optimalMoveCount` のような意味のある派生値へ縮約して渡す。
-- `problem/generation/` を参照するのは、`problem/`・`difficulty.ts`・`diagnostics.ts`・テストと、`frontend/scripts/` の問題集の生成と分析のスクリプトだけにする。
+- `problem/generation/` を参照するのは、`problem/`・`difficulty.ts`・`diagnostics.ts`・テストと、`problem-pools/` のスクリプトだけにする。
 - `session/` は `<Game>Problem` に依存し、生成・診断のための情報を持たない。
 
 ## 難易度
@@ -87,10 +87,11 @@ paths:
 
 ## プレイ画面と結果画面の共通契約
 
-- 背景・線・遊ぶ人が入れた物の3色と、計算で決まる色の上書きは `ui/<game>-ground-design.ts` に置き、プレイ画面・チュートリアル・遊び方に渡す。
+- 背景・線・遊ぶ人が入れた物の3色と、計算で決まる色の上書きは `ui/<game>-ground-design.ts` に置く。
   - 色を決める・変える前に `PUZZLE-DESIGN.md` の「色の決め方」を読む。
-- 背景 `<Game>Ground` は、プレイ画面とチュートリアルに渡す。
-  - 遊び方では共通の部品が背景を敷くので、共通の部品が敷かない所に置く図の下にだけ、ゲームの側で敷く。
+- ゲーム名・ピクトグラム・色は `ui/<game>-game-identity.ts` の `<game>GameIdentity` にまとめ、`GamePlayFrame`・`TutorialOverlay`・`HowToPlayOverlay` の `game` と、カタログエントリの `identity` に渡す。
+- 背景は `GamePlayFrame`・`TutorialOverlay` と、遊び方の例の面（`HowToPlayExamplePanel`）に任せる。
+  - 遊び方のゴールの盤面のように例の面の外に置く図の下にだけ、ゲームの側で `bg-play-ground` を敷く。
 - プレイで変わらない問題そのものの条件（例: 詰将棋の「5手詰」）は、数え上げる回数と分けて `problem-fact` の文言で見出しに渡す。
 - 盤面は `progress` が `playing` の間だけ操作を受け付け、受け付けないことを `interactionDisabled` で受け取る。
 - クリア演出の層はプレイ画面の中に描く。
@@ -155,17 +156,16 @@ paths:
 ## ゲームとアプリの接続
 
 - 履歴を置き換える戻り遷移は、`@/app/game-integration/game-navigation.ts` の遷移に `replacesHistory` を指定する。
-- ゲームのホームとプレイ画面から開く遊び方とチュートリアルは、単独で開く画面（`@/views/GameHowToView.tsx`・`@/views/GameTutorialView.tsx`）へ、`@/app/game-integration/game-guide.tsx` に `<Game>HowToPlayDialog` と `<Game>Tutorial` を登録して渡す。
+- ホーム・プレイ・遊び方・チュートリアル・成績・結果の画面の、ゲームごとの違いは `@/app/game-integration/` の登録から受け取る。
+  - 問題集・記録・結果の画面は `@/app/game-integration/<game>/<game>-catalog-entry.ts` に `createGameCatalogEntry` で書き、`@/app/game-integration/game-catalog.ts` に登録する。
+  - プレイ画面・遊び方・チュートリアルは、`@/app/game-integration/game-screens.tsx` に `Playable<Game>`・`<Game>HowToPlayDialog`・`<Game>Tutorial` を登録する。
+  - 1つのゲームだけが持つ動きは、登録の任意の項目で表す。
 - 結果を受け取る瞬間の報酬の音は `@/app/game-integration/playable-game.tsx` の `usePlayableGame` に任せる。
 
 ## ゲームを追加するとき
 
 1. `@/app/game-integration/<game>/` を手本の `@/app/game-integration/takuzu/` と同じ形で置く。
-2. `@/pages/puzzles/<game>/` と、そのルートの View（`@/views/<Game>HomeView.tsx`・`@/views/<Game>PlayView.tsx`）を置く。
-   - ゲームのホームは `@/pages/puzzles/<game>/index.tsx` に置く。
+2. 「ゲームとアプリの接続」に従って登録する。
 3. `@/lib/feature-flags.ts` に、`frontend/README.md` の「フィーチャーフラグ」の「ゲームを足す」に従ってゲームの行を足す。
-4. 問題集を持つゲームは、生成スクリプトと実行の口を置く。
-   - 生成スクリプトは `frontend/scripts/generate-<game>-problem-pool.ts` に置く。
+4. 問題集を持つゲームは、生成スクリプトを `.claude/rules/source-ownership.md` の「`problem-pools/`」に従って置く。
    - 生成スクリプトは `--verify` で全問を再検証できるようにする。
-   - `frontend/package.json` の scripts に生成を加える。
-   - `frontend/biome.json` の `files.includes` で `problem-pool.json` を除外する。

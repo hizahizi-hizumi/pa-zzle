@@ -21,7 +21,7 @@ import {
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
-// 全問の検証は `bun run generate:nanpure-pool -- --verify` で行う。
+// 全問の検証は `bun run --cwd problem-pools generate nanpure --verify` で行う。
 const analyzedEntryCountPerDifficulty = 30;
 const regeneratedEntryCountPerDifficulty = 3;
 

@@ -17,8 +17,8 @@
 
 | 検査 | 結果 | 要点（判断に要る数値を1〜2個） | 出力元 |
 |---|---|---|---|
-| B3 | 当たる | 塊1つの行・列の割合: L1 0.44 / L3 0.35（中央値）で重なる | `generate:<game>-pool -- --verify` |
-| D1 | 当たらない | L5 で補助ありの試し置きが解けた割合 0% | 一時スクリプト（`frontend/scripts/tmp-naive-play.ts`。`problem/generation/` の素朴な解き方を呼ぶ） |
+| B3 | 当たる | 塊1つの行・列の割合: L1 0.44 / L3 0.35（中央値）で重なる | `bun run --cwd problem-pools generate <game> --verify` |
+| D1 | 当たらない | L5 で補助ありの試し置きが解けた割合 0% | 一時スクリプト（`problem-pools/<game>/tmp-naive-play.ts`。`problem/generation/` の素朴な解き方を呼ぶ） |
 | F1 | 測れない | 別の目での確かめが要る（頼むこと に記載） | — |
 
 ## A. 判定の健全性

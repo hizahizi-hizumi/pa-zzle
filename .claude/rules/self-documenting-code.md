@@ -2,7 +2,7 @@
 paths:
   - "**/*.{py,sh,toml,yaml,yml,ts,tsx,cjs,mjs,css,jsonc,svg,html}"
   - "tsconfig.base.json"
-  - "{frontend,backend,shared}/tsconfig*.json"
+  - "{frontend,backend,shared,problem-pools}/tsconfig*.json"
 ---
 
 # コードのコメント

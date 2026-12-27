@@ -34,7 +34,7 @@ export type FukumenzanProblemPool = {
   levels: Record<FukumenzanDifficulty, readonly FukumenzanProblemPoolEntry[]>;
 };
 
-/** 生成時に一意解とレベルを確かめた問題集（`generate:fukumenzan-pool`）。 */
+/** 生成時に一意解とレベルを確かめた問題集（`problem-pools/fukumenzan/generate.ts`）。 */
 const problemPool = problemPoolJson as FukumenzanProblemPool;
 
 export function decodeFukumenzanPoolProblem(

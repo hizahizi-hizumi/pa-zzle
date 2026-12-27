@@ -7,9 +7,9 @@ LINE_STEPS = (200, 600, 2000)
 EXCLUDED = re.compile(
     r"(problem-pool[^/]*\.json$|(^|/)bun\.lock$|\.(png|webp|jpe?g|svg|mp3|ogg|wav)$|^docs/メモ/)"
 )
-CODE = re.compile(r"^(frontend/(src|styles)/|(backend|shared)/.+\.(ts|sql)$)")
+CODE = re.compile(r"^(frontend/(src|styles)/|(backend|shared|problem-pools)/.+\.(ts|sql)$)")
 NON_CODE = re.compile(
-    r"(\.test\.|^(frontend/src|backend)/testing/|^(backend|shared)/[^/]+\.config\.ts$)"
+    r"(\.test\.|^(frontend/src|backend)/testing/|^(backend|shared|problem-pools)/[^/]+\.config\.ts$)"
 )
 FIX = re.compile(r"(^fix|直す|修正|戻す|revert|不具合|崩れ|ずれ)", re.IGNORECASE)
 PR_NUMBER = re.compile(r"#(\d+)")

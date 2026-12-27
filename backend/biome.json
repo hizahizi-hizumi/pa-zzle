@@ -23,9 +23,10 @@
                   "./../**",
                   "../**/frontend/**",
                   "../**/shared/**",
-                  "../**/backend/**"
+                  "../**/backend/**",
+                  "../**/problem-pools/**"
                 ],
-                "message": "[dependency/backend-boundary] backend は、自分の中を相対パスで、端末と共通の契約を @pa-zzle/shared/... で参照し、frontend へ依存しない。"
+                "message": "[dependency/backend-boundary] backend は、自分の中を相対パスで、端末と共通の契約を @pa-zzle/shared/... で参照し、frontend・problem-pools へ依存しない。"
               }
             ]
           }

@@ -1,7 +1,7 @@
 ---
 paths:
   - "frontend/{src,scripts}/**/*.test.{ts,tsx}"
-  - "{backend,shared}/**/*.test.ts"
+  - "{backend,shared,problem-pools}/**/*.test.ts"
   - "{frontend/src,backend}/testing/*.ts"
 ---
 

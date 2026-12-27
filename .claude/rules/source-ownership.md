@@ -3,6 +3,7 @@ paths:
   - "frontend/src/**/*.{ts,tsx,css}"
   - "backend/**"
   - "shared/**"
+  - "problem-pools/**"
   - "wrangler.jsonc"
   - "frontend/{scripts,vite-plugins}/**/*.ts"
   - "frontend/*.ts"
@@ -11,7 +12,7 @@ paths:
 
 # アプリコードの責務と配置
 
-- アプリのコードは `frontend/`（画面と問題の生成）・`backend/`（`/api/` を受ける Worker）・`shared/`（両者の共通の契約）の3パッケージに分ける。
+- アプリのコードは `frontend/`（画面とゲームのルール・解法器・問題生成器）・`backend/`（`/api/` を受ける Worker）・`shared/`（両者の共通の契約）・`problem-pools/`（問題集を作る・調べる道具）の4パッケージに分ける。
 - 所有者は規則・状態・不変条件・変更理由・公開契約で決める。
 - 新しい責務は所有範囲・公開契約・依存方向を定めてから階層を選ぶ。
 - パッケージか `frontend/src/` 直下の領域を新設するときは `docs/adr/README.md` の作成基準に照らして ADR の要否を判断する。
@@ -52,7 +53,17 @@ paths:
 - DOM・React・Node・Bun・Cloudflare に固有の API を使わずに書く。
 - 不具合の報告に残してよいものを変えるときは `docs/プロダクト/仕様/SPEC-011-不具合の報告.md` に従う。
 
+## `problem-pools/`
+
+- 問題集を作る・確かめるスクリプトと、問題の分布や解法器の判定を調べるスクリプトを所有する。
+- スクリプトはゲームごとのディレクトリに置く。
+  - 作る・確かめるスクリプトは `<game>/generate.ts`、調べるスクリプトは `<game>/analyze.ts` に置く。
+  - 同じゲームの2つ目からの調べるスクリプトは `<game>/analyze-<主題>.ts` に置く。
+  - 外部のプログラムが要るスクリプトは `<game>/` に別の名前で置き、直接起動する。
+- ゲームのルール・解法器・生成器・難易度の分類は `frontend/src/games/<game>/` に置いて参照する。
+- 作った問題集は `frontend/src/games/<game>/problem/` に書き出す。
+
 ## 参照
 
-- パッケージをまたぐ参照の向きと書き方は、`frontend/scripts/dependency-rules.ts`・`backend/biome.json`・`shared/biome.json` の検査に従う。
+- パッケージをまたぐ参照の向きと書き方は、`frontend/scripts/dependency-rules.ts`・`backend/biome.json`・`shared/biome.json`・`problem-pools/biome.json` の検査に従う。
 - `frontend/src/` の領域をまたぐ参照と、`frontend/src/` から `shared/` への参照は、`frontend/scripts/dependency-rules.ts` で公開したモジュールと依存方向に従う。

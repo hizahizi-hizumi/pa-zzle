@@ -26,7 +26,7 @@ run_check() {
   fi
 }
 
-packages=(frontend backend shared)
+packages=(frontend backend shared problem-pools)
 
 run_static_checks() {
   local package

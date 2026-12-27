@@ -9,12 +9,13 @@
 | [`frontend/`](frontend/README.md) | 画面 |
 | [`backend/`](backend/README.md) | `/api/` を受け、記録と不具合を DB に保存する Cloudflare Worker |
 | `shared/` | 端末とサーバーが同じ意味で扱うデータの形と、その検証 |
+| [`problem-pools/`](problem-pools/README.md) | 問題集を作る・確かめる・調べる道具 |
 
-依存の向きは `frontend` → `shared` ← `backend` とする。何をどこに置くかは `.claude/rules/source-ownership.md` に従う。
+依存の向きは `frontend` → `shared` ← `backend` とする。`problem-pools` は、`frontend` のゲームのうち画面以外の層と `shared` に依存し、どこからも依存されない。何をどこに置くかは `.claude/rules/source-ownership.md` に従う。
 
 ## セットアップ
 
-3つのディレクトリは Bun のワークスペースで、依存は直下でまとめて入れる。
+4つのディレクトリは Bun のワークスペースで、依存は直下でまとめて入れる。
 
 ```sh
 bun install

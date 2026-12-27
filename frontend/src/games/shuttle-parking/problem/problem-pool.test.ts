@@ -29,7 +29,7 @@ describe.each(difficultyLevels.map(({ id }) => id))(
       expect(entries).toHaveLength(SHUTTLE_PARKING_POOL_SIZE);
     });
 
-    // 全問の調べ直しは generate:shuttle-parking-pool -- --verify で行う。
+    // 全問の調べ直しは `bun run --cwd problem-pools generate shuttle-parking --verify` で行う。
     test.each(entries.filter((_, index) => index % ANALYSIS_SAMPLE_STEP === 0))(
       "%s を調べ直しても、同じレベルになること",
       (seed) => {

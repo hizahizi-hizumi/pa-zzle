@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.13/schema.json",
   "files": {
-    "includes": ["frontend/**", "backend/**", "shared/**"]
+    "includes": [
+      "frontend/**",
+      "backend/**",
+      "shared/**",
+      "problem-pools/**",
+      "scripts/**",
+      "!!.ci-control",
+      "!!.claude"
+    ]
   },
   "formatter": {
     "enabled": true,
