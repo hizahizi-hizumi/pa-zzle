@@ -5,7 +5,6 @@ import type {
   ReflectionLaserTrace,
 } from "@/games/reflection/puzzle/laser";
 import {
-  M,
   getReflectionCellRect,
   listReflectionLightHits,
   listReflectionLitSteps,
@@ -119,38 +118,17 @@ export function ReflectionLaserBeam({
   return (
     <g ref={groupRef}>
       {listReflectionLitSteps(trace).map(
-        ({ cellIndex, progress, passedAgain }) => {
-          const rect = getReflectionCellRect(size, cellIndex);
-          const steps = listReflectionLitSteps(trace);
-          const twice = steps.some(
-            (o) => o.cellIndex === cellIndex && o.passedAgain,
-          );
-          const horizontal = steps.some(
-            (o) => Math.abs(o.cellIndex - cellIndex) === 1,
-          );
-          const shift = twice ? (passedAgain ? 0.17 : -0.17) : 0;
-          return M !== "now" ? (
-            <circle
-              key={progress}
-              cx={rect.x + 0.5 + (horizontal ? shift : 0)}
-              cy={rect.y + 0.5 + (horizontal ? 0 : shift)}
-              r={0.11}
-              data-lit-cell={passedAgain ? "again" : "once"}
-              data-light-progress={progress}
-              className="fill-play-own"
-            />
-          ) : (
-            <rect
-              key={progress}
-              {...getReflectionCellRect(size, cellIndex)}
-              data-lit-cell={passedAgain ? "again" : "once"}
-              data-light-progress={progress}
-              fill={
-                reflectionLightColors[passedAgain ? "passed-again" : "passed"]
-              }
-            />
-          );
-        },
+        ({ cellIndex, progress, passedAgain }) => (
+          <rect
+            key={progress}
+            {...getReflectionCellRect(size, cellIndex)}
+            data-lit-cell={passedAgain ? "again" : "once"}
+            data-light-progress={progress}
+            fill={
+              reflectionLightColors[passedAgain ? "passed-again" : "passed"]
+            }
+          />
+        ),
       )}
       {children}
       <g strokeDasharray="1 1">

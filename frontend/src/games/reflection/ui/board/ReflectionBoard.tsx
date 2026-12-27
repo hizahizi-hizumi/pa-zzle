@@ -208,30 +208,24 @@ export function ReflectionBoard({
           data-selection-mark=""
         />
       )}
-      {M !== "now" &&
-        playing &&
-        board.cells.map((cell, i) => {
-          const r = getReflectionCellRect(size, i);
-          return cell === null ? (
-            <circle
-              key={`${r.x},${r.y}`}
-              cx={r.x + r.width / 2}
-              cy={r.y + r.height / 2}
-              r={r.width * 0.05}
-              className="fill-(--play-line-color)"
-            />
-          ) : null;
-        })}
-      {(M === "now" ? listReflectionGridLines(size) : []).map(
-        function renderGridLine(line) {
-          return (
-            <line
-              key={`${line.x1},${line.y1}`}
-              {...line}
-              className={playPartStyles.rule}
-            />
-          );
-        },
+      {listReflectionGridLines(size).map(function renderGridLine(line) {
+        return (
+          <line
+            key={`${line.x1},${line.y1}`}
+            {...line}
+            className={playPartStyles.rule}
+          />
+        );
+      })}
+      {M !== "now" && (
+        <rect
+          x={getReflectionCellRect(size, 0).x}
+          y={getReflectionCellRect(size, 0).y}
+          width={size}
+          height={size}
+          fill="none"
+          className={playPartStyles.rule}
+        />
       )}
       {(M === "now" ? listReflectionFrameLines(size) : []).map(
         function renderFrameLine(line) {

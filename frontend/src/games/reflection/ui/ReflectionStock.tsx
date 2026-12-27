@@ -9,7 +9,6 @@ import {
 } from "@/games/reflection/puzzle/board";
 import type { ReflectionSelection } from "@/games/reflection/session/session";
 import {
-  M,
   FIGURE_WIDTH_PX,
   STOCK_HEIGHT_PX,
   stockPieceSidePx,
@@ -130,18 +129,13 @@ export function ReflectionStock({
               {...getTapHandlers(() => onSelectStockPiece(piece))}
               className={cn(
                 "relative flex min-w-0 max-w-[calc(var(--reflection-stock-px)*82)] flex-1 touch-manipulation pr-[calc(var(--reflection-stock-px)*4)] select-none items-center justify-center outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given",
-                M !== "now"
-                  ? cn(
-                      "transition-[scale] duration-200",
-                      selected && "scale-[1.35]",
-                    )
-                  : spent
-                    ? playPartStyles.slot
-                    : selected
-                      ? playPartStyles.selectedFace
-                      : returnTarget
-                        ? playPartStyles.relatedFace
-                        : cn(playPartStyles.touch, playPartStyles.touchHover),
+                spent
+                  ? playPartStyles.slot
+                  : selected
+                    ? playPartStyles.selectedFace
+                    : returnTarget
+                      ? playPartStyles.relatedFace
+                      : cn(playPartStyles.touch, playPartStyles.touchHover),
                 layoutClassNames[density].gap,
               )}
             >

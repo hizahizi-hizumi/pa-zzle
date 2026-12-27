@@ -412,4 +412,4 @@ export function listDistinctReflectionLaserTraces(
   });
 }
 
-export const M: string = (globalThis as { __m?: string }).__m ?? "m";
+export const M: string = (globalThis as { __m?: string }).__m ?? "k";
