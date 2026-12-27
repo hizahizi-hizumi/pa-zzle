@@ -142,7 +142,7 @@ export function HakoiriMusumeBox({
             key={`rim-${segment.x},${segment.y}`}
             data-box-rim=""
             {...segment}
-            className="fill-play-wall"
+            className="fill-play-line"
           />
         ))}
         {wallRects.map(({ x, y, width, height }) => (
@@ -162,7 +162,7 @@ export function HakoiriMusumeBox({
               key={`exit-jamb-${jamb.x},${jamb.y}`}
               data-box-exit-jamb={target}
               {...jamb}
-              fill={targetPieceColors[target]}
+              fill={goals.length > 1 ? targetPieceColors[target] : "var(--play-line-color)"}
             />
           )),
         )}

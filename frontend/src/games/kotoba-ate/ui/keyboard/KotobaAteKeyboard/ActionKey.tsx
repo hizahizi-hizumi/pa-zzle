@@ -13,6 +13,7 @@ type ActionKeyProps = {
   handlers: KeyPressHandlers;
   children: ReactNode;
   overlay?: ReactNode;
+  round?: boolean;
 };
 
 function ignoreClick() {}
@@ -24,6 +25,7 @@ export function ActionKey({
   handlers,
   children,
   overlay,
+  round = false,
 }: ActionKeyProps) {
   return (
     // 触れた時・押し続けている間・離した時を分け、見える面のまわりの余白でも受けるので、操作はボタンの外側で受ける。
@@ -31,6 +33,7 @@ export function ActionKey({
       className={cn(
         "-mx-1.5 -my-2.5 min-w-0 touch-manipulation select-none px-1.5 py-2.5",
         "[&>button]:h-(--action-height) [&>button]:text-[length:calc(var(--key-text)*0.9375)] [&_svg]:shrink-0",
+        round && "[&>button]:w-(--action-height) [&>button]:rounded-full",
         !disabled &&
           state !== "unavailable" &&
           "[&:active>button]:brightness-90",

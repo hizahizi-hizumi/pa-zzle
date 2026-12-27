@@ -49,7 +49,7 @@ export function PlayRecessFilter({
         dy={rimOffset}
         result="shifted"
       />
-      <feFlood floodColor="white" floodOpacity={rim ? 0.6 : 0} />
+      <feFlood floodColor="white" floodOpacity={rim ? 0 : 0} />
       <feComposite in2="shifted" operator="in" />
       <feComposite in2="SourceAlpha" operator="out" result="rim" />
       <feMerge>

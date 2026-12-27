@@ -27,7 +27,7 @@ export const PARKING_JAM_CELL_UNIT = PARKING_JAM_CELL / 55;
 /** 遊び方の図では、マスの数によらず1マスを55pxと見なして縁石や隙間の太さを決める。 */
 export const PARKING_JAM_FIGURE_PIXEL_LENGTH = PARKING_JAM_CELL / 55;
 
-const CURB_WIDTH_PX = 7;
+const CURB_WIDTH_PX = 2;
 const CURB_END_LENGTH_PX = 9;
 
 /** `ParkingJamPlay` の `main` の `px-3.75` に合わせる。 */

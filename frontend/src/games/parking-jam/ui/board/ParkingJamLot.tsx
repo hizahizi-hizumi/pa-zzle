@@ -20,10 +20,6 @@ export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
 
   return (
     <g className="pointer-events-none">
-      <path
-        d={parkingJamBoardGeometry.getLotMarksPath(board, frame)}
-        className={parkingJamToneClassNames.lotMark}
-      />
       {curbs.map((curb) => (
         <rect
           key={[curb.x, curb.y, curb.width, curb.height].join()}
