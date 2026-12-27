@@ -83,12 +83,9 @@ export function interpolate(
   };
 }
 
-export function toPathPoint({ x, y }: BoardPoint): string {
+function toPathPoint({ x, y }: BoardPoint): string {
   return `${Number(x.toFixed(4))} ${Number(y.toFixed(4))}`;
 }
-
-/** 糸が、曲がるマスの中央の手前から丸く曲がり始める長さ。となりの点までの長さを 1 とする。 */
-export const THREAD_CORNER_REACH = 0.24;
 
 /** `points` を順に結ぶ糸。 */
 export function getThreadPath(
@@ -96,35 +93,12 @@ export function getThreadPath(
   closed: boolean,
 ): string {
   const [first, second] = points;
-  const last = points.at(-1);
-  if (first === undefined || second === undefined || last === undefined) {
+  if (first === undefined || second === undefined) {
     return "";
   }
 
-  function bendAt(
-    previous: BoardPoint,
-    corner: BoardPoint,
-    next: BoardPoint,
-  ): string {
-    const enter = interpolate(corner, previous, THREAD_CORNER_REACH);
-    const leave = interpolate(corner, next, THREAD_CORNER_REACH);
-    return `L${toPathPoint(enter)}Q${toPathPoint(corner)} ${toPathPoint(leave)}`;
-  }
-
-  const bends = points
-    .slice(1, -1)
-    .map((point, index) =>
-      bendAt(points[index] ?? point, point, points[index + 2] ?? point),
-    );
-  const beforeLast = points.at(-2) ?? last;
-  if (!closed) {
-    return `M${toPathPoint(first)}${bends.join("")}L${toPathPoint(last)}`;
-  }
-  return [
-    `M${toPathPoint(interpolate(first, second, 0.5))}`,
-    ...bends,
-    bendAt(beforeLast, last, first),
-    bendAt(last, first, second),
-    "Z",
-  ].join("");
+  const start = closed ? interpolate(first, second, 0.5) : first;
+  const rest = closed ? [...points.slice(1), first] : points.slice(1);
+  const lines = rest.map((point) => `L${toPathPoint(point)}`).join("");
+  return `M${toPathPoint(start)}${lines}${closed ? "Z" : ""}`;
 }

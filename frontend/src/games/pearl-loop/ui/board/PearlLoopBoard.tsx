@@ -66,8 +66,8 @@ type PearlLoopBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-/** マスの一辺を 1 とした長さ。 */
-const EDGE_OVERLAY_SIDE = 0.5;
+/** マスの一辺を 1 とした長さ。隣の真珠を囲む線を、枠で隠さない大きさにする。 */
+const EDGE_OVERLAY_SIDE = 0.24;
 
 type Press = {
   pointerId: number;

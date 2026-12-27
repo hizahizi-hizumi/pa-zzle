@@ -13,7 +13,7 @@ export type BoardPoint = { x: number; y: number };
 export const BOARD_MARGIN = 0.06;
 
 /** 真珠の半径。マスの一辺を 1 とする。 */
-export const PEARL_RADIUS = 0.325;
+export const PEARL_RADIUS = 0.24;
 
 /** 盤の端のマスを外側からもなぞり始められるよう、指を受ける範囲を盤の外へ広げる幅。 */
 export const INPUT_REACH = 0.5;
