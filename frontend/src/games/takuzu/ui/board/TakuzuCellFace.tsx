@@ -6,6 +6,7 @@ import {
   TERMINAL_CELL_WIDTH,
   TERMINAL_DIGIT_WIDTH,
   TERMINAL_DIGIT_X,
+  V,
 } from "@/games/takuzu/ui/board/terminal-geometry";
 import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -62,6 +63,9 @@ export function TakuzuCellFace({
     });
   }, [flickers]);
 
+  if (V !== "now") {
+    return <TrialFace cell={cell} given={given} symbol={size === "symbol"} />;
+  }
   return (
     <svg
       aria-hidden="true"
@@ -85,6 +89,75 @@ export function TakuzuCellFace({
           fill="currentColor"
         />
       )}
+    </svg>
+  );
+}
+
+function TrialFace({
+  cell,
+  given,
+  symbol,
+}: {
+  cell: TakuzuCell;
+  given: boolean;
+  symbol: boolean;
+}) {
+  const digit = cell === "a" ? "0" : "1";
+  const text = (fill = "currentColor", size = 10.5, weight = given ? 600 : 500) => (
+    <text x={9} y={9 + size * 0.36} fontSize={size} fontWeight={weight} textAnchor="middle" fill={fill} className="font-sans">
+      {digit}
+    </text>
+  );
+  const dark = given ? "fill-play-fixed" : "fill-play-own group-data-violated:fill-play-wrong";
+  function draw() {
+    if (cell === null) {
+      return symbol || V === "1" || V === "3" || V === "5" ? null : (
+        <circle cx={9} cy={9} r={0.75} className="fill-play-rule-strong" />
+      );
+    }
+    switch (V) {
+      case "1":
+        return text();
+      case "2":
+        return cell === "a" ? (
+          <circle cx={9} cy={9} r={4.5} fill="none" stroke="currentColor" strokeWidth={given ? 1.9 : 1.5} />
+        ) : (
+          <path d="M9 3.7V14.3" stroke="currentColor" strokeWidth={given ? 1.9 : 1.5} />
+        );
+      case "3":
+        return cell === "a" ? (
+          text()
+        ) : (
+          <>
+            <rect width={18} height={18} className={dark} />
+            {text("var(--play-touch)")}
+          </>
+        );
+      case "4":
+        return cell === "a" ? (
+          <rect x={4.6} y={4.6} width={8.8} height={8.8} fill="none" stroke="currentColor" strokeWidth={given ? 1.7 : 1.3} />
+        ) : (
+          <rect x={3.9} y={3.9} width={10.2} height={10.2} fill="currentColor" />
+        );
+      case "5":
+        return <path d={terminalGlyphPaths[cell]} fill="currentColor" transform="translate(9 9) scale(0.78) translate(-9 -10)" />;
+      default:
+        return cell === "a" ? (
+          <>
+            <rect x={0.9} y={0.9} width={16.2} height={16.2} className={given ? "fill-play-related" : "fill-play-touch group-data-violated:fill-play-wrong"} />
+            {text(given ? "var(--play-given)" : undefined)}
+          </>
+        ) : (
+          <>
+            <rect x={0.9} y={0.9} width={16.2} height={16.2} className={dark} />
+            {text("var(--play-touch)")}
+          </>
+        );
+    }
+  }
+  return (
+    <svg aria-hidden="true" viewBox="0 0 18 18" className="block size-full">
+      {draw()}
     </svg>
   );
 }

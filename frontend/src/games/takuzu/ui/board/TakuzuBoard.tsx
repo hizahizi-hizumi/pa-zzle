@@ -31,7 +31,7 @@ import {
 } from "@/games/takuzu/ui/board/keyboard-input";
 import { TakuzuCell } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuCell";
 import { TakuzuLineViolationMark } from "@/games/takuzu/ui/board/TakuzuBoard/TakuzuLineViolationMark";
-import { getTerminalBoardTracks } from "@/games/takuzu/ui/board/terminal-geometry";
+import { getTerminalBoardTracks, V } from "@/games/takuzu/ui/board/terminal-geometry";
 import { cn } from "@/lib/utils";
 
 type TakuzuBoardProps = {
@@ -144,7 +144,7 @@ export function TakuzuBoard({
       {...(spotlitCellIndices !== null && {
         [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "",
       })}
-      className={cn("relative grid size-full", playPartStyles.boardEdge)}
+      className={cn("relative grid size-full", (V === "now" || V === "1" || V === "3" || V === "5") && playPartStyles.boardEdge)}
       style={{
         gridTemplateColumns: tracks.columns,
         gridTemplateRows: tracks.rows,
@@ -179,6 +179,14 @@ export function TakuzuBoard({
           />
         );
       })}
+      {(V === "1" || V === "3" || V === "5") && (
+        <svg aria-hidden="true" viewBox={`0 0 ${size} ${size}`} className="pointer-events-none absolute inset-0 size-full">
+          <path
+            className={playPartStyles.rule}
+            d={Array.from({ length: size - 1 }, (_, k) => `M${k + 1} 0V${size}M0 ${k + 1}H${size}`).join("")}
+          />
+        </svg>
+      )}
       {listTakuzuLines(size).map(function renderLineMark(line) {
         return (
           <TakuzuLineViolationMark
