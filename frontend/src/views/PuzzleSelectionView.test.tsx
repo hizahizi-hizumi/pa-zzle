@@ -348,7 +348,11 @@ describe("パズルの非表示", () => {
       });
 
       test("表示を戻すと、元の順に戻すこと", () => {
-        act(() => gameSelectionOrderSetting.showAllGames());
+        act(() =>
+          gameSelectionOrderSetting.setGameHidden("water-sort", false, [
+            "water-sort",
+          ]),
+        );
 
         const links = getCenterLapLinks();
 

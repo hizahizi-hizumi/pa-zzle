@@ -45,35 +45,40 @@ afterEach(() => {
   gameOrderPrivate.resetCache();
 });
 
+function getGameNames(listName: string) {
+  return within(screen.getByRole("list", { name: listName }))
+    .getAllByRole("listitem")
+    .map((item) => item.textContent);
+}
+
 describe("GameSelectionOrderPanel", () => {
   describe("初期順で全パズルを表示している場合", () => {
     beforeEach(() => {
       renderPanel();
     });
 
-    test("パズルの並びを操作できるつまみを表示すること", () => {
-      const list = screen.getByRole("list", { name: "パズルの並び順" });
+    test("全パズルを並べ、非表示の一覧を出さないこと", () => {
+      const shown = getGameNames("表示するパズル");
+      const hiddenList = screen.queryByRole("list", {
+        name: "非表示のパズル",
+      });
 
-      const items = within(list).getAllByRole("listitem");
-
-      expect(items).toHaveLength(2);
-      expect(
-        screen.getByRole("button", { name: "ナンプレを並び替え" }),
-      ).toBeTruthy();
-      expect(gameSelectionOrderSetting.getSnapshot()).toEqual([]);
+      expect(shown).toEqual(["ウォーターソート", "ナンプレ"]);
+      expect(hiddenList).toBeNull();
     });
 
-    test("パズルを非表示にすると、一覧に残したまま非表示として保存し、最後の1件を非表示にできなくすること", () => {
+    test("非表示にすると、非表示の一覧へ移して保存し、最後の1件を非表示にできなくすること", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "ナンプレを非表示にする" }),
       );
-
-      const list = screen.getByRole("list", { name: "パズルの並び順" });
+      const shown = getGameNames("表示するパズル");
+      const hidden = getGameNames("非表示のパズル");
       const lastHideButton = screen.getByRole("button", {
         name: "ウォーターソートを非表示にする",
       });
 
-      expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+      expect(shown).toEqual(["ウォーターソート"]);
+      expect(hidden).toEqual(["ナンプレ"]);
       expect(gameSelectionOrderSetting.getHiddenSnapshot()).toEqual([
         "nanpure",
       ]);
@@ -88,25 +93,14 @@ describe("GameSelectionOrderPanel", () => {
       renderPanel();
     });
 
-    test("表示にすると非表示を解き、ほかのパズルを非表示にできるようにすること", () => {
+    test("表示にすると、並び替えた位置へ戻すこと", () => {
       fireEvent.click(
         screen.getByRole("button", { name: "ナンプレを表示にする" }),
       );
+      const shown = getGameNames("表示するパズル");
 
-      const hideButton = screen.getByRole("button", {
-        name: "ウォーターソートを非表示にする",
-      });
-
+      expect(shown).toEqual(["ナンプレ", "ウォーターソート"]);
       expect(gameSelectionOrderSetting.getHiddenSnapshot()).toEqual([]);
-      expect(hideButton.hasAttribute("disabled")).toBe(false);
-    });
-
-    test("すべて表示を押すと、非表示をすべて解くこと", () => {
-      fireEvent.click(screen.getByRole("button", { name: "すべて表示" }));
-
-      const hidden = gameSelectionOrderSetting.getHiddenSnapshot();
-
-      expect(hidden).toEqual([]);
     });
 
     test("初期順に戻すと、保存した並びを消すこと", () => {

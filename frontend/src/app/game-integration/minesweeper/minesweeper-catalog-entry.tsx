@@ -5,7 +5,10 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedMinesweeperResult } from "@/app/game-integration/minesweeper/RecordedMinesweeperResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
+import {
+  MINESWEEPER_DISPLAY_NAME,
+  MINESWEEPER_DISPLAY_NAME_WORDS,
+} from "@/games/minesweeper/display-name";
 import {
   isMinesweeperPlayRecord,
   minesweeperPlayRecordDefinition,
@@ -27,6 +30,7 @@ import {
 export const minesweeperCatalogEntry = {
   id: minesweeperPlayRecordDefinition.gameId,
   name: MINESWEEPER_DISPLAY_NAME,
+  nameWords: MINESWEEPER_DISPLAY_NAME_WORDS,
   pictogram: minesweeperPictogram,
   homePath: "/puzzles/minesweeper",
   playPath: "/puzzles/minesweeper/play/:problemId",

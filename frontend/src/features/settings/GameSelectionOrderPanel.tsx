@@ -1,14 +1,14 @@
-import { DragDropProvider, DragOverlay, PointerSensor } from "@dnd-kit/react";
+import { DragDropProvider, DragOverlay } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
-import { GripVertical } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Button } from "@/components/ui/button";
 import { useGameCatalog } from "@/features/settings/GameCatalogContext";
-import { GameSelectionSortItem } from "@/features/settings/GameSelectionOrderPanel/GameSelectionSortItem";
+import { GameTile } from "@/features/settings/GameSelectionOrderPanel/GameTile";
+import { GameTileSection } from "@/features/settings/GameSelectionOrderPanel/GameTileSection";
+import { GameVisibilityButton } from "@/features/settings/GameSelectionOrderPanel/GameVisibilityButton";
+import { SortableGameTile } from "@/features/settings/GameSelectionOrderPanel/SortableGameTile";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
-import { SettingsBoard } from "@/features/settings/SettingsBoard";
 import type { SettingsPlacement } from "@/features/settings/settings-panel";
 import {
   MOTION_DURATION_MS,
@@ -43,17 +43,25 @@ export function GameSelectionOrderPanel({
     orderedIds,
     hiddenIds,
   );
+  const orderedGames = orderedIds.flatMap(
+    (id) => gameCatalog.find((game) => game.id === id) ?? [],
+  );
+  const visibleGames = orderedGames.filter(({ id }) => visibleIds.includes(id));
+  const hiddenGames = orderedGames.filter(({ id }) => !visibleIds.includes(id));
   const isDefault = orderedIds.every(
     (id, index) => id === defaultGameIds[index],
   );
   const [announcement, setAnnouncement] = useState("");
 
   function moveGame(id: string, destination: number): void {
-    const remaining = orderedIds.filter((item) => item !== id);
-    const nextOrder = [...remaining];
-    nextOrder.splice(destination, 0, id);
-    if (nextOrder.every((item, index) => item === orderedIds[index])) return;
-    gameSelectionOrderSetting.setOrder(nextOrder);
+    gameSelectionOrderSetting.setOrder(
+      gameSelectionOrderSetting.moveVisibleGame(
+        orderedIds,
+        visibleIds,
+        id,
+        destination,
+      ),
+    );
     const game = gameCatalog.find((item) => item.id === id);
     setAnnouncement(
       `${game?.name ?? "パズル"}を${destination + 1}番目に移動しました`,
@@ -61,19 +69,11 @@ export function GameSelectionOrderPanel({
   }
 
   return (
-    <div className="flex min-h-0 flex-col gap-3">
+    <div
+      // 続けて押すと、押した場所からボタンや行が無くなることがある。パネルの中なら、その2回目でも iOS が拡大しないようにする。
+      className="grid touch-manipulation gap-6"
+    >
       <DragDropProvider
-        sensors={(defaults) =>
-          defaults.map((sensor) =>
-            sensor === PointerSensor
-              ? PointerSensor.configure({
-                  activationConstraints() {
-                    return undefined;
-                  },
-                })
-              : sensor,
-          )
-        }
         onDragEnd={(event) => {
           if (event.canceled) return;
           const { source } = event.operation;
@@ -82,34 +82,39 @@ export function GameSelectionOrderPanel({
           }
         }}
       >
-        <SettingsBoard placement={placement}>
-          <div
-            role="list"
-            aria-label="パズルの並び順"
-            className="grid min-h-0 overflow-y-auto overscroll-contain"
-          >
-            {orderedIds.map((id, index) => {
-              const game = gameCatalog.find((item) => item.id === id);
-              return game ? (
-                <GameSelectionSortItem
-                  key={id}
-                  placement={placement}
-                  game={game}
-                  index={index}
-                  isHidden={!visibleIds.includes(id)}
-                  canHide={visibleIds.length > 1}
-                  onToggleHidden={() =>
-                    gameSelectionOrderSetting.setGameHidden(
-                      id,
-                      visibleIds.includes(id),
-                      orderedIds,
-                    )
-                  }
-                />
-              ) : null;
-            })}
-          </div>
-        </SettingsBoard>
+        <GameTileSection
+          placement={placement}
+          title="表示"
+          listLabel="表示するパズル"
+          count={visibleGames.length}
+          action={
+            <Button
+              type="button"
+              variant="ghost"
+              size="compact"
+              disabled={isDefault}
+              onClick={gameSelectionOrderSetting.restoreDefault}
+            >
+              初期順に戻す
+            </Button>
+          }
+        >
+          {visibleGames.map((game, index) => (
+            <SortableGameTile
+              key={game.id}
+              game={game}
+              index={index}
+              canHide={visibleGames.length > 1}
+              onHide={() =>
+                gameSelectionOrderSetting.setGameHidden(
+                  game.id,
+                  true,
+                  orderedIds,
+                )
+              }
+            />
+          ))}
+        </GameTileSection>
         {createPortal(
           <DragOverlay
             className="game-selection-drag-overlay"
@@ -124,53 +129,47 @@ export function GameSelectionOrderPanel({
           >
             {(source) => {
               const game = gameCatalog.find((item) => item.id === source.id);
-              if (!game) return null;
-              return (
-                <div
-                  className={`flex h-12 items-center gap-2 rounded-md bg-popover ${placement === "wall" ? "px-4" : "px-2"} shadow-raised`}
-                >
-                  {game.pictogram && (
-                    <span className="size-9 shrink-0">
-                      <GamePictogramPlate source={game.pictogram} />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 truncate text-body font-medium">
-                    {game.name}
-                  </span>
-                  <GripVertical className="size-5 shrink-0 text-muted-foreground" />
+              return game ? (
+                <div className="-mx-2 -mt-1 rounded-lg bg-popover px-2 pt-1 shadow-raised">
+                  <GameTile game={game} />
                 </div>
-              );
+              ) : null;
             }}
           </DragOverlay>,
           document.body,
         )}
       </DragDropProvider>
+      {hiddenGames.length > 0 && (
+        <GameTileSection
+          placement={placement}
+          title="非表示"
+          listLabel="非表示のパズル"
+          count={hiddenGames.length}
+        >
+          {hiddenGames.map((game) => (
+            <div key={game.id} role="listitem" className="relative">
+              <GameTile game={game} />
+              <GameVisibilityButton
+                game={game}
+                isHidden
+                onToggle={() =>
+                  gameSelectionOrderSetting.setGameHidden(
+                    game.id,
+                    false,
+                    orderedIds,
+                  )
+                }
+              />
+            </div>
+          ))}
+        </GameTileSection>
+      )}
       <span id="game-order-help" className="sr-only">
         ドラッグして移動します。キーボードではSpaceまたはEnterでつかみ、矢印キーで移動できます。
       </span>
       <span role="status" className="sr-only">
         {announcement}
       </span>
-      <div className="flex shrink-0 flex-wrap justify-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={isDefault}
-          onClick={gameSelectionOrderSetting.restoreDefault}
-        >
-          初期順に戻す
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          disabled={visibleIds.length === orderedIds.length}
-          onClick={gameSelectionOrderSetting.showAllGames}
-        >
-          すべて表示
-        </Button>
-      </div>
     </div>
   );
 }

@@ -5,7 +5,10 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedNumberSnakeResult } from "@/app/game-integration/number-snake/RecordedNumberSnakeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
+import {
+  NUMBER_SNAKE_DISPLAY_NAME,
+  NUMBER_SNAKE_DISPLAY_NAME_WORDS,
+} from "@/games/number-snake/display-name";
 import {
   isNumberSnakePlayRecord,
   numberSnakePlayRecordDefinition,
@@ -27,6 +30,7 @@ import {
 export const numberSnakeCatalogEntry = {
   id: numberSnakePlayRecordDefinition.gameId,
   name: NUMBER_SNAKE_DISPLAY_NAME,
+  nameWords: NUMBER_SNAKE_DISPLAY_NAME_WORDS,
   pictogram: numberSnakePictogram,
   homePath: "/puzzles/number-snake",
   playPath: "/puzzles/number-snake/play/:problemId",

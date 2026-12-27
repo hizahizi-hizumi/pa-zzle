@@ -136,14 +136,19 @@ function setGameHidden(
   notify();
 }
 
-function showAllGames(): void {
-  currentHiddenIds = defaultHiddenIds;
-  try {
-    window.localStorage.removeItem(hiddenStorageKey);
-  } catch {
-    // 保存できない環境でも、今開いている画面では表示設定を反映する。
-  }
-  notify();
+function moveVisibleGame(
+  orderedGameIds: readonly string[],
+  visibleIds: readonly string[],
+  gameId: string,
+  destination: number,
+): string[] {
+  const moved = visibleIds.filter((id) => id !== gameId);
+  moved.splice(destination, 0, gameId);
+  const visible = new Set(visibleIds);
+  const next = moved.values();
+  return orderedGameIds.map((id) =>
+    visible.has(id) ? (next.next().value ?? id) : id,
+  );
 }
 
 function sortGameIds(
@@ -165,7 +170,7 @@ export const gameSelectionOrderSetting = {
   sortGameIds,
   visibleGameIds,
   setGameHidden,
-  showAllGames,
+  moveVisibleGame,
 };
 
 export const _private = {
