@@ -118,7 +118,7 @@ export function FleetPuzzleChart({
         <rect width={size} height={size} className="fill-(--sea-water)" />
         <g data-clear-part="chart" className={chartClassName}>
           {cells.map(({ given }, cellIndex) =>
-            given === null || given === "water" ? null : (
+            given === null ? null : (
               <rect
                 // biome-ignore lint/suspicious/noArrayIndexKey: マスの番号は盤面の中で変わらない。
                 key={cellIndex}
@@ -126,7 +126,11 @@ export function FleetPuzzleChart({
                 y={Math.floor(cellIndex / size)}
                 width={1}
                 height={1}
-                className="fill-(--sea-given-ship)"
+                className={
+                  given === "water"
+                    ? "fill-(--sea-given-water)"
+                    : "fill-(--sea-given-ship)"
+                }
               />
             ),
           )}
