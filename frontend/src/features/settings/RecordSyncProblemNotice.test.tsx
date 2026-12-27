@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 
 import type * as recordSyncStatus from "@/features/records/read-record-sync-status";
-import { RecordSyncProblemNotice } from "@/features/settings/SettingsDialog/RecordSyncProblemNotice";
+import { RecordSyncProblemNotice } from "@/features/settings/RecordSyncProblemNotice";
 
 const syncStatus = vi.hoisted(() => ({
   problem: null as ReturnType<typeof recordSyncStatus.getRecordSyncProblem>,

@@ -5,7 +5,7 @@ import {
   _private as randomSettingsPrivate,
 } from "@/features/random-play/random-problem-settings";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
-import { RandomProblemSettingsPanel } from "@/features/settings/SettingsDialog/RandomProblemSettingsPanel";
+import { RandomProblemSettingsPanel } from "@/features/settings/RandomProblemSettingsPanel";
 
 const allButPerfect = [
   "untouched",
@@ -18,7 +18,10 @@ const allButPerfect = [
 function renderPanel(initialGameId?: string) {
   render(
     <GameCatalogProvider games={[{ id: "nanpure", name: "ナンプレ" }]}>
-      <RandomProblemSettingsPanel initialGameId={initialGameId} />
+      <RandomProblemSettingsPanel
+        placement="dialog"
+        initialGameId={initialGameId}
+      />
     </GameCatalogProvider>,
   );
 }

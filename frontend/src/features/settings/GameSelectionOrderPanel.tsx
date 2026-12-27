@@ -6,15 +6,23 @@ import { createPortal } from "react-dom";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Button } from "@/components/ui/button";
 import { useGameCatalog } from "@/features/settings/GameCatalogContext";
+import { GameSelectionSortItem } from "@/features/settings/GameSelectionOrderPanel/GameSelectionSortItem";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
-import { GameSelectionSortItem } from "@/features/settings/SettingsDialog/GameSelectionSortItem";
+import { SettingsBoard } from "@/features/settings/SettingsBoard";
+import type { SettingsPlacement } from "@/features/settings/settings-panel";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,
   prefersReducedMotion,
 } from "@/lib/motion";
 
-export function GameSelectionOrderPanel() {
+type GameSelectionOrderPanelProps = {
+  placement: SettingsPlacement;
+};
+
+export function GameSelectionOrderPanel({
+  placement,
+}: GameSelectionOrderPanelProps) {
   const gameCatalog = useGameCatalog();
   const defaultGameIds = gameCatalog.map(({ id }) => id);
   const preferredOrder = useSyncExternalStore(
@@ -74,31 +82,34 @@ export function GameSelectionOrderPanel() {
           }
         }}
       >
-        <div
-          role="list"
-          aria-label="パズルの並び順"
-          className="grid min-h-0 overflow-y-auto overscroll-contain"
-        >
-          {orderedIds.map((id, index) => {
-            const game = gameCatalog.find((item) => item.id === id);
-            return game ? (
-              <GameSelectionSortItem
-                key={id}
-                game={game}
-                index={index}
-                isHidden={!visibleIds.includes(id)}
-                canHide={visibleIds.length > 1}
-                onToggleHidden={() =>
-                  gameSelectionOrderSetting.setGameHidden(
-                    id,
-                    visibleIds.includes(id),
-                    orderedIds,
-                  )
-                }
-              />
-            ) : null;
-          })}
-        </div>
+        <SettingsBoard placement={placement}>
+          <div
+            role="list"
+            aria-label="パズルの並び順"
+            className="grid min-h-0 overflow-y-auto overscroll-contain"
+          >
+            {orderedIds.map((id, index) => {
+              const game = gameCatalog.find((item) => item.id === id);
+              return game ? (
+                <GameSelectionSortItem
+                  key={id}
+                  placement={placement}
+                  game={game}
+                  index={index}
+                  isHidden={!visibleIds.includes(id)}
+                  canHide={visibleIds.length > 1}
+                  onToggleHidden={() =>
+                    gameSelectionOrderSetting.setGameHidden(
+                      id,
+                      visibleIds.includes(id),
+                      orderedIds,
+                    )
+                  }
+                />
+              ) : null;
+            })}
+          </div>
+        </SettingsBoard>
         {createPortal(
           <DragOverlay
             className="game-selection-drag-overlay"
@@ -115,7 +126,9 @@ export function GameSelectionOrderPanel() {
               const game = gameCatalog.find((item) => item.id === source.id);
               if (!game) return null;
               return (
-                <div className="flex h-12 items-center gap-2 rounded-md bg-popover px-2 shadow-raised">
+                <div
+                  className={`flex h-12 items-center gap-2 rounded-md bg-popover ${placement === "wall" ? "px-4" : "px-2"} shadow-raised`}
+                >
                   {game.pictogram && (
                     <span className="size-9 shrink-0">
                       <GamePictogramPlate source={game.pictogram} />

@@ -7,11 +7,11 @@ import {
 } from "@testing-library/react";
 
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
+import { GameSelectionOrderPanel } from "@/features/settings/GameSelectionOrderPanel";
 import {
   _private as gameOrderPrivate,
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
-import { GameSelectionOrderPanel } from "@/features/settings/SettingsDialog/GameSelectionOrderPanel";
 
 const games = [
   { id: "water-sort", name: "ウォーターソート" },
@@ -22,7 +22,7 @@ const gameIds = games.map(({ id }) => id);
 function renderPanel() {
   render(
     <GameCatalogProvider games={games}>
-      <GameSelectionOrderPanel />
+      <GameSelectionOrderPanel placement="dialog" />
     </GameCatalogProvider>,
   );
 }
