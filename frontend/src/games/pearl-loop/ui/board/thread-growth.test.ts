@@ -7,14 +7,6 @@ function toPoint(cell: number) {
   return { x: cell % 10, y: Math.floor(cell / 10) };
 }
 
-/** 線が通る点。二次曲線の制御点は通らないので除く。 */
-function listDrawnPoints(path: string) {
-  return Array.from(
-    path.matchAll(/(?:[ML]|Q\S+ \S+ )(\S+?) ([\d.-]+)/g),
-    ([, x, y]) => ({ x: Number(x), y: Number(y) }),
-  );
-}
-
 describe("orderDrawnCells", () => {
   test.each([
     [
@@ -51,8 +43,8 @@ describe("orderDrawnCells", () => {
 
 describe("getGrowingPath", () => {
   test.each([
-    ["引いた向きの糸", [0, 1, 2], "M0 0L0.88 0Q1 0 1.12 0L1.5 0"],
-    ["逆の向きの糸", [2, 1, 0], "M1.5 0L1.12 0Q1 0 0.88 0L0 0"],
+    ["引いた向きの糸", [0, 1, 2], "M0 0L1 0L1.5 0"],
+    ["逆の向きの糸", [2, 1, 0], "M1.5 0L1 0L0 0"],
   ])("%s を、伸びた所までだけ描くこと", (_, cells, expected) => {
     const path = getGrowingPath(
       { cells, closed: false },
@@ -73,27 +65,6 @@ describe("getGrowingPath", () => {
     expect(path.match(/M/g)).toHaveLength(1);
     expect(path).toMatch(/L0 0\.5$|^M0 0\.5/);
   });
-
-  test.each([
-    ["角で閉じる輪", [0, 1, 11, 10], true, [10, 0]],
-    ["角で既にある糸の端につなぐ糸", [1, 0, 10, 11], false, [10, 0]],
-  ])(
-    "%s を、つながる直前から、丸い角の上で両側を迎え合わせること",
-    (_, cells, closed, drawn) => {
-      const path = getGrowingPath(
-        { cells, closed },
-        { cells: drawn, tip: 0.999 },
-        toPoint,
-      );
-
-      // 丸い角の真ん中は、角のマスの中央から約 0.085 離れる。
-      const nearestToCorner = Math.min(
-        ...listDrawnPoints(path).map(({ x, y }) => Math.hypot(x, y)),
-      );
-
-      expect(nearestToCorner).toBeCloseTo(0.085, 2);
-    },
-  );
 
   test("伸びている所の無い糸を、描き終えた姿で描くこと", () => {
     const path = getGrowingPath(

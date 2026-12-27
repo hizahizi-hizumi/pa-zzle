@@ -26,7 +26,7 @@ const pearlPassKeyframes: Keyframe[] = [
 
 /** 縁取りを、真珠の下から広げて出す。 */
 const rimAppearKeyframes: Keyframe[] = [
-  { transform: "scale(0.84)" },
+  { transform: "scale(0.79)" },
   { transform: "scale(1)" },
 ];
 
