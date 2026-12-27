@@ -23,9 +23,9 @@
     transform: none;
   }
 }
-@keyframes pj-cleared-floor {
-  from {
-    opacity: 0;
+@keyframes pj-floor-light {
+  40% {
+    opacity: 0.85;
   }
 }
 @keyframes pj-blocker-mark {
@@ -92,14 +92,15 @@
   );
   pointer-events: none;
 }
-.parking-jam-cleared-floor--appearing {
-  animation: pj-cleared-floor 420ms ease-out backwards;
+.parking-jam-floor-light {
+  --parking-jam-floor-light-duration: 420ms;
+  animation: pj-floor-light var(--parking-jam-floor-light-duration) ease-in-out;
 }
 .parking-jam-blocker-mark {
   animation: pj-blocker-mark 1300ms steps(1, end) forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .parking-jam-cleared-floor--appearing {
+  .parking-jam-floor-light {
     animation: none;
   }
   [class*="parking-jam-car--blocked-"],

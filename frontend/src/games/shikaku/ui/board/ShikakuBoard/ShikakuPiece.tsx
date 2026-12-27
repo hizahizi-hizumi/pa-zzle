@@ -15,7 +15,7 @@ type ShikakuPieceProps = {
   entering: boolean;
   /** 指を離すと消えることを、薄くして知らせる。 */
   faded: boolean;
-  /** 完成したときに白く照らす段。完成していなければ `null`。 */
+  /** 完成したときに面を光らせる段。完成していなければ `null`。 */
   clearStep: number | null;
 };
 

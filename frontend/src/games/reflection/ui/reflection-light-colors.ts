@@ -1,8 +1,8 @@
 /**
  * 光が通ったマスの面。
  *
- * - `passed`: 1回通ったマス
- * - `passed-again`: 2回通ったマスと、完成して灯ったマス
+ * - `passed`: 1回通ったマスと、完成して灯ったマス
+ * - `passed-again`: 2回通ったマス
  */
 export const reflectionLightColors = {
   passed:

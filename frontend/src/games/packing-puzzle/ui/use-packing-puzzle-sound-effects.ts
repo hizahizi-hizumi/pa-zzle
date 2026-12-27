@@ -51,6 +51,11 @@ function playClearSound() {
   playSound(clearedChimeSound, { delayMs: CLEAR_CHIME_OFFSET_MS });
 }
 
+/** 光が届くのを待たずに、盤が埋まったときに鳴らす。 */
+function playReducedMotionClearSound() {
+  playSound(clearedChimeSound);
+}
+
 export function usePackingPuzzleSoundEffects(
   operation: PackingPuzzleOperation | null,
   progress: GameProgress,
@@ -58,7 +63,6 @@ export function usePackingPuzzleSoundEffects(
   usePrepareSoundEffects(packingPuzzleSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(progress, playClearSound, {
-    // 動きを減らす設定でも、詰め終わった盤面をしばらく見せてから結果へ進む。
-    playReducedMotionClearSound: playClearSound,
+    playReducedMotionClearSound,
   });
 }

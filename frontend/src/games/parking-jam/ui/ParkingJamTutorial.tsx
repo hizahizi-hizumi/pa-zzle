@@ -33,8 +33,8 @@ import {
   parkingJamTutorial,
 } from "@/games/parking-jam/tutorial/tutorial";
 import {
-  PARKING_JAM_CLEARED_FLOOR_MS,
   PARKING_JAM_EXIT_MS,
+  PARKING_JAM_FLOOR_LIGHT_MS,
   ParkingJamBoard,
   type ParkingJamDeparture,
 } from "@/games/parking-jam/ui/board/ParkingJamBoard";
@@ -96,7 +96,7 @@ const GOAL_SCENE_MS =
   DEPARTURE_START_MS +
   (goalDepartures.length - 1) * DEPARTURE_INTERVAL_MS +
   PARKING_JAM_EXIT_MS +
-  PARKING_JAM_CLEARED_FLOOR_MS;
+  PARKING_JAM_FLOOR_LIGHT_MS;
 
 const goalState = parkingJamTutorial.goal().puzzle;
 
