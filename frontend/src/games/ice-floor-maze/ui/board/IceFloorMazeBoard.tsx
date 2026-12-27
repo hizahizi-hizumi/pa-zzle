@@ -113,9 +113,12 @@ const clearBurstKeyframes: Keyframe[] = [
   { transform: "scale(2.2)", opacity: 0 },
 ];
 
+/** 白い駒の輪郭が光の中でも見える濃さ。 */
+const ICE_LIGHT_OPACITY = 0.5;
+
 const iceLightKeyframes: Keyframe[] = [
-  { transform: "scale(0)", opacity: 0.9 },
-  { transform: "scale(1)", opacity: 0.9, offset: 0.6 },
+  { transform: "scale(0)", opacity: ICE_LIGHT_OPACITY },
+  { transform: "scale(1)", opacity: ICE_LIGHT_OPACITY, offset: 0.6 },
   { transform: "scale(1)", opacity: 0 },
 ];
 

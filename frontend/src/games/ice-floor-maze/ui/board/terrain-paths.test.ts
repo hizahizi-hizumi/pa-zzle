@@ -1,6 +1,6 @@
 import { parseIceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import {
-  createIceFloorMazeEdgePath,
+  createIceFloorMazeWallPath,
   listIceFloorMazeEnclosedOutsideCells,
 } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 
@@ -14,20 +14,24 @@ describe("listIceFloorMazeEnclosedOutsideCells", () => {
   });
 });
 
-describe("createIceFloorMazeEdgePath", () => {
-  const edges = createIceFloorMazeEdgePath(
+describe("createIceFloorMazeWallPath", () => {
+  const parts = createIceFloorMazeWallPath(
     board,
     listIceFloorMazeEnclosedOutsideCells(board),
-  ).match(/M\d+ \d+[hv]1/g);
+    0.25,
+  ).match(/M[^M]+/g);
 
-  test("欠けた角のマスでは、外接の長方形ではなく、氷との境目に線を引くこと", () => {
-    expect(edges).toEqual(expect.arrayContaining(["M0 1h1", "M1 0v1"]));
-    expect(edges).not.toContain("M0 0h1");
-    expect(edges).not.toContain("M0 0v1");
+  test("欠けた角のマスでは、外接の長方形ではなく、氷との境目に沿わせること", () => {
+    expect(parts).toEqual(
+      expect.arrayContaining(["M0 0.75h1v0.25h-1Z", "M0.75 0h0.25v1h-0.25Z"]),
+    );
+    expect(parts).not.toContain("M0 -0.25h1v0.25h-1Z");
   });
 
-  test("外周を1周つなぎ、盤面に囲まれた盤面の外の周りには引かないこと", () => {
-    expect(edges).toHaveLength((board.width + board.height) * 2);
-    expect(edges).not.toContain("M2 1h1");
+  test("外周を角まで1周つなぎ、盤面に囲まれた盤面の外の周りには置かないこと", () => {
+    const sideCount = (board.width + board.height) * 2;
+    const outerCornerCount = 5;
+
+    expect(parts).toHaveLength(sideCount + outerCornerCount);
   });
 });

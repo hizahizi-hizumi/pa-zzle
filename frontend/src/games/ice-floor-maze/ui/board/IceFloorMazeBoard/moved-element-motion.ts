@@ -22,7 +22,7 @@ const BLOCK_STOP_STRETCH = 1.06;
 
 /**
  * 直前の滑りで動いた要素の、地形に描いた変わった後の姿を動かす。どれも滑りに合わせて遅らせ、それまでは前の姿を見せる。
- * 動きを止めると、地形に描いた変わった後の姿（雪山・止まったマスの塊）がそのまま見える。
+ * 動きを止めると、地形に描いた変わった後の姿（岩のかけら・雪山・止まったマスの塊）がそのまま見える。
  */
 export function animateIceFloorMazeMovedElements(
   svg: SVGSVGElement | null,
@@ -32,8 +32,21 @@ export function animateIceFloorMazeMovedElements(
   if (!svg) {
     return [];
   }
-  const { pushedSnow, movedBlock } = slide;
+  const { crumbledRock, pushedSnow, movedBlock } = slide;
   const animations: (Animation | undefined)[] = [];
+
+  if (crumbledRock !== null) {
+    // 崩れる前の岩の割れ目から、下のかけらを覗かせない。
+    animations.push(
+      svg
+        .querySelector(
+          `[data-rubble-cell="${crumbledRock}"] > [data-cell-body]`,
+        )
+        ?.animate?.([{ opacity: 0 }, { opacity: 0 }], {
+          duration: getIceFloorMazeSlideDurationMs(slide.path.length),
+        }),
+    );
+  }
 
   if (pushedSnow) {
     animations.push(

@@ -20,22 +20,15 @@ const splitPieceStyle = {
   transformOrigin: "center",
 } as const;
 
-const placedObjectBounds = { left: 0.06, top: 0.06, size: 0.88 } as const;
-const { left, top, size } = placedObjectBounds;
-const right = left + size;
-const bottom = top + size;
-
-/** 割れ目から下の氷が見えるよう、左右の多角形を離して描く。 */
+/** 割れ目と細いひびから下の氷が見えるよう、左右の多角形を離し、縁に切り込みを入れる。 */
 const brittleHalves = [
-  `${left},${top} ${left + size * 0.52},${top} ${left + size * 0.4},${top + size * 0.34} ${left + size * 0.56},${top + size * 0.56} ${left + size * 0.42},${bottom} ${left},${bottom}`,
-  `${left + size * 0.62},${top} ${right},${top} ${right},${bottom} ${left + size * 0.52},${bottom} ${left + size * 0.66},${top + size * 0.56} ${left + size * 0.5},${top + size * 0.34}`,
+  "0,0 0.5,0 0.36,0.34 0.41,0.41 0.18,0.46 0.44,0.45 0.54,0.58 0.49,0.73 0.27,0.78 0.47,0.79 0.4,1 0,1",
+  "0.6,0 1,0 1,1 0.5,1 0.64,0.58 0.57,0.49 0.81,0.44 0.54,0.45 0.46,0.34",
 ] as const;
-const BRITTLE_ROUNDING = 0.06;
-const brittleCrack = `M${left + size * 0.42} ${top + size * 0.3}L${left + size * 0.2} ${top + size * 0.38}M${left + size * 0.6} ${top + size * 0.52}L${left + size * 0.82} ${top + size * 0.46}M${left + size * 0.46} ${top + size * 0.76}L${left + size * 0.26} ${top + size * 0.82}`;
 
-const BLOCK_ROUNDING = 0.1;
+const slidingBlockBounds = { left: 0.06, top: 0.06, size: 0.88 } as const;
 
-/** 岩と見分けられるよう、面を塗りつぶさず、斜めの線を並べる。 */
+/** 岩と見分けられるよう、面を塗らず、斜めの線だけを並べる。 */
 const floorTread =
   "M0.08 0.36L0.36 0.08M0.08 0.92L0.92 0.08M0.64 0.92L0.92 0.64";
 const FLOOR_TREAD_WIDTH = 0.055;
@@ -59,33 +52,13 @@ export function IceFloorMazeCellFace({
   const palette = iceFloorMazeTone;
 
   switch (kind) {
-    case "brittle-rock": {
-      const face = palette.brittleRock;
-      return (
-        <>
-          {/* 左右の塊を崩れるときに別々に動かす。 */}
-          {brittleHalves.map((points, index) => (
-            <g key={points} data-brittle-half={index} style={splitPieceStyle}>
-              <polygon
-                points={points}
-                fill={face}
-                stroke={face}
-                strokeWidth={BRITTLE_ROUNDING}
-                strokeLinejoin="round"
-              />
-            </g>
-          ))}
-          <path
-            d={brittleCrack}
-            fill="none"
-            stroke={palette.brittleRockCrack}
-            strokeWidth={0.035}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </>
-      );
-    }
+    case "brittle-rock":
+      // 左右の塊を崩れるときに別々に動かす。
+      return brittleHalves.map((points, index) => (
+        <g key={points} data-brittle-half={index} style={splitPieceStyle}>
+          <polygon points={points} fill={palette.stopper} />
+        </g>
+      ));
     case "thin-ice": {
       // ひびの形が並んで同じに見えないよう、マスごとに左右・上下を裏返す。
       const turn = thinIceTurns[cellIndex % thinIceTurns.length]!;
@@ -117,16 +90,13 @@ export function IceFloorMazeCellFace({
     }
     case "floor":
       return (
-        <>
-          <rect width={1} height={1} fill={palette.floor} />
-          <path
-            d={floorTread}
-            fill="none"
-            stroke={palette.floorTread}
-            strokeWidth={FLOOR_TREAD_WIDTH}
-            strokeLinecap="round"
-          />
-        </>
+        <path
+          d={floorTread}
+          fill="none"
+          stroke={palette.floorTread}
+          strokeWidth={FLOOR_TREAD_WIDTH}
+          strokeLinecap="round"
+        />
       );
     case "rubble":
       return iceFloorMazeRubbleChips.map((chip) => (
@@ -143,24 +113,19 @@ export function IceFloorMazeCellFace({
       );
     case "snow":
       return (
-        <path
-          d={iceFloorMazeSnowDrift}
-          className={playPartStyles.outlinedTouch}
-        />
+        <path d={iceFloorMazeSnowDrift} className={playPartStyles.touch} />
       );
     case "snow-mound":
-      // 押せる雪と形はそろえ、もう動かないことは、輪郭を無くして岩に近い濃さで示す。
-      return <path d={iceFloorMazeSnowDrift} fill={palette.snowMound} />;
+      return <path d={iceFloorMazeSnowDrift} fill={palette.stopper} />;
     case "sliding-block":
       return (
         <>
           <rect
-            x={left}
-            y={top}
-            width={size}
-            height={size}
-            rx={BLOCK_ROUNDING}
-            className={playPartStyles.outlinedTouch}
+            x={slidingBlockBounds.left}
+            y={slidingBlockBounds.top}
+            width={slidingBlockBounds.size}
+            height={slidingBlockBounds.size}
+            className={playPartStyles.touch}
           />
           <path
             d={blockGlint}

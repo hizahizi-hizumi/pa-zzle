@@ -2,7 +2,6 @@ import {
   getIceFloorMazeCellPosition,
   type IceFloorMazeBoard,
 } from "@/games/ice-floor-maze/puzzle/board";
-import { roundIceFloorMazeCoordinate } from "@/games/ice-floor-maze/ui/board/path-coordinate";
 
 function isIceFloorMazeDrawnCell(
   board: IceFloorMazeBoard,
@@ -18,20 +17,26 @@ function isIceFloorMazeDrawnCell(
   );
 }
 
-function formatCellSquare(x: number, y: number): string {
-  return `M${x} ${y}h1v1h-1Z`;
+function formatRect(
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+): string {
+  return `M${x} ${y}h${width}v${height}h${-width}Z`;
 }
 
-export function createIceFloorMazeDrawnCellPath(
+export function createIceFloorMazeCellPath(
   board: IceFloorMazeBoard,
+  isIncluded: (cellIndex: number) => boolean,
 ): string {
   return board.cells
-    .flatMap((cell, cellIndex) => {
-      if (cell === "outside") {
+    .flatMap((_, cellIndex) => {
+      if (!isIncluded(cellIndex)) {
         return [];
       }
       const { x, y } = getIceFloorMazeCellPosition(board, cellIndex);
-      return [formatCellSquare(x, y)];
+      return [formatRect(x, y, 1, 1)];
     })
     .join("");
 }
@@ -88,20 +93,14 @@ export function listIceFloorMazeEnclosedOutsideCells(
   );
 }
 
-export function createIceFloorMazeEnclosedOutsidePath(
+/**
+ * 盤面の外周と、欠けたマスとの境目に沿う壁。マスを狭めないよう、盤面の外側に置く。
+ * 盤面に囲まれた盤面の外（`enclosed`）は岩場なので、周りに壁を置かない。
+ */
+export function createIceFloorMazeWallPath(
   board: IceFloorMazeBoard,
   enclosed: ReadonlySet<number>,
-): string {
-  return Array.from(enclosed, (cellIndex) => {
-    const { x, y } = getIceFloorMazeCellPosition(board, cellIndex);
-    return formatCellSquare(x, y);
-  }).join("");
-}
-
-/** 盤面の外周と、欠けたマスとの境目。盤面に囲まれた盤面の外（`enclosed`）は岩場なので、境目に入れない。 */
-export function createIceFloorMazeEdgePath(
-  board: IceFloorMazeBoard,
-  enclosed: ReadonlySet<number>,
+  thickness: number,
 ): string {
   const { width, height } = board;
   function isGround(x: number, y: number): boolean {
@@ -114,19 +113,42 @@ export function createIceFloorMazeEdgePath(
         enclosed.has(y * width + x))
     );
   }
-  const edges: string[] = [];
-  for (let y = 0; y <= height; y += 1) {
-    for (let x = 0; x <= width; x += 1) {
-      const ground = isGround(x, y);
-      if (ground !== isGround(x, y - 1)) {
-        edges.push(`M${x} ${y}h1`);
+  const far = 1 - thickness;
+  const parts: string[] = [];
+  for (let y = -1; y <= height; y += 1) {
+    for (let x = -1; x <= width; x += 1) {
+      if (isGround(x, y)) {
+        continue;
       }
-      if (ground !== isGround(x - 1, y)) {
-        edges.push(`M${x} ${y}v1`);
+      for (const side of [-1, 1] as const) {
+        const near = side === -1 ? 0 : far;
+        if (isGround(x + side, y)) {
+          parts.push(formatRect(x + near, y, thickness, 1));
+        }
+        if (isGround(x, y + side)) {
+          parts.push(formatRect(x, y + near, 1, thickness));
+        }
+        for (const vertical of [-1, 1] as const) {
+          // 角の外側は、縦と横のどちらの壁も届かない。
+          if (
+            isGround(x + side, y + vertical) &&
+            !isGround(x + side, y) &&
+            !isGround(x, y + vertical)
+          ) {
+            parts.push(
+              formatRect(
+                x + near,
+                y + (vertical === -1 ? 0 : far),
+                thickness,
+                thickness,
+              ),
+            );
+          }
+        }
       }
     }
   }
-  return edges.join("");
+  return parts.join("");
 }
 
 export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
@@ -142,44 +164,4 @@ export function createIceFloorMazeJointPath(board: IceFloorMazeBoard): string {
       ];
     })
     .join("");
-}
-
-/** 各マスを内側へ寄せた矩形にし、上下左右の隣接間と2×2の中央の隙間を埋めて連結形状を作る。 */
-export function createIceFloorMazeMassPath(
-  board: Pick<IceFloorMazeBoard, "width" | "height">,
-  isMassCell: (cellIndex: number) => boolean,
-  inset: number,
-): string {
-  const { width, height } = board;
-  function isMass(x: number, y: number): boolean {
-    return (
-      x >= 0 && y >= 0 && x < width && y < height && isMassCell(y * width + x)
-    );
-  }
-  function rect(left: number, top: number, w: number, h: number): string {
-    return `M${roundIceFloorMazeCoordinate(left)} ${roundIceFloorMazeCoordinate(top)}h${roundIceFloorMazeCoordinate(w)}v${roundIceFloorMazeCoordinate(h)}h${roundIceFloorMazeCoordinate(-w)}Z`;
-  }
-  const size = 1 - inset * 2;
-  const gap = inset * 2;
-  const parts: string[] = [];
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      if (!isMass(x, y)) {
-        continue;
-      }
-      parts.push(rect(x + inset, y + inset, size, size));
-      const right = isMass(x + 1, y);
-      const down = isMass(x, y + 1);
-      if (right) {
-        parts.push(rect(x + 1 - inset, y + inset, gap, size));
-      }
-      if (down) {
-        parts.push(rect(x + inset, y + 1 - inset, size, gap));
-      }
-      if (right && down && isMass(x + 1, y + 1)) {
-        parts.push(rect(x + 1 - inset, y + 1 - inset, gap, gap));
-      }
-    }
-  }
-  return parts.join("");
 }
