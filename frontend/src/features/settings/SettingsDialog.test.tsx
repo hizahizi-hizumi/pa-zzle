@@ -112,7 +112,7 @@ describe("SettingsDialog", () => {
     });
 
     test("並び順の一覧を出すこと", () => {
-      const list = screen.getByRole("list", { name: "パズルの並び順" });
+      const list = screen.getByRole("list", { name: "表示するパズル" });
 
       expect(list).toBeTruthy();
     });

@@ -75,6 +75,8 @@ export type ProblemFeatureFilter = {
 export type GameCatalogEntry = {
   id: string;
   name: string;
+  /** 名前を2行に折るときの切れ目。ブラウザの語の分割では切れない名前だけに付ける。 */
+  nameWords?: readonly string[];
   pictogram: GamePictogramSource;
   homePath: GameHomePath;
   playPath: GamePlayPath;
