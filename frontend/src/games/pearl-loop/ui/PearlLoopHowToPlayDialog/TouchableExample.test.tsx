@@ -12,13 +12,12 @@ import { INPUT_REACH } from "@/games/pearl-loop/ui/board/board-geometry";
 import {
   blackRuleExamples,
   branchRuleExamples,
-  crossOperationExample,
+  cycleOperationExample,
   drawOperationExample,
   leftoverRuleExample,
   loopRuleExamples,
   type PearlLoopHowToPlayExample,
   pearlLoopHowToPlayExamples,
-  removeOperationExample,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -178,7 +177,7 @@ describe("TouchableExample", () => {
   describe("できない例の場合", () => {
     beforeEach(() => renderExample(blackRuleExamples[1]!, "pearl"));
 
-    test("手がかりの糸を押して消すと、判定が途中に替わること", () => {
+    test("手がかりの糸を押して×にすると、判定が途中に替わること", () => {
       press(1.5, 1);
 
       const verdict = getVerdict();
@@ -230,7 +229,8 @@ describe("TouchableExample", () => {
       expect(hasPart("[data-branching]")).toBe(true);
     });
 
-    test("糸の無い境目を押すと、完成の姿にせず×を付けること", () => {
+    test("糸の無い境目を2回押すと、完成の姿にせず×を付けること", () => {
+      press(1, 1.5);
       press(1, 1.5);
 
       expect(hasPart("[data-cross]")).toBe(true);
@@ -278,7 +278,8 @@ describe("TouchableExample", () => {
 
   describe("×を付けた後の場合", () => {
     beforeEach(() => {
-      renderExample(crossOperationExample);
+      renderExample(cycleOperationExample);
+      press(2, 1.5);
       press(2, 1.5);
     });
 
@@ -293,11 +294,11 @@ describe("TouchableExample", () => {
   });
 
   test("マスの真ん中を押しても、盤面を変えないこと", () => {
-    renderExample(removeOperationExample);
+    renderExample(cycleOperationExample);
 
     press(1.5, 1.5);
 
-    expect(getThreads()).toEqual(["4 5 6 7"]);
+    expect(getThreads()).toEqual([]);
     expect(getResetButton().disabled).toBe(true);
   });
 
@@ -312,7 +313,7 @@ describe("TouchableExample", () => {
     },
   );
 
-  describe("余った糸を消した場合", () => {
+  describe("余った糸を押して×にした場合", () => {
     beforeEach(() => {
       vi.stubGlobal(
         "matchMedia",
@@ -334,7 +335,7 @@ describe("TouchableExample", () => {
 
       expect(finished).toBe(true);
       expect(getVerdict()).toBe("できる");
-      expect(listPlayedNames()).toEqual(["emptied"]);
+      expect(listPlayedNames()).toEqual(["cross-marked"]);
     });
   });
 

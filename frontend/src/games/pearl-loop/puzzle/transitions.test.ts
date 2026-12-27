@@ -1,49 +1,64 @@
-import {
-  createEmptyPearlLoopEdgeStates,
-  type PearlLoopEdgeState,
-} from "@/games/pearl-loop/puzzle/edge-state";
+import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import {
   applyPearlLoopStroke,
   cyclePearlLoopEdge,
+  getNextPearlLoopEdgeState,
   movePearlLoopStroke,
-  tapPearlLoopEdge,
 } from "@/games/pearl-loop/puzzle/transitions";
 
 const grid = { columns: 6, rows: 2 };
 const empty = createEmptyPearlLoopEdgeStates(grid);
 
-describe("tapPearlLoopEdge", () => {
+describe("getNextPearlLoopEdgeState", () => {
   test.each([
-    ["空白", null, "cross"],
-    ["×", "cross", null],
-    ["糸", "thread", null],
-  ] as const)(
-    "%sの境目を押すと、%s から %s にすること",
-    (_, state, expected) => {
-      const edgeStates = tapPearlLoopEdge(empty.with(3, state), 3);
+    ["forward", null, "thread"],
+    ["forward", "thread", "cross"],
+    ["forward", "cross", null],
+    ["backward", null, "cross"],
+    ["backward", "cross", "thread"],
+    ["backward", "thread", null],
+  ] as const)("%s で %s の次を %s にすること", (direction, state, expected) => {
+    const next = getNextPearlLoopEdgeState(state, direction, "thread");
 
-      expect(edgeStates).toEqual(empty.with(3, expected));
-    },
-  );
+    expect(next).toBe(expected);
+  });
 
-  test("盤に無い境目では盤面をそのまま返すこと", () => {
-    const edgeStates = tapPearlLoopEdge(empty, empty.length);
+  describe("× を付ける間の場合", () => {
+    test.each([
+      ["forward", null, "cross"],
+      ["forward", "thread", "cross"],
+      ["forward", "cross", null],
+      ["backward", null, "cross"],
+      ["backward", "thread", "cross"],
+      ["backward", "cross", null],
+    ] as const)(
+      "%s で %s の次を %s にすること",
+      (direction, state, expected) => {
+        const next = getNextPearlLoopEdgeState(state, direction, "cross");
 
-    expect(edgeStates).toBe(empty);
+        expect(next).toBe(expected);
+      },
+    );
   });
 });
 
 describe("cyclePearlLoopEdge", () => {
-  test("空白・糸・×の順に回すこと", () => {
-    const states: PearlLoopEdgeState[] = [];
-    let edgeStates = empty;
-    for (let press = 0; press < 3; press += 1) {
-      edgeStates = cyclePearlLoopEdge(edgeStates, 3);
-      states.push(edgeStates[3] ?? null);
-    }
+  test("押した境目だけを次の状態にすること", () => {
+    const edgeStates = cyclePearlLoopEdge(empty, 3, "forward", "thread");
 
-    expect(states).toEqual(["thread", "cross", null]);
+    expect(edgeStates).toEqual(empty.with(3, "thread"));
+  });
+
+  test("盤に無い境目では盤面をそのまま返すこと", () => {
+    const edgeStates = cyclePearlLoopEdge(
+      empty,
+      empty.length,
+      "forward",
+      "thread",
+    );
+
+    expect(edgeStates).toBe(empty);
   });
 });
 
@@ -74,20 +89,13 @@ describe("applyPearlLoopStroke", () => {
       [11, 5, 4, 3],
       ["╶────┐", "・・・・・╵"],
     ],
-    ["1本だけなぞって消す", [1, 2], ["╶╴╶─╴・", "・・・・・・"]],
-    ["端から2本なぞって消す", [4, 3, 2], ["╶─╴・・・", "・・・・・・"]],
     [
-      "端まで全部なぞって消す",
-      [0, 1, 2, 3, 4],
-      ["・・・・・・", "・・・・・・"],
-    ],
-    [
-      "全部なぞった先へ1本でも出ると、消さずに延ばす",
-      [0, 1, 2, 3, 4, 5],
-      ["╶────╴", "・・・・・・"],
+      "引いた糸の上だけをなぞっても消さない",
+      [4, 3, 2],
+      ["╶───╴・", "・・・・・・"],
     ],
   ])("%sこと", (_, strokeCells, expected) => {
-    const edgeStates = applyPearlLoopStroke(grid, drawn, strokeCells);
+    const edgeStates = applyPearlLoopStroke(grid, drawn, strokeCells, "thread");
 
     expect(edgeStates).toEqual(parsePearlLoopThreads(expected));
   });
@@ -97,8 +105,27 @@ describe("applyPearlLoopStroke", () => {
       grid,
       empty.with(0, "cross").with(4, "cross"),
       [0, 1],
+      "thread",
     );
 
     expect(edgeStates).toEqual(empty.with(0, "thread").with(4, "cross"));
+  });
+
+  describe("× を付ける間の場合", () => {
+    const marked = parsePearlLoopThreads(["・╶╴・・・", "・・・・・・"]).with(
+      2,
+      "cross",
+    );
+
+    test("空白だけを×にし、糸と×を変えないこと", () => {
+      const edgeStates = applyPearlLoopStroke(
+        grid,
+        marked,
+        [0, 1, 2, 3, 4],
+        "cross",
+      );
+
+      expect(edgeStates).toEqual(marked.with(0, "cross").with(3, "cross"));
+    });
   });
 });

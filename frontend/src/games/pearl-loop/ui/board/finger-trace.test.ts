@@ -1,4 +1,5 @@
 import {
+  canSwipeFrom,
   findSwipedCells,
   listReleasedCells,
   listTracedCells,
@@ -61,4 +62,19 @@ describe("findSwipedCells", () => {
 
     expect(cells).toEqual(expected);
   });
+});
+
+describe("canSwipeFrom", () => {
+  test.each([
+    ["マスの中央の近く", { x: 0.84, y: 0.5 }, true],
+    ["境目の近く", { x: 0.86, y: 0.5 }, false],
+    ["盤の外側の、端のマスの横", { x: -0.4, y: 0.5 }, true],
+  ])(
+    "%sから始めた短い動きを、なぞりとみなすかを決めること",
+    (_, point, expected) => {
+      const swipable = canSwipeFrom(grid, point);
+
+      expect(swipable).toBe(expected);
+    },
+  );
 });

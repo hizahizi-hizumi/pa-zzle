@@ -15,7 +15,6 @@ import {
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import { listPearlLoopErasingEdges } from "@/games/pearl-loop/session/session";
 import {
   findPearlLoopTutorialHint,
   findPearlLoopTutorialViolationFixEdge,
@@ -318,7 +317,6 @@ export function PearlLoopTutorial({
                   session.puzzleState,
                 )}
                 stage={showsGoal ? "finished-loop" : stage}
-                erasingEdges={listPearlLoopErasingEdges(session)}
                 interactionDisabled={!playing}
                 cellOverlays={guiding ? renderCellOverlays() : undefined}
                 edgeOverlays={
@@ -327,15 +325,15 @@ export function PearlLoopTutorial({
                     : undefined
                 }
                 spotlightArea={guiding && spotlitCells.length > 0}
-                onTapEdge={(edge) => perform({ type: "tap", edge })}
                 onPressCell={() => perform({ type: "press-cell" })}
-                onCycleEdge={(edge) => perform({ type: "cycle", edge })}
+                onCycleEdge={(edge, direction) =>
+                  perform({ type: "cycle", edge, direction })
+                }
                 onBeginStroke={(cell) =>
                   perform({ type: "begin-stroke", cell })
                 }
                 onMoveStroke={(cell) => perform({ type: "move-stroke", cell })}
                 onEndStroke={() => perform({ type: "end-stroke" })}
-                onCancelStroke={() => perform({ type: "cancel-stroke" })}
                 onClearAnimationComplete={handleClearAnimationComplete}
               />
             );
