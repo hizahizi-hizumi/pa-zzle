@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedLoopPuzzleResult } from "@/app/game-integration/loop-puzzle/RecordedLoopPuzzleResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   isLoopPuzzlePlayRecord,
@@ -18,6 +17,7 @@ import {
   loopPuzzleProblemFeatureAxes,
 } from "@/games/loop-puzzle/problem/problem-pool";
 import { canSelectLoopPuzzleProblemById } from "@/games/loop-puzzle/problem-selection";
+import { loopPuzzlePictogram } from "@/games/loop-puzzle/ui/loop-puzzle-pictogram";
 import { loopPuzzlePlayRecordDisplay } from "@/games/loop-puzzle/ui/play-record-display";
 import {
   formatLoopPuzzleProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const loopPuzzleCatalogEntry = {
   id: loopPuzzlePlayRecordDefinition.gameId,
   name: LOOP_PUZZLE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: loopPuzzlePictogram,
   homePath: "/puzzles/loop-puzzle",
   playPath: "/puzzles/loop-puzzle/play/:problemId",
   playRecordDisplay: loopPuzzlePlayRecordDisplay,

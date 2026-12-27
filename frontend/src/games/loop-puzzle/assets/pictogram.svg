@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="green" d="M19 81V19H81V81" fill="none" stroke-width="6.9"/>
+  <path data-tone="accent" d="M19 81V19H81V81" fill="none" stroke-width="6.9"/>
   <circle data-tone="silver" cx="19" cy="19" r="10"/>
   <circle data-tone="silver" cx="81" cy="19" r="10"/>
   <circle data-tone="silver" cx="19" cy="81" r="10"/>

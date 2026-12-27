@@ -19,7 +19,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/takuzu/assets/pictogram.svg?raw";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import { TAKUZU_BOARD_SIZE } from "@/games/takuzu/problem/problem";
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
@@ -55,6 +54,7 @@ import { TouchableCycleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/T
 import { TouchableGivenTileExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableGivenTileExample";
 import { TouchableRuleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample";
 import { takuzuGroundDesign } from "@/games/takuzu/ui/takuzu-ground-design";
+import { takuzuPictogram } from "@/games/takuzu/ui/takuzu-pictogram";
 
 type TakuzuHowToPlayDialogProps = {
   open: boolean;
@@ -62,7 +62,7 @@ type TakuzuHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: TAKUZU_DISPLAY_NAME, pictogramSvg };
+const game = { name: TAKUZU_DISPLAY_NAME, pictogram: takuzuPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

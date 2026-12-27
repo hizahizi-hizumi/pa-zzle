@@ -17,7 +17,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/tsume-shogi/assets/pictogram.svg?raw";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   countTsumeShogiWrongChecksToZeroAccuracy,
@@ -44,6 +43,7 @@ import { PromotionFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialo
 import { TouchableExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample";
 import { WrongCheckFlows } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/WrongCheckFlows";
 import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
+import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
 
 type TsumeShogiHowToPlayDialogProps = {
   open: boolean;
@@ -51,7 +51,7 @@ type TsumeShogiHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: TSUME_SHOGI_DISPLAY_NAME, pictogramSvg };
+const game = { name: TSUME_SHOGI_DISPLAY_NAME, pictogram: tsumeShogiPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

@@ -10,6 +10,7 @@ import {
   TutorialScreen,
 } from "@/components/TutorialOverlay/TutorialScreen";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { samplePictogram } from "@/testing/sample-pictogram";
 
 const intro = {
   purpose: "テスト用のパズルです",
@@ -85,7 +86,7 @@ describe("TutorialScreen", () => {
           <DialogContent showCloseButton={false} presentation="full-screen">
             <TutorialScreen
               title="テストパズル"
-              pictogramSvg="<svg></svg>"
+              pictogram={samplePictogram}
               intro={intro}
               rules={[]}
               message={{ headline: "最初の一言", detail: null }}

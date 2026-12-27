@@ -55,32 +55,29 @@ describe("createPictogram", () => {
     expect(hasEdges(picture)).toBe(true);
   });
 
-  test.each([
-    ["平らに仕上げる役", '<rect data-tone="silver" data-finish="flat"/>'],
-    ["板の役", '<rect data-tone="plate"/>'],
-  ])("%sには、縁の光と影を付けないこと", (_, shape) => {
-    const picture = draw(shape);
+  test("板の役には、縁の光と影を付けないこと", () => {
+    const picture = draw('<rect data-tone="plate"/>');
 
     expect(hasEdges(picture)).toBe(false);
   });
 
   test("使う色の階調だけを、絵の中に用意すること", () => {
     const picture = draw(
-      '<rect data-tone="silver"/><rect data-tone="red"/><rect data-tone="plate"/>',
+      '<rect data-tone="silver"/><rect data-tone="accent"/><rect data-tone="plate"/>',
     );
     const ids = listSheenIds(picture);
 
     expect(ids).toHaveLength(2);
     expect(ids[0]).toMatch(/-silver$/);
-    expect(ids[1]).toMatch(/-red$/);
+    expect(ids[1]).toMatch(/-accent$/);
   });
 
   test("線で描いた形は線を、面で描いた形は面を塗ること", () => {
     const picture = draw(
-      '<rect data-tone="silver"/><path data-tone="red" d="M0 0H9" stroke-width="8"/>',
+      '<rect data-tone="silver"/><path data-tone="accent" d="M0 0H9" stroke-width="8"/>',
     );
     const face = picture.querySelector<SVGElement>('rect[data-tone="silver"]');
-    const line = picture.querySelector<SVGElement>('path[data-tone="red"]');
+    const line = picture.querySelector<SVGElement>('path[data-tone="accent"]');
 
     expect(face?.style.getPropertyValue("fill")).not.toBe("");
     expect(line?.style.getPropertyValue("stroke")).not.toBe("");

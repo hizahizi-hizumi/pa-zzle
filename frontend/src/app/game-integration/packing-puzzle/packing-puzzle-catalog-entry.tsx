@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedPackingPuzzleResult } from "@/app/game-integration/packing-puzzle/RecordedPackingPuzzleResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/packing-puzzle/assets/pictogram.svg?raw";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   isPackingPuzzlePlayRecord,
@@ -18,6 +17,7 @@ import {
   packingPuzzleProblemFeatureAxes,
 } from "@/games/packing-puzzle/problem/problem-pool";
 import { canSelectPackingPuzzleProblemById } from "@/games/packing-puzzle/problem-selection";
+import { packingPuzzlePictogram } from "@/games/packing-puzzle/ui/packing-puzzle-pictogram";
 import { packingPuzzlePlayRecordDisplay } from "@/games/packing-puzzle/ui/play-record-display";
 import {
   formatPackingPuzzleProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const packingPuzzleCatalogEntry = {
   id: packingPuzzlePlayRecordDefinition.gameId,
   name: PACKING_PUZZLE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: packingPuzzlePictogram,
   homePath: "/puzzles/packing-puzzle",
   playPath: "/puzzles/packing-puzzle/play/:problemId",
   playRecordDisplay: packingPuzzlePlayRecordDisplay,

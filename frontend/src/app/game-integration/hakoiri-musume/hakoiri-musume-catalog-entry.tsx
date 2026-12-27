@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedHakoiriMusumeResult } from "@/app/game-integration/hakoiri-musume/RecordedHakoiriMusumeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/hakoiri-musume/assets/pictogram.svg?raw";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import {
   hakoiriMusumePlayRecordDefinition,
@@ -18,6 +17,7 @@ import {
   listHakoiriMusumePoolProblemIds,
 } from "@/games/hakoiri-musume/problem/problem-pool";
 import { canSelectHakoiriMusumeProblemById } from "@/games/hakoiri-musume/problem-selection";
+import { hakoiriMusumePictogram } from "@/games/hakoiri-musume/ui/hakoiri-musume-pictogram";
 import { hakoiriMusumePlayRecordDisplay } from "@/games/hakoiri-musume/ui/play-record-display";
 import {
   formatHakoiriMusumeProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const hakoiriMusumeCatalogEntry = {
   id: hakoiriMusumePlayRecordDefinition.gameId,
   name: HAKOIRI_MUSUME_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: hakoiriMusumePictogram,
   homePath: "/puzzles/hakoiri-musume",
   playPath: "/puzzles/hakoiri-musume/play/:problemId",
   playRecordDisplay: hakoiriMusumePlayRecordDisplay,

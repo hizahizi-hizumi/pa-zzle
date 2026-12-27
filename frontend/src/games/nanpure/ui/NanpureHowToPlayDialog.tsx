@@ -10,7 +10,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
   calculateNanpureSpeedScoreRule,
@@ -37,6 +36,7 @@ import { GoalPlayback } from "@/games/nanpure/ui/NanpureHowToPlayDialog/GoalPlay
 import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/MistakeCountExamples";
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
 import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
+import { nanpurePictogram } from "@/games/nanpure/ui/nanpure-pictogram";
 import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import {
   PLAY_OPERATION_LABELS,
@@ -50,7 +50,7 @@ type NanpureHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: NANPURE_DISPLAY_NAME, pictogramSvg };
+const game = { name: NANPURE_DISPLAY_NAME, pictogram: nanpurePictogram };
 
 const { undo, restart, replay, startNewProblem } = PLAY_OPERATION_LABELS;
 const { erase, notes } = NANPURE_INPUT_LABELS;

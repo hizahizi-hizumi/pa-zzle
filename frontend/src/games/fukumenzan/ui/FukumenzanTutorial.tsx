@@ -10,7 +10,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import pictogramSvg from "@/games/fukumenzan/assets/pictogram.svg?raw";
 import { FUKUMENZAN_DISPLAY_NAME } from "@/games/fukumenzan/display-name";
 import type {
   FukumenzanOperation,
@@ -48,6 +47,7 @@ import {
 import { FukumenzanGround } from "@/games/fukumenzan/ui/FukumenzanGround";
 import { FukumenzanHowToPlayDialog } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog";
 import { fukumenzanGroundDesign } from "@/games/fukumenzan/ui/fukumenzan-ground-design";
+import { fukumenzanPictogram } from "@/games/fukumenzan/ui/fukumenzan-pictogram";
 import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -516,7 +516,7 @@ export function FukumenzanTutorial({
       presentation="stage"
       open={open}
       title={FUKUMENZAN_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={fukumenzanPictogram}
       background={<FukumenzanGround />}
       groundDesign={fukumenzanGroundDesign}
       intro={fukumenzanTutorial.intro}

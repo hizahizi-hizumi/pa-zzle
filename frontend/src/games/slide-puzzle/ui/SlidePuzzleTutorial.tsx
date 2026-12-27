@@ -13,7 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/slide-puzzle/assets/pictogram.svg?raw";
 import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import type {
@@ -37,6 +36,7 @@ import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue"
 import { SlidePuzzleGround } from "@/games/slide-puzzle/ui/SlidePuzzleGround";
 import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog";
 import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
+import { slidePuzzlePictogram } from "@/games/slide-puzzle/ui/slide-puzzle-pictogram";
 import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-puzzle-sound-effects";
 import {
   completeTutorial,
@@ -401,7 +401,7 @@ export function SlidePuzzleTutorial({
       presentation="stage"
       open={open}
       title={SLIDE_PUZZLE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={slidePuzzlePictogram}
       background={<SlidePuzzleGround />}
       groundDesign={slidePuzzleGroundDesign}
       intro={slidePuzzleTutorial.intro}

@@ -1,12 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <circle data-tone="red" cx="20" cy="17" r="7.5"/>
-  <path data-tone="red" d="M9 45V41A11 11.5 0 0 1 31 41V45Z"/>
-  <circle data-tone="gold" cx="50" cy="17" r="7.5"/>
-  <path data-tone="gold" d="M39 45V41A11 11.5 0 0 1 61 41V45Z"/>
-  <circle data-tone="blue" cx="80" cy="17" r="7.5"/>
-  <path data-tone="blue" d="M69 45V41A11 11.5 0 0 1 91 41V45Z"/>
-  <rect data-tone="silver" x="10.3" y="54.3" width="79.4" height="33.4" rx="8" fill="none" stroke-width="4.6"/>
-  <circle data-tone="silver" cx="27" cy="71" r="6.5"/>
-  <circle data-tone="silver" cx="47" cy="71" r="6.5"/>
-  <rect data-tone="silver" x="65" y="61.5" width="14" height="19"/>
+  <circle data-tone="accent" cx="21" cy="15.08" r="6.12"/>
+  <path data-tone="accent" d="M11.92 31.68A9.08 9.08 0 1 1 30.08 31.68A9.08 9.08 0 1 1 11.92 31.68ZM15.96 31.55H19.6V49H15.96ZM22.4 31.55H26.04V49H22.4Z"/>
+  <circle data-tone="accent" cx="50" cy="15.08" r="6.12"/>
+  <path data-tone="accent" d="M50 22.59L60.56 40.76H39.44ZM44.96 32.19H48.6V49H44.96ZM51.4 32.19H55.04V49H51.4Z"/>
+  <circle data-tone="accent" cx="79" cy="15.08" r="6.12"/>
+  <path data-tone="accent" d="M70.97 22.59H87.03V38.65H70.97ZM73.96 30.49H77.6V49H73.96ZM80.4 30.49H84.04V49H80.4Z"/>
+  <path data-tone="silver" d="M9 56H79.07A11.93 11.93 0 0 1 91 67.93V79.07A11.93 11.93 0 0 1 79.07 91H9Z"/>
+  <path data-tone="plate" d="M76.28 61.57L83.64 63.36Q86.62 73.5 83.64 83.64L76.28 85.43Q79.23 73.5 76.28 61.57Z"/>
+  <circle data-tone="plate" cx="24" cy="73.5" r="6.5"/>
+  <circle data-tone="plate" cx="43" cy="73.5" r="6.5"/>
+  <circle data-tone="plate" cx="62" cy="73.5" r="6.5"/>
 </svg>

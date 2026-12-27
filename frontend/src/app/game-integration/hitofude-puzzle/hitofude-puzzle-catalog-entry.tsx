@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedHitofudePuzzleResult } from "@/app/game-integration/hitofude-puzzle/RecordedHitofudePuzzleResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/hitofude-puzzle/assets/pictogram.svg?raw";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
 import {
   hitofudePuzzlePlayRecordDefinition,
@@ -18,6 +17,7 @@ import {
   listHitofudePuzzlePoolProblemIds,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { canSelectHitofudePuzzleProblemById } from "@/games/hitofude-puzzle/problem-selection";
+import { hitofudePuzzlePictogram } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-pictogram";
 import { hitofudePuzzlePlayRecordDisplay } from "@/games/hitofude-puzzle/ui/play-record-display";
 import {
   formatHitofudePuzzleProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const hitofudePuzzleCatalogEntry = {
   id: hitofudePuzzlePlayRecordDefinition.gameId,
   name: HITOFUDE_PUZZLE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: hitofudePuzzlePictogram,
   homePath: "/puzzles/hitofude-puzzle",
   playPath: "/puzzles/hitofude-puzzle/play/:problemId",
   playRecordDisplay: hitofudePuzzlePlayRecordDisplay,

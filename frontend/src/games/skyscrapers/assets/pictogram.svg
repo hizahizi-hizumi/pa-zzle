@@ -13,7 +13,7 @@
   <rect data-tone="plate" x="62.2" y="64.5" width="4.6" height="9"/>
   <rect data-tone="plate" x="77" y="64.5" width="4.6" height="9"/>
   <rect data-tone="plate" x="5" y="46" width="49.5" height="54"/>
-  <path data-tone="gold" d="M9 50H50.5V91H9Z"/>
+  <path data-tone="accent" d="M9 50H50.5V91H9Z"/>
   <rect data-tone="plate" x="19" y="59" width="4.6" height="9"/>
   <rect data-tone="plate" x="35.5" y="59" width="4.6" height="9"/>
   <rect data-tone="plate" x="19" y="74" width="4.6" height="9"/>

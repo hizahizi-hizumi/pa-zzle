@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedNurikabeResult } from "@/app/game-integration/nurikabe/RecordedNurikabeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/nurikabe/assets/pictogram.svg?raw";
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import {
   isNurikabePlayRecord,
@@ -18,6 +17,7 @@ import {
   nurikabeProblemFeatureAxes,
 } from "@/games/nurikabe/problem/problem-pool";
 import { canSelectNurikabeProblemById } from "@/games/nurikabe/problem-selection";
+import { nurikabePictogram } from "@/games/nurikabe/ui/nurikabe-pictogram";
 import { nurikabePlayRecordDisplay } from "@/games/nurikabe/ui/play-record-display";
 import {
   formatNurikabeProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const nurikabeCatalogEntry = {
   id: nurikabePlayRecordDefinition.gameId,
   name: NURIKABE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: nurikabePictogram,
   homePath: "/puzzles/nurikabe",
   playPath: "/puzzles/nurikabe/play/:problemId",
   playRecordDisplay: nurikabePlayRecordDisplay,

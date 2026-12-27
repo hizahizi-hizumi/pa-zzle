@@ -28,7 +28,7 @@ export function CollectionBreakdown({ game, info }: CollectionBreakdownProps) {
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
             <GameNameplate
               name={info.name}
-              pictogramSvg={info.pictogramSvg}
+              pictogram={info.pictogram}
               size="heading"
               headingLevel="h3"
             />

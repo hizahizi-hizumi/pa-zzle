@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { MemoryRouter } from "react-router";
-
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
 import { SettingsButton } from "@/features/settings/SettingsButton";
+import { samplePictogram } from "@/testing/sample-pictogram";
 
 vi.mock("@/features/settings/SettingsButton", () => ({
   SettingsButton: vi.fn(() => null),
@@ -20,7 +20,7 @@ describe("GameHomeHeading", () => {
         <GameHomeHeading
           gameId="nanpure"
           gameTitle="ナンプレ"
-          pictogramSvg="<svg></svg>"
+          pictogram={samplePictogram}
           shownSolvedCount={3}
           problemCount={10}
           titleRef={createRef()}

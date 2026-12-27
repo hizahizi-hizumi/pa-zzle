@@ -12,7 +12,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/parking-jam/assets/pictogram.svg?raw";
 import { PARKING_JAM_DISPLAY_NAME } from "@/games/parking-jam/display-name";
 import type { ParkingJamOperation } from "@/games/parking-jam/play/use-parking-jam-play";
 import type {
@@ -49,6 +48,7 @@ import {
 } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialBoardFocus";
 import { ParkingJamTutorialGoalScene } from "@/games/parking-jam/ui/ParkingJamTutorial/ParkingJamTutorialGoalScene";
 import { parkingJamGroundDesign } from "@/games/parking-jam/ui/parking-jam-ground-design";
+import { parkingJamPictogram } from "@/games/parking-jam/ui/parking-jam-pictogram";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -449,7 +449,7 @@ export function ParkingJamTutorial({
       presentation="stage"
       open={open}
       title={PARKING_JAM_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={parkingJamPictogram}
       background={<ParkingJamGround />}
       groundDesign={parkingJamGroundDesign}
       intro={parkingJamTutorial.intro}

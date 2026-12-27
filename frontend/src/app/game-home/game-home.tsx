@@ -150,7 +150,7 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
     screenProps: {
       gameId: game.id,
       gameTitle: game.name,
-      pictogramSvg: game.pictogramSvg,
+      pictogram: game.pictogram,
       zukan: shownZukan,
       changes,
       onLevelChangesShown: handleLevelChangesShown,

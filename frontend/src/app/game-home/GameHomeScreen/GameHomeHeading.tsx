@@ -1,13 +1,13 @@
 import type { ReactNode, Ref } from "react";
-
 import { GameNameplate } from "@/components/GameNameplate";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { HomeBackLink } from "@/components/HomeBackLink";
 import { SettingsButton } from "@/features/settings/SettingsButton";
 
 type GameHomeHeadingProps = {
   gameId: string;
   gameTitle: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   shownSolvedCount: number;
   problemCount: number;
   titleRef: Ref<HTMLHeadingElement>;
@@ -18,7 +18,7 @@ type GameHomeHeadingProps = {
 export function GameHomeHeading({
   gameId,
   gameTitle,
-  pictogramSvg,
+  pictogram,
   shownSolvedCount,
   problemCount,
   titleRef,
@@ -37,7 +37,7 @@ export function GameHomeHeading({
       <div className="min-w-0">
         <GameNameplate
           name={gameTitle}
-          pictogramSvg={pictogramSvg}
+          pictogram={pictogram}
           size="heading"
           inset="none"
           headingRef={titleRef}

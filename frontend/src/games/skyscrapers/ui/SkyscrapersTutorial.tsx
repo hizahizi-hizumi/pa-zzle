@@ -14,7 +14,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
@@ -47,6 +46,7 @@ import { SkyscrapersGround } from "@/games/skyscrapers/ui/SkyscrapersGround";
 import { SkyscrapersHeightPad } from "@/games/skyscrapers/ui/SkyscrapersHeightPad";
 import { SkyscrapersHowToPlayDialog } from "@/games/skyscrapers/ui/SkyscrapersHowToPlayDialog";
 import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
+import { skyscrapersPictogram } from "@/games/skyscrapers/ui/skyscrapers-pictogram";
 import { useHeightKeys } from "@/games/skyscrapers/ui/use-height-keys";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 import type { TutorialMessage, TutorialPhase } from "@/games/tutorial";
@@ -467,7 +467,7 @@ export function SkyscrapersTutorial({
       presentation="stage"
       open={open}
       title={SKYSCRAPERS_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={skyscrapersPictogram}
       background={<SkyscrapersGround />}
       groundDesign={skyscrapersGroundDesign}
       intro={skyscrapersTutorial.intro}

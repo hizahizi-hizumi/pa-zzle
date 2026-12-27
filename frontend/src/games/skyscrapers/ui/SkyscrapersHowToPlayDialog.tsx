@@ -19,7 +19,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/skyscrapers/assets/pictogram.svg?raw";
 import { SKYSCRAPERS_DISPLAY_NAME } from "@/games/skyscrapers/display-name";
 import { skyscrapersBoardSizes } from "@/games/skyscrapers/problem/problem";
 import {
@@ -51,6 +50,7 @@ import {
   SKYSCRAPERS_RETRACTION_UNIT,
 } from "@/games/skyscrapers/ui/score-vocabulary";
 import { skyscrapersGroundDesign } from "@/games/skyscrapers/ui/skyscrapers-ground-design";
+import { skyscrapersPictogram } from "@/games/skyscrapers/ui/skyscrapers-pictogram";
 
 type SkyscrapersHowToPlayDialogProps = {
   open: boolean;
@@ -58,7 +58,10 @@ type SkyscrapersHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: SKYSCRAPERS_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: SKYSCRAPERS_DISPLAY_NAME,
+  pictogram: skyscrapersPictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

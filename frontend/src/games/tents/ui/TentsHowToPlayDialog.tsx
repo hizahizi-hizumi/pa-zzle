@@ -18,7 +18,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/tents/assets/pictogram.svg?raw";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import {
   TENTS_ALREADY_PITCHED_REMOVED_TENT_PENALTY,
@@ -52,6 +51,7 @@ import { TouchableCycleExample } from "@/games/tents/ui/TentsHowToPlayDialog/Tou
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
 import { TouchableSweepExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableSweepExample";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
+import { tentsPictogram } from "@/games/tents/ui/tents-pictogram";
 
 type TentsHowToPlayDialogProps = {
   open: boolean;
@@ -59,7 +59,7 @@ type TentsHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: TENTS_DISPLAY_NAME, pictogramSvg };
+const game = { name: TENTS_DISPLAY_NAME, pictogram: tentsPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

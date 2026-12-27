@@ -10,6 +10,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import "@/app/game-home/GameHomeScreen.css";
 import { GameHomeHeading } from "@/app/game-home/GameHomeScreen/GameHomeHeading";
 import {
@@ -102,7 +103,7 @@ export type ZukanFeatureAxis = ZukanFeatureAxisSource & {
 export type GameHomeScreenProps = {
   gameId: string;
   gameTitle: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   zukan: GameZukan;
   changes: ZukanChanges;
 
@@ -315,7 +316,7 @@ function listPendingChanges(
 export function GameHomeScreen({
   gameId,
   gameTitle,
-  pictogramSvg,
+  pictogram,
   zukan,
   changes,
   initialSelectedProblemId,
@@ -813,7 +814,7 @@ export function GameHomeScreen({
           <GameHomeHeading
             gameId={gameId}
             gameTitle={gameTitle}
-            pictogramSvg={pictogramSvg}
+            pictogram={pictogram}
             shownSolvedCount={shownSolvedCount}
             problemCount={zukan.problemCount}
             titleRef={titleRef}

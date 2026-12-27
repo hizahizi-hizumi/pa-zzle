@@ -18,7 +18,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/shikaku/assets/pictogram.svg?raw";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
   calculateShikakuAccuracyScore,
@@ -53,6 +52,7 @@ import { MisplacedCountFlows } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/M
 import { TouchableExample } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/TouchableExample";
 import { SHIKAKU_MISPLACED_RECTANGLE_LABEL } from "@/games/shikaku/ui/score-vocabulary";
 import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
+import { shikakuPictogram } from "@/games/shikaku/ui/shikaku-pictogram";
 
 const playScene = getPlaySceneAttributes(shikakuGroundDesign);
 
@@ -62,7 +62,7 @@ type ShikakuHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: SHIKAKU_DISPLAY_NAME, pictogramSvg };
+const game = { name: SHIKAKU_DISPLAY_NAME, pictogram: shikakuPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 const misplaced = SHIKAKU_MISPLACED_RECTANGLE_LABEL;

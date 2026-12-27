@@ -15,7 +15,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/loop-puzzle/assets/pictogram.svg?raw";
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import {
   LOOP_PUZZLE_SCORE_MAXIMUMS,
@@ -39,6 +38,7 @@ import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlay
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
 import { loopPuzzleGroundDesign } from "@/games/loop-puzzle/ui/loop-puzzle-ground-design";
+import { loopPuzzlePictogram } from "@/games/loop-puzzle/ui/loop-puzzle-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -50,7 +50,7 @@ type LoopPuzzleHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: LOOP_PUZZLE_DISPLAY_NAME, pictogramSvg };
+const game = { name: LOOP_PUZZLE_DISPLAY_NAME, pictogram: loopPuzzlePictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

@@ -1,9 +1,10 @@
 import { createContext, type ReactNode, useContext } from "react";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 
 export type GameCatalogOption = {
   id: string;
   name: string;
-  pictogramSvg?: string;
+  pictogram?: GamePictogramSource;
 };
 
 const GameCatalogContext = createContext<readonly GameCatalogOption[]>([]);

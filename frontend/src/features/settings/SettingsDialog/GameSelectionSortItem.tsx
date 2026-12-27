@@ -44,9 +44,9 @@ export function GameSelectionSortItem({
       data-sort-item={game.id}
       className={`flex min-h-12 items-center gap-2 border-b border-border py-1 last:border-b-0 ${isDragSource ? "opacity-30" : ""}`}
     >
-      {game.pictogramSvg && (
+      {game.pictogram && (
         <span className={`size-9 shrink-0 ${isHidden ? "opacity-40" : ""}`}>
-          <GamePictogramPlate svg={game.pictogramSvg} />
+          <GamePictogramPlate source={game.pictogram} />
         </span>
       )}
       <span

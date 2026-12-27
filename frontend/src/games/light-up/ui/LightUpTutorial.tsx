@@ -15,7 +15,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
-import pictogramSvg from "@/games/light-up/assets/pictogram.svg?raw";
 import { LIGHT_UP_DISPLAY_NAME } from "@/games/light-up/display-name";
 import {
   getLightUpOperationType,
@@ -46,6 +45,7 @@ import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpGround } from "@/games/light-up/ui/LightUpGround";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
+import { lightUpPictogram } from "@/games/light-up/ui/light-up-pictogram";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -450,7 +450,7 @@ export function LightUpTutorial({
       presentation="stage"
       open={open}
       title={LIGHT_UP_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={lightUpPictogram}
       background={<LightUpGround />}
       groundDesign={lightUpGroundDesign}
       intro={lightUpTutorial.intro}

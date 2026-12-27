@@ -9,7 +9,6 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { howToPlayAvailabilityClassNames } from "@/components/how-to-play-availability";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import {
   MINESWEEPER_MISTAKE_PENALTY,
@@ -31,6 +30,7 @@ import { HowToPlayBoard } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialo
 import { MistakeCountFlows } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/MistakeCountFlows";
 import { TouchableExample } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample";
 import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
+import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
 import { SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
 
 type MinesweeperHowToPlayDialogProps = {
@@ -39,7 +39,10 @@ type MinesweeperHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: MINESWEEPER_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: MINESWEEPER_DISPLAY_NAME,
+  pictogram: minesweeperPictogram,
+};
 
 const steppedMineMeasure = "踏んだ地雷";
 

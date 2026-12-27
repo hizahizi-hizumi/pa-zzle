@@ -13,7 +13,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/hakoiri-musume/assets/pictogram.svg?raw";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import type { HakoiriMusumeStepNotice } from "@/games/hakoiri-musume/play/use-hakoiri-musume-play";
 import { hakoiriMusumeClassicLayout } from "@/games/hakoiri-musume/puzzle/classic-board";
@@ -43,6 +42,7 @@ import type {
 import { HakoiriMusumeGround } from "@/games/hakoiri-musume/ui/HakoiriMusumeGround";
 import { HakoiriMusumeHowToPlayDialog } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog";
 import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
+import { hakoiriMusumePictogram } from "@/games/hakoiri-musume/ui/hakoiri-musume-pictogram";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -503,7 +503,7 @@ export function HakoiriMusumeTutorial({
       presentation="stage"
       open={open}
       title={HAKOIRI_MUSUME_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={hakoiriMusumePictogram}
       background={<HakoiriMusumeGround />}
       groundDesign={hakoiriMusumeGroundDesign}
       intro={hakoiriMusumeTutorial.intro}

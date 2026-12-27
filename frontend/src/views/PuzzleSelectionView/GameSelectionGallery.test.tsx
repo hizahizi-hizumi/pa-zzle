@@ -6,9 +6,9 @@ import {
   within,
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-
 import { _private as appDecisionSound } from "@/components/app-decision-sound";
 import { playSound } from "@/lib/audio/sound-effects";
+import { samplePictogram } from "@/testing/sample-pictogram";
 import {
   type GameSelectionContinuation,
   GameSelectionGallery,
@@ -23,19 +23,28 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 const games = [
   {
     name: "ウォーターソート",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="water-sort" />',
+    },
     to: "/puzzles/water-sort",
     isUnreleased: false,
   },
   {
     name: "ナンプレ",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="nanpure" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="nanpure" />',
+    },
     to: "/puzzles/nanpure",
     isUnreleased: true,
   },
   {
     name: "マインスイーパー",
-    pictogramSvg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
+    pictogram: {
+      ...samplePictogram,
+      svg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
+    },
     to: "/puzzles/minesweeper",
     isUnreleased: false,
   },

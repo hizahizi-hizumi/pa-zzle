@@ -10,6 +10,7 @@ import {
 } from "react";
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { PhrasedText } from "@/components/PhrasedText";
 import {
@@ -50,7 +51,7 @@ export type TutorialStageHintPlacement = "after-message" | "screen-bottom";
 
 type TutorialStageScreenProps = {
   title: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   background: ReactNode;
   groundDesign: PlayGroundDesign;
   intro: TutorialIntro;
@@ -127,7 +128,7 @@ const appearClassName =
 
 export function TutorialStageScreen({
   title,
-  pictogramSvg,
+  pictogram,
   background,
   groundDesign,
   intro,
@@ -269,7 +270,7 @@ export function TutorialStageScreen({
             ref={pictogramRef}
             className={cn("size-8 shrink-0", showsGoal && "opacity-0")}
           >
-            <GamePictogramPlate svg={pictogramSvg} />
+            <GamePictogramPlate source={pictogram} />
           </span>
           <DialogTitle
             ref={titleRef}
@@ -359,7 +360,7 @@ export function TutorialStageScreen({
               )}
             >
               <span ref={introPictogramRef} className="size-10 shrink-0">
-                <GamePictogramPlate svg={pictogramSvg} />
+                <GamePictogramPlate source={pictogram} />
               </span>
               {/* 上部の名前へ移すときに字の太さが変わって見えないよう、上部と同じ太さで大きくする。 */}
               <span

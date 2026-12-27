@@ -5,7 +5,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/minesweeper/assets/pictogram.svg?raw";
 import { MINESWEEPER_DISPLAY_NAME } from "@/games/minesweeper/display-name";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
 import {
@@ -44,6 +43,7 @@ import {
   type MinesweeperTutorialToggleCue,
 } from "@/games/minesweeper/ui/MinesweeperTutorial/MinesweeperTutorialModeToggle";
 import { minesweeperGroundDesign } from "@/games/minesweeper/ui/minesweeper-ground-design";
+import { minesweeperPictogram } from "@/games/minesweeper/ui/minesweeper-pictogram";
 import { useMinesweeperSoundEffects } from "@/games/minesweeper/ui/use-minesweeper-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -367,7 +367,7 @@ export function MinesweeperTutorial({
       presentation="stage"
       open={open}
       title={MINESWEEPER_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={minesweeperPictogram}
       background={<MinesweeperGround />}
       groundDesign={minesweeperGroundDesign}
       intro={minesweeperTutorial.intro}

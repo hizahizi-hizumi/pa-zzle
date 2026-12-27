@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedNanpureResult } from "@/app/game-integration/nanpure/RecordedNanpureResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/nanpure/assets/pictogram.svg?raw";
 import { NANPURE_DISPLAY_NAME } from "@/games/nanpure/display-name";
 import {
   isNanpurePlayRecord,
@@ -18,6 +17,7 @@ import {
   nanpureProblemFeatureAxes,
 } from "@/games/nanpure/problem/problem-pool";
 import { canSelectNanpureProblemById } from "@/games/nanpure/problem-selection";
+import { nanpurePictogram } from "@/games/nanpure/ui/nanpure-pictogram";
 import { nanpurePlayRecordDisplay } from "@/games/nanpure/ui/play-record-display";
 import {
   formatNanpureProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const nanpureCatalogEntry = {
   id: nanpurePlayRecordDefinition.gameId,
   name: NANPURE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: nanpurePictogram,
   homePath: "/puzzles/nanpure",
   playPath: "/puzzles/nanpure/play/:problemId",
   playRecordDisplay: nanpurePlayRecordDisplay,

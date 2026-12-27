@@ -5,7 +5,6 @@ import {
   resolveRecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/fleet-puzzle/assets/pictogram.svg?raw";
 import { FLEET_PUZZLE_DISPLAY_NAME } from "@/games/fleet-puzzle/display-name";
 import {
   fleetPuzzlePlayRecordDefinition,
@@ -18,6 +17,7 @@ import {
   listFleetPuzzlePoolProblemIds,
 } from "@/games/fleet-puzzle/problem/problem-pool";
 import { canSelectFleetPuzzleProblemById } from "@/games/fleet-puzzle/problem-selection";
+import { fleetPuzzlePictogram } from "@/games/fleet-puzzle/ui/fleet-puzzle-pictogram";
 import { fleetPuzzlePlayRecordDisplay } from "@/games/fleet-puzzle/ui/play-record-display";
 import {
   fleetPuzzleProblemFeatureAxisDisplays,
@@ -27,7 +27,7 @@ import {
 export const fleetPuzzleCatalogEntry = {
   id: fleetPuzzlePlayRecordDefinition.gameId,
   name: FLEET_PUZZLE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: fleetPuzzlePictogram,
   homePath: "/puzzles/fleet-puzzle",
   playPath: "/puzzles/fleet-puzzle/play/:problemId",
   playRecordDisplay: fleetPuzzlePlayRecordDisplay,

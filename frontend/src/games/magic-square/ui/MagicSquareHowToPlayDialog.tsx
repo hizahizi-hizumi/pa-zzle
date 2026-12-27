@@ -11,7 +11,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/magic-square/assets/pictogram.svg?raw";
 import { MAGIC_SQUARE_DISPLAY_NAME } from "@/games/magic-square/display-name";
 import { magicSquareBoardSizes } from "@/games/magic-square/problem/problem";
 import {
@@ -44,6 +43,7 @@ import { GoalPlayback } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog
 import { OtherBoardSizesTable } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/OtherBoardSizesTable";
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
+import { magicSquarePictogram } from "@/games/magic-square/ui/magic-square-pictogram";
 import {
   MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
@@ -56,7 +56,10 @@ type MagicSquareHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: MAGIC_SQUARE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: MAGIC_SQUARE_DISPLAY_NAME,
+  pictogram: magicSquarePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

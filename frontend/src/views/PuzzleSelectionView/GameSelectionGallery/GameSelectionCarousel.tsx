@@ -9,6 +9,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { playCarouselMoveSound } from "@/components/app-decision-sound";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { Path } from "@/router";
@@ -19,7 +20,7 @@ import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/Game
 type GameSelectionCarouselProps = {
   games: readonly {
     name: string;
-    pictogramSvg: string;
+    pictogram: GamePictogramSource;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
     isUnreleased: boolean;
@@ -489,7 +490,7 @@ export function GameSelectionCarousel({
               <GameSelectionSlide
                 key={`${lap}-${game.to}`}
                 name={game.name}
-                pictogramSvg={game.pictogramSvg}
+                pictogram={game.pictogram}
                 to={game.to}
                 isUnreleased={game.isUnreleased}
                 physicalIndex={physicalIndex}

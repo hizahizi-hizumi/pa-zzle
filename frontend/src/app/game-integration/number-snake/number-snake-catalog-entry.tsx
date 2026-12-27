@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedNumberSnakeResult } from "@/app/game-integration/number-snake/RecordedNumberSnakeResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/number-snake/assets/pictogram.svg?raw";
 import { NUMBER_SNAKE_DISPLAY_NAME } from "@/games/number-snake/display-name";
 import {
   isNumberSnakePlayRecord,
@@ -18,6 +17,7 @@ import {
   numberSnakeProblemFeatureAxes,
 } from "@/games/number-snake/problem/problem-pool";
 import { canSelectNumberSnakeProblemById } from "@/games/number-snake/problem-selection";
+import { numberSnakePictogram } from "@/games/number-snake/ui/number-snake-pictogram";
 import { numberSnakePlayRecordDisplay } from "@/games/number-snake/ui/play-record-display";
 import {
   formatNumberSnakeProblemFeatures,
@@ -27,7 +27,7 @@ import {
 export const numberSnakeCatalogEntry = {
   id: numberSnakePlayRecordDefinition.gameId,
   name: NUMBER_SNAKE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: numberSnakePictogram,
   homePath: "/puzzles/number-snake",
   playPath: "/puzzles/number-snake/play/:problemId",
   playRecordDisplay: numberSnakePlayRecordDisplay,

@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Link } from "react-router";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { SettingsButton } from "@/features/settings/SettingsButton";
 import type { DifficultyLevel } from "@/games/difficulty";
 import type { Path } from "@/router";
@@ -15,7 +16,7 @@ export type GameSelectionContinuation = {
 type GameSelectionGalleryProps = {
   games: readonly {
     name: string;
-    pictogramSvg: string;
+    pictogram: GamePictogramSource;
     sheetPreview?: GameSelectionSheetPreview;
     to: Path;
     isUnreleased: boolean;

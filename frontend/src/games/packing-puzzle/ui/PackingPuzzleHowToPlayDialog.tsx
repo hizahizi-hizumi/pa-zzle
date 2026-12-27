@@ -11,7 +11,6 @@ import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
-import pictogramSvg from "@/games/packing-puzzle/assets/pictogram.svg?raw";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   PACKING_PUZZLE_SCORE_MAXIMUMS,
@@ -31,6 +30,7 @@ import {
 import { GoalPlayback } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/GoalPlayback";
 import { TouchableExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/TouchableExample";
 import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
+import { packingPuzzlePictogram } from "@/games/packing-puzzle/ui/packing-puzzle-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
@@ -42,7 +42,10 @@ type PackingPuzzleHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: PACKING_PUZZLE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: PACKING_PUZZLE_DISPLAY_NAME,
+  pictogram: packingPuzzlePictogram,
+};
 
 function renderOperation(
   text: string,

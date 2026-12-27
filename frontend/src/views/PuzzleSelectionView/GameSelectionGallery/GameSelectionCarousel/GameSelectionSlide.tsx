@@ -1,8 +1,8 @@
 import { type CSSProperties, memo } from "react";
 import { Link } from "react-router";
-
 import { playPlayStartSound } from "@/components/app-decision-sound";
 import { GameNameplate } from "@/components/GameNameplate";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { Badge } from "@/components/ui/badge";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
 import type { Path } from "@/router";
@@ -15,7 +15,7 @@ import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/Game
 
 type GameSelectionSlideProps = {
   name: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   to: Path;
   isUnreleased: boolean;
   physicalIndex: number;
@@ -64,7 +64,7 @@ function placePictureInSheet({
 
 function GameSelectionSlideContent({
   name,
-  pictogramSvg,
+  pictogram,
   to,
   isUnreleased,
   physicalIndex,
@@ -162,7 +162,7 @@ function GameSelectionSlideContent({
             <span className="game-selection__rail" data-frame-rail="">
               <GameNameplate
                 name={name}
-                pictogramSvg={pictogramSvg}
+                pictogram={pictogram}
                 size="framed"
                 isCarriedBetweenScreens={active}
               />

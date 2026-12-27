@@ -13,7 +13,6 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import pictogramSvg from "@/games/packing-puzzle/assets/pictogram.svg?raw";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import {
   describePackingPuzzleOperation,
@@ -41,6 +40,7 @@ import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/C
 import { LandingCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/LandingCue";
 import { PieceCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/PieceCue";
 import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
+import { packingPuzzlePictogram } from "@/games/packing-puzzle/ui/packing-puzzle-pictogram";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
 import {
@@ -338,7 +338,7 @@ export function PackingPuzzleTutorial({
       presentation="stage"
       open={open}
       title={PACKING_PUZZLE_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={packingPuzzlePictogram}
       background={<PackingPuzzleGround />}
       groundDesign={packingPuzzleGroundDesign}
       intro={packingPuzzleTutorial.intro}

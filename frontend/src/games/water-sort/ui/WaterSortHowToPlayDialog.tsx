@@ -13,7 +13,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/water-sort/assets/pictogram.svg?raw";
 import { WATER_SORT_DISPLAY_NAME } from "@/games/water-sort/display-name";
 import {
   WATER_SORT_SCORE_MAXIMUMS,
@@ -37,6 +36,7 @@ import {
   type TouchableExampleCaption,
 } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/TouchableExample";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
+import { waterSortPictogram } from "@/games/water-sort/ui/water-sort-pictogram";
 
 type WaterSortHowToPlayDialogProps = {
   open: boolean;
@@ -44,7 +44,7 @@ type WaterSortHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: WATER_SORT_DISPLAY_NAME, pictogramSvg };
+const game = { name: WATER_SORT_DISPLAY_NAME, pictogram: waterSortPictogram };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 

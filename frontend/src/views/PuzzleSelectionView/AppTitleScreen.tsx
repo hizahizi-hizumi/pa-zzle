@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { playGameSelectSound } from "@/components/app-decision-sound";
 import { BrandMark } from "@/components/BrandMark";
+import type { GamePictogramSource } from "@/components/GamePictogram";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ import type { Path } from "@/router";
 
 type AppTitleScreenGame = {
   name: string;
-  pictogramSvg: string;
+  pictogram: GamePictogramSource;
   to: Path;
   isUnreleased: boolean;
 };
@@ -98,7 +99,7 @@ export function AppTitleScreen({ title, games, onEnter }: AppTitleScreenProps) {
                     onClick={enterGame}
                     className="flex size-full items-center justify-center bg-frame-rail p-[9%] transition-opacity hover:opacity-85 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring"
                   >
-                    <GamePictogramPlate svg={game.pictogramSvg} />
+                    <GamePictogramPlate source={game.pictogram} />
                   </Link>
                   {game.isUnreleased && (
                     <Badge

@@ -31,14 +31,10 @@ const faces = [
 
 describe("ゲームごとの地の色", () => {
   describe.each(designs)("%s の場合", (_, design) => {
-    test("背景・線・遊ぶ人が入れた物の3色を、色の表から選んだ1色にそろえること", () => {
-      const { groundColor, lineColor, ownColor } = design;
+    test("背景・線・遊ぶ人が入れた物・ピクトグラムの色を、色の表から選んだ1色にそろえること", () => {
+      const { partColors: _, ...colors } = design;
 
-      expect(paletteColors).toContainEqual({
-        groundColor,
-        lineColor,
-        ownColor,
-      });
+      expect(paletteColors).toContainEqual(colors);
     });
 
     test("選んだ所・同じ列・へこみの面を、同じ側の背景とも、斜めの境目の向こうの背景とも見分けられること", () => {

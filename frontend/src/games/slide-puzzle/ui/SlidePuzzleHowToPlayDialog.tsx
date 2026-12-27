@@ -16,7 +16,6 @@ import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
-import pictogramSvg from "@/games/slide-puzzle/assets/pictogram.svg?raw";
 import { SLIDE_PUZZLE_DISPLAY_NAME } from "@/games/slide-puzzle/display-name";
 import {
   getSlidePuzzleBoardSize,
@@ -42,6 +41,7 @@ import { GoalPlayback } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog
 import { HowToPlayFigure } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/HowToPlayFigure";
 import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/TouchableExample";
 import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-ground-design";
+import { slidePuzzlePictogram } from "@/games/slide-puzzle/ui/slide-puzzle-pictogram";
 
 type SlidePuzzleHowToPlayDialogProps = {
   open: boolean;
@@ -49,7 +49,10 @@ type SlidePuzzleHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const game = { name: SLIDE_PUZZLE_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: SLIDE_PUZZLE_DISPLAY_NAME,
+  pictogram: slidePuzzlePictogram,
+};
 
 const { restart } = PLAY_OPERATION_LABELS;
 

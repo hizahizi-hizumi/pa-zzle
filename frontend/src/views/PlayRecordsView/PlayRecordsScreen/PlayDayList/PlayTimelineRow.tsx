@@ -30,7 +30,7 @@ function PlayTimelineRowContent({
   describeEntry,
   onOpen,
 }: PlayTimelineRowProps) {
-  const { gameName, pictogramSvg, levelLabel, zukanNumber, score } =
+  const { gameName, pictogram, levelLabel, zukanNumber, score } =
     describeEntry(entry);
 
   return (
@@ -38,7 +38,7 @@ function PlayTimelineRowContent({
       <button type="button" onClick={() => onOpen(entry)}>
         <ItemMedia>
           <span className="size-10">
-            <GamePictogramPlate svg={pictogramSvg} />
+            <GamePictogramPlate source={pictogram} />
           </span>
         </ItemMedia>
         <ItemContent className="min-w-0">

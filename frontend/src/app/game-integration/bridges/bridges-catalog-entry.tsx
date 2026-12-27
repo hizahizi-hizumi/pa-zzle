@@ -4,7 +4,6 @@ import {
   type GameCatalogEntry,
   resolveRecordProblemPlayTarget,
 } from "@/app/game-integration/game-catalog-entry";
-import pictogramSvg from "@/games/bridges/assets/pictogram.svg?raw";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import {
   bridgesPlayRecordDefinition,
@@ -17,6 +16,7 @@ import {
   listBridgesPoolProblemIds,
 } from "@/games/bridges/problem/problem-pool";
 import { canSelectBridgesProblemById } from "@/games/bridges/problem-selection";
+import { bridgesPictogram } from "@/games/bridges/ui/bridges-pictogram";
 import { bridgesPlayRecordDisplay } from "@/games/bridges/ui/play-record-display";
 import {
   bridgesProblemFeatureAxisDisplays,
@@ -27,7 +27,7 @@ import { parseDifficultyLevel } from "@/games/difficulty";
 export const bridgesCatalogEntry = {
   id: bridgesPlayRecordDefinition.gameId,
   name: BRIDGES_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: bridgesPictogram,
   homePath: "/puzzles/bridges",
   playPath: "/puzzles/bridges/play/:problemId",
   playRecordDisplay: bridgesPlayRecordDisplay,

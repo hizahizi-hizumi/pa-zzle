@@ -13,7 +13,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { GameProgress } from "@/games/play";
-import pictogramSvg from "@/games/tsume-shogi/assets/pictogram.svg?raw";
 import { TSUME_SHOGI_DISPLAY_NAME } from "@/games/tsume-shogi/display-name";
 import {
   describeTsumeShogiOperation,
@@ -48,6 +47,7 @@ import { TsumeShogiGround } from "@/games/tsume-shogi/ui/TsumeShogiGround";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
 import { tsumeShogiGroundDesign } from "@/games/tsume-shogi/ui/tsume-shogi-ground-design";
+import { tsumeShogiPictogram } from "@/games/tsume-shogi/ui/tsume-shogi-pictogram";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
 import {
   completeTutorial,
@@ -397,7 +397,7 @@ export function TsumeShogiTutorial({
       presentation="stage"
       open={open}
       title={TSUME_SHOGI_DISPLAY_NAME}
-      pictogramSvg={pictogramSvg}
+      pictogram={tsumeShogiPictogram}
       background={<TsumeShogiGround />}
       groundDesign={tsumeShogiGroundDesign}
       intro={tsumeShogiTutorial.intro}

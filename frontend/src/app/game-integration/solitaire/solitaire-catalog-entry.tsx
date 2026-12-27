@@ -5,7 +5,6 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { RecordedSolitaireResult } from "@/app/game-integration/solitaire/RecordedSolitaireResult";
 import { parseDifficultyLevel } from "@/games/difficulty";
-import pictogramSvg from "@/games/solitaire/assets/pictogram.svg?raw";
 import { SOLITAIRE_DISPLAY_NAME } from "@/games/solitaire/display-name";
 import {
   isSolitairePlayRecord,
@@ -23,11 +22,12 @@ import {
   formatSolitaireProblemFeatures,
   solitaireProblemFeatureAxisDisplays,
 } from "@/games/solitaire/ui/problem-features";
+import { solitairePictogram } from "@/games/solitaire/ui/solitaire-pictogram";
 
 export const solitaireCatalogEntry = {
   id: solitairePlayRecordDefinition.gameId,
   name: SOLITAIRE_DISPLAY_NAME,
-  pictogramSvg,
+  pictogram: solitairePictogram,
   homePath: "/puzzles/solitaire",
   playPath: "/puzzles/solitaire/play/:problemId",
   playRecordDisplay: solitairePlayRecordDisplay,

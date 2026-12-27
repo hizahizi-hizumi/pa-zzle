@@ -17,7 +17,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
-import pictogramSvg from "@/games/hakoiri-musume/assets/pictogram.svg?raw";
 import { HAKOIRI_MUSUME_DISPLAY_NAME } from "@/games/hakoiri-musume/display-name";
 import {
   calculateHakoiriMusumePlayScore,
@@ -41,12 +40,16 @@ import { GoalPlayback } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDi
 import { MoveCountExamples } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/MoveCountExamples";
 import { TouchableExample } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/TouchableExample";
 import { hakoiriMusumeGroundDesign } from "@/games/hakoiri-musume/ui/hakoiri-musume-ground-design";
+import { hakoiriMusumePictogram } from "@/games/hakoiri-musume/ui/hakoiri-musume-pictogram";
 import {
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
 
-const game = { name: HAKOIRI_MUSUME_DISPLAY_NAME, pictogramSvg };
+const game = {
+  name: HAKOIRI_MUSUME_DISPLAY_NAME,
+  pictogram: hakoiriMusumePictogram,
+};
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
