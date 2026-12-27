@@ -37,6 +37,8 @@ import {
   toMagicSquarePoolIdentity,
 } from "@/games/magic-square/problem/problem-pool";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { readToolOptions } from "../toolkit/options";
+import { exceedingQuantile, sortAscending } from "../toolkit/statistics";
 
 const usage = `Usage: bun run --cwd problem-pools analyze magic-square <command> [options]
 
@@ -48,10 +50,10 @@ Commands:
   pool       同梱の問題集の全問を、基準の読むモデルの特徴と素朴な解き方（表示3通り × 無作為・慣れた試し置き、1問3回、
              上限は空きの20倍の手）で測り、レベル・盤面ごとの分布と、試遊に渡す代表・最も弱い・境界・異常な問題を出す`;
 
-function readOption(name: string): string | undefined {
-  const index = process.argv.indexOf(name);
-  return index >= 0 ? process.argv[index + 1] : undefined;
-}
+const options = readToolOptions(usage, {
+  takesCommand: true,
+  values: ["count", "conditions"],
+});
 
 function runReference(): void {
   const combinations = listMagicSquareReadingCombinations();
@@ -124,18 +126,14 @@ const timingConditions: readonly MagicSquareCandidateConditions[] = [
 ];
 
 function quantile(values: readonly number[], ratio: number): number {
-  if (values.length === 0) {
-    return 0;
-  }
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
+  return values.length === 0
+    ? 0
+    : exceedingQuantile(sortAscending(values), ratio);
 }
 
 function runTiming(): void {
-  const count = Number(readOption("--count") ?? 12);
-  const selected = readOption("--conditions")?.split(",");
+  const count = Number(options.read("count") ?? 12);
+  const selected = options.read("conditions")?.split(",");
   const conditions = timingConditions.filter(
     (candidate) =>
       !selected ||
@@ -536,7 +534,7 @@ function runPool(): void {
   }
 }
 
-const command = process.argv[2];
+const command = options.command;
 if (command === "reference") {
   runReference();
 } else if (command === "timing") {

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { parseArgs } from "node:util";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   classifyHakoiriMusumeFeatures,
@@ -54,13 +53,24 @@ import {
   createProblemSeededRandom,
   shuffleProblemValues,
 } from "@/games/problem-seed";
+import { readToolOptions } from "../toolkit/options";
+import {
+  exceedingQuantile,
+  lowerQuantile,
+  sortAscending,
+} from "../toolkit/statistics";
 
 const difficulties: readonly HakoiriMusumeDifficulty[] = difficultyLevels.map(
   ({ id }) => id,
 );
 
-function formatUsage(): string {
-  return `Usage: bun run --cwd problem-pools generate hakoiri-musume [options]
+const defaultSeed = "20261112";
+const defaultCacheDirectory = path.join(
+  tmpdir(),
+  "hakoiri-musume-general-pool-cache",
+);
+
+const usage = `Usage: bun run --cwd problem-pools generate hakoiri-musume [options]
 
 族（盤の作りのまとまり）ごとに駒の組を seed で並べ替え、組ごとに解ける盤面の全部を分析してレベルごとに採り、族の割合で混ぜて
 各レベル ${hakoiriMusumeMix.problemsPerLevel} 問の問題集を作る。基準の盤（4×5）の問題は、候補の盤面集（basic-board-candidates.json）の
@@ -71,13 +81,11 @@ Options:
   --cache <dir>     駒の組ごとの結果を置くディレクトリ (default: ${defaultCacheDirectory})
   --verify          問題集を書かず、今の問題集の全問を分析し直して、レベル・値・正規形の確かめを確かめる
   --prepare-family <族>  その族の駒の組を割り当ての数まで分析してキャッシュに書くだけにする（生成が内部で並べて使う）`;
-}
 
-const defaultSeed = "20261112";
-const defaultCacheDirectory = path.join(
-  tmpdir(),
-  "hakoiri-musume-general-pool-cache",
-);
+const options = readToolOptions(usage, {
+  values: ["seed", "cache", "prepare-family"],
+  flags: ["verify"],
+});
 const poolPath = path.join(
   import.meta.dirname,
   "../../frontend/src/games/hakoiri-musume/problem/problem-pool.json",
@@ -440,18 +448,13 @@ function arrangeLevel(
 }
 
 function percentiles(values: readonly number[]) {
-  const sorted = [...values].sort((left, right) => left - right);
-  function at(ratio: number) {
-    return sorted[
-      Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-    ];
-  }
+  const sorted = sortAscending(values);
   return {
-    min: at(0),
-    p25: at(0.25),
-    median: sorted[Math.floor((sorted.length - 1) / 2)],
-    p75: at(0.75),
-    max: at(1),
+    min: exceedingQuantile(sorted, 0),
+    p25: exceedingQuantile(sorted, 0.25),
+    median: lowerQuantile(sorted, 0.5),
+    p75: exceedingQuantile(sorted, 0.75),
+    max: exceedingQuantile(sorted, 1),
   };
 }
 
@@ -753,22 +756,13 @@ function verifyDesignExamples(failures: string[]) {
   console.error(`verified ${designExamples.length} design examples`);
 }
 
-const { values } = parseArgs({
-  options: {
-    seed: { type: "string", default: defaultSeed },
-    cache: { type: "string", default: defaultCacheDirectory },
-    verify: { type: "boolean", default: false },
-    "prepare-family": { type: "string" },
-    help: { type: "boolean", default: false },
-  },
-});
-
-if (values.help) {
-  console.log(formatUsage());
-} else if (values.verify) {
+const seed = options.read("seed") ?? defaultSeed;
+const cacheDirectory = options.read("cache") ?? defaultCacheDirectory;
+const preparedFamily = options.read("prepare-family");
+if (options.has("verify")) {
   verify();
-} else if (values["prepare-family"]) {
-  prepareFamily(values["prepare-family"], values.seed, values.cache);
+} else if (preparedFamily) {
+  prepareFamily(preparedFamily, seed, cacheDirectory);
 } else {
-  await generate(values.seed, values.cache);
+  await generate(seed, cacheDirectory);
 }

@@ -4,6 +4,11 @@ import type { MinesweeperDifficultyAnalysis } from "@/games/minesweeper/problem/
 import { minesweeperDeductionLevels } from "@/games/minesweeper/problem/generation/human-solver";
 import { generateMinesweeperProblem } from "@/games/minesweeper/problem/generator";
 import type { MinesweeperStartCellPlacement } from "@/games/minesweeper/problem/problem";
+import { formatCsv } from "../toolkit/csv";
+import { writeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { correlateEnoughRanks, exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools analyze minesweeper --output <path-prefix> [options]
 
@@ -14,6 +19,10 @@ Options:
   --start <random|center>  開始マスの決め方 (default: random)
   --jobs <n>               並列ワーカー数 (default: 1)
   --output <path-prefix>   <path-prefix>.jsonl と <path-prefix>.csv へ出力する`;
+
+const options = readToolOptions(usage, {
+  values: ["jobs", "sizes", "densities", "seeds", "start", "output"],
+});
 
 type CorpusCondition = {
   rows: number;
@@ -35,19 +44,6 @@ type CorpusRecord = {
 };
 
 type FlatRecord = Record<string, string | number | boolean | null>;
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function parseSizes(value: string): { rows: number; columns: number }[] {
   return value.split(",").map((size) => {
@@ -108,6 +104,8 @@ function analyzeTask(task: CorpusTask): CorpusRecord {
   };
 }
 
+const workers = defineWorkers(import.meta.url, { analyzeTask });
+
 function flattenRecord(record: CorpusRecord): FlatRecord {
   const analysis = record.difficultyAnalysis;
   const flat: FlatRecord = {
@@ -131,77 +129,6 @@ function flattenRecord(record: CorpusRecord): FlatRecord {
   return { ...flat, ...features };
 }
 
-function toCsv(rows: readonly FlatRecord[]): string {
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  function formatCell(value: FlatRecord[string] | undefined): string {
-    if (value === null || value === undefined) {
-      return "";
-    }
-    const text = String(value);
-    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  }
-  return [
-    columns.join(","),
-    ...rows.map((row) =>
-      columns.map((column) => formatCell(row[column])).join(","),
-    ),
-  ].join("\n");
-}
-
-function rankValues(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((left, right) => left.value - right.value);
-  const ranks = new Array<number>(values.length);
-  let start = 0;
-  while (start < order.length) {
-    let end = start;
-    while (
-      end + 1 < order.length &&
-      order[end + 1]!.value === order[start]!.value
-    ) {
-      end += 1;
-    }
-    const averageRank = (start + end) / 2 + 1;
-    for (let position = start; position <= end; position += 1) {
-      ranks[order[position]!.index] = averageRank;
-    }
-    start = end + 1;
-  }
-  return ranks;
-}
-
-function pearsonCorrelation(
-  left: readonly number[],
-  right: readonly number[],
-): number | null {
-  const count = left.length;
-  const leftMean = left.reduce((sum, value) => sum + value, 0) / count;
-  const rightMean = right.reduce((sum, value) => sum + value, 0) / count;
-  let covariance = 0;
-  let leftVariance = 0;
-  let rightVariance = 0;
-  for (let index = 0; index < count; index += 1) {
-    const leftDelta = left[index]! - leftMean;
-    const rightDelta = right[index]! - rightMean;
-    covariance += leftDelta * rightDelta;
-    leftVariance += leftDelta ** 2;
-    rightVariance += rightDelta ** 2;
-  }
-  return leftVariance === 0 || rightVariance === 0
-    ? null
-    : covariance / Math.sqrt(leftVariance * rightVariance);
-}
-
-function spearmanCorrelation(
-  left: readonly number[],
-  right: readonly number[],
-): number | null {
-  return left.length < 3
-    ? null
-    : pearsonCorrelation(rankValues(left), rankValues(right));
-}
-
 function numericValue(value: FlatRecord[string] | undefined): number | null {
   if (typeof value === "number") {
     return value;
@@ -210,12 +137,6 @@ function numericValue(value: FlatRecord[string] | undefined): number | null {
     return value ? 1 : 0;
   }
   return null;
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  return sortedValues[
-    Math.min(sortedValues.length - 1, Math.floor(ratio * sortedValues.length))
-  ]!;
 }
 
 function formatNumber(value: number | null): string {
@@ -289,7 +210,7 @@ function printFeatureSummary(records: readonly FlatRecord[]): void {
       [
         column,
         ...[0, 0.25, 0.5, 0.75, 1].map((ratio) =>
-          formatNumber(quantile(values, ratio)),
+          formatNumber(exceedingQuantile(values, ratio)),
         ),
         formatNumber(mean),
       ].join("\t"),
@@ -318,7 +239,7 @@ function printFeatureSummary(records: readonly FlatRecord[]): void {
     const featureValues = pairs.map((pair) => pair.value);
     const correlations = scaleColumns.map((scaleColumn) =>
       formatNumber(
-        spearmanCorrelation(
+        correlateEnoughRanks(
           featureValues,
           pairs.map((pair) => numericValue(pair.record[scaleColumn]) ?? 0),
         ),
@@ -331,55 +252,17 @@ function printFeatureSummary(records: readonly FlatRecord[]): void {
     .map((record) => Number(record.analysisMilliseconds))
     .sort((left, right) => left - right);
   console.log(
-    `\n## 1問あたりの生成・分析時間 (ms): mean=${formatNumber(times.reduce((sum, time) => sum + time, 0) / times.length)} median=${formatNumber(quantile(times, 0.5))} p95=${formatNumber(quantile(times, 0.95))} max=${formatNumber(times.at(-1) ?? null)}`,
+    `\n## 1問あたりの生成・分析時間 (ms): mean=${formatNumber(times.reduce((sum, time) => sum + time, 0) / times.length)} median=${formatNumber(exceedingQuantile(times, 0.5))} p95=${formatNumber(exceedingQuantile(times, 0.95))} max=${formatNumber(times.at(-1) ?? null)}`,
   );
-}
-
-function sliceJobTasks(
-  tasks: readonly CorpusTask[],
-  jobCount: number,
-  jobIndex: number,
-): CorpusTask[] {
-  const batchSize = Math.ceil(tasks.length / jobCount);
-  return tasks.slice(jobIndex * batchSize, (jobIndex + 1) * batchSize);
-}
-
-function runWorker(jobIndex: number): void {
-  const jobCount = readPositiveInteger("jobs", 1);
-  for (const task of sliceJobTasks(createTasks(), jobCount, jobIndex)) {
-    console.log(JSON.stringify(analyzeTask(task)));
-  }
-}
-
-async function runJobInWorker(jobIndex: number): Promise<CorpusRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      ...Bun.argv.slice(2),
-      "--worker",
-      String(jobIndex),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Minesweeper corpus worker ${jobIndex} failed`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as CorpusRecord);
 }
 
 function createTasks(): CorpusTask[] {
-  const sizes = parseSizes(readOption("sizes") ?? "9x9,12x10,16x12");
+  const sizes = parseSizes(options.read("sizes") ?? "9x9,12x10,16x12");
   const densities = parseDensities(
-    readOption("densities") ?? "0.12,0.15,0.18,0.21",
+    options.read("densities") ?? "0.12,0.15,0.18,0.21",
   );
-  const seedCount = readPositiveInteger("seeds", 200);
-  const startCellPlacement = parseStartCellPlacement(readOption("start"));
+  const seedCount = options.readPositiveInteger("seeds", 200);
+  const startCellPlacement = parseStartCellPlacement(options.read("start"));
   const conditions = new Map<string, CorpusCondition>();
   for (const { rows, columns } of sizes) {
     for (const density of densities) {
@@ -398,33 +281,24 @@ function createTasks(): CorpusTask[] {
 }
 
 async function runMain(): Promise<void> {
-  const outputPrefix = readOption("output");
-  if (!outputPrefix || Bun.argv.includes("--help")) {
+  const outputPrefix = options.read("output");
+  if (!outputPrefix) {
     console.log(usage);
-    process.exitCode = outputPrefix ? 0 : 1;
+    process.exitCode = 1;
     return;
   }
 
-  const tasks = createTasks();
-  const jobCount = readPositiveInteger("jobs", 1);
-  const records =
-    jobCount === 1
-      ? tasks.map(analyzeTask)
-      : (
-          await Promise.all(
-            Array.from({ length: jobCount }, (_, jobIndex) =>
-              runJobInWorker(jobIndex),
-            ),
-          )
-        ).flat();
+  const jobCount = options.readPositiveInteger("jobs", 1);
+  const records = await workers.runInProcesses(
+    "analyzeTask",
+    createTasks(),
+    jobCount,
+  );
 
   mkdirSync(dirname(outputPrefix), { recursive: true });
-  writeFileSync(
-    `${outputPrefix}.jsonl`,
-    `${records.map((record) => JSON.stringify(record)).join("\n")}\n`,
-  );
+  writeJsonLines(`${outputPrefix}.jsonl`, records);
   const flatRecords = records.map(flattenRecord);
-  writeFileSync(`${outputPrefix}.csv`, `${toCsv(flatRecords)}\n`);
+  writeFileSync(`${outputPrefix}.csv`, formatCsv(flatRecords));
 
   console.log(
     `${records.length}件を ${outputPrefix}.jsonl / .csv へ出力しました\n`,
@@ -432,10 +306,8 @@ async function runMain(): Promise<void> {
   printStatusSummary(flatRecords);
   printFeatureSummary(flatRecords);
 }
-
-const workerIndex = Bun.argv.indexOf("--worker");
-if (workerIndex >= 0) {
-  runWorker(Number(Bun.argv[workerIndex + 1]));
+if (isWorkerProcess()) {
+  await workers.serve();
 } else {
   await runMain();
 }

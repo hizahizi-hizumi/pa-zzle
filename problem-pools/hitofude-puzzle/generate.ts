@@ -19,10 +19,8 @@ import { generateHitofudePuzzleProblem } from "@/games/hitofude-puzzle/problem/g
 import {
   createHitofudePuzzleProblemIdentity,
   HITOFUDE_PUZZLE_GENERATOR_VERSION,
-  type HitofudePuzzleBoardSize,
   type HitofudePuzzleGenerationConditions,
   type HitofudePuzzleSolveWorkload,
-  type HitofudePuzzleTargetLookaheadLoad,
 } from "@/games/hitofude-puzzle/problem/problem";
 import {
   encodeHitofudePuzzlePoolHoles,
@@ -31,6 +29,11 @@ import {
   toHitofudePuzzlePooledProblem,
 } from "@/games/hitofude-puzzle/problem/problem-pool";
 import { selectHitofudePuzzleProblemForDifficulty } from "@/games/hitofude-puzzle/problem-selection";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const defaultRegeneratePerLevel = 3;
@@ -79,6 +82,11 @@ Options:
                    --verify で identity から生成し直して盤面の一致を確かめる、レベルごとの問題数。等間隔に抜き取る。
                    問題数以上を渡すと全問 (default: ${defaultRegeneratePerLevel})`;
 
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "budget", "regenerate-per-level"],
+  flags: ["verify"],
+});
+
 const outputPath = new URL(
   "../../frontend/src/games/hitofude-puzzle/problem/problem-pool.json",
   import.meta.url,
@@ -102,19 +110,6 @@ type ConditionState = {
   /** 候補番号の順。0 から連続して埋まる。 */
   results: Candidate[];
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function conditionKeyOf({
   size,
@@ -163,45 +158,22 @@ function evaluateCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [size, targetLookaheadLoad, start, count] = args.map(Number);
-  const condition = {
-    size: size as HitofudePuzzleBoardSize,
-    targetLookaheadLoad:
-      targetLookaheadLoad as HitofudePuzzleTargetLookaheadLoad,
-  };
-  const end = start! + count!;
-  for (let index = start!; index < end; index += 1) {
-    console.log(JSON.stringify(evaluateCandidate(condition, index)));
-  }
+function evaluateRange({
+  condition,
+  start,
+  count,
+}: CandidateRange): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(condition, start + offset),
+  );
 }
 
 type Batch = { state: ConditionState; start: number; count: number };
-
-async function runBatch({ state, start, count }: Batch): Promise<Candidate[]> {
-  const { condition } = state;
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      String(condition.size),
-      String(condition.targetLookaheadLoad),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${conditionKeyOf(condition)}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
-}
+type CandidateRange = {
+  condition: ConditionState["condition"];
+  start: number;
+  count: number;
+};
 
 /**
  * 1つのワーカーに渡す候補数の上限。重い条件を細かく分け、ワーカーの手が空かないようにする。
@@ -217,33 +189,35 @@ async function runBatches(
   batches: readonly Batch[],
   jobs: number,
 ): Promise<void> {
-  const queue = batches.flatMap((batch) => {
-    const maximumBatchSize = findMaximumBatchSize(batch.state.condition);
-    return Array.from(
-      { length: Math.ceil(batch.count / maximumBatchSize) },
-      (_, part): Batch => ({
-        state: batch.state,
-        start: batch.start + part * maximumBatchSize,
-        count: Math.min(
-          maximumBatchSize,
-          batch.count - part * maximumBatchSize,
-        ),
-      }),
-    );
-  });
-  const pieces = [...queue];
-  const results = new Map<Batch, Candidate[]>();
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let batch = queue.shift(); batch; batch = queue.shift()) {
-        results.set(batch, await runBatch(batch));
-      }
-    }),
+  // 候補番号の順に積むため、始まりの順に並べておく。
+  const sorted = batches
+    .flatMap((batch) => {
+      const maximumBatchSize = findMaximumBatchSize(batch.state.condition);
+      return Array.from(
+        { length: Math.ceil(batch.count / maximumBatchSize) },
+        (_, part): Batch => ({
+          state: batch.state,
+          start: batch.start + part * maximumBatchSize,
+          count: Math.min(
+            maximumBatchSize,
+            batch.count - part * maximumBatchSize,
+          ),
+        }),
+      );
+    })
+    .sort((left, right) => left.start - right.start);
+  const results = await workers.runOneByOne(
+    "evaluateRange",
+    sorted.map(({ state, start, count }) => ({
+      condition: state.condition,
+      start,
+      count,
+    })),
+    jobs,
   );
-  // 完了順ではなく候補番号の順に積む。
-  for (const batch of pieces.sort((left, right) => left.start - right.start)) {
-    batch.state.results.push(...results.get(batch)!);
-  }
+  sorted.forEach(({ state }, index) => {
+    state.results.push(...results[index]!);
+  });
 }
 
 type SelectedCandidate = {
@@ -344,12 +318,6 @@ function selectLevel(
   return { selected, duplicateCount, monotonousSkipCount, examinedLengths };
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 const distributionQuantiles = [
   ["min", 0],
   ["p25", 0.25],
@@ -362,21 +330,15 @@ function describeDistribution(values: readonly number[], digits = 0): string {
   const sorted = [...values].sort((left, right) => left - right);
   return [
     ...distributionQuantiles.map(
-      ([label, ratio]) => `${label}=${quantile(sorted, ratio).toFixed(digits)}`,
+      ([label, ratio]) =>
+        `${label}=${exceedingQuantile(sorted, ratio).toFixed(digits)}`,
     ),
     `max=${sorted.at(-1)!.toFixed(digits)}`,
   ].join(" ");
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
 }
@@ -397,23 +359,6 @@ function toPoolEntry({
     workload.longestRefutationLength,
     workload.fatalBranchCount,
   ];
-}
-
-function formatPoolJson(
-  levels: Record<
-    HitofudePuzzleDifficulty,
-    readonly HitofudePuzzleProblemPoolEntry[]
-  >,
-): string {
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "generatorVersion": ${JSON.stringify(HITOFUDE_PUZZLE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
 }
 
 function describeSize(json: string): string {
@@ -455,10 +400,10 @@ function assertPoolConditions(): void {
 
 async function runMain(): Promise<void> {
   assertPoolConditions();
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 400);
-  const budget = readPositiveInteger("budget", 30_000);
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 400);
+  const budget = options.readPositiveInteger("budget", 30_000);
   const startedAt = performance.now();
 
   const statesByKey = new Map<string, ConditionState>();
@@ -570,7 +515,10 @@ async function runMain(): Promise<void> {
     );
   }
 
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(
+    { generatorVersion: HITOFUDE_PUZZLE_GENERATOR_VERSION },
+    levels,
+  );
   writeFileSync(outputPath, json);
   console.log(report.join("\n"));
   console.log(
@@ -599,12 +547,16 @@ function listRegeneratedIndices(
   );
 }
 
-function verifyEntry(
-  difficulty: HitofudePuzzleDifficulty,
-  index: number,
-  entry: HitofudePuzzleProblemPoolEntry,
-  regenerates: boolean,
-): VerifyResult {
+function verifyEntry({
+  difficulty,
+  index,
+  regenerates,
+}: {
+  difficulty: HitofudePuzzleDifficulty;
+  index: number;
+  regenerates: boolean;
+}): VerifyResult {
+  const entry = listHitofudePuzzlePoolEntries(difficulty)[index]!;
   const failures: string[] = [];
   const pooled = toHitofudePuzzlePooledProblem(entry);
   if (countHitofudePuzzleHoleLayoutViolations(pooled.problem) > 0) {
@@ -656,31 +608,7 @@ function verifyEntry(
   };
 }
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount, regeneratePerLevel] = args.map(Number);
-  let position = 0;
-  for (const { id: difficulty } of difficultyLevels) {
-    const entries = listHitofudePuzzlePoolEntries(difficulty);
-    const regeneratedIndices = listRegeneratedIndices(
-      entries.length,
-      regeneratePerLevel!,
-    );
-    entries.forEach((entry, index) => {
-      if (position++ % jobCount! === jobIndex) {
-        console.log(
-          JSON.stringify(
-            verifyEntry(
-              difficulty,
-              index,
-              entry,
-              regeneratedIndices.has(index),
-            ),
-          ),
-        );
-      }
-    });
-  }
-}
+const workers = defineWorkers(import.meta.url, { evaluateRange, verifyEntry });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -694,7 +622,7 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
 }
 
 /** 先頭から数えたどの範囲でも、単調な道の割合が上限を超えていないか。 */
@@ -707,37 +635,25 @@ function keepsMonotonousShare(straightRatios: readonly number[]): boolean {
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
-  const regeneratePerLevel = readPositiveInteger(
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const regeneratePerLevel = options.readPositiveInteger(
     "regenerate-per-level",
     defaultRegeneratePerLevel,
   );
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-          String(regeneratePerLevel),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
-  );
-  const verified = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyResult);
+  const positions = difficultyLevels.flatMap(({ id }) => {
+    const entries = listHitofudePuzzlePoolEntries(id);
+    const regeneratedIndices = listRegeneratedIndices(
+      entries.length,
+      regeneratePerLevel,
+    );
+    return entries.map((_, index) => ({
+      difficulty: id,
+      index,
+      regenerates: regeneratedIndices.has(index),
+    }));
+  });
+  const verified = await workers.runInProcesses("verifyEntry", positions, jobs);
   const failures = verified.filter((result) => result.failures.length > 0);
 
   // 同型の重複と seed の重複は、レベルをまたいで確かめる。
@@ -790,7 +706,14 @@ async function runVerify(): Promise<void> {
     );
   }
   console.log(report.join("\n"));
-  console.log(describeSize(formatPoolJson(levels)));
+  console.log(
+    describeSize(
+      formatPoolJson(
+        { generatorVersion: HITOFUDE_PUZZLE_GENERATOR_VERSION },
+        levels,
+      ),
+    ),
+  );
   console.log(measureSelection());
   if (
     failures.length > 0 ||
@@ -801,14 +724,9 @@ async function runVerify(): Promise<void> {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

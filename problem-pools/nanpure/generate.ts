@@ -19,6 +19,11 @@ import {
 } from "@/games/nanpure/problem/problem-pool";
 import type { NanpureTechnique } from "@/games/nanpure/problem/technique";
 import { selectNanpureProblemForDifficulty } from "@/games/nanpure/problem-selection";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 300;
 
@@ -33,6 +38,11 @@ Options:
   --block <n>      生成条件ごとに一度に増やす候補数 (default: 200)
   --budget <n>     生成条件ごとに調べる候補数の上限 (default: 20000)
   --verify         生成せず、同梱の問題集の全問を identity から再生成→分析→分類し、重複・JSON の大きさ・選択時間を確かめる`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "budget"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/nanpure/problem/problem-pool.json",
@@ -68,19 +78,6 @@ type ConditionState = {
   /** 候補番号の順。0 から連続して埋まる。 */
   results: Candidate[];
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function conditionKeyOf(removalLimit: RemovalLimit): string {
   return removalLimit ?? "uniqueness";
@@ -118,60 +115,41 @@ function evaluateCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [removalLimit, start, count] = args;
-  const limit =
-    removalLimit === "uniqueness" ? null : (removalLimit as NanpureTechnique);
-  const end = Number(start) + Number(count);
-  for (let index = Number(start); index < end; index += 1) {
-    console.log(JSON.stringify(evaluateCandidate(limit, index)));
-  }
+function evaluateRange({
+  removalLimit,
+  start,
+  count,
+}: CandidateRange): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(removalLimit, start + offset),
+  );
 }
 
 type Batch = { state: ConditionState; start: number; count: number };
-
-async function runBatch({ state, start, count }: Batch): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      conditionKeyOf(state.removalLimit),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${conditionKeyOf(state.removalLimit)}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
-}
+type CandidateRange = {
+  removalLimit: ConditionState["removalLimit"];
+  start: number;
+  count: number;
+};
 
 async function runBatches(
   batches: readonly Batch[],
   jobs: number,
 ): Promise<void> {
-  const queue = [...batches];
-  const results = new Map<Batch, Candidate[]>();
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let batch = queue.shift(); batch; batch = queue.shift()) {
-        results.set(batch, await runBatch(batch));
-      }
-    }),
+  // 候補番号の順に積むため、始まりの順に並べておく。
+  const sorted = batches.toSorted((left, right) => left.start - right.start);
+  const results = await workers.runOneByOne(
+    "evaluateRange",
+    sorted.map(({ state, start, count }) => ({
+      removalLimit: state.removalLimit,
+      start,
+      count,
+    })),
+    jobs,
   );
-  // 完了順ではなく候補番号の順に積む。
-  for (const batch of [...batches].sort(
-    (left, right) => left.start - right.start,
-  )) {
-    batch.state.results.push(...results.get(batch)!);
-  }
+  sorted.forEach(({ state }, index) => {
+    state.results.push(...results[index]!);
+  });
 }
 
 type SelectedCandidate = { removalLimit: RemovalLimit; candidate: Candidate };
@@ -243,12 +221,6 @@ function selectLevel(
   return { selected, duplicateCount, examinedLengths };
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 const distributionQuantiles = [
   ["min", 0],
   ["p25", 0.25],
@@ -260,37 +232,17 @@ function describeDistribution(values: readonly number[], digits = 0): string {
   const sorted = [...values].sort((left, right) => left - right);
   return [
     ...distributionQuantiles.map(
-      ([label, ratio]) => `${label}=${quantile(sorted, ratio).toFixed(digits)}`,
+      ([label, ratio]) =>
+        `${label}=${exceedingQuantile(sorted, ratio).toFixed(digits)}`,
     ),
     `max=${sorted.at(-1)!.toFixed(digits)}`,
   ].join(" ");
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
-}
-
-function formatPoolJson(
-  levels: Record<NanpureDifficulty, NanpureProblemPoolEntry[]>,
-): string {
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "generatorVersion": ${JSON.stringify(NANPURE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
 }
 
 function describeSize(json: string): string {
@@ -298,10 +250,10 @@ function describeSize(json: string): string {
 }
 
 async function runMain(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 200);
-  const budget = readPositiveInteger("budget", 20_000);
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 200);
+  const budget = options.readPositiveInteger("budget", 20_000);
   const startedAt = performance.now();
 
   const statesByKey = new Map<string, ConditionState>();
@@ -418,7 +370,10 @@ async function runMain(): Promise<void> {
     );
   }
 
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(
+    { generatorVersion: NANPURE_GENERATOR_VERSION },
+    levels,
+  );
   writeFileSync(outputPath, json);
   console.log(report.join("\n"));
   console.log(
@@ -426,49 +381,48 @@ async function runMain(): Promise<void> {
   );
 }
 
+type PoolPosition = { difficulty: NanpureDifficulty; index: number };
+
 type VerifyFailure = {
   difficulty: NanpureDifficulty;
   index: number;
   reason: string;
 };
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount] = args.map(Number);
-  for (const { id: difficulty } of difficultyLevels) {
-    listNanpurePoolEntries(difficulty).forEach((entry, index) => {
-      if (index % jobCount! !== jobIndex) {
-        return;
-      }
-      function fail(reason: string): void {
-        console.log(JSON.stringify({ difficulty, index, reason }));
-      }
-      const { problem, difficultyAnalysis } = generateNanpureProblem(
-        toNanpurePoolIdentity(entry),
-      );
-      if (encodeNanpurePoolProblem(problem) !== entry[2]) {
-        fail("identity から再生成した問題が問題集と違う");
-      }
-      if (difficultyAnalysis.status !== "analyzed") {
-        fail(`一意解で手筋で解き切れない (${difficultyAnalysis.status})`);
-        return;
-      }
-      const assessment = assessNanpureDifficulty(difficultyAnalysis);
-      if (
-        assessment.status !== "classified" ||
-        assessment.difficulty !== difficulty
-      ) {
-        fail(`難易度が一致しない (${JSON.stringify(assessment)})`);
-      }
-      const clueCount = countClues(entry[2]);
-      if (
-        clueCount < clueCountRange.minimum ||
-        clueCount > clueCountRange.maximum
-      ) {
-        fail(`ヒント数が範囲外 (${clueCount})`);
-      }
-    });
+function verifyEntry({ difficulty, index }: PoolPosition): VerifyFailure[] {
+  const entry = listNanpurePoolEntries(difficulty)[index]!;
+  const failures: VerifyFailure[] = [];
+  function fail(reason: string): void {
+    failures.push({ difficulty, index, reason });
   }
+  const { problem, difficultyAnalysis } = generateNanpureProblem(
+    toNanpurePoolIdentity(entry),
+  );
+  if (encodeNanpurePoolProblem(problem) !== entry[2]) {
+    fail("identity から再生成した問題が問題集と違う");
+  }
+  if (difficultyAnalysis.status !== "analyzed") {
+    fail(`一意解で手筋で解き切れない (${difficultyAnalysis.status})`);
+    return failures;
+  }
+  const assessment = assessNanpureDifficulty(difficultyAnalysis);
+  if (
+    assessment.status !== "classified" ||
+    assessment.difficulty !== difficulty
+  ) {
+    fail(`難易度が一致しない (${JSON.stringify(assessment)})`);
+  }
+  const clueCount = countClues(entry[2]);
+  if (
+    clueCount < clueCountRange.minimum ||
+    clueCount > clueCountRange.maximum
+  ) {
+    fail(`ヒント数が範囲外 (${clueCount})`);
+  }
+  return failures;
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange, verifyEntry });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -482,36 +436,18 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listNanpurePoolEntries(id).map((_, index) => ({ difficulty: id, index })),
   );
-  const failures = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyFailure);
+  const failures = (
+    await workers.runInProcesses("verifyEntry", positions, jobs)
+  ).flat();
 
   const problems = new Set<string>();
   let duplicateCount = 0;
@@ -536,20 +472,19 @@ async function runVerify(): Promise<void> {
       `  難易度 ${failure.difficulty} の ${failure.index}番: ${failure.reason}`,
     );
   }
-  console.log(describeSize(formatPoolJson(levels)));
+  console.log(
+    describeSize(
+      formatPoolJson({ generatorVersion: NANPURE_GENERATOR_VERSION }, levels),
+    ),
+  );
   console.log(measureSelection());
   if (failures.length > 0 || duplicateCount > 0) {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

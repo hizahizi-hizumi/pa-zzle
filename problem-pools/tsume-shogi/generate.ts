@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { difficultyLevels } from "@/games/difficulty";
 import {
@@ -38,6 +38,18 @@ import {
   toTsumeShogiPoolIndexEntry,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
+import { countOccurrences } from "../toolkit/counts";
+import {
+  appendJsonLines,
+  readJsonLines,
+  resumeJsonLines,
+  takeContiguous,
+  writeJsonLines,
+} from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 /** 重複しない詰み筋を集められる数に応じて供給数を決める。 */
 const defaultPerLevel = {
@@ -50,6 +62,10 @@ const defaultPerLevel = {
 
 /** 問題番号が指す問題が変わる作り直しや生成器の版更新では、この版も上げる。 */
 const poolVersion = "1";
+const poolHeader = {
+  poolVersion,
+  generatorVersion: TSUME_SHOGI_GENERATOR_VERSION,
+};
 
 /** 逆算で作りやすい筋に偏らないようにする。 */
 const MOTIF_SHARE_LIMIT = 0.1;
@@ -91,6 +107,21 @@ Options:
   --details <path>         採った問題ごとの seed・特徴・指紋を JSONL で書く
   --verify                 生成せず、同梱の問題集の全問を再生成→分析→分類し、作業の量・重複（レベルの中の攻方の手順を含む）・
                            偏りの上限・JSON の大きさ・選択時間を確かめる`;
+
+const options = readToolOptions(usage, {
+  values: [
+    "cache",
+    "per-level",
+    "surplus",
+    "jobs",
+    "block",
+    "budget",
+    "oracle-results",
+    "oracle-input",
+    "details",
+  ],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/tsume-shogi/problem/problem-pool.json",
@@ -140,21 +171,8 @@ type Candidate = {
   features: CandidateFeatures | null;
 };
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
-function readPositiveNumber(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
+function readPositiveNumber(name: "surplus", fallback: number): number {
+  const value = Number(options.read(name) ?? fallback);
   if (!Number.isFinite(value) || value <= 0) {
     throw new RangeError(`--${name} must be a positive number`);
   }
@@ -301,48 +319,16 @@ function evaluateCandidate(condition: string, index: number): Candidate {
   }
 }
 
-function runWorker(args: readonly string[]): void {
-  const [condition, start, count] = args;
-  for (
-    let index = Number(start);
-    index < Number(start) + Number(count);
-    index += 1
-  ) {
-    console.log(JSON.stringify(evaluateCandidate(condition!, index)));
-  }
+function evaluateRange({ condition, start, count }: Batch): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(condition, start + offset),
+  );
 }
 
 type Batch = { condition: string; start: number; count: number };
 
 /** 候補ごとの処理時間の差をならすため、細かく分ける。 */
 const batchSize = 10;
-
-async function runBatch({
-  condition,
-  start,
-  count,
-}: Batch): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      condition,
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${condition} from ${start}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
-}
 
 /** 候補を生成条件ごとに番号順で持つ。番号は 0 から連続して埋まる。 */
 type CandidateStore = Map<string, Candidate[]>;
@@ -351,24 +337,14 @@ function readCache(path: string): CandidateStore {
   const store: CandidateStore = new Map(
     listAllConditions().map((condition) => [condition, []]),
   );
-  if (!existsSync(path)) {
-    return store;
-  }
-  const byCondition = new Map<string, Map<number, Candidate>>();
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (line.trim().length === 0) {
-      continue;
-    }
-    const candidate = JSON.parse(line) as Candidate;
-    const indexed = byCondition.get(candidate.condition) ?? new Map();
-    indexed.set(candidate.index, candidate);
-    byCondition.set(candidate.condition, indexed);
-  }
+  const byCondition = Map.groupBy(
+    resumeJsonLines<Candidate>(path),
+    ({ condition }) => condition,
+  );
   for (const [condition, candidates] of store) {
-    const indexed = byCondition.get(condition);
-    for (let index = 0; indexed?.has(index); index += 1) {
-      candidates.push(indexed.get(index)!);
-    }
+    candidates.push(
+      ...takeContiguous(byCondition.get(condition) ?? [], ({ index }) => index),
+    );
   }
   return store;
 }
@@ -391,21 +367,11 @@ async function extendCandidates(
     }
   }
   const results: Candidate[] = [];
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let batch = queue.shift(); batch; batch = queue.shift()) {
-        const generated = await runBatch(batch);
-        results.push(...generated);
-        writeFileSync(
-          cachePath,
-          generated
-            .map((candidate) => `${JSON.stringify(candidate)}\n`)
-            .join(""),
-          { flag: "a" },
-        );
-      }
-    }),
-  );
+  await drainQueue(queue, jobs, async (batch) => {
+    const generated = await workers.run("evaluateRange", batch);
+    results.push(...generated);
+    appendJsonLines(cachePath, generated);
+  });
   results.sort((left, right) => left.index - right.index);
   for (const candidate of results) {
     store.get(candidate.condition)!.push(candidate);
@@ -435,16 +401,9 @@ function isAcceptableOracleComparison(comparison: string): boolean {
 
 function readOracleResults(path: string): Map<string, string> {
   return new Map(
-    readFileSync(path, "utf8")
-      .split("\n")
-      .filter((line) => line.trim().length > 0)
-      .map((line) => {
-        const { sfen, comparison } = JSON.parse(line) as {
-          sfen: string;
-          comparison: string;
-        };
-        return [sfen, comparison] as const;
-      }),
+    readJsonLines<{ sfen: string; comparison: string }>(path).map(
+      ({ sfen, comparison }) => [sfen, comparison],
+    ),
   );
 }
 
@@ -595,53 +554,18 @@ function selectAllLevels(
   );
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function describeDistribution(values: readonly number[]): string {
   if (values.length === 0) {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  return `min=${sorted[0]!.toFixed(0)} p25=${quantile(sorted, 0.25).toFixed(0)} median=${quantile(sorted, 0.5).toFixed(0)} p75=${quantile(sorted, 0.75).toFixed(0)} max=${sorted.at(-1)!.toFixed(0)}`;
+  return `min=${sorted[0]!.toFixed(0)} p25=${exceedingQuantile(sorted, 0.25).toFixed(0)} median=${exceedingQuantile(sorted, 0.5).toFixed(0)} p75=${exceedingQuantile(sorted, 0.75).toFixed(0)} max=${sorted.at(-1)!.toFixed(0)}`;
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
-}
-
-/** 作り直したときの差分を読みやすくするため、1問を1行にする。 */
-function formatPoolLevelsJson(
-  levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>,
-  formatEntry: (entry: TsumeShogiProblemPoolEntry) => string,
-): string {
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${formatEntry(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "poolVersion": ${JSON.stringify(poolVersion)},\n  "generatorVersion": ${JSON.stringify(TSUME_SHOGI_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
-}
-
-function formatPoolJson(
-  levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>,
-): string {
-  return formatPoolLevelsJson(levels, (entry) => JSON.stringify(entry));
 }
 
 /** 問題集本体を読み込まずに問題IDと図鑑の特徴を引くための索引。 */
@@ -649,7 +573,8 @@ function formatPoolIndexJson(
   levels: Record<TsumeShogiDifficulty, readonly TsumeShogiProblemPoolEntry[]>,
 ): string {
   // 索引は Biome の整形の対象なので、Biome と同じく値の間に空白を置く。
-  return formatPoolLevelsJson(
+  return formatPoolJson(
+    poolHeader,
     levels,
     (entry) =>
       `[${toTsumeShogiPoolIndexEntry(entry)
@@ -729,23 +654,23 @@ function describeOracle(
 }
 
 async function runMain(): Promise<void> {
-  const cachePath = readOption("cache");
+  const cachePath = options.read("cache");
   if (cachePath === undefined) {
     console.log(usage);
     process.exitCode = 1;
     return;
   }
-  const commonPerLevel = readOption("per-level");
+  const commonPerLevel = options.read("per-level");
   function perLevelOf(difficulty: TsumeShogiDifficulty): number {
     return commonPerLevel === undefined
       ? defaultPerLevel[difficulty]
-      : readPositiveInteger("per-level", 0);
+      : options.readPositiveInteger("per-level", 0);
   }
   const surplus = readPositiveNumber("surplus", 1.3);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 40);
-  const budget = readPositiveInteger("budget", 6000);
-  const oracleResultsPath = readOption("oracle-results");
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 40);
+  const budget = options.readPositiveInteger("budget", 6000);
+  const oracleResultsPath = options.read("oracle-results");
   const oracleResults =
     oracleResultsPath === undefined
       ? null
@@ -803,7 +728,7 @@ async function runMain(): Promise<void> {
   }
   const wallSeconds = (performance.now() - startedAt) / 1000;
 
-  const oracleInputPath = readOption("oracle-input");
+  const oracleInputPath = options.read("oracle-input");
   if (oracleInputPath !== undefined) {
     writeOracleInput(oracleInputPath, store);
   }
@@ -820,7 +745,7 @@ async function runMain(): Promise<void> {
         ),
     ]),
   ) as Record<TsumeShogiDifficulty, TsumeShogiProblemPoolEntry[]>;
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(poolHeader, levels);
   writeFileSync(outputPath, json);
   writeFileSync(indexOutputPath, formatPoolIndexJson(levels));
 
@@ -847,25 +772,21 @@ async function runMain(): Promise<void> {
       describeOracle(selected, oracleResults),
     );
   }
-  const detailsPath = readOption("details");
+  const detailsPath = options.read("details");
   if (detailsPath !== undefined) {
-    writeFileSync(
+    writeJsonLines(
       detailsPath,
-      `${difficultyLevels
-        .flatMap(({ id }) =>
-          selections.get(id)!.selected.map((candidate, entryIndex) =>
-            JSON.stringify({
-              problemId: formatTsumeShogiPoolProblemId(id, entryIndex),
-              seed: candidate.seed,
-              sfen: candidate.sfen,
-              mainLine: candidate.entry![2],
-              ...candidate.features,
-              motif: candidate.fingerprint!.motif,
-              oracle: oracleResults?.get(candidate.sfen!) ?? null,
-            }),
-          ),
-        )
-        .join("\n")}\n`,
+      difficultyLevels.flatMap(({ id }) =>
+        selections.get(id)!.selected.map((candidate, entryIndex) => ({
+          problemId: formatTsumeShogiPoolProblemId(id, entryIndex),
+          seed: candidate.seed,
+          sfen: candidate.sfen,
+          mainLine: candidate.entry![2],
+          ...candidate.features,
+          motif: candidate.fingerprint!.motif,
+          oracle: oracleResults?.get(candidate.sfen!) ?? null,
+        })),
+      ),
     );
   }
   console.log(report.join("\n"));
@@ -889,10 +810,24 @@ type VerifyRecord =
       reason: string;
     };
 
-function verifyEntry(
-  difficulty: TsumeShogiDifficulty,
-  index: number,
-): VerifyRecord {
+let isPoolStored = false;
+
+/** 同梱の問題集を、`listTsumeShogiPoolEntries` で読めるようにする。 */
+function storePoolOnce(): void {
+  if (!isPoolStored) {
+    storeTsumeShogiProblemPool(JSON.parse(readFileSync(outputPath, "utf8")));
+    isPoolStored = true;
+  }
+}
+
+function verifyEntry({
+  difficulty,
+  index,
+}: {
+  difficulty: TsumeShogiDifficulty;
+  index: number;
+}): VerifyRecord {
+  storePoolOnce();
   function fail(reason: string): VerifyRecord {
     return { kind: "failure", difficulty, index, reason };
   }
@@ -927,19 +862,7 @@ function verifyEntry(
   };
 }
 
-async function runVerifyWorker(args: readonly string[]): Promise<void> {
-  storeTsumeShogiProblemPool(JSON.parse(readFileSync(outputPath, "utf8")));
-  const [jobIndex, jobCount] = args.map(Number);
-  let position = 0;
-  for (const { id: difficulty } of difficultyLevels) {
-    listTsumeShogiPoolEntries(difficulty).forEach((_, index) => {
-      if (position % jobCount! === jobIndex) {
-        console.log(JSON.stringify(verifyEntry(difficulty, index)));
-      }
-      position += 1;
-    });
-  }
-}
+const workers = defineWorkers(import.meta.url, { evaluateRange, verifyEntry });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -953,7 +876,7 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
 }
 
 /**
@@ -1026,33 +949,16 @@ function checkDuplicatesAndBiases(
 }
 
 async function runVerify(): Promise<void> {
-  storeTsumeShogiProblemPool(JSON.parse(readFileSync(outputPath, "utf8")));
-  const jobs = readPositiveInteger("jobs", 4);
+  storePoolOnce();
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listTsumeShogiPoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+    })),
   );
-  const records = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyRecord);
+  const records = await workers.runInProcesses("verifyEntry", positions, jobs);
   const failures = records.flatMap((record) =>
     record.kind === "failure" ? [record] : [],
   );
@@ -1093,23 +999,16 @@ async function runVerify(): Promise<void> {
       ].join("\n"),
     );
   }
-  console.log(`問題集: ${describeSize(formatPoolJson(levels))}`);
+  console.log(`問題集: ${describeSize(formatPoolJson(poolHeader, levels))}`);
   console.log(`索引: ${describeSize(formatPoolIndexJson(levels))}`);
   console.log(measureSelection());
   if (failures.length > 0 || violations.length > 0) {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  await runVerifyWorker(
-    Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1),
-  );
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

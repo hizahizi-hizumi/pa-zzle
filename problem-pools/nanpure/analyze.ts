@@ -20,6 +20,11 @@ import {
   type NanpureCell,
 } from "@/games/nanpure/puzzle/board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { formatCsv } from "../toolkit/csv";
+import { writeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools analyze nanpure --output <path-prefix> [options]
 
@@ -31,6 +36,10 @@ Options:
   --jobs <n>             並列ワーカー数 (default: 1)
   --transforms <n>       各問題を n 通りの同型変換（行・列・帯の入れ替え、転置、数字の付け替え）でも分析し、分類の変わり方を数える (default: 0)
   --output <path-prefix> <path-prefix>.jsonl と <path-prefix>.csv へ出力する`;
+
+const options = readToolOptions(usage, {
+  values: ["limits", "seeds", "jobs", "transforms", "output"],
+});
 
 const uniquenessOnly = "uniqueness";
 const defaultLimits = [
@@ -65,19 +74,6 @@ type CorpusRecord = {
 };
 
 type FlatRecord = Record<string, string | number | boolean | null>;
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readInteger(name: string, fallback: number, minimum: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < minimum) {
-    throw new RangeError(`--${name} must be an integer >= ${minimum}`);
-  }
-  return value;
-}
 
 function isRemovalLimit(value: string): value is RemovalLimit {
   return (
@@ -170,7 +166,10 @@ function analyzeTransforms(
   });
 }
 
-function analyzeTask(task: CorpusTask, transformCount: number): CorpusRecord {
+function analyzeTask({
+  transformCount,
+  ...task
+}: CorpusTask & { transformCount: number }): CorpusRecord {
   const identity = createNanpureProblemIdentity(
     task.removalLimit === uniquenessOnly ? null : task.removalLimit,
     task.index,
@@ -195,6 +194,8 @@ function analyzeTask(task: CorpusTask, transformCount: number): CorpusRecord {
   };
 }
 
+const workers = defineWorkers(import.meta.url, { analyzeTask });
+
 function flattenRecord(record: CorpusRecord): FlatRecord {
   const analysis = record.difficultyAnalysis;
   const flat: FlatRecord = {
@@ -215,31 +216,8 @@ function flattenRecord(record: CorpusRecord): FlatRecord {
   return { ...flat, ...features, clues: record.clues };
 }
 
-function toCsv(rows: readonly FlatRecord[]): string {
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  function formatCell(value: FlatRecord[string] | undefined): string {
-    if (value === null || value === undefined) {
-      return "";
-    }
-    const text = String(value);
-    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  }
-  return [
-    columns.join(","),
-    ...rows.map((row) =>
-      columns.map((column) => formatCell(row[column])).join(","),
-    ),
-  ].join("\n");
-}
-
 function numericValue(value: FlatRecord[string] | undefined): number | null {
   return typeof value === "number" ? value : null;
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  return sortedValues[
-    Math.min(sortedValues.length - 1, Math.floor(ratio * sortedValues.length))
-  ]!;
 }
 
 function formatNumber(value: number | null): string {
@@ -251,7 +229,7 @@ function formatQuartiles(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  return `${formatNumber(quantile(sorted, 0.5))} (${formatNumber(quantile(sorted, 0.25))}〜${formatNumber(quantile(sorted, 0.75))})`;
+  return `${formatNumber(exceedingQuantile(sorted, 0.5))} (${formatNumber(exceedingQuantile(sorted, 0.25))}〜${formatNumber(exceedingQuantile(sorted, 0.75))})`;
 }
 
 const levelOrder = [
@@ -527,7 +505,9 @@ function printDependencyQuintileComparison(
   const values = provided
     .map((record) => Number(record.meanAvailablePlacementCount))
     .sort((left, right) => left - right);
-  const cuts = [0.2, 0.4, 0.6, 0.8].map((ratio) => quantile(values, ratio));
+  const cuts = [0.2, 0.4, 0.6, 0.8].map((ratio) =>
+    exceedingQuantile(values, ratio),
+  );
   console.log(
     `\n## 次の一手の見つけやすさの五分位（境界 ${cuts.map(formatNumber).join(" / ")}）と P1 の対応`,
   );
@@ -598,75 +578,39 @@ function printGenerationTimes(records: readonly FlatRecord[]): void {
       .map((record) => Number(record.generationMilliseconds))
       .sort((left, right) => left - right);
     console.log(
-      `${removalLimit}: median=${formatNumber(quantile(times, 0.5))} p95=${formatNumber(quantile(times, 0.95))} max=${formatNumber(times.at(-1) ?? null)}`,
+      `${removalLimit}: median=${formatNumber(exceedingQuantile(times, 0.5))} p95=${formatNumber(exceedingQuantile(times, 0.95))} max=${formatNumber(times.at(-1) ?? null)}`,
     );
   }
 }
 
 function createTasks(): CorpusTask[] {
-  const removalLimits = parseRemovalLimits(readOption("limits"));
-  const seedCount = readInteger("seeds", 400, 1);
+  const removalLimits = parseRemovalLimits(options.read("limits"));
+  const seedCount = options.readInteger("seeds", 1, 400);
   return removalLimits.flatMap((removalLimit) =>
     Array.from({ length: seedCount }, (_, index) => ({ removalLimit, index })),
   );
 }
 
-function runWorker(jobIndex: number): void {
-  const jobCount = readInteger("jobs", 1, 1);
-  const transformCount = readInteger("transforms", 0, 0);
-  createTasks().forEach((task, index) => {
-    if (index % jobCount === jobIndex) {
-      console.log(JSON.stringify(analyzeTask(task, transformCount)));
-    }
-  });
-}
-
-async function runJobInWorker(jobIndex: number): Promise<CorpusRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      ...Bun.argv.slice(2),
-      "--worker",
-      String(jobIndex),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Nanpure corpus worker ${jobIndex} failed`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as CorpusRecord);
-}
-
 async function runMain(): Promise<void> {
-  const outputPrefix = readOption("output");
-  if (!outputPrefix || Bun.argv.includes("--help")) {
+  const outputPrefix = options.read("output");
+  if (!outputPrefix) {
     console.log(usage);
-    process.exitCode = outputPrefix ? 0 : 1;
+    process.exitCode = 1;
     return;
   }
 
-  const jobCount = readInteger("jobs", 1, 1);
-  const records = (
-    await Promise.all(
-      Array.from({ length: jobCount }, (_, jobIndex) =>
-        runJobInWorker(jobIndex),
-      ),
-    )
-  ).flat();
+  const jobCount = options.readInteger("jobs", 1, 1);
+  const transformCount = options.readInteger("transforms", 0, 0);
+  const records = await workers.runInProcesses(
+    "analyzeTask",
+    createTasks().map((task) => ({ ...task, transformCount })),
+    jobCount,
+  );
 
   mkdirSync(dirname(outputPrefix), { recursive: true });
-  writeFileSync(
-    `${outputPrefix}.jsonl`,
-    `${records.map((record) => JSON.stringify(record)).join("\n")}\n`,
-  );
+  writeJsonLines(`${outputPrefix}.jsonl`, records);
   const flatRecords = records.map(flattenRecord);
-  writeFileSync(`${outputPrefix}.csv`, `${toCsv(flatRecords)}\n`);
+  writeFileSync(`${outputPrefix}.csv`, formatCsv(flatRecords));
 
   console.log(
     `${records.length}件を ${outputPrefix}.jsonl / .csv へ出力しました\n`,
@@ -680,10 +624,8 @@ async function runMain(): Promise<void> {
   printTransformStability(records);
   printGenerationTimes(flatRecords);
 }
-
-const workerIndex = Bun.argv.indexOf("--worker");
-if (workerIndex >= 0) {
-  runWorker(Number(Bun.argv[workerIndex + 1]));
+if (isWorkerProcess()) {
+  await workers.serve();
 } else {
   await runMain();
 }

@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
@@ -46,6 +40,16 @@ import {
 import { selectShikakuProblemForDifficulty } from "@/games/shikaku/problem-selection";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 import { isShikakuSolved } from "@/games/shikaku/puzzle/rules";
+import { countOccurrences } from "../toolkit/counts";
+import {
+  appendJsonLines,
+  resumeJsonLines,
+  takeContiguous,
+} from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { correlateRanks, interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const candidatesPerLevel = 1_000_000;
@@ -85,6 +89,11 @@ Options:
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を3回ずつ当てる（検査 D1）
   --samples          代表・境界・最弱・最重の問題を、盤面と答えの格子で出す`;
 
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "deadline", "cache-dir", "naive"],
+  flags: ["verify", "samples"],
+});
+
 const outputPath = new URL(
   "../../frontend/src/games/shikaku/problem/problem-pool.json",
   import.meta.url,
@@ -107,19 +116,6 @@ type Candidate = {
   solution?: readonly ShikakuRectangle[];
   isEasyToGuess?: boolean;
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 const streams: readonly Stream[] = difficultyLevels.flatMap(
   ({ id: difficulty }) =>
@@ -208,42 +204,15 @@ function evaluateCandidate(stream: Stream, position: number): Candidate {
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [difficulty, sizeIndex, start, count] = args;
-  const stream = {
-    difficulty: difficulty as ShikakuDifficulty,
-    sizeIndex: Number(sizeIndex),
-  };
-  const end = Number(start) + Number(count);
-  for (let position = Number(start); position < end; position += 1) {
-    console.log(JSON.stringify(evaluateCandidate(stream, position)));
-  }
+function evaluateRange({ stream, start, count }: Batch): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(stream, start + offset),
+  );
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange });
 
 type Batch = { stream: Stream; start: number; count: number };
-
-async function runBatch({ stream, start, count }: Batch): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      stream.difficulty,
-      String(stream.sizeIndex),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${getStreamKey(stream)} from ${start}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Candidate);
-}
 
 type BoardSize = { rows: number; columns: number };
 
@@ -358,45 +327,8 @@ function selectProblems(
   return selections;
 }
 
-function takeContinuousCandidates(
-  candidates: readonly Candidate[],
-): Candidate[] {
-  // 並列で調べた順に追記するので、位置が 0 から途切れずに続く所までを使う。
-  const byPosition = new Map(
-    candidates.map((candidate) => [candidate.position, candidate]),
-  );
-  const continuous: Candidate[] = [];
-  for (
-    let candidate = byPosition.get(0);
-    candidate;
-    candidate = byPosition.get(continuous.length)
-  ) {
-    continuous.push(candidate);
-  }
-  return continuous;
-}
-
-function readCache(
-  cacheDirectory: string | undefined,
-  stream: Stream,
-): Candidate[] {
-  const path = `${cacheDirectory}/${getStreamKey(stream)}.jsonl`;
-  if (cacheDirectory === undefined || !existsSync(path)) {
-    return [];
-  }
-  return takeContinuousCandidates(
-    readFileSync(path, "utf8")
-      .split("\n")
-      .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line) as Candidate),
-  );
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  const position = (sortedValues.length - 1) * ratio;
-  const lower = sortedValues[Math.floor(position)] ?? Number.NaN;
-  const upper = sortedValues[Math.ceil(position)] ?? Number.NaN;
-  return lower + (upper - lower) * (position - Math.floor(position));
+function getCachePath(cacheDirectory: string, stream: Stream): string {
+  return `${cacheDirectory}/${getStreamKey(stream)}.jsonl`;
 }
 
 function formatNumber(value: number): string {
@@ -406,17 +338,11 @@ function formatNumber(value: number): string {
 /** 10 / 50 / 90 パーセンタイル（最小〜最大）。 */
 function describeDistribution(values: readonly number[]): string {
   const sorted = values.toSorted((left, right) => left - right);
-  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(quantile(sorted, ratio))).join("/")} (${formatNumber(sorted[0] ?? Number.NaN)}〜${formatNumber(sorted.at(-1) ?? Number.NaN)})`;
+  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(interpolatedQuantile(sorted, ratio))).join("/")} (${formatNumber(sorted[0] ?? Number.NaN)}〜${formatNumber(sorted.at(-1) ?? Number.NaN)})`;
 }
 
 function countBy<T>(values: readonly T[], keyOf: (value: T) => string): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    const key = keyOf(value);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) => left.localeCompare(right))
+  return countOccurrences(values.map(keyOf))
     .map(([key, count]) => `${key} ${count}`)
     .join("、");
 }
@@ -443,22 +369,9 @@ function printGenerationReport(
       .sort((left, right) => left - right);
     const total = milliseconds.reduce((sum, value) => sum + value, 0);
     console.log(
-      `| ${getStreamKey(stream)} | ${chosen.length} | ${scannedCount} | ${formatNumber(scannedCount / Math.max(chosen.length, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${easyToGuessCount} | ${nearCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scannedCount, 1))} / ${formatNumber(quantile(milliseconds, 0.95))} |`,
+      `| ${getStreamKey(stream)} | ${chosen.length} | ${scannedCount} | ${formatNumber(scannedCount / Math.max(chosen.length, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${easyToGuessCount} | ${nearCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scannedCount, 1))} / ${formatNumber(interpolatedQuantile(milliseconds, 0.95))} |`,
     );
   }
-}
-
-/** 1問を1行にして、差分を読みやすくする。 */
-function formatPoolJson(pool: ShikakuProblemPool): string {
-  const levels = difficultyLevels
-    .map(
-      ({ id }) =>
-        `    "${id}": [\n${pool.levels[id]
-          .map((entry) => `      ${JSON.stringify(entry)}`)
-          .join(",\n")}\n    ]`,
-    )
-    .join(",\n");
-  return `{\n  "generatorVersion": ${JSON.stringify(pool.generatorVersion)},\n  "levels": {\n${levels}\n  }\n}\n`;
 }
 
 function toPoolEntry(
@@ -494,18 +407,26 @@ function arrangeLevel(
 }
 
 async function generatePool(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 1000);
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 1000);
   const deadline =
     performance.now() +
-    Number(readOption("deadline") ?? Number.POSITIVE_INFINITY) * 1000;
-  const cacheDirectory = readOption("cache-dir");
+    Number(options.read("deadline") ?? Number.POSITIVE_INFINITY) * 1000;
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
   const candidatesByStream = new Map(
-    streams.map((stream) => [stream, readCache(cacheDirectory, stream)]),
+    streams.map((stream) => [
+      stream,
+      cacheDirectory === undefined
+        ? []
+        : takeContiguous(
+            resumeJsonLines<Candidate>(getCachePath(cacheDirectory, stream)),
+            ({ position }) => position,
+          ),
+    ]),
   );
   const startedAt = performance.now();
 
@@ -560,26 +481,26 @@ async function generatePool(): Promise<void> {
       process.exit(3);
     }
 
-    const queue = [...batches];
-    await Promise.all(
-      Array.from({ length: jobs }, async () => {
-        for (let batch = queue.shift(); batch; batch = queue.shift()) {
-          const candidates = await runBatch(batch);
-          candidatesByStream.get(batch.stream)!.push(...candidates);
-          if (cacheDirectory !== undefined) {
-            appendFileSync(
-              `${cacheDirectory}/${getStreamKey(batch.stream)}.jsonl`,
-              `${candidates.map((candidate) => JSON.stringify(candidate)).join("\n")}\n`,
-            );
-          }
-          if (performance.now() > deadline) {
-            queue.length = 0;
-          }
+    await drainQueue(
+      batches,
+      jobs,
+      async (batch) => {
+        const candidates = await workers.run("evaluateRange", batch);
+        candidatesByStream.get(batch.stream)!.push(...candidates);
+        if (cacheDirectory !== undefined) {
+          appendJsonLines(
+            getCachePath(cacheDirectory, batch.stream),
+            candidates,
+          );
         }
-      }),
+      },
+      deadline,
     );
     for (const [stream, candidates] of candidatesByStream) {
-      candidatesByStream.set(stream, takeContinuousCandidates(candidates));
+      candidatesByStream.set(
+        stream,
+        takeContiguous(candidates, ({ position }) => position),
+      );
     }
   }
 
@@ -590,7 +511,10 @@ async function generatePool(): Promise<void> {
       difficultyLevels.map(({ id }) => [id, arrangeLevel(id, selections)]),
     ) as unknown as ShikakuProblemPool["levels"],
   };
-  writeFileSync(outputPath, formatPoolJson(pool));
+  writeFileSync(
+    outputPath,
+    formatPoolJson({ generatorVersion: pool.generatorVersion }, pool.levels),
+  );
   printGenerationReport(candidatesByStream, selections);
 }
 
@@ -657,34 +581,6 @@ function printFeatureTable(
   }
 }
 
-/** 順位相関（同じ値は平均の順位にする）。 */
-function getRankCorrelation(
-  one: readonly number[],
-  other: readonly number[],
-): number {
-  function rank(values: readonly number[]): number[] {
-    return values.map((value) => {
-      const lowerCount = values.filter((each) => each < value).length;
-      const sameCount = values.filter((each) => each === value).length;
-      return lowerCount + (sameCount - 1) / 2;
-    });
-  }
-  const oneRanks = rank(one);
-  const otherRanks = rank(other);
-  const mean = (one.length - 1) / 2;
-  let product = 0;
-  let oneSquare = 0;
-  let otherSquare = 0;
-  oneRanks.forEach((rankValue, index) => {
-    const oneDelta = rankValue - mean;
-    const otherDelta = otherRanks[index]! - mean;
-    product += oneDelta * otherDelta;
-    oneSquare += oneDelta ** 2;
-    otherSquare += otherDelta ** 2;
-  });
-  return product / Math.sqrt(oneSquare * otherSquare);
-}
-
 function printCorrelations(problems: readonly VerifiedProblem[]): void {
   console.log("\n## 順位相関（A5・B2・B4）");
   function correlate(
@@ -695,15 +591,13 @@ function printCorrelations(problems: readonly VerifiedProblem[]): void {
     const [oneValues, otherValues] = [one, other].map((label) =>
       group.map(({ analysis }) => featureReaders[label](analysis)),
     );
-    return `${one}×${other} ${getRankCorrelation(oneValues!, otherValues!).toFixed(2)}`;
+    return `${one}×${other} ${correlateRanks(oneValues!, otherValues!).toFixed(2)}`;
   }
   const cellCounts = problems.map(({ analysis }) =>
     featureReaders.マス(analysis),
   );
   const levels = problems.map(({ difficulty }) => Number(difficulty));
-  console.log(
-    `規模×レベル ${getRankCorrelation(cellCounts, levels).toFixed(2)}`,
-  );
+  console.log(`規模×レベル ${correlateRanks(cellCounts, levels).toFixed(2)}`);
   for (const [key, group] of groupBy(
     problems,
     ({ difficulty }) => `L${difficulty}`,
@@ -969,7 +863,7 @@ function verifyPool(): void {
     `作り直しと分析し直し ${(verifiedMilliseconds / 1000).toFixed(1)} 秒`,
   );
 
-  const naiveCount = readOption("naive");
+  const naiveCount = options.read("naive");
   if (naiveCount !== undefined) {
     printNaivePlays(problems, Number(naiveCount));
   }
@@ -1007,8 +901,9 @@ function findTypicalProblem(
     const values = measurements
       .map((measurement) => measurement.values[axis]!)
       .sort((left, right) => left - right);
-    const spread = quantile(values, 0.9) - quantile(values, 0.1);
-    return { median: quantile(values, 0.5), spread: spread || 1 };
+    const spread =
+      interpolatedQuantile(values, 0.9) - interpolatedQuantile(values, 0.1);
+    return { median: interpolatedQuantile(values, 0.5), spread: spread || 1 };
   });
   function getDistance(values: readonly number[]): number {
     return scales.reduce(
@@ -1090,14 +985,11 @@ function printSamples(): void {
     printSample(`${key} の中央`, findTypicalProblem(group));
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verifyPool();
-} else if (Bun.argv.includes("--samples")) {
+} else if (options.has("samples")) {
   printSamples();
 } else {
   await generatePool();

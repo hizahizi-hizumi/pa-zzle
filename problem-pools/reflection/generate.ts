@@ -16,7 +16,6 @@ import { generateReflectionProblem } from "@/games/reflection/problem/generator"
 import {
   createReflectionProblemIdentity,
   REFLECTION_GENERATOR_VERSION,
-  type ReflectionBoardSize,
   type ReflectionGenerationConditions,
   type ReflectionProblem,
 } from "@/games/reflection/problem/problem";
@@ -32,6 +31,11 @@ import {
 } from "@/games/reflection/problem/problem-pool";
 import { selectReflectionProblemForDifficulty } from "@/games/reflection/problem-selection";
 import { reflectionPieces } from "@/games/reflection/puzzle/board";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 /** 高難度の候補の生成・分析にかかる負荷を抑えるため、供給数を少なくする。 */
 const defaultPerLevel = {
@@ -44,6 +48,10 @@ const defaultPerLevel = {
 
 /** 問題番号が指す問題が変わる作り直しや生成器の版更新では、この版も上げる。 */
 const poolVersion = "4";
+const poolHeader = {
+  poolVersion,
+  generatorVersion: REFLECTION_GENERATOR_VERSION,
+};
 
 const usage = `Usage: bun run --cwd problem-pools generate reflection [options]
 
@@ -58,6 +66,11 @@ Options:
   --budget <n>     生成条件ごとに調べる候補数の上限 (default: 20000)
   --details <path> 採った問題ごとの分析結果（推論の経過・試し置き・生成＋分析時間）を JSONL で書く。基準時間の検討に使う
   --verify         生成せず、同梱の問題集の全問を再生成→一意性確認→分析→分類し、作業の量・同型の重複・JSON の大きさ・選択時間を確かめる`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "budget", "details"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/reflection/problem/problem-pool.json",
@@ -100,19 +113,6 @@ type ConditionState = {
   /** 候補番号の順。0 から連続して埋まる。 */
   results: Candidate[];
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function conditionKeyOf({
   size,
@@ -204,44 +204,22 @@ function evaluateCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [size, pieceCount, start, count] = args.map(Number);
-  const condition = {
-    size: size as ReflectionBoardSize,
-    pieceCount: pieceCount!,
-  };
-  const end = start! + count!;
-  for (let index = start!; index < end; index += 1) {
-    console.log(JSON.stringify(evaluateCandidate(condition, index)));
-  }
+function evaluateRange({
+  condition,
+  start,
+  count,
+}: CandidateRange): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(condition, start + offset),
+  );
 }
 
 type Batch = { state: ConditionState; start: number; count: number };
-
-async function runBatch({ state, start, count }: Batch): Promise<Candidate[]> {
-  const { condition } = state;
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      String(condition.size),
-      String(condition.pieceCount),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${conditionKeyOf(condition)}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
-}
+type CandidateRange = {
+  condition: ConditionState["condition"];
+  start: number;
+  count: number;
+};
 
 /** 重い条件を分割してワーカー間の負荷を分散する。 */
 const maximumBatchSize = 25;
@@ -250,32 +228,34 @@ async function runBatches(
   batches: readonly Batch[],
   jobs: number,
 ): Promise<void> {
-  const queue = batches.flatMap((batch) =>
-    Array.from(
-      { length: Math.ceil(batch.count / maximumBatchSize) },
-      (_, part): Batch => ({
-        state: batch.state,
-        start: batch.start + part * maximumBatchSize,
-        count: Math.min(
-          maximumBatchSize,
-          batch.count - part * maximumBatchSize,
-        ),
-      }),
-    ),
+  // 候補番号の順に積むため、始まりの順に並べておく。
+  const sorted = batches
+    .flatMap((batch) =>
+      Array.from(
+        { length: Math.ceil(batch.count / maximumBatchSize) },
+        (_, part): Batch => ({
+          state: batch.state,
+          start: batch.start + part * maximumBatchSize,
+          count: Math.min(
+            maximumBatchSize,
+            batch.count - part * maximumBatchSize,
+          ),
+        }),
+      ),
+    )
+    .sort((left, right) => left.start - right.start);
+  const results = await workers.runOneByOne(
+    "evaluateRange",
+    sorted.map(({ state, start, count }) => ({
+      condition: state.condition,
+      start,
+      count,
+    })),
+    jobs,
   );
-  const pieces = [...queue];
-  const results = new Map<Batch, Candidate[]>();
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let batch = queue.shift(); batch; batch = queue.shift()) {
-        results.set(batch, await runBatch(batch));
-      }
-    }),
-  );
-  // 完了順ではなく候補番号の順に積む。
-  for (const batch of pieces.sort((left, right) => left.start - right.start)) {
-    batch.state.results.push(...results.get(batch)!);
-  }
+  sorted.forEach(({ state }, index) => {
+    state.results.push(...results[index]!);
+  });
 }
 
 type SelectedCandidate = {
@@ -339,12 +319,6 @@ function selectLevel(
   return { selected, duplicateCount, examinedLengths };
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 const distributionQuantiles = [
   ["min", 0],
   ["p25", 0.25],
@@ -356,37 +330,17 @@ function describeDistribution(values: readonly number[], digits = 0): string {
   const sorted = [...values].sort((left, right) => left - right);
   return [
     ...distributionQuantiles.map(
-      ([label, ratio]) => `${label}=${quantile(sorted, ratio).toFixed(digits)}`,
+      ([label, ratio]) =>
+        `${label}=${exceedingQuantile(sorted, ratio).toFixed(digits)}`,
     ),
     `max=${sorted.at(-1)!.toFixed(digits)}`,
   ].join(" ");
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
-}
-
-function formatPoolJson(
-  levels: Record<ReflectionDifficulty, readonly ReflectionProblemPoolEntry[]>,
-): string {
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "poolVersion": ${JSON.stringify(poolVersion)},\n  "generatorVersion": ${JSON.stringify(REFLECTION_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
 }
 
 function formatDetails(
@@ -447,15 +401,15 @@ function describeLevelEntries(
 }
 
 async function runMain(): Promise<void> {
-  const commonPerLevel = readOption("per-level");
+  const commonPerLevel = options.read("per-level");
   function perLevelOf(difficulty: ReflectionDifficulty): number {
     return commonPerLevel === undefined
       ? defaultPerLevel[difficulty]
-      : readPositiveInteger("per-level", 0);
+      : options.readPositiveInteger("per-level", 0);
   }
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 100);
-  const budget = readPositiveInteger("budget", 20_000);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 100);
+  const budget = options.readPositiveInteger("budget", 20_000);
   const startedAt = performance.now();
 
   const statesByKey = new Map<string, ConditionState>();
@@ -567,9 +521,9 @@ async function runMain(): Promise<void> {
     );
   }
 
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(poolHeader, levels);
   writeFileSync(outputPath, json);
-  const detailsPath = readOption("details");
+  const detailsPath = options.read("details");
   if (detailsPath !== undefined) {
     writeFileSync(detailsPath, formatDetails(results));
   }
@@ -579,59 +533,56 @@ async function runMain(): Promise<void> {
   );
 }
 
+type PoolPosition = { difficulty: ReflectionDifficulty; index: number };
+
 type VerifyFailure = {
   difficulty: ReflectionDifficulty;
   index: number;
   reason: string;
 };
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount] = args.map(Number);
-  for (const { id: difficulty } of difficultyLevels) {
-    listReflectionPoolEntries(difficulty).forEach((entry, index) => {
-      if (index % jobCount! !== jobIndex) {
-        return;
-      }
-      function fail(reason: string): void {
-        console.log(JSON.stringify({ difficulty, index, reason }));
-      }
-      const pooled = toReflectionPooledProblem(difficulty, index);
-      const generated = generateReflectionProblem(pooled.identity);
-      if (
-        encodeReflectionPoolSolution(generated.problem.solution) !== entry[1]
-      ) {
-        fail("identity から再生成した問題が問題集と違う");
-      }
-      const analysis = analyzeReflectionDifficulty(pooled.problem);
-      if (analysis.status !== "analyzed") {
-        fail(
-          `一意解で推論レベル5までに解き切れない (${analysis.status}${analysis.status === "invalid" ? `: ${analysis.reason}` : ""})`,
-        );
-        return;
-      }
-      const { propagationRoundCount, assumptionTestCount } = analysis.features;
-      const trialMoveCount = analysis.trial.solved
-        ? analysis.trial.moveCount
-        : null;
-      if (
-        pooled.workload.propagationRoundCount !== propagationRoundCount ||
-        pooled.workload.assumptionTestCount !== assumptionTestCount ||
-        pooled.workload.trialMoveCount !== trialMoveCount
-      ) {
-        fail(
-          `作業の量が分析と違う (照らし直し ${pooled.workload.propagationRoundCount}/${propagationRoundCount}, 仮置き ${pooled.workload.assumptionTestCount}/${assumptionTestCount}, 試し置き ${pooled.workload.trialMoveCount}/${trialMoveCount})`,
-        );
-      }
-      const assessment = assessReflectionDifficulty(analysis);
-      if (
-        assessment.status !== "classified" ||
-        assessment.difficulty !== difficulty
-      ) {
-        fail(`レベルが一致しない (${JSON.stringify(assessment)})`);
-      }
-    });
+function verifyEntry({ difficulty, index }: PoolPosition): VerifyFailure[] {
+  const entry = listReflectionPoolEntries(difficulty)[index]!;
+  const failures: VerifyFailure[] = [];
+  function fail(reason: string): void {
+    failures.push({ difficulty, index, reason });
   }
+  const pooled = toReflectionPooledProblem(difficulty, index);
+  const generated = generateReflectionProblem(pooled.identity);
+  if (encodeReflectionPoolSolution(generated.problem.solution) !== entry[1]) {
+    fail("identity から再生成した問題が問題集と違う");
+  }
+  const analysis = analyzeReflectionDifficulty(pooled.problem);
+  if (analysis.status !== "analyzed") {
+    fail(
+      `一意解で推論レベル5までに解き切れない (${analysis.status}${analysis.status === "invalid" ? `: ${analysis.reason}` : ""})`,
+    );
+    return failures;
+  }
+  const { propagationRoundCount, assumptionTestCount } = analysis.features;
+  const trialMoveCount = analysis.trial.solved
+    ? analysis.trial.moveCount
+    : null;
+  if (
+    pooled.workload.propagationRoundCount !== propagationRoundCount ||
+    pooled.workload.assumptionTestCount !== assumptionTestCount ||
+    pooled.workload.trialMoveCount !== trialMoveCount
+  ) {
+    fail(
+      `作業の量が分析と違う (照らし直し ${pooled.workload.propagationRoundCount}/${propagationRoundCount}, 仮置き ${pooled.workload.assumptionTestCount}/${assumptionTestCount}, 試し置き ${pooled.workload.trialMoveCount}/${trialMoveCount})`,
+    );
+  }
+  const assessment = assessReflectionDifficulty(analysis);
+  if (
+    assessment.status !== "classified" ||
+    assessment.difficulty !== difficulty
+  ) {
+    fail(`レベルが一致しない (${JSON.stringify(assessment)})`);
+  }
+  return failures;
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange, verifyEntry });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -645,36 +596,21 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listReflectionPoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+    })),
   );
-  const failures = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyFailure);
+  const failures = (
+    await workers.runInProcesses("verifyEntry", positions, jobs)
+  ).flat();
 
   // 同型の重複と seed の重複は、レベルをまたいで確かめる。
   const keys = new Set<string>();
@@ -717,20 +653,15 @@ async function runVerify(): Promise<void> {
       ].join("\n"),
     );
   }
-  console.log(describeSize(formatPoolJson(levels)));
+  console.log(describeSize(formatPoolJson(poolHeader, levels)));
   console.log(measureSelection());
   if (failures.length > 0 || duplicateCount > 0) {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

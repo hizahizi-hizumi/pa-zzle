@@ -6,14 +6,45 @@ import {
   slidePuzzleDifficultyCriteria,
 } from "@/games/slide-puzzle/difficulty";
 import { analyzeSlidePuzzleDifficulty } from "@/games/slide-puzzle/problem/difficulty-analysis";
-import { createSlidePuzzleOptimalMoveCounter } from "@/games/slide-puzzle/problem/generation/optimal-move-count";
-import { generateSlidePuzzleBoard } from "@/games/slide-puzzle/problem/generator";
+import {
+  createSlidePuzzleOptimalMoveCounter,
+  type SlidePuzzleOptimalMoveCounter,
+} from "@/games/slide-puzzle/problem/generation/optimal-move-count";
+import {
+  generateSlidePuzzleBoard,
+  restoreSlidePuzzleProblem,
+} from "@/games/slide-puzzle/problem/generator";
 import { SLIDE_PUZZLE_GENERATOR_VERSION } from "@/games/slide-puzzle/problem/problem";
-import type { SlidePuzzleProblemPoolEntry } from "@/games/slide-puzzle/problem/problem-pool";
+import {
+  decodeSlidePuzzlePoolEntry,
+  listSlidePuzzlePoolEntries,
+  type SlidePuzzleProblemPoolEntry,
+} from "@/games/slide-puzzle/problem/problem-pool";
 import {
   SLIDE_PUZZLE_BOARD_SIZES,
+  type SlidePuzzleBoard,
   type SlidePuzzleBoardSize,
 } from "@/games/slide-puzzle/puzzle/state";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { lowerQuantile, sortAscending } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
+
+const usage = `Usage: bun run --cwd problem-pools generate slide-puzzle [options]
+
+盤面の大きさと崩す手数の組ごとに候補を番号の順に作り、組を使うレベルの問題がそろったら問題集を書く。
+
+Options:
+  --per-level <n>  レベルごとの問題数 (default: 200)
+  --budget <n>     組ごとに調べる候補数の上限 (default: 5000)
+  --verify         生成せず、同梱の問題集の全問を seed から作り直し、最短手数とレベルを求め直して、問題集と合うかを確かめる。
+                   同じ盤面の問題が2つ無いことも確かめる
+  --jobs <n>       --verify と一緒に使う。並列ワーカー数 (default: 3)`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "budget", "jobs"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/slide-puzzle/problem/problem-pool.json",
@@ -34,15 +65,6 @@ type Candidate = {
   level: SlidePuzzleDifficulty;
   detourMoveCount: number;
 };
-
-function readOption(name: string, fallback: number): number {
-  const index = Bun.argv.indexOf(`--${name}`);
-  const value = index >= 0 ? Number(Bun.argv[index + 1]) : fallback;
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function levelsUsing(
   boardSize: SlidePuzzleBoardSize,
@@ -72,13 +94,91 @@ function scrambleLengthsFor(boardSize: SlidePuzzleBoardSize): number[] {
 }
 
 function median(values: readonly number[]): number {
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[Math.floor((sorted.length - 1) / 2)] ?? 0;
+  return values.length === 0 ? 0 : lowerQuantile(sortAscending(values), 0.5);
 }
 
-function runMain() {
-  const perLevel = readOption("per-level", 200);
-  const budget = readOption("budget", 5000);
+type PoolEntry = {
+  difficulty: SlidePuzzleDifficulty;
+  entry: SlidePuzzleProblemPoolEntry;
+};
+
+function restoreBoard(entry: SlidePuzzleProblemPoolEntry): SlidePuzzleBoard {
+  return restoreSlidePuzzleProblem(decodeSlidePuzzlePoolEntry(entry).identity)
+    .problem.initialBoard;
+}
+
+const moveCounters = new Map<
+  SlidePuzzleBoardSize,
+  SlidePuzzleOptimalMoveCounter
+>();
+
+/** 盤面の大きさごとの表を作るのが重いので、1つのプロセスで使い回す。 */
+function getMoveCounter(
+  boardSize: SlidePuzzleBoardSize,
+): SlidePuzzleOptimalMoveCounter {
+  const counter =
+    moveCounters.get(boardSize) ??
+    createSlidePuzzleOptimalMoveCounter(boardSize, {
+      nodeLimit: nodeLimitByBoardSize[boardSize],
+    });
+  moveCounters.set(boardSize, counter);
+  return counter;
+}
+
+/** 問題集と合わない所を返す。 */
+function verifyEntry({ difficulty, entry }: PoolEntry): string[] {
+  const [seed, boardSize, , recordedMoveCount] = entry;
+  const board = restoreBoard(entry);
+  const optimalMoveCount = getMoveCounter(boardSize)(board);
+  const assessment = assessSlidePuzzleDifficulty(
+    analyzeSlidePuzzleDifficulty(board, optimalMoveCount),
+  );
+  return [
+    ...(optimalMoveCount === recordedMoveCount
+      ? []
+      : [
+          `L${difficulty} ${seed}: 最短手数 ${optimalMoveCount}（問題集は ${recordedMoveCount}）`,
+        ]),
+    ...(assessment.status === "classified" &&
+    assessment.difficulty === difficulty
+      ? []
+      : [`L${difficulty} ${seed}: レベル ${JSON.stringify(assessment)}`]),
+  ];
+}
+
+const workers = defineWorkers(import.meta.url, { verifyEntry });
+
+async function verifyPool(): Promise<void> {
+  const startedAt = performance.now();
+  const jobs = options.readPositiveInteger("jobs", 3);
+  const entries = difficultyLevels.flatMap(({ id }) =>
+    listSlidePuzzlePoolEntries(id).map((entry) => ({ difficulty: id, entry })),
+  );
+  const mismatches = (
+    await workers.runInProcesses("verifyEntry", entries, jobs)
+  ).flat();
+  const boardKeys = new Set(
+    entries.map(({ entry }) => restoreBoard(entry).join(",")),
+  );
+  const failures = [
+    ...mismatches,
+    ...(boardKeys.size === entries.length
+      ? []
+      : [`同じ盤面の問題 ${entries.length - boardKeys.size}`]),
+  ];
+  console.log(
+    `確かめた問題 ${entries.length}、${((performance.now() - startedAt) / 1000).toFixed(1)}秒`,
+  );
+  if (failures.length > 0) {
+    console.error(`不一致 ${failures.length}\n${failures.join("\n")}`);
+    process.exit(1);
+  }
+  console.log("不一致 0");
+}
+
+function generatePool() {
+  const perLevel = options.readPositiveInteger("per-level", 200);
+  const budget = options.readPositiveInteger("budget", 5000);
   const startedAt = performance.now();
   function needOf(level: SlidePuzzleDifficulty) {
     return (
@@ -193,17 +293,17 @@ function runMain() {
     }),
   ) as Record<SlidePuzzleDifficulty, Candidate[]>;
 
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map(({ entry }) => `      ${JSON.stringify(entry)}`)
-        .join(",\n")}\n    ]${
-        levelIndex < difficultyLevels.length - 1 ? "," : ""
-      }`,
-  );
   writeFileSync(
     outputPath,
-    `{\n  "generatorVersion": ${JSON.stringify(SLIDE_PUZZLE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`,
+    formatPoolJson(
+      { generatorVersion: SLIDE_PUZZLE_GENERATOR_VERSION },
+      Object.fromEntries(
+        difficultyLevels.map(({ id }) => [
+          id,
+          levels[id].map(({ entry }) => entry),
+        ]),
+      ) as Record<SlidePuzzleDifficulty, SlidePuzzleProblemPoolEntry[]>,
+    ),
   );
 
   for (const { id } of difficultyLevels) {
@@ -216,4 +316,10 @@ function runMain() {
   console.error(`total: ${Math.round(performance.now() - startedAt)}ms`);
 }
 
-runMain();
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
+  await verifyPool();
+} else {
+  generatePool();
+}

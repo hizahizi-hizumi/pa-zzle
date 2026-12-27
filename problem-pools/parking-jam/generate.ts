@@ -30,6 +30,10 @@ import {
   type ParkingJamCell,
   type ParkingJamSide,
 } from "@/games/parking-jam/puzzle/board";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolLevels } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools generate parking-jam [options]
 
@@ -44,6 +48,11 @@ Options:
   --batch <n>      1ワーカーが一度に調べる周回数 (default: 4)
   --budget <n>     調べる周回数（候補番号）の上限 (default: 2000)
   --verify         生成せず、同梱の問題集の全問を復元→分析→判定し、選択と復元の時間を測る`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "batch", "budget"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/parking-jam/problem/problem-pool.json",
@@ -63,15 +72,6 @@ type Candidate = {
     key: string;
   };
 };
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const index = Bun.argv.indexOf(`--${name}`);
-  const value = index >= 0 ? Number(Bun.argv[index + 1]) : fallback;
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 type CellTransform = (cell: ParkingJamCell) => ParkingJamCell;
 
@@ -184,39 +184,19 @@ function evaluateCandidate(round: number, conditionIndex: number): Candidate {
   }
 }
 
-function runWorker(args: readonly string[]): void {
-  const [start, count] = args.map(Number);
-  const conditionCount = listParkingJamProblemPoolCandidateConditions().length;
-  for (let round = start!; round < start! + count!; round += 1) {
-    for (
-      let conditionIndex = 0;
-      conditionIndex < conditionCount;
-      conditionIndex += 1
-    ) {
-      console.log(JSON.stringify(evaluateCandidate(round, conditionIndex)));
-    }
-  }
-}
-
-async function runBatch(start: number, count: number): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for rounds ${start}..${start + count - 1}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Candidate);
+function evaluateRounds({
+  start,
+  count,
+}: {
+  start: number;
+  count: number;
+}): Candidate[] {
+  const conditions = listParkingJamProblemPoolCandidateConditions();
+  return Array.from({ length: count }, (_, offset) =>
+    conditions.map((_, conditionIndex) =>
+      evaluateCandidate(start + offset, conditionIndex),
+    ),
+  ).flat();
 }
 
 type Selection = {
@@ -259,12 +239,6 @@ function selectFromPrefix(
   return { levels, roundCount, duplicateCount, satisfied: isSatisfied() };
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function formatShares(
   entries: readonly Candidate[],
   keyOf: (conditions: ParkingJamProblemPoolConditions) => string,
@@ -280,10 +254,10 @@ function formatShares(
 }
 
 async function runMain(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", 1000);
-  const jobs = readPositiveInteger("jobs", 4);
-  const batch = readPositiveInteger("batch", 4);
-  const budget = readPositiveInteger("budget", 2000);
+  const perLevel = options.readPositiveInteger("per-level", 1000);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const batch = options.readPositiveInteger("batch", 4);
+  const budget = options.readPositiveInteger("budget", 2000);
   const conditions = listParkingJamProblemPoolCandidateConditions();
   const conditionTable = conditions.map(toParkingJamPoolConditions);
   const results = new Map<number, Candidate[]>();
@@ -297,7 +271,7 @@ async function runMain(): Promise<void> {
       const start = nextRound;
       const count = Math.min(batch, budget - start);
       nextRound += count;
-      const candidates = await runBatch(start, count);
+      const candidates = await workers.run("evaluateRounds", { start, count });
       for (let round = start; round < start + count; round += 1) {
         results.set(
           round,
@@ -347,20 +321,22 @@ async function runMain(): Promise<void> {
       candidate.accepted!.generationAttempt,
     ];
   }
-  const levelLines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${selection.levels[id]
-        .map((candidate) => `      ${JSON.stringify(toEntry(candidate))}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
+  const conditionLines = usedConditionIndexes.map(
+    (conditionIndex) => `    ${JSON.stringify(conditionTable[conditionIndex])}`,
   );
-  const json = `{\n  "generatorVersion": ${JSON.stringify(PARKING_JAM_GENERATOR_VERSION)},\n  "difficultyModelVersion": ${JSON.stringify(PARKING_JAM_DIFFICULTY_MODEL_VERSION)},\n  "conditions": [\n${usedConditionIndexes
-    .map(
-      (conditionIndex) =>
-        `    ${JSON.stringify(conditionTable[conditionIndex])}`,
-    )
-    .join(",\n")}\n  ],\n  "levels": {\n${levelLines.join("\n")}\n  }\n}\n`;
+  const json = [
+    "{",
+    `  "generatorVersion": ${JSON.stringify(PARKING_JAM_GENERATOR_VERSION)},`,
+    `  "difficultyModelVersion": ${JSON.stringify(PARKING_JAM_DIFFICULTY_MODEL_VERSION)},`,
+    '  "conditions": [',
+    conditionLines.join(",\n"),
+    "  ],",
+    formatPoolLevels(selection.levels, (candidate) =>
+      JSON.stringify(toEntry(candidate)),
+    ),
+    "}",
+    "",
+  ].join("\n");
   writeFileSync(outputPath, json);
 
   const examined = [...results]
@@ -395,7 +371,7 @@ async function runMain(): Promise<void> {
     `候補 ${examined.length}（${selection.roundCount}周回×${conditions.length}条件）/ 生成成功 ${examined.filter((candidate) => candidate.generated).length} / 同型重複で除外 ${selection.duplicateCount}`,
   );
   console.log(
-    `候補1つの時間: mean=${(durations.reduce((sum, value) => sum + value, 0) / durations.length).toFixed(1)}ms p50=${quantile(durations, 0.5).toFixed(1)}ms p95=${quantile(durations, 0.95).toFixed(1)}ms max=${durations.at(-1)!.toFixed(1)}ms`,
+    `候補1つの時間: mean=${(durations.reduce((sum, value) => sum + value, 0) / durations.length).toFixed(1)}ms p50=${exceedingQuantile(durations, 0.5).toFixed(1)}ms p95=${exceedingQuantile(durations, 0.95).toFixed(1)}ms max=${durations.at(-1)!.toFixed(1)}ms`,
   );
   for (const { id } of difficultyLevels) {
     const entries = selection.levels[id];
@@ -410,26 +386,21 @@ async function runMain(): Promise<void> {
   );
 }
 
-type VerifyFailure = { difficulty: ParkingJamDifficulty; index: number };
+type PoolPosition = { difficulty: ParkingJamDifficulty; index: number };
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount] = args.map(Number);
-  for (const { id: difficulty } of difficultyLevels) {
-    listParkingJamPoolEntries(difficulty).forEach((entry, index) => {
-      if (index % jobCount! !== jobIndex) return;
-      const assessment = assessParkingJamDifficulty(
-        restoreParkingJamProblem(toParkingJamPoolIdentity(entry))
-          .difficultyAnalysis,
-      );
-      if (
-        assessment.status !== "classified" ||
-        assessment.difficulty !== difficulty
-      ) {
-        console.log(JSON.stringify({ difficulty, index }));
-      }
-    });
-  }
+/** 今の分類が、問題集のレベルと同じか。 */
+function keepsLevel({ difficulty, index }: PoolPosition): boolean {
+  const entry = listParkingJamPoolEntries(difficulty)[index]!;
+  const assessment = assessParkingJamDifficulty(
+    restoreParkingJamProblem(toParkingJamPoolIdentity(entry))
+      .difficultyAnalysis,
+  );
+  return (
+    assessment.status === "classified" && assessment.difficulty === difficulty
+  );
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRounds, keepsLevel });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -443,36 +414,20 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(2)}ms p50=${quantile(durations, 0.5).toFixed(2)}ms p99=${quantile(durations, 0.99).toFixed(2)}ms max=${durations.at(-1)!.toFixed(2)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(2)}ms p50=${exceedingQuantile(durations, 0.5).toFixed(2)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(2)}ms max=${durations.at(-1)!.toFixed(2)}ms`;
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listParkingJamPoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+    })),
   );
-  const failures = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyFailure);
+  const kept = await workers.runInProcesses("keepsLevel", positions, jobs);
+  const failures = positions.filter((_, position) => !kept[position]);
 
   const keys = new Set<string>();
   let duplicateCount = 0;
@@ -498,14 +453,9 @@ async function runVerify(): Promise<void> {
   console.log(measureSelection());
   if (failures.length > 0 || duplicateCount > 0) process.exitCode = 1;
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

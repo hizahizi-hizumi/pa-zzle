@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { difficultyLevels } from "@/games/difficulty";
 import {
@@ -52,6 +46,16 @@ import { selectLightUpProblemForDifficulty } from "@/games/light-up/problem-sele
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import {
+  appendJsonLines,
+  resumeJsonLines,
+  takeContiguous,
+} from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const candidatesPerLevel = 1_000_000;
@@ -71,6 +75,11 @@ Options:
   --verify           生成せず、同梱の問題集の全問を identity から作り直して盤面が同じかを確かめ、盤面から分析・分類し直して
                      レベルと作業の量が同じかを確かめ、重複・分布・生成条件の内訳・JSON の大きさ・選択時間を出す
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を3回ずつ当てる（検査 D1）`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "deadline", "cache-dir", "naive"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/light-up/problem/problem-pool.json",
@@ -109,19 +118,6 @@ type Candidate = {
   board?: string;
   features?: CandidateFeatures;
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function createIdentity(
   difficulty: LightUpDifficulty,
@@ -202,44 +198,15 @@ function evaluateCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [difficulty, start, count] = args;
-  const end = Number(start) + Number(count);
-  for (let index = Number(start); index < end; index += 1) {
-    console.log(
-      JSON.stringify(evaluateCandidate(difficulty as LightUpDifficulty, index)),
-    );
-  }
+function evaluateRange({ difficulty, start, count }: Batch): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(difficulty, start + offset),
+  );
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange });
 
 type Batch = { difficulty: LightUpDifficulty; start: number; count: number };
-
-async function runBatch({
-  difficulty,
-  start,
-  count,
-}: Batch): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      difficulty,
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for level ${difficulty} from ${start}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
-}
 
 type CellTransform = (row: number, column: number) => [number, number];
 
@@ -329,45 +296,11 @@ function selectProblems(
   return selections;
 }
 
-function readCache(
-  cacheDirectory: string | undefined,
+function getCachePath(
+  cacheDirectory: string,
   difficulty: LightUpDifficulty,
-): Candidate[] {
-  if (cacheDirectory === undefined) {
-    return [];
-  }
-  const path = `${cacheDirectory}/level-${difficulty}.jsonl`;
-  if (!existsSync(path)) {
-    return [];
-  }
-  const candidatesByIndex = new Map<number, Candidate>();
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (line.length > 0) {
-      const candidate = JSON.parse(line) as Candidate;
-      candidatesByIndex.set(candidate.index, candidate);
-    }
-  }
-  // 並列で調べた順に追記するので、候補番号が 0 から途切れずに続く所までを使う。
-  const candidates: Candidate[] = [];
-  for (
-    let candidate = candidatesByIndex.get(0);
-    candidate;
-    candidate = candidatesByIndex.get(candidates.length)
-  ) {
-    candidates.push(candidate);
-  }
-  return candidates;
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  if (sortedValues.length === 0) {
-    return Number.NaN;
-  }
-  const position = (sortedValues.length - 1) * ratio;
-  const lower = Math.floor(position);
-  const upper = Math.ceil(position);
-  const lowerValue = sortedValues[lower]!;
-  return lowerValue + (sortedValues[upper]! - lowerValue) * (position - lower);
+): string {
+  return `${cacheDirectory}/level-${difficulty}.jsonl`;
 }
 
 function formatNumber(value: number): string {
@@ -377,7 +310,7 @@ function formatNumber(value: number): string {
 /** 10 / 50 / 90 パーセンタイル（最小〜最大）。 */
 function describeDistribution(values: readonly number[]): string {
   const sorted = [...values].sort((left, right) => left - right);
-  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(quantile(sorted, ratio))).join("/")} (${formatNumber(sorted[0] ?? Number.NaN)}〜${formatNumber(sorted.at(-1) ?? Number.NaN)})`;
+  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(interpolatedQuantile(sorted, ratio))).join("/")} (${formatNumber(sorted[0] ?? Number.NaN)}〜${formatNumber(sorted.at(-1) ?? Number.NaN)})`;
 }
 
 const featureLabels = {
@@ -420,13 +353,7 @@ function printFeatureTable(
 }
 
 function countBy<T>(values: readonly T[], keyOf: (value: T) => string): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    const key = keyOf(value);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) => left.localeCompare(right))
+  return countOccurrences(values.map(keyOf))
     .map(([key, count]) => `${key} ${count}`)
     .join("、");
 }
@@ -464,7 +391,7 @@ function printGenerationReport(
     const total = milliseconds.reduce((sum, value) => sum + value, 0) / 1000;
     const chosenCount = selection.chosen.length;
     console.log(
-      `| ${id} | ${chosenCount} | ${scanned.length} | ${formatNumber(scanned.length / Math.max(chosenCount, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${selection.duplicateCount} | ${total.toFixed(0)} | ${formatNumber(total / Math.max(chosenCount, 1))} | ${formatNumber((total * 1000) / Math.max(scanned.length, 1))} / ${formatNumber(quantile(milliseconds, 0.95))} |`,
+      `| ${id} | ${chosenCount} | ${scanned.length} | ${formatNumber(scanned.length / Math.max(chosenCount, 1))} | ${countBy(scanned, ({ outcome }) => outcome)} | ${selection.duplicateCount} | ${total.toFixed(0)} | ${formatNumber(total / Math.max(chosenCount, 1))} | ${formatNumber((total * 1000) / Math.max(scanned.length, 1))} / ${formatNumber(interpolatedQuantile(milliseconds, 0.95))} |`,
     );
   }
   console.log("\n## 盤面の一辺ごとの収率");
@@ -492,20 +419,28 @@ function printGenerationReport(
 }
 
 async function generatePool(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 500);
-  const deadlineSeconds = readOption("deadline");
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 500);
+  const deadlineSeconds = options.read("deadline");
   const deadline =
     deadlineSeconds === undefined
       ? Number.POSITIVE_INFINITY
       : performance.now() + Number(deadlineSeconds) * 1000;
-  const cacheDirectory = readOption("cache-dir");
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
   const candidatesByLevel = new Map<LightUpDifficulty, Candidate[]>(
-    difficultyLevels.map(({ id }) => [id, readCache(cacheDirectory, id)]),
+    difficultyLevels.map(({ id }) => [
+      id,
+      cacheDirectory === undefined
+        ? []
+        : takeContiguous(
+            resumeJsonLines<Candidate>(getCachePath(cacheDirectory, id)),
+            ({ index }) => index,
+          ),
+    ]),
   );
   const startedAt = performance.now();
 
@@ -549,39 +484,26 @@ async function generatePool(): Promise<void> {
       );
       process.exit(3);
     }
-    const queue = [...batches];
-    const results = new Map<Batch, Candidate[]>();
-    await Promise.all(
-      Array.from({ length: jobs }, async () => {
-        for (let batch = queue.shift(); batch; batch = queue.shift()) {
-          const candidates = await runBatch(batch);
-          results.set(batch, candidates);
-          if (cacheDirectory !== undefined) {
-            appendFileSync(
-              `${cacheDirectory}/level-${batch.difficulty}.jsonl`,
-              `${candidates.map((candidate) => JSON.stringify(candidate)).join("\n")}\n`,
-            );
-          }
-          if (performance.now() > deadline) {
-            queue.length = 0;
-          }
-        }
-      }),
-    );
-    for (const batch of batches) {
-      const candidates = results.get(batch);
-      if (candidates) {
+    await drainQueue(
+      batches,
+      jobs,
+      async (batch) => {
+        const candidates = await workers.run("evaluateRange", batch);
         candidatesByLevel.get(batch.difficulty)!.push(...candidates);
-      }
-    }
-    for (const candidates of candidatesByLevel.values()) {
-      candidates.sort((left, right) => left.index - right.index);
-      const firstGap = candidates.findIndex(
-        (candidate, position) => candidate.index !== position,
+        if (cacheDirectory !== undefined) {
+          appendJsonLines(
+            getCachePath(cacheDirectory, batch.difficulty),
+            candidates,
+          );
+        }
+      },
+      deadline,
+    );
+    for (const [id, candidates] of candidatesByLevel) {
+      candidatesByLevel.set(
+        id,
+        takeContiguous(candidates, ({ index }) => index),
       );
-      if (firstGap >= 0) {
-        candidates.length = firstGap;
-      }
     }
     console.log(
       `${((performance.now() - startedAt) / 1000).toFixed(0)}秒: ${difficultyLevels
@@ -611,7 +533,10 @@ async function generatePool(): Promise<void> {
       ]),
     ) as unknown as LightUpProblemPool["levels"],
   };
-  writeFileSync(outputPath, formatPoolJson(pool));
+  writeFileSync(
+    outputPath,
+    formatPoolJson({ generatorVersion: pool.generatorVersion }, pool.levels),
+  );
   printGenerationReport(candidatesByLevel, selections);
   printFeatureTable(
     new Map(
@@ -621,19 +546,6 @@ async function generatePool(): Promise<void> {
       ]),
     ),
   );
-}
-
-/** 1問を1行にして、差分を読みやすくする。 */
-function formatPoolJson(pool: LightUpProblemPool): string {
-  const levels = difficultyLevels
-    .map(
-      ({ id }) =>
-        `    "${id}": [\n${pool.levels[id]
-          .map((entry) => `      ${JSON.stringify(entry)}`)
-          .join(",\n")}\n    ]`,
-    )
-    .join(",\n");
-  return `{\n  "generatorVersion": ${JSON.stringify(pool.generatorVersion)},\n  "levels": {\n${levels}\n  }\n}\n`;
 }
 
 function runNaivePlays(
@@ -1050,7 +962,7 @@ function verifyPool(): void {
   );
   console.log(`選んで復元する時間: ${describeDistribution(selectionTimes)} ms`);
 
-  const naiveCount = readOption("naive");
+  const naiveCount = options.read("naive");
   if (naiveCount !== undefined) {
     runNaivePlays(entriesByLevel, Number(naiveCount));
   }
@@ -1069,12 +981,9 @@ function verifyPool(): void {
   }
   console.log("--verify: 不一致 0 件");
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verifyPool();
 } else {
   await generatePool();

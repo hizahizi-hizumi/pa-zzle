@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
@@ -38,6 +32,11 @@ import {
 import { measureFukumenzanWorkload } from "@/games/fukumenzan/problem/workload";
 import { selectFukumenzanProblemForDifficulty } from "@/games/fukumenzan/problem-selection";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolLevels } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 
@@ -108,6 +107,11 @@ Options:
                    同じ問題・近い問題・例の式との重なり・文字の数の配分・並び・レベルごとの場合分けの回数（JSON を
                    今の書き出しと比べる）・場合分けのレベルで素朴な解き方に押し切られる問題が無いことを確かめ、
                    JSON の大きさ・選択時間と、分布・素朴な解き方の結果を出す`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "budget", "jobs", "cache-dir"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/fukumenzan/problem/problem-pool.json",
@@ -190,19 +194,6 @@ const groupShareLimits: readonly {
   addendLengths: readonly number[];
   share: number;
 }[] = [{ level: "1", addendLengths: [3, 3], share: 0.2 }];
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function lengthsKey(addendLengths: readonly number[]): string {
   return addendLengths.join("+");
@@ -325,46 +316,6 @@ function evaluateCandidate({
   };
 }
 
-/** `--worker` で起動された子プロセス: 渡された候補を順に調べ、1候補1行の JSON で書き出す。 */
-function runWorker(argument: string): void {
-  for (const spec of JSON.parse(argument) as CandidateSpec[]) {
-    console.log(JSON.stringify(evaluateCandidate(spec)));
-  }
-}
-
-async function runInParallel<T>(
-  flag: string,
-  items: readonly unknown[],
-  jobCount: number,
-): Promise<T[]> {
-  const shards = Array.from({ length: jobCount }, (_, shard) =>
-    items.filter((_, index) => index % jobCount === shard),
-  ).filter((shard) => shard.length > 0);
-  const outputs = await Promise.all(
-    shards.map(async (shard) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          flag,
-          JSON.stringify(shard),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`A ${flag} process failed`);
-      }
-      return output
-        .trim()
-        .split("\n")
-        .filter((line) => line.length > 0)
-        .map((line) => JSON.parse(line) as T);
-    }),
-  );
-  return outputs.flat();
-}
-
 type LevelSelection = {
   buckets: Map<string, string[]>;
   letterCounts: Map<number, number>;
@@ -415,17 +366,9 @@ function needsLetterCount(
 }
 
 function readCache(path: string | undefined): Map<string, CandidateRecord> {
-  const records = new Map<string, CandidateRecord>();
-  if (path === undefined || !existsSync(path)) {
-    return records;
-  }
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (line.length > 0) {
-      const record = JSON.parse(line) as CandidateRecord;
-      records.set(record.seed, record);
-    }
-  }
-  return records;
+  const records =
+    path === undefined ? [] : resumeJsonLines<CandidateRecord>(path);
+  return new Map(records.map((record) => [record.seed, record]));
 }
 
 async function selectFamily(
@@ -508,8 +451,8 @@ async function selectFamily(
       }
     }
     const missing = specs.filter(({ seed }) => !cache.has(seed));
-    const evaluated = await runInParallel<CandidateRecord>(
-      "--worker",
+    const evaluated = await workers.runInProcesses(
+      "evaluateCandidate",
       missing.map(({ seed, addendLengths, letterCount }) => ({
         seed,
         addendLengths,
@@ -521,10 +464,7 @@ async function selectFamily(
       cache.set(record.seed, record);
     }
     if (cachePath !== undefined && evaluated.length > 0) {
-      appendFileSync(
-        cachePath,
-        evaluated.map((record) => `${JSON.stringify(record)}\n`).join(""),
-      );
+      appendJsonLines(cachePath, evaluated);
     }
     for (const spec of specs) {
       const record = cache.get(spec.seed)!;
@@ -606,19 +546,13 @@ function interleave(groups: readonly (readonly string[])[]): string[] {
   ).flat();
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function describeDistribution(values: readonly number[], digits = 0): string {
   if (values.length === 0) {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
   return [0, 0.1, 0.5, 0.9, 1]
-    .map((ratio) => quantile(sorted, ratio).toFixed(digits))
+    .map((ratio) => exceedingQuantile(sorted, ratio).toFixed(digits))
     .join(" / ");
 }
 
@@ -642,16 +576,10 @@ function countValues(
 function formatPoolJson(
   levels: Record<FukumenzanDifficulty, readonly string[]>,
 ): string {
-  const body = difficultyLevels
-    .map(
-      ({ id }) =>
-        `    "${id}": [\n${levels[id].map((entry) => `      ${JSON.stringify(entry)}`).join(",\n")}\n    ]`,
-    )
-    .join(",\n");
   const splitCounts = difficultyLevels
     .map(({ id }) => `"${id}": ${countFukumenzanLevelSplits(id)}`)
     .join(", ");
-  return `{\n  "generatorVersion": ${JSON.stringify(FUKUMENZAN_GENERATOR_VERSION)},\n  "splitCounts": { ${splitCounts} },\n  "levels": {\n${body}\n  }\n}\n`;
+  return `{\n  "generatorVersion": ${JSON.stringify(FUKUMENZAN_GENERATOR_VERSION)},\n  "splitCounts": { ${splitCounts} },\n${formatPoolLevels(levels)}\n}\n`;
 }
 
 function listGuideExampleKeys(): Set<string> {
@@ -672,7 +600,7 @@ function printFamilyStatistics(
     (left, right) => left - right,
   );
   console.log(
-    `\n## ${family.id}: ${statistics.candidates} 候補・${statistics.seconds.toFixed(0)} 秒（${jobCount} 並列）・1候補 p50 ${quantile(sorted, 0.5).toFixed(1)}ms・p95 ${quantile(sorted, 0.95).toFixed(1)}ms（生成＋分析＋分類。1コア）`,
+    `\n## ${family.id}: ${statistics.candidates} 候補・${statistics.seconds.toFixed(0)} 秒（${jobCount} 並列）・1候補 p50 ${exceedingQuantile(sorted, 0.5).toFixed(1)}ms・p95 ${exceedingQuantile(sorted, 0.95).toFixed(1)}ms（生成＋分析＋分類。1コア）`,
   );
   console.log(`- 結果: ${formatCounts(statistics.outcomes)}`);
   console.log(
@@ -709,10 +637,10 @@ function printFamilyStatistics(
 }
 
 async function runMain(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const roundBudget = readPositiveInteger("budget", defaultRoundBudget);
-  const jobCount = readPositiveInteger("jobs", defaultJobCount);
-  const cacheDirectory = readOption("cache-dir");
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const roundBudget = options.readPositiveInteger("budget", defaultRoundBudget);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
@@ -757,10 +685,13 @@ type VerifiedEntry = {
   naive: NaiveTrial[];
 };
 
-function verifyEntry(
-  difficulty: FukumenzanDifficulty,
-  index: number,
-): VerifiedEntry {
+function verifyEntry({
+  difficulty,
+  index,
+}: {
+  difficulty: FukumenzanDifficulty;
+  index: number;
+}): VerifiedEntry {
   const entry = listFukumenzanPoolEntries(difficulty)[index]!;
   let problem: FukumenzanProblem;
   try {
@@ -797,15 +728,10 @@ function verifyEntry(
   };
 }
 
-/** `--verify-worker` で起動された子プロセス: 渡された難易度と番号の問題を確かめ、1問1行の JSON で書き出す。 */
-function runVerifyWorker(argument: string): void {
-  for (const [difficulty, index] of JSON.parse(argument) as [
-    FukumenzanDifficulty,
-    number,
-  ][]) {
-    console.log(JSON.stringify(verifyEntry(difficulty, index)));
-  }
-}
+const workers = defineWorkers(import.meta.url, {
+  evaluateCandidate,
+  verifyEntry,
+});
 
 function measureSelection(): string {
   const started = performance.now();
@@ -848,12 +774,15 @@ function reorderLikeGeneration(
 
 async function runVerify(): Promise<void> {
   const started = performance.now();
-  const jobCount = readPositiveInteger("jobs", defaultJobCount);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
   const targets = difficultyLevels.flatMap(({ id }) =>
-    listFukumenzanPoolEntries(id).map((_, index) => [id, index] as const),
+    listFukumenzanPoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+    })),
   );
-  const verified = await runInParallel<VerifiedEntry>(
-    "--verify-worker",
+  const verified = await workers.runInProcesses(
+    "verifyEntry",
     targets,
     jobCount,
   );
@@ -1003,14 +932,9 @@ async function runVerify(): Promise<void> {
   }
   console.log("\n不一致 0");
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv[Bun.argv.indexOf("--verify-worker") + 1]!);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv[Bun.argv.indexOf("--worker") + 1]!);
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

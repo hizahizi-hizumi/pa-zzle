@@ -1,9 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
@@ -43,6 +38,11 @@ import {
   canSelectSkyscrapersProblemById,
   selectSkyscrapersProblemForDifficulty,
 } from "@/games/skyscrapers/problem-selection";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { nearestQuantile, sortAscending } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultJobCount = 1;
 const candidatesPerBatch = 128;
@@ -61,6 +61,11 @@ Options:
   --out <file>    書き出す問題集 (default: 同梱の problem-pool.json)
   --verify        生成せず、同梱の問題集の全問を identity から作り直し、読むモデルを使わない別の探索で答えが1つか数え、
                   分類し直す。件数・並び・規則は、問題集の全問の組から数え直す`;
+
+const options = readToolOptions(usage, {
+  values: ["jobs", "cache", "out"],
+  flags: ["verify"],
+});
 
 const defaultOutputPath = new URL(
   "../../frontend/src/games/skyscrapers/problem/problem-pool.json",
@@ -83,19 +88,6 @@ function listQuotas(level: SkyscrapersDifficulty): Map<number, number> {
       count,
     ]),
   );
-}
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readJobCount(): number {
-  const value = Number(readOption("jobs") ?? defaultJobCount);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError("--jobs must be a positive integer");
-  }
-  return value;
 }
 
 /** 作り方か分類が変われば、古い記録を使わない。 */
@@ -200,84 +192,19 @@ function verifyEntry({ level, entry }: PoolPosition): EntryVerification {
   };
 }
 
-type WorkerTask =
-  | { kind: "examine"; jobs: SkyscrapersProblemIdentity[] }
-  | { kind: "verify"; jobs: PoolPosition[] };
-
-/** `--worker` で起動された子プロセス。標準入力の仕事を順に行い、1件1行の JSON で返す。 */
-async function runWorker(): Promise<void> {
-  const task = JSON.parse(await Bun.stdin.text()) as WorkerTask;
-  const results =
-    task.kind === "examine"
-      ? task.jobs.map(examineCandidate)
-      : task.jobs.map(verifyEntry);
-  for (const result of results) {
-    console.log(JSON.stringify(result));
-  }
-}
-
-/** 結果は、渡した仕事の順に返す。 */
-async function runJobs<Job, Result>(
-  kind: WorkerTask["kind"],
-  jobs: readonly Job[],
-  run: (job: Job) => Result,
-  jobCount: number,
-): Promise<Result[]> {
-  if (jobCount === 1 || jobs.length <= 1) {
-    return jobs.map(run);
-  }
-  const shards = await Promise.all(
-    Array.from({ length: jobCount }, async (_, shard) => {
-      const worker = Bun.spawn(
-        [process.execPath, Bun.fileURLToPath(import.meta.url), "--worker"],
-        { stdin: "pipe", stdout: "pipe", stderr: "inherit" },
-      );
-      worker.stdin.write(
-        JSON.stringify({
-          kind,
-          jobs: jobs.filter((_, index) => index % jobCount === shard),
-        }),
-      );
-      await worker.stdin.end();
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`A ${kind} worker failed`);
-      }
-      return output
-        .split("\n")
-        .filter((line) => line.length > 0)
-        .map((line) => JSON.parse(line) as Result);
-    }),
-  );
-  return jobs.map(
-    (_, index) => shards[index % jobCount]![Math.floor(index / jobCount)]!,
-  );
-}
+const workers = defineWorkers(import.meta.url, {
+  examineCandidate,
+  verifyEntry,
+});
 
 function readRecords(path: string | undefined): Map<string, CandidateRecord> {
-  const lines =
-    path !== undefined && existsSync(path)
-      ? readFileSync(path, "utf8").split("\n")
-      : [];
-  // 書き足す途中で止まった最後の行は読めないので、調べ直す。
-  const complete = lines.slice(0, -1);
+  const records =
+    path === undefined ? [] : resumeJsonLines<CandidateRecord>(path);
   return new Map(
-    complete
-      .map((line) => JSON.parse(line) as CandidateRecord)
+    records
       .filter(({ version }) => version === recordVersion)
       .map((record) => [record.identity.seed, record]),
   );
-}
-
-/** 書きかけで止まった最後の行の後ろに、次の記録をつなげない。 */
-function dropIncompleteLine(path: string | undefined): void {
-  if (path === undefined || !existsSync(path)) {
-    return;
-  }
-  const text = readFileSync(path, "utf8");
-  if (!text.endsWith("\n")) {
-    writeFileSync(path, text.slice(0, text.lastIndexOf("\n") + 1));
-  }
 }
 
 type AcceptedProblem = {
@@ -369,27 +296,17 @@ function interleaveBySize<Item>(
 function formatPool(
   levels: Record<SkyscrapersDifficulty, readonly SkyscrapersProblemPoolEntry[]>,
 ): string {
-  const levelTexts = levelIds.map((level) => {
-    const entries = levels[level].map(
-      (entry) => `      ${JSON.stringify(entry)}`,
-    );
-    return `    "${level}": [\n${entries.join(",\n")}\n    ]`;
-  });
-  return [
-    "{",
-    `  "generatorVersion": ${JSON.stringify(SKYSCRAPERS_GENERATOR_VERSION)},`,
-    `  "difficultyModelVersion": ${JSON.stringify(SKYSCRAPERS_DIFFICULTY_MODEL_VERSION)},`,
-    '  "levels": {',
-    levelTexts.join(",\n"),
-    "  }",
-    "}",
-    "",
-  ].join("\n");
+  return formatPoolJson(
+    {
+      generatorVersion: SKYSCRAPERS_GENERATOR_VERSION,
+      difficultyModelVersion: SKYSCRAPERS_DIFFICULTY_MODEL_VERSION,
+    },
+    levels,
+  );
 }
 
 function pickPercentile(values: readonly number[], ratio: number): number {
-  const sorted = values.toSorted((left, right) => left - right);
-  return sorted[Math.round(ratio * (sorted.length - 1))] ?? Number.NaN;
+  return nearestQuantile(sortAscending(values), ratio);
 }
 
 function printSupply(
@@ -425,24 +342,24 @@ function printSupply(
 }
 
 async function generatePool(): Promise<void> {
-  const jobCount = readJobCount();
-  const cachePath = readOption("cache");
-  dropIncompleteLine(cachePath);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
+  const cachePath = options.read("cache");
   const records = readRecords(cachePath);
 
   async function examine(
     identities: readonly SkyscrapersProblemIdentity[],
   ): Promise<CandidateRecord[]> {
     const missing = identities.filter(({ seed }) => !records.has(seed));
-    const added = await runJobs("examine", missing, examineCandidate, jobCount);
+    const added = await workers.runInProcesses(
+      "examineCandidate",
+      missing,
+      jobCount,
+    );
     for (const record of added) {
       records.set(record.identity.seed, record);
     }
     if (cachePath !== undefined && added.length > 0) {
-      appendFileSync(
-        cachePath,
-        added.map((record) => `${JSON.stringify(record)}\n`).join(""),
-      );
+      appendJsonLines(cachePath, added);
     }
     return identities.map(({ seed }) => records.get(seed)!);
   }
@@ -466,7 +383,7 @@ async function generatePool(): Promise<void> {
     );
     printSupply(level, examined);
   }
-  writeFileSync(readOption("out") ?? defaultOutputPath, formatPool(levels));
+  writeFileSync(options.read("out") ?? defaultOutputPath, formatPool(levels));
 }
 
 function verifyLevelLayout(level: SkyscrapersDifficulty): string[] {
@@ -557,11 +474,10 @@ async function verifyPool(): Promise<void> {
   const positions = levelIds.flatMap((level) =>
     listSkyscrapersPoolEntries(level).map((entry) => ({ level, entry })),
   );
-  const verifications = await runJobs(
-    "verify",
+  const verifications = await workers.runInProcesses(
+    "verifyEntry",
     positions,
-    verifyEntry,
-    readJobCount(),
+    options.readPositiveInteger("jobs", defaultJobCount),
   );
   const mismatches = [
     ...verifications.flatMap(({ level, seed, problems }) =>
@@ -584,12 +500,9 @@ async function verifyPool(): Promise<void> {
   );
   process.exitCode = mismatches.length === 0 ? 0 : 1;
 }
-
-if (Bun.argv.includes("--worker")) {
-  await runWorker();
-} else if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await verifyPool();
 } else {
   await generatePool();

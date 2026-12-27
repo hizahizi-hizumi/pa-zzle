@@ -20,6 +20,7 @@ import {
   tsumeShogiHandPieceTypes,
 } from "@/games/tsume-shogi/puzzle/position";
 import { TsumeShogiSearchPosition } from "@/games/tsume-shogi/puzzle/search-position";
+import { readToolOptions } from "../toolkit/options";
 
 const usage = `Usage: bun run --cwd problem-pools tsume-shogi/compare-oracle.ts --oracle <shtsume のパス> [options]
 
@@ -39,6 +40,20 @@ Options:
   --verdict <v>     自作の判定がこの値（accepted / unsupported / invalid）の局面だけを照合する
   --results <path>  照合した局面ごとの {"sfen", "plies", "verdict", "comparison"} を JSONL で書く（問題集の生成の
                     --oracle-results に渡す）`;
+
+const options = readToolOptions(usage, {
+  values: [
+    "oracle",
+    "input",
+    "count",
+    "plies",
+    "seed",
+    "timeout",
+    "level",
+    "verdict",
+    "results",
+  ],
+});
 
 type Sample = { sfen: string; plies: number };
 
@@ -63,19 +78,6 @@ type Comparison =
   | "不一致: 作意"
   | "不一致: 手数"
   | "oracle 時間切れ";
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 const attackerBoardPieces = ["R", "B", "G", "S", "N", "L", "P", "+R", "+B"];
 const defenderBoardPieces = ["g", "s", "n", "l", "p", "b", "r"];
@@ -352,27 +354,30 @@ function listEscapes(
 }
 
 async function runMain(): Promise<void> {
-  const oraclePath = readOption("oracle");
-  if (oraclePath === undefined || Bun.argv.includes("--help")) {
+  const oraclePath = options.read("oracle");
+  if (oraclePath === undefined) {
     console.log(usage);
     return;
   }
-  const inputPath = readOption("input");
+  const inputPath = options.read("input");
   const samples =
     inputPath === undefined
       ? sampleRandomPositions(
-          readPositiveInteger("count", 300),
-          readPositiveInteger("plies", 3),
-          readOption("seed") ?? "oracle",
+          options.readPositiveInteger("count", 300),
+          options.readPositiveInteger("plies", 3),
+          options.read("seed") ?? "oracle",
         )
       : readSamples(inputPath);
-  const timeoutMilliseconds = readPositiveInteger("timeout", 5000);
+  const timeoutMilliseconds = options.readPositiveInteger("timeout", 5000);
 
-  const oracle = new UsiOracle(oraclePath, readPositiveInteger("level", 3));
+  const oracle = new UsiOracle(
+    oraclePath,
+    options.readPositiveInteger("level", 3),
+  );
   await oracle.start();
   const counts = new Map<string, number>();
   const mismatches: string[] = [];
-  const onlyVerdict = readOption("verdict");
+  const onlyVerdict = options.read("verdict");
   const results: string[] = [];
   let comparedCount = 0;
   for (const sample of samples) {
@@ -406,7 +411,7 @@ async function runMain(): Promise<void> {
     }
   }
   oracle.stop();
-  const resultsPath = readOption("results");
+  const resultsPath = options.read("results");
   if (resultsPath !== undefined) {
     writeFileSync(resultsPath, `${results.join("\n")}\n`);
   }

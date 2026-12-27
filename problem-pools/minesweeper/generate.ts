@@ -20,6 +20,11 @@ import {
   toMinesweeperPoolIdentity,
 } from "@/games/minesweeper/problem/problem-pool";
 import { selectMinesweeperProblemForDifficulty } from "@/games/minesweeper/problem-selection";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools generate minesweeper [options]
 
@@ -32,6 +37,11 @@ Options:
   --batch <n>      1ワーカーが一度に調べる候補数 (default: 400)
   --budget <n>     盤面条件ごとに調べる候補数の上限 (default: 200000)
   --verify         生成せず、同梱の問題集の全問を復元→分析→判定し、選択と復元の時間を測る`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "batch", "budget"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/minesweeper/problem/problem-pool.json",
@@ -67,36 +77,8 @@ type SizeGroup = {
   done: boolean;
 };
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function sizeKeyOf({ rows, columns }: { rows: number; columns: number }) {
   return `${rows}x${columns}`;
-}
-
-function conditionKeyOf(
-  difficulty: MinesweeperDifficulty,
-  condition: Condition,
-): string {
-  return `${difficulty}:${sizeKeyOf(condition)}:${condition.mineCount}`;
-}
-
-function parseDifficulty(value: string): MinesweeperDifficulty {
-  const difficulty = difficultyLevels.find(({ id }) => id === value);
-  if (!difficulty) {
-    throw new RangeError(`Invalid difficulty: ${value}`);
-  }
-  return difficulty.id;
 }
 
 function encodeTransformedCells(
@@ -169,54 +151,22 @@ function evaluateCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [difficulty, rows, columns, mineCount, start, count] = args;
-  const condition = {
-    rows: Number(rows),
-    columns: Number(columns),
-    mineCount: Number(mineCount),
-  };
-  const end = Number(start) + Number(count);
-  for (let index = Number(start); index < end; index += 1) {
-    console.log(
-      JSON.stringify(
-        evaluateCandidate(parseDifficulty(difficulty!), condition, index),
-      ),
-    );
-  }
-}
+type CandidateRange = {
+  difficulty: MinesweeperDifficulty;
+  condition: ConditionState["condition"];
+  start: number;
+  count: number;
+};
 
-async function runBatch(
-  state: ConditionState,
-  start: number,
-  count: number,
-): Promise<Candidate[]> {
-  const { difficulty, condition } = state;
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      difficulty,
-      String(condition.rows),
-      String(condition.columns),
-      String(condition.mineCount),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
+function evaluateRange({
+  difficulty,
+  condition,
+  start,
+  count,
+}: CandidateRange): Candidate[] {
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(difficulty, condition, start + offset),
   );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(
-      `Worker failed for ${conditionKeyOf(difficulty, condition)}`,
-    );
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as Candidate);
 }
 
 /** 番号の連続した先頭部分を伸ばし、同型の重複を除きながら採用候補を番号順に積む。 */
@@ -321,29 +271,16 @@ function selectGroupEntries(group: SizeGroup): Candidate[][] {
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 async function runMain(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", 1000);
-  const jobs = readPositiveInteger("jobs", 4);
-  const batchSize = readPositiveInteger("batch", 400);
-  const budget = readPositiveInteger("budget", 200_000);
+  const perLevel = options.readPositiveInteger("per-level", 1000);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const batchSize = options.readPositiveInteger("batch", 400);
+  const budget = options.readPositiveInteger("budget", 200_000);
   const groups = createSizeGroups(perLevel);
   const startedAt = performance.now();
 
@@ -377,7 +314,12 @@ async function runMain(): Promise<void> {
       state.nextIndex += count;
       running += 1;
       try {
-        for (const candidate of await runBatch(state, start, count)) {
+        for (const candidate of await workers.run("evaluateRange", {
+          difficulty: state.difficulty,
+          condition: state.condition,
+          start,
+          count,
+        })) {
           state.results.set(candidate.index, candidate);
         }
       } finally {
@@ -480,7 +422,7 @@ async function runMain(): Promise<void> {
       `  候補 ${examined.length} / 分類一致 ${acceptedCount} (${((acceptedCount / examined.length) * 100).toFixed(2)}%) / 同型重複 ${duplicateCount} / 候補の計算 ${cpuSeconds.toFixed(1)}s (CPU)`,
       `  盤面: ${formatCounts(ordered.map(({ condition }) => sizeKeyOf(condition)))}`,
       `  地雷数: ${formatCounts(ordered.map(({ condition }) => condition.mineCount))}`,
-      `  ラウンド数: min=${roundCounts[0]} p25=${quantile(roundCounts, 0.25)} median=${quantile(roundCounts, 0.5)} p75=${quantile(roundCounts, 0.75)} max=${roundCounts.at(-1)}`,
+      `  ラウンド数: min=${roundCounts[0]} p25=${exceedingQuantile(roundCounts, 0.25)} median=${exceedingQuantile(roundCounts, 0.5)} p75=${exceedingQuantile(roundCounts, 0.75)} max=${roundCounts.at(-1)}`,
       `  条件ごとの調べた候補数: ${levelGroups
         .flatMap((group) =>
           group.conditions.map(
@@ -492,15 +434,10 @@ async function runMain(): Promise<void> {
     );
   }
 
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
+  const json = formatPoolJson(
+    { generatorVersion: MINESWEEPER_GENERATOR_VERSION },
+    levels,
   );
-  const json = `{\n  "generatorVersion": ${JSON.stringify(MINESWEEPER_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
   writeFileSync(outputPath, json);
 
   console.log(report.join("\n"));
@@ -509,29 +446,22 @@ async function runMain(): Promise<void> {
   );
 }
 
-type VerifyFailure = { difficulty: MinesweeperDifficulty; index: number };
+type PoolPosition = { difficulty: MinesweeperDifficulty; index: number };
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount] = args.map(Number);
-  for (const { id: difficulty } of difficultyLevels) {
-    listMinesweeperPoolEntries(difficulty).forEach((entry, index) => {
-      if (index % jobCount! !== jobIndex) {
-        return;
-      }
-      const assessment = assessMinesweeperDifficulty(
-        restoreMinesweeperProblem(toMinesweeperPoolIdentity(difficulty, entry))
-          .difficultyAnalysis,
-        { rows: entry[0], columns: entry[1] },
-      );
-      if (
-        assessment.status !== "classified" ||
-        assessment.difficulty !== difficulty
-      ) {
-        console.log(JSON.stringify({ difficulty, index }));
-      }
-    });
-  }
+/** 今の分類が、問題集のレベルと同じか。 */
+function keepsLevel({ difficulty, index }: PoolPosition): boolean {
+  const entry = listMinesweeperPoolEntries(difficulty)[index]!;
+  const assessment = assessMinesweeperDifficulty(
+    restoreMinesweeperProblem(toMinesweeperPoolIdentity(difficulty, entry))
+      .difficultyAnalysis,
+    { rows: entry[0], columns: entry[1] },
+  );
+  return (
+    assessment.status === "classified" && assessment.difficulty === difficulty
+  );
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange, keepsLevel });
 
 function measureSelection(): string {
   const durations: number[] = [];
@@ -545,36 +475,20 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${exceedingQuantile(durations, 0.99).toFixed(3)}ms max=${durations.at(-1)!.toFixed(3)}ms`;
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listMinesweeperPoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+    })),
   );
-  const failures = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifyFailure);
+  const kept = await workers.runInProcesses("keepsLevel", positions, jobs);
+  const failures = positions.filter((_, position) => !kept[position]);
 
   const keys = new Set<string>();
   let duplicateCount = 0;
@@ -605,14 +519,9 @@ async function runVerify(): Promise<void> {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
@@ -48,6 +42,11 @@ import {
 } from "@/games/nurikabe/problem/problem-pool";
 import { selectNurikabeProblemForDifficulty } from "@/games/nurikabe/problem-selection";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { correlateRanks, interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const defaultJobs = 4;
@@ -72,27 +71,15 @@ Options:
                      各レベルの件数を確かめ、分布を出す
   --naive <n>        --verify で、各レベルの先頭 n 問に素朴な解き方を ${naiveRunCountPerProblem} 回ずつ当てる (default: ${defaultNaivePerLevel})`;
 
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "cache", "naive"],
+  flags: ["verify"],
+});
+
 const outputPath = new URL(
   "../../frontend/src/games/nurikabe/problem/problem-pool.json",
   import.meta.url,
 );
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readInteger(name: string, minimum: number, fallback: number): number {
-  const value = readOption(name);
-  if (value === undefined) return fallback;
-  const parsed = Number(value);
-  if (!Number.isInteger(parsed) || parsed < minimum) {
-    throw new RangeError(
-      `--${name} must be an integer of ${minimum} or more: ${value}`,
-    );
-  }
-  return parsed;
-}
 
 /** 問題集の項目の形・生成の手順・読むモデル・分類のどれかを変えたら上げ、前の版で作った候補を使わない。 */
 const candidateRecordVersion = 1;
@@ -162,12 +149,6 @@ function evaluateCandidate(index: number): CandidateRecord {
     polishTryCount: candidate.polishTryCount,
     polishKeptCount: candidate.polishKeptCount,
   };
-}
-
-function runWorker(indices: readonly number[]): void {
-  for (const index of indices) {
-    console.log(JSON.stringify(evaluateCandidate(index)));
-  }
 }
 
 function listLevelsForSize(size: number): NurikabeDifficulty[] {
@@ -248,47 +229,10 @@ function selectCandidates(
 }
 
 function readCache(cachePath: string): Map<number, CandidateRecord> {
-  const cache = new Map<number, CandidateRecord>();
-  if (!existsSync(cachePath)) return cache;
-  for (const line of readFileSync(cachePath, "utf8").split("\n")) {
-    if (line.length === 0) continue;
-    const record = JSON.parse(line) as CandidateRecord;
-    if (record.version === candidateRecordVersion) {
-      cache.set(record.index, record);
-    }
-  }
-  return cache;
-}
-
-async function runChunk(
-  indices: readonly number[],
-): Promise<CandidateRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      indices.join(","),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for candidates ${indices.join(",")}`);
-  }
-  return output
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as CandidateRecord);
-}
-
-function quantile(sorted: readonly number[], q: number): number {
-  if (sorted.length === 0) return Number.NaN;
-  const position = (sorted.length - 1) * q;
-  const lower = Math.floor(position);
-  const upper = Math.min(lower + 1, sorted.length - 1);
-  return (
-    sorted[lower]! + (sorted[upper]! - sorted[lower]!) * (position - lower)
+  return new Map(
+    resumeJsonLines<CandidateRecord>(cachePath)
+      .filter(({ version }) => version === candidateRecordVersion)
+      .map((record) => [record.index, record]),
   );
 }
 
@@ -296,7 +240,7 @@ function describeDistribution(values: readonly number[]): string {
   if (values.length === 0) return "-";
   const sorted = [...values].sort((left, right) => left - right);
   const format = (value: number) => String(Math.round(value * 100) / 100);
-  return `${format(quantile(sorted, 0.1))}/${format(quantile(sorted, 0.5))}/${format(quantile(sorted, 0.9))} (${format(sorted[0]!)}〜${format(sorted.at(-1)!)})`;
+  return `${format(interpolatedQuantile(sorted, 0.1))}/${format(interpolatedQuantile(sorted, 0.5))}/${format(interpolatedQuantile(sorted, 0.9))} (${format(sorted[0]!)}〜${format(sorted.at(-1)!)})`;
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
@@ -306,27 +250,6 @@ function formatCounts(values: readonly (string | number)[]): string {
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
     .map(([value, count]) => `${value}:${count}`)
     .join(" ");
-}
-
-function formatPoolJson(
-  levels: Record<NurikabeDifficulty, readonly NurikabeProblemPoolEntry[]>,
-): string {
-  const lines = [
-    "{",
-    `  "generatorVersion": "${NURIKABE_GENERATOR_VERSION}",`,
-    '  "levels": {',
-  ];
-  difficultyLevels.forEach(({ id }, levelIndex) => {
-    lines.push(`    "${id}": [`);
-    levels[id].forEach((entry, index) => {
-      lines.push(
-        `      ${JSON.stringify(entry)}${index < levels[id].length - 1 ? "," : ""}`,
-      );
-    });
-    lines.push(`    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`);
-  });
-  lines.push("  }", "}", "");
-  return lines.join("\n");
 }
 
 function describeSize(json: string): string {
@@ -365,7 +288,7 @@ function describeSupply(selection: Selection, perLevel: number): string[] {
       .map(({ milliseconds }) => milliseconds)
       .sort((a, b) => a - b);
     report.push(
-      `  ${size}×${size}: ${records.length}候補 / 1候補 ms p50 ${Math.round(quantile(sorted, 0.5))} p95 ${Math.round(quantile(sorted, 0.95))} / ${formatCounts(records.map(({ outcome }) => outcome))}`,
+      `  ${size}×${size}: ${records.length}候補 / 1候補 ms p50 ${Math.round(interpolatedQuantile(sorted, 0.5))} p95 ${Math.round(interpolatedQuantile(sorted, 0.95))} / ${formatCounts(records.map(({ outcome }) => outcome))}`,
     );
   }
   report.push(
@@ -375,10 +298,10 @@ function describeSupply(selection: Selection, perLevel: number): string[] {
 }
 
 async function runGenerate(): Promise<void> {
-  const perLevel = readInteger("per-level", 1, defaultPerLevel);
-  const jobs = readInteger("jobs", 1, defaultJobs);
+  const perLevel = options.readInteger("per-level", 1, defaultPerLevel);
+  const jobs = options.readInteger("jobs", 1, defaultJobs);
   const cachePath =
-    readOption("cache") ??
+    options.read("cache") ??
     path.join(tmpdir(), "nurikabe-problem-pool", "candidates.jsonl");
   mkdirSync(path.dirname(cachePath), { recursive: true });
   const cache = readCache(cachePath);
@@ -400,11 +323,8 @@ async function runGenerate(): Promise<void> {
         continue;
       }
       for (const index of chunk) inFlight.add(index);
-      const records = await runChunk(chunk);
-      appendFileSync(
-        cachePath,
-        records.map((record) => `${JSON.stringify(record)}\n`).join(""),
-      );
+      const records = await workers.runInOneProcess("evaluateCandidate", chunk);
+      appendJsonLines(cachePath, records);
       for (const record of records) {
         cache.set(record.index, record);
         inFlight.delete(record.index);
@@ -423,7 +343,10 @@ async function runGenerate(): Promise<void> {
   for (const { id } of difficultyLevels) {
     levels[id] = selection.levels[id].map(({ entry }) => entry!);
   }
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(
+    { generatorVersion: NURIKABE_GENERATOR_VERSION },
+    levels,
+  );
   writeFileSync(outputPath, json);
   console.log(
     [
@@ -448,11 +371,15 @@ type VerifiedProblem = {
   naive: { solvedShare: number; undoMedian: number } | null;
 };
 
-function verifyProblem(
-  difficulty: NurikabeDifficulty,
-  index: number,
-  naivePerLevel: number,
-): VerifiedProblem {
+function verifyProblem({
+  difficulty,
+  index,
+  naivePerLevel,
+}: {
+  difficulty: NurikabeDifficulty;
+  index: number;
+  naivePerLevel: number;
+}): VerifiedProblem {
   const entry = listNurikabePoolEntries(difficulty)[index]!;
   const { problem, workload } = toNurikabePooledProblem(entry);
   const clues = problem.clues.filter((clue) => clue !== null);
@@ -493,7 +420,7 @@ function verifyProblem(
     naive = {
       solvedShare:
         runs.filter(({ solved }) => solved).length / naiveRunCountPerProblem,
-      undoMedian: quantile(undoCounts, 0.5),
+      undoMedian: interpolatedQuantile(undoCounts, 0.5),
     };
   }
   return {
@@ -512,57 +439,10 @@ function verifyProblem(
   };
 }
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [jobIndex, jobCount, naivePerLevel] = args.map(Number);
-  let position = 0;
-  for (const { id: difficulty } of difficultyLevels) {
-    listNurikabePoolEntries(difficulty).forEach((_, index) => {
-      if (position % jobCount! === jobIndex) {
-        console.log(
-          JSON.stringify(verifyProblem(difficulty, index, naivePerLevel!)),
-        );
-      }
-      position += 1;
-    });
-  }
-}
-
-function spearman(xs: readonly number[], ys: readonly number[]): number {
-  function rank(values: readonly number[]): number[] {
-    const order = values
-      .map((value, index) => ({ value, index }))
-      .sort((left, right) => left.value - right.value);
-    const ranks = new Array<number>(values.length).fill(0);
-    for (let start = 0; start < order.length; ) {
-      let end = start;
-      while (
-        end + 1 < order.length &&
-        order[end + 1]!.value === order[start]!.value
-      )
-        end += 1;
-      for (let position = start; position <= end; position += 1) {
-        ranks[order[position]!.index] = (start + end) / 2;
-      }
-      start = end + 1;
-    }
-    return ranks;
-  }
-  const rx = rank(xs);
-  const ry = rank(ys);
-  const mean = (values: number[]) =>
-    values.reduce((sum, value) => sum + value, 0) / values.length;
-  const mx = mean(rx);
-  const my = mean(ry);
-  let numerator = 0;
-  let sx = 0;
-  let sy = 0;
-  rx.forEach((value, index) => {
-    numerator += (value - mx) * (ry[index]! - my);
-    sx += (value - mx) ** 2;
-    sy += (ry[index]! - my) ** 2;
-  });
-  return numerator / Math.sqrt(sx * sy);
-}
+const workers = defineWorkers(import.meta.url, {
+  evaluateCandidate,
+  verifyProblem,
+});
 
 function describeVerified(results: readonly VerifiedProblem[]): string[] {
   const report: string[] = [];
@@ -654,7 +534,7 @@ function describeVerified(results: readonly VerifiedProblem[]): string[] {
             .filter(({ width }) => width === size)
             .map(({ features }) => features?.hardRoundCount ?? 0)
             .sort((a, b) => a - b);
-          return `${size}×${size} ${quantile(values, 0.5)}（${values.length}問）`;
+          return `${size}×${size} ${interpolatedQuantile(values, 0.5)}（${values.length}問）`;
         })
         .join("、")}`,
     );
@@ -672,11 +552,11 @@ function describeVerified(results: readonly VerifiedProblem[]): string[] {
   const levelNumbers = results.map(({ difficulty }) => Number(difficulty));
   report.push(
     `数字の 1 の割合: ${((ones / clueTotal) * 100).toFixed(1)}%`,
-    `盤の一辺とレベルの順位相関: ${spearman(
+    `盤の一辺とレベルの順位相関: ${correlateRanks(
       results.map(({ width }) => width),
       levelNumbers,
     ).toFixed(3)}`,
-    `決める空白の数とレベルの順位相関: ${spearman(
+    `決める空白の数とレベルの順位相関: ${correlateRanks(
       results.map(({ features }) => features?.initialUnknownCount ?? 0),
       levelNumbers,
     ).toFixed(3)}`,
@@ -696,38 +576,25 @@ function measureSelection(): string {
   durations.sort((left, right) => left - right);
   const mean =
     durations.reduce((sum, duration) => sum + duration, 0) / durations.length;
-  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${quantile(durations, 0.99).toFixed(3)}ms`;
+  return `選択+復元 ${durations.length}回: mean=${mean.toFixed(3)}ms p99=${interpolatedQuantile(durations, 0.99).toFixed(3)}ms`;
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readInteger("jobs", 1, defaultJobs);
-  const naivePerLevel = readInteger("naive", 0, defaultNaivePerLevel);
+  const jobs = options.readInteger("jobs", 1, defaultJobs);
+  const naivePerLevel = options.readInteger("naive", 0, defaultNaivePerLevel);
   const startedAt = performance.now();
-  const outputs = await Promise.all(
-    Array.from({ length: jobs }, async (_, jobIndex) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          String(jobIndex),
-          String(jobs),
-          String(naivePerLevel),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`Verify worker ${jobIndex} failed`);
-      }
-      return output;
-    }),
+  const positions = difficultyLevels.flatMap(({ id }) =>
+    listNurikabePoolEntries(id).map((_, index) => ({
+      difficulty: id,
+      index,
+      naivePerLevel,
+    })),
   );
-  const results = outputs
-    .join("\n")
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as VerifiedProblem);
+  const results = await workers.runInProcesses(
+    "verifyProblem",
+    positions,
+    jobs,
+  );
   const failures = results.filter(({ failure }) => failure !== null);
 
   const symmetryKeys = new Set<string>();
@@ -783,7 +650,11 @@ async function runVerify(): Promise<void> {
     );
   }
   console.log(describeVerified(results).join("\n"));
-  console.log(describeSize(formatPoolJson(levels)));
+  console.log(
+    describeSize(
+      formatPoolJson({ generatorVersion: NURIKABE_GENERATOR_VERSION }, levels),
+    ),
+  );
   console.log(measureSelection());
   if (
     failures.length > 0 ||
@@ -794,14 +665,9 @@ async function runVerify(): Promise<void> {
     process.exitCode = 1;
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv[Bun.argv.indexOf("--worker") + 1]!.split(",").map(Number));
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runGenerate();

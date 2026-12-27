@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { difficultyLevels, parseDifficultyLevel } from "@/games/difficulty";
@@ -31,6 +25,9 @@ import {
   type ShuttleParkingProblem,
 } from "@/games/shuttle-parking/problem/problem";
 import type { ShuttleParkingProblemPool } from "@/games/shuttle-parking/problem/problem-pool";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 /** 版を変えた後に、前の版で調べた候補を使わないよう、版ごとに分ける。 */
 const defaultCacheDirectory = path.join(
@@ -57,21 +54,13 @@ Options:
   --batch <n>      1回に調べる候補の数 (default: 5000)。続きから作るときは変えない
   --verify         問題集を書かず、今の全問を調べ直す`;
 
+const options = readToolOptions(usage, {
+  values: ["cache", "jobs", "batch", "per-level", "level"],
+  flags: ["verify"],
+});
+
 type Candidate = { seed: string };
 type Batch = { first: number; count: number; candidates: Candidate[] };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index < 0 ? undefined : Bun.argv[index + 1];
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function restoreProblem(seed: string, size: number): ShuttleParkingProblem {
   return restoreShuttleParkingProblem({
@@ -93,11 +82,15 @@ function isOfferable(
   return assessment.status === "classified" && assessment.difficulty === level;
 }
 
-function analyzeBatch(
-  level: ShuttleParkingDifficulty,
-  first: number,
-  count: number,
-): Batch {
+function analyzeBatch({
+  level,
+  first,
+  count,
+}: {
+  level: ShuttleParkingDifficulty;
+  first: number;
+  count: number;
+}): Batch {
   const { generationProfile } = shuttleParkingDifficultyCriteria[level];
   const candidates: Candidate[] = [];
   for (let index = first; index < first + count; index += 1) {
@@ -117,6 +110,8 @@ function analyzeBatch(
   }
   return { first, count, candidates };
 }
+
+const workers = defineWorkers(import.meta.url, { analyzeBatch });
 
 /** 調べ終えた順によらず同じ問題を採るよう、候補の番号順に採る。 */
 class Selection {
@@ -175,41 +170,18 @@ function isSimilar(
   return countSharedShuttleParkingCars(problem, other) * 2 >= fewerCars;
 }
 
-async function runWorker(
-  level: ShuttleParkingDifficulty,
-  first: number,
-  count: number,
-): Promise<string> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      level,
-      String(first),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) throw new Error("Worker failed");
-  return output;
-}
-
 async function collect(
   level: ShuttleParkingDifficulty,
   perLevel: number,
 ): Promise<readonly string[]> {
-  const directory = readOption("cache") ?? defaultCacheDirectory;
-  const jobs = readPositiveInteger("jobs", 4);
-  const count = readPositiveInteger("batch", 5_000);
+  const directory = options.read("cache") ?? defaultCacheDirectory;
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const count = options.readPositiveInteger("batch", 5_000);
   mkdirSync(directory, { recursive: true });
   const cacheFile = path.join(directory, `level-${level}.jsonl`);
   const selection = new Selection(level);
-  if (existsSync(cacheFile)) {
-    for (const line of readFileSync(cacheFile, "utf8").split("\n")) {
-      if (line) selection.add(JSON.parse(line) as Batch);
-    }
+  for (const batch of resumeJsonLines<Batch>(cacheFile)) {
+    selection.add(batch);
   }
   let next = selection.analyzedEnd;
   async function work(): Promise<void> {
@@ -217,9 +189,9 @@ async function collect(
       while (selection.has(next)) next += count;
       const first = next;
       next += count;
-      const line = await runWorker(level, first, count);
-      appendFileSync(cacheFile, line);
-      selection.add(JSON.parse(line) as Batch);
+      const batch = await workers.run("analyzeBatch", { level, first, count });
+      appendJsonLines(cacheFile, [batch]);
+      selection.add(batch);
       console.error(
         `level ${level}: ${selection.seeds.length}/${perLevel} (候補 ${selection.analyzedEnd})`,
       );
@@ -230,9 +202,9 @@ async function collect(
 }
 
 async function generate(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", 500);
-  if (Bun.argv.includes("--level")) {
-    const onlyLevel = parseDifficultyLevel(readOption("level"));
+  const perLevel = options.readPositiveInteger("per-level", 500);
+  if (options.has("level")) {
+    const onlyLevel = parseDifficultyLevel(options.read("level"));
     if (!onlyLevel) throw new Error("--level must be 1 to 5");
     await collect(onlyLevel, perLevel);
     return;
@@ -282,23 +254,9 @@ function verify(): void {
     console.log(`level ${id}: ${problems.length} problems verified`);
   }
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  const [level, first, count] = Bun.argv.slice(
-    Bun.argv.indexOf("--worker") + 1,
-  );
-  console.log(
-    JSON.stringify(
-      analyzeBatch(
-        level as ShuttleParkingDifficulty,
-        Number(first),
-        Number(count),
-      ),
-    ),
-  );
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verify();
 } else {
   await generate();

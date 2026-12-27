@@ -52,6 +52,11 @@ import {
 } from "@/games/bridges/puzzle/board";
 import { calculateBridgesSpeedFullScoreMs } from "@/games/bridges/score";
 import { difficultyLevels } from "@/games/difficulty";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 
@@ -326,6 +331,11 @@ Options:
                    レベル・分析結果・同型と島の配置の重複と近さと seed の重複・流れと始まりと指紋の上限・札の割合・
                    JSON の大きさ・選択時間を確かめる`;
 
+const options = readToolOptions(usage, {
+  values: ["per-level", "budget", "jobs", "cache-dir"],
+  flags: ["verify"],
+});
+
 const outputPath = new URL(
   "../../frontend/src/games/bridges/problem/problem-pool.json",
   import.meta.url,
@@ -348,19 +358,6 @@ type Candidate = {
   tags: BridgesProblemTag[];
   quality: number;
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function conditionKeyOf({
   size,
@@ -407,10 +404,13 @@ function toPoolEntry(
   ];
 }
 
-function evaluateCandidate(
-  conditions: BridgesGenerationConditions,
-  candidateIndex: number,
-): Candidate {
+function evaluateCandidate({
+  conditions,
+  candidateIndex,
+}: {
+  conditions: BridgesGenerationConditions;
+  candidateIndex: number;
+}): Candidate {
   const started = performance.now();
   const identity = createBridgesProblemIdentity(conditions, candidateIndex);
   let generated: ReturnType<typeof generateBridgesProblem>;
@@ -477,20 +477,6 @@ function evaluateCandidate(
   };
 }
 
-/** `--worker` で起動された子プロセス: 渡された生成条件と候補番号の範囲を順に調べ、1候補1行の JSON で書き出す。 */
-function runWorker(argument: string): void {
-  const jobs = JSON.parse(argument) as {
-    conditions: BridgesGenerationConditions;
-    start: number;
-    count: number;
-  }[];
-  for (const { conditions, start, count } of jobs) {
-    for (let index = start; index < start + count; index += 1) {
-      console.log(JSON.stringify(evaluateCandidate(conditions, index)));
-    }
-  }
-}
-
 type CandidateJob = {
   conditionIndex: number;
   conditions: BridgesGenerationConditions;
@@ -498,73 +484,28 @@ type CandidateJob = {
   count: number;
 };
 
-/** 並列数によって採用順が変わらないようにする。 */
 async function evaluateInParallel(
   jobs: readonly CandidateJob[],
   jobCount: number,
 ): Promise<Map<number, Candidate[]>> {
-  const pieces = jobs.flatMap((job) =>
-    Array.from({ length: job.count }, (_, offset) => ({
-      ...job,
-      start: job.start + offset,
-      count: 1,
+  const pieces = jobs.flatMap(({ conditionIndex, conditions, start, count }) =>
+    Array.from({ length: count }, (_, offset) => ({
+      conditionIndex,
+      conditions,
+      candidateIndex: start + offset,
     })),
   );
-  const shards = Array.from({ length: jobCount }, (_, shard) =>
-    pieces.filter((_, index) => index % jobCount === shard),
-  ).filter((shard) => shard.length > 0);
-  const outputs = await Promise.all(
-    shards.map(async (shard) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--worker",
-          JSON.stringify(
-            shard.map(({ conditions, start, count }) => ({
-              conditions,
-              start,
-              count,
-            })),
-          ),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error("A candidate worker failed");
-      }
-      return output
-        .trim()
-        .split("\n")
-        .filter((line) => line.length > 0)
-        .map((line) => JSON.parse(line) as Candidate);
-    }),
+  const candidates = await workers.runInProcesses(
+    "evaluateCandidate",
+    pieces.map(({ conditions, candidateIndex }) => ({
+      conditions,
+      candidateIndex,
+    })),
+    jobCount,
   );
-  const byCondition = new Map<number, Candidate[]>();
-  const conditionIndexOf = new Map(
-    jobs.map((job) => [conditionKeyOf(job.conditions), job.conditionIndex]),
-  );
-  for (const candidate of outputs.flat()) {
-    const conditionIndex = conditionIndexOf.get(
-      conditionKeyOf(candidate.conditions),
-    )!;
-    const list = byCondition.get(conditionIndex) ?? [];
-    list.push(candidate);
-    byCondition.set(conditionIndex, list);
-  }
-  for (const list of byCondition.values()) {
-    list.sort((left, right) => left.candidateIndex - right.candidateIndex);
-  }
-  return byCondition;
-}
-
-function quantile(sorted: readonly number[], ratio: number): number {
-  const position = (sorted.length - 1) * ratio;
-  const lower = Math.floor(position);
-  const upper = Math.min(lower + 1, sorted.length - 1);
-  return (
-    sorted[lower]! + (sorted[upper]! - sorted[lower]!) * (position - lower)
+  return Map.groupBy(
+    candidates,
+    (_, position) => pieces[position]!.conditionIndex,
   );
 }
 
@@ -574,30 +515,14 @@ function describeDistribution(values: readonly number[], digits = 0): string {
   }
   const sorted = [...values].sort((left, right) => left - right);
   return [0, 0.1, 0.5, 0.9, 1]
-    .map((ratio) => quantile(sorted, ratio).toFixed(digits))
+    .map((ratio) => interpolatedQuantile(sorted, ratio).toFixed(digits))
     .join(" / ");
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string | number, number>();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) => String(left).localeCompare(String(right)))
+  return countOccurrences(values)
     .map(([value, count]) => `${value}:${count}`)
     .join(" ");
-}
-
-function formatPoolJson(
-  levels: Record<BridgesDifficulty, readonly BridgesProblemPoolEntry[]>,
-): string {
-  const levelLines = difficultyLevels.map(({ id }, index) => {
-    const entries = levels[id].map((entry) => `      ${JSON.stringify(entry)}`);
-    const separator = index === difficultyLevels.length - 1 ? "" : ",";
-    return `    "${id}": [\n${entries.join(",\n")}\n    ]${separator}`;
-  });
-  return `{\n  "generatorVersion": ${JSON.stringify(BRIDGES_GENERATOR_VERSION)},\n  "levels": {\n${levelLines.join("\n")}\n  }\n}\n`;
 }
 
 function describeSize(json: string): string {
@@ -1054,11 +979,11 @@ function readCachedSelection(
 }
 
 async function runMain(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const budget = readPositiveInteger("budget", defaultBudget);
-  const jobCount = readPositiveInteger("jobs", defaultJobCount);
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const budget = options.readPositiveInteger("budget", defaultBudget);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
   const started = performance.now();
-  const cacheDirectory = readOption("cache-dir");
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
@@ -1088,7 +1013,10 @@ async function runMain(): Promise<void> {
     levels[id] = selection.entries;
     selections.push({ id, selection });
   }
-  const json = formatPoolJson(levels);
+  const json = formatPoolJson(
+    { generatorVersion: BRIDGES_GENERATOR_VERSION },
+    levels,
+  );
   writeFileSync(outputPath, json);
 
   console.log(
@@ -1097,7 +1025,7 @@ async function runMain(): Promise<void> {
   for (const { id, selection } of selections) {
     const times = [...selection.milliseconds].sort((a, b) => a - b);
     console.log(
-      `L${id}: 候補 ${selection.candidateCount}・採用率 ${((selection.entries.length / selection.candidateCount) * 100).toFixed(1)}%・1候補 p50 ${quantile(times, 0.5).toFixed(1)}ms p95 ${quantile(times, 0.95).toFixed(1)}ms・内訳 ${formatCounts(
+      `L${id}: 候補 ${selection.candidateCount}・採用率 ${((selection.entries.length / selection.candidateCount) * 100).toFixed(1)}%・1候補 p50 ${interpolatedQuantile(times, 0.5).toFixed(1)}ms p95 ${interpolatedQuantile(times, 0.95).toFixed(1)}ms・内訳 ${formatCounts(
         [...selection.outcomes].flatMap(([outcome, count]) =>
           Array.from({ length: count }, () => outcome),
         ),
@@ -1116,10 +1044,13 @@ type VerifyFailure = {
   reason: string;
 };
 
-function verifyEntry(
-  difficulty: BridgesDifficulty,
-  entry: BridgesProblemPoolEntry,
-): { reason: string | null; tags: BridgesProblemTag[] } {
+function verifyEntry({
+  difficulty,
+  entry,
+}: {
+  difficulty: BridgesDifficulty;
+  entry: BridgesProblemPoolEntry;
+}): { reason: string | null; tags: BridgesProblemTag[] } {
   const pooled = toBridgesPooledProblem(entry);
   const regenerated = generateBridgesProblem(pooled.identity);
   if (
@@ -1158,6 +1089,11 @@ function verifyEntry(
   return { reason: null, tags: listTags(analysis) };
 }
 
+const workers = defineWorkers(import.meta.url, {
+  evaluateCandidate,
+  verifyEntry,
+});
+
 function measureSelection(): string {
   const started = performance.now();
   const count = 2_000;
@@ -1170,69 +1106,33 @@ function measureSelection(): string {
 
 type VerifiedEntry = { reason: string | null; tags: BridgesProblemTag[] };
 
-/** `--verify-worker` で起動された子プロセス: 渡された難易度と番号の問題を確かめ、1問1行の JSON で書き出す。 */
-function runVerifyWorker(argument: string): void {
-  const targets = JSON.parse(argument) as [BridgesDifficulty, number][];
-  for (const [difficulty, index] of targets) {
-    const entry = listBridgesPoolEntries(difficulty)[index]!;
-    console.log(
-      JSON.stringify([difficulty, index, verifyEntry(difficulty, entry)]),
-    );
-  }
-}
-
-/** 問題集の全問の確かめ（`verifyEntry`）を `jobCount` 個の子プロセスに分けて走らせる。 */
 async function verifyInParallel(
   jobCount: number,
 ): Promise<Map<string, VerifiedEntry>> {
   const targets = difficultyLevels.flatMap(({ id }) =>
-    listBridgesPoolEntries(id).map((_, index): [BridgesDifficulty, number] => [
-      id,
+    listBridgesPoolEntries(id).map((entry, index) => ({
+      difficulty: id,
       index,
-    ]),
+      entry,
+    })),
   );
-  const shards = Array.from({ length: jobCount }, (_, shard) =>
-    targets.filter((_, index) => index % jobCount === shard),
-  ).filter((shard) => shard.length > 0);
-  const outputs = await Promise.all(
-    shards.map(async (shard) => {
-      const worker = Bun.spawn(
-        [
-          process.execPath,
-          Bun.fileURLToPath(import.meta.url),
-          "--verify-worker",
-          JSON.stringify(shard),
-        ],
-        { stdout: "pipe", stderr: "inherit" },
-      );
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error("A verify worker failed");
-      }
-      return output
-        .trim()
-        .split("\n")
-        .filter((line) => line.length > 0)
-        .map(
-          (line) =>
-            JSON.parse(line) as [BridgesDifficulty, number, VerifiedEntry],
-        );
-    }),
+  const verified = await workers.runInProcesses(
+    "verifyEntry",
+    targets.map(({ difficulty, entry }) => ({ difficulty, entry })),
+    jobCount,
   );
   return new Map(
-    outputs
-      .flat()
-      .map(([difficulty, index, verified]) => [
-        `${difficulty}:${index}`,
-        verified,
-      ]),
+    targets.map(({ difficulty, index }, position) => [
+      `${difficulty}:${index}`,
+      verified[position]!,
+    ]),
   );
 }
 
 async function runVerify(): Promise<void> {
   const started = performance.now();
   const verified = await verifyInParallel(
-    readPositiveInteger("jobs", defaultJobCount),
+    options.readPositiveInteger("jobs", defaultJobCount),
   );
   const failures: VerifyFailure[] = [];
   const keys = new Map<string, string>();
@@ -1367,14 +1267,9 @@ async function runVerify(): Promise<void> {
   }
   console.log("\n不一致 0");
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--verify-worker")) {
-  runVerifyWorker(Bun.argv[Bun.argv.indexOf("--verify-worker") + 1]!);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv[Bun.argv.indexOf("--worker") + 1]!);
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await runVerify();
 } else {
   await runMain();

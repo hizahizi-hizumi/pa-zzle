@@ -31,6 +31,26 @@ import {
   type SlidePuzzleBoard,
   type SlidePuzzleBoardSize,
 } from "@/games/slide-puzzle/puzzle/state";
+import { readToolOptions } from "../toolkit/options";
+import {
+  correlateRanks,
+  nearestQuantile,
+  sortAscending,
+} from "../toolkit/statistics";
+
+const usage = `Usage: bun run --cwd problem-pools analyze slide-puzzle [options]
+
+崩す手数ごとに問題集の候補と同じ系列の盤面を作り、最短手数・遠回り・局所的に進めたときの解けやすさの分布と、同梱の問題集の分布を出す。
+
+Options:
+  --size <n>          候補を作る盤面の一辺 3・4・5 (default: 4)
+  --per-scramble <n>  崩す手数ごとの候補数 (default: 300)
+  --pool-only         候補を作らず、同梱の問題集だけを調べる`;
+
+const options = readToolOptions(usage, {
+  values: ["size", "per-scramble"],
+  flags: ["pool-only"],
+});
 
 // 5×5 は撹拌 80 手を超えると最短手数を求められない候補が増える（難易度再設計調査 §4.3）。
 const corpusScrambleLengthsByBoardSize: Record<
@@ -62,8 +82,7 @@ type Sample = SlidePuzzleDifficultyFeatures & {
 };
 
 function readBoardSize(): SlidePuzzleBoardSize {
-  const index = Bun.argv.indexOf("--size");
-  const value = index >= 0 ? Number(Bun.argv[index + 1]) : 4;
+  const value = options.readPositiveInteger("size", 4);
   if (!isSlidePuzzleBoardSize(value)) {
     throw new RangeError("--size must be 3, 4 or 5");
   }
@@ -79,23 +98,10 @@ function corpusSeedOf(
   return `sp${boardSize}-${scrambleLength}-${index}`;
 }
 
-function readOption(name: string, fallback: number): number {
-  const index = Bun.argv.indexOf(`--${name}`);
-  const value = index >= 0 ? Number(Bun.argv[index + 1]) : fallback;
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
-function quantile(values: readonly number[], ratio: number): number {
-  const sorted = [...values].sort((left, right) => left - right);
-  return sorted[Math.round(ratio * (sorted.length - 1))] ?? Number.NaN;
-}
-
 function summarize(values: readonly number[]): string {
+  const sorted = sortAscending(values);
   return [0, 0.25, 0.5, 0.75, 1]
-    .map((ratio) => quantile(values, ratio))
+    .map((ratio) => nearestQuantile(sorted, ratio))
     .join(" / ");
 }
 
@@ -103,39 +109,8 @@ function mean(values: readonly number[]): number {
   return values.reduce((total, value) => total + value, 0) / values.length;
 }
 
-function ranks(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((left, right) => left.value - right.value);
-  const result = new Array<number>(values.length).fill(0);
-  for (let start = 0; start < order.length; ) {
-    let end = start;
-    while (order[end + 1]?.value === order[start]?.value) {
-      end += 1;
-    }
-    for (let position = start; position <= end; position += 1) {
-      result[order[position]?.index ?? 0] = (start + end) / 2;
-    }
-    start = end + 1;
-  }
-  return result;
-}
-
 function spearman(left: readonly number[], right: readonly number[]): string {
-  const leftRanks = ranks(left);
-  const rightRanks = ranks(right);
-  const leftMean = mean(leftRanks);
-  const rightMean = mean(rightRanks);
-  let covariance = 0;
-  let leftVariance = 0;
-  let rightVariance = 0;
-  for (const [index, leftRank] of leftRanks.entries()) {
-    const rightRank = rightRanks[index] ?? 0;
-    covariance += (leftRank - leftMean) * (rightRank - rightMean);
-    leftVariance += (leftRank - leftMean) ** 2;
-    rightVariance += (rightRank - rightMean) ** 2;
-  }
-  return (covariance / Math.sqrt(leftVariance * rightVariance)).toFixed(2);
+  return correlateRanks(left, right).toFixed(2);
 }
 
 /**
@@ -521,12 +496,12 @@ function printPoolReport() {
     console.log(`\`\`\`text\n${formatBoard(sample.board)}\n\`\`\`\n`);
   }
   for (const { id, samples } of levels) {
-    const detour = quantile(
-      samples.map((sample) => sample.detourMoveCount),
+    const detour = nearestQuantile(
+      sortAscending(samples.map((sample) => sample.detourMoveCount)),
       0.5,
     );
-    const optimal = quantile(
-      samples.map((sample) => sample.optimalMoveCount),
+    const optimal = nearestQuantile(
+      sortAscending(samples.map((sample) => sample.optimalMoveCount)),
       0.5,
     );
     describe(
@@ -568,12 +543,14 @@ function printPoolReport() {
         sample.boardSize === boardSize &&
         sample.detourMoveCount === lowerDetour + 1,
     );
-    const sharedOptimal = quantile(
-      lowerSide
-        .map((sample) => sample.optimalMoveCount)
-        .filter((optimal) =>
-          upperSide.some((sample) => sample.optimalMoveCount === optimal),
-        ),
+    const sharedOptimal = nearestQuantile(
+      sortAscending(
+        lowerSide
+          .map((sample) => sample.optimalMoveCount)
+          .filter((optimal) =>
+            upperSide.some((sample) => sample.optimalMoveCount === optimal),
+          ),
+      ),
       0.5,
     );
     const title = `境界 ${boardSize}×${boardSize} 遠回り ${lowerDetour}|${lowerDetour + 1}（最短 ${sharedOptimal} 手）`;
@@ -646,7 +623,7 @@ function printAllStateReport() {
   );
 }
 
-if (!Bun.argv.includes("--pool-only")) {
+if (!options.has("pool-only")) {
   const boardSize = readBoardSize();
   const countOptimalMoves = createSlidePuzzleOptimalMoveCounter(boardSize, {
     nodeLimit: boardSize === 5 ? fiveByFiveNodeLimit : undefined,
@@ -659,7 +636,7 @@ if (!Bun.argv.includes("--pool-only")) {
     boardSize,
     analyzeCorpus(
       boardSize,
-      readOption("per-scramble", 300),
+      options.readPositiveInteger("per-scramble", 300),
       countOptimalMoves,
     ),
   );

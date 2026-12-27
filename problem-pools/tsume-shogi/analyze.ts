@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessTsumeShogiDifficulty,
@@ -25,6 +25,12 @@ import {
   type TsumeShogiGenerationConditions,
   type TsumeShogiProblem,
 } from "@/games/tsume-shogi/problem/problem";
+import { countOccurrences } from "../toolkit/counts";
+import { formatCsv } from "../toolkit/csv";
+import { readJsonLines, writeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools analyze tsume-shogi --output <path-prefix> [options]
 
@@ -39,6 +45,10 @@ Options:
   --jobs <n>             並列ワーカー数 (default: 4)
   --input <path>         生成スクリプトの --details の JSONL（sfen・mainLine・seed を持つ行）を分析する
   --output <path-prefix> <path-prefix>.jsonl と <path-prefix>.csv へ出力する`;
+
+const options = readToolOptions(usage, {
+  values: ["input", "conditions", "seeds", "output", "jobs"],
+});
 
 type CorpusTask =
   | {
@@ -70,19 +80,6 @@ const proofOfConceptMedians = {
   "5": { rootChecks: 9, deepDecoyCount: 7 },
 } as const;
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function listDefaultConditions(): TsumeShogiGenerationConditions[] {
   const conditions: TsumeShogiGenerationConditions[] = [
     { plies: 3 },
@@ -101,13 +98,17 @@ function listDefaultConditions(): TsumeShogiGenerationConditions[] {
   ];
 }
 
+type InputRow = {
+  seed?: string;
+  sfen: string;
+  plies?: number;
+  mainLine: string[];
+};
+
 function createTasks(): CorpusTask[] {
-  const inputPath = readOption("input");
+  const inputPath = options.read("input");
   if (inputPath !== undefined) {
-    return readFileSync(inputPath, "utf8")
-      .split("\n")
-      .filter((line) => line.trim().length > 0)
-      .map((line) => JSON.parse(line))
+    return readJsonLines<InputRow>(inputPath)
       .filter((row) => typeof row.sfen === "string" && row.plies !== 1)
       .map((row) => ({
         kind: "input",
@@ -116,12 +117,12 @@ function createTasks(): CorpusTask[] {
         mainLine: row.mainLine,
       }));
   }
-  const conditionSpec = readOption("conditions");
+  const conditionSpec = options.read("conditions");
   const conditions =
     conditionSpec === undefined
       ? listDefaultConditions()
       : conditionSpec.split(";").map(parseTsumeShogiGenerationConditionsText);
-  const seeds = readPositiveInteger("seeds", 40);
+  const seeds = options.readPositiveInteger("seeds", 40);
   return conditions.flatMap((condition) =>
     Array.from({ length: seeds }, (_, index) => ({
       kind: "generate" as const,
@@ -205,6 +206,8 @@ function runTask(task: CorpusTask): CorpusRecord {
   }
 }
 
+const workers = defineWorkers(import.meta.url, { runTask });
+
 function featuresOf(record: CorpusRecord): TsumeShogiDifficultyFeatures | null {
   return record.analysis?.status === "analyzed"
     ? record.analysis.features
@@ -252,21 +255,6 @@ function flattenRecord(record: CorpusRecord): FlatRecord {
   };
 }
 
-function toCsv(rows: readonly FlatRecord[]): string {
-  const columns = Object.keys(rows[0] ?? {});
-  function escapeCsv(value: string | number | null): string {
-    const text = value === null ? "" : String(value);
-    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  }
-  return `${[columns.join(","), ...rows.map((row) => columns.map((column) => escapeCsv(row[column] ?? null)).join(","))].join("\n")}\n`;
-}
-
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function median(values: readonly number[]): number | null {
   if (values.length === 0) {
     return null;
@@ -283,18 +271,11 @@ function describeDistribution(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  return `p50=${quantile(sorted, 0.5).toFixed(0)} p90=${quantile(sorted, 0.9).toFixed(0)} p99=${quantile(sorted, 0.99).toFixed(0)} max=${sorted.at(-1)!.toFixed(0)}`;
+  return `p50=${exceedingQuantile(sorted, 0.5).toFixed(0)} p90=${exceedingQuantile(sorted, 0.9).toFixed(0)} p99=${exceedingQuantile(sorted, 0.99).toFixed(0)} max=${sorted.at(-1)!.toFixed(0)}`;
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, undefined, { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
 }
@@ -381,73 +362,25 @@ function printFeatureDistributions(records: readonly CorpusRecord[]): void {
   }
 }
 
-function sliceJobTasks(
-  tasks: readonly CorpusTask[],
-  jobIndex: number,
-  jobCount: number,
-): CorpusTask[] {
-  return tasks.filter((_, index) => index % jobCount === jobIndex);
-}
-
-function runWorker(jobIndex: number, jobCount: number): void {
-  for (const task of sliceJobTasks(createTasks(), jobIndex, jobCount)) {
-    console.log(JSON.stringify(runTask(task)));
-  }
-}
-
-async function runJobInWorker(
-  jobIndex: number,
-  jobCount: number,
-): Promise<CorpusRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      ...Bun.argv.slice(2),
-      "--worker",
-      String(jobIndex),
-      String(jobCount),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker ${jobIndex} failed`);
-  }
-  return output
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as CorpusRecord);
-}
-
 async function runMain(): Promise<void> {
-  const outputPrefix = readOption("output");
+  const outputPrefix = options.read("output");
   if (outputPrefix === undefined) {
     console.log(usage);
     process.exitCode = 1;
     return;
   }
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const startedAt = performance.now();
   const records = (
-    await Promise.all(
-      Array.from({ length: jobs }, (_, jobIndex) =>
-        runJobInWorker(jobIndex, jobs),
-      ),
-    )
-  )
-    .flat()
-    .sort(
-      (left, right) =>
-        left.condition.localeCompare(right.condition) ||
-        left.seed.localeCompare(right.seed, undefined, { numeric: true }),
-    );
-
-  writeFileSync(
-    `${outputPrefix}.jsonl`,
-    `${records.map((record) => JSON.stringify(record)).join("\n")}\n`,
+    await workers.runInProcesses("runTask", createTasks(), jobs)
+  ).sort(
+    (left, right) =>
+      left.condition.localeCompare(right.condition) ||
+      left.seed.localeCompare(right.seed, undefined, { numeric: true }),
   );
-  writeFileSync(`${outputPrefix}.csv`, toCsv(records.map(flattenRecord)));
+
+  writeJsonLines(`${outputPrefix}.jsonl`, records);
+  writeFileSync(`${outputPrefix}.csv`, formatCsv(records.map(flattenRecord)));
 
   printConditionSummary(records);
   printLevelFeatures(records);
@@ -457,15 +390,8 @@ async function runMain(): Promise<void> {
     `\n全体: ${records.length}候補 ${((performance.now() - startedAt) / 1000).toFixed(1)}s (wall, jobs=${jobs})`,
   );
 }
-
-const workerIndex = Bun.argv.indexOf("--worker");
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (workerIndex >= 0) {
-  runWorker(
-    Number(Bun.argv[workerIndex + 1]),
-    Number(Bun.argv[workerIndex + 2]),
-  );
+if (isWorkerProcess()) {
+  await workers.serve();
 } else {
   await runMain();
 }

@@ -1,5 +1,5 @@
 /** Issue #405 の難易度設計調査。 */
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import {
   listParkingJamDifficultyCandidateConditions,
   listParkingJamProblemPoolCandidateConditions,
@@ -22,6 +22,13 @@ import {
   createProblemSeededRandom,
   shuffleProblemValues,
 } from "@/games/problem-seed";
+import { appendJsonLines, readJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import {
+  correlateRanks,
+  exceedingQuantile,
+  sortAscending,
+} from "../toolkit/statistics";
 import {
   analyzeParkingJamBoardStudyFeatures,
   analyzeParkingJamStudyFeatures,
@@ -50,24 +57,31 @@ Commands:
             --in <file>[,<file>...]
   supply    現行供給（candidate-space-v1 と同じ候補順・試行数）で、分類案の各レベルを要求したときの
             供給成功率と時間を測る
-            --plan <id> (default D) --seeds <n> (default 40) --levels 1,2,3,4,5
+            --plan <id> (default T3) --seeds <n> (default 40) --levels 1,2,3,4,5
             --profiles <n> (default 72) --attempts <n> (default 2) --space current|targeted
   pick      corpus から分類案の代表・境界・異常問題を選び、盤面図・特徴・伏せ字の遊び比べリストを出力する
-            --in <file>[,<file>...] --plan <id> (default D)
+            --in <file>[,<file>...] --plan <id> (default T3)
   show      identity の JSON（1行1件）を読み、盤面図と特徴を出力する
-            --in <file> --plan <id> (default D)`;
+            --in <file> --plan <id> (default T3)
+  decoy     corpus の問題に出口を足した盤面を作り、必要な手順のつながりが変わらないかを確かめて JSONL へ書く
+            --in <file>[,<file>...] --out <file> --seed-limit <n> (default 20)`;
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 0)
-    throw new RangeError(`--${name} must be a non-negative integer`);
-  return value;
-}
+const options = readToolOptions(usage, {
+  takesCommand: true,
+  values: [
+    "out",
+    "seeds",
+    "shard",
+    "shards",
+    "attempts",
+    "space",
+    "in",
+    "plan",
+    "profiles",
+    "levels",
+    "seed-limit",
+  ],
+});
 
 /**
  * 現行 216 条件の外側で、依存の深い問題が現れやすいかを確かめる拡張候補。
@@ -148,13 +162,13 @@ type AnalyzedRecord = CorpusRecord & {
 };
 
 function runCorpus(): void {
-  const out = readOption("out");
+  const out = options.read("out");
   if (!out) throw new Error(usage);
-  const seeds = readInteger("seeds", 20);
-  const shard = readInteger("shard", 0);
-  const shards = Math.max(1, readInteger("shards", 1));
-  const attempts = Math.max(1, readInteger("attempts", 2));
-  const space = readOption("space") ?? "current";
+  const seeds = options.readInteger("seeds", 0, 20);
+  const shard = options.readInteger("shard", 0, 0);
+  const shards = Math.max(1, options.readInteger("shards", 0, 1));
+  const attempts = Math.max(1, options.readInteger("attempts", 0, 2));
+  const space = options.read("space") ?? "current";
   const conditions =
     space === "extended"
       ? listExtendedConditions()
@@ -195,18 +209,13 @@ function runCorpus(): void {
           features: null,
         };
       }
-      appendFileSync(out, `${JSON.stringify(record)}\n`);
+      appendJsonLines(out, [record]);
     }
   }
 }
 
 function readRecords(paths: string): CorpusRecord[] {
-  return paths.split(",").flatMap((path) =>
-    readFileSync(path, "utf8")
-      .split("\n")
-      .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line) as CorpusRecord),
-  );
+  return paths.split(",").flatMap((path) => readJsonLines<CorpusRecord>(path));
 }
 
 function isAnalyzed(record: CorpusRecord): record is AnalyzedRecord {
@@ -215,14 +224,8 @@ function isAnalyzed(record: CorpusRecord): record is AnalyzedRecord {
 
 // ---- 統計 ----
 
-function sortedNumbers(values: readonly number[]): number[] {
-  return [...values].sort((left, right) => left - right);
-}
-
 function quantileOf(sorted: readonly number[], ratio: number): number {
-  return (
-    sorted[Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))] ?? 0
-  );
+  return sorted.length === 0 ? 0 : exceedingQuantile(sorted, ratio);
 }
 
 function formatNumber(value: number): string {
@@ -232,12 +235,12 @@ function formatNumber(value: number): string {
 function median(values: readonly number[]): string {
   return values.length === 0
     ? "-"
-    : formatNumber(quantileOf(sortedNumbers(values), 0.5));
+    : formatNumber(quantileOf(sortAscending(values), 0.5));
 }
 
 function quartiles(values: readonly number[]): string {
   if (values.length === 0) return "-";
-  const sorted = sortedNumbers(values);
+  const sorted = sortAscending(values);
   return `${formatNumber(quantileOf(sorted, 0.5))} (${formatNumber(quantileOf(sorted, 0.25))}–${formatNumber(quantileOf(sorted, 0.75))}, ${formatNumber(sorted[0] ?? 0)}–${formatNumber(sorted.at(-1) ?? 0)})`;
 }
 
@@ -245,49 +248,9 @@ function percent(count: number, total: number): string {
   return total === 0 ? "-" : `${((count / total) * 100).toFixed(1)}%`;
 }
 
-function rank(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((left, right) => left.value - right.value);
-  const ranks = new Array<number>(values.length).fill(0);
-  let start = 0;
-  while (start < order.length) {
-    let end = start;
-    while (
-      end + 1 < order.length &&
-      order[end + 1]?.value === order[start]?.value
-    )
-      end += 1;
-    for (let position = start; position <= end; position += 1) {
-      const entry = order[position];
-      if (entry) ranks[entry.index] = (start + end) / 2;
-    }
-    start = end + 1;
-  }
-  return ranks;
-}
-
-function pearson(x: readonly number[], y: readonly number[]): number {
-  const count = x.length;
-  const meanX = x.reduce((total, value) => total + value, 0) / count;
-  const meanY = y.reduce((total, value) => total + value, 0) / count;
-  let covariance = 0;
-  let varianceX = 0;
-  let varianceY = 0;
-  for (let index = 0; index < count; index += 1) {
-    const dx = (x[index] ?? 0) - meanX;
-    const dy = (y[index] ?? 0) - meanY;
-    covariance += dx * dy;
-    varianceX += dx * dx;
-    varianceY += dy * dy;
-  }
-  return varianceX === 0 || varianceY === 0
-    ? 0
-    : covariance / Math.sqrt(varianceX * varianceY);
-}
-
+/** 順位相関。どちらかが1種類の値しか持たなければ、関係なしとして 0 にする。 */
 function spearman(x: readonly number[], y: readonly number[]): number {
-  return pearson(rank(x), rank(y));
+  return correlateRanks(x, y) || 0;
 }
 
 /** 2つのカテゴリ変数の関連の強さ（0〜1）。 */
@@ -888,12 +851,12 @@ function printTransformYield(
 }
 
 function runReport(): void {
-  const input = readOption("in");
+  const input = options.read("in");
   if (!input) throw new Error(usage);
   const records = readRecords(input);
   const allAnalyzed = records.filter(isAnalyzed);
   const analyzed = allAnalyzed.filter((record) => !record.variant);
-  const milliseconds = sortedNumbers(
+  const milliseconds = sortAscending(
     records.map((record) => record.milliseconds),
   );
   console.log(
@@ -1017,12 +980,12 @@ function supplyOnce(
 }
 
 function runSupply(): void {
-  const plan = findStudyPlan(readOption("plan") ?? "T3");
-  const seeds = readInteger("seeds", 40);
-  const profiles = readInteger("profiles", 72);
-  const attempts = Math.max(1, readInteger("attempts", 2));
-  const space = readOption("space") ?? "current";
-  const levels = (readOption("levels") ?? "1,2,3,4,5")
+  const plan = findStudyPlan(options.read("plan") ?? "T3");
+  const seeds = options.readInteger("seeds", 0, 40);
+  const profiles = options.readInteger("profiles", 0, 72);
+  const attempts = Math.max(1, options.readInteger("attempts", 0, 2));
+  const space = options.read("space") ?? "current";
+  const levels = (options.read("levels") ?? "1,2,3,4,5")
     .split(",")
     .map((value) => Number(value));
   console.log(
@@ -1045,8 +1008,8 @@ function runSupply(): void {
           attempts,
         ),
       );
-    const times = sortedNumbers(results.map((result) => result.milliseconds));
-    const candidates = sortedNumbers(
+    const times = sortAscending(results.map((result) => result.milliseconds));
+    const candidates = sortAscending(
       results.map((result) => result.candidateCount),
     );
     const supplied = results.filter((result) => result.identity !== null);
@@ -1382,21 +1345,18 @@ function printPicked(picked: readonly PickedProblem[], plan: StudyPlan): void {
 }
 
 function runPick(): void {
-  const input = readOption("in");
+  const input = options.read("in");
   if (!input) throw new Error(usage);
-  const plan = findStudyPlan(readOption("plan") ?? "T3");
+  const plan = findStudyPlan(options.read("plan") ?? "T3");
   const records = readRecords(input).filter(isAnalyzed);
   printPicked(pickProblems(records, plan), plan);
 }
 
 function runShow(): void {
-  const input = readOption("in");
+  const input = options.read("in");
   if (!input) throw new Error(usage);
-  const plan = findStudyPlan(readOption("plan") ?? "T3");
-  const identities = readFileSync(input, "utf8")
-    .split("\n")
-    .filter((line) => line.trim().length > 0)
-    .map((line) => JSON.parse(line) as ParkingJamProblemIdentity);
+  const plan = findStudyPlan(options.read("plan") ?? "T3");
+  const identities = readJsonLines<ParkingJamProblemIdentity>(input);
   for (const identity of identities) {
     const generated = restoreParkingJamProblem(identity);
     const features = analyzeParkingJamStudyFeatures(generated);
@@ -1411,10 +1371,10 @@ function runShow(): void {
 // ---- decoy ----
 
 function runDecoy(): void {
-  const input = readOption("in");
-  const out = readOption("out");
+  const input = options.read("in");
+  const out = options.read("out");
   if (!input || !out) throw new Error(usage);
-  const seedLimit = readInteger("seed-limit", 20);
+  const seedLimit = options.readInteger("seed-limit", 0, 20);
   writeFileSync(out, "");
   for (const record of readRecords(input).filter(isAnalyzed)) {
     if (record.variant) continue;
@@ -1455,7 +1415,7 @@ function runDecoy(): void {
         board: variantBoard,
         variant,
       };
-      appendFileSync(out, `${JSON.stringify(variantRecord)}\n`);
+      appendJsonLines(out, [variantRecord]);
     }
   }
 }
@@ -1468,6 +1428,6 @@ const commands: Record<string, () => void> = {
   show: runShow,
   decoy: runDecoy,
 };
-const command = commands[Bun.argv[2] ?? ""];
+const command = commands[options.command ?? ""];
 if (command) command();
 else console.log(usage);

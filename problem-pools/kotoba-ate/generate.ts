@@ -1,6 +1,5 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   findKotobaAteLevel,
@@ -33,6 +32,7 @@ import {
   type ProblemRandom,
   shuffleProblemValues,
 } from "@/games/problem-seed";
+import { readToolOptions } from "../toolkit/options";
 
 const PER_LEVEL = 200;
 
@@ -51,6 +51,8 @@ const usage = `Usage: bun run --cwd problem-pools generate kotoba-ate [--verify]
 レベルは、言葉の文字数と開ける文字の場所だけで決まる。
 
   --verify  生成せず、同梱の問題集の全問を確かめ直し、分布を出す`;
+
+const options = readToolOptions(usage, { flags: ["verify"] });
 
 const poolPath = fileURLToPath(
   new URL(
@@ -276,12 +278,7 @@ function verify(): void {
   console.log(`全${answers.length}問を確かめ直し、合わないものは無い`);
 }
 
-const { values: options } = parseArgs({
-  options: { verify: { type: "boolean" }, help: { type: "boolean" } },
-});
-if (options.help) {
-  console.log(usage);
-} else if (options.verify) {
+if (options.has("verify")) {
   verify();
 } else {
   generate();

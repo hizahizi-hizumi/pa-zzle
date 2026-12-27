@@ -10,7 +10,5 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    // CI はテストを分けて流す。テストファイルが分ける数より少ないと、この指定が無ければ失敗する。
-    passWithNoTests: true,
   },
 });

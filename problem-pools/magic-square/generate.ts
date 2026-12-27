@@ -1,12 +1,7 @@
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createProblemId } from "@pa-zzle/shared/problem-id";
-import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
+import { difficultyLevels } from "@/games/difficulty";
 import {
   assessMagicSquareDifficulty,
   MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION,
@@ -57,6 +52,10 @@ import {
   canSelectMagicSquareProblemById,
   selectMagicSquareProblemForDifficulty,
 } from "@/games/magic-square/problem-selection";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const defaultJobCount = 1;
@@ -82,6 +81,11 @@ Options:
   --verify         生成せず、同梱の問題集の全問を identity から作り直し、答えを数え直し、分析・分類し直して、
                    レベルと作業の量の一致を確かめる。規則（例の魔方陣・同じ問題・4×4 の答えの向き違い・近い問題）と、
                    件数・盤面の内訳・並び・選び方・JSON の大きさは、問題集の全問の組から数え直す`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "batch", "cache", "out", "levels"],
+  flags: ["verify"],
+});
 
 const defaultOutputPath = new URL(
   "../../frontend/src/games/magic-square/problem/problem-pool.json",
@@ -196,23 +200,7 @@ type CandidateRecord = {
   classification: CandidateClassification | null;
 };
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
-function generateRecord(
-  conditions: MagicSquareCandidateConditions,
-  index: number,
-): CandidateRecord {
+function generateRecord({ conditions, index }: Job): CandidateRecord {
   if (conditions.size === 4) {
     // 4×4 の答えは全部の魔方陣から選ぶ。数え上げは1プロセスで1回なので、時間に入れない。
     listAllMagicSquares4();
@@ -234,10 +222,13 @@ function generateRecord(
   };
 }
 
-function classifyGivens(
-  size: number,
-  givens: MagicSquareGrid,
-): CandidateClassification {
+function classifyGivens({
+  size,
+  givens,
+}: {
+  size: number;
+  givens: MagicSquareGrid;
+}): CandidateClassification {
   const started = performance.now();
   const analysis = analyzeMagicSquareDifficulty(size, givens);
   const assessment = assessMagicSquareDifficulty(analysis);
@@ -264,83 +255,14 @@ function classifyGivens(
   };
 }
 
-type WorkerTask =
-  | {
-      kind: "generate";
-      jobs: { conditions: MagicSquareCandidateConditions; index: number }[];
-    }
-  | { kind: "classify"; jobs: { id: string; size: number; givens: number[] }[] }
-  | {
-      kind: "verify";
-      jobs: {
-        difficulty: MagicSquareDifficulty;
-        entry: MagicSquareProblemPoolEntry;
-      }[];
-    };
-
-/** `--worker` で起動された子プロセス: 標準入力で渡された仕事を順に行い、1件1行の JSON で書き出す。 */
-async function runWorker(): Promise<void> {
-  const task = JSON.parse(await Bun.stdin.text()) as WorkerTask;
-  if (task.kind === "generate") {
-    for (const { conditions, index } of task.jobs) {
-      console.log(JSON.stringify(generateRecord(conditions, index)));
-    }
-  } else if (task.kind === "classify") {
-    for (const { id, size, givens } of task.jobs) {
-      console.log(
-        JSON.stringify({ id, classification: classifyGivens(size, givens) }),
-      );
-    }
-  } else {
-    for (const { difficulty, entry } of task.jobs) {
-      console.log(JSON.stringify(verifyEntry(difficulty, entry)));
-    }
-  }
-}
-
-/** 引数長の上限を超える仕事も渡せるよう、標準入力を使う。 */
-async function runInWorkers<Job, Output>(
-  kind: WorkerTask["kind"],
-  jobs: readonly Job[],
-  jobCount: number,
-): Promise<Output[]> {
-  const shards = Array.from({ length: jobCount }, (_, shard) =>
-    jobs.filter((_, index) => index % jobCount === shard),
-  ).filter((shard) => shard.length > 0);
-  const outputs = await Promise.all(
-    shards.map(async (shard) => {
-      const worker = Bun.spawn(
-        [process.execPath, Bun.fileURLToPath(import.meta.url), "--worker"],
-        { stdin: "pipe", stdout: "pipe", stderr: "inherit" },
-      );
-      worker.stdin.write(JSON.stringify({ kind, jobs: shard }));
-      await worker.stdin.end();
-      const output = await new Response(worker.stdout).text();
-      if ((await worker.exited) !== 0) {
-        throw new Error(`A ${kind} worker failed`);
-      }
-      return output
-        .trim()
-        .split("\n")
-        .filter((line) => line.length > 0)
-        .map((line) => JSON.parse(line) as Output);
-    }),
-  );
-  return outputs.flat();
-}
-
 class CandidateCache {
   readonly records = new Map<string, CandidateRecord>();
 
   constructor(private readonly path: string | undefined) {
-    if (path === undefined || !existsSync(path)) {
+    if (path === undefined) {
       return;
     }
-    for (const line of readFileSync(path, "utf8").split("\n")) {
-      if (line.length === 0) {
-        continue;
-      }
-      const record = JSON.parse(line) as CandidateRecord;
+    for (const record of resumeJsonLines<CandidateRecord>(path)) {
       if (record.version === candidateRecordVersion) {
         this.records.set(record.id, record);
       }
@@ -350,7 +272,7 @@ class CandidateCache {
   add(record: CandidateRecord): void {
     this.records.set(record.id, record);
     if (this.path !== undefined) {
-      appendFileSync(this.path, `${JSON.stringify(record)}\n`);
+      appendJsonLines(this.path, [record]);
     }
   }
 }
@@ -374,16 +296,8 @@ async function ensureGenerated(
   const records = [
     ...missing
       .filter(({ conditions }) => conditions.finish.kind !== "polish")
-      .map(({ conditions, index }) => generateRecord(conditions, index)),
-    ...(jobCount === 1 || polished.length === 0
-      ? polished.map(({ conditions, index }) =>
-          generateRecord(conditions, index),
-        )
-      : await runInWorkers<Job, CandidateRecord>(
-          "generate",
-          polished,
-          jobCount,
-        )),
+      .map(generateRecord),
+    ...(await workers.runInProcesses("generateRecord", polished, jobCount)),
   ];
   for (const record of records) {
     cache.add(record);
@@ -401,27 +315,20 @@ async function ensureClassified(
   if (missing.length === 0) {
     return;
   }
-  const results =
-    jobCount === 1
-      ? missing.map(({ id, conditions, givens }) => ({
-          id,
-          classification: classifyGivens(conditions.size, givens),
-        }))
-      : await runInWorkers<
-          { id: string; size: number; givens: number[] },
-          { id: string; classification: CandidateClassification }
-        >(
-          "classify",
-          missing.map(({ id, conditions, givens }) => ({
-            id,
-            size: conditions.size,
-            givens,
-          })),
-          jobCount,
-        );
-  for (const { id, classification } of results) {
-    cache.add({ ...cache.records.get(id)!, classification });
-  }
+  const classifications = await workers.runInProcesses(
+    "classifyGivens",
+    missing.map(({ conditions, givens }) => ({
+      size: conditions.size,
+      givens,
+    })),
+    jobCount,
+  );
+  missing.forEach(({ id }, index) => {
+    cache.add({
+      ...cache.records.get(id)!,
+      classification: classifications[index]!,
+    });
+  });
 }
 
 /**
@@ -607,27 +514,13 @@ function toPoolEntry(
 function formatPool(
   levels: Record<MagicSquareDifficulty, readonly MagicSquareProblemPoolEntry[]>,
 ): string {
-  const levelLines = difficultyLevels.map(({ id }, levelIndex) => {
-    const entries = levels[id].map(
-      (entry, index) =>
-        `      ${JSON.stringify(entry)}${index + 1 < levels[id].length ? "," : ""}`,
-    );
-    return [
-      `    "${id}": [`,
-      ...entries,
-      `    ]${levelIndex + 1 < difficultyLevels.length ? "," : ""}`,
-    ].join("\n");
-  });
-  return [
-    "{",
-    `  "generatorVersion": ${JSON.stringify(MAGIC_SQUARE_GENERATOR_VERSION)},`,
-    `  "difficultyModelVersion": ${JSON.stringify(MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION)},`,
-    '  "levels": {',
-    ...levelLines,
-    "  }",
-    "}",
-    "",
-  ].join("\n");
+  return formatPoolJson(
+    {
+      generatorVersion: MAGIC_SQUARE_GENERATOR_VERSION,
+      difficultyModelVersion: MAGIC_SQUARE_DIFFICULTY_MODEL_VERSION,
+    },
+    levels,
+  );
 }
 
 function quantiles(values: readonly number[]): string {
@@ -751,13 +644,13 @@ function printStatistics(
 }
 
 async function generatePool(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobCount = readPositiveInteger("jobs", defaultJobCount);
-  const batch = readPositiveInteger("batch", defaultBatch);
-  const cache = new CandidateCache(readOption("cache"));
-  const outputPath = readOption("out") ?? defaultOutputPath;
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
+  const batch = options.readPositiveInteger("batch", defaultBatch);
+  const cache = new CandidateCache(options.read("cache"));
+  const outputPath = options.read("out") ?? defaultOutputPath;
   const startedAt = performance.now();
-  const targetLevels = (readOption("levels") ?? "1,2,3,4,5")
+  const targetLevels = (options.read("levels") ?? "1,2,3,4,5")
     .split(",")
     .map((level) => {
       const found = difficultyLevels.find(({ id }) => id === level);
@@ -797,10 +690,13 @@ type EntryVerification = {
 };
 
 /** 生成時の途中結果や候補記録を信用せず、独立に検証する。 */
-function verifyEntry(
-  difficulty: MagicSquareDifficulty,
-  entry: MagicSquareProblemPoolEntry,
-): EntryVerification {
+function verifyEntry({
+  difficulty,
+  entry,
+}: {
+  difficulty: MagicSquareDifficulty;
+  entry: MagicSquareProblemPoolEntry;
+}): EntryVerification {
   const started = performance.now();
   const problems: string[] = [];
   const restored = restoreMagicSquarePoolEntry(entry);
@@ -850,6 +746,12 @@ function verifyEntry(
     milliseconds: performance.now() - started,
   };
 }
+
+const workers = defineWorkers(import.meta.url, {
+  generateRecord,
+  classifyGivens,
+  verifyEntry,
+});
 
 /** 問題集の全問の組から、規則・件数・盤面の内訳・並び・選び方を数え直す。 */
 function verifyPoolRules(
@@ -976,21 +878,15 @@ function measureSelectionMs(): number {
 }
 
 async function verifyPool(): Promise<void> {
-  const jobCount = readPositiveInteger("jobs", defaultJobCount);
+  const jobCount = options.readPositiveInteger("jobs", defaultJobCount);
   const startedAt = performance.now();
   const jobs = difficultyLevels.flatMap(({ id }) =>
     listMagicSquarePoolEntries(id).map((entry) => ({ difficulty: id, entry })),
   );
-  const verifications =
-    jobCount === 1
-      ? jobs.map(({ difficulty, entry }) => verifyEntry(difficulty, entry))
-      : await runInWorkers<
-          { difficulty: DifficultyLevel; entry: MagicSquareProblemPoolEntry },
-          EntryVerification
-        >("verify", jobs, jobCount);
-  const order = new Map(jobs.map(({ entry }, index) => [entry[0], index]));
-  verifications.sort(
-    (left, right) => order.get(left.seed)! - order.get(right.seed)!,
+  const verifications = await workers.runInProcesses(
+    "verifyEntry",
+    jobs,
+    jobCount,
   );
   const entryProblems = verifications.flatMap(
     ({ difficulty, seed, problems }) =>
@@ -1011,12 +907,9 @@ async function verifyPool(): Promise<void> {
   );
   process.exitCode = entryProblems.length + poolProblems.length === 0 ? 0 : 1;
 }
-
-if (Bun.argv.includes("--worker")) {
-  await runWorker();
-} else if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   await verifyPool();
 } else {
   await generatePool();

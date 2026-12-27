@@ -1,9 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import {
   assessSolitaireDifficulty,
@@ -42,9 +37,18 @@ import {
   type SolitaireProblemPool,
   type SolitaireProblemPoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
+import { countOccurrences } from "../toolkit/counts";
+import {
+  appendJsonLines,
+  readJsonLinesInProgress,
+  resumeJsonLines,
+} from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { correlateEnoughRanks, exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
-function formatUsage(): string {
-  return `Usage: bun run --cwd problem-pools generate solitaire --cache <path> [options]
+const usage = `Usage: bun run --cwd problem-pools generate solitaire --cache <path> [options]
 
 候補番号 0, 1, 2, … の順に配り、段 T（素朴な解き方の網）を求める。段 T で分類が決まらない候補だけ、解けるかを確かめ、
 読むモデルで罠を調べて分類する。各レベルに分類された候補を候補番号の順に先頭から採る。採る問題はワーカー数に依存しない。
@@ -64,7 +68,11 @@ Options:
   --verify               問題集を書かず、今の問題集の全問を最初から分析し直してレベルを確かめ、解き筋を見つけ直して
                          遊ぶ画面の規則で1手ずつ打ち直し、作業の量を数え直す。件数・候補番号の順・重複も確かめる
   --level <id>           --verify で、このレベルの問題だけを分析し直す（件数・順・重複は全レベルで確かめる）`;
-}
+
+const options = readToolOptions(usage, {
+  values: ["cache", "per-level", "jobs", "batch", "stop-after", "level"],
+  flags: ["verify", "refresh-work", "stats"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/solitaire/problem/problem-pool.json",
@@ -100,10 +108,13 @@ function dealCandidate(candidate: number): SolitaireProblem {
   ).problem;
 }
 
-function analyzeCandidate(
-  candidate: number,
-  skippedTiers: ReadonlySet<SolitaireNaturalTier>,
-): CandidateRecord {
+function analyzeCandidate({
+  candidate,
+  skippedTiers,
+}: {
+  candidate: number;
+  skippedTiers: readonly SolitaireNaturalTier[];
+}): CandidateRecord {
   const problem = dealCandidate(candidate);
   const startedAt = performance.now();
   const play = analyzeNaturalPlay(problem);
@@ -135,7 +146,7 @@ function analyzeCandidate(
       seconds: seconds(naturalAt, naturalAt),
     };
   }
-  if (skippedTiers.has(natural.tiers.full!)) {
+  if (skippedTiers.includes(natural.tiers.full!)) {
     return {
       ...base,
       stage: "skipped",
@@ -178,53 +189,19 @@ function analyzeCandidate(
   };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [candidates, skipped] = args;
-  const skippedTiers = new Set(
-    (skipped ?? "")
-      .split(",")
-      .filter(Boolean)
-      .map((tier) => Number(tier) as SolitaireNaturalTier),
-  );
-  for (const candidate of candidates!.split(",").map(Number)) {
-    console.log(JSON.stringify(analyzeCandidate(candidate, skippedTiers)));
-  }
-}
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function readCachePath(): string {
-  const path = readOption("cache");
+  const path = options.read("cache");
   if (!path) {
-    throw new Error(`--cache is required\n\n${formatUsage()}`);
+    throw new Error(`--cache is required\n\n${usage}`);
   }
   return path;
 }
 
-function readCache(path: string): Map<number, CandidateRecord> {
-  const records = new Map<number, CandidateRecord>();
-  if (!existsSync(path)) {
-    return records;
-  }
-  for (const line of readFileSync(path, "utf8").split("\n")) {
-    if (line.trim().length === 0) {
-      continue;
-    }
-    const record = JSON.parse(line) as CandidateRecord;
-    records.set(record.candidate, record);
-  }
-  return records;
+/** 同じ候補の記録が2つあれば、後のものを使う。 */
+function indexByCandidate(
+  records: readonly CandidateRecord[],
+): Map<number, CandidateRecord> {
+  return new Map(records.map((record) => [record.candidate, record]));
 }
 
 /** 旧記録の作業量をA5の検査に混ぜない。 */
@@ -307,47 +284,6 @@ function selectPool(
   return levelIds.every((id) => levels[id].length === perLevel) ? levels : null;
 }
 
-async function runBatch(
-  candidates: readonly number[],
-  skippedTiers: readonly SolitaireNaturalTier[],
-  onRecord: (line: string) => void,
-): Promise<void> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      candidates.join(","),
-      skippedTiers.join(","),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const decoder = new TextDecoder();
-  let buffer = "";
-  for await (const chunk of worker.stdout) {
-    buffer += decoder.decode(chunk, { stream: true });
-    const lines = buffer.split("\n");
-    buffer = lines.pop()!;
-    for (const line of lines) {
-      if (line.trim().length > 0) {
-        onRecord(line);
-      }
-    }
-  }
-  if (buffer.trim().length > 0) {
-    onRecord(buffer);
-  }
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for candidates ${candidates.join(",")}`);
-  }
-}
-
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function describeDistribution(values: readonly number[]): string {
   if (values.length === 0) {
     return "-";
@@ -356,7 +292,7 @@ function describeDistribution(values: readonly number[]): string {
   function format(value: number): string {
     return String(Number(value.toFixed(2)));
   }
-  return `min=${format(sorted[0]!)} p10=${format(quantile(sorted, 0.1))} median=${format(quantile(sorted, 0.5))} p90=${format(quantile(sorted, 0.9))} p99=${format(quantile(sorted, 0.99))} max=${format(sorted.at(-1)!)}`;
+  return `min=${format(sorted[0]!)} p10=${format(exceedingQuantile(sorted, 0.1))} median=${format(exceedingQuantile(sorted, 0.5))} p90=${format(exceedingQuantile(sorted, 0.9))} p99=${format(exceedingQuantile(sorted, 0.99))} max=${format(sorted.at(-1)!)}`;
 }
 
 function formatShare(count: number, total: number): string {
@@ -396,60 +332,7 @@ function countBy<T>(
   values: readonly T[],
   key: (value: T) => string,
 ): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(key(value), (counts.get(key(value)) ?? 0) + 1);
-  }
-  return new Map(
-    [...counts].sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    ),
-  );
-}
-
-function rank(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((left, right) => left.value - right.value);
-  const ranks = new Array<number>(values.length);
-  for (let start = 0; start < order.length; ) {
-    let end = start;
-    while (
-      end + 1 < order.length &&
-      order[end + 1]!.value === order[start]!.value
-    ) {
-      end += 1;
-    }
-    for (let position = start; position <= end; position += 1) {
-      ranks[order[position]!.index] = (start + end) / 2;
-    }
-    start = end + 1;
-  }
-  return ranks;
-}
-
-/** 順位相関（同じ値は平均の順位）。 */
-function spearman(
-  left: readonly number[],
-  right: readonly number[],
-): number | null {
-  if (left.length < 3) {
-    return null;
-  }
-  const a = rank(left);
-  const b = rank(right);
-  const mean = (a.length - 1) / 2;
-  let covariance = 0;
-  let varianceA = 0;
-  let varianceB = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    covariance += (a[index]! - mean) * (b[index]! - mean);
-    varianceA += (a[index]! - mean) ** 2;
-    varianceB += (b[index]! - mean) ** 2;
-  }
-  return varianceA === 0 || varianceB === 0
-    ? null
-    : covariance / Math.sqrt(varianceA * varianceB);
+  return new Map(countOccurrences(values.map(key), { numeric: true }));
 }
 
 function describeWork(
@@ -491,7 +374,7 @@ function describeWork(
       continue;
     }
     const band = solitaireLevelCriteria[id].trapBand;
-    const correlation = spearman(
+    const correlation = correlateEnoughRanks(
       items.map(({ work }) => work.depth),
       items.map(({ work }) => work.moves),
     );
@@ -555,7 +438,10 @@ function describeWork(
     const sortedMoves = items
       .map(({ work }) => work.moves)
       .sort((a, b) => a - b);
-    const cuts = [quantile(sortedMoves, 1 / 3), quantile(sortedMoves, 2 / 3)];
+    const cuts = [
+      exceedingQuantile(sortedMoves, 1 / 3),
+      exceedingQuantile(sortedMoves, 2 / 3),
+    ];
     const layers: readonly {
       label: string;
       test(moves: number): boolean;
@@ -752,27 +638,15 @@ function createPoolEntry(candidate: number): SolitaireProblemPoolEntry {
   return [candidate, measureSolitaireSolutionWorkload(solution).extraMoveCount];
 }
 
-function formatPoolJson(
-  levels: Record<SolitaireDifficulty, readonly SolitaireProblemPoolEntry[]>,
-): string {
-  const lines = levelIds.map(
-    (id, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(",\n")}\n    ]${levelIndex < levelIds.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "generatorVersion": ${JSON.stringify(SOLITAIRE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
-}
-
 async function runGenerate(): Promise<void> {
   const cachePath = readCachePath();
-  const perLevel = readPositiveInteger("per-level", 500);
-  const jobs = readPositiveInteger("jobs", 4);
-  const batchSize = readPositiveInteger("batch", 8);
+  const perLevel = options.readPositiveInteger("per-level", 500);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const batchSize = options.readPositiveInteger("batch", 8);
   const stopAfter = Number(
-    readOption("stop-after") ?? Number.POSITIVE_INFINITY,
+    options.read("stop-after") ?? Number.POSITIVE_INFINITY,
   );
-  const records = readCache(cachePath);
+  const records = indexByCandidate(resumeJsonLines(cachePath));
   const startedAt = performance.now();
   const known = [...records.keys()];
   const end = known.length === 0 ? 0 : Math.max(...known) + 1;
@@ -796,9 +670,8 @@ async function runGenerate(): Promise<void> {
     next += batchSize;
     return batch;
   }
-  function onRecord(line: string): void {
-    const record = JSON.parse(line) as CandidateRecord;
-    appendFileSync(cachePath, `${line}\n`);
+  function onRecord(record: CandidateRecord): void {
+    appendJsonLines(cachePath, [record]);
     records.set(record.candidate, record);
     added += 1;
     if (added % 200 === 0) {
@@ -815,9 +688,10 @@ async function runGenerate(): Promise<void> {
         if (batch.length === 0) {
           return;
         }
-        await runBatch(
-          batch,
-          listFilledTiers(records, batch[0]!, perLevel),
+        const skippedTiers = listFilledTiers(records, batch[0]!, perLevel);
+        await workers.runInOneProcess(
+          "analyzeCandidate",
+          batch.map((candidate) => ({ candidate, skippedTiers })),
           onRecord,
         );
       }
@@ -839,34 +713,35 @@ async function runGenerate(): Promise<void> {
   const entries = Object.fromEntries(
     levelIds.map((id) => [id, pool[id].map(createPoolEntry)]),
   ) as Record<SolitaireDifficulty, SolitaireProblemPoolEntry[]>;
-  writeFileSync(outputPath, formatPoolJson(entries));
+  writeFileSync(
+    outputPath,
+    formatPoolJson({ generatorVersion: SOLITAIRE_GENERATOR_VERSION }, entries),
+  );
   console.log(`問題集を書いた: ${Bun.fileURLToPath(outputPath)}`);
 }
 
 async function runRefreshWork(): Promise<void> {
   const cachePath = readCachePath();
-  const jobs = readPositiveInteger("jobs", 4);
-  const batchSize = readPositiveInteger("batch", 8);
-  const records = readCache(cachePath);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const batchSize = options.readPositiveInteger("batch", 8);
+  const records = indexByCandidate(resumeJsonLines(cachePath));
   const stale = [...records.values()]
     .filter((record) => !hasCurrentWork(record))
     .map(({ candidate }) => candidate)
     .sort((left, right) => left - right);
   const total = stale.length;
   const startedAt = performance.now();
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (
-        let batch = stale.splice(0, batchSize);
-        batch.length > 0;
-        batch = stale.splice(0, batchSize)
-      ) {
-        await runBatch(batch, [], (line) => {
-          appendFileSync(cachePath, `${line}\n`);
-        });
-      }
-    }),
+  const batches = Array.from(
+    { length: Math.ceil(total / batchSize) },
+    (_, part) => stale.slice(part * batchSize, (part + 1) * batchSize),
   );
+  await drainQueue(batches, jobs, async (batch) => {
+    await workers.runInOneProcess(
+      "analyzeCandidate",
+      batch.map((candidate) => ({ candidate, skippedTiers: [] })),
+      (record) => appendJsonLines(cachePath, [record]),
+    );
+  });
   console.log(
     `作業量を数え直した候補 ${total}（${((performance.now() - startedAt) / 1000).toFixed(0)}s, jobs=${jobs}）`,
   );
@@ -876,43 +751,52 @@ function readCurrentPool(): SolitaireProblemPool {
   return JSON.parse(readFileSync(outputPath, "utf8")) as SolitaireProblemPool;
 }
 
-function runVerifyWorker(args: readonly string[]): void {
-  const [difficulty, first, count] = args;
-  const entries = readCurrentPool().levels[difficulty as SolitaireDifficulty];
-  for (const entry of entries.slice(
-    Number(first),
-    Number(first) + Number(count),
-  )) {
-    const { problem } = restoreSolitairePoolEntry(entry);
-    const assessment = assessSolitaireDifficulty(
-      analyzeSolitaireDifficulty(problem),
-    );
-    const solution = findSolitaireSolution(problem);
-    const replayed =
-      solution !== null && replaySolitaireSolution(problem, solution);
-    const extraMoveCount =
-      solution && measureSolitaireSolutionWorkload(solution).extraMoveCount;
-    const ok =
-      replayed &&
-      extraMoveCount === entry[1] &&
-      assessment.status === "classified" &&
-      assessment.difficulty === difficulty;
-    const moveKinds = [...new Set(solution?.map(describeSolutionMove))];
-    const solutionLength =
-      solution?.filter(({ kind }) => kind !== "F").length ?? null;
-    console.log(
-      JSON.stringify({
-        entry,
-        ok,
-        replayed,
-        extraMoveCount,
-        assessment,
-        moveKinds,
-        solutionLength,
-      }),
-    );
-  }
+type VerifiedEntry = {
+  entry: SolitaireProblemPoolEntry;
+  ok: boolean;
+  replayed: boolean;
+  extraMoveCount: number | null;
+  assessment: SolitaireDifficultyAssessment;
+  moveKinds: string[];
+  solutionLength: number | null;
+};
+
+function verifyEntry({
+  difficulty,
+  entry,
+}: {
+  difficulty: SolitaireDifficulty;
+  entry: SolitaireProblemPoolEntry;
+}): VerifiedEntry {
+  const { problem } = restoreSolitairePoolEntry(entry);
+  const assessment = assessSolitaireDifficulty(
+    analyzeSolitaireDifficulty(problem),
+  );
+  const solution = findSolitaireSolution(problem);
+  const replayed =
+    solution !== null && replaySolitaireSolution(problem, solution);
+  const extraMoveCount =
+    solution && measureSolitaireSolutionWorkload(solution).extraMoveCount;
+  const ok =
+    replayed &&
+    extraMoveCount === entry[1] &&
+    assessment.status === "classified" &&
+    assessment.difficulty === difficulty;
+  return {
+    entry,
+    ok,
+    replayed,
+    extraMoveCount,
+    assessment,
+    moveKinds: [...new Set(solution?.map(describeSolutionMove))],
+    solutionLength: solution?.filter(({ kind }) => kind !== "F").length ?? null,
+  };
 }
+
+const workers = defineWorkers(import.meta.url, {
+  analyzeCandidate,
+  verifyEntry,
+});
 
 /** 件数・候補番号の順・レベルをまたぐ重なりと、同じ配り方の重複（候補番号が違っても配り方が同じもの）を確かめる。 */
 function checkPoolEntries(
@@ -955,9 +839,9 @@ function describeSolutionMove({ kind, from, chain }: ReadingMove): string {
 }
 
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
-  const perLevel = readPositiveInteger("per-level", 500);
-  const onlyLevel = readOption("level") as SolitaireDifficulty | undefined;
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const perLevel = options.readPositiveInteger("per-level", 500);
+  const onlyLevel = options.read("level") as SolitaireDifficulty | undefined;
   const pool = readCurrentPool();
   const startedAt = performance.now();
   const chunkSize = 25;
@@ -971,68 +855,51 @@ async function runVerify(): Promise<void> {
   const chunks = verifiedLevels.flatMap((id) =>
     Array.from(
       { length: Math.ceil(pool.levels[id].length / chunkSize) },
-      (_, part) => [id, part * chunkSize] as const,
+      (_, part) => ({ difficulty: id, first: part * chunkSize }),
     ),
   );
   let total = 0;
   const moveKindCounts = new Map<SolitaireDifficulty, Map<string, number>>();
   const solutionLengths = new Map<SolitaireDifficulty, number[]>();
   const extraMoveCounts = new Map<SolitaireDifficulty, number[]>();
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let chunk = chunks.shift(); chunk; chunk = chunks.shift()) {
-        const worker = Bun.spawn(
-          [
-            process.execPath,
-            Bun.fileURLToPath(import.meta.url),
-            "--verify-worker",
-            chunk[0],
-            String(chunk[1]),
-            String(chunkSize),
-          ],
-          { stdout: "pipe", stderr: "inherit" },
-        );
-        const output = await new Response(worker.stdout).text();
-        if ((await worker.exited) !== 0) {
-          failures.push(`L${chunk[0]} ${chunk[1]}〜: 検証のワーカーが失敗した`);
-          continue;
-        }
-        for (const line of output.trim().split("\n").filter(Boolean)) {
-          const result = JSON.parse(line) as {
-            entry: SolitaireProblemPoolEntry;
-            ok: boolean;
-            replayed: boolean;
-            extraMoveCount: number | null;
-            assessment: SolitaireDifficultyAssessment;
-            moveKinds: string[];
-            solutionLength: number | null;
-          };
-          total += 1;
-          const counts =
-            moveKindCounts.get(chunk[0]) ?? new Map<string, number>();
-          for (const kind of result.moveKinds) {
-            counts.set(kind, (counts.get(kind) ?? 0) + 1);
-          }
-          moveKindCounts.set(chunk[0], counts);
-          extraMoveCounts.set(chunk[0], [
-            ...(extraMoveCounts.get(chunk[0]) ?? []),
-            result.entry[1],
-          ]);
-          if (result.solutionLength !== null) {
-            solutionLengths.set(chunk[0], [
-              ...(solutionLengths.get(chunk[0]) ?? []),
-              result.solutionLength,
-            ]);
-          }
-          if (!result.ok) {
-            failures.push(
-              `L${chunk[0]} 候補 ${result.entry[0]}: 解き筋の打ち直し ${result.replayed ? "通った" : "通らない"}、作業の量 ${result.extraMoveCount}（問題集は ${result.entry[1]}）、${JSON.stringify(result.assessment)}`,
-            );
-          }
-        }
+  await drainQueue(chunks, jobs, async ({ difficulty, first }) => {
+    let results: VerifiedEntry[];
+    try {
+      results = await workers.runInOneProcess(
+        "verifyEntry",
+        pool.levels[difficulty]
+          .slice(first, first + chunkSize)
+          .map((entry) => ({ difficulty, entry })),
+      );
+    } catch {
+      failures.push(`L${difficulty} ${first}〜: 検証のワーカーが失敗した`);
+      return;
+    }
+    for (const result of results) {
+      total += 1;
+      const counts =
+        moveKindCounts.get(difficulty) ?? new Map<string, number>();
+      for (const kind of result.moveKinds) {
+        counts.set(kind, (counts.get(kind) ?? 0) + 1);
       }
-    }),
-  );
+      moveKindCounts.set(difficulty, counts);
+      extraMoveCounts.set(difficulty, [
+        ...(extraMoveCounts.get(difficulty) ?? []),
+        result.entry[1],
+      ]);
+      if (result.solutionLength !== null) {
+        solutionLengths.set(difficulty, [
+          ...(solutionLengths.get(difficulty) ?? []),
+          result.solutionLength,
+        ]);
+      }
+      if (!result.ok) {
+        failures.push(
+          `L${difficulty} 候補 ${result.entry[0]}: 解き筋の打ち直し ${result.replayed ? "通った" : "通らない"}、作業の量 ${result.extraMoveCount}（問題集は ${result.entry[1]}）、${JSON.stringify(result.assessment)}`,
+        );
+      }
+    }
+  });
   const expected = verifiedLevels.reduce(
     (sum, id) => sum + pool.levels[id].length,
     0,
@@ -1072,36 +939,23 @@ async function runVerify(): Promise<void> {
 }
 
 async function runMain(): Promise<void> {
-  if (Bun.argv.includes("--help")) {
-    console.log(formatUsage());
-    return;
-  }
-  if (Bun.argv.includes("--worker")) {
-    runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-    return;
-  }
-  if (Bun.argv.includes("--verify-worker")) {
-    runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-    return;
-  }
-  if (Bun.argv.includes("--verify")) {
+  if (options.has("verify")) {
     await runVerify();
-    return;
-  }
-  if (Bun.argv.includes("--refresh-work")) {
+  } else if (options.has("refresh-work")) {
     await runRefreshWork();
-    return;
-  }
-  if (Bun.argv.includes("--stats")) {
+  } else if (options.has("stats")) {
     console.log(
       describeRecords(
-        readCache(readCachePath()),
-        readPositiveInteger("per-level", 500),
+        indexByCandidate(readJsonLinesInProgress(readCachePath())),
+        options.readPositiveInteger("per-level", 500),
       ).join("\n"),
     );
-    return;
+  } else {
+    await runGenerate();
   }
-  await runGenerate();
 }
-
-await runMain();
+if (isWorkerProcess()) {
+  await workers.serve();
+} else {
+  await runMain();
+}

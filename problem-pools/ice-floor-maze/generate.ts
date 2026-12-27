@@ -4,6 +4,7 @@ import { difficultyLevels } from "@/games/difficulty";
 import {
   assessIceFloorMazeDifficulty,
   type IceFloorMazeDifficulty,
+  type IceFloorMazeDifficultyAssessment,
   type IceFloorMazeElementPattern,
   type IceFloorMazeTacticPattern,
   iceFloorMazeCommonConditions,
@@ -33,25 +34,11 @@ import {
   type IceFloorMazeProblemPoolEntry,
   restoreIceFloorMazePoolEntry,
 } from "@/games/ice-floor-maze/problem/problem-pool";
-
-function formatUsage(): string {
-  return `Usage: bun run --cwd problem-pools generate ice-floor-maze [options]
-
-レベルの基準（difficulty.ts）の挑戦の型ごとに生成条件を作り、seed の番号順に山登りで問題を作る。
-各生成条件の結果を seed の番号順に見て、そのレベルに分類され、同型が無い問題を採る。採る問題はワーカー数に依存しない。
-1つのレベルの生成条件が複数あるときは同じ数ずつ採り、生成条件を交互に並べる。
-
-Options:
-  --static-per-level <n>   氷と岩だけのレベル（1・2）の問題数 (default: 500)
-  --element-per-level <n>  要素のあるレベル（3〜5）の問題数 (default: 300)
-  --levels <list>          作り直すレベル（例: 3,4）。ほかのレベルは今の問題集のまま (default: すべて)
-  --search <list>          要素のあるレベルの山登りの止め方（例: 3=early,3-brittle-rock=full,5=patient）
-                           early は採用条件を満たした時点で打ち切り（1,000回で諦める）、patient は同じく打ち切るが
-                           最後まで諦めない、full は最後まで回す (default: ${formatSearchModes(defaultSearchModes)})
-  --jobs <n>               並列ワーカー数 (default: 4)
-  --compare <n>            問題集を書かず、要素のある各生成条件で n 回ずつ early と full を回して時間と難しさを比べる
-  --verify                 問題集を書かず、今の問題集の全問を分析し直してレベルと最少手数を確かめる`;
-}
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 const outputPath = new URL(
   "../../frontend/src/games/ice-floor-maze/problem/problem-pool.json",
@@ -82,6 +69,35 @@ const defaultSearchModes: SearchModes = {
   "4-sliding-block-thin-ice": "patient",
   "5": "patient",
 };
+
+const usage = `Usage: bun run --cwd problem-pools generate ice-floor-maze [options]
+
+レベルの基準（difficulty.ts）の挑戦の型ごとに生成条件を作り、seed の番号順に山登りで問題を作る。
+各生成条件の結果を seed の番号順に見て、そのレベルに分類され、同型が無い問題を採る。採る問題はワーカー数に依存しない。
+1つのレベルの生成条件が複数あるときは同じ数ずつ採り、生成条件を交互に並べる。
+
+Options:
+  --static-per-level <n>   氷と岩だけのレベル（1・2）の問題数 (default: 500)
+  --element-per-level <n>  要素のあるレベル（3〜5）の問題数 (default: 300)
+  --levels <list>          作り直すレベル（例: 3,4）。ほかのレベルは今の問題集のまま (default: すべて)
+  --search <list>          要素のあるレベルの山登りの止め方（例: 3=early,3-brittle-rock=full,5=patient）
+                           early は採用条件を満たした時点で打ち切り（1,000回で諦める）、patient は同じく打ち切るが
+                           最後まで諦めない、full は最後まで回す (default: ${formatSearchModes(defaultSearchModes)})
+  --jobs <n>               並列ワーカー数 (default: 4)
+  --compare <n>            問題集を書かず、要素のある各生成条件で n 回ずつ early と full を回して時間と難しさを比べる
+  --verify                 問題集を書かず、今の問題集の全問を分析し直してレベルと最少手数を確かめる`;
+
+const options = readToolOptions(usage, {
+  values: [
+    "static-per-level",
+    "element-per-level",
+    "jobs",
+    "search",
+    "levels",
+    "compare",
+  ],
+  flags: ["verify"],
+});
 
 function findSearchMode(
   modes: SearchModes,
@@ -371,20 +387,27 @@ function formatSearchModes(modes: Record<string, SearchMode>): string {
     .join(",");
 }
 
-/** ワーカー: 1つの生成条件の seed の番号の範囲を順に作り、結果を1行ずつ JSON で出す。 */
-function runWorker(args: readonly string[]): void {
-  const [difficulty, planIndex, searchValue, seedLabel, first, count] = args;
-  const plan = listPlans(
-    difficulty as IceFloorMazeDifficulty,
-    parseSearchModes(searchValue),
-  )[Number(planIndex)]!;
-  for (
-    let index = Number(first);
-    index < Number(first) + Number(count);
-    index += 1
-  ) {
-    console.log(JSON.stringify(runTask(plan, index, seedLabel!)));
-  }
+type TaskRange = {
+  difficulty: IceFloorMazeDifficulty;
+  planIndex: number;
+  searchValue: string;
+  seedLabel: string;
+  first: number;
+  count: number;
+};
+
+function runTasks({
+  difficulty,
+  planIndex,
+  searchValue,
+  seedLabel,
+  first,
+  count,
+}: TaskRange): TaskResult[] {
+  const plan = listPlans(difficulty, parseSearchModes(searchValue))[planIndex]!;
+  return Array.from({ length: count }, (_, offset) =>
+    runTask(plan, first + offset, seedLabel),
+  );
 }
 
 type PlanState = {
@@ -402,36 +425,6 @@ type PlanState = {
   duplicateCount: number;
   finished: boolean;
 };
-
-async function runBatch(
-  state: PlanState,
-  first: number,
-  count: number,
-): Promise<TaskResult[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      state.difficulty,
-      String(state.planIndex),
-      state.searchValue,
-      state.seedLabel,
-      String(first),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for ${state.plan.label}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as TaskResult);
-}
 
 /** 並列の完了順によって採用順が変わらないようにする。 */
 function absorbResults(
@@ -521,7 +514,15 @@ async function runPlans(
       if (state.scheduled > MAXIMUM_SEEDS_PER_QUOTA * state.quota + 100) {
         throw new Error(`${state.plan.label}: too few problems are accepted`);
       }
-      const task: Promise<void> = runBatch(state, first, count)
+      const task: Promise<void> = workers
+        .run("runTasks", {
+          difficulty: state.difficulty,
+          planIndex: state.planIndex,
+          searchValue: state.searchValue,
+          seedLabel: state.seedLabel,
+          first,
+          count,
+        })
         .then((results) => {
           state.results.push(...results);
           absorbResults(state, isAccepted(state));
@@ -543,25 +544,6 @@ async function runPlans(
 /** 1問を得るのにこの上限を超える生成条件は見直す。 */
 const MAXIMUM_SEEDS_PER_QUOTA = 40;
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
-function quantile(sorted: readonly number[], ratio: number): number {
-  return sorted[
-    Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))
-  ]!;
-}
-
 function describeDistribution(values: readonly number[]): string {
   if (values.length === 0) {
     return "-";
@@ -570,18 +552,11 @@ function describeDistribution(values: readonly number[]): string {
   function format(value: number) {
     return String(Number(value.toFixed(1)));
   }
-  return `min=${format(sorted[0]!)} p10=${format(quantile(sorted, 0.1))} median=${format(quantile(sorted, 0.5))} p90=${format(quantile(sorted, 0.9))} max=${format(sorted.at(-1)!)}`;
+  return `min=${format(sorted[0]!)} p10=${format(exceedingQuantile(sorted, 0.1))} median=${format(exceedingQuantile(sorted, 0.5))} p90=${format(exceedingQuantile(sorted, 0.9))} max=${format(sorted.at(-1)!)}`;
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(([value, count]) => `${value}=${count}`)
     .join(" ");
 }
@@ -690,23 +665,6 @@ function interleave(groups: readonly (readonly TaskResult[])[]): TaskResult[] {
   ).flat();
 }
 
-function formatPoolJson(
-  levels: Record<
-    IceFloorMazeDifficulty,
-    readonly IceFloorMazeProblemPoolEntry[]
-  >,
-): string {
-  const lines = difficultyLevels.map(
-    ({ id }, levelIndex) =>
-      `    ${JSON.stringify(id)}: [\n${levels[id]
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(
-          ",\n",
-        )}\n    ]${levelIndex < difficultyLevels.length - 1 ? "," : ""}`,
-  );
-  return `{\n  "generatorVersion": ${JSON.stringify(ICE_FLOOR_MAZE_GENERATOR_VERSION)},\n  "levels": {\n${lines.join("\n")}\n  }\n}\n`;
-}
-
 function readCurrentPool(): IceFloorMazeProblemPool {
   return JSON.parse(
     readFileSync(outputPath, "utf8"),
@@ -751,11 +709,11 @@ function logProgress(state: PlanState): void {
 }
 
 async function runGenerate(): Promise<void> {
-  const staticPerLevel = readPositiveInteger("static-per-level", 500);
-  const elementPerLevel = readPositiveInteger("element-per-level", 300);
-  const jobs = readPositiveInteger("jobs", 4);
-  const modes = parseSearchModes(readOption("search"));
-  const levelOption = readOption("levels");
+  const staticPerLevel = options.readPositiveInteger("static-per-level", 500);
+  const elementPerLevel = options.readPositiveInteger("element-per-level", 300);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const modes = parseSearchModes(options.read("search"));
+  const levelOption = options.read("levels");
   const levels = difficultyLevels
     .map(({ id }) => id)
     .filter((id) => !levelOption || levelOption.split(",").includes(id));
@@ -808,7 +766,10 @@ async function runGenerate(): Promise<void> {
       "Ice floor maze pool has symmetric duplicates across levels",
     );
   }
-  const json = formatPoolJson(levelEntries);
+  const json = formatPoolJson(
+    { generatorVersion: ICE_FLOOR_MAZE_GENERATOR_VERSION },
+    levelEntries,
+  );
   writeFileSync(outputPath, json);
 
   const cpuSeconds = states
@@ -841,8 +802,8 @@ async function runGenerate(): Promise<void> {
 
 /** 要素のある生成条件ごとに、打ち切る方式と最後まで回す方式を同じ seed で比べる。 */
 async function runCompare(runs: number): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
-  const levelOption = readOption("levels");
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const levelOption = options.read("levels");
   const levels = (["3", "4", "5"] as const).filter(
     (id) => !levelOption || levelOption.split(",").includes(id),
   );
@@ -885,74 +846,65 @@ async function runCompare(runs: number): Promise<void> {
   console.log(lines.join("\n"));
 }
 
-/** 今の問題集の全問を分析し直し、レベルと最少手数を確かめる。 */
-function runVerifyWorker(args: readonly string[]): void {
-  const [difficulty, first, count] = args;
-  const entries =
-    readCurrentPool().levels[difficulty as IceFloorMazeDifficulty];
-  for (const entry of entries.slice(
-    Number(first),
-    Number(first) + Number(count),
-  )) {
-    const { problem, optimalMoveCount } = restoreIceFloorMazePoolEntry(entry);
-    const analysis = analyzeIceFloorMazeDifficulty(problem);
-    const assessment = assessIceFloorMazeDifficulty(analysis);
-    const ok =
-      assessment.status === "classified" &&
-      assessment.difficulty === difficulty &&
-      analysis.status === "analyzed" &&
-      analysis.features.optimalMoveCount === optimalMoveCount;
-    console.log(JSON.stringify({ seed: entry[0], ok, assessment }));
-  }
+type VerifiedEntry = {
+  seed: string;
+  ok: boolean;
+  assessment: IceFloorMazeDifficultyAssessment;
+};
+
+function verifyEntry({
+  difficulty,
+  entry,
+}: {
+  difficulty: IceFloorMazeDifficulty;
+  entry: IceFloorMazeProblemPoolEntry;
+}): VerifiedEntry {
+  const { problem, optimalMoveCount } = restoreIceFloorMazePoolEntry(entry);
+  const analysis = analyzeIceFloorMazeDifficulty(problem);
+  const assessment = assessIceFloorMazeDifficulty(analysis);
+  const ok =
+    assessment.status === "classified" &&
+    assessment.difficulty === difficulty &&
+    analysis.status === "analyzed" &&
+    analysis.features.optimalMoveCount === optimalMoveCount;
+  return { seed: entry[0], ok, assessment };
 }
 
+const workers = defineWorkers(import.meta.url, { runTasks, verifyEntry });
+
 async function runVerify(): Promise<void> {
-  const jobs = readPositiveInteger("jobs", 4);
+  const jobs = options.readPositiveInteger("jobs", 4);
   const pool = readCurrentPool();
   const startedAt = performance.now();
+  const chunkSize = 25;
   const chunks = difficultyLevels.flatMap(({ id }) =>
     Array.from(
-      { length: Math.ceil(pool.levels[id].length / 25) },
-      (_, part) => [id, part * 25] as const,
+      { length: Math.ceil(pool.levels[id].length / chunkSize) },
+      (_, part) => ({ difficulty: id, first: part * chunkSize }),
     ),
   );
   const failures: string[] = [];
   let total = 0;
-  await Promise.all(
-    Array.from({ length: jobs }, async () => {
-      for (let chunk = chunks.shift(); chunk; chunk = chunks.shift()) {
-        const worker = Bun.spawn(
-          [
-            process.execPath,
-            Bun.fileURLToPath(import.meta.url),
-            "--verify-worker",
-            chunk[0],
-            String(chunk[1]),
-            "25",
-          ],
-          { stdout: "pipe", stderr: "inherit" },
-        );
-        const output = await new Response(worker.stdout).text();
-        if ((await worker.exited) !== 0) {
-          failures.push(`L${chunk[0]} ${chunk[1]}〜: 検証のワーカーが失敗した`);
-          continue;
-        }
-        for (const line of output.trim().split("\n").filter(Boolean)) {
-          const result = JSON.parse(line) as {
-            seed: string;
-            ok: boolean;
-            assessment: unknown;
-          };
-          total += 1;
-          if (!result.ok) {
-            failures.push(
-              `L${chunk[0]} ${result.seed}: ${JSON.stringify(result.assessment)}`,
-            );
-          }
-        }
+  await drainQueue(chunks, jobs, async ({ difficulty, first }) => {
+    let results: VerifiedEntry[];
+    try {
+      results = await workers.runInOneProcess(
+        "verifyEntry",
+        pool.levels[difficulty]
+          .slice(first, first + chunkSize)
+          .map((entry) => ({ difficulty, entry })),
+      );
+    } catch {
+      failures.push(`L${difficulty} ${first}〜: 検証のワーカーが失敗した`);
+      return;
+    }
+    for (const { seed, ok, assessment } of results) {
+      total += 1;
+      if (!ok) {
+        failures.push(`L${difficulty} ${seed}: ${JSON.stringify(assessment)}`);
       }
-    }),
-  );
+    }
+  });
   const expected = difficultyLevels.reduce(
     (sum, { id }) => sum + pool.levels[id].length,
     0,
@@ -972,30 +924,12 @@ async function runVerify(): Promise<void> {
     process.exitCode = 1;
   }
 }
-
-async function runMain(): Promise<void> {
-  if (Bun.argv.includes("--help")) {
-    console.log(formatUsage());
-    return;
-  }
-  if (Bun.argv.includes("--worker")) {
-    runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-    return;
-  }
-  if (Bun.argv.includes("--verify-worker")) {
-    runVerifyWorker(Bun.argv.slice(Bun.argv.indexOf("--verify-worker") + 1));
-    return;
-  }
-  if (Bun.argv.includes("--verify")) {
-    await runVerify();
-    return;
-  }
-  const compareRuns = readOption("compare");
-  if (compareRuns) {
-    await runCompare(Number(compareRuns));
-    return;
-  }
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
+  await runVerify();
+} else if (options.has("compare")) {
+  await runCompare(options.readPositiveInteger("compare", 1));
+} else {
   await runGenerate();
 }
-
-await runMain();

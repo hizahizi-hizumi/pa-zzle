@@ -24,6 +24,8 @@ import {
 import { formatBridgesBoard } from "@/games/bridges/puzzle/board";
 import { difficultyLevels } from "@/games/difficulty";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { readToolOptions } from "../toolkit/options";
+import { correlateRanks, interpolatedQuantile } from "../toolkit/statistics";
 
 const usage = `Usage: bun run --cwd problem-pools analyze bridges [options]
 
@@ -34,6 +36,11 @@ const usage = `Usage: bun run --cwd problem-pools analyze bridges [options]
 Options:
   --per-condition <n>  生成条件ごとの候補数 (default: 150)
   --unconnected        つながりを無視した解の数（上限20）と、慣れた試し置きの戻した回数も測る（遅い）`;
+
+const options = readToolOptions(usage, {
+  values: ["per-condition"],
+  flags: ["unconnected"],
+});
 
 type Row = {
   conditions: BridgesGenerationConditions;
@@ -46,11 +53,6 @@ type Row = {
   unconnectedSolutionCount: number | null;
   mostConstrainedBacktrackCount: number | null;
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
 
 function listAllConditions(): BridgesGenerationConditions[] {
   return bridgesBoardSizes.flatMap((size) =>
@@ -89,68 +91,27 @@ function conditionKeyOf({
   return `${size}×${size} d${islandDensity} p${doubleBridgeRate} e${extraBridgeRate} s${splitRate} r${refinementSteps}-${refinementGoal}`;
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  const position = (sorted.length - 1) * ratio;
-  const lower = Math.floor(position);
-  const upper = Math.min(lower + 1, sorted.length - 1);
-  return (
-    sorted[lower]! + (sorted[upper]! - sorted[lower]!) * (position - lower)
-  );
-}
-
 function describe(values: readonly number[], digits = 0): string {
   if (values.length === 0) {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
   return [0.1, 0.5, 0.9]
-    .map((ratio) => quantile(sorted, ratio).toFixed(digits))
+    .map((ratio) => interpolatedQuantile(sorted, ratio).toFixed(digits))
     .join(" / ");
 }
 
 function median(values: readonly number[]): number {
   const sorted = [...values].sort((left, right) => left - right);
-  return quantile(sorted, 0.5);
+  return interpolatedQuantile(sorted, 0.5);
 }
 
-/** 順位相関（Spearman）。同順位は平均の順位にする。 */
-function rankCorrelation(left: readonly number[], right: readonly number[]) {
-  function ranks(values: readonly number[]): number[] {
-    const order = values
-      .map((value, index) => ({ value, index }))
-      .sort((a, b) => a.value - b.value);
-    const result = values.map(() => 0);
-    for (let start = 0; start < order.length; ) {
-      let end = start;
-      while (
-        end + 1 < order.length &&
-        order[end + 1]!.value === order[start]!.value
-      ) {
-        end += 1;
-      }
-      for (let position = start; position <= end; position += 1) {
-        result[order[position]!.index] = (start + end) / 2;
-      }
-      start = end + 1;
-    }
-    return result;
-  }
-  const leftRanks = ranks(left);
-  const rightRanks = ranks(right);
-  const leftMean = leftRanks.reduce((a, b) => a + b, 0) / leftRanks.length;
-  const rightMean = rightRanks.reduce((a, b) => a + b, 0) / rightRanks.length;
-  let numerator = 0;
-  let leftSquares = 0;
-  let rightSquares = 0;
-  for (const [index, leftRank] of leftRanks.entries()) {
-    const a = leftRank - leftMean;
-    const b = rightRanks[index]! - rightMean;
-    numerator += a * b;
-    leftSquares += a * a;
-    rightSquares += b * b;
-  }
-  const denominator = Math.sqrt(leftSquares * rightSquares);
-  return denominator === 0 ? "-" : (numerator / denominator).toFixed(2);
+function rankCorrelation(
+  left: readonly number[],
+  right: readonly number[],
+): string {
+  const correlation = correlateRanks(left, right);
+  return Number.isNaN(correlation) ? "-" : correlation.toFixed(2);
 }
 
 function analyzeCandidate(
@@ -234,7 +195,7 @@ function printConditionYields(rows: readonly Row[]): void {
         .map(({ id }) => share((row) => row.difficulty === id))
         .join(
           " | ",
-        )} | ${quantile(times, 0.5).toFixed(1)} / ${quantile(times, 0.95).toFixed(1)} |`,
+        )} | ${interpolatedQuantile(times, 0.5).toFixed(1)} / ${interpolatedQuantile(times, 0.95).toFixed(1)} |`,
     );
   }
 }
@@ -423,8 +384,8 @@ function printLevelDistributions(rows: readonly ClassifiedRow[]): void {
 }
 
 function runMain(): void {
-  const perCondition = Number(readOption("per-condition") ?? 150);
-  const measuresUnconnected = Bun.argv.includes("--unconnected");
+  const perCondition = Number(options.read("per-condition") ?? 150);
+  const measuresUnconnected = options.has("unconnected");
   const started = performance.now();
   const rows = listAllConditions().flatMap((conditions) =>
     Array.from({ length: perCondition }, (_, candidateIndex) =>
@@ -445,9 +406,4 @@ function runMain(): void {
   printSystemCorrelations(rows);
   printLevelDistributions(rows.filter(isClassified));
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else {
-  runMain();
-}
+runMain();

@@ -1,10 +1,3 @@
-/**
- * ビルディングパズルの同梱の問題集を、本番の読むモデル・分類と素朴な解き方で測る。
- * レベルの分かれ方・帯の中のばらつき・解く手順の重なり・作業量との重なり・押し切れる割合と、試遊に渡す代表・境界・最も弱い・最も強い問題を出す。
- *
- *   bun run --cwd problem-pools analyze skyscrapers [--trials <n>]
- */
-
 import { createProblemId, type ProblemId } from "@pa-zzle/shared/problem-id";
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { createProblemSeededRandom } from "@/games/problem-seed";
@@ -30,8 +23,21 @@ import {
   listSkyscrapersPoolEntries,
   toSkyscrapersPoolIdentity,
 } from "@/games/skyscrapers/problem/problem-pool";
+import { readToolOptions } from "../toolkit/options";
+import { correlateRanks, rankWithTies } from "../toolkit/statistics";
 
 const defaultTrialCount = 5;
+
+const usage = `Usage: bun run --cwd problem-pools analyze skyscrapers [options]
+
+ビルディングパズルの同梱の問題集を、本番の読むモデル・分類と素朴な解き方で測る。
+レベルの分かれ方・帯の中のばらつき・解く手順の重なり・作業量との重なり・押し切れる割合と、試遊に渡す代表・境界・最も弱い・最も強い問題を出す。
+
+Options:
+  --trials <n>  1問を素朴な解き方で解く回数 (default: ${defaultTrialCount})`;
+
+const options = readToolOptions(usage, { values: ["trials"] });
+
 const trialReaders: readonly TrialReader[] = ["colors-only", "basic", "light"];
 /** 向きの感度は、この間隔で選んだ問題だけで測る。 */
 const ORIENTATION_SAMPLE_INTERVAL = 5;
@@ -65,11 +71,6 @@ const reportedFeatures = [
   "clueCount",
   "oneClueCount",
 ] as const satisfies readonly FeatureName[];
-
-function readTrialCount(): number {
-  const index = process.argv.indexOf("--trials");
-  return index < 0 ? defaultTrialCount : Number(process.argv[index + 1]);
-}
 
 function measureTrials(
   clues: ClueNumbers,
@@ -162,45 +163,8 @@ function formatDistribution(values: readonly number[]): string {
   return `${minimum} ・ ${low} / ${middle} / ${high} ・ ${maximum}`;
 }
 
-function rank(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .toSorted((left, right) => left.value - right.value);
-  const ranks = values.map(() => 0);
-  let first = 0;
-  while (first < order.length) {
-    let last = first;
-    while (order[last + 1]?.value === order[first]!.value) {
-      last += 1;
-    }
-    for (const { index } of order.slice(first, last + 1)) {
-      ranks[index] = (first + last) / 2;
-    }
-    first = last + 1;
-  }
-  return ranks;
-}
-
 function mean(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-/** 順位相関。どちらかが1つの値しか取らなければ `NaN`。 */
-function correlate(left: readonly number[], right: readonly number[]): number {
-  const leftRanks = rank(left);
-  const rightRanks = rank(right);
-  const leftMean = mean(leftRanks);
-  const rightMean = mean(rightRanks);
-  const covariance = mean(
-    leftRanks.map(
-      (value, index) => (value - leftMean) * (rightRanks[index]! - rightMean),
-    ),
-  );
-  const leftVariance = mean(leftRanks.map((value) => (value - leftMean) ** 2));
-  const rightVariance = mean(
-    rightRanks.map((value) => (value - rightMean) ** 2),
-  );
-  return covariance / Math.sqrt(leftVariance * rightVariance);
 }
 
 function correlateFeatures(
@@ -208,7 +172,7 @@ function correlateFeatures(
   left: FeatureName,
   right: FeatureName,
 ): string {
-  return correlate(
+  return correlateRanks(
     problems.map((problem) => getFeature(problem, left)),
     problems.map((problem) => getFeature(problem, right)),
   ).toFixed(2);
@@ -283,7 +247,7 @@ function printCorrelations(problems: readonly AnalyzedProblem[]): void {
     ]),
   );
   console.log(
-    `\nレベルと盤面の一辺: ${correlate(
+    `\nレベルと盤面の一辺: ${correlateRanks(
       problems.map(({ level }) => Number(level)),
       problems.map(({ features }) => features.size),
     ).toFixed(2)}`,
@@ -423,7 +387,7 @@ function sortByTypicality(
   problems: readonly AnalyzedProblem[],
 ): AnalyzedProblem[] {
   const ranks = strengthFeatures.map((name) =>
-    rank(problems.map((problem) => getFeature(problem, name))),
+    rankWithTies(problems.map((problem) => getFeature(problem, name))),
   );
   const middle = (problems.length - 1) / 2;
   return problems
@@ -465,7 +429,7 @@ function printNotableProblems(problems: readonly AnalyzedProblem[]): void {
   );
 }
 
-const trialCount = readTrialCount();
+const trialCount = options.readInteger("trials", 0, defaultTrialCount);
 const problems = difficultyLevels.flatMap(({ id }) =>
   analyzeLevel(id, trialCount),
 );

@@ -21,6 +21,11 @@ import {
   isHitofudePuzzleTargetLookaheadLoad,
 } from "@/games/hitofude-puzzle/problem/problem";
 import { formatHitofudePuzzleBoard } from "@/games/hitofude-puzzle/puzzle/board";
+import { formatCsv } from "../toolkit/csv";
+import { writeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { correlateEnoughRanks, exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools analyze hitofude-puzzle --output <path-prefix> [options]
 
@@ -30,6 +35,10 @@ Options:
   --seeds <n>            条件ごとの seed 数 (default: 100)
   --jobs <n>             並列ワーカー数 (default: 1)
   --output <path-prefix> <path-prefix>.jsonl と <path-prefix>.csv へ出力する`;
+
+const options = readToolOptions(usage, {
+  values: ["sizes", "targets", "seeds", "jobs", "output"],
+});
 
 type CorpusTask = {
   size: HitofudePuzzleBoardSize;
@@ -51,25 +60,12 @@ type CorpusRecord = {
 
 type FlatRecord = Record<string, string | number | null>;
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function readList<T>(
-  name: string,
+  name: "sizes" | "targets",
   fallback: string,
   isValue: (value: unknown) => value is T,
 ): T[] {
-  return (readOption(name) ?? fallback).split(",").map((text) => {
+  return (options.read(name) ?? fallback).split(",").map((text) => {
     const value = Number(text);
     if (!isValue(value)) {
       throw new RangeError(`Invalid --${name} value: ${text}`);
@@ -113,6 +109,8 @@ function analyzeTask({
     assessment: assessHitofudePuzzleDifficulty(difficultyAnalysis),
   };
 }
+
+const workers = defineWorkers(import.meta.url, { analyzeTask });
 
 /** 分類とは独立に先読みの重さの分布を測る。 */
 function describeLookaheadBand(
@@ -184,82 +182,6 @@ function flattenRecord(record: CorpusRecord): FlatRecord {
   return { ...flat, board: record.board };
 }
 
-function toCsv(rows: readonly FlatRecord[]): string {
-  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
-  function formatCell(value: FlatRecord[string] | undefined): string {
-    if (value === null || value === undefined) {
-      return "";
-    }
-    const text = String(value);
-    return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
-  }
-  return [
-    columns.join(","),
-    ...rows.map((row) =>
-      columns.map((column) => formatCell(row[column])).join(","),
-    ),
-  ].join("\n");
-}
-
-function rankValues(values: readonly number[]): number[] {
-  const order = values
-    .map((value, index) => ({ value, index }))
-    .sort((left, right) => left.value - right.value);
-  const ranks = new Array<number>(values.length);
-  let start = 0;
-  while (start < order.length) {
-    let end = start;
-    while (
-      end + 1 < order.length &&
-      order[end + 1]!.value === order[start]!.value
-    ) {
-      end += 1;
-    }
-    for (let position = start; position <= end; position += 1) {
-      ranks[order[position]!.index] = (start + end) / 2 + 1;
-    }
-    start = end + 1;
-  }
-  return ranks;
-}
-
-function pearsonCorrelation(
-  left: readonly number[],
-  right: readonly number[],
-): number | null {
-  const count = left.length;
-  const leftMean = left.reduce((sum, value) => sum + value, 0) / count;
-  const rightMean = right.reduce((sum, value) => sum + value, 0) / count;
-  let covariance = 0;
-  let leftVariance = 0;
-  let rightVariance = 0;
-  for (let index = 0; index < count; index += 1) {
-    const leftDelta = left[index]! - leftMean;
-    const rightDelta = right[index]! - rightMean;
-    covariance += leftDelta * rightDelta;
-    leftVariance += leftDelta ** 2;
-    rightVariance += rightDelta ** 2;
-  }
-  return leftVariance === 0 || rightVariance === 0
-    ? null
-    : covariance / Math.sqrt(leftVariance * rightVariance);
-}
-
-function spearmanCorrelation(
-  left: readonly number[],
-  right: readonly number[],
-): number | null {
-  return left.length < 3
-    ? null
-    : pearsonCorrelation(rankValues(left), rankValues(right));
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  return sortedValues[
-    Math.min(sortedValues.length - 1, Math.floor(ratio * sortedValues.length))
-  ]!;
-}
-
 function formatNumber(value: number | null): string {
   return value === null ? "-" : String(Math.round(value * 1000) / 1000);
 }
@@ -269,7 +191,7 @@ function summarizeTimes(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  return `${formatNumber(quantile(sorted, 0.5))} / ${formatNumber(quantile(sorted, 0.9))} / ${formatNumber(quantile(sorted, 0.99))} / ${formatNumber(sorted.at(-1)!)}`;
+  return `${formatNumber(exceedingQuantile(sorted, 0.5))} / ${formatNumber(exceedingQuantile(sorted, 0.9))} / ${formatNumber(exceedingQuantile(sorted, 0.99))} / ${formatNumber(sorted.at(-1)!)}`;
 }
 
 function summarizeValues(values: readonly number[]): string {
@@ -277,7 +199,7 @@ function summarizeValues(values: readonly number[]): string {
     return "-";
   }
   const sorted = [...values].sort((left, right) => left - right);
-  return `${formatNumber(quantile(sorted, 0.5))} (${formatNumber(quantile(sorted, 0.25))}〜${formatNumber(quantile(sorted, 0.75))})`;
+  return `${formatNumber(exceedingQuantile(sorted, 0.5))} (${formatNumber(exceedingQuantile(sorted, 0.25))}〜${formatNumber(exceedingQuantile(sorted, 0.75))})`;
 }
 
 const bandOrder = ["1", "2", "3", "4", "5", "x", "invalid"] as const;
@@ -423,7 +345,7 @@ function printRefutationLengths(records: readonly FlatRecord[]): void {
       .map((record) => Number(record.longestRefutationLength))
       .sort((left, right) => left - right);
     console.log(
-      `${count === 10 ? "10+" : count}\t${group.length}\t${[0.1, 0.25, 0.5, 0.75, 0.9].map((ratio) => quantile(sorted, ratio)).join(" / ")}`,
+      `${count === 10 ? "10+" : count}\t${group.length}\t${[0.1, 0.25, 0.5, 0.75, 0.9].map((ratio) => exceedingQuantile(sorted, ratio)).join(" / ")}`,
     );
   }
 }
@@ -438,7 +360,7 @@ function printCorrelations(
     const pairs = records.filter((record) => record[column] !== null);
     console.log(
       `${column}\t${formatNumber(
-        spearmanCorrelation(
+        correlateEnoughRanks(
           pairs.map((record) => Number(record.assumptionCount)),
           pairs.map((record) => Number(record[column])),
         ),
@@ -554,7 +476,7 @@ function createTasks(): CorpusTask[] {
     hitofudePuzzleTargetLookaheadLoads.join(","),
     isHitofudePuzzleTargetLookaheadLoad,
   );
-  const seedCount = readPositiveInteger("seeds", 100);
+  const seedCount = options.readPositiveInteger("seeds", 100);
   return sizes.flatMap((size) =>
     targets.flatMap((targetLookaheadLoad) =>
       Array.from({ length: seedCount }, (_, index) => ({
@@ -566,43 +488,6 @@ function createTasks(): CorpusTask[] {
   );
 }
 
-function sliceJobTasks(
-  tasks: readonly CorpusTask[],
-  jobCount: number,
-  jobIndex: number,
-): CorpusTask[] {
-  return tasks.filter((_, index) => index % jobCount === jobIndex);
-}
-
-function runWorker(jobIndex: number): void {
-  const jobCount = readPositiveInteger("jobs", 1);
-  for (const task of sliceJobTasks(createTasks(), jobCount, jobIndex)) {
-    console.log(JSON.stringify(analyzeTask(task)));
-  }
-}
-
-async function runJobInWorker(jobIndex: number): Promise<CorpusRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      ...Bun.argv.slice(2),
-      "--worker",
-      String(jobIndex),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Hitofude puzzle corpus worker ${jobIndex} failed`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as CorpusRecord);
-}
-
 function compareTasks(left: CorpusRecord, right: CorpusRecord): number {
   return (
     left.size - right.size ||
@@ -612,33 +497,22 @@ function compareTasks(left: CorpusRecord, right: CorpusRecord): number {
 }
 
 async function runMain(): Promise<void> {
-  const outputPrefix = readOption("output");
-  if (!outputPrefix || Bun.argv.includes("--help")) {
+  const outputPrefix = options.read("output");
+  if (!outputPrefix) {
     console.log(usage);
-    process.exitCode = outputPrefix ? 0 : 1;
+    process.exitCode = 1;
     return;
   }
 
-  const jobCount = readPositiveInteger("jobs", 1);
+  const jobCount = options.readPositiveInteger("jobs", 1);
   const records = (
-    jobCount === 1
-      ? createTasks().map(analyzeTask)
-      : (
-          await Promise.all(
-            Array.from({ length: jobCount }, (_, jobIndex) =>
-              runJobInWorker(jobIndex),
-            ),
-          )
-        ).flat()
+    await workers.runInProcesses("analyzeTask", createTasks(), jobCount)
   ).sort(compareTasks);
 
   mkdirSync(dirname(outputPrefix), { recursive: true });
-  writeFileSync(
-    `${outputPrefix}.jsonl`,
-    `${records.map((record) => JSON.stringify(record)).join("\n")}\n`,
-  );
+  writeJsonLines(`${outputPrefix}.jsonl`, records);
   const flatRecords = records.map(flattenRecord);
-  writeFileSync(`${outputPrefix}.csv`, `${toCsv(flatRecords)}\n`);
+  writeFileSync(`${outputPrefix}.csv`, formatCsv(flatRecords));
 
   console.log(
     `${records.length}件を ${outputPrefix}.jsonl / .csv へ出力しました\n`,
@@ -657,10 +531,8 @@ async function runMain(): Promise<void> {
   printSupply(flatRecords);
   printSharedScale(flatRecords);
 }
-
-const workerIndex = Bun.argv.indexOf("--worker");
-if (workerIndex >= 0) {
-  runWorker(Number(Bun.argv[workerIndex + 1]));
+if (isWorkerProcess()) {
+  await workers.serve();
 } else {
   await runMain();
 }

@@ -49,9 +49,14 @@ import {
 import { selectNumberSnakeProblemForDifficulty } from "@/games/number-snake/problem-selection";
 import type { NumberSnakeBoard } from "@/games/number-snake/puzzle/board";
 import { isNumberSnakeSolved } from "@/games/number-snake/puzzle/rules";
-import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
 import { numberSnakeHowToPlayBoards } from "@/games/number-snake/tutorial/figure-boards";
+import { numberSnakeTutorial } from "@/games/number-snake/tutorial/tutorial";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 
@@ -67,6 +72,11 @@ Options:
                      作業の量を求め直し、重複と近い問題を全問の組から数え直す。分布・大きさ・選択時間も出す
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を当てる`;
 
+const options = readToolOptions(usage, {
+  values: ["per-level", "naive"],
+  flags: ["verify"],
+});
+
 const outputPath = new URL(
   "../../frontend/src/games/number-snake/problem/problem-pool.json",
   import.meta.url,
@@ -78,15 +88,6 @@ type AnalyzedDifficulty = Extract<
   NumberSnakeDifficultyAnalysis,
   { status: "analyzed" }
 >;
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const index = Bun.argv.indexOf(`--${name}`);
-  const value = index >= 0 ? Number(Bun.argv[index + 1]) : fallback;
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function describeOutcome(analysis: NumberSnakeDifficultyAnalysis): string {
   const assessment = assessNumberSnakeDifficulty(analysis);
@@ -152,43 +153,19 @@ function createCandidate(
 const workerCount = 4;
 const candidatesPerBatch = 50;
 
-/** 候補どうしは互いに影響しないので、番号の範囲ごとに別のプロセスで調べる。 */
-async function createCandidatesInWorker(
-  difficulty: NumberSnakeDifficulty,
-  firstCandidateNumber: number,
-): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      difficulty,
-      String(firstCandidateNumber),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
+function createCandidates({
+  difficulty,
+  firstCandidateNumber,
+}: {
+  difficulty: NumberSnakeDifficulty;
+  firstCandidateNumber: number;
+}): Candidate[] {
+  return Array.from({ length: candidatesPerBatch }, (_, index) =>
+    createCandidate(difficulty, firstCandidateNumber + index),
   );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for level ${difficulty}`);
-  }
-  return JSON.parse(output) as Candidate[];
 }
 
-function runWorker(): void {
-  const [difficulty, firstCandidateNumber] = Bun.argv.slice(
-    Bun.argv.indexOf("--worker") + 1,
-  );
-  console.log(
-    JSON.stringify(
-      Array.from({ length: candidatesPerBatch }, (_, index) =>
-        createCandidate(
-          difficulty as NumberSnakeDifficulty,
-          Number(firstCandidateNumber) + index,
-        ),
-      ),
-    ),
-  );
-}
+const workers = defineWorkers(import.meta.url, { createCandidates });
 
 function createEntryLikeness([
   ,
@@ -242,13 +219,13 @@ async function generateLevel(
 
   while (entries.length < perLevel) {
     const firstCandidateNumber = candidates.length;
-    const batches = await Promise.all(
-      Array.from({ length: workerCount }, (_, index) =>
-        createCandidatesInWorker(
-          difficulty,
-          firstCandidateNumber + index * candidatesPerBatch,
-        ),
-      ),
+    const batches = await workers.runOneByOne(
+      "createCandidates",
+      Array.from({ length: workerCount }, (_, index) => ({
+        difficulty,
+        firstCandidateNumber: firstCandidateNumber + index * candidatesPerBatch,
+      })),
+      workerCount,
     );
     for (const candidate of batches.flat()) {
       if (entries.length < perLevel) {
@@ -259,13 +236,6 @@ async function generateLevel(
   return { entries, candidates, closeCandidateNumbers };
 }
 
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  const position = (sortedValues.length - 1) * ratio;
-  const lowerValue = sortedValues[Math.floor(position)] ?? Number.NaN;
-  const upperValue = sortedValues[Math.ceil(position)] ?? Number.NaN;
-  return lowerValue + (upperValue - lowerValue) * (position % 1);
-}
-
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
@@ -274,15 +244,14 @@ function formatNumber(value: number): string {
 function describeDistribution(values: readonly number[]): string {
   const sorted = values.toSorted((left, right) => left - right);
   const [low, middle, high, minimum, maximum] = [0.1, 0.5, 0.9, 0, 1].map(
-    (ratio) => formatNumber(quantile(sorted, ratio)),
+    (ratio) => formatNumber(interpolatedQuantile(sorted, ratio)),
   );
   return `${low}/${middle}/${high} (${minimum}〜${maximum})`;
 }
 
 function countBy<T>(values: readonly T[], keyOf: (value: T) => string): string {
-  return [...Map.groupBy(values, keyOf)]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .map(([key, group]) => `${key} ${group.length}`)
+  return countOccurrences(values.map(keyOf))
+    .map(([key, count]) => `${key} ${count}`)
     .join("、");
 }
 
@@ -297,21 +266,8 @@ function printTable(
   }
 }
 
-/** 1問を1行にして、差分を読みやすくする。 */
-function formatPoolJson(pool: NumberSnakeProblemPool): string {
-  const formattedLevels = levels
-    .map(
-      (difficulty) =>
-        `    "${difficulty}": [\n${pool.levels[difficulty]
-          .map((entry) => `      ${JSON.stringify(entry)}`)
-          .join(",\n")}\n    ]`,
-    )
-    .join(",\n");
-  return `{\n  "generatorVersion": ${JSON.stringify(pool.generatorVersion)},\n  "levels": {\n${formattedLevels}\n  }\n}\n`;
-}
-
 async function generatePool(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
   const generations: (readonly [NumberSnakeDifficulty, LevelGeneration])[] = [];
   for (const difficulty of levels) {
     const generation = await generateLevel(difficulty, perLevel);
@@ -322,12 +278,12 @@ async function generatePool(): Promise<void> {
   }
   writeFileSync(
     outputPath,
-    formatPoolJson({
-      generatorVersion: NUMBER_SNAKE_GENERATOR_VERSION,
-      levels: Object.fromEntries(
+    formatPoolJson(
+      { generatorVersion: NUMBER_SNAKE_GENERATOR_VERSION },
+      Object.fromEntries(
         generations.map(([difficulty, { entries }]) => [difficulty, entries]),
       ) as unknown as NumberSnakeProblemPool["levels"],
-    }),
+    ),
   );
 
   console.log("\n## 収率");
@@ -743,8 +699,11 @@ function verifyPool(): void {
   printFeatureDistributions(problems);
   printWeakestProblems(problems);
 
-  if (Bun.argv.includes("--naive")) {
-    printNaivePlays(problems, readPositiveInteger("naive", defaultPerLevel));
+  if (options.has("naive")) {
+    printNaivePlays(
+      problems,
+      options.readPositiveInteger("naive", defaultPerLevel),
+    );
   }
 
   const json = readFileSync(outputPath);
@@ -767,12 +726,9 @@ function verifyPool(): void {
   }
   console.log(`--verify: ${problems.length}問、不一致 0 件`);
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker();
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verifyPool();
 } else {
   await generatePool();

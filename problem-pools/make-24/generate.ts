@@ -65,6 +65,10 @@ import { selectMake24ProblemForDifficulty } from "@/games/make-24/problem-select
 import type { Make24Expression } from "@/games/make-24/puzzle/expression";
 import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examples";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { exceedingQuantile } from "../toolkit/statistics";
 
 const naiveTrialsPerProblem = 10;
 
@@ -78,6 +82,11 @@ Options:
                作業の量が同じこと・同じ問題や似た問題が無いこと・遊び方とチュートリアルの例が無いこと・出せる問題の
                漏れが無いことを確かめ、分布と JSON の大きさと選択時間を出す
   --naive <n>  --verify と一緒に使う。各レベル n 問に素朴な解き方を当てる（検査 D1）`;
+
+const options = readToolOptions(usage, {
+  values: ["naive"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/make-24/problem/problem-pool.json",
@@ -141,28 +150,8 @@ function toPoolEntry(
   ] as unknown as Make24ProblemPoolEntry;
 }
 
-function formatPoolJson(
-  entriesByLevel: ReadonlyMap<
-    Make24Difficulty,
-    readonly Make24ProblemPoolEntry[]
-  >,
-): string {
-  const levels = [...entriesByLevel].map(
-    ([difficulty, entries]) =>
-      `    "${difficulty}": [\n${entries
-        .map((entry) => `      ${JSON.stringify(entry)}`)
-        .join(",\n")}\n    ]`,
-  );
-  return `{\n  "generatorVersion": "${MAKE_24_GENERATOR_VERSION}",\n  "levels": {\n${levels.join(",\n")}\n  }\n}\n`;
-}
-
 function countBy(values: readonly string[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(value, (counts.get(value) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort(([left], [right]) => left.localeCompare(right))
+  return countOccurrences(values)
     .map(([value, count]) => `${value} ${count}`)
     .join("、");
 }
@@ -188,7 +177,16 @@ function generatePool(): void {
       ] as const;
     }),
   );
-  writeFileSync(outputPath, formatPoolJson(entriesByLevel));
+  writeFileSync(
+    outputPath,
+    formatPoolJson(
+      { generatorVersion: MAKE_24_GENERATOR_VERSION },
+      Object.fromEntries(entriesByLevel) as unknown as Record<
+        Make24Difficulty,
+        readonly Make24ProblemPoolEntry[]
+      >,
+    ),
+  );
   console.log(
     `組 ${analyzed.length}: ${countBy(analyzed.map(({ outcome }) => outcome))}`,
   );
@@ -267,13 +265,6 @@ function analyzeByCombining({ numbers }: Make24Problem): CombinedAnalysis {
   };
 }
 
-function quantile(sorted: readonly number[], ratio: number): number {
-  return (
-    sorted[Math.min(sorted.length - 1, Math.floor(ratio * sorted.length))] ??
-    Number.NaN
-  );
-}
-
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
 }
@@ -282,7 +273,7 @@ function formatNumber(value: number): string {
 function describeDistribution(values: readonly number[]): string {
   const sorted = [...values].sort((left, right) => left - right);
   const [low, middle, high, minimum, maximum] = [0.1, 0.5, 0.9, 0, 1].map(
-    (ratio) => formatNumber(quantile(sorted, ratio)),
+    (ratio) => formatNumber(exceedingQuantile(sorted, ratio)),
   );
   return `${low} / ${middle} / ${high}（${minimum}〜${maximum}）`;
 }
@@ -562,23 +553,10 @@ function verifyPool(naiveCountPerLevel: number): void {
   }
   console.log("不一致 0");
 }
-
-function readNaiveCount(): number {
-  const index = Bun.argv.indexOf("--naive");
-  if (index < 0) {
-    return 0;
-  }
-  const count = Number(Bun.argv[index + 1]);
-  if (!Number.isInteger(count) || count < 1) {
-    throw new RangeError("--naive must be a positive integer");
-  }
-  return count;
-}
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--verify")) {
-  verifyPool(readNaiveCount());
+if (options.has("verify")) {
+  verifyPool(
+    options.has("naive") ? options.readPositiveInteger("naive", 1) : 0,
+  );
 } else {
   generatePool();
 }

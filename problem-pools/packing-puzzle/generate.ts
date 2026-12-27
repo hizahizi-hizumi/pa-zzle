@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
@@ -63,6 +57,16 @@ import {
   tapPackingPuzzlePiece,
 } from "@/games/packing-puzzle/puzzle/transitions";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import {
+  appendJsonLines,
+  resumeJsonLines,
+  takeContiguous,
+} from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { correlateRanks, lowerQuantile } from "../toolkit/statistics";
+import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 import {
   arrangePackingPuzzles,
   describePackingPuzzleAppearance,
@@ -90,6 +94,11 @@ Options:
   --verify           生成せず、同梱の問題集の全問を答えの格子から確かめ直す。答えの数は生成と別の手順で数え、答えを
                      プレイ側の操作と判定に通し、分類・読みの量・始めの向き・重なり・並びを確かめ、分布を出す
   --naive <n>        --verify と一緒に使う。各レベルの先頭 n 問に素朴な解き方を3回ずつ当てる（検査 D1）`;
+
+const options = readToolOptions(usage, {
+  values: ["per-level", "jobs", "block", "deadline", "cache-dir", "naive"],
+  flags: ["verify"],
+});
 
 const outputPath = new URL(
   "../../frontend/src/games/packing-puzzle/problem/problem-pool.json",
@@ -133,19 +142,6 @@ type Candidate = {
   grid?: string;
 };
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function describeOutcome(analysis: PackingPuzzleDifficultyAnalysis): string {
   if (analysis.status === "invalid") {
     return `invalid:${analysis.reason}`;
@@ -180,86 +176,19 @@ function evaluateCandidate(
   };
 }
 
-function runWorker([streamIndex, start, count]: readonly string[]): void {
-  const stream = streams[Number(streamIndex)]!;
-  const end = Number(start) + Number(count);
-  for (let index = Number(start); index < end; index += 1) {
-    console.log(JSON.stringify(evaluateCandidate(stream, index)));
-  }
+function evaluateRange({ streamIndex, start, count }: Batch): Candidate[] {
+  const stream = streams[streamIndex]!;
+  return Array.from({ length: count }, (_, offset) =>
+    evaluateCandidate(stream, start + offset),
+  );
 }
+
+const workers = defineWorkers(import.meta.url, { evaluateRange });
 
 type Batch = { streamIndex: number; start: number; count: number };
 
-async function runBatch({
-  streamIndex,
-  start,
-  count,
-}: Batch): Promise<Candidate[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      String(streamIndex),
-      String(start),
-      String(count),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for stream ${streamIndex} from ${start}`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Candidate);
-}
-
 function getCachePath(cacheDirectory: string, stream: Stream): string {
   return `${cacheDirectory}/level-${stream.difficulty}-${stream.sizeLabel}.jsonl`;
-}
-
-/** 番号が 0 から途切れずに続く所までの候補。並列で調べた順に追記するので、読むときに番号で並べ直す。 */
-function takeContiguous(candidates: Iterable<Candidate>): Candidate[] {
-  const byIndex = new Map<number, Candidate>();
-  for (const candidate of candidates) {
-    byIndex.set(candidate.index, candidate);
-  }
-  const contiguous: Candidate[] = [];
-  for (
-    let candidate = byIndex.get(0);
-    candidate;
-    candidate = byIndex.get(contiguous.length)
-  ) {
-    contiguous.push(candidate);
-  }
-  return contiguous;
-}
-
-function readCache(
-  cacheDirectory: string | undefined,
-  stream: Stream,
-): Candidate[] {
-  if (cacheDirectory === undefined) {
-    return [];
-  }
-  const path = getCachePath(cacheDirectory, stream);
-  if (!existsSync(path)) {
-    return [];
-  }
-  const text = readFileSync(path, "utf8");
-  // 書いている途中で止まると最後の行が欠けるので、改行で終わった行だけを使い、欠けた行を消しておく。
-  const complete = text.slice(0, text.lastIndexOf("\n") + 1);
-  if (complete.length < text.length) {
-    writeFileSync(path, complete);
-  }
-  return takeContiguous(
-    complete
-      .split("\n")
-      .filter((line) => line.length > 0)
-      .map((line) => JSON.parse(line) as Candidate),
-  );
 }
 
 type StreamSelection = {
@@ -306,22 +235,6 @@ function toPoolEntry(grid: string): PackingPuzzleProblemPoolEntry {
   ];
 }
 
-/** 1問を1行にして、差分を読みやすくする。 */
-function formatPoolJson({
-  generatorVersion,
-  levels,
-}: PackingPuzzleProblemPool): string {
-  const formattedLevels = difficultyLevels
-    .map(
-      ({ id }) =>
-        `    "${id}": [\n${levels[id]
-          .map((entry) => `      ${JSON.stringify(entry)}`)
-          .join(",\n")}\n    ]`,
-    )
-    .join(",\n");
-  return `{\n  "generatorVersion": ${JSON.stringify(generatorVersion)},\n  "levels": {\n${formattedLevels}\n  }\n}\n`;
-}
-
 function planBatches(
   candidatesByStream: readonly (readonly Candidate[])[],
   selections: readonly StreamSelection[],
@@ -359,21 +272,26 @@ function planBatches(
 }
 
 async function generatePool(): Promise<void> {
-  const perLevel = readPositiveInteger("per-level", defaultPerLevel);
-  const jobs = readPositiveInteger("jobs", 4);
-  const block = readPositiveInteger("block", 250);
-  const deadlineSeconds = readOption("deadline");
+  const perLevel = options.readPositiveInteger("per-level", defaultPerLevel);
+  const jobs = options.readPositiveInteger("jobs", 4);
+  const block = options.readPositiveInteger("block", 250);
+  const deadlineSeconds = options.read("deadline");
   const startedAt = performance.now();
   const deadline =
     deadlineSeconds === undefined
       ? Number.POSITIVE_INFINITY
       : startedAt + Number(deadlineSeconds) * 1000;
-  const cacheDirectory = readOption("cache-dir");
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
   const candidatesByStream = streams.map((stream) =>
-    readCache(cacheDirectory, stream),
+    cacheDirectory === undefined
+      ? []
+      : takeContiguous(
+          resumeJsonLines<Candidate>(getCachePath(cacheDirectory, stream)),
+          ({ index }) => index,
+        ),
   );
 
   let selections: StreamSelection[];
@@ -404,26 +322,26 @@ async function generatePool(): Promise<void> {
       console.log(`期限を過ぎたので止める: ${progress}`);
       process.exit(3);
     }
-    const queue = [...batches];
-    await Promise.all(
-      Array.from({ length: jobs }, async () => {
-        for (let batch = queue.shift(); batch; batch = queue.shift()) {
-          const candidates = await runBatch(batch);
-          candidatesByStream[batch.streamIndex]!.push(...candidates);
-          if (cacheDirectory !== undefined) {
-            appendFileSync(
-              getCachePath(cacheDirectory, streams[batch.streamIndex]!),
-              `${candidates.map((candidate) => JSON.stringify(candidate)).join("\n")}\n`,
-            );
-          }
-          if (performance.now() > deadline) {
-            queue.length = 0;
-          }
+    await drainQueue(
+      batches,
+      jobs,
+      async (batch) => {
+        const candidates = await workers.run("evaluateRange", batch);
+        candidatesByStream[batch.streamIndex]!.push(...candidates);
+        if (cacheDirectory !== undefined) {
+          appendJsonLines(
+            getCachePath(cacheDirectory, streams[batch.streamIndex]!),
+            candidates,
+          );
         }
-      }),
+      },
+      deadline,
     );
     candidatesByStream.forEach((candidates, streamIndex) => {
-      candidatesByStream[streamIndex] = takeContiguous(candidates);
+      candidatesByStream[streamIndex] = takeContiguous(
+        candidates,
+        ({ index }) => index,
+      );
     });
     console.log(
       `${((performance.now() - startedAt) / 1000).toFixed(0)}秒: ${progress}`,
@@ -442,18 +360,12 @@ async function generatePool(): Promise<void> {
   ) as unknown as PackingPuzzleProblemPool["levels"];
   writeFileSync(
     outputPath,
-    formatPoolJson({
-      generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
+    formatPoolJson(
+      { generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION },
       levels,
-    }),
+    ),
   );
   printYields(candidatesByStream, selections);
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  return (
-    sortedValues[Math.floor((sortedValues.length - 1) * ratio)] ?? Number.NaN
-  );
 }
 
 function formatNumber(value: number): string {
@@ -463,19 +375,11 @@ function formatNumber(value: number): string {
 /** 10 / 50 / 90 パーセンタイル（最小〜最大）。 */
 function describeDistribution(values: readonly number[]): string {
   const sorted = values.toSorted((first, second) => first - second);
-  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(quantile(sorted, ratio))).join("/")} (${formatNumber(quantile(sorted, 0))}〜${formatNumber(quantile(sorted, 1))})`;
+  return `${[0.1, 0.5, 0.9].map((ratio) => formatNumber(lowerQuantile(sorted, ratio))).join("/")} (${formatNumber(lowerQuantile(sorted, 0))}〜${formatNumber(lowerQuantile(sorted, 1))})`;
 }
 
 function countBy<T>(values: readonly T[], keyOf: (value: T) => string): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    const key = keyOf(value);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  return [...counts]
-    .toSorted(([first], [second]) =>
-      first.localeCompare(second, undefined, { numeric: true }),
-    )
+  return countOccurrences(values.map(keyOf), { numeric: true })
     .map(([key, count]) => `${key} ${count}`)
     .join("、");
 }
@@ -497,7 +401,7 @@ function printYields(
       .toSorted((first, second) => first - second);
     const seconds = milliseconds.reduce((sum, value) => sum + value, 0) / 1000;
     console.log(
-      `| ${difficulty} | ${sizeLabel} | ${chosen.length} | ${scannedCount} | ${((chosen.length / scannedCount) * 100).toFixed(2)}% | ${duplicateCount} | ${seconds.toFixed(0)} | ${[0.5, 0.95, 1].map((ratio) => quantile(milliseconds, ratio).toFixed(1)).join(" / ")} | ${countBy(scanned, ({ outcome }) => outcome)} |`,
+      `| ${difficulty} | ${sizeLabel} | ${chosen.length} | ${scannedCount} | ${((chosen.length / scannedCount) * 100).toFixed(2)}% | ${duplicateCount} | ${seconds.toFixed(0)} | ${[0.5, 0.95, 1].map((ratio) => lowerQuantile(milliseconds, ratio).toFixed(1)).join(" / ")} | ${countBy(scanned, ({ outcome }) => outcome)} |`,
     );
   });
 }
@@ -562,35 +466,6 @@ function groupBy<T>(
   return new Map(
     [...groups].toSorted(([first], [second]) => first.localeCompare(second)),
   );
-}
-
-function toRanks(values: readonly number[]): number[] {
-  const sorted = values.toSorted((first, second) => first - second);
-  return values.map(
-    (value) => (sorted.indexOf(value) + sorted.lastIndexOf(value)) / 2,
-  );
-}
-
-/** 順位相関（Spearman）。 */
-function correlate(
-  first: readonly number[],
-  second: readonly number[],
-): number {
-  const ranks = [toRanks(first), toRanks(second)] as const;
-  const middle = (first.length - 1) / 2;
-  let covariance = 0;
-  let firstVariance = 0;
-  let secondVariance = 0;
-  for (let index = 0; index < first.length; index += 1) {
-    const left = ranks[0][index]! - middle;
-    const right = ranks[1][index]! - middle;
-    covariance += left * right;
-    firstVariance += left * left;
-    secondVariance += right * right;
-  }
-  return firstVariance === 0 || secondVariance === 0
-    ? Number.NaN
-    : covariance / Math.sqrt(firstVariance * secondVariance);
 }
 
 /** 無作為に選んだ上のレベルの1問が、下のレベルの1問より大きい割合。同じ値は半分と数える。 */
@@ -889,7 +764,7 @@ function printLevelDifferences(
     problems.map((problem) => ({ level: Number(id), problem })),
   );
   console.log(
-    `レベルとマスの数: ${correlate(
+    `レベルとマスの数: ${correlateRanks(
       all.map(({ level }) => level),
       all.map(({ problem }) => problem.analysis.scale.openCellCount),
     ).toFixed(2)}`,
@@ -911,7 +786,7 @@ function printLevelDifferences(
       `L${id}: ${correlatedLabels
         .map(
           ([first, second]) =>
-            `${first}-${second} ${correlate(problems.map(columns.get(first)!), problems.map(columns.get(second)!)).toFixed(2)}`,
+            `${first}-${second} ${correlateRanks(problems.map(columns.get(first)!), problems.map(columns.get(second)!)).toFixed(2)}`,
         )
         .join("、")}`,
     );
@@ -1100,7 +975,7 @@ function verifyPool(): void {
   printLevelDifferences(problemsByLevel);
   printAttentiveSensitivity(problemsByLevel);
   printOrientationSensitivity(problemsByLevel);
-  const trialProblemCount = readOption("naive");
+  const trialProblemCount = options.read("naive");
   if (trialProblemCount !== undefined) {
     printTrials(problemsByLevel, Number(trialProblemCount));
   }
@@ -1114,12 +989,9 @@ function verifyPool(): void {
   }
   console.log(`--verify: ${problemIds.length}問、不一致 0 件`);
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verifyPool();
 } else {
   await generatePool();

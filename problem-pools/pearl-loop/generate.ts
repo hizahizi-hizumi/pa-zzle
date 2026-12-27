@@ -1,10 +1,4 @@
-import {
-  appendFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { difficultyLevels } from "@/games/difficulty";
 import {
@@ -63,6 +57,12 @@ import {
 import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
 import { createProblemSeededRandom } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
+import { readToolOptions } from "../toolkit/options";
+import { formatPoolJson } from "../toolkit/pool-json";
+import { correlateRanks, interpolatedQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 const maximumCandidatesPerLevel = 1_000_000;
@@ -86,6 +86,19 @@ Options:
   --turn             --verify と一緒に使う。盤面を回転・反転してレベルが変わる問題を数える（検査 A3）
   --naive <n>        --verify と一緒に使う。各レベル n 問に素朴な解き方を3回ずつ当てる（検査 D1）`;
 
+const options = readToolOptions(usage, {
+  values: [
+    "deadline",
+    "cache-dir",
+    "per-level",
+    "jobs",
+    "block",
+    "output",
+    "naive",
+  ],
+  flags: ["turn", "verify"],
+});
+
 const defaultOutputPath = Bun.fileURLToPath(
   new URL(
     "../../frontend/src/games/pearl-loop/problem/problem-pool.json",
@@ -108,19 +121,6 @@ type EvaluatedCandidate = {
   rows?: string[];
   interior?: string;
 };
-
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
 
 function describeOutcome(analysis: PearlLoopDifficultyAnalysis): string {
   const assessment = assessPearlLoopDifficulty(analysis);
@@ -158,55 +158,31 @@ function describeCandidate(
     : { outcome };
 }
 
-function runWorker(args: readonly string[]): void {
-  const [difficulty, start, end] = args;
-  for (let index = Number(start); index < Number(end); index += 1) {
+function evaluateRange({
+  difficulty,
+  start,
+  end,
+}: {
+  difficulty: PearlLoopDifficulty;
+  start: number;
+  end: number;
+}): EvaluatedCandidate[] {
+  return Array.from({ length: end - start }, (_, offset) => {
+    const index = start + offset;
     const startedAt = performance.now();
-    const description = describeCandidate(
-      difficulty as PearlLoopDifficulty,
-      index,
-    );
+    const description = describeCandidate(difficulty, index);
     const milliseconds = Number((performance.now() - startedAt).toFixed(2));
-    console.log(JSON.stringify({ index, milliseconds, ...description }));
-  }
+    return { index, milliseconds, ...description };
+  });
 }
 
-function parseCandidateLines(text: string): EvaluatedCandidate[] {
-  return text
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as EvaluatedCandidate);
-}
-
-async function evaluateBlock(
-  difficulty: PearlLoopDifficulty,
-  start: number,
-  end: number,
-): Promise<string> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      "--worker",
-      difficulty,
-      String(start),
-      String(end),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Worker failed for level ${difficulty} from ${start}`);
-  }
-  return output;
-}
+const workers = defineWorkers(import.meta.url, { evaluateRange });
 
 type CandidateCache = {
   candidates: Map<number, EvaluatedCandidate>;
-  append: (lines: string) => void;
+  append: (candidates: readonly EvaluatedCandidate[]) => void;
 };
 
-/** 書き込みの途中で止められた行は、まだ調べていない候補として扱う。 */
 function openCache(
   directory: string | undefined,
   difficulty: PearlLoopDifficulty,
@@ -215,19 +191,14 @@ function openCache(
     return { candidates: new Map(), append() {} };
   }
   const path = `${directory}/level-${difficulty}.jsonl`;
-  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
-  const completeLines = text.slice(0, text.lastIndexOf("\n") + 1);
-  if (completeLines.length < text.length) {
-    writeFileSync(path, completeLines);
-  }
   return {
     candidates: new Map(
-      parseCandidateLines(completeLines).map((candidate) => [
+      resumeJsonLines<EvaluatedCandidate>(path).map((candidate) => [
         candidate.index,
         candidate,
       ]),
     ),
-    append: (lines) => appendFileSync(path, lines),
+    append: (candidates) => appendJsonLines(path, candidates),
   };
 }
 
@@ -322,9 +293,13 @@ async function fillLevel(
       if (!needsEvaluation(start, end)) {
         continue;
       }
-      const output = await evaluateBlock(difficulty, start, end);
-      append(output);
-      for (const candidate of parseCandidateLines(output)) {
+      const evaluated = await workers.run("evaluateRange", {
+        difficulty,
+        start,
+        end,
+      });
+      append(evaluated);
+      for (const candidate of evaluated) {
         candidates.set(candidate.index, candidate);
       }
       scanEvaluated();
@@ -338,15 +313,6 @@ async function fillLevel(
   await Promise.all(Array.from({ length: jobs }, work));
   report();
   return { ...selection, finished: isFull() };
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  const position = (sortedValues.length - 1) * ratio;
-  const lower = sortedValues[Math.floor(position)] ?? Number.NaN;
-  const upper = sortedValues[Math.ceil(position)] ?? Number.NaN;
-  return lower === upper
-    ? lower
-    : lower + (upper - lower) * (position - Math.floor(position));
 }
 
 function formatNumber(value: number): string {
@@ -366,16 +332,14 @@ function describeDistribution(values: readonly number[]): string {
   }
   const sorted = values.toSorted((left, right) => left - right);
   const percentiles = [0.1, 0.5, 0.9].map((ratio) =>
-    formatNumber(quantile(sorted, ratio)),
+    formatNumber(interpolatedQuantile(sorted, ratio)),
   );
   return `${percentiles.join("/")} (${formatNumber(sorted[0]!)}〜${formatNumber(sorted.at(-1)!)})`;
 }
 
 function countBy<T>(values: readonly T[], keyOf: (value: T) => string): string {
-  const counts = Map.groupBy(values, keyOf);
-  return [...counts]
-    .toSorted(([left], [right]) => left.localeCompare(right))
-    .map(([key, members]) => `${key} ${members.length}`)
+  return countOccurrences(values.map(keyOf))
+    .map(([key, count]) => `${key} ${count}`)
     .join("、");
 }
 
@@ -400,7 +364,7 @@ function printYield(
       .toSorted((left, right) => left - right);
     const total = milliseconds.reduce((sum, value) => sum + value, 0);
     console.log(
-      `| ${id} | ${chosen.length} | ${scanned.length} | ${formatNumber(scanned.length / Math.max(chosen.length, 1))} | ${similarCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scanned.length, 1))} / ${formatNumber(quantile(milliseconds, 0.95))} | ${countBy(scanned, ({ outcome }) => outcome)} |`,
+      `| ${id} | ${chosen.length} | ${scanned.length} | ${formatNumber(scanned.length / Math.max(chosen.length, 1))} | ${similarCount} | ${(total / 1000).toFixed(0)} | ${formatNumber(total / Math.max(scanned.length, 1))} / ${formatNumber(interpolatedQuantile(milliseconds, 0.95))} | ${countBy(scanned, ({ outcome }) => outcome)} |`,
     );
   }
 }
@@ -427,28 +391,16 @@ function toPoolEntry(
   ];
 }
 
-/** 1問を1行にして、差分を読みやすくする。 */
-function formatPoolJson({
-  generatorVersion,
-  levels,
-}: PearlLoopProblemPool): string {
-  const formattedLevels = difficultyLevels.map(({ id }) => {
-    const lines = levels[id].map((entry) => `      ${JSON.stringify(entry)}`);
-    return `    "${id}": [\n${lines.join(",\n")}\n    ]`;
-  });
-  return `{\n  "generatorVersion": ${JSON.stringify(generatorVersion)},\n  "levels": {\n${formattedLevels.join(",\n")}\n  }\n}\n`;
-}
-
 async function generatePool(): Promise<void> {
-  const deadlineSeconds = readOption("deadline");
-  const cacheDirectory = readOption("cache-dir");
+  const deadlineSeconds = options.read("deadline");
+  const cacheDirectory = options.read("cache-dir");
   if (cacheDirectory !== undefined) {
     mkdirSync(cacheDirectory, { recursive: true });
   }
-  const options: FillOptions = {
-    perLevel: readPositiveInteger("per-level", defaultPerLevel),
-    jobs: readPositiveInteger("jobs", 3),
-    block: readPositiveInteger("block", 500),
+  const fillOptions: FillOptions = {
+    perLevel: options.readPositiveInteger("per-level", defaultPerLevel),
+    jobs: options.readPositiveInteger("jobs", 3),
+    block: options.readPositiveInteger("block", 500),
     cacheDirectory,
     deadline:
       deadlineSeconds === undefined
@@ -461,7 +413,7 @@ async function generatePool(): Promise<void> {
     const { finished, ...selection } = await fillLevel(
       id,
       keepIfDistinct,
-      options,
+      fillOptions,
     );
     if (!finished) {
       console.log(
@@ -479,12 +431,12 @@ async function generatePool(): Promise<void> {
     ]),
   ) as unknown as PearlLoopProblemPool["levels"];
   writeFileSync(
-    readOption("output") ?? defaultOutputPath,
-    formatPoolJson({ generatorVersion: PEARL_LOOP_GENERATOR_VERSION, levels }),
+    options.read("output") ?? defaultOutputPath,
+    formatPoolJson({ generatorVersion: PEARL_LOOP_GENERATOR_VERSION }, levels),
   );
   printYield(selections);
   for (const [id, { chosen }] of selections) {
-    if (chosen.length < options.perLevel) {
+    if (chosen.length < fillOptions.perLevel) {
       console.log(
         `L${id}: 候補の上限まで調べて ${chosen.length} 問しか採れなかった`,
       );
@@ -543,36 +495,6 @@ function printFeatureTable(groups: ReadonlyMap<string, readonly Features[]>) {
     );
     console.log(`| ${featureLabels[key]} | ${cells.join(" | ")} |`);
   }
-}
-
-function rank(values: readonly number[]): number[] {
-  return values.map((value) => {
-    const below = values.filter((other) => other < value).length;
-    const same = values.filter((other) => other === value).length;
-    return below + (same - 1) / 2;
-  });
-}
-
-/** 順位相関。どちらかが全部同じ値なら求まらない。 */
-function correlateRanks(
-  one: readonly number[],
-  other: readonly number[],
-): number {
-  const oneRanks = rank(one);
-  const otherRanks = rank(other);
-  const mean = (one.length - 1) / 2;
-  function sumProducts(left: readonly number[], right: readonly number[]) {
-    return left.reduce(
-      (sum, value, index) => sum + (value - mean) * (right[index]! - mean),
-      0,
-    );
-  }
-  return (
-    sumProducts(oneRanks, otherRanks) /
-    Math.sqrt(
-      sumProducts(oneRanks, oneRanks) * sumProducts(otherRanks, otherRanks),
-    )
-  );
 }
 
 const correlatedPairs = [
@@ -853,10 +775,10 @@ function verifyPool(): void {
 
   printDistributions(problems);
   countSimilarPairs(problems, failures);
-  if (Bun.argv.includes("--turn")) {
+  if (options.has("turn")) {
     countTurnedChanges(problems);
   }
-  const naiveCount = readOption("naive");
+  const naiveCount = options.read("naive");
   if (naiveCount !== undefined) {
     runNaivePlays(problems, Number(naiveCount));
   }
@@ -883,12 +805,9 @@ function verifyPool(): void {
   }
   console.log(`--verify: ${problems.length} 問、不一致 0 件`);
 }
-
-if (Bun.argv.includes("--help")) {
-  console.log(usage);
-} else if (Bun.argv.includes("--worker")) {
-  runWorker(Bun.argv.slice(Bun.argv.indexOf("--worker") + 1));
-} else if (Bun.argv.includes("--verify")) {
+if (isWorkerProcess()) {
+  await workers.serve();
+} else if (options.has("verify")) {
   verifyPool();
 } else {
   await generatePool();

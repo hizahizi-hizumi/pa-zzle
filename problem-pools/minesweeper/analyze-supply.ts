@@ -8,6 +8,10 @@ import {
 } from "@/games/minesweeper/difficulty";
 import { generateMinesweeperProblem } from "@/games/minesweeper/problem/generator";
 import { hashProblemSeed } from "@/games/problem-seed";
+import { countOccurrences } from "../toolkit/counts";
+import { readToolOptions } from "../toolkit/options";
+import { exceedingQuantile } from "../toolkit/statistics";
+import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const usage = `Usage: bun run --cwd problem-pools analyze minesweeper-supply [options]
 
@@ -17,6 +21,10 @@ Options:
   --candidates <n>        難易度ごとの候補数 (default: 2000)
   --difficulties <d,...>  測る難易度 (default: 1,2,3,4,5)
   --jobs <n>              並列ワーカー数 (default: 1)`;
+
+const options = readToolOptions(usage, {
+  values: ["difficulties", "candidates", "jobs"],
+});
 
 type SupplyTask = { difficulty: MinesweeperDifficulty; index: number };
 
@@ -32,21 +40,8 @@ type SupplyRecord = SupplyTask & {
   inferenceDifficulty: MinesweeperDifficulty | null;
 };
 
-function readOption(name: string): string | undefined {
-  const index = Bun.argv.indexOf(`--${name}`);
-  return index >= 0 ? Bun.argv[index + 1] : undefined;
-}
-
-function readPositiveInteger(name: string, fallback: number): number {
-  const value = Number(readOption(name) ?? fallback);
-  if (!Number.isInteger(value) || value < 1) {
-    throw new RangeError(`--${name} must be a positive integer`);
-  }
-  return value;
-}
-
 function readDifficulties(): MinesweeperDifficulty[] {
-  const value = readOption("difficulties");
+  const value = options.read("difficulties");
   if (value === undefined) {
     return difficultyLevels.map((difficulty) => difficulty.id);
   }
@@ -62,7 +57,7 @@ function readDifficulties(): MinesweeperDifficulty[] {
 }
 
 function createTasks(): SupplyTask[] {
-  const candidateCount = readPositiveInteger("candidates", 2000);
+  const candidateCount = options.readPositiveInteger("candidates", 2000);
   return readDifficulties().flatMap((difficulty) =>
     Array.from({ length: candidateCount }, (_, index) => ({
       difficulty,
@@ -129,6 +124,8 @@ function analyzeTask(task: SupplyTask): SupplyRecord {
   };
 }
 
+const workers = defineWorkers(import.meta.url, { analyzeTask });
+
 function formatAssessment(record: SupplyRecord): string {
   const { assessment } = record;
   switch (assessment.status) {
@@ -148,25 +145,12 @@ function formatPercent(count: number, total: number): string {
 }
 
 function formatCounts(values: readonly (string | number)[]): string {
-  const counts = new Map<string, number>();
-  for (const value of values) {
-    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .sort(([left], [right]) =>
-      left.localeCompare(right, "en", { numeric: true }),
-    )
+  return countOccurrences(values, { numeric: true })
     .map(
       ([value, count]) =>
         `${value}=${count} (${formatPercent(count, values.length)})`,
     )
     .join(", ");
-}
-
-function quantile(sortedValues: readonly number[], ratio: number): number {
-  return sortedValues[
-    Math.min(sortedValues.length - 1, Math.floor(ratio * sortedValues.length))
-  ]!;
 }
 
 function isAccepted(record: SupplyRecord): boolean {
@@ -197,7 +181,7 @@ function printDifficultySummary(
     `採用 ${accepted.length}/${records.length} (${formatPercent(accepted.length, records.length)})`,
   );
   console.log(
-    `1採用あたり ${accepted.length === 0 ? "-" : Math.round(totalMilliseconds / accepted.length)}ms / 1候補 mean=${Math.round(totalMilliseconds / records.length)}ms p95=${Math.round(quantile(candidateMilliseconds, 0.95))}ms max=${Math.round(candidateMilliseconds.at(-1) ?? 0)}ms`,
+    `1採用あたり ${accepted.length === 0 ? "-" : Math.round(totalMilliseconds / accepted.length)}ms / 1候補 mean=${Math.round(totalMilliseconds / records.length)}ms p95=${Math.round(exceedingQuantile(candidateMilliseconds, 0.95))}ms max=${Math.round(candidateMilliseconds.at(-1) ?? 0)}ms`,
   );
   console.log(`判定の内訳: ${formatCounts(records.map(formatAssessment))}`);
   const tooLight = records.filter(
@@ -220,63 +204,17 @@ function printDifficultySummary(
     `採用問題の地雷数: ${formatCounts(accepted.map((record) => record.mineCount))}`,
   );
   console.log(
-    `採用問題のラウンド数: min=${roundCounts[0]} p25=${quantile(roundCounts, 0.25)} median=${quantile(roundCounts, 0.5)} p75=${quantile(roundCounts, 0.75)} max=${roundCounts.at(-1)}`,
+    `採用問題のラウンド数: min=${roundCounts[0]} p25=${exceedingQuantile(roundCounts, 0.25)} median=${exceedingQuantile(roundCounts, 0.5)} p75=${exceedingQuantile(roundCounts, 0.75)} max=${roundCounts.at(-1)}`,
   );
-}
-
-function sliceJobTasks(
-  tasks: readonly SupplyTask[],
-  jobCount: number,
-  jobIndex: number,
-): SupplyTask[] {
-  return tasks.filter((_, index) => index % jobCount === jobIndex);
-}
-
-function runWorker(jobIndex: number): void {
-  const jobCount = readPositiveInteger("jobs", 1);
-  for (const task of sliceJobTasks(createTasks(), jobCount, jobIndex)) {
-    console.log(JSON.stringify(analyzeTask(task)));
-  }
-}
-
-async function runJobInWorker(jobIndex: number): Promise<SupplyRecord[]> {
-  const worker = Bun.spawn(
-    [
-      process.execPath,
-      Bun.fileURLToPath(import.meta.url),
-      ...Bun.argv.slice(2),
-      "--worker",
-      String(jobIndex),
-    ],
-    { stdout: "pipe", stderr: "inherit" },
-  );
-  const output = await new Response(worker.stdout).text();
-  if ((await worker.exited) !== 0) {
-    throw new Error(`Minesweeper supply worker ${jobIndex} failed`);
-  }
-  return output
-    .trim()
-    .split("\n")
-    .filter((line) => line.length > 0)
-    .map((line) => JSON.parse(line) as SupplyRecord);
 }
 
 async function runMain(): Promise<void> {
-  if (Bun.argv.includes("--help")) {
-    console.log(usage);
-    return;
-  }
-  const jobCount = readPositiveInteger("jobs", 1);
-  const records =
-    jobCount === 1
-      ? createTasks().map(analyzeTask)
-      : (
-          await Promise.all(
-            Array.from({ length: jobCount }, (_, jobIndex) =>
-              runJobInWorker(jobIndex),
-            ),
-          )
-        ).flat();
+  const jobCount = options.readPositiveInteger("jobs", 1);
+  const records = await workers.runInProcesses(
+    "analyzeTask",
+    createTasks(),
+    jobCount,
+  );
 
   for (const difficulty of readDifficulties()) {
     printDifficultySummary(
@@ -285,10 +223,8 @@ async function runMain(): Promise<void> {
     );
   }
 }
-
-const workerIndex = Bun.argv.indexOf("--worker");
-if (workerIndex >= 0) {
-  runWorker(Number(Bun.argv[workerIndex + 1]));
+if (isWorkerProcess()) {
+  await workers.serve();
 } else {
   await runMain();
 }
