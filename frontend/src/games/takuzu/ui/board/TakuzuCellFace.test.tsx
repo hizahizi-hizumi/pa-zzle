@@ -25,11 +25,11 @@ describe("TakuzuCellFace", () => {
       ));
     });
 
-    test("入力を待つ下線だけを描き、数字を描かないこと", () => {
-      const underlines = container.querySelectorAll("svg > rect");
+    test("点だけを描き、数字を描かないこと", () => {
+      const dots = container.querySelectorAll("[data-takuzu-empty-dot]");
       const digit = container.querySelector("[data-takuzu-digit]");
 
-      expect(underlines).toHaveLength(1);
+      expect(dots).toHaveLength(1);
       expect(digit).toBeNull();
     });
   });
@@ -46,11 +46,11 @@ describe("TakuzuCellFace", () => {
       ));
     });
 
-    test("下線を描かず、数字だけを描くこと", () => {
-      const underlines = container.querySelectorAll("svg > rect");
+    test("点を描かず、数字だけを描くこと", () => {
+      const dots = container.querySelectorAll("[data-takuzu-empty-dot]");
       const digit = container.querySelector("[data-takuzu-digit]");
 
-      expect(underlines).toHaveLength(0);
+      expect(dots).toHaveLength(0);
       expect(digit).not.toBeNull();
     });
   });
@@ -64,11 +64,11 @@ describe("TakuzuCellFace", () => {
       ));
     });
 
-    test("下線を描かず、数字だけを描くこと", () => {
-      const underlines = container.querySelectorAll("svg > rect");
+    test("点を描かず、数字だけを描くこと", () => {
+      const dots = container.querySelectorAll("[data-takuzu-empty-dot]");
       const digit = container.querySelector("[data-takuzu-digit]");
 
-      expect(underlines).toHaveLength(0);
+      expect(dots).toHaveLength(0);
       expect(digit).not.toBeNull();
     });
   });
