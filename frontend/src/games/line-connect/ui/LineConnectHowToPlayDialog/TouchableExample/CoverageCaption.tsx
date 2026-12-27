@@ -25,7 +25,7 @@ export function CoverageCaption({ example }: CoverageCaptionProps) {
     <HowToPlayVerdict
       verdict="disallowed"
       labels={coverageLabels}
-      ruleReason={`${leftoverCount}マス空いている`}
+      ruleReason={`空きマスが${leftoverCount}個ある`}
     />
   ) : (
     <HowToPlayVerdict verdict="incomplete" labels={coverageLabels} />

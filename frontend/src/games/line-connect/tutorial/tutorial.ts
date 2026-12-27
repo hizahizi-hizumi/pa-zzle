@@ -114,7 +114,7 @@ const narrowSpots: readonly (readonly NarrowSpot[])[] = [
   [],
   [{ cell: 9, place: "上の2の丸の右のマス" }],
   [{ cell: 12, place: "上の3の丸" }],
-  [{ cell: 21, place: "右の4の丸の下にある空いたマス" }],
+  [{ cell: 21, place: "右の4の丸の下にある空きマス" }],
   [
     { cell: 7, place: "上の5の丸" },
     { cell: 0, place: "左上の角のマス" },
@@ -198,7 +198,7 @@ const steps: readonly LineConnectTutorialStep[] = [
   },
   {
     message: {
-      headline: "右側の空いたマスも通って\n2の丸どうしをつなぎます",
+      headline: "右側の空きマスも通って\n2の丸どうしをつなぎます",
       detail: "すべてのマスを線で埋めると完成です",
     },
     introducedRuleId: "cover",
@@ -412,7 +412,7 @@ function findRouteViolation(
 }
 
 /**
- * 下書きの線は遊び方に任せるので、空いたマスからは引き始めない。空いたマスを押すのは、選んだ先端を延ばすときだけ受ける。
+ * 下書きの線は遊び方に任せるので、空きマスからは引き始めない。空きマスを押すのは、選んだ先端を延ばすときだけ受ける。
  */
 function isDrawable(
   before: LineConnectDrawing,
@@ -628,11 +628,11 @@ function describeViolation(
   }
   const [line] = redrawnLines;
   return {
-    headline: `このままだと\n空いたマスが${violation?.cells.length ?? 0}個残ります`,
+    headline: `このままだと\n空きマスが${violation?.cells.length ?? 0}個残ります`,
     detail:
       line === undefined
         ? null
-        : `空いたマスも通るように${line + 1}の線を引き直します`,
+        : `空きマスも通るように${line + 1}の線を引き直します`,
   };
 }
 
@@ -655,10 +655,10 @@ export function describeLineConnectTutorialFreePlay({
   };
 }
 
-/** 下書きの線を引き始める空いたマスを押したときの答え。 */
+/** 下書きの線を引き始める空きマスを押したときの答え。 */
 export const lineConnectTutorialEmptyCellMessage: TutorialMessage = {
   headline: "チュートリアルでは数字の丸か\n引きかけの線の先からなぞります",
-  detail: "空いたマスからの引き方は「遊び方」にあります",
+  detail: "空きマスからの引き方は「遊び方」にあります",
 };
 
 export function isLineConnectTutorialEmptyCell(
@@ -792,13 +792,13 @@ export function findLineConnectTutorialHint({
     return {
       cells,
       message: {
-        headline: `空いたマスを残さないように\n${line + 1}の丸どうしをつなぎます`,
+        headline: `空きマスを残さないように\n${line + 1}の丸どうしをつなぎます`,
         detail: null,
       },
       reasonCells: [],
     };
   }
-  // 通る途中のマスだけが覆われないよう、空いたマスもすべて見せる。
+  // 通る途中のマスだけが覆われないよう、空きマスもすべて見せる。
   const emptyCells = listLineConnectCells(board).filter((cell) =>
     isLineConnectTutorialEmptyCell(
       { drawing, notice: null, violation: null },

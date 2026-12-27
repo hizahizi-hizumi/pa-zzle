@@ -37,7 +37,7 @@ describe("gripLineConnectBasting", () => {
     ["角を斜めに終わりの向き", 5, 10, [4, 5], [[6, 10, 14]]],
     ["始めに近い途中から線を離れる向き", 5, 1, [14, 10, 6, 5], []],
     ["真ん中から線を離れる向き", 6, 2, [4, 5, 6], [[10, 14]]],
-    ["空いたマス", 9, 13, [9], [basting]],
+    ["空きマス", 9, 13, [9], [basting]],
   ] as const;
 
   test.each(cases)(
@@ -135,7 +135,7 @@ describe("findLineConnectOpenTip", () => {
     ["線を引いた側の丸", lines, 0, null],
     ["線の途中", lines, 1, null],
     ["つながった線の丸", connected, 3, null],
-    ["空いたマス", lines, 5, null],
+    ["空きマス", lines, 5, null],
   ] as const;
 
   test.each(cases)(

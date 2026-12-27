@@ -2,7 +2,6 @@ import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   describeLineConnectThread,
   LINE_CONNECT_SOLVED_THREAD_WIDTH,
-  LINE_CONNECT_THREAD_UNIT,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 
@@ -12,7 +11,7 @@ type LineConnectSolvedLineProps = {
   route: readonly number[];
 };
 
-const TRACE_WIDTH = 0.07;
+const TRACE_WIDTH = 0.04;
 
 /** 完成した盤面で、つながった線に重ねる、丸から丸までを白くたどる線。 */
 export function LineConnectSolvedLine({
@@ -22,22 +21,20 @@ export function LineConnectSolvedLine({
 }: LineConnectSolvedLineProps) {
   const thread = { d: describeLineConnectThread(board, route), fill: "none" };
   return (
-    <g transform={`scale(${1 / LINE_CONNECT_THREAD_UNIT})`}>
+    <>
       <path
         {...thread}
         {...{ [lineConnectFigureParts.solvedThread]: line }}
         className="stroke-play-own"
-        strokeWidth={
-          LINE_CONNECT_SOLVED_THREAD_WIDTH * LINE_CONNECT_THREAD_UNIT
-        }
+        strokeWidth={LINE_CONNECT_SOLVED_THREAD_WIDTH}
       />
       <path
         {...thread}
         {...{ [lineConnectFigureParts.clearTrace]: line }}
         pathLength={1}
         className="stroke-play-touch"
-        strokeWidth={TRACE_WIDTH * LINE_CONNECT_THREAD_UNIT}
+        strokeWidth={TRACE_WIDTH}
       />
-    </g>
+    </>
   );
 }

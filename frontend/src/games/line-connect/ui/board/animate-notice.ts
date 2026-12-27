@@ -1,7 +1,6 @@
 import type { LineConnectBlockedStep } from "@/games/line-connect/puzzle/drawing";
 import type { LineConnectNotice } from "@/games/line-connect/puzzle/drawing-notice";
 import {
-  LINE_CONNECT_THREAD_UNIT,
   LINE_CONNECT_TIGHT_THREAD_WIDTH,
   lineConnectTightThreadLayerWidths,
 } from "@/games/line-connect/ui/board/figure-geometry";
@@ -61,7 +60,7 @@ const threadPulseKeyframes: Keyframe[] = [
   LINE_CONNECT_TIGHT_THREAD_WIDTH,
   PULSED_THREAD_WIDTH,
   LINE_CONNECT_TIGHT_THREAD_WIDTH,
-].map((width) => ({ strokeWidth: `${width * LINE_CONNECT_THREAD_UNIT}px` }));
+].map((width) => ({ strokeWidth: `${width}px` }));
 
 // 破線は、`pathLength` を 1 にした線で使う。
 const shrinkingThreadKeyframes: Keyframe[] = [
@@ -105,6 +104,16 @@ function animateAll(
   for (const element of elements) {
     element.animate?.(keyframes, options);
   }
+}
+
+/** 余ったマスの知らせは、つながった線が太くなり終えてから見せる。 */
+function animateLeftover(elements: readonly Element[]): void {
+  animateAll(elements, [{ opacity: 0 }, { opacity: 1 }], {
+    duration: LEFTOVER_APPEAR_MS,
+    delay: THREAD_CHANGE_MS,
+    easing: MOTION_EASING.enter,
+    fill: "backwards",
+  });
 }
 
 const blockedMarkParts = {
@@ -220,16 +229,7 @@ function animateConnected(
       easing: MOTION_EASING.standard,
     },
   );
-  animateAll(
-    listParts(figure, "leftoverCell"),
-    [{ opacity: 0 }, { opacity: 1 }],
-    {
-      duration: LEFTOVER_APPEAR_MS,
-      delay: THREAD_CHANGE_MS,
-      easing: MOTION_EASING.enter,
-      fill: "backwards",
-    },
-  );
+  animateLeftover(listParts(figure, "leftoverCell"));
 }
 
 /** 切れた所から両側へ、太い線が引いて、下の細い線に替わる。 */
@@ -274,5 +274,19 @@ export function animateLineConnectNotice(
   }
   if ("previewedFrom" in notice) {
     animateTightening(figure, notice.line, notice.previewedFrom);
+  }
+}
+
+/** 盤の下の文を、余ったマスの印と同時に見せる。 */
+export function animateLineConnectLeftoverText(
+  text: Element | null,
+  notice: LineConnectNotice,
+): void {
+  if (
+    text !== null &&
+    notice.change === "connected" &&
+    !prefersReducedMotion()
+  ) {
+    animateLeftover([text]);
   }
 }

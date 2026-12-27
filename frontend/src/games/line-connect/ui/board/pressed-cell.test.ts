@@ -30,8 +30,8 @@ describe("findLineConnectPressedCell", () => {
   const selected: LineConnectDrawing = { ...drawing, selectedCell: 5 };
   const cases = [
     ["丸のマス", drawing, { x: 0.1, y: 0.1 }, 0],
-    ["丸に近い空いたマスから、その丸", drawing, nearTerminal, 10],
-    ["丸から離れた空いたマス", drawing, { x: 2.5, y: 1.2 }, 6],
+    ["丸に近い空きマスから、その丸", drawing, nearTerminal, 10],
+    ["丸から離れた空きマス", drawing, { x: 2.5, y: 1.2 }, 6],
     ["選んだ線が延びるマス", selected, nearTerminal, 6],
     ["線のマス", drawing, { x: 1.05, y: 1.5 }, 5],
     ["盤面の外", drawing, { x: 4.1, y: 1 }, null],
