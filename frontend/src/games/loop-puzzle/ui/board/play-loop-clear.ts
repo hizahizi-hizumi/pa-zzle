@@ -1,36 +1,28 @@
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { playAnimations } from "@/lib/motion";
 
 export const loopClearParts = {
-  /** 太さを少しずつ変えて重ねた輪の線。値は、細い方からの順番。 */
-  swell: "data-loop-swell",
   enclosure: "data-loop-enclosure",
+  /** 塗りの上に描き直す数字。値は、塗りの始まりから数字までの距離の、輪のいちばん遠い点までの距離に対する割合。 */
+  clue: "data-loop-clue",
 } as const;
-
-/** 点の間隔を 1 とした、太くなっていく先で、細い線から太い線へ移る長さ。 */
-const SWELL_TAPER_LENGTH = 1.6;
 
 const WAVE_MS_PER_LINE = 24;
 const WAVE_MIN_MS = 600;
 const WAVE_MAX_MS = 1_050;
-const ENCLOSURE_SPREAD_MS = 420;
+const CLUE_FADE_MS = 120;
 const CLEAR_HOLD_MS = 800;
 /** 動きが無い分を足す。 */
 const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 /** 解いた所を続けて押した2回目で、始まったばかりの演出を飛ばさない。 */
 const SKIP_GUARD_MS = 400;
 
-// `pathLength` を 1 にした閉じた線の、始まりの所から両側へ破線を伸ばす。動きの後に破線の指定を残すと、出会った所に隙間が出ることがある。
-const swellKeyframes: Keyframe[] = [
-  { strokeDasharray: "0 1", strokeDashoffset: "0", opacity: 0 },
-  { opacity: 1, offset: 0.05 },
-  { strokeDasharray: "1 0", strokeDashoffset: "0.5", opacity: 1 },
-];
 const enclosureKeyframes: Keyframe[] = [
   { transform: "scale(0)" },
   { transform: "scale(1)" },
 ];
+const clueKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
-/** 輪が閉じた所から両側へ線が太くなり、反対側で出会うまで。 */
+/** 輪が閉じた所から塗りが広がり、いちばん遠い所に着くまで。 */
 export function getLoopWaveDurationMs(lineCount: number): number {
   return Math.min(
     WAVE_MAX_MS,
@@ -55,39 +47,32 @@ export function playLoopClear(
   function animateParts(
     part: string,
     keyframes: Keyframe[],
-    getOptions: (order: number, partCount: number) => KeyframeAnimationOptions,
+    getOptions: (value: number) => KeyframeAnimationOptions,
   ): Animation[] {
     const elements = [...(figure?.querySelectorAll(`[${part}]`) ?? [])];
     return elements.flatMap(function animatePart(element) {
       const animation = element.animate?.(
         keyframes,
-        getOptions(Number(element.getAttribute(part)), elements.length),
+        getOptions(Number(element.getAttribute(part))),
       );
       return animation ? [animation] : [];
     });
   }
 
-  function getSwellOptions(
-    order: number,
-    layerCount: number,
-  ): KeyframeAnimationOptions {
-    const taperMs = waveDurationMs * (SWELL_TAPER_LENGTH / (lineCount / 2));
-    return {
-      duration: waveDurationMs - taperMs,
-      delay: taperMs * (order / Math.max(layerCount - 1, 1)),
-      fill: "backwards",
-    };
-  }
-
   const cancel = playAnimations({
     animate() {
       animations = [
-        ...animateParts(loopClearParts.swell, swellKeyframes, getSwellOptions),
+        ...animateParts(
+          loopClearParts.clue,
+          clueKeyframes,
+          (distanceRatio) => ({
+            duration: CLUE_FADE_MS,
+            delay: waveDurationMs * distanceRatio,
+            fill: "backwards",
+          }),
+        ),
         ...animateParts(loopClearParts.enclosure, enclosureKeyframes, () => ({
-          duration: ENCLOSURE_SPREAD_MS,
-          delay: waveDurationMs,
-          easing: MOTION_EASING.enter,
-          fill: "backwards",
+          duration: waveDurationMs,
         })),
       ];
       return animations;
@@ -101,7 +86,7 @@ export function playLoopClear(
   return {
     cancel,
     skip() {
-      // 先に終わった部品の時刻は止まっているので、線の波が終わった後まで動く、並びの最後の面で測る。
+      // 先に終わった部品の時刻は止まっているので、塗りが広がり終わるまで動く、並びの最後の面で測る。
       const playedMs = Number(animations.at(-1)?.currentTime ?? 0);
       if (playedMs < SKIP_GUARD_MS) {
         return;

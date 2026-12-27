@@ -62,7 +62,7 @@ type LoopPuzzleBoardProps = {
   solved: boolean;
   clearing: boolean;
   interactionDisabled: boolean;
-  /** 最後に変えた辺。クリアでは、この辺の線から順に太くなる。渡さなければ、最上段の左の点から始める。 */
+  /** 最後に変えた辺。クリアでは、この辺から輪の中へ塗りが広がる。渡さなければ、最上段の左の点から始める。 */
   lastChangedEdge?: number | null;
   /** キーは辺の番号。隣の辺と重ならない大きさの正方形を、辺の中央に合わせて置く。 */
   edgeOverlays?: ReadonlyMap<number, ReactNode>;
@@ -135,7 +135,7 @@ export function LoopPuzzleBoard({
   const { width, height } = getBoardFrame(board);
   const outsideReach = INPUT_REACH - BOARD_MARGIN;
 
-  // 輪の中が明るい完成の盤面を先に1コマも見せないよう、描く前に演出を始める。
+  // 輪の中を塗った完成の盤面を先に1コマも見せないよう、描く前に演出を始める。
   useLayoutEffect(() => {
     if (!clearing) {
       return;
