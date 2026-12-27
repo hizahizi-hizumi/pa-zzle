@@ -10,8 +10,8 @@ export type PlankLayout = {
 
 /** 小さい盤面では、橋1本と2本を形で見分けられるよう板の幅と間隔を広げる。 */
 export const plankLayouts = {
-  regular: { single: 0.26, double: 0.13, spacing: 0.26 },
-  compact: { single: 0.28, double: 0.15, spacing: 0.29 },
+  regular: { single: 0.12, double: 0.09, spacing: 0.22 },
+  compact: { single: 0.13, double: 0.1, spacing: 0.24 },
 } as const satisfies Record<string, PlankLayout>;
 
 export function getPlankWidth(count: BridgeCount, layout: PlankLayout): number {
