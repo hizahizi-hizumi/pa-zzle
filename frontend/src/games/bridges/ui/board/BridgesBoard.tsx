@@ -703,13 +703,7 @@ export function BridgesBoard({
         compact={compact}
       />
       {(cues.length > 0 || spotlight !== null) && (
-        <BridgesBoardCues
-          view={view}
-          bridges={bridges}
-          cues={cues}
-          spotlight={spotlight}
-          compact={compact}
-        />
+        <BridgesBoardCues view={view} cues={cues} spotlight={spotlight} />
       )}
       {touchScrollLock === "islands" && !interactionDisabled
         ? board.islands.map((island, index) => {
