@@ -50,7 +50,7 @@ export function ExampleCity({
   return (
     <div
       {...scene}
-      className="flex max-w-full justify-center bg-play-ground p-2"
+      className="flex max-w-full justify-center p-2"
       style={{
         ...scene.style,
         width:

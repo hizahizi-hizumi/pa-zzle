@@ -15,10 +15,7 @@ describe("tsumeShogiGroundDesign", () => {
   });
 
   test("明るい側にある最後の手の升を、濃い側の何も無い升と見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(
-      "var(--play-related)",
-      "var(--play-ground-color)",
-    );
+    const ratio = getContrastRatioAcrossSplit("var(--play-related)");
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

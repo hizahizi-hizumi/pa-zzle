@@ -46,7 +46,6 @@
 .parking-jam-board--figure {
   max-width: none;
   overflow: hidden;
-  background: var(--play-ground-color);
 }
 .parking-jam-car {
   cursor: grab;

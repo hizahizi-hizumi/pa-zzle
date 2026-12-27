@@ -1,3 +1,4 @@
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { trappedFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards";
 import { iceFloorMazeFigureCellClassNames } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size";
 import { HowToPlayFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/HowToPlayFigure";
@@ -15,10 +16,11 @@ export function TrappedFigure() {
       role="img"
       aria-label={`${TRAPPED_NOTICE_LABEL}盤面と知らせ`}
       className={cn(
-        "mx-auto flex w-fit flex-col items-center bg-play-ground p-4",
+        "relative isolate mx-auto flex w-fit flex-col items-center bg-play-ground p-4",
         iceFloorMazeFigureCellClassNames.example,
       )}
     >
+      <PlayGroundOverlay />
       <HowToPlayFigure
         board={trappedFigure.board}
         state={trappedFigure.state}

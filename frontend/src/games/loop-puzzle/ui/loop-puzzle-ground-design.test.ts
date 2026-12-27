@@ -65,13 +65,4 @@ describe("loopPuzzleGroundDesign", () => {
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
   );
-
-  test("完成した輪の中を、斜めの境目の明るさの差より大きく明るくすること", () => {
-    const ratio = meter.getContrastRatioAcrossSplit(
-      colors.ground,
-      colors.enclosure,
-    );
-
-    expect(ratio).toBeGreaterThanOrEqual(1.25);
-  });
 });

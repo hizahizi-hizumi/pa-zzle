@@ -32,7 +32,7 @@ describe("盤面の色", () => {
   );
 
   test("明るい側の囲み終えた庭と、濃い側の空白を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(closedGardenColor, ground);
+    const ratio = getContrastRatioAcrossSplit(closedGardenColor);
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

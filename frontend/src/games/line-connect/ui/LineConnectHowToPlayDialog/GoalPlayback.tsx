@@ -107,7 +107,6 @@ export function GoalPlayback() {
           {...scene}
           role="img"
           aria-label="ゴールの盤面"
-          className="bg-play-ground"
           style={goalFrameStyle}
         >
           <div className="relative" style={getLineConnectFigureStyle(board)}>

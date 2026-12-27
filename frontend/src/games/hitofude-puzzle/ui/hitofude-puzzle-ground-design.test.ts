@@ -38,10 +38,7 @@ describe("hitofudePuzzleGroundDesign", () => {
   });
 
   test("境目の明るい側で通ったマスを、濃い側のまだのマスと見分けられること", () => {
-    const ratio = meter.getContrastRatioAcrossSplit(
-      colors.visited,
-      colors.ground,
-    );
+    const ratio = meter.getContrastRatioAcrossSplit(colors.visited);
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

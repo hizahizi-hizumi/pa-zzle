@@ -261,6 +261,7 @@ export function TutorialStageScreen({
       >
         {background}
       </div>
+      <PlayGroundOverlay />
       <DialogDescription className="sr-only">チュートリアル</DialogDescription>
       <BrandIdentityHeader pinned seeThrough />
       <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
@@ -498,7 +499,6 @@ export function TutorialStageScreen({
         active={spotlighting && introScene === null && phase === "playing"}
         containerRef={rootRef}
       />
-      <PlayGroundOverlay />
     </div>
   );
 }

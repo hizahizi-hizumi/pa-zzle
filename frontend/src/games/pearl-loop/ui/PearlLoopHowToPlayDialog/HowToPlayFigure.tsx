@@ -38,7 +38,7 @@ export function HowToPlayFigure({
       className={cn("shrink-0", pearlLoopGoalCellClassName)}
       style={{ ...sceneAttributes.style, ...getPearlLoopFigureBoxStyle(board) }}
     >
-      <div aria-hidden="true" inert className="size-full bg-play-ground">
+      <div aria-hidden="true" inert className="size-full">
         <PearlLoopBoard
           board={board}
           edgeStates={edgeStates}

@@ -47,12 +47,6 @@ const GOAL_GROUND_MARGIN_PX = 8;
 /** 盤面の両側に付く 8px の地の合計。 */
 const GOAL_GROUND_WIDTH_PX = GOAL_GROUND_MARGIN_PX * 2;
 
-const groundClassNames = {
-  goal: "box-content p-2",
-  example: "shadow-[0_0_0_4px_var(--play-ground-color)]",
-  inherited: "shadow-[0_0_0_4px_var(--play-ground-color)]",
-} as const satisfies Record<HowToPlayFigureSize, string>;
-
 function getBoardWidth(size: number, cell: string): string {
   return `calc(${size} * ${cell})`;
 }
@@ -143,9 +137,8 @@ export function HowToPlayFigure({
   );
 
   const boxClassName = cn(
-    "aspect-square shrink-0 bg-play-ground",
-    groundClassNames[size],
-    size === "goal" && goalCellMaxClassName,
+    "aspect-square shrink-0",
+    size === "goal" && ["box-content p-2", goalCellMaxClassName],
   );
   if (label === undefined) {
     return (

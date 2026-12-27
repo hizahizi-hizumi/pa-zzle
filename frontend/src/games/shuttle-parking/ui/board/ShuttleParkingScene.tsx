@@ -141,7 +141,7 @@ export function ShuttleParkingScene({
           ? // 乗客の列・待機枠・駐車場の間を、高さが余るほど同じだけ広げる。
             "h-full justify-center gap-[clamp(0.625rem,(100cqh-var(--scene-content-height))/3,1.5rem)]"
           : "gap-2.5",
-        layout === "figure" && "bg-play-ground p-4.5",
+        layout === "figure" && "p-4.5",
         layout === "tutorial" && "min-h-0 flex-1 py-2",
       )}
       style={

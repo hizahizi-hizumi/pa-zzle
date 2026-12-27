@@ -158,12 +158,11 @@ export function GoalPlayback() {
       <div style={goalSizeStyle}>
         <HowToPlayGoalFrame
           board={
-            // HowToPlayGoalFrame が盤面の箱に斜めの境目を重ね、右端に再生ボタンを揃えるので、地も余白も箱に含める。
+            // HowToPlayGoalFrame が盤面の箱に背景を敷き、右端に再生ボタンを揃えるので、余白も箱に含める。
             <div
               {...playScene}
               role="img"
               aria-label="ゴールの盤面"
-              className="bg-play-ground"
               style={goalGroundStyle}
             >
               <HowToPlayBoard

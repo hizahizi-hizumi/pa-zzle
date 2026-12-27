@@ -91,9 +91,7 @@ describe("ナンプレの色", () => {
   });
 
   test("境目の明るい側の塗ったマスと、濃い側の何も無いマスを見分けられること", () => {
-    expect(getContrastRatioAcrossSplit(related, ground)).toBeGreaterThanOrEqual(
-      1.1,
-    );
+    expect(getContrastRatioAcrossSplit(related)).toBeGreaterThanOrEqual(1.1);
   });
 
   test.each([

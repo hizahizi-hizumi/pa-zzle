@@ -117,7 +117,6 @@ export function GoalPlayback() {
             role="img"
             aria-label="ゴールの盤面"
             {...sceneAttributes}
-            className="bg-play-ground"
             style={{
               ...sceneAttributes.style,
               padding: GOAL_GROUND_PADDING_PX,

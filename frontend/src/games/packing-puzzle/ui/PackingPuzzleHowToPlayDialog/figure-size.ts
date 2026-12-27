@@ -54,9 +54,8 @@ export function getPackingPuzzleFigureBoxAttributes(board: PackingPuzzleBoard) {
   };
 }
 
-/** ゴールの盤面を載せる面に渡す。枠の端と手元のピースが、遊び方の白いページの上でも見えるようにする。 */
+/** ゴールの盤面を載せる面に渡す。枠の端と手元のピースが、遊び方の白いページの上でも見えるよう、周りに背景を見せる。 */
 export const packingPuzzleGoalGroundAttributes = {
-  className: "bg-play-ground",
   style: { padding: GOAL_GROUND_PADDING_PX },
 };
 

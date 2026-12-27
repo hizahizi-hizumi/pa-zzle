@@ -1,3 +1,4 @@
+import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import { SolitaireStuckNotice } from "@/games/solitaire/ui/SolitaireStuckNotice";
@@ -13,8 +14,9 @@ export function StuckNoticeFigure() {
         aria-hidden="true"
         inert
         {...getPlaySceneAttributes(solitaireGroundDesign)}
-        className="bg-play-ground px-2 py-1"
+        className="relative isolate bg-play-ground px-2 py-1"
       >
+        <PlayGroundOverlay />
         <SolitaireUndoBar notice={<SolitaireStuckNotice />}>
           <UndoButton disabled={false} onUndo={ignoreFigurePress} />
         </SolitaireUndoBar>
