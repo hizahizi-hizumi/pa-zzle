@@ -201,7 +201,7 @@ describe("TouchableExample", () => {
       const after = readCaption();
 
       expect([before, midway, after]).toEqual([
-        "未完成・2マス空いている",
+        "未完成・空きマスが2個ある",
         "途中",
         "完成",
       ]);
@@ -276,7 +276,7 @@ describe("TouchableExample", () => {
       fireEvent.keyDown(terminal, { key: "ArrowRight" });
 
       expect(document.activeElement?.getAttribute("aria-label")).toBe(
-        "1行2列 空いたマス",
+        "1行2列 空きマス",
       );
     });
   });

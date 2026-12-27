@@ -1,4 +1,7 @@
-import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
+import {
+  animateLineConnectLeftoverText,
+  animateLineConnectNotice,
+} from "@/games/line-connect/ui/board/animate-notice";
 import {
   LINE_CONNECT_ROUTE_CELLS_ATTRIBUTE,
   LINE_CONNECT_THREAD_LAYER_ATTRIBUTE,
@@ -175,5 +178,26 @@ describe("animateLineConnectNotice", () => {
 
       expect(animatedParts).toEqual(expected);
     });
+  });
+});
+
+describe("animateLineConnectLeftoverText", () => {
+  const cases = [
+    ["つながったとき、文を動かす", { change: "connected", line: 1 }, 1],
+    [
+      "進めなかったとき、文を動かさない",
+      { change: "blocked", cell: 7, reason: "not-adjacent" },
+      0,
+    ],
+  ] as const;
+
+  test.each(cases)("%sこと", (_, notice, expected) => {
+    const text = document.createElement("p");
+    const animate = vi.fn();
+    text.animate = animate;
+
+    animateLineConnectLeftoverText(text, notice);
+
+    expect(animate).toHaveBeenCalledTimes(expected);
   });
 });

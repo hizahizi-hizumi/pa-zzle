@@ -190,7 +190,7 @@ describe("LineConnectTutorial", () => {
   });
 
   describe("手順の線を近道でつないだ場合", () => {
-    const violation = "このままだと\n空いたマスが2個残ります";
+    const violation = "このままだと\n空きマスが2個残ります";
     const shortcutProgress = drag(drag(playing, [2, 3, 4]), [8, 13, 18]);
 
     beforeEach(() => {
@@ -221,7 +221,7 @@ describe("LineConnectTutorial", () => {
       expect(isMessageShown(violation)).toBe(true);
     });
 
-    test("空いたマスを押すと、どこから引くかを答えること", () => {
+    test("空きマスを押すと、どこから引くかを答えること", () => {
       pressCells(["3行5列"]);
 
       expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(
@@ -235,7 +235,7 @@ describe("LineConnectTutorial", () => {
       renderTutorial(freePlayProgress);
     });
 
-    test("空いたマスを押しても、どこから引くかを答えること", () => {
+    test("空きマスを押しても、どこから引くかを答えること", () => {
       pressCells(["1行1列"]);
 
       expect(isMessageShown(lineConnectTutorialEmptyCellMessage.headline)).toBe(

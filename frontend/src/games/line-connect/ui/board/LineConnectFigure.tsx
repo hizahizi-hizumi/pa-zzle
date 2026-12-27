@@ -17,17 +17,14 @@ import {
   findLineConnectRoute,
   type LineConnectLines,
 } from "@/games/line-connect/puzzle/state";
-import {
-  describeLineConnectThread,
-  getLineConnectCellCenter,
-  LINE_CONNECT_THREAD_UNIT,
-} from "@/games/line-connect/ui/board/figure-geometry";
+import { describeLineConnectThread } from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { listLineConnectBrokenStretches } from "@/games/line-connect/ui/board/LineConnectFigure/broken-stretches";
 import { LineConnectBastingThread } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectBastingThread";
 import { LineConnectFinishedLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectFinishedLine";
 import { LineConnectGrid } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectGrid";
 import { LineConnectHeldMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectHeldMark";
+import { LineConnectLeftoverMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLeftoverMark";
 import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLooseLine";
 import { LineConnectTerminal } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectTerminal";
 import { LineConnectUnravelingLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnravelingLine";
@@ -87,11 +84,6 @@ export function LineConnectFigure({
       ? findLineConnectTerminalLine(board, blockedStep.cell)
       : null;
 
-  function getCellRect(cell: number) {
-    const { x, y } = getLineConnectCellCenter(board, cell);
-    return { x: x - 0.5, y: y - 0.5, width: 1, height: 1 };
-  }
-
   return (
     <svg
       ref={ref}
@@ -99,20 +91,12 @@ export function LineConnectFigure({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      {leftoverCells.map((cell) => (
-        <rect
-          key={cell}
-          {...{ [lineConnectFigureParts.leftoverCell]: cell }}
-          {...getCellRect(cell)}
-          className="fill-play-touch"
-        />
-      ))}
       <LineConnectGrid width={width} height={height} />
+      {leftoverCells.map((cell) => (
+        <LineConnectLeftoverMark key={cell} board={board} cell={cell} />
+      ))}
       <g fill="none">
-        <g
-          data-suspended-lines=""
-          transform={`scale(${1 / LINE_CONNECT_THREAD_UNIT})`}
-        >
+        <g data-suspended-lines="">
           {suspendedLines.flatMap((paths, line) =>
             paths.map((path, side) =>
               path.length === 0 ? null : (
@@ -124,8 +108,8 @@ export function LineConnectFigure({
                     .map((stretch) => describeLineConnectThread(board, stretch))
                     .join("")}
                   className="stroke-play-own"
-                  strokeWidth={5}
-                  strokeDasharray="5 13"
+                  strokeWidth={0.05}
+                  strokeDasharray="0.05 0.13"
                   opacity={0.6}
                 />
               ),

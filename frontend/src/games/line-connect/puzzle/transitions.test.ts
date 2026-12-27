@@ -85,7 +85,7 @@ describe("gripLineConnectCell", () => {
     },
   );
 
-  test("空いたマスは握れないこと", () => {
+  test("空きマスは握れないこと", () => {
     const grip = gripLineConnectCell(board, lines, 9, null);
 
     expect(grip).toBeNull();

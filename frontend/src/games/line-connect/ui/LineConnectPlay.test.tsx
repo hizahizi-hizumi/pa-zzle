@@ -11,7 +11,11 @@ import { MemoryRouter } from "react-router";
 import { LINE_CONNECT_DISPLAY_NAME } from "@/games/line-connect/display-name";
 import { createLineConnectResult } from "@/games/line-connect/play/use-line-connect-play";
 import { parseLineConnectBoard } from "@/games/line-connect/puzzle/board";
-import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
+import {
+  beginLineConnectStroke,
+  type LineConnectDrawing,
+  traceLineConnectStroke,
+} from "@/games/line-connect/puzzle/drawing";
 import { LineConnectPlay } from "@/games/line-connect/ui/LineConnectPlay";
 
 const board = parseLineConnectBoard(["A.A", "B..", "..B"]);
@@ -167,7 +171,7 @@ describe("LineConnectPlay", () => {
           stroke: null,
           selectedCell: null,
         },
-        "線2がつながった。空いたマスが2残っている",
+        "線2がつながった。空きマスが2個残っている",
       ],
     ] as const;
 
@@ -176,6 +180,45 @@ describe("LineConnectPlay", () => {
       const status = screen.getByRole("status");
 
       expect(status.textContent).toBe(expected);
+    });
+  });
+
+  describe("全部つないでマスが余った場合", () => {
+    const leftoverDrawing: LineConnectDrawing = {
+      ...idleDrawing,
+      lines: [
+        [[0, 1, 2], []],
+        [[3, 4, 5, 8], []],
+      ],
+    };
+    describe("指を離している場合", () => {
+      beforeEach(() => {
+        renderPlay({ drawing: leftoverDrawing });
+      });
+
+      test("盤の下の文で知らせること", () => {
+        const notice = screen.queryByText("空きマスがあります");
+
+        expect(notice).not.toBeNull();
+      });
+    });
+
+    describe("引き直そうとなぞっている場合", () => {
+      const { drawing } = traceLineConnectStroke(
+        board,
+        beginLineConnectStroke(leftoverDrawing, 5),
+        { from: 5, to: 4, horizontalFirst: true },
+      );
+
+      beforeEach(() => {
+        renderPlay({ drawing });
+      });
+
+      test("盤の下の文を出さないこと", () => {
+        const notice = screen.queryByText("空きマスがあります");
+
+        expect(notice).toBeNull();
+      });
     });
   });
 

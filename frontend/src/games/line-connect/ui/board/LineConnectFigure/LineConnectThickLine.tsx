@@ -1,7 +1,6 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   describeLineConnectThread,
-  LINE_CONNECT_THREAD_UNIT,
   lineConnectTightThreadLayerWidths,
 } from "@/games/line-connect/ui/board/figure-geometry";
 import {
@@ -24,19 +23,14 @@ export function LineConnectThickLine({
   part,
 }: LineConnectThickLineProps) {
   return (
-    <g
-      transform={`scale(${1 / LINE_CONNECT_THREAD_UNIT})`}
-      fill="none"
-      className="stroke-play-own"
-      strokeLinecap="round"
-    >
+    <g fill="none" className="stroke-play-own">
       {lineConnectTightThreadLayerWidths.map((width, layer) => (
         <path
           key={width}
           {...{ [part]: line, [LINE_CONNECT_THREAD_LAYER_ATTRIBUTE]: layer }}
           d={describeLineConnectThread(board, path)}
           pathLength={1}
-          strokeWidth={width * LINE_CONNECT_THREAD_UNIT}
+          strokeWidth={width}
         />
       ))}
     </g>

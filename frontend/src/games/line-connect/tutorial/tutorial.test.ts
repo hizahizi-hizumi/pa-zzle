@@ -225,7 +225,7 @@ describe("チュートリアルの盤面", () => {
 
     expect(directions).toEqual(["up", "left"]);
     expect(step.message).toEqual({
-      headline: "右の4の丸の下にある空いたマスは\n右と下がふさがっています",
+      headline: "右の4の丸の下にある空きマスは\n右と下がふさがっています",
       detail: "線はマスに入って出るので残りの2つの向きを通ります",
     });
   });
@@ -293,7 +293,7 @@ describe("手を引く間", () => {
 
   test.each([
     ["ほかの数字の丸", playing, [8, 9]],
-    ["空いたマス", playing, [6, 5]],
+    ["空きマス", playing, [6, 5]],
     ["つなぎ終えた線", drawSolution(1), [3, 2]],
   ])("%sからは引き始めず、進行を変えないこと", (_, progress, cells) => {
     const after = drag(progress, cells);
@@ -314,8 +314,8 @@ describe("手を引く間", () => {
     test("残るマスの数と、どの丸から引き直すかを伝えること", () => {
       expect(shortcut.stepIndex).toBe(1);
       expect(getMessage(shortcut)).toEqual({
-        headline: "このままだと\n空いたマスが2個残ります",
-        detail: "空いたマスも通るように2の線を引き直します",
+        headline: "このままだと\n空きマスが2個残ります",
+        detail: "空きマスも通るように2の線を引き直します",
       });
     });
 
@@ -390,7 +390,7 @@ describe("手を離した後", () => {
 
     expect(leftover.phase).toBe("playing");
     expect(getMessage(leftover).headline).toBe(
-      "このままだと\n空いたマスが4個残ります",
+      "このままだと\n空きマスが4個残ります",
     );
   });
 
@@ -473,7 +473,7 @@ describe("手を離した後", () => {
     expect(headline).toBe(`${expected}\nすべてのマスを埋めてみましょう`);
   });
 
-  test("空いたマスからは、下書きの線を引き始めないこと", () => {
+  test("空きマスからは、下書きの線を引き始めないこと", () => {
     const after = drag(free, [0, 1]);
 
     expect(after).toBe(free);

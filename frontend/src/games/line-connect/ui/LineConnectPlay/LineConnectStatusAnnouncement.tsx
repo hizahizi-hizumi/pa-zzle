@@ -58,7 +58,7 @@ export function LineConnectStatusAnnouncement({
     }
     const text = describeNotice(board, notice);
     return leftoverCellCount > 0
-      ? `${text}。空いたマスが${leftoverCellCount}残っている`
+      ? `${text}。空きマスが${leftoverCellCount}個残っている`
       : text;
   }
 
