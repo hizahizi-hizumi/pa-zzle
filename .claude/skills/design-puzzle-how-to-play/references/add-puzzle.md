@@ -9,7 +9,7 @@ SKILL.md の動作フローを次のように読み替える。
 - パズル仕様がまだ無いとき（`/add-puzzle` の spec の項目より前）は、1で仕様の代わりに、brief の合意節の写しと実装前提調査の仮決定一覧を読む。
 - 4の編集者役と6の作る側・遊ぶ側は自分で起動しない。
   - `references/review-requests.md` と `.claude/skills/share/puzzle/explanation-wording-editor.md` で、差し込むものを入れた依頼文を作り、依頼ごとに作業ディレクトリのファイルに書く。
-    - 依頼文のパスは絶対パスにし、`.claude/skills/` の下のファイルは brief の Skill の場所から、コード・`DESIGN.md`・`docs/`・`.claude/rules/` は worktree から求める。
+    - 依頼文のパスは絶対パスにし、`.claude/skills/` の下のファイルは brief の Skill の場所から、コード・`PUZZLE-DESIGN.md`・`DESIGN.md`・`docs/`・`.claude/rules/` は worktree から求める。
     - 作る側の依頼文の「決まり」の行にある「中の `${CLAUDE_PROJECT_DIR}` はリポジトリのルートです。」は、「中の `${CLAUDE_PROJECT_DIR}` は <brief の Skill の場所にある `.claude/` の親ディレクトリ>、そのほかの相対パスは <worktree> から読んでください。」に替える。
     - ゲームのホームの URL は起点 URL から作る（その開発サーバーはメインが起動する）。
   - 4は「言葉を整える流れ」の1だけを行って5へ進み、5を通したら、編集者役と6の依頼文のパスを起動側への報告の「頼むこと」に書く。
