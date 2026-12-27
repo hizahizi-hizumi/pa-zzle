@@ -17,7 +17,7 @@ describe("getLoopWaveDurationMs", () => {
 });
 
 describe("playLoopClear", () => {
-  const SWELL_ENDS_AT_MS = 500;
+  const CLUE_ENDS_AT_MS = 120;
   const finish = vi.fn();
   let currentTime: number;
   let started: { name: string; delay: number }[];
@@ -54,26 +54,26 @@ describe("playLoopClear", () => {
       "svg",
     );
     figure.append(
-      createPart(loopClearParts.swell, "1", SWELL_ENDS_AT_MS),
-      createPart(loopClearParts.swell, "0", SWELL_ENDS_AT_MS),
       createPart(loopClearParts.enclosure, ""),
+      createPart(loopClearParts.clue, "0.5"),
+      createPart(loopClearParts.clue, "0", CLUE_ENDS_AT_MS),
     );
     ({ skip } = playLoopClear(figure, 26, vi.fn()));
   });
 
-  test("輪の線が少しずつ太くなった後に、輪の中が明るくなること", () => {
-    const names = started
-      .toSorted((earlier, later) => earlier.delay - later.delay)
-      .map(({ name }) => name);
+  test("輪の中の数字を、塗りが着くのに合わせて替えること", () => {
+    const delays = Object.fromEntries(
+      started.map(({ name, delay }) => [name, delay]),
+    );
 
-    expect(names).toEqual([
-      "data-loop-swell:0",
-      "data-loop-swell:1",
-      "data-loop-enclosure:",
-    ]);
+    expect(delays).toEqual({
+      "data-loop-enclosure:": 0,
+      "data-loop-clue:0": 0,
+      "data-loop-clue:0.5": 312,
+    });
   });
 
-  test("先に戻り終えた線があっても、途中で飛ばすと、全部の部品を完成した姿まで進めること", () => {
+  test("先に替わり終えた数字があっても、途中で飛ばすと、全部の部品を完成した姿まで進めること", () => {
     currentTime = 600;
 
     skip();

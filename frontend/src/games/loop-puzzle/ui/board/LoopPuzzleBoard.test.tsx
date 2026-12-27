@@ -432,7 +432,7 @@ describe("LoopPuzzleBoard", () => {
       });
     });
 
-    test("輪の中を明るくし、×と使わなかった点を片付けること", () => {
+    test("輪の中を塗り、×と使わなかった点を片付けること", () => {
       const enclosure = getBoard().querySelector("[data-loop-enclosure]");
       const crosses = listCrosses();
       const unusedDots = getBoard().querySelectorAll("[data-unused-dot]");
@@ -440,6 +440,18 @@ describe("LoopPuzzleBoard", () => {
       expect(enclosure).not.toBeNull();
       expect(crosses).toEqual([]);
       expect(unusedDots).toHaveLength(0);
+    });
+
+    test("塗りの上に数字を描き直し、塗りの始まりから遠い数字ほど後に替えること", () => {
+      const orders = Object.fromEntries(
+        Array.from(getBoard().querySelectorAll("[data-loop-clue]"), (clue) => [
+          clue.textContent,
+          Number(clue.getAttribute("data-loop-clue")),
+        ]),
+      );
+
+      expect(Object.keys(orders).toSorted()).toEqual(["0", "1", "3"]);
+      expect(orders["3"]).toBeLessThan(orders["1"] ?? 0);
     });
 
     test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿に、待たずに替えること", () => {
