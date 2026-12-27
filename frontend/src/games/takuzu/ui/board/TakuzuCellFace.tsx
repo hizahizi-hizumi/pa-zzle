@@ -126,7 +126,7 @@ function TrialFace({
       case "2e":
       case "2f": {
         const thin = V === "2";
-        const w = thin ? (given ? 1.9 : 1.5) : given ? 2.2 : 1.7;
+        const w = thin ? (given ? 1.9 : 1.5) : V === "2b" || given ? 2.2 : 1.7;
         if (cell === "a") {
           return (
             <circle cx={9} cy={9} r={thin ? 4.5 : 4.8} fill="none" stroke="currentColor" strokeWidth={w} />
