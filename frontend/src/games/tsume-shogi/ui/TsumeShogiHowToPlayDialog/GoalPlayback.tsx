@@ -21,6 +21,7 @@ import { tsumeShogiFigureSquareClassName } from "@/games/tsume-shogi/ui/TsumeSho
 import {
   HowToPlayBoard,
   TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX,
+  tsumeShogiFigureFrameWidths,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/HowToPlayBoard";
 import { useTsumeShogiExampleView } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/use-tsume-shogi-example-view";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -172,7 +173,10 @@ export function GoalPlayback() {
                   mated={mated}
                 />
               </TsumeShogiClearAnimation>
-              <div className="h-(--komadai-height)">
+              <div
+                className="h-(--komadai-height)"
+                style={{ paddingRight: tsumeShogiFigureFrameWidths.labeled }}
+              >
                 <TsumeShogiHand
                   hand={view.attackerHand}
                   selectedPieceType={

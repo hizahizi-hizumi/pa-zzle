@@ -58,7 +58,8 @@ type HowToPlayBoardProps = {
 const squareHeight = "calc(var(--tsume-shogi-figure-square) * 386 / 352)";
 export const TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX = 21;
 
-const frameWidths = {
+/** 図の盤の右の、段の字を書く幅。盤の右端の線に、盤の下の駒台をそろえるのにも使う。 */
+export const tsumeShogiFigureFrameWidths = {
   labeled: `clamp(16px, calc(var(--tsume-shogi-figure-square) * 0.34), ${TSUME_SHOGI_FIGURE_LABELED_FRAME_MAX_PX}px)`,
   plain: "clamp(3px, calc(var(--tsume-shogi-figure-square) * 0.16), 6px)",
 } as const;
@@ -113,7 +114,7 @@ export function HowToPlayBoard({
     boardPieces,
     selection,
     promotionChoice,
-    lastMove,
+    shownMoves,
     mated,
     rejectedPieceFlashing,
   };
@@ -121,7 +122,7 @@ export function HowToPlayBoard({
     ? findTsumeShogiBoardPiece(boardPieces, promotionChoice.from)
     : null;
   const frameKind = coordinates ? "labeled" : "plain";
-  const frameWidth = frameWidths[frameKind];
+  const frameWidth = tsumeShogiFigureFrameWidths[frameKind];
   const fadeWidth = `calc(var(--tsume-shogi-figure-square) * ${fadeRatios[frameKind]})`;
   const fadeHeight = `calc(${squareHeight} * ${fadeRatios[frameKind]})`;
   const fadeMaskStyle = createFadeMaskStyle(fadeWidth, fadeHeight);
@@ -246,7 +247,8 @@ export function HowToPlayBoard({
             <TsumeShogiBoardLines
               files={crop.files}
               ranks={crop.ranks}
-              extension={fadeRatios[frameKind]}
+              leftExtension={fadeRatios[frameKind]}
+              bottomExtension={fadeRatios[frameKind]}
             />
           </div>
         </div>

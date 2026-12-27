@@ -10,7 +10,7 @@ import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
   carRuleExample,
   type ParkingJamHowToPlayExample,
-  planterRuleExample,
+  pillarRuleExample,
   roadRuleExample,
   straightRuleExample,
   swipeOperationExample,
@@ -223,9 +223,9 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("植え込みのルールの例の場合", () => {
+  describe("柱のルールの例の場合", () => {
     beforeEach(() => {
-      renderInPanel(planterRuleExample, true);
+      renderInPanel(pillarRuleExample, true);
     });
 
     test("右の端に出られない印を付け、右へ出す手に手がかりを付けること", () => {
@@ -236,10 +236,10 @@ describe("TouchableExample", () => {
       expect(hint).toEqual({ vehicle: "a", target: "vehicle", swipe: "right" });
     });
 
-    test("右へスワイプすると、植え込みに当たったことを添えること", () => {
+    test("右へスワイプすると、柱に当たったことを添えること", () => {
       swipe(getCar(roadCar), 60, 0);
 
-      const figure = queryFigure("右へ出られない・植え込みがある");
+      const figure = queryFigure("右へ出られない・柱がある");
       const sounds = listSoundNames();
 
       expect(figure).not.toBeNull();

@@ -40,22 +40,24 @@ export function FormulaKey({
       // 2本の指で続けて打つと、ブラウザが拡大の操作として打ち切ることがあるので、既定の操作を受けない。
       className={cn(
         // 区切りの線を隣と重ね、どの列・段でも同じ太さにする。
-        "relative -mt-(--border-width-play-rule) -ml-(--border-width-play-rule) border-(length:--border-width-play-rule) flex min-w-0 select-none items-center justify-center leading-none outline-none transition-[background-color,scale] duration-(--duration-fast) focus-visible:z-1 focus-visible:-outline-offset-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
+        "relative -mt-(--border-width-play-rule) -ml-(--border-width-play-rule) border-(length:--border-width-play-rule) flex min-w-0 select-none items-center justify-center leading-none outline-none transition-[background-color] duration-(--duration-fast) focus-visible:z-1 focus-visible:-outline-offset-5 focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-solid",
         allowsScroll ? "touch-pan-y" : "touch-none",
         keySizeClassNames[kind],
         kind === "delete" && "col-span-2",
-        "border-play-rule-strong",
-        !(kind === "number" && unavailable) && playPartStyles.touch,
-        kind === "number"
-          ? unavailable
-            ? playPartStyles.done
-            : playPartStyles.own
-          : playPartStyles.given,
+        // へこみの外の光を、隣のキーにかけない。
+        "border-play-rule-strong [--play-recess-rim:transparent]",
+        kind === "number" ? playPartStyles.own : playPartStyles.given,
+        !unavailable && playPartStyles.touch,
+        unavailable &&
+          (kind === "number"
+            ? [playPartStyles.done, playPartStyles.slot]
+            : "text-play-given/50"),
         "font-medium",
-        kind === "delete" && ["font-ui", unavailable && "opacity-50"],
+        kind === "delete" && "font-ui",
+        // 縮めると、押した指を離した所がボタンの外になり、端を押しても入らない。
         !unavailable &&
           !interactionDisabled &&
-          `${playPartStyles.touchHover} active:scale-95 active:bg-play-selected motion-reduce:active:scale-100`,
+          `${playPartStyles.touchHover} active:bg-play-selected`,
       )}
       {...tapHandlers}
     >

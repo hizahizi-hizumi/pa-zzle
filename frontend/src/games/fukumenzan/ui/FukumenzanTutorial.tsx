@@ -421,7 +421,7 @@ export function FukumenzanTutorial({
       cueTarget?.kind === "card" ? cueTarget.digit : null;
     return (
       <div ref={playBodyRef} className="size-full">
-        <div className="size-full pb-2 [container-type:size]">
+        <div className="size-full pt-2 [container-type:size]">
           <div
             className="mx-auto flex min-h-full flex-col justify-center"
             style={{ width: boardSize.width }}

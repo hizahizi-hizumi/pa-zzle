@@ -904,7 +904,7 @@ export const takuzuTutorial: Tutorial<
 > = {
   intro: {
     purpose: "すべてのマスを0か1で埋めるパズルです",
-    goalCaption: "明るい緑の数字を入れていきます",
+    goalCaption: "茶色の数字を入れていきます",
   },
   rules: [
     { id: "run", label: "同じ数字は2つまで並べられます" },

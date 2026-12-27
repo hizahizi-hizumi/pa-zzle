@@ -4,7 +4,7 @@ import {
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
-import { getHakoiriMusumeTargetMark } from "@/games/hakoiri-musume/ui/board/HakoiriMusumePieceFace";
+import { getHakoiriMusumeTargetMark } from "@/games/hakoiri-musume/ui/board/target-mark-paths";
 import type { HakoiriMusumeStepAnswer } from "@/games/hakoiri-musume/ui/HakoiriMusumeHowToPlayDialog/example-board";
 
 type StepCaptionLabels = Record<HakoiriMusumeStepAnswer, string>;

@@ -58,7 +58,7 @@ export function TutorialBoard({
     top: number;
   } | null>(null);
 
-  // 完成の後は下の欄が伸びて置き場所が縮むので、できた式の用紙を、完成した時の大きさと位置のまま見せる。
+  // 完成の後は下の欄が伸びて置き場所が縮むので、できた式の面を、完成した時の大きさと位置のまま見せる。
   useLayoutEffect(() => {
     const board = boardRef.current;
     const area = board?.parentElement;

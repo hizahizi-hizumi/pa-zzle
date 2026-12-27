@@ -22,7 +22,7 @@ const elementHints: readonly (HakoiriMusumeElementHint & {
 })[] = [
   {
     id: "two-targets",
-    message: "娘が2人います。それぞれ同じ色の出口へ運びましょう。",
+    message: "娘が2人います。同じ色の出口へ運びましょう。",
     applies: (layout) => layout.goals.length > 1,
   },
 ];

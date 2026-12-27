@@ -1,11 +1,9 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import type { IceFloorMazeCellFaceKind } from "@/games/ice-floor-maze/ui/board/cell-face-kind";
 import {
   createIceFloorMazeCrackPath,
-  ICE_FLOOR_MAZE_RAISED,
   iceFloorMazeRubbleChips,
   iceFloorMazeSnowDrift,
-  iceFloorMazeSnowGrains,
-  iceFloorMazeWaves,
 } from "@/games/ice-floor-maze/ui/board/cell-shapes";
 import type { IceFloorMazeCellClipIds } from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
@@ -22,7 +20,8 @@ const splitPieceStyle = {
   transformOrigin: "center",
 } as const;
 
-const { left, top, size, radius, bevel, shadow } = ICE_FLOOR_MAZE_RAISED;
+const placedObjectBounds = { left: 0.06, top: 0.06, size: 0.88 } as const;
+const { left, top, size } = placedObjectBounds;
 const right = left + size;
 const bottom = top + size;
 
@@ -34,22 +33,17 @@ const brittleHalves = [
 const BRITTLE_ROUNDING = 0.06;
 const brittleCrack = `M${left + size * 0.42} ${top + size * 0.3}L${left + size * 0.2} ${top + size * 0.38}M${left + size * 0.6} ${top + size * 0.52}L${left + size * 0.82} ${top + size * 0.46}M${left + size * 0.46} ${top + size * 0.76}L${left + size * 0.26} ${top + size * 0.82}`;
 
-const WATER_SHADE_DEPTH = 0.1;
+const BLOCK_ROUNDING = 0.1;
 
-const floorGrit = [
-  [0.18, 0.32, 0.12],
-  [0.46, 0.28, 0.1],
-  [0.7, 0.36, 0.12],
-  [0.3, 0.56, 0.1],
-  [0.56, 0.58, 0.13],
-  [0.18, 0.8, 0.11],
-  [0.44, 0.82, 0.1],
-  [0.7, 0.78, 0.12],
-] as const;
+/** 岩と見分けられるよう、面を塗りつぶさず、斜めの線を並べる。 */
+const floorTread =
+  "M0.08 0.36L0.36 0.08M0.08 0.92L0.92 0.08M0.64 0.92L0.92 0.64";
+const FLOOR_TREAD_WIDTH = 0.055;
 
-/** 押せる雪と固定の雪山が見分けられるよう、雪山は丸みを大きくする。 */
-const MOUND_ROUNDING = 0.3;
-const MOUND_SHADE = 0.13;
+/** 白い塊が氷だと分かる、面の照り返し。 */
+const blockGlint = "M0.24 0.46L0.46 0.24M0.24 0.66L0.66 0.24";
+const BLOCK_GLINT_WIDTH = 0.045;
+
 const thinIceTurns = [
   { mirrorX: false, mirrorY: false },
   { mirrorX: true, mirrorY: false },
@@ -69,31 +63,14 @@ export function IceFloorMazeCellFace({
       const face = palette.brittleRock;
       return (
         <>
-          {renderRaisedShadow()}
           {/* 左右の塊を崩れるときに別々に動かす。 */}
           {brittleHalves.map((points, index) => (
             <g key={points} data-brittle-half={index} style={splitPieceStyle}>
               <polygon
                 points={points}
-                transform={`translate(${bevel / 2} ${bevel / 2})`}
-                fill={palette.brittleRockShade}
-                stroke={palette.brittleRockShade}
-                strokeWidth={BRITTLE_ROUNDING}
-                strokeLinejoin="round"
-              />
-              <polygon
-                points={points}
-                transform={`translate(${-bevel / 2} ${-bevel / 2})`}
-                fill={palette.brittleRockLit}
-                stroke={palette.brittleRockLit}
-                strokeWidth={BRITTLE_ROUNDING}
-                strokeLinejoin="round"
-              />
-              <polygon
-                points={points}
                 fill={face}
                 stroke={face}
-                strokeWidth={BRITTLE_ROUNDING - bevel / 2}
+                strokeWidth={BRITTLE_ROUNDING}
                 strokeLinejoin="round"
               />
             </g>
@@ -101,7 +78,7 @@ export function IceFloorMazeCellFace({
           <path
             d={brittleCrack}
             fill="none"
-            stroke={palette.brittleRockShade}
+            stroke={palette.brittleRockCrack}
             strokeWidth={0.035}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -142,18 +119,13 @@ export function IceFloorMazeCellFace({
       return (
         <>
           <rect width={1} height={1} fill={palette.floor} />
-          {floorGrit.map(([x, y, length]) => (
-            <line
-              key={`${x}-${y}`}
-              x1={x}
-              y1={y}
-              x2={x + length}
-              y2={y - length * 0.6}
-              stroke={palette.floorGrit}
-              strokeWidth={0.045}
-              strokeLinecap="round"
-            />
-          ))}
+          <path
+            d={floorTread}
+            fill="none"
+            stroke={palette.floorTread}
+            strokeWidth={FLOOR_TREAD_WIDTH}
+            strokeLinecap="round"
+          />
         </>
       );
     case "rubble":
@@ -162,122 +134,42 @@ export function IceFloorMazeCellFace({
       ));
     case "water":
       return (
+        <rect
+          width={1}
+          height={1}
+          fill={palette.water}
+          filter={`url(#${clipIds.waterRecess})`}
+        />
+      );
+    case "snow":
+      return (
+        <path
+          d={iceFloorMazeSnowDrift}
+          className={playPartStyles.outlinedTouch}
+        />
+      );
+    case "snow-mound":
+      // 押せる雪と形はそろえ、もう動かないことは、輪郭を無くして岩に近い濃さで示す。
+      return <path d={iceFloorMazeSnowDrift} fill={palette.snowMound} />;
+    case "sliding-block":
+      return (
         <>
-          <rect width={1} height={1} fill={palette.waterShade} />
           <rect
-            x={WATER_SHADE_DEPTH}
-            y={WATER_SHADE_DEPTH}
-            width={1 - WATER_SHADE_DEPTH}
-            height={1 - WATER_SHADE_DEPTH}
-            fill={palette.water}
+            x={left}
+            y={top}
+            width={size}
+            height={size}
+            rx={BLOCK_ROUNDING}
+            className={playPartStyles.outlinedTouch}
           />
           <path
-            d={iceFloorMazeWaves}
+            d={blockGlint}
             fill="none"
-            stroke={palette.wave}
-            strokeWidth={0.05}
+            stroke={palette.thinIce}
+            strokeWidth={BLOCK_GLINT_WIDTH}
             strokeLinecap="round"
           />
         </>
       );
-    case "snow":
-      return (
-        <>
-          <path d={iceFloorMazeSnowDrift} fill={palette.snow} />
-          {iceFloorMazeSnowGrains.map(([x, y]) => (
-            <circle
-              key={`${x}-${y}`}
-              cx={x}
-              cy={y}
-              r={0.02}
-              fill={palette.snowGrain}
-            />
-          ))}
-        </>
-      );
-    case "snow-mound":
-      return (
-        <>
-          <rect
-            x={left + shadow}
-            y={top + shadow}
-            width={size}
-            height={size}
-            rx={MOUND_ROUNDING}
-            fill={palette.shadow}
-          />
-          <rect
-            x={left}
-            y={top}
-            width={size}
-            height={size}
-            rx={MOUND_ROUNDING}
-            fill={palette.snowShade}
-          />
-          <rect
-            x={left}
-            y={top}
-            width={size - MOUND_SHADE}
-            height={size - MOUND_SHADE}
-            rx={MOUND_ROUNDING}
-            fill={palette.snow}
-          />
-        </>
-      );
-    case "sliding-block":
-      return (
-        <>
-          {renderRaisedShadow()}
-          {renderRaisedBlock(
-            palette.iceBlock,
-            palette.iceBlockLit,
-            palette.iceBlockShade,
-          )}
-        </>
-      );
   }
-}
-
-function renderRaisedShadow() {
-  return (
-    <rect
-      x={left + shadow}
-      y={top + shadow}
-      width={size}
-      height={size}
-      rx={radius}
-      fill={iceFloorMazeTone.shadow}
-    />
-  );
-}
-
-function renderRaisedBlock(face: string, lit: string, shaded: string) {
-  return (
-    <>
-      <rect
-        x={left}
-        y={top}
-        width={size}
-        height={size}
-        rx={radius}
-        fill={shaded}
-      />
-      <rect
-        x={left}
-        y={top}
-        width={size - bevel}
-        height={size - bevel}
-        rx={radius}
-        fill={lit}
-      />
-      <rect
-        x={left + bevel}
-        y={top + bevel}
-        width={size - bevel * 2}
-        height={size - bevel * 2}
-        rx={radius * 0.6}
-        fill={face}
-      />
-    </>
-  );
 }

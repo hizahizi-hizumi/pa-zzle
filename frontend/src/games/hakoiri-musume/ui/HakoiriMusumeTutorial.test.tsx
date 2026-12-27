@@ -251,15 +251,13 @@ describe("HakoiriMusumeTutorial", () => {
     });
 
     test("動かす先のマスと見間違えないよう、箱の外へ延びる出口の床まで薄めること", () => {
-      const dimmedBottoms = Array.from(
-        getBoard().querySelectorAll<HTMLElement>(
-          "[data-tutorial-spotlight-area]",
-        ),
-        ({ style }) =>
-          Number.parseFloat(style.top) + Number.parseFloat(style.height),
+      const areas = getBoard().querySelectorAll(
+        "[data-tutorial-spotlight-area]",
       );
 
-      expect(Math.max(...dimmedBottoms)).toBeGreaterThanOrEqual(100);
+      expect(Array.from(areas, ({ className }) => className)).toEqual([
+        expect.stringContaining("-inset-px"),
+      ]);
     });
 
     test("動かす駒を、上へ滑る指で示し、手を引いているのでヒントを出さないこと", () => {

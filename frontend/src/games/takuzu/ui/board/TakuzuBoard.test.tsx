@@ -20,6 +20,7 @@ import type {
 } from "@/games/takuzu/session/session";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
+import { runViolationFaceClassName } from "@/games/takuzu/ui/board/violation-mark-style";
 
 const cells: TakuzuCellView[] = [
   { cell: "a", given: true, inViolatingRun: false },
@@ -93,6 +94,15 @@ describe("TakuzuBoard", () => {
         .map((cell) => cell.tabIndex);
 
       expect(result).toEqual([0, -1, -1, -1]);
+    });
+
+    test("3つ並んだうち、入れた数字だけを赤い面に載せること", () => {
+      const faced = getCellPositions(
+        board,
+        `[data-violated] > .${runViolationFaceClassName}`,
+      );
+
+      expect(faced).toEqual(["2行1列"]);
     });
 
     test("違反の列の印を、マスの外の上と下に1つずつ置くこと", () => {

@@ -21,8 +21,8 @@ const REDUCED_MOTION_EMPTY_BOX_HOLD_MS = 550;
 const BOX_SINK_PX = 3.5;
 const BOX_SINK_MS = 120;
 
-/** 抜け切った目標の駒が落ちたときに、出口の縁へ差す光の長さ。 */
-const EXIT_LIGHT_MS = 420;
+/** 抜け切った目標の駒が落ちたときに、出口から差す光が落ち着くまでの長さ。 */
+const EXIT_LIGHT_MS = 480;
 
 /**
  * 止まった所から動き出し、終わりに向けて少し速めて、駒の後ろの端が箱の外形の端を越えるまで（`travelPercent`）出口の外へ動かして
@@ -48,20 +48,20 @@ const boxSinkKeyframes: Keyframe[] = [
   { transform: "translateY(0)" },
 ];
 
-/** 出口の縁の光。一度だけ差して、出口の外へ、出口の幅の向きに広がりながら消える。 */
+/** 出口からの光。強く差してから、道が開いた姿を結果まで残せるよう、少し弱めて止まる。 */
 function getExitLightKeyframes(side: HakoiriMusumeExitSide): Keyframe[] {
   const scale = side === "top" || side === "bottom" ? "scaleX" : "scaleY";
   return [
     { opacity: 0, transform: `${scale}(0.7)` },
-    { opacity: 1, transform: `${scale}(1)`, offset: 0.2 },
-    { opacity: 0, transform: `${scale}(1.15)` },
+    { opacity: 1, transform: `${scale}(1)`, offset: 0.35 },
+    { opacity: 0.8, transform: `${scale}(1.1)` },
   ];
 }
 
 /**
  * 抜けていく1つの目標の駒。
  * - `element`: 目標の駒。
- * - `exitLight`: その駒の出口の縁に差す光。駒が抜け切ったときに一度だけ見せる。
+ * - `exitLight`: その駒の出口から差す光。駒が抜け切ったときに見せ、そのまま残す。
  * - `side`: 出口のある辺。駒はこの向きへ抜ける。
  * - `travelPercent`: 抜け切るまでに動かす距離（駒の見た目の、抜ける向きの長さに対する %）。
  * - `heldLean`: クリアした瞬間に見せていた位置の、行き先のマスからのずれ（CSS の `translate` の値）。つかんでいた駒か、弾いて行き先へ
@@ -77,7 +77,7 @@ export type DaughterExit = {
 
 /**
  * クリアした目標の駒を、指へ寄せていたずれを収め、行き先で少し止めてから、`exits` の順に1つずつ出口の外へ出す。
- * 1つ抜け切るたびに `box` を沈め、その出口の縁に光を差す。最後の駒が抜けた後に `onFinished` を呼ぶ。戻り値は演出を取り消す関数。
+ * 1つ抜け切るたびに `box` を沈め、その出口から光を差す。最後の駒が抜けた後に `onFinished` を呼ぶ。戻り値は演出を取り消す関数。
  * 演出の時刻は呼んだ時を始まりとして刻み、同じ時に `getDaughterExitStartMs`・`getDaughterLandingMs` で予約した音とずらさない。
  * 動きを減らす設定では、行き先に着いた目標の駒を動かさずに見せてから、箱から消して、空いた箱を見せてから呼ぶ。
  */
@@ -92,7 +92,7 @@ export function playDaughterExit(
       onFinished,
     );
   }
-  const exitAnimations: Animation[] = [];
+  const lastingAnimations: Animation[] = [];
   return playAnimations({
     animate() {
       const animations: Animation[] = [];
@@ -110,7 +110,7 @@ export function playDaughterExit(
             fill: "forwards",
           },
         );
-        exitAnimations.push(exitAnimation);
+        lastingAnimations.push(exitAnimation);
         animations.push(exitAnimation);
         if (heldLean) {
           animations.push(
@@ -133,13 +133,17 @@ export function playDaughterExit(
           );
         }
         if (exitLight?.animate) {
-          animations.push(
-            exitLight.animate(getExitLightKeyframes(side), {
+          const lightAnimation = exitLight.animate(
+            getExitLightKeyframes(side),
+            {
               delay: getDaughterLandingMs(order),
               duration: EXIT_LIGHT_MS,
               easing: MOTION_EASING.standard,
-            }),
+              fill: "forwards",
+            },
           );
+          lastingAnimations.push(lightAnimation);
+          animations.push(lightAnimation);
         }
       });
       startTogetherNow(animations);
@@ -149,8 +153,8 @@ export function playDaughterExit(
     reducedMotionHoldMs: 0,
     unanimatedHoldMs: 0,
     onFinished() {
-      // 結果へ進むと演出を取り消すので、抜け切った姿を駒に書き残し、結果の画面に替わるまでの間に駒が行き先へ戻って見えないようにする。
-      for (const animation of exitAnimations) {
+      // 結果へ進むと演出を取り消すので、抜け切った姿と光を書き残し、結果の画面に替わるまでの間に駒が行き先へ戻って見えないようにする。
+      for (const animation of lastingAnimations) {
         animation.commitStyles();
       }
       onFinished();

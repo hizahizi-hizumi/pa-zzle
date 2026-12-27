@@ -27,8 +27,10 @@ export function getParkingJamVehicleShape(
     return null;
   }
   const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
-  const { startRadius: start, endRadius: end } =
-    parkingJamBoardGeometry.getVehicleCornerRadii(vehicle, pixelLength);
+  const { start, end } = parkingJamBoardGeometry.getVehicleCornerRadii(
+    vehicle,
+    pixelLength,
+  );
   return {
     ...parkingJamBoardGeometry.getVehicleBody(vehicle, pixelLength),
     radii:
@@ -38,26 +40,12 @@ export function getParkingJamVehicleShape(
   };
 }
 
-export function getParkingJamFixedAreaShape(
-  board: ParkingJamBoard,
-  frame: ParkingJamBoardFrame,
+export function getParkingJamPillarShape(
   cell: ParkingJamCell,
-): ParkingJamShape | null {
-  const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
-  const area = board.fixedAreas.find(
-    ({ row, column, width, height }) =>
-      cell.row >= row &&
-      cell.row < row + height &&
-      cell.column >= column &&
-      cell.column < column + width,
-  );
-  if (!area) {
-    return null;
-  }
-  const radius = parkingJamBoardGeometry.getIslandCornerRadius(pixelLength);
+): ParkingJamShape {
   return {
-    ...parkingJamBoardGeometry.getIslandRect(area, pixelLength),
-    radii: [radius, radius, radius, radius],
+    ...parkingJamBoardGeometry.getPillarRect(cell),
+    radii: PARKING_JAM_SQUARE_CORNERS,
   };
 }
 
@@ -90,4 +78,25 @@ export function getParkingJamLaneCurbShape(
         radii: PARKING_JAM_SQUARE_CORNERS,
       }
     : null;
+}
+
+/** 図形の縁を `outset` だけ外へ広げた輪郭。 */
+export function getParkingJamOutlinePath(
+  { x, y, width, height, radii }: ParkingJamShape,
+  outset = 0,
+): string {
+  const left = x - outset;
+  const top = y - outset;
+  const right = x + width + outset;
+  const bottom = y + height + outset;
+  const [topLeft, topRight, bottomRight, bottomLeft] = radii.map(
+    (radius) => radius + outset,
+  ) as [number, number, number, number];
+  return [
+    `M${left + topLeft} ${top}H${right - topRight}`,
+    `A${topRight} ${topRight} 0 0 1 ${right} ${top + topRight}V${bottom - bottomRight}`,
+    `A${bottomRight} ${bottomRight} 0 0 1 ${right - bottomRight} ${bottom}H${left + bottomLeft}`,
+    `A${bottomLeft} ${bottomLeft} 0 0 1 ${left} ${bottom - bottomLeft}V${top + topLeft}`,
+    `A${topLeft} ${topLeft} 0 0 1 ${left + topLeft} ${top}Z`,
+  ].join("");
 }

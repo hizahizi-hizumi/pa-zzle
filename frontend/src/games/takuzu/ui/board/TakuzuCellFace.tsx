@@ -8,7 +8,6 @@ import {
   TERMINAL_DIGIT_X,
 } from "@/games/takuzu/ui/board/terminal-geometry";
 import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
-import { takuzuTone } from "@/games/takuzu/ui/takuzu-tone";
 import { prefersReducedMotion } from "@/lib/motion";
 
 export type TakuzuCellFaceSize = "board" | "figure" | "symbol";
@@ -69,15 +68,15 @@ export function TakuzuCellFace({
       viewBox={viewBoxes[size]}
       className="block size-full"
     >
-      {given || size === "symbol" ? null : (
+      {cell === null && size !== "symbol" ? (
         <rect
           x={TERMINAL_DIGIT_X}
           y={UNDERLINE_Y}
           width={TERMINAL_DIGIT_WIDTH}
           height={UNDERLINE_THICKNESS}
-          className={takuzuTone.underline}
+          className="fill-play-rule-strong"
         />
-      )}
+      ) : null}
       {cell === null ? null : (
         <path
           ref={digitRef}

@@ -10,7 +10,6 @@ import {
   getTakuzuExampleMarks,
   judgeTakuzuExample,
   listTakuzuExampleCells,
-  listTakuzuExampleOverfilledTileCells,
   listTakuzuExampleViolations,
   type TakuzuExampleBoard,
   tapTakuzuExampleCell,
@@ -168,43 +167,6 @@ describe("getTakuzuExampleLineTileCounts", () => {
         counts,
         overfilledTile: verdict === "allowed" ? null : "a",
       });
-    },
-  );
-});
-
-describe("listTakuzuExampleOverfilledTileCells", () => {
-  const cases = [
-    {
-      name: "0が5つの行",
-      rows: ["aabaabab"],
-      expected: [0, 1, 3, 4, 6],
-    },
-    {
-      name: "1が5つの行",
-      rows: ["abbabbab"],
-      expected: [1, 2, 4, 5, 7],
-    },
-    {
-      name: "4つずつの行",
-      rows: ["abbaabab"],
-      expected: [],
-    },
-    {
-      name: "2行目だけ1が5つの2行",
-      rows: ["abaabbab", "ab.abbbb"],
-      expected: [12, 13, 14, 15, 9],
-    },
-  ].map((testCase) => ({
-    ...testCase,
-    example: createTakuzuExampleBoard({ rows: testCase.rows }),
-  }));
-
-  test.each(cases)(
-    "本番の判定が入れられる数を超えたとする行の、超えた方の数字のマスだけを返すこと: $name",
-    ({ example, expected }) => {
-      const cells = listTakuzuExampleOverfilledTileCells(example);
-
-      expect(cells).toEqual([...expected].sort((left, right) => left - right));
     },
   );
 });

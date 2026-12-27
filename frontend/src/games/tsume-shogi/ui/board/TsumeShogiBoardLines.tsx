@@ -7,22 +7,22 @@ import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-ton
 type TsumeShogiBoardLinesProps = {
   files: number;
   ranks: number;
-  /** 切り出した盤の左と下で、線を先まで伸ばす長さ。升の幅・高さに対する比。 */
-  extension?: number;
+  /** 切り出した盤の左で、線を先まで伸ばす長さ。升の幅に対する比。 */
+  leftExtension?: number;
+  /** 切り出した盤の下で、線を先まで伸ばす長さ。升の高さに対する比。 */
+  bottomExtension?: number;
 };
 
-const STAR_RADIUS = 17;
-const starOffsets = [3, 6] as const;
-
-/** 升の線と星。升の地の上、駒の下に重ねて使う。 */
+/** 升の線。升の地の上、駒の下に重ねて使う。 */
 export function TsumeShogiBoardLines({
   files,
   ranks,
-  extension = 0,
+  leftExtension = 0,
+  bottomExtension = 0,
 }: TsumeShogiBoardLinesProps) {
-  const left = -extension * TSUME_SHOGI_SQUARE_WIDTH;
+  const left = -leftExtension * TSUME_SHOGI_SQUARE_WIDTH;
   const right = files * TSUME_SHOGI_SQUARE_WIDTH;
-  const bottom = (ranks + extension) * TSUME_SHOGI_SQUARE_HEIGHT;
+  const bottom = (ranks + bottomExtension) * TSUME_SHOGI_SQUARE_HEIGHT;
   const fileLines = Array.from(
     { length: files + 1 },
     (_, index) => `M${index * TSUME_SHOGI_SQUARE_WIDTH} 0V${bottom}`,
@@ -31,16 +31,6 @@ export function TsumeShogiBoardLines({
     { length: ranks + 1 },
     (_, index) => `M${left} ${index * TSUME_SHOGI_SQUARE_HEIGHT}H${right}`,
   );
-  const stars = starOffsets
-    .filter((file) => file < files)
-    .flatMap((file) =>
-      starOffsets
-        .filter((rank) => rank < ranks)
-        .map((rank) => ({
-          x: (files - file) * TSUME_SHOGI_SQUARE_WIDTH,
-          y: rank * TSUME_SHOGI_SQUARE_HEIGHT,
-        })),
-    );
 
   return (
     <svg
@@ -54,15 +44,6 @@ export function TsumeShogiBoardLines({
         strokeLinecap="square"
         className={tsumeShogiToneClassNames.boardLine}
       />
-      {stars.map(({ x, y }) => (
-        <circle
-          key={`${x}-${y}`}
-          cx={x}
-          cy={y}
-          r={STAR_RADIUS}
-          className={tsumeShogiToneClassNames.boardStar}
-        />
-      ))}
     </svg>
   );
 }

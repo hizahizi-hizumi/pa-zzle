@@ -52,7 +52,7 @@ export function HowToPlayFigure({
               layout={layout}
             />
             {pieceIndex === operatedPieceIndex ? (
-              // 木の駒の色はテーマで変わらないので、枠もテーマによらない濃い色にする。
+              // 駒の色はテーマで変わらないので、枠もテーマによらない濃い色にする。
               <span className="absolute inset-0 rounded-[2px] ring-2 ring-black/80 ring-inset" />
             ) : null}
           </span>

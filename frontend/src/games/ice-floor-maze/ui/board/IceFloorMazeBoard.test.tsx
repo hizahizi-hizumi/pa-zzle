@@ -201,12 +201,6 @@ describe("IceFloorMazeBoard", () => {
           render(createRockBoard(rockSlide));
         });
 
-        test("滑っている間だけ駒を回すこと", () => {
-          const spins = listAnimationTimings("[data-piece-spin]");
-
-          expect(spins).toEqual([{ delay: undefined, duration: slideMs }]);
-        });
-
         test("止まった時刻に当たりの光と氷のかけらを動かすこと", () => {
           const delays = [
             ...listAnimationTimings("[data-impact-flash]"),
@@ -223,9 +217,9 @@ describe("IceFloorMazeBoard", () => {
           render(createRockBoard({ ...rockSlide, isClearingMove: true }, true));
         });
 
-        test("止まった時刻から、明かりに続けて輪を1つずつ遅らせて広げること", () => {
+        test("止まった時刻から、氷の明かりを広げ、輪を1つずつ遅らせて広げること", () => {
           const delays = {
-            glow: listAnimationTimings("[data-clear-glow]").map(
+            light: listAnimationTimings("[data-ice-light]").map(
               ({ delay }) => delay,
             ),
             rings: listAnimationTimings("[data-clear-ring]").map(
@@ -234,7 +228,7 @@ describe("IceFloorMazeBoard", () => {
           };
 
           expect(delays).toEqual({
-            glow: [slideMs],
+            light: [slideMs],
             rings: [slideMs, slideMs + 80, slideMs + 160],
           });
         });

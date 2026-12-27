@@ -5,9 +5,9 @@ export const RING_TRACE_START_DELAY_MS = TILE_SLIDE_DURATION_MS;
 const RING_TRACE_DURATION_MS = 760;
 export const RING_CLOSED_DELAY_MS =
   RING_TRACE_START_DELAY_MS + RING_TRACE_DURATION_MS;
-const RING_FILL_DURATION_MS = 260;
+const SHEET_JOIN_DURATION_MS = 260;
 
-export const RING_CLOSED_HOLD_MS = 320;
+export const RING_CLOSED_HOLD_MS = 480;
 export const REDUCED_MOTION_RING_CLOSED_HOLD_MS = 900;
 
 // 円周を 1 とした長さ。ちょうど 1 にすると、閉じた継ぎ目に細い隙間が残る。
@@ -25,10 +25,10 @@ export const ringTraceTiming: KeyframeAnimationOptions = {
   fill: "backwards",
 };
 
-export const ringFillKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+export const sheetJoinKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
-export const ringFillTiming: KeyframeAnimationOptions = {
-  duration: RING_FILL_DURATION_MS,
+export const sheetJoinTiming: KeyframeAnimationOptions = {
+  duration: SHEET_JOIN_DURATION_MS,
   delay: RING_CLOSED_DELAY_MS,
   easing: "ease-out",
   fill: "backwards",
