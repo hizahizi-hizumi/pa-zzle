@@ -29,11 +29,10 @@ function getCell(row: number, column: number): HTMLElement {
   });
 }
 
-function listMarkedNumbers(): (string | null | undefined)[] {
-  const cells = within(getBoard()).getAllByRole("button");
+function listMarkedNumbers(): (string | null)[] {
   return Array.from(
-    getBoard().querySelectorAll("[data-marked-cell]"),
-    (mark) => cells[Number(mark.getAttribute("data-marked-cell"))]?.textContent,
+    getBoard().querySelectorAll("[data-nearest-to-selected]"),
+    (number) => number.textContent,
   );
 }
 
@@ -152,12 +151,15 @@ describe("NumberSnakeBoard", () => {
     test("なぞりが進めないわけの数字を渡すと、その数字と丸だけを揺らすこと", () => {
       renderBoard({ blockingNumber: 2 });
 
-      const shaken = animate.mock.contexts.map((element) => {
-        const { number, bead } = (element as HTMLElement | SVGElement).dataset;
-        return { number, bead };
-      });
+      const shaken = new Set(
+        animate.mock.contexts.map((element) => {
+          const { number, bead } = (element as HTMLElement | SVGElement)
+            .dataset;
+          return bead === undefined ? `数字${number}` : `丸${bead}`;
+        }),
+      );
 
-      expect(shaken).toEqual([{ number: "2" }, { bead: "2" }]);
+      expect(shaken).toEqual(new Set(["数字2", "丸2"]));
     });
   });
 
@@ -197,7 +199,7 @@ describe("NumberSnakeBoard", () => {
       expect(onPressCell).toHaveBeenCalledExactlyOnceWith(5, "keyboard");
     });
 
-    test("選んでいる数字の、盤面の前後でいちばん近い数字だけに印を付けること", () => {
+    test("選んでいる数字の、盤面の前後でいちばん近い数字だけを大きくすること", () => {
       expect(listMarkedNumbers()).toEqual(["4", "2"]);
     });
 

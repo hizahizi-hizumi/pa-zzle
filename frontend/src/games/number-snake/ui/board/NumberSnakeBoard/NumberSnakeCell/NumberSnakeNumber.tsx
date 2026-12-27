@@ -3,12 +3,19 @@ import {
   type BoardPoint,
   SHAPE_CELL_SIZE,
 } from "@/games/number-snake/ui/board/board-geometry";
+import {
+  emphasizedScales,
+  numberEmphasisTransitionClassName,
+} from "@/games/number-snake/ui/board/number-emphasis";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeNumberProps = {
   number: number;
+  /** 1か最後の数字か。 */
+  atEnd: boolean;
   given: boolean;
   separated: boolean;
+  nearestToSelected: boolean;
   /** 1匹につながった蛇の胴に載せる所の、マスの中心からのずれ。つながるまでは `null`。 */
   completedOffset: BoardPoint | null;
 };
@@ -22,8 +29,10 @@ const BASELINE_SHIFT_RATIO = 0.355;
 /** 丸か蛇の胴に載る数字。親の大きさを1マスとして描く。 */
 export function NumberSnakeNumber({
   number,
+  atEnd,
   given,
   separated,
+  nearestToSelected,
   completedOffset,
 }: NumberSnakeNumberProps) {
   const fontSize =
@@ -35,8 +44,17 @@ export function NumberSnakeNumber({
     <span aria-hidden="true" className="absolute inset-0">
       <span data-number={number} className="absolute inset-0">
         <svg
+          data-nearest-to-selected={nearestToSelected || undefined}
           viewBox={`${-halfCell} ${-halfCell} ${SHAPE_CELL_SIZE} ${SHAPE_CELL_SIZE}`}
-          className="absolute inset-0 size-full overflow-visible"
+          className={cn(
+            "absolute inset-0 size-full overflow-visible",
+            numberEmphasisTransitionClassName,
+          )}
+          style={{
+            scale: nearestToSelected
+              ? emphasizedScales[atEnd ? "end" : "middle"].number
+              : 1,
+          }}
         >
           <text
             y={fontSize * BASELINE_SHIFT_RATIO}

@@ -237,7 +237,7 @@ const placing = (
       <HowToPlayRule
         headingLevel={4}
         text="最初から見えている/濃い丸の数字を/押すと/その次に/置く数字を/選べます。"
-        note="選んだ数字と/盤面でいちばん近い/前後の数字のマスが/濃く/なります。"
+        note="選んだ数字と/盤面でいちばん近い/前後の数字が/大きくなって/輪で/囲まれます。"
         arrangement="stacked"
         examples={
           <TouchableExample example={operationExamples.selectNext} padShown />

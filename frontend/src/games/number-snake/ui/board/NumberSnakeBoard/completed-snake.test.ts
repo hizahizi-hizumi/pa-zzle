@@ -36,19 +36,20 @@ describe("createCompletedSnake", () => {
   });
 
   const crossingCases = [
-    ["斜めの胴が交わる盤面では、後から通る胴", ["1 4", "3 2"], [3]],
-    ["交わらない盤面では、どの胴も", ["1 2", "3 4"], []],
+    [
+      "斜めの胴が交わる盤面では、後から通る胴だけを上に描き直す",
+      ["1 4", "3 2"],
+      [3],
+    ],
+    ["交わらない盤面では、どの胴も描き直さない", ["1 2", "3 4"], []],
   ] as const;
 
-  test.each(crossingCases)(
-    "%sを上に描き直すこと（番号は上を通る胴の小さい方の数字）",
-    (_, rows, expected) => {
-      const { crossings } = createCompletedSnake(
-        2,
-        parseNumberSnakeNumbers(rows),
-      );
+  test.each(crossingCases)("%sこと", (_, rows, expected) => {
+    const { crossings } = createCompletedSnake(
+      2,
+      parseNumberSnakeNumbers(rows),
+    );
 
-      expect(crossings.map(({ number }) => number)).toEqual(expected);
-    },
-  );
+    expect(crossings.map(({ number }) => number)).toEqual(expected);
+  });
 });

@@ -7,6 +7,7 @@ import {
   NUMBER_SNAKE_CLEAR_NUMBER_PEAK_OFFSET,
   NUMBER_SNAKE_CLEAR_TRAVEL_MS,
 } from "@/games/number-snake/ui/board/board-motion-timing";
+import { CROSSING_FACE_REACH } from "@/games/number-snake/ui/board/NumberSnakeBoard/completed-snake";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NumberSnakeClearAnimationProps = {
@@ -152,13 +153,16 @@ function animateArrivals(container: HTMLElement, lastNumber: number) {
         getPathProgress(Number(number.dataset.completedOffset), lastNumber),
       ),
     ),
-    // 交わる所は、続く数字との間のまん中にある。
+    // 描き直す胴が、伸びている胴の先より前に出ないようにする。
     ...listElements("[data-crossing]").map((crossing) =>
       animateOnArrival(
         crossing,
         { opacity: 0 },
         { opacity: 1 },
-        getPathProgress(Number(crossing.dataset.crossing) + 0.5, lastNumber),
+        getPathProgress(
+          Number(crossing.dataset.crossing) + CROSSING_FACE_REACH.after,
+          lastNumber,
+        ),
       ),
     ),
   ];
