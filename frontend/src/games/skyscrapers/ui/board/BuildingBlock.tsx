@@ -34,7 +34,7 @@ function getRoofFill(
   return light === "visible" ? "var(--city-visible-roof)" : roof;
 }
 
-const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "XT";
+const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "YA";
 
 function FlatBuilding({ size, height, light = "day", duplicated = false }: BuildingBlockProps) {
   const lit = light === "visible" || light === "completed";
@@ -88,6 +88,67 @@ function FlatBuilding({ size, height, light = "day", duplicated = false }: Build
         ))}
         <rect x={l} y={base - wall - roof} width={w} height={roof} fill={duplicated ? body : "color-mix(in oklab, var(--play-own-color) 22%, white)"} />
         {text(50, base - wall - roof / 2, 36, duplicated ? white : "var(--play-given)")}
+      </>
+    );
+  }
+  if (V[0] === "Y") {
+    const t = (height - 1) / Math.max(size - 1, 1);
+    const kind = V[1];
+    const shadow = "color-mix(in oklab, var(--play-line-color) 38%, transparent)";
+    const faint = "color-mix(in oklab, var(--play-line-color) 20%, transparent)";
+    const tone = light === "hidden" ? faint : shadow;
+    const tallest = height === size;
+    if (kind === "A" || kind === "B") {
+      const [l, w] = [6, 52];
+      const sweep = (u: number, r: number) => {
+        const o = l + (w - u) / 2;
+        return `M${o + u} ${o}l${r} ${r}v${u}h${-u}l${-r} ${-r}v${-u}z`;
+      };
+      const d = [
+        sweep(w, height === 1 ? 6 : 7 + 9 * t),
+        height > 1 ? sweep(30, tallest ? 41 : 15 + 34 * t) : "",
+        tallest ? sweep(7, 62) : "",
+      ].join("");
+      return (
+        <>
+          <path d={d} fill={tone} />
+          <rect x={l} y={l} width={w} height={w} fill={body} />
+          {kind === "B" && height > 1 && (
+            <rect x={l + 7} y={l + 7} width={w - 14} height={w - 14} fill="none" stroke={white} strokeWidth={1.6} opacity={0.4} />
+          )}
+          {text(l + w / 2, l + w / 2, kind === "B" ? 34 : 40)}
+        </>
+      );
+    }
+    const top = 59 - 53 * t;
+    const rise = 59 - top;
+    const roof = tallest ? top + rise * 0.3 : top;
+    const [x0, x1, x2, x3] = kind === "C" ? [6, 16, 54, 64] : [6, 16, 52, 62];
+    const mid = (x0 + x3) / 2;
+    const d =
+      height === 1
+        ? `M${x0} 59H${x3}V100H${x0}Z`
+        : `M${x0} 59H${x1}V${roof}${tallest ? `H${mid - 3.5}V${top}H${mid + 3.5}V${roof}` : ""}H${x2}V59H${x3}V100H${x0}Z`;
+    const corners: [number, number][] = [[x3, 59]];
+    if (height > 1) corners.push([x2, roof]);
+    if (tallest) corners.push([mid + 3.5, top]);
+    const cast =
+      kind === "C"
+        ? corners.map(([x, y]) => `M${x} ${y}L${x + (100 - y) / 3 + (x < x3 ? 5 : 0)} 100H${x}z`).join("")
+        : corners
+            .map(([x, y], k) => {
+              const left = k === 0 ? x0 : k === 1 ? x1 : mid - 3.5;
+              const h = 100 - y;
+              const f = 0.5;
+              const q = 0.42;
+              return `M${left} 100L${left + h * f} ${100 - h * q}H${x + h * f}L${x} 100z`;
+            })
+            .join("");
+    return (
+      <>
+        <path d={cast} fill={tone} />
+        <path d={d} fill={body} />
+        {text(mid, 79.5, 40)}
       </>
     );
   }
