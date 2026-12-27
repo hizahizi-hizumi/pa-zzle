@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 
@@ -111,6 +111,12 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 400;
 const clearBurstKeyframes: Keyframe[] = [
   { transform: "scale(1)", opacity: 0.9 },
   { transform: "scale(2.2)", opacity: 0 },
+];
+
+const iceLightKeyframes: Keyframe[] = [
+  { transform: "scale(0)", opacity: 0.9 },
+  { transform: "scale(1)", opacity: 0.9, offset: 0.6 },
+  { transform: "scale(1)", opacity: 0 },
 ];
 
 const clearPopKeyframes: Keyframe[] = [
@@ -236,8 +242,7 @@ export function IceFloorMazeBoard({
 
   const clearingSlideDistance =
     lastSlide?.isClearingMove === true ? lastSlide.path.length : 0;
-  // 広がりきった明かりが一瞬見えてから広がり始めないよう、描く前に動きを始める。
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!clearing) {
       return;
     }
@@ -259,12 +264,10 @@ export function IceFloorMazeBoard({
             delay,
             easing: MOTION_EASING.celebrate,
           }),
-          // 広がりきった姿は描いてあり、解けた盤面の明るさは結果へ移るまで残る。
-          iceLightRef.current?.animate?.([{ transform: "scale(0)" }, {}], {
+          iceLightRef.current?.animate?.(iceLightKeyframes, {
             duration: ICE_LIGHT_DURATION_MS,
             delay,
             easing: MOTION_EASING.standard,
-            fill: "backwards",
           }),
           ...animateIceFloorMazeClear(clearEffectsRef.current, delay),
         ].filter((animation) => animation !== undefined),
@@ -298,11 +301,7 @@ export function IceFloorMazeBoard({
           <IceFloorMazeTerrain
             board={board}
             state={{ cells, blocks }}
-            iceLight={
-              goal === null
-                ? null
-                : { goal, lit: position === goal, ref: iceLightRef }
-            }
+            iceLight={goal === null ? null : { goal, ref: iceLightRef }}
             beneathCellFaces={
               <>
                 {lastSlide ? (

@@ -15,11 +15,9 @@ import {
 } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
-/** 解けたときに、ゴールを中心に広がって氷を明るくする円。 */
+/** 解けたときに、ゴールを中心に広がって消える光の円。動かすまでは見えない。 */
 export type IceFloorMazeIceLight = {
   goal: number;
-  /** 盤面の全体まで広がった姿で見せるか。 */
-  lit: boolean;
   ref: Ref<SVGCircleElement>;
 };
 
@@ -28,19 +26,14 @@ type IceFloorMazeGroundProps = {
   light: IceFloorMazeIceLight | null;
 };
 
-/** 広がる前の円の半径。 */
-const LIGHT_RADIUS = 0.5;
-
-/** `center` から盤面のいちばん遠い角まで、円を広げる倍率。 */
-function getIceFloorMazeIceLightSpread(
+/** `center` から盤面のいちばん遠い角まで届く、円の半径。 */
+function getIceFloorMazeIceLightRadius(
   { width, height }: Pick<IceFloorMazeBoard, "width" | "height">,
   center: IceFloorMazePoint,
 ): number {
-  return (
-    Math.hypot(
-      Math.max(center.x, width - center.x),
-      Math.max(center.y, height - center.y),
-    ) / LIGHT_RADIUS
+  return Math.hypot(
+    Math.max(center.x, width - center.x),
+    Math.max(center.y, height - center.y),
   );
 }
 
@@ -70,14 +63,10 @@ export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
               data-ice-light=""
               cx={lightCenter.x}
               cy={lightCenter.y}
-              r={LIGHT_RADIUS}
-              fill={palette.litIce}
-              opacity={light.lit ? 1 : 0}
-              style={{
-                transformBox: "fill-box",
-                transformOrigin: "center",
-                transform: `scale(${getIceFloorMazeIceLightSpread(board, lightCenter)})`,
-              }}
+              r={getIceFloorMazeIceLightRadius(board, lightCenter)}
+              fill={palette.iceLight}
+              opacity={0}
+              style={{ transformBox: "fill-box", transformOrigin: "center" }}
             />
           </g>
         </>
