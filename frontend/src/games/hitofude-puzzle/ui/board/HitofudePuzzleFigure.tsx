@@ -87,7 +87,6 @@ export function HitofudePuzzleFigure({
   const { size } = board;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const holeFilterId = `hitofude-hole-${id}`;
-  const boardClipId = `hitofude-board-${id}`;
   const heldHeadFilterId = `hitofude-held-head-${id}`;
   const unitsPerPixel = size / REFERENCE_BOARD_SIDE_PX;
   const start = getCellCenter(size, board.start);
@@ -110,17 +109,11 @@ export function HitofudePuzzleFigure({
         depth="deep"
         unitsPerPixel={unitsPerPixel}
       />
-      <clipPath id={boardClipId}>
-        <rect width={size} height={size} />
-      </clipPath>
-      {/* 盤面の端の穴で、へこみの縁の光が地の上へはみ出さないようにする。 */}
-      <g clipPath={`url(#${boardClipId})`}>
-        <path
-          d={getHolePath(board, visibleColumns)}
-          filter={`url(#${holeFilterId})`}
-          className="fill-play-recess"
-        />
-      </g>
+      <path
+        d={getHolePath(board, visibleColumns)}
+        filter={`url(#${holeFilterId})`}
+        className="fill-play-recess"
+      />
       <path
         {...{ [hitofudePuzzleFigureParts.visitedCells]: "" }}
         d={getCellSquaresPath(size, path)}

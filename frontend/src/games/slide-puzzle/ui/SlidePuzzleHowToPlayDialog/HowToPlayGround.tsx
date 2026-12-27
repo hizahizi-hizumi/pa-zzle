@@ -5,18 +5,18 @@ import { slidePuzzleGroundDesign } from "@/games/slide-puzzle/ui/slide-puzzle-gr
 
 type HowToPlayGroundProps = {
   /** 盤面の周りに見せる背景の幅（px）。 */
-  padding: number;
+  padding?: number;
   children: ReactNode;
 };
 
 /** 白いページの上に1つだけ置く盤面の周りに見せる背景の幅。狭いと、盤面を囲む枠に見える。 */
 export const GOAL_GROUND_PADDING_PX = 12;
 
-/** 背景を敷いた面の中に置く盤面では、端のタイルのへこみの光が切れない幅だけ広げる。 */
-export const EXAMPLE_GROUND_PADDING_PX = 2;
-
 /** タイルと遊び方の面はほぼ同じ白なので、端のタイルの縁が見えるよう、周りにプレイ画面の地を見せる。 */
-export function HowToPlayGround({ padding, children }: HowToPlayGroundProps) {
+export function HowToPlayGround({
+  padding = 0,
+  children,
+}: HowToPlayGroundProps) {
   const { style, ...scene } = getPlaySceneAttributes(slidePuzzleGroundDesign);
   return (
     <div {...scene} className="w-fit shrink-0" style={{ ...style, padding }}>

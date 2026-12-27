@@ -38,7 +38,6 @@ export function IceFloorMazeCellClipPaths({
         id={ids.waterRecess}
         depth="deep"
         unitsPerPixel={CELLS_PER_PIXEL}
-        rim={false}
       />
       {iceFloorMazeThinIceShardPolygons.map((polygon, index) => (
         <clipPath

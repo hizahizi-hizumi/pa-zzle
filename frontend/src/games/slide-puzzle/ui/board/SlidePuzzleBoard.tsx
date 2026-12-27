@@ -97,9 +97,7 @@ export function SlidePuzzleBoard({
             key={cellIndex}
             cellIndex={cellIndex}
             boardSize={boardSize}
-            blank={tile === SLIDE_PUZZLE_BLANK}
             spotlit={spotlitTiles !== null && tile === SLIDE_PUZZLE_BLANK}
-            slideAnimated={operation !== null}
           />
         ))}
         {isSlidePuzzleSolved(board) && (
