@@ -1,0 +1,130 @@
+/*
+ * 2つの画面の間を、太さを変えずに運べるよう、太さは画面の幅だけで決める。
+ * スマートフォンでは、横に続きがあると分かるよう、棚の両端で背表紙が必ず切れる太さにする。
+ * 上端は、画面の上端の安全領域からの距離。
+ */
+:root {
+  --game-spine-width: round(down, 100vw / 7.6, 1px);
+  --game-spine-top: 40px;
+  --game-spine-max-height: 100dvh;
+  /* 問題選択の、レベル・状態ごとの数・ボタン（188px）と下の壁（12px）を引いた、台紙と同じ高さ。 */
+  --game-spine-height: min(
+    100dvh -
+    env(safe-area-inset-top) -
+    env(safe-area-inset-bottom) -
+    var(--game-spine-top) -
+    200px,
+    var(--game-spine-max-height)
+  );
+}
+@media (min-width: 480px) {
+  :root {
+    --game-spine-width: 53px;
+    --game-spine-top: max(40px, (100dvh - 788px) / 2);
+    --game-spine-max-height: 600px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --game-spine-width: 64px;
+    --game-spine-top: max(40px, (100dvh - 600px) / 2);
+    --game-spine-max-height: 480px;
+  }
+}
+.game-spine {
+  --game-spine-face: oklch(from var(--game-color) 0.91 0.032 h);
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  isolation: isolate;
+  width: var(--game-spine-width);
+  height: 100%;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: var(--game-spine-face);
+  color: color-mix(in oklab, var(--game-color) 55%, #1b2026);
+}
+/* 隣の背表紙と隙間なく並ぶので、枠は背表紙の内側に、中身より手前に引く。 */
+a:focus-visible > .game-spine::after {
+  position: absolute;
+  inset: 0;
+  border: var(--border-width-strong) solid var(--ring);
+  content: "";
+}
+a:active > .game-spine {
+  filter: brightness(0.95);
+}
+.game-spine__pictogram {
+  display: block;
+  width: 100%;
+  flex: none;
+  padding: 8px calc((100% - min(41px, 100% - 10px)) / 2);
+  background: var(--game-color);
+}
+.game-spine__pictogram > * {
+  height: auto;
+  aspect-ratio: 1;
+}
+.game-spine__name {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-orientation: upright;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+.game-spine__note {
+  font-size: 11px;
+  line-height: 1;
+  writing-mode: vertical-rl;
+}
+/* 絵と、その下に続く地面。 */
+.game-spine__silhouette {
+  position: absolute;
+  /* 低い画面で長い名前と重なっても、名前を読めるようにする。 */
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  color: oklch(from var(--game-color) 0.81 0.07 h);
+}
+.game-spine__silhouette > svg {
+  display: block;
+  width: 100%;
+}
+.game-spine__silhouette::after {
+  display: block;
+  height: 20px;
+  /* 絵の下端は、地面に重なるところまで描いてある。 */
+  margin-top: -2px;
+  background: currentcolor;
+  content: "";
+}
+@media (min-width: 1024px) {
+  .game-spine__name {
+    font-size: 20px;
+  }
+}
+@media (max-height: 600px) {
+  .game-spine {
+    gap: 8px;
+  }
+  .game-spine__name {
+    margin-top: 0;
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .game-spine__pictogram {
+    padding-block: 4px;
+  }
+}
+/* 最も長い名前と影絵を並べて置けないほど低い画面。 */
+@media (max-height: 520px) {
+  .game-spine__silhouette {
+    display: none;
+  }
+}

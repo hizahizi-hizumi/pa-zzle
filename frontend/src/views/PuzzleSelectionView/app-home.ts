@@ -1,8 +1,5 @@
-import type { PlayAttempt } from "@pa-zzle/shared/records/play-attempt";
-import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   useDeferredValue,
-  useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -17,19 +14,11 @@ import {
   readPlayAttemptsSnapshot,
   subscribePlayAttempts,
 } from "@/features/records/read-play-history";
-import type { ZukanContinuation } from "@/features/zukan/zukan-collection";
-import {
-  createZukanContinuations,
-  type ZukanContinuations,
-} from "@/features/zukan/zukan-continuation";
-import { scheduleIdleTask } from "@/lib/idle-task";
+import { createLatestPlayedGameFinder } from "@/features/zukan/latest-played-game";
 
 export type AppHome = {
   selectedGameIndex: number;
-  selectedGameContinuation: ZukanContinuation | null;
   selectGame: (index: number) => void;
-  records: readonly PlayRecord[];
-  attempts: readonly PlayAttempt[];
 };
 
 type AppHomeOptions = {
@@ -37,25 +26,6 @@ type AppHomeOptions = {
   originGameId?: string | null;
   fallbackGameId?: string;
 };
-
-/** 選んだときに待たせないよう、ゲームの続きを先に求めておく。 */
-function prefetchContinuations(
-  gameIds: readonly string[],
-  continuations: ZukanContinuations,
-): () => void {
-  const pending = [...gameIds];
-  let cancel = () => {};
-  function findNext() {
-    const gameId = pending.shift();
-    if (gameId === undefined) {
-      return;
-    }
-    continuations.find(gameId);
-    cancel = scheduleIdleTask(findNext);
-  }
-  cancel = scheduleIdleTask(findNext);
-  return () => cancel();
-}
 
 type GameSelectionCandidates = {
   chosenGameId: string | null;
@@ -98,36 +68,26 @@ export function useAppHome(
     readPlayAttemptsSnapshot,
   );
   const [chosenGameId, setChosenGameId] = useState<string | null>(null);
-  // 続きを求めるには問題集の索引が要り、作るのが重い。タイトルで覆われている間は、タイトルを描いたあとに求める。
-  const defersContinuations = useDeferredValue(false, opensCovered);
-  const continuations = useMemo(
+  // 最後に遊んだゲームを求めるには問題集の索引が要り、作るのが重い。タイトルで覆われている間は、タイトルを描いたあとに求める。
+  const defersLatestPlayed = useDeferredValue(false, opensCovered);
+  const findLatestPlayedGameId = useMemo(
     () =>
-      defersContinuations
+      defersLatestPlayed
         ? null
-        : createZukanContinuations(
+        : createLatestPlayedGameFinder(
             games.map(toZukanGameSource),
             records,
             attempts,
           ),
-    [defersContinuations, games, records, attempts],
+    [defersLatestPlayed, games, records, attempts],
   );
-
-  useEffect(() => {
-    if (continuations === null) {
-      return;
-    }
-    return prefetchContinuations(
-      games.map(({ id }) => id),
-      continuations,
-    );
-  }, [games, continuations]);
 
   const selectedGameIndex = findSelectedGameIndex(games, {
     chosenGameId,
     originGameId,
     // 離脱はこの画面を描いたあとに保存されることがあるので、選ぶまでは求め直す。
     findLatestPlayedGameId() {
-      return continuations?.findLatestPlayedGameId() ?? null;
+      return findLatestPlayedGameId?.() ?? null;
     },
     fallbackGameId,
   });
@@ -135,7 +95,12 @@ export function useAppHome(
 
   // 覆われている間に取り込まれた履歴が、覆いが外れた後に描かれることもある。
   const [wasImportedCovered, setWasImportedCovered] = useState(false);
-  if (wasImportedCovered && !opensCovered && selectedGame && continuations) {
+  if (
+    wasImportedCovered &&
+    !opensCovered &&
+    selectedGame &&
+    findLatestPlayedGameId
+  ) {
     setWasImportedCovered(false);
     setChosenGameId(selectedGame.id);
   }
@@ -149,16 +114,10 @@ export function useAppHome(
 
   return {
     selectedGameIndex,
-    selectedGameContinuation:
-      selectedGame && continuations
-        ? continuations.find(selectedGame.id)
-        : null,
     selectGame(index) {
       const game = games[index];
       if (game) setChosenGameId(game.id);
     },
-    records,
-    attempts,
   };
 }
 

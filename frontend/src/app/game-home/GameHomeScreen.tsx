@@ -1,5 +1,5 @@
-import { Shuffle } from "lucide-react";
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -18,10 +18,9 @@ import {
   GameHomeMenu,
   type GameHomeMenuItem,
 } from "@/app/game-home/GameHomeScreen/GameHomeMenu";
-import {
-  type GameLevelCard,
-  GameLevelCards,
-} from "@/app/game-home/GameHomeScreen/GameLevelCards";
+import { GameLevelOverview } from "@/app/game-home/GameHomeScreen/GameLevelOverview";
+import { GameLevelTabs } from "@/app/game-home/GameHomeScreen/GameLevelTabs";
+import type { GameLevelSummary } from "@/app/game-home/GameHomeScreen/game-level-summary";
 import { useGameHomeLayers } from "@/app/game-home/GameHomeScreen/use-game-home-layers";
 import {
   useZukanChangeReveal,
@@ -29,12 +28,11 @@ import {
 } from "@/app/game-home/GameHomeScreen/use-zukan-change-reveal";
 import { ZukanFilter } from "@/app/game-home/GameHomeScreen/ZukanFilter";
 import { ZukanLegend } from "@/app/game-home/GameHomeScreen/ZukanLegend";
-import { ZukanMatchedCount } from "@/app/game-home/GameHomeScreen/ZukanMatchedCount";
+import { ZukanProblemDetail } from "@/app/game-home/GameHomeScreen/ZukanProblemDetail";
 import {
-  isZukanDetailOverlayingSheet,
-  ZukanProblemDetail,
-} from "@/app/game-home/GameHomeScreen/ZukanProblemDetail";
-import { ZukanProblemSheet } from "@/app/game-home/GameHomeScreen/ZukanProblemSheet";
+  countGridColumns,
+  ZukanProblemSheet,
+} from "@/app/game-home/GameHomeScreen/ZukanProblemSheet";
 import { ZukanProblemStatusCounts } from "@/app/game-home/GameHomeScreen/ZukanProblemStatusCounts";
 import {
   countZukanNewlySolved,
@@ -44,12 +42,12 @@ import {
   type ZukanChangeStage,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import type { ZukanFilterFeatureAxis } from "@/app/game-home/GameHomeScreen/zukan-filter-appearance";
-import { countZukanLevelMosaicColumns } from "@/app/game-home/GameHomeScreen/zukan-level-mosaic";
 import { playZukanPlayEntry } from "@/app/game-home/GameHomeScreen/zukan-play-entry";
 import { openGameGuide } from "@/app/navigation/game-guide-navigation";
 import { openGamePerformance } from "@/app/navigation/performance-navigation";
 import { useReturnedView } from "@/app/navigation/returned-view";
 import { playPlayStartSound } from "@/components/app-decision-sound";
+import { GameSpine } from "@/components/GameSpine";
 import type {
   ProblemFeature,
   ProblemFeatureAxisDisplay,
@@ -94,6 +92,7 @@ import {
   prefersReducedMotion as readPrefersReducedMotion,
   subscribePrefersReducedMotion,
 } from "@/lib/motion";
+import { isScreenTransitionRunning } from "@/lib/screen-transition";
 
 export type ZukanFeatureAxis = ZukanFeatureAxisSource & {
   display: ProblemFeatureAxisDisplay;
@@ -103,6 +102,7 @@ export type GameHomeScreenProps = {
   gameId: string;
   gameTitle: string;
   pictogram: GamePictogramSource;
+  silhouette: string;
   zukan: GameZukan;
   changes: ZukanChanges;
 
@@ -176,23 +176,6 @@ function listShownStatuses(
   return problems.map((problem) =>
     getZukanShownProblemStatus(problem, pendingChanges?.get(problem.problemId)),
   );
-}
-
-/**
- * 高さが分かる前の詳細が台紙を覆う高さの見込み（px）。
- * 重ねる詳細の最低の高さ（`ZukanProblemDetail` の 8rem）から、詳細が一緒に覆う「ランダムに遊ぶ」の行の高さ（`size="frame-rail"` のボタンの 2.5rem と、`.game-home__play-random` の上下の余白 16px）を引いた値。
- */
-const PENDING_DETAIL_COVER_HEIGHT_PX = 72;
-
-/** `row` が `sheet` より下にあるときだけ、その高さを返す。横向きのスマートフォンと広い画面では、台紙の下に置かない。 */
-function getHeightBelowSheet(
-  row: HTMLElement | null,
-  sheet: HTMLElement | null,
-): number {
-  if (row === null || sheet === null) return 0;
-  const isBelow =
-    row.getBoundingClientRect().top >= sheet.getBoundingClientRect().bottom - 1;
-  return isBelow ? row.offsetHeight : 0;
 }
 
 function findSquareElement(
@@ -319,6 +302,7 @@ export function GameHomeScreen({
   gameId,
   gameTitle,
   pictogram,
+  silhouette,
   zukan,
   changes,
   initialSelectedProblemId,
@@ -404,17 +388,15 @@ export function GameHomeScreen({
     readDocumentVisible,
   );
 
-  const [detailOverlayHeight, setDetailOverlayHeight] = useState<number | null>(
-    null,
-  );
   const [enteringProblemId, setEnteringProblemId] = useState<ProblemId | null>(
     null,
   );
   const screenRef = useRef<HTMLDivElement>(null);
   const cancelPlayEntryRef = useRef<(() => void) | null>(null);
-  const playRandomRowRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const headerActionsRef = useRef<HTMLDivElement>(null);
+  // 画面の行き来で運ばれてくる背表紙とページも一緒に透けてしまうので、行き来の動きの中で開いたときは、画面を浮かび上がらせない。
+  const [isCarriedIn] = useState(isScreenTransitionRunning);
   const statusCountsRef = useRef<HTMLDivElement>(null);
   const playRandomRef = useRef<HTMLButtonElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -572,7 +554,7 @@ export function GameHomeScreen({
     () => listShownStatuses(openProblems, pendingChanges),
     [openProblems, openChanges, changeStages],
   );
-  const levelCards: GameLevelCard[] = sections.map((section) => {
+  const levelSummaries: GameLevelSummary[] = sections.map((section) => {
     const { difficulty, problems, solvedCount } = section;
     const levelChanges = changes.byDifficulty[difficulty];
     const isOpen = section === openSection;
@@ -593,11 +575,10 @@ export function GameHomeScreen({
       shownStatuses: isOpen
         ? openShownStatuses
         : (restingLevelStatuses.get(difficulty) ?? noStatuses),
-      columnCount: countZukanLevelMosaicColumns(problems.length),
       hasUnseenChanges,
     };
   });
-  const shownSolvedCount = levelCards.reduce(
+  const shownSolvedCount = levelSummaries.reduce(
     (total, level) => total + level.shownSolvedCount,
     0,
   );
@@ -609,19 +590,11 @@ export function GameHomeScreen({
     openProblems,
     selectedKey,
   );
-  // 下端に重ねる詳細が押していくマスを隠さないよう、開いているレベルの変化を見せ終えるまで、選んでおいた問題の詳細を出さない。
+  // 数え上げていく数の所に詳細が替わって入らないよう、開いているレベルの変化を見せ終えるまで、選んでおいた問題の詳細を出さない。
   const detailProblem =
     openChanges !== undefined && openRevealStatus === undefined
       ? null
       : (selected?.problem ?? null);
-  // 変化を見せ終えると選んでおいた問題の詳細が台紙の下端に重なるので、見せている間から、詳細が覆う高さを空けておく。
-  // 空けておかないと、詳細が出たときに、色が入ったばかりのマスごと台紙が動く。
-  // 詳細を描いてから高さが分かるまでの間も、空けた高さを一度も詰めないよう、見込みの高さを保つ。
-  const awaitsDetailHeight = selected !== null && detailOverlayHeight === null;
-  const sheetCoveredBottomHeight =
-    awaitsDetailHeight && isZukanDetailOverlayingSheet()
-      ? PENDING_DETAIL_COVER_HEIGHT_PX
-      : (detailOverlayHeight ?? 0);
   const numberDigitCount = getZukanNumberDigitCount(zukan.problemCount);
 
   const handleSelect = useCallback(
@@ -734,6 +707,12 @@ export function GameHomeScreen({
     changeLayerOpen(item, true);
   }
 
+  function readSheetColumnCount(): number {
+    return countGridColumns(
+      scrollerRef.current?.querySelector<HTMLElement>("[role=group]") ?? null,
+    );
+  }
+
   function handleFilterConditionsChange(conditions: ZukanFilterConditions) {
     finishOpenLevelReveal();
     setLevelFilter({ difficulty: openDifficulty, conditions });
@@ -797,100 +776,98 @@ export function GameHomeScreen({
     enterPlay(problem, false);
   }
 
-  function handleDetailOverlayHeightChange(height: number) {
-    // 重ねた詳細は「ランダムに遊ぶ」の行も覆うので、台紙を覆う高さからその行の分を除く。
-    setDetailOverlayHeight(
-      Math.max(
-        height -
-          getHeightBelowSheet(playRandomRowRef.current, scrollerRef.current),
-        0,
-      ),
-    );
-  }
-
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col">
+    <div
+      className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col"
+      style={
+        { "--game-color": pictogram.groundDesign.lineColor } as CSSProperties
+      }
+    >
       <div
         aria-hidden="true"
         data-browser-surface="self"
-        className="pointer-events-none fixed inset-0 -z-10 bg-brand"
+        className="pointer-events-none fixed inset-0 -z-10 bg-brand-subtle"
       />
       <div
         ref={screenRef}
         inert={enteringProblemId !== null}
-        className="game-home flex min-h-0 flex-1 animate-in flex-col duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"
+        className={`game-home flex min-h-0 flex-1 flex-col ${isCarriedIn ? "" : "animate-in duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"}`}
       >
-        <div className="game-home__frame flex min-h-0 flex-1 flex-col">
-          <div
-            aria-hidden="true"
-            data-screen-shared="frame"
-            className="game-home__frame-edge"
+        <GameHomeHeading gameId={gameId} actionsRef={headerActionsRef}>
+          <GameHomeMenu
+            buttonRef={menuButtonRef}
+            filterConditionCount={filterConditionCount}
+            onChoose={handleMenuChoice}
           />
-          <GameHomeHeading
-            gameId={gameId}
-            gameTitle={gameTitle}
-            pictogram={pictogram}
-            shownSolvedCount={shownSolvedCount}
-            problemCount={zukan.problemCount}
-            titleRef={titleRef}
-            actionsRef={headerActionsRef}
-          >
-            <GameHomeMenu
-              buttonRef={menuButtonRef}
-              filterConditionCount={filterConditionCount}
-              onChoose={handleMenuChoice}
-            />
-          </GameHomeHeading>
-          <ZukanLegend
-            open={openLayer === "legend"}
-            onOpenChange={(open) => changeLayerOpen("legend", open)}
-            statusCountsRef={statusCountsRef}
-          />
-          <ZukanFilter
-            conditions={filterConditions}
-            matchedCount={arrangement.matchedCount}
-            featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
-            performanceAxes={performanceAxes}
-            optionCounts={filterOptionCounts}
-            unfilteredOptionCounts={unfilteredOptionCounts}
-            open={isFilterOpen}
-            onOpenChange={handleFilterOpenChange}
-            anchorRef={menuButtonRef}
-            onConditionsChange={handleFilterConditionsChange}
-          />
+        </GameHomeHeading>
+        <ZukanLegend
+          open={openLayer === "legend"}
+          onOpenChange={(open) => changeLayerOpen("legend", open)}
+          statusCountsRef={statusCountsRef}
+        />
+        <ZukanFilter
+          conditions={filterConditions}
+          matchedCount={arrangement.matchedCount}
+          featureAxes={listFilterFeatureAxes(levelFeatures, featureAxes)}
+          performanceAxes={performanceAxes}
+          optionCounts={filterOptionCounts}
+          unfilteredOptionCounts={unfilteredOptionCounts}
+          open={isFilterOpen}
+          onOpenChange={handleFilterOpenChange}
+          anchorRef={menuButtonRef}
+          onConditionsChange={handleFilterConditionsChange}
+        />
 
+        <GameLevelOverview
+          levels={levelSummaries}
+          openDifficulty={openDifficulty}
+          readOpenSheetColumnCount={readSheetColumnCount}
+          open={openLayer === "levels"}
+          onOpenChange={(open) => changeLayerOpen("levels", open)}
+          anchorRef={menuButtonRef}
+          onChooseLevel={handleLevelChange}
+        />
+        <div className="game-home__book">
+          <GameSpine
+            name={gameTitle}
+            pictogram={pictogram}
+            silhouetteSvg={silhouette}
+            headingRef={titleRef}
+            isCarriedBetweenScreens
+          />
           <Tabs
             value={openDifficulty}
             onValueChange={handleLevelChange}
             // 矢印キーで選ぶと通り過ぎたレベルの台紙を開いて変化を見せ終えるので、矢印キーではフォーカスだけを動かし、押したときと Enter・Space で選ぶ。
             activationMode="manual"
-            className="mt-1 min-h-0 flex-1 gap-0"
+            className="game-home__contents"
           >
-            <GameLevelCards levels={levelCards} />
-
-            {}
-            <div
-              data-frame-board=""
-              className="game-home__board relative grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1fr)_--spacing(64)] lg:grid-rows-[auto_auto_minmax(0,1fr)] lg:gap-x-8"
-            >
-              {/* 当たった数は条件が無い間も場所を取っておくので、条件を付け外ししても状態ごとの数の折り返し方は変わらない。
-              状態ごとの数がレベルによって2行に折り返す狭い画面では、レベルを切り替えても台紙が動かないよう、常に2行分を取っておく。 */}
-              <div
-                ref={statusCountsRef}
-                data-screen-content=""
-                className="game-home__status-counts col-start-1 row-start-1 flex items-start justify-between gap-x-3 px-2 pt-2 max-[359px]:min-h-11 sm:px-3 sm:pt-3 lg:col-start-2 lg:row-start-2 lg:mt-4 lg:flex-col lg:gap-y-3 lg:rounded-lg lg:bg-background lg:p-4"
-              >
-                <ZukanProblemStatusCounts counts={openStatusCounts} />
-                <ZukanMatchedCount
-                  matchedCount={isFiltering ? arrangement.matchedCount : null}
-                  problemCount={openProblems.length}
-                />
-              </div>
+            <div className="game-home__page" data-screen-shared="page">
+              <p className="game-home__solved text-supporting text-muted-foreground tabular-nums">
+                <span aria-hidden="true">
+                  <span className="me-0.5 text-figure text-foreground">
+                    {shownSolvedCount}
+                  </span>
+                  /{zukan.problemCount}
+                </span>
+                <span className="sr-only">
+                  {zukan.problemCount}問中{shownSolvedCount}問を解いた
+                </span>
+                {isFiltering && (
+                  <span data-matched-count="">
+                    該当{" "}
+                    <span className="font-medium text-foreground">
+                      {arrangement.matchedCount}
+                    </span>
+                    問
+                  </span>
+                )}
+              </p>
               <TabsContent
                 value={openDifficulty}
                 // 台紙のマスへ Tab で入れるので、見えない囲みを Tab の止まり先にしない。
                 tabIndex={-1}
-                className="col-start-1 row-start-2 flex min-h-0 flex-col px-2 sm:px-3 lg:row-span-3 lg:row-start-1"
+                className="game-home__sheet flex min-h-0 flex-col"
               >
                 <ZukanProblemSheet
                   difficulty={openDifficulty}
@@ -905,37 +882,39 @@ export function GameHomeScreen({
                   changeStages={changeStages}
                   scrollerRef={scrollerRef}
                   returnedScrollTop={returnedView?.sheetScrollTop ?? null}
-                  coveredBottomHeight={sheetCoveredBottomHeight}
                   onSelect={handleSelect}
                   onDeselect={handleDeselect}
                 />
               </TabsContent>
+            </div>
+            <div className="game-home__controls" data-screen-shared="controls">
+              <div className="game-home__levels">
+                <GameLevelTabs levels={levelSummaries} />
+              </div>
+              <div ref={statusCountsRef} className="game-home__status-counts">
+                <ZukanProblemStatusCounts counts={openStatusCounts} />
+              </div>
               <div
-                ref={playRandomRowRef}
-                data-screen-content=""
-                data-frame-foot=""
-                data-frame-surface=""
-                className="game-home__play-random col-start-1 row-start-3 grid lg:col-start-2 lg:row-start-1"
+                className="game-home__play-random"
+                // 問題を選んでいる間は、同じ所に重なるその問題の「遊ぶ」だけを押せるようにする。
+                inert={detailProblem !== null}
               >
                 <Button
                   ref={playRandomRef}
-                  variant="frame-rail"
-                  size="frame-rail"
+                  variant="game-color"
+                  size="game-ground"
                   onClick={handlePlayRandom}
                 >
-                  <Shuffle aria-hidden="true" />
                   ランダムに遊ぶ
                 </Button>
               </div>
               <ZukanProblemDetail
                 ref={detailRef}
-                coveredSheetScrollerRef={scrollerRef}
                 problem={detailProblem}
                 numberDigitCount={numberDigitCount}
                 describeProblem={describeProblem}
                 onPlay={handlePlayProblem}
                 onClose={closeDetail}
-                onOverlayHeightChange={handleDetailOverlayHeightChange}
               />
             </div>
           </Tabs>

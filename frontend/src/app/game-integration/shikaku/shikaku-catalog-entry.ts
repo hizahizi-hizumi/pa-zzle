@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedShikakuResult } from "@/app/game-integration/shikaku/RecordedShikakuResult";
+import silhouette from "@/games/shikaku/assets/silhouette.svg?raw";
 import {
   isShikakuPlayRecord,
   restoreShikakuRecordedResult,
@@ -19,6 +20,8 @@ import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 
 export const shikakuCatalogEntry = createGameCatalogEntry({
   identity: shikakuGameIdentity,
+  silhouette,
+  searchWords: ["しかくにきれ"],
   homePath: "/puzzles/shikaku",
   playRecordDisplay: shikakuPlayRecordDisplay,
   isPlayRecord: isShikakuPlayRecord,

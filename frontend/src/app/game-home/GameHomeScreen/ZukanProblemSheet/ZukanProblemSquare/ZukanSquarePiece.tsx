@@ -1,6 +1,3 @@
-import { useId } from "react";
-import { ZukanPieceMaterialDefs } from "@/features/zukan/ui/ZukanPieceMaterialDefs";
-import { ZukanPieceSurface } from "@/features/zukan/ui/ZukanPieceSurface";
 import { ZUKAN_SHEET_MATERIAL } from "@/features/zukan/ui/zukan-piece-material";
 import { getZukanProblemStatusColorClassName } from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type { ZukanProblemStatus } from "@/features/zukan/zukan-collection";
@@ -18,26 +15,21 @@ export function ZukanSquarePiece({
   level,
   previousStatus,
 }: ZukanSquarePieceProps) {
-  const id = useId();
-  const clipId = `${id}clip`;
-  const lightId = `${id}light`;
   const { pieceSeam } = ZUKAN_SHEET_MATERIAL;
   return (
     <>
-      <ZukanPieceMaterialDefs
-        lightId={lightId}
-        clips={[{ id: clipId, path }]}
+      <path
+        d={path}
+        fill="currentColor"
+        className={getZukanProblemStatusColorClassName(level)}
       />
-      <g className={getZukanProblemStatusColorClassName(level)}>
-        <ZukanPieceSurface path={path} clipId={clipId} lightId={lightId} />
-      </g>
       {previousStatus !== undefined && (
-        <g
+        <path
+          d={path}
+          fill="currentColor"
           data-stamp-part="previous"
           className={getZukanProblemStatusColorClassName(previousStatus)}
-        >
-          <ZukanPieceSurface path={path} clipId={clipId} lightId={lightId} />
-        </g>
+        />
       )}
       <path
         d={path}

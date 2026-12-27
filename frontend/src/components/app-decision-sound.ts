@@ -14,7 +14,7 @@ const playStartSound = defineSoundEffect(playStartSoundUrl);
 const carouselMoveSound = defineSoundEffect(carouselMoveSoundUrl);
 
 /** 同じ音で鳴らすプレイの始まりと聞き分けられるよう、全音上げる。 */
-const PIECE_FRAMED_RATE = 2 ** (2 / 12);
+const PIECE_STOWED_RATE = 2 ** (2 / 12);
 
 const appDecisionSounds = [gameSelectSound, playStartSound, carouselMoveSound];
 
@@ -37,10 +37,10 @@ export function playPlayStartSound(): void {
   playSound(playStartSound);
 }
 
-export function playPieceFramedSound(): void {
+export function playPieceStowedSound(): void {
   playSound(playStartSound, {
     variation: REPEATED_SOUND_VARIATION,
-    playbackRate: PIECE_FRAMED_RATE,
+    playbackRate: PIECE_STOWED_RATE,
     volume: 0.7,
   });
 }

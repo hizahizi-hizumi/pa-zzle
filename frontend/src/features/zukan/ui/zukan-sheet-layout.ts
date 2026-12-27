@@ -48,41 +48,20 @@ export function countZukanSheetColumns(
   return Math.max(1, Math.floor(widthPx / squareSizePx));
 }
 
-// ゲームのホームの余白と段組みが決める値。`GameHomeScreen` のクラスと CSS に合わせる。
-const SMALL_VIEWPORT_WIDTH_PX = 640;
+// 問題選択の段組みが決める値。`GameHomeScreen.css` と `GameSpine.css` に合わせる。
 const WIDE_VIEWPORT_WIDTH_PX = 1024;
-const SCREEN_PADDING_PX = 8;
-const NARROW_SHEET_PADDING_PX = 8;
-const SMALL_SHEET_PADDING_PX = 12;
-const WIDE_SHEET_WIDTH_PX = 656;
+const BOOK_SIDE_MARGINS_PX = 24;
+const WIDE_SHEET_WIDTH_PX = 664;
 
-/** `--border-width-frame` と同じ値。 */
-function findFrameBorderWidthPx(viewportWidthPx: number): number {
-  return Math.round(Math.min(8, Math.max(5, viewportWidthPx * 0.015)));
-}
-
-const SHEET_SURROUNDINGS_MIN_HEIGHT_PX = 180;
-
-/** 見える高さを実際より低く見積もると、開いた台紙で到達できない行から開くことになるため、過小評価を避ける。 */
-export function estimateZukanSheetMaxVisibleHeightPx(
-  viewportHeightPx: number,
-): number {
-  return Math.max(viewportHeightPx - SHEET_SURROUNDINGS_MIN_HEIGHT_PX, 0);
+function findNarrowSpineWidthPx(viewportWidthPx: number): number {
+  if (viewportWidthPx >= 480) return 53;
+  return Math.floor(viewportWidthPx / 7.6);
 }
 
 export function estimateZukanSheetWidthPx(viewportWidthPx: number): number {
-  if (viewportWidthPx >= WIDE_VIEWPORT_WIDTH_PX) {
-    return WIDE_SHEET_WIDTH_PX;
-  }
-  const sheetPaddingPx =
-    viewportWidthPx >= SMALL_VIEWPORT_WIDTH_PX
-      ? SMALL_SHEET_PADDING_PX
-      : NARROW_SHEET_PADDING_PX;
-  return (
-    viewportWidthPx -
-    2 *
-      (SCREEN_PADDING_PX +
-        findFrameBorderWidthPx(viewportWidthPx) +
-        sheetPaddingPx)
-  );
+  return viewportWidthPx >= WIDE_VIEWPORT_WIDTH_PX
+    ? WIDE_SHEET_WIDTH_PX
+    : viewportWidthPx -
+        BOOK_SIDE_MARGINS_PX -
+        findNarrowSpineWidthPx(viewportWidthPx);
 }

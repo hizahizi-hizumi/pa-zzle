@@ -257,32 +257,14 @@ export function deriveGameZukan(
   };
 }
 
-export type ZukanContinuation = {
-  difficulty: DifficultyLevel;
-  playedAt: number;
-  attemptedCount: number;
-};
-
-export function deriveZukanContinuation(
+export function findLatestPlayedAt(
   game: ZukanPlaySource,
   records: readonly PlayRecord[],
   attempts: readonly PlayAttempt[],
-): ZukanContinuation | null {
-  const { tallies, attemptedProblems, latestPlay } = collectZukanPlays(
-    game,
-    records,
-    attempts,
+): number | null {
+  return (
+    collectZukanPlays(game, records, attempts).latestPlay?.playedAt ?? null
   );
-  if (latestPlay === null) {
-    return null;
-  }
-  let attemptedCount = 0;
-  for (const [key, { difficulty }] of attemptedProblems) {
-    if (difficulty === latestPlay.difficulty && !tallies.has(key)) {
-      attemptedCount += 1;
-    }
-  }
-  return { ...latestPlay, attemptedCount };
 }
 
 export type ZukanProblemStatus = GameResultLevel | "attempted" | "untouched";
@@ -324,7 +306,6 @@ export function countZukanProblemsByStatus(
 
 export type ZukanSheetPlace = {
   gameId: string;
-  difficulty: DifficultyLevel;
   problemId: ProblemId;
   index: number;
   problemCount: number;
@@ -347,7 +328,6 @@ export function findZukanSheetPlace(
     ? null
     : {
         gameId: game.id,
-        difficulty,
         problemId: target.problemId,
         index,
         problemCount: problemIds.length,

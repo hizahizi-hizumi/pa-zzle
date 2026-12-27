@@ -37,11 +37,9 @@ export default function AppPage() {
   const contentLayout =
     isNotFoundMatch(match) || showsNotFound
       ? "fill"
-      : isViewportRoute(match)
+      : isViewportRoute(match) || location.pathname === "/"
         ? "viewport"
-        : location.pathname === "/"
-          ? "full"
-          : "contained";
+        : "contained";
 
   return (
     <AppShell contentLayout={contentLayout}>

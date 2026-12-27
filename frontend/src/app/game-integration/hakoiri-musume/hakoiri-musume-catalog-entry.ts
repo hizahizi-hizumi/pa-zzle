@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedHakoiriMusumeResult } from "@/app/game-integration/hakoiri-musume/RecordedHakoiriMusumeResult";
+import silhouette from "@/games/hakoiri-musume/assets/silhouette.svg?raw";
 import {
   isHakoiriMusumePlayRecord,
   restoreHakoiriMusumeRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const hakoiriMusumeCatalogEntry = createGameCatalogEntry({
   identity: hakoiriMusumeGameIdentity,
+  silhouette,
+  searchWords: ["はこいりむすめ"],
   homePath: "/puzzles/hakoiri-musume",
   playRecordDisplay: hakoiriMusumePlayRecordDisplay,
   isPlayRecord: isHakoiriMusumePlayRecord,

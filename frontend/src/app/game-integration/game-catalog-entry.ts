@@ -73,6 +73,14 @@ export type GameCatalogEntry = {
   /** 名前を2行に折るときの切れ目。ブラウザの語の分割では切れない名前だけに付ける。 */
   nameWords?: readonly string[];
   pictogram: GamePictogramSource;
+  /**
+   * 背表紙の下端に立てる影絵の SVG（`games/<ゲーム>/assets/silhouette.svg`）。
+   * viewBox は `-25.5 -90 51 92` で、y=0 を地面、横幅いっぱいを背表紙の幅とする。高さは 84 を目安に、並べて見た目の高さをそろえる。
+   * 塗りは `currentColor`、くり抜く穴は `var(--game-spine-face)` で塗る。
+   */
+  silhouette: string;
+  /** 名前のほかに、パズルの検索（SPEC-012）で当てる言葉。漢字を含む名前には読みを入れる。 */
+  searchWords?: readonly string[];
   homePath: GameHomePath;
   synchronousProblemNavigation?: boolean;
   /** 問題を選んでいる間に読み込んでおき、プレイ画面で待つ時間を縮める。 */

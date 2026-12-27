@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedFukumenzanResult } from "@/app/game-integration/fukumenzan/RecordedFukumenzanResult";
+import silhouette from "@/games/fukumenzan/assets/silhouette.svg?raw";
 import {
   isFukumenzanPlayRecord,
   restoreFukumenzanRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const fukumenzanCatalogEntry = createGameCatalogEntry({
   identity: fukumenzanGameIdentity,
+  silhouette,
+  searchWords: ["ふくめんざん", "計算", "数字", "すうじ", "けいさん"],
   homePath: "/puzzles/fukumenzan",
   playRecordDisplay: fukumenzanPlayRecordDisplay,
   isPlayRecord: isFukumenzanPlayRecord,

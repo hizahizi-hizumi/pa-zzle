@@ -3,73 +3,11 @@ import {
   type ScreenTransitionKind,
   screenTransitionKind,
 } from "@/app/navigation/screen-transition-kind";
-import { MOTION_DURATION_MS, MOTION_EASING } from "@/lib/motion";
 import {
   runScreenTransition,
   type ScreenTransitionCarrier,
 } from "@/lib/screen-transition";
 import "@/app/shell/screen-transitions.css";
-
-const FRAME_SELECTOR = "[data-screen-frame]";
-const CONTENT_SELECTOR = "[data-screen-content]";
-
-// 寄る動きは遷移元の額から、収まる動きは遷移先の額へ動かすので、額の位置を測る時機が種類で違う。
-const MEASURES_FRAME_BEFORE: ReadonlySet<ScreenTransitionKind> = new Set([
-  "enter-game",
-]);
-// 遷移元の画面を手前に置いたまま額を閉じる種類。運ぶものが遷移元の表示の上を横切らないよう、運ばない表示は額が動く前に引く。
-// 額を開く種類は、遷移先の画面が遷移元を覆っていくので、引くのを待たずに動き出す。
-const LEAVES_CONTENT_FIRST: ReadonlySet<ScreenTransitionKind> = new Set([
-  "leave-game",
-]);
-
-function measureFrame(): void {
-  const frame = document.querySelector(FRAME_SELECTOR);
-  const rect = frame?.getBoundingClientRect();
-  const top = rect ? Math.max(rect.top, 0) : 0;
-  const bottom = rect ? Math.max(window.innerHeight - rect.bottom, 0) : 0;
-  const style = document.documentElement.style;
-  style.setProperty("--screen-frame-top", `${top}px`);
-  style.setProperty("--screen-frame-bottom", `${bottom}px`);
-}
-
-async function leaveContent(): Promise<() => void> {
-  const animations = Array.from(
-    document.querySelectorAll(CONTENT_SELECTOR),
-    (content) =>
-      content.animate([{ opacity: 0 }], {
-        duration: MOTION_DURATION_MS.normal,
-        easing: MOTION_EASING.exit,
-        fill: "forwards",
-      }),
-  );
-  await Promise.allSettled(animations.map((animation) => animation.finished));
-  return function restoreContent() {
-    for (const animation of animations) animation.cancel();
-  };
-}
-
-function withFrameMotion(
-  kind: ScreenTransitionKind,
-  carrier: ScreenTransitionCarrier = {},
-): ScreenTransitionCarrier {
-  let restoreContent: (() => void) | undefined;
-  return {
-    ...carrier,
-    async before() {
-      restoreContent = undefined;
-      if (MEASURES_FRAME_BEFORE.has(kind)) measureFrame();
-      await carrier.before?.();
-      if (LEAVES_CONTENT_FIRST.has(kind)) restoreContent = await leaveContent();
-    },
-    after(screensSwapped) {
-      restoreContent?.();
-      const carried = carrier.after?.(screensSwapped);
-      if (!MEASURES_FRAME_BEFORE.has(kind)) measureFrame();
-      return carried;
-    },
-  };
-}
 
 function pathnameOf(to: To | null): string | null {
   if (to === null) return null;
@@ -101,7 +39,7 @@ export function installScreenTransitions(
     return runScreenTransition(
       kind,
       ({ flushSync }) => navigate(to as To, { ...options, flushSync }),
-      withFrameMotion(kind, carriers[kind]),
+      carriers[kind],
     );
   }
 

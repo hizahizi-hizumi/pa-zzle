@@ -13,7 +13,6 @@ import {
   type ZukanChangeAppearance,
   type ZukanVerticalSpan,
 } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
-import { readZukanSheetView } from "@/app/game-home/GameHomeScreen/zukan-sheet-view";
 import {
   createZukanStampEffectLayer,
   findZukanStampParts,
@@ -139,7 +138,7 @@ function findChangesScrollTop(
   return span === null
     ? null
     : findZukanRevealScrollTop(
-        readZukanSheetView(scroller),
+        scroller.getBoundingClientRect(),
         scroller.scrollTop,
         span,
       );
@@ -168,13 +167,19 @@ type StampRunCallbacks = {
   onProgress: (progress: ZukanStampProgress) => void;
   onEnd: () => void;
   onSkippedByTap: (target: EventTarget | null) => void;
+  isClickThroughTarget: (target: EventTarget | null) => boolean;
 };
 
 function runZukanStamps(
   scroller: HTMLElement,
   indices: readonly number[],
   detailProblemIndex: number | null,
-  { onProgress, onEnd, onSkippedByTap }: StampRunCallbacks,
+  {
+    onProgress,
+    onEnd,
+    onSkippedByTap,
+    isClickThroughTarget,
+  }: StampRunCallbacks,
 ): () => void {
   const slots = groupZukanStampSlots(indices);
   const { slotStartMs } = planZukanStamps(
@@ -281,7 +286,7 @@ function runZukanStamps(
     if (stopped) {
       return;
     }
-    const view = readZukanSheetView(scroller);
+    const view = scroller.getBoundingClientRect();
     const targets = (slots[slot] ?? []).flatMap((index): ZukanStampTarget[] => {
       const square = findSquare(scroller, index);
       if (square === null || !isZukanSpanInView(view, readSpan(square))) {
@@ -341,7 +346,7 @@ function runZukanStamps(
     const top =
       followsScroll && next && rest
         ? findZukanFollowScrollTop(
-            readZukanSheetView(scroller),
+            scroller.getBoundingClientRect(),
             scroller.scrollTop,
             next,
             rest,
@@ -355,7 +360,7 @@ function runZukanStamps(
         const nextNow = findSquaresSpan(scroller, slotIndices);
         return (
           nextNow !== null &&
-          isZukanStampTargetVisible(readZukanSheetView(scroller), nextNow)
+          isZukanStampTargetVisible(scroller.getBoundingClientRect(), nextNow)
         );
       },
     );
@@ -373,7 +378,12 @@ function runZukanStamps(
       Math.hypot(event.clientX - start.x, event.clientY - start.y) < TAP_SLOP_PX
     ) {
       onSkippedByTap(event.target);
-      skipToEnd();
+      if (isClickThroughTarget(event.target)) {
+        // クリックが届く前に終えると、押した操作の上に問題の詳細が重なり、詳細の側が押される。
+        wait(SKIP_TAP_CLICK_WAIT_MS, skipToEnd);
+      } else {
+        skipToEnd();
+      }
     }
     endIfReleased();
   }
@@ -523,6 +533,8 @@ export function useZukanChangeReveal(
             ? cancelNothing
             : suppressNextClick();
         },
+        isClickThroughTarget: (target) =>
+          latest.current.isClickThroughTarget(target),
       });
     }
   }, [difficulty, appearance, changeCount, scrollerRef]);

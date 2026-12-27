@@ -26,7 +26,7 @@ type HandedSheet = {
 
 let handedSheet: HandedSheet | null = null;
 
-/** 閉じる画面が見せていた台紙の絵を、行き来した先の画面や、次にこの台紙を開く画面が、描き上げるまで見せられるよう渡す。 */
+/** 閉じる画面が見せていた台紙の絵を、次にこの台紙を開く画面が、描き上げるまで見せられるよう渡す。 */
 export function handOverZukanSheet(sheet: HandedSheet): void {
   handedSheet = sheet;
 }

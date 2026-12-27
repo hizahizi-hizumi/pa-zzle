@@ -5,7 +5,7 @@ import type * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md on-frame:rounded-none text-supporting font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-supporting font-medium transition-all disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
@@ -25,9 +25,12 @@ const buttonVariants = cva(
           "text-muted-foreground animate-in fade-in duration-(--duration-slow) ease-enter motion-reduce:animate-none",
         "result-action": "result-action transition-none",
         "result-action-primary": "result-action result-action--primary transition-none",
-        // 縁の面を広く取れない広い画面と横向きのスマートフォンでは、マットの上に置くので primary に戻す。
-        "frame-rail":
-          "rounded-none bg-frame-mat text-[#202a2d] hover:bg-frame-mat/90 focus-visible:outline-[#f3f4f2] lg:bg-primary lg:text-primary-foreground lg:hover:bg-primary/90 lg:focus-visible:outline-ring landscape-phone:bg-primary landscape-phone:text-primary-foreground landscape-phone:hover:bg-primary/90 landscape-phone:focus-visible:outline-ring",
+        // game-color: ゲームの色（`--game-color`）で塗る、そのゲームを始める操作。
+        "game-color":
+          "rounded-none bg-(--game-color) text-white hover:bg-(--game-color)/90",
+        // field: 押すと入力欄が開く、入力欄の姿をした入口。
+        field:
+          "justify-start rounded-none border-b border-current text-muted-foreground font-normal hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -38,8 +41,13 @@ const buttonVariants = cva(
         fill: "h-full w-full",
         result: "",
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
-        // 横向きのスマートフォンでは、台紙の高さを残すよう低くする。
-        "frame-rail": "h-10 px-6 has-[>svg]:px-4 landscape-phone:h-8",
+        "game-ground":
+          "h-18 w-full text-lg font-semibold tracking-[0.08em]",
+        field:
+          "h-12 w-full gap-3 px-1 text-body [&_svg:not([class*='size-'])]:size-5",
+        // level-mosaic: 縮図の下に、レベルの名前と数を縦に並べる選択肢。
+        "level-mosaic":
+          "group/button grid w-full justify-stretch justify-items-start gap-1 rounded-sm [&_svg:not([class*='size-'])]:size-auto",
         icon: "size-9",
         "icon-sm": "size-8",
         "icon-lg": "size-10",

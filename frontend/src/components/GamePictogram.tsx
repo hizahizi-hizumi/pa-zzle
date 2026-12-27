@@ -4,7 +4,7 @@ import { createPictogram } from "@/components/GamePictogram/pictogram-material";
 
 export type GamePictogramSource = {
   svg: string;
-  groundDesign: { pictogramColor: string };
+  groundDesign: { pictogramColor: string; lineColor: string };
 };
 
 type GamePictogramProps = {

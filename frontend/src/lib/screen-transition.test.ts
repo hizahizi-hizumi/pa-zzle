@@ -79,22 +79,7 @@ describe("runScreenTransition", () => {
     });
 
     describe("動きを減らす設定の場合", () => {
-      let calls: string[];
-      const carrier = {
-        before() {
-          calls.push("before");
-        },
-        withoutMotion() {
-          calls.push("withoutMotion");
-        },
-      };
-
-      function recordNavigate() {
-        calls.push("navigate");
-      }
-
       beforeEach(() => {
-        calls = [];
         stubReducedMotion(true);
       });
 
@@ -103,12 +88,6 @@ describe("runScreenTransition", () => {
 
         expect(navigate).toHaveBeenCalledOnce();
         expect(startViewTransition).not.toHaveBeenCalled();
-      });
-
-      test("行き来の前に、動きを見せないことを運び手へ知らせること", async () => {
-        await runScreenTransition("close", recordNavigate, carrier);
-
-        expect(calls).toEqual(["withoutMotion", "navigate"]);
       });
     });
 

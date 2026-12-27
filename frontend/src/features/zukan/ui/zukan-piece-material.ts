@@ -79,41 +79,24 @@ export function listZukanPieceLayers(path: string): ZukanPieceLayer[] {
   ];
 }
 
-type ZukanSheetLine = {
-  color: string;
-  width: number;
-  offset: Point;
-};
+type ZukanSheetLine = { color: string; width: number };
+
+const BOARD_COLOR = "#fcfcfd";
 
 /**
- * 台紙に収まったピースと空き枠の線。キャンバスと SVG で同じ順に重ねる。
+ * 台紙に収まったピースと空き枠の塗りと線。
  * 隣り合うマスは同じ辺をそれぞれ引くので、台紙の中の線は、この濃さが2回重なって見える。
  */
 export const ZUKAN_SHEET_MATERIAL = {
-  boardColor: "#e4e8ea",
+  boardColor: BOARD_COLOR,
   attemptedColor: "rgb(48 64 78 / 0.13)",
-  slotLines: [
-    {
-      color: "rgb(255 255 255 / 0.85)",
-      width: 0.034,
-      offset: { x: 0.022, y: 0.032 },
-    },
-    { color: "rgb(48 64 78 / 0.23)", width: 0.034, offset: { x: 0, y: 0 } },
-  ],
-  pieceShadows: [
-    { color: "rgb(25 34 42 / 0.1)", offset: { x: 0.055, y: 0.085 } },
-    { color: "rgb(25 34 42 / 0.22)", offset: { x: 0.025, y: 0.04 } },
-  ],
-  pieceSeam: {
-    color: "rgb(16 26 44 / 0.26)",
-    width: 0.024,
-    offset: { x: 0, y: 0 },
-  },
+  slotLine: { color: "rgb(48 64 78 / 0.11)", width: 0.034 },
+  // ピースの間に台紙を細く見せ、同じ色が隣り合っても1枚ずつに見せる。
+  pieceSeam: { color: BOARD_COLOR, width: 0.05 },
 } as const satisfies {
   boardColor: string;
   attemptedColor: string;
-  slotLines: readonly ZukanSheetLine[];
-  pieceShadows: readonly { color: string; offset: Point }[];
+  slotLine: ZukanSheetLine;
   pieceSeam: ZukanSheetLine;
 };
 

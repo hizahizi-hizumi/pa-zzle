@@ -60,7 +60,7 @@ const columnCount = 3;
 function renderSheet({ isRaised }: { isRaised: boolean }) {
   document.body.innerHTML = `
     <ul aria-label="状態ごとの問題の数">
-      <li>perfect</li><li>great</li><li>good</li><li>clear</li><li>挑戦中</li><li>未挑戦</li>
+      <li><span data-count-pop=""></span>perfect<span data-count-pop="">1</span></li><li>great</li><li>good</li><li>clear</li><li>挑戦中</li><li>未挑戦</li>
     </ul>
     <div data-testid="scroller">
       <div data-testid="grid" style="grid-template-columns: 1fr 1fr 1fr">
@@ -310,9 +310,11 @@ describe("playZukanStamp", () => {
   describe("perfect に至ったマスの場合", () => {
     const stamp: ZukanStamp = { level: "perfect", isRaised: true };
     let sheet: ReturnType<typeof renderSheet>;
+    let countRow: HTMLLIElement | null;
 
     beforeEach(() => {
       sheet = renderSheet({ isRaised: true });
+      countRow = document.querySelector("li");
       layer = createZukanStampEffectLayer(sheet.scroller);
     });
 
@@ -338,6 +340,22 @@ describe("playZukanStamp", () => {
       expect(animated).toContain(sheet.grid);
       expect(animated).toContain(pushed);
       expect(sheet.square.firstElementChild).toBe(pushed);
+    });
+
+    test("着いたら、その評価の印と数だけを大きくし、行の幅は変えないこと", async () => {
+      playZukanStamp(
+        { ...sheet, stamp },
+        { layer, playsSound: true, onLanded, onFinished },
+      );
+      await land(sheet.parts.face);
+      const animatedInRow = listAnimatedElements().filter((element) =>
+        countRow?.contains(element),
+      );
+
+      expect(animatedInRow).toEqual([
+        countRow?.firstElementChild,
+        countRow?.lastElementChild,
+      ]);
     });
   });
 

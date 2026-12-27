@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedLoopPuzzleResult } from "@/app/game-integration/loop-puzzle/RecordedLoopPuzzleResult";
+import silhouette from "@/games/loop-puzzle/assets/silhouette.svg?raw";
 import {
   isLoopPuzzlePlayRecord,
   restoreLoopPuzzleRecordedResult,
@@ -19,6 +20,7 @@ import {
 
 export const loopPuzzleCatalogEntry = createGameCatalogEntry({
   identity: loopPuzzleGameIdentity,
+  silhouette,
   homePath: "/puzzles/loop-puzzle",
   playRecordDisplay: loopPuzzlePlayRecordDisplay,
   isPlayRecord: isLoopPuzzlePlayRecord,

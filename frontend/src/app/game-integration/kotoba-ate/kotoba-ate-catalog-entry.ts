@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedKotobaAteResult } from "@/app/game-integration/kotoba-ate/RecordedKotobaAteResult";
+import silhouette from "@/games/kotoba-ate/assets/silhouette.svg?raw";
 import {
   isKotobaAtePlayRecord,
   restoreKotobaAteRecordedResult,
@@ -15,6 +16,8 @@ import { formatKotobaAteProblemFeatures } from "@/games/kotoba-ate/ui/problem-fe
 
 export const kotobaAteCatalogEntry = createGameCatalogEntry({
   identity: kotobaAteGameIdentity,
+  silhouette,
+  searchWords: ["ことばあて", "言葉当て"],
   homePath: "/puzzles/kotoba-ate",
   playRecordDisplay: kotobaAtePlayRecordDisplay,
   isPlayRecord: isKotobaAtePlayRecord,

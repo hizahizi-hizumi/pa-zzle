@@ -24,7 +24,7 @@ describe("screenTransitionKind", () => {
   ] as const;
 
   test.each(crossingCases)(
-    "額の外と内をまたぐ行き来 %s → %s に、動きの種類 %s を返すこと",
+    "動きでつなぐ行き来 %s → %s に、動きの種類 %s を返すこと",
     (from, to, expectedKind) => {
       const kind = screenTransitionKind(from, to);
 
@@ -33,7 +33,7 @@ describe("screenTransitionKind", () => {
   );
 
   test.each(nonCrossingCases)(
-    "額の外と内をまたがない行き来 %s → %s に、null を返すこと",
+    "動きでつながない行き来 %s → %s に、null を返すこと",
     (from, to) => {
       const kind = screenTransitionKind(from, to);
 

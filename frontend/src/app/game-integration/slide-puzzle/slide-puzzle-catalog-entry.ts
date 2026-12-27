@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedSlidePuzzleResult } from "@/app/game-integration/slide-puzzle/RecordedSlidePuzzleResult";
+import silhouette from "@/games/slide-puzzle/assets/silhouette.svg?raw";
 import {
   isSlidePuzzlePlayRecord,
   restoreSlidePuzzleRecordedResult,
@@ -19,6 +20,8 @@ import { slidePuzzleGameIdentity } from "@/games/slide-puzzle/ui/slide-puzzle-ga
 
 export const slidePuzzleCatalogEntry = createGameCatalogEntry({
   identity: slidePuzzleGameIdentity,
+  silhouette,
+  searchWords: ["15パズル"],
   homePath: "/puzzles/slide-puzzle",
   playRecordDisplay: slidePuzzlePlayRecordDisplay,
   isPlayRecord: isSlidePuzzlePlayRecord,

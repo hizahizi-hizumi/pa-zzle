@@ -26,6 +26,8 @@ type GameCatalogEntrySource<
 > = Pick<
   GameCatalogEntry,
   | "nameWords"
+  | "silhouette"
+  | "searchWords"
   | "homePath"
   | "synchronousProblemNavigation"
   | "preloadProblemPool"

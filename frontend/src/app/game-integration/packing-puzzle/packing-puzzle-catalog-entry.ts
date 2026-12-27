@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedPackingPuzzleResult } from "@/app/game-integration/packing-puzzle/RecordedPackingPuzzleResult";
+import silhouette from "@/games/packing-puzzle/assets/silhouette.svg?raw";
 import {
   isPackingPuzzlePlayRecord,
   restorePackingPuzzleRecordedResult,
@@ -19,6 +20,8 @@ import {
 
 export const packingPuzzleCatalogEntry = createGameCatalogEntry({
   identity: packingPuzzleGameIdentity,
+  silhouette,
+  searchWords: ["つめこみパズル"],
   homePath: "/puzzles/packing-puzzle",
   playRecordDisplay: packingPuzzlePlayRecordDisplay,
   isPlayRecord: isPackingPuzzlePlayRecord,

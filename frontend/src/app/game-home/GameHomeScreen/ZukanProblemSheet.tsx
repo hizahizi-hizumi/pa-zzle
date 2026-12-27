@@ -5,9 +5,7 @@ import {
   type MouseEvent,
   memo,
   type RefObject,
-  type UIEvent,
   useDeferredValue,
-  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -27,16 +25,7 @@ import type {
   ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import type { ZukanProblemChange } from "@/features/zukan/zukan-last-viewed";
-import {
-  clearOpeningZukanSheetRow,
-  peekOpeningZukanSheetRow,
-} from "@/features/zukan/zukan-sheet-opening";
 import { type DifficultyLevel, getDifficultyLabel } from "@/games/difficulty";
-import {
-  MOTION_DURATION_MS,
-  MOTION_EASING,
-  prefersReducedMotion,
-} from "@/lib/motion";
 import { isScreenTransitionRunning } from "@/lib/screen-transition";
 
 type ZukanProblemSheetProps = {
@@ -57,7 +46,6 @@ type ZukanProblemSheetProps = {
 
   scrollerRef: RefObject<HTMLDivElement | null>;
   returnedScrollTop: number | null;
-  coveredBottomHeight: number;
 
   onSelect: (problem: ZukanProblem) => void;
 
@@ -117,7 +105,7 @@ function findNextSquareIndex(
 }
 
 /** 列の数は画面幅に合わせて決まるので、描かれた台紙の列から数える。 */
-function countGridColumns(grid: HTMLElement | null): number {
+export function countGridColumns(grid: HTMLElement | null): number {
   if (grid === null) {
     return 1;
   }
@@ -163,7 +151,6 @@ function ZukanProblemSheetContent({
   changeStages,
   scrollerRef,
   returnedScrollTop,
-  coveredBottomHeight,
   onSelect,
   onDeselect,
 }: ZukanProblemSheetProps) {
@@ -173,10 +160,6 @@ function ZukanProblemSheetContent({
   // 画面の行き来の動きの中で開いたときは、マスの描画が動き出しを止めないよう、マスを描かずに開き、後から描く。
   const drawsSquares = useDeferredValue(true, !isScreenTransitionRunning());
   const gridRef = useRef<HTMLDivElement>(null);
-  const openingRowRef = useRef(peekOpeningZukanSheetRow());
-  useEffect(() => clearOpeningZukanSheetRow(), []);
-  const shownScrollTopRef = useRef(0);
-  const previousCoveredBottomHeightRef = useRef(coveredBottomHeight);
   const indices = useMemo(
     () => listPositions(problemsInNumberOrder),
     [problemsInNumberOrder],
@@ -256,32 +239,6 @@ function ZukanProblemSheetContent({
     return () => observer.disconnect();
   }, []);
 
-  // マスを描くまで台紙に高さが無いので、描いてから送る。問題を選んで開いたときは、選んだマスへ寄せるので送らない。
-  useLayoutEffect(() => {
-    const scroller = scrollerRef.current;
-    const grid = gridRef.current;
-    const openingRow = openingRowRef.current;
-    if (
-      !drawsSquares ||
-      openingRow <= 0 ||
-      scroller === null ||
-      grid === null
-    ) {
-      return;
-    }
-    openingRowRef.current = 0;
-    // 行の高さから求めると端数がずれるので、その行の最初のマスの位置から送る。
-    const row = Math.floor(openingRow);
-    const firstSquare = findSquare(grid, row * countGridColumns(grid));
-    if (selectedIndex === null && firstSquare !== null) {
-      const square = firstSquare.getBoundingClientRect();
-      scroller.scrollTop +=
-        square.top -
-        grid.getBoundingClientRect().top +
-        (openingRow - row) * square.height;
-    }
-  }, [drawsSquares, selectedIndex, scrollerRef]);
-
   // 選んだマスへ寄せる前に送り、離れたときに見えていたマスを動かさない。
   useLayoutEffect(() => {
     if (drawsSquares && returnedScrollTop !== null && scrollerRef.current) {
@@ -289,30 +246,7 @@ function ZukanProblemSheetContent({
     }
   }, [drawsSquares, returnedScrollTop, scrollerRef]);
 
-  // 覆うものが退いて末尾の余白が減ると、末尾まで送っていた台紙はスクロール位置が詰められて跳ぶので、元の位置から滑らせて下ろす。
-  useLayoutEffect(() => {
-    const isUncovered =
-      coveredBottomHeight < previousCoveredBottomHeightRef.current;
-    previousCoveredBottomHeightRef.current = coveredBottomHeight;
-    const scroller = scrollerRef.current;
-    const grid = gridRef.current;
-    if (!isUncovered || scroller === null || grid === null) {
-      return;
-    }
-    const clampedBy = shownScrollTopRef.current - scroller.scrollTop;
-    if (clampedBy > 0 && !prefersReducedMotion()) {
-      grid.animate(
-        [{ transform: `translateY(${-clampedBy}px)` }, { transform: "none" }],
-        {
-          duration: MOTION_DURATION_MS.normal,
-          easing: MOTION_EASING.standard,
-        },
-      );
-    }
-  }, [coveredBottomHeight, scrollerRef]);
-
-  // 下端を覆う高さは描いたあとに分かり、マスは後から描くことがあるので、選んだマスだけでなく、覆う高さが変わったときとマスを描いたときも寄せ直す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 覆う高さはスクロールの余白として描かれ、寄せる先を変える。マスを描くまでは寄せる先が無い。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: マスは後から描くことがあり、描くまでは寄せる先が無い。
   useLayoutEffect(() => {
     if (selectedIndex === null) {
       return;
@@ -321,15 +255,11 @@ function ZukanProblemSheetContent({
       block: "nearest",
       inline: "nearest",
     });
-  }, [selectedIndex, coveredBottomHeight, drawsSquares]);
+  }, [selectedIndex, drawsSquares]);
 
   function selectSquare(problem: ZukanProblem) {
     setLastSelectedProblemId(problem.problemId);
     onSelect(problem);
-  }
-
-  function handleScroll(event: UIEvent<HTMLDivElement>) {
-    shownScrollTopRef.current = event.currentTarget.scrollTop;
   }
 
   function handleClick(event: MouseEvent<HTMLDivElement>) {
@@ -380,18 +310,9 @@ function ZukanProblemSheetContent({
   return (
     <div
       ref={scrollerRef}
-      onScroll={handleScroll}
-      style={
-        { "--covered-bottom": `${coveredBottomHeight}px` } as CSSProperties
-      }
-      // 押すときに大きく浮くマスが、台紙の端のマスでもスクロール領域で切れないよう、領域を盤の余白とページの余白へ広げ、内側に浮いたマスが収まる余白を取る。
-      className="-mx-6 min-h-0 flex-1 scroll-pb-(--covered-bottom) overflow-y-auto overscroll-contain px-6 pt-4 pb-2 sm:-mx-7 sm:px-7 sm:pb-3 lg:pt-3 [scrollbar-width:none] lg:[scrollbar-width:thin]"
+      // 押すときに大きく浮くマスが、台紙の端のマスでもスクロール領域で切れないよう、領域を左右へ広げ、内側に浮いたマスが収まる余白を取る。
+      className="-mx-6 min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 [scrollbar-width:none]"
     >
-      {/* ピースの輪郭をぼかさないよう、台紙へのマスクではなく背景を重ねる。 */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none sticky -top-4 z-10 -mt-4 mb-1 h-3 bg-linear-to-b from-background"
-      />
       <div
         ref={gridRef}
         data-screen-shared="sheet"
@@ -476,13 +397,6 @@ function ZukanProblemSheetContent({
           />
         )}
       </div>
-      {/* 覆われたところの余白は、領域の余白ではなく末尾の要素で取る。画面が低く、覆う高さが領域より高いときも、領域が縮めずにページをはみ出さないようにする。 */}
-      {/* 覆われたマスも詳細の上までスクロールして見られるようにする。 */}
-      <div aria-hidden="true" className="h-(--covered-bottom)" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none sticky -bottom-2 z-10 -mt-3 h-3 bg-linear-to-t from-background sm:-bottom-3"
-      />
     </div>
   );
 }

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
+  <circle cx="0" cy="-40" r="44"/>
+  <circle fill="var(--game-spine-face)" cx="0" cy="-43" r="20"/>
+</svg>

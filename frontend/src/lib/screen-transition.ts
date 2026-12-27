@@ -6,8 +6,6 @@ export type ScreenTransitionCarrier = {
   after?: (screensSwapped: Promise<void>) => Promise<void> | void;
   /** 動きを飛ばした後は `after` の完了を待たせない。 */
   skip?: () => void;
-  /** 動きを見せずに行き来するとき、ほかの代わりに、行き来の前に1度だけ呼ぶ。 */
-  withoutMotion?: () => void;
 };
 
 const KIND_ATTRIBUTE = "data-screen-transition";
@@ -101,7 +99,6 @@ export async function runScreenTransition(
 ): Promise<void> {
   if (isRunning) return;
   if (!canRunScreenTransition()) {
-    carrier.withoutMotion?.();
     await navigate({ flushSync: false });
     return;
   }

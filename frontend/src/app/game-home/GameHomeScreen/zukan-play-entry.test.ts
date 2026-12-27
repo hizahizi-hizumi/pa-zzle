@@ -18,7 +18,8 @@ function isMarkedAsEntered(square: HTMLElement): boolean {
 
 function stubRect(element: Element, rect: Partial<DOMRect>) {
   element.getBoundingClientRect = function getStubbedRect() {
-    return { left: 0, top: 0, width: 0, height: 0, ...rect } as DOMRect;
+    const { left = 0, top = 0, width = 0, height = 0 } = rect;
+    return new DOMRect(left, top, width, height);
   };
 }
 

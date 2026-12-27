@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedTakuzuResult } from "@/app/game-integration/takuzu/RecordedTakuzuResult";
+import silhouette from "@/games/takuzu/assets/silhouette.svg?raw";
 import {
   isTakuzuPlayRecord,
   restoreTakuzuRecordedResult,
@@ -19,6 +20,8 @@ import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
 
 export const takuzuCatalogEntry = createGameCatalogEntry({
   identity: takuzuGameIdentity,
+  silhouette,
+  searchWords: ["0と1"],
   homePath: "/puzzles/takuzu",
   playRecordDisplay: takuzuPlayRecordDisplay,
   isPlayRecord: isTakuzuPlayRecord,

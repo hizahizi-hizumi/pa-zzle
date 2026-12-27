@@ -627,15 +627,18 @@ function popStatusCount(
   if (item === undefined) {
     return;
   }
-  motion.animate(
-    item,
-    [
-      { transform: "scale(1)" },
-      { transform: `scale(${scale})`, offset: COUNT_POP_PEAK_OFFSET },
-      { transform: "scale(1)" },
-    ],
-    { duration: durationMs, easing: MOTION_EASING.celebrate },
-  );
+  // 広い画面では行が横いっぱいに広がるので、行ごと大きくすると、印と数がページの外へ出る。
+  for (const part of item.querySelectorAll("[data-count-pop]")) {
+    motion.animate(
+      part,
+      [
+        { transform: "scale(1)" },
+        { transform: `scale(${scale})`, offset: COUNT_POP_PEAK_OFFSET },
+        { transform: "scale(1)" },
+      ],
+      { duration: durationMs, easing: MOTION_EASING.celebrate },
+    );
+  }
 }
 
 export type ZukanStampTarget = {
@@ -683,7 +686,7 @@ export function playZukanStamp(
   );
   const liftPx = stamp.isRaised ? RAISED_LIFT_PX : 0;
 
-  // 台紙の中のマスは額の縁で切れるので、運ばれてきたピースは、着くまで台紙の外に浮いた姿のまま落とす。
+  // 台紙の中のマスは台紙を送る枠の端で切れるので、運ばれてきたピースは、着くまで台紙の外に浮いた姿のまま落とす。
   const drop =
     held === null
       ? motion.animate(

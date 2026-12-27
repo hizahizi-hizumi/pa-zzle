@@ -1,5 +1,4 @@
-import { flushSync } from "react-dom";
-import { playPieceFramedSound } from "@/components/app-decision-sound";
+import { playPieceStowedSound } from "@/components/app-decision-sound";
 import {
   holdZukanPieceOver,
   isZukanPieceHeldOver,
@@ -7,7 +6,6 @@ import {
 } from "@/features/zukan/ui/zukan-held-piece";
 import { drawZukanPieceSvgContent } from "@/features/zukan/ui/zukan-piece-material";
 import {
-  findZukanPieceShape,
   getZukanPiecePath,
   ZUKAN_PIECE_VIEW_BOX,
 } from "@/features/zukan/ui/zukan-piece-shape";
@@ -36,14 +34,6 @@ const PRESS_SCALE = 0.88;
 const SQUARE_SETTLE_WAIT_MS = 400;
 /** 前回からの変化を見せる演出が始まらなかったときに、はめたピースを残さないための上限。 */
 const SQUARE_COLOR_WAIT_MS = 1600;
-/** 画素の境目に寄せる丸めで、額に見えている端の行も、わずかにはみ出して測れる。 */
-const FRAMED_EDGE_SLACK_PX = 1;
-const RIPPLE = {
-  scale: 3.6,
-  strokePx: 2.5,
-  durationMs: 420,
-  midway: { offset: 0.45, progress: 0.7, opacity: 0.7 },
-} as const;
 const STOW_EASING = "cubic-bezier(0.45, 0, 0.2, 1)";
 const STOW_SCALE = 0.3;
 const STOW_FADE_FROM = 0.75;
@@ -52,71 +42,19 @@ const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 const RESULT_EMBLEM_SELECTOR = "[data-result-emblem]";
 const RESULT_PIECE_SELECTOR = "[data-zukan-result-piece]";
 const RESULT_COLLECTION_SELECTOR = "[data-result-collection]";
+const SPINE_SELECTOR = '[data-screen-shared="spine"]';
 const RETURNED_SQUARE_SELECTOR = '[data-piece-shape][aria-current="true"]';
-const FRAMED_SHEET_SELECTOR = "[data-sheet-columns]";
-const PAINTING_SHEET_SELECTOR =
-  '[data-screen-shared="surface"] [data-sheet-painting]';
-const SHEET_PAINT_WAIT_MS = 600;
-const CARRIES_TO_FRAME_ATTRIBUTE = "data-screen-carries-piece";
-
-type SheetPlace = { gameId: string; difficulty: string; index: number };
-
 type Landing = { x: number; y: number; width: number };
 
 type CarriedPiece = {
   layer: SVGSVGElement;
   shadow: SVGSVGElement | null;
-  place: SheetPlace | null;
   centerX: number;
   centerY: number;
   size: number;
 };
 
-type Framing = {
-  showsChange: boolean;
-  markFramed: () => void;
-};
-/** 自分の見せている台紙でなければ null を返す。 */
-type FramedListener = (place: SheetPlace) => Framing | null;
-const framedListeners = new Set<FramedListener>();
-
-let placeOnTheWay: SheetPlace | null = null;
-let placeToFrameWithoutMotion: SheetPlace | null = null;
-
-function findFramings(place: SheetPlace): Framing[] {
-  return Array.from(framedListeners).flatMap(
-    (listener) => listener(place) ?? [],
-  );
-}
-
-export function subscribeZukanPieceFramed(
-  listener: FramedListener,
-): () => void {
-  framedListeners.add(listener);
-  // 額が描かれる前に、動きが飛ばされたか、動きを見せずに行き来していたら、描かれたところで収める。
-  frameWithoutMotion();
-  return () => framedListeners.delete(listener);
-}
-
-function frameWithoutMotion(): void {
-  if (placeToFrameWithoutMotion === null) return;
-  const place = placeToFrameWithoutMotion;
-  const framings = findFramings(place);
-  if (framings.length === 0) return;
-  placeToFrameWithoutMotion = null;
-  if (findFramedLanding(place) === null) return;
-  for (const { markFramed } of framings) markFramed();
-}
-
-function giveUpFlight(): void {
-  if (placeOnTheWay === null) return;
-  placeToFrameWithoutMotion = placeOnTheWay;
-  placeOnTheWay = null;
-  frameWithoutMotion();
-}
-
 let carried: CarriedPiece | null = null;
-let framedRipple: SVGSVGElement | null = null;
 // 正面へ揃えるのを待つ間はまだ運ぶものが無いので、その間に飛ばされたことを覚えておき、揃えた後に写さない。
 let carryingSkipped = false;
 
@@ -136,27 +74,6 @@ function dropCarried(): void {
     carried.shadow?.remove();
   }
   carried = null;
-  document.documentElement.removeAttribute(CARRIES_TO_FRAME_ATTRIBUTE);
-}
-
-function readSheetPlace(piece: SVGElement): SheetPlace | null {
-  const { sheetGameId, sheetDifficulty, sheetIndex } = piece.dataset;
-  return sheetGameId === undefined ||
-    sheetDifficulty === undefined ||
-    sheetIndex === undefined
-    ? null
-    : {
-        gameId: sheetGameId,
-        difficulty: sheetDifficulty,
-        index: Number(sheetIndex),
-      };
-}
-
-function readResultPlace(): SheetPlace | null {
-  const piece = document.querySelector<SVGElement>(
-    `${RESULT_EMBLEM_SELECTOR} ${RESULT_PIECE_SELECTOR}`,
-  );
-  return piece === null ? null : readSheetPlace(piece);
 }
 
 function liftResultPiece(): CarriedPiece | null {
@@ -188,7 +105,6 @@ function liftResultPiece(): CarriedPiece | null {
   carried = {
     layer,
     shadow: null,
-    place: readSheetPlace(piece as SVGElement),
     centerX: left + width / 2,
     centerY: top + height / 2,
     size: width,
@@ -321,44 +237,6 @@ async function pressIntoSheet(
   );
 }
 
-function spreadOutlineFromFramedPiece(
-  layer: SVGSVGElement,
-  landedTransform: string,
-  scale: number,
-): void {
-  const path = layer.querySelector("clipPath > path")?.getAttribute("d");
-  const squarePx = layer.getBoundingClientRect().width / 2;
-  if (!path || squarePx === 0) return;
-  const ripple = layer.cloneNode(false) as SVGSVGElement;
-  delete ripple.dataset.zukanCarriedPiece;
-  ripple.dataset.zukanPieceRipple = "";
-  ripple.innerHTML = `<path d="${path}" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="${RIPPLE.strokePx / squarePx}"/>`;
-  layer.before(ripple);
-  framedRipple = ripple;
-  function scaled(ratio: number): string {
-    return `${landedTransform} scale(${scale * ratio})`;
-  }
-  const { midway } = RIPPLE;
-  void settled(
-    ripple.animate(
-      [
-        { transform: scaled(1), opacity: 1 },
-        {
-          transform: scaled(1 + (RIPPLE.scale - 1) * midway.progress),
-          opacity: midway.opacity,
-          offset: midway.offset,
-        },
-        { transform: scaled(RIPPLE.scale), opacity: 0 },
-      ],
-      {
-        duration: RIPPLE.durationMs,
-        easing: MOTION_EASING.enter,
-        fill: "forwards",
-      },
-    ),
-  ).then(() => ripple.remove());
-}
-
 /** 変化を押す演出が待っているマスで、運んだピースを浮かせて待たせる大きさ。演出が無ければ 1。 */
 function findHeldScale(square: HTMLElement): number {
   return awaitsChangeStamp(square) ? Number(square.dataset.changeLift ?? 1) : 1;
@@ -381,19 +259,12 @@ function castFlightShadow(layer: SVGSVGElement): SVGSVGElement {
 /** 台紙が描き直されても運ぶ動きを止めないよう、描画と別に進む動きにする。 */
 async function flyToLanding(
   screensSwapped: Promise<void>,
-  layer: SVGSVGElement,
-  readLanding: () => Landing,
-  fromX: number,
-  fromY: number,
-  size: number,
-  {
-    holdOver,
-    onLanded,
-  }: {
-    holdOver?: HTMLElement;
-    onLanded?: (landedTransform: string, scale: number) => void;
-  } = {},
+  { layer, centerX, centerY, size }: CarriedPiece,
+  square: HTMLElement,
 ): Promise<void> {
+  function readLanding(): Landing {
+    return readSquareCenter(square);
+  }
   // iOS Safari は、画面を入れ替える動きの途中で始めた要素の動きを、入れ替えが終わったときに初めから再生し直すので、入れ替わってから動かし始める。
   await screensSwapped;
   await landingSettled(layer, readLanding);
@@ -401,9 +272,13 @@ async function flyToLanding(
   const shadow = castFlightShadow(layer);
   if (carried?.layer === layer) carried.shadow = shadow;
   const landing = followLanding(layer, shadow, readLanding);
-  const heldScale = holdOver === undefined ? 1 : findHeldScale(holdOver);
+  const heldScale = findHeldScale(square);
   const isHeld = heldScale > 1;
-  const { dx, dy, scale: landedScale } = flightTo(landing, fromX, fromY, size);
+  const {
+    dx,
+    dy,
+    scale: landedScale,
+  } = flightTo(landing, centerX, centerY, size);
   const scale = landedScale * heldScale;
   const lifted = (1 + scale) / 2 + (isHeld ? 0 : LIFT_SCALE);
   const timing: KeyframeAnimationOptions = {
@@ -440,9 +315,9 @@ async function flyToLanding(
     shadow.remove();
     return;
   }
-  if (isHeld && holdOver !== undefined) {
+  if (isHeld) {
     // 一度マスに着けてから押す演出で浮かせ直すと、はまった動きが巻き戻って見えるので、浮かせたまま渡す。
-    holdZukanPieceOver(holdOver, {
+    holdZukanPieceOver(square, {
       fallTo(fallenScale, { duration, easing }) {
         const landed = `translate(${dx}px, ${dy}px) scale(${landedScale * fallenScale})`;
         const falling = { duration, easing, fill: "forwards" } as const;
@@ -460,14 +335,13 @@ async function flyToLanding(
   const landedTransform = `translate(${dx}px, ${dy}px)`;
   layer.style.transform = `${landedTransform} scale(${scale})`;
   flight.cancel();
-  onLanded?.(landedTransform, scale);
   await pressIntoSheet(layer, landedTransform, scale);
 }
 
 async function landPiece(screensSwapped: Promise<void>): Promise<void> {
   const piece = carried;
   if (piece === null) return;
-  const { layer, centerX, centerY, size } = piece;
+  const { layer } = piece;
   const square = await findReturnedSquare(piece);
   if (carried !== piece) return;
   if (square === null) {
@@ -479,15 +353,7 @@ async function landPiece(screensSwapped: Promise<void>): Promise<void> {
   if (shape !== undefined) {
     reshapeCarried(layer, shape);
   }
-  await flyToLanding(
-    screensSwapped,
-    layer,
-    () => readSquareCenter(square),
-    centerX,
-    centerY,
-    size,
-    { holdOver: square },
-  );
+  await flyToLanding(screensSwapped, piece, square);
   if (carried === piece) void releaseOntoSquare(piece, square);
 }
 
@@ -521,7 +387,6 @@ function liftAlignedResultPiece():
 function skipCarrying(): void {
   carryingSkipped = true;
   dropCarried();
-  framedRipple?.remove();
 }
 
 async function fadeCarried(piece: CarriedPiece): Promise<void> {
@@ -543,121 +408,10 @@ async function fadeAfterSwap(
   if (carried === piece) await fadeCarried(piece);
 }
 
-function findFramedLanding(
-  place: SheetPlace,
-): { readLanding: () => Landing; shape: string } | null {
-  const sheet = document.querySelector<HTMLElement>(
-    `[data-screen-shared="surface"]${FRAMED_SHEET_SELECTOR}`,
-  );
-  const paper = sheet?.parentElement;
-  if (
-    !sheet ||
-    !paper ||
-    place.index < 0 ||
-    sheet.dataset.sheetGameId !== place.gameId ||
-    sheet.dataset.sheetDifficulty !== place.difficulty
-  ) {
-    return null;
-  }
-  const columnCount = Number(sheet.dataset.sheetColumns);
-  const problemCount = Number(sheet.dataset.sheetProblemCount);
-  const column = place.index % columnCount;
-  const row = Math.floor(place.index / columnCount);
-  function readLanding(): Landing {
-    const { left, top, width } = (sheet as HTMLElement).getBoundingClientRect();
-    const squareSize = width / columnCount;
-    return {
-      x: left + (column + 0.5) * squareSize,
-      y: top + (row + 0.5) * squareSize,
-      width: squareSize,
-    };
-  }
-  const { y, width } = readLanding();
-  const shown = paper.getBoundingClientRect();
-  if (
-    y - width / 2 < shown.top - FRAMED_EDGE_SLACK_PX ||
-    y + width / 2 > shown.bottom + FRAMED_EDGE_SLACK_PX
-  ) {
-    return null;
-  }
-  return {
-    readLanding,
-    shape: findZukanPieceShape(
-      place.index,
-      problemCount,
-      problemCount,
-      columnCount,
-    ),
-  };
-}
-
-/** 額の台紙がはまったピースを描き終えるまで待ち、運んだピースを先に消して欠けて見せない。 */
-async function framedSheetPainted(piece: CarriedPiece): Promise<void> {
-  const deadline = performance.now() + SHEET_PAINT_WAIT_MS;
-  while (
-    carried === piece &&
-    document.querySelector(PAINTING_SHEET_SELECTOR) !== null &&
-    performance.now() < deadline
-  ) {
-    await new Promise((resolve) => requestAnimationFrame(resolve));
-  }
-}
-
-async function landPieceInFrame(screensSwapped: Promise<void>): Promise<void> {
-  const piece = carried;
-  if (piece === null) return;
-  const { layer, place, centerX, centerY, size } = piece;
-  const landing = place === null ? null : findFramedLanding(place);
-  if (place === null || landing === null) {
-    giveUpFlight();
-    document.documentElement.removeAttribute(CARRIES_TO_FRAME_ATTRIBUTE);
-    await fadeAfterSwap(screensSwapped, piece);
-    return;
-  }
-  const { readLanding, shape } = landing;
-  reshapeCarried(layer, shape);
-  // 変化かどうかは全問から求めるので、はまる瞬間に動きと音が遅れないよう、飛ばす前に求めておく。
-  const framings = findFramings(place);
-  await flyToLanding(
-    screensSwapped,
-    layer,
-    readLanding,
-    centerX,
-    centerY,
-    size,
-    {
-      onLanded(landedTransform, scale) {
-        if (!framings.some(({ showsChange }) => showsChange)) return;
-        spreadOutlineFromFramedPiece(layer, landedTransform, scale);
-        playPieceFramedSound();
-      },
-    },
-  );
-  if (carried !== piece) return;
-  placeOnTheWay = null;
-  // 台紙が描き直しを始めたことを、続けて待つ側が見落とさないよう、その場で描画へ伝える。
-  flushSync(() => {
-    for (const { markFramed } of framings) markFramed();
-  });
-  await framedSheetPainted(piece);
-  if (carried !== piece) return;
-  await fadeCarried(piece);
-}
-
-async function stowPiece(): Promise<void> {
-  const collection = document.querySelector(RESULT_COLLECTION_SELECTOR);
-  const style = document.documentElement.style;
-  if (collection === null) {
-    style.setProperty("--screen-piece-entering", "0");
-    clearScreenPiece();
-    return;
-  }
-  const target = collection.querySelector(":scope > svg") ?? collection;
-  // 次に解く画面は、結果のピースをしまった所から、ピースになって出てくる。形は、次の画面になってから `shapeEmergingPlayPiece` が渡し直す。
-  style.setProperty("--screen-piece-entering", "1");
-  pointScreenPieceAt(target, getZukanSolvedPiecePath(undefined));
-  const piece = await liftAlignedResultPiece();
-  if (piece === null) return;
+async function stowCarried(
+  piece: CarriedPiece,
+  target: Element,
+): Promise<"stowed" | "skipped"> {
   const { left, top, width, height } = target.getBoundingClientRect();
   const dx = left + width / 2 - piece.centerX;
   const dy = top + height / 2 - piece.centerY;
@@ -678,7 +432,26 @@ async function stowPiece(): Promise<void> {
       },
     ),
   );
-  if (carried === piece) dropCarried();
+  if (carried !== piece) return "skipped";
+  dropCarried();
+  return "stowed";
+}
+
+async function stowPiece(): Promise<void> {
+  const collection = document.querySelector(RESULT_COLLECTION_SELECTOR);
+  const style = document.documentElement.style;
+  if (collection === null) {
+    style.setProperty("--screen-piece-entering", "0");
+    clearScreenPiece();
+    return;
+  }
+  const target = collection.querySelector(":scope > svg") ?? collection;
+  // 次に解く画面は、結果のピースをしまった所から、ピースになって出てくる。形は、次の画面になってから `shapeEmergingPlayPiece` が渡し直す。
+  style.setProperty("--screen-piece-entering", "1");
+  pointScreenPieceAt(target, getZukanSolvedPiecePath(undefined));
+  const piece = await liftAlignedResultPiece();
+  if (piece === null) return;
+  await stowCarried(piece, target);
 }
 
 function pieceMask(piecePath: string): string {
@@ -744,28 +517,32 @@ export const zukanPieceReturnCarrier: ScreenTransitionCarrier = {
   skip: skipCarrying,
 };
 
+function findSpineOf({ layer }: CarriedPiece): Element | null {
+  const spine = document.querySelector(SPINE_SELECTOR);
+  const homePath = `/puzzles/${layer.dataset.sheetGameId}`;
+  return spine?.closest("a")?.getAttribute("href") === homePath ? spine : null;
+}
+
+async function stowPieceInSpine(screensSwapped: Promise<void>): Promise<void> {
+  const piece = carried;
+  if (piece === null) return;
+  const spine = findSpineOf(piece);
+  await screensSwapped;
+  if (carried !== piece) return;
+  if (spine === null) {
+    await fadeCarried(piece);
+    return;
+  }
+  if ((await stowCarried(piece, spine)) === "stowed") playPieceStowedSound();
+}
+
 export const zukanPieceHomeCarrier: ScreenTransitionCarrier = {
   before() {
-    placeToFrameWithoutMotion = null;
-    placeOnTheWay = readResultPlace();
-    function markCarried(piece: CarriedPiece | null) {
-      if (piece?.place != null) {
-        // ピースに動く額を追わせないよう、運ぶ間は額と壁の動きを止める。
-        document.documentElement.setAttribute(CARRIES_TO_FRAME_ATTRIBUTE, "");
-      }
-    }
     const lifted = liftAlignedResultPiece();
-    if (lifted instanceof Promise) return lifted.then(markCarried);
-    markCarried(lifted);
+    if (lifted instanceof Promise) return lifted.then(() => {});
   },
-  after: landPieceInFrame,
-  skip() {
-    skipCarrying();
-    giveUpFlight();
-  },
-  withoutMotion() {
-    placeToFrameWithoutMotion = readResultPlace();
-  },
+  after: stowPieceInSpine,
+  skip: skipCarrying,
 };
 
 function shapeEmergingPlayPiece(): void {

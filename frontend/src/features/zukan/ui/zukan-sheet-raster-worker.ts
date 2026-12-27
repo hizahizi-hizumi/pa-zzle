@@ -1,6 +1,5 @@
 import {
   drawZukanSheetBitmap,
-  encodeZukanSheet,
   type ZukanSheetRasterJob,
   type ZukanSheetRasterReply,
 } from "@/features/zukan/ui/zukan-sheet-preview";
@@ -15,23 +14,15 @@ type WorkerScope = {
 
 const scope = globalThis as unknown as WorkerScope;
 
-async function draw({
-  request,
-  output,
-}: ZukanSheetRasterJob): Promise<ZukanSheetRasterReply["picture"]> {
-  return output === "bitmap"
-    ? drawZukanSheetBitmap(request)
-    : encodeZukanSheet(request);
+function draw(request: ZukanSheetRasterJob["request"]): ImageBitmap | null {
+  try {
+    return drawZukanSheetBitmap(request);
+  } catch {
+    return null;
+  }
 }
 
-scope.addEventListener("message", (event) => {
-  const { id } = event.data;
-  draw(event.data).then(
-    (picture) =>
-      scope.postMessage(
-        { id, picture },
-        picture === null || picture instanceof Blob ? [] : [picture],
-      ),
-    () => scope.postMessage({ id, picture: null }),
-  );
+scope.addEventListener("message", ({ data: { id, request } }) => {
+  const picture = draw(request);
+  scope.postMessage({ id, picture }, picture === null ? [] : [picture]);
 });

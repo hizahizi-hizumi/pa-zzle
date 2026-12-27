@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedSolitaireResult } from "@/app/game-integration/solitaire/RecordedSolitaireResult";
+import silhouette from "@/games/solitaire/assets/silhouette.svg?raw";
 import {
   isSolitairePlayRecord,
   restoreSolitaireRecordedResult,
@@ -19,6 +20,8 @@ import { solitaireGameIdentity } from "@/games/solitaire/ui/solitaire-game-ident
 
 export const solitaireCatalogEntry = createGameCatalogEntry({
   identity: solitaireGameIdentity,
+  silhouette,
+  searchWords: ["トランプ"],
   homePath: "/puzzles/solitaire",
   playRecordDisplay: solitairePlayRecordDisplay,
   isPlayRecord: isSolitairePlayRecord,

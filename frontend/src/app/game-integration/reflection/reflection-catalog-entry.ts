@@ -1,5 +1,6 @@
 import { createGameCatalogEntry } from "@/app/game-integration/create-game-catalog-entry";
 import { RecordedReflectionResult } from "@/app/game-integration/reflection/RecordedReflectionResult";
+import silhouette from "@/games/reflection/assets/silhouette.svg?raw";
 import {
   isReflectionPlayRecord,
   restoreReflectionRecordedResult,
@@ -19,6 +20,8 @@ import { reflectionGameIdentity } from "@/games/reflection/ui/reflection-game-id
 
 export const reflectionCatalogEntry = createGameCatalogEntry({
   identity: reflectionGameIdentity,
+  silhouette,
+  searchWords: ["鏡", "かがみ", "光", "ひかり"],
   homePath: "/puzzles/reflection",
   playRecordDisplay: reflectionPlayRecordDisplay,
   isPlayRecord: isReflectionPlayRecord,

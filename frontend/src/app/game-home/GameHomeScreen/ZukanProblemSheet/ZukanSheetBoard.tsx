@@ -36,7 +36,7 @@ type Painted = Size & {
 
 /** 重ねた絵がこれより増えたら、全体を描き直してまとめる。 */
 const MAX_PATCH_COUNT = 24;
-/** ピースの出っ張りと影が、マスの外へ出る幅。 */
+/** ピースの出っ張りが、マスの外へ出る幅。 */
 const PIECE_REACH = 0.45;
 
 function listChangedPositions(

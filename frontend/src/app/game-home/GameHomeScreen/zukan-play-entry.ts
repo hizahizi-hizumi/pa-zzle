@@ -1,4 +1,3 @@
-import { readZukanSheetView } from "@/app/game-home/GameHomeScreen/zukan-sheet-view";
 import { rememberZukanPlayPiece } from "@/features/zukan/ui/zukan-play-piece";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -35,7 +34,7 @@ function findCenteredScrollTop(
   scroller: HTMLElement,
 ): number {
   const squareRect = square.getBoundingClientRect();
-  const view = readZukanSheetView(scroller);
+  const view = scroller.getBoundingClientRect();
   const offset =
     squareRect.top + squareRect.height / 2 - (view.top + view.bottom) / 2;
   const maxScrollTop = scroller.scrollHeight - scroller.clientHeight;
@@ -44,7 +43,7 @@ function findCenteredScrollTop(
 
 function isFullyVisible(square: HTMLElement, scroller: HTMLElement): boolean {
   const squareRect = square.getBoundingClientRect();
-  const view = readZukanSheetView(scroller);
+  const view = scroller.getBoundingClientRect();
   return (
     squareRect.top >= view.top &&
     squareRect.top + squareRect.height <= view.bottom

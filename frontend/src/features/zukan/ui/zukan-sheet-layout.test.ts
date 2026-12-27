@@ -94,14 +94,13 @@ describe("countZukanSheetColumns", () => {
 
 describe("estimateZukanSheetWidthPx", () => {
   const cases = [
-    [320, 278],
-    [390, 346],
-    [430, 386],
-    [639, 591],
-    [640, 584],
-    [1023, 967],
-    [1024, 656],
-    [1920, 656],
+    [320, 254],
+    [390, 315],
+    [479, 392],
+    [480, 403],
+    [1023, 946],
+    [1024, 664],
+    [1920, 664],
   ] as const;
 
   test.each(cases)(

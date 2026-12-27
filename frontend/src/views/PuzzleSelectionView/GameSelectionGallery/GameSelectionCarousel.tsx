@@ -3,31 +3,24 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { flushSync } from "react-dom";
 import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
 import { playCarouselMoveSound } from "@/components/app-decision-sound";
 import type { GamePictogramSource } from "@/components/GamePictogram";
-import type { DifficultyLevel } from "@/games/difficulty";
 import { prefersReducedMotion } from "@/lib/motion";
-import { useFramedSheetPictures } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/framed-sheet-pictures";
-import { GameSelectionSlide } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel/GameSelectionSlide";
-import type { GameSelectionSheetPreview } from "@/views/PuzzleSelectionView/GameSelectionGallery/game-selection-sheet-preview";
+import { GameSelectionSlide } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionSlide";
 
 type GameSelectionCarouselProps = {
   games: readonly {
     name: string;
     pictogram: GamePictogramSource;
-    sheetPreview?: GameSelectionSheetPreview;
+    silhouette: string;
     to: GameHomePath;
     isUnreleased: boolean;
   }[];
   selectedIndex: number;
-  continuation: { difficulty: DifficultyLevel; attemptedCount: number } | null;
-  continuationId: string;
   onSelect: (index: number) => void;
 };
 
@@ -41,11 +34,27 @@ type MouseGesture = {
   dragged: boolean;
 };
 
-// iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、ひと続きの操作で端に着かないだけの周を並べ、中央の周から始める。
-const LAP_COUNT = 15;
-const MIDDLE_LAP = Math.floor(LAP_COUNT / 2);
-// 周の数だけ並ぶ額の中身をすべて作ると、画面を開くたびに描画が長く塞がる。額は窓が低いほど小さくなって多く見えるので、高さ 700px の窓（間隔 412px）なら幅 5000px でも端まで中身が見える枚数にする。
-const FURNISHED_SLIDE_DISTANCE = 6;
+// iOS は指が触れている間に書き換えたスクロール位置を、指を離すと元へ戻す。周を移すのは指を離して止まってからにするので、中央の周の両側に、ひと続きの操作で端に着かないだけの枚数を並べる。
+const SLIDES_PER_SIDE = 196;
+
+function countSideLaps(count: number): number {
+  return count > 1 ? Math.ceil(SLIDES_PER_SIDE / count) : 0;
+}
+
+function countLaps(count: number): number {
+  return 2 * countSideLaps(count) + 1;
+}
+
+// 周の数だけ並ぶ背表紙をすべて作ると、画面を行き来するたびに描画が長く塞がる。見えている範囲と、続けて送ったときに先に見える分だけを作る。
+const NARROWEST_SPINE_WIDTH_PX = 42;
+const FURNISHED_SLIDES_AHEAD = 8;
+
+function readFurnishedDistance(): number {
+  return (
+    Math.ceil(window.innerWidth / 2 / NARROWEST_SPINE_WIDTH_PX) +
+    FURNISHED_SLIDES_AHEAD
+  );
+}
 const SCROLL_SETTLE_MS = 140;
 const TOUCH_INTERRUPT_MS = 300;
 
@@ -76,64 +85,10 @@ function centeredSlide(
   );
 }
 
-const slidesNearFocus = new WeakMap<HTMLDivElement, Set<number>>();
-
-// 並び順が変わるとスライドの要素が別の位置へ移るので、前の位置で付けた近さを残さない。
-function clearVisualProximity(scroller: HTMLDivElement) {
-  for (const index of slidesNearFocus.get(scroller) ?? []) {
-    (scroller.children[index] as HTMLElement | undefined)?.style.removeProperty(
-      "--proximity",
-    );
-  }
-  slidesNearFocus.delete(scroller);
-}
-
-function updateVisualProximity(scroller: HTMLDivElement) {
-  const children = scroller.children;
-  const first = children[0] as HTMLElement | undefined;
-  if (!first) return;
-  if (children.length === 1) {
-    first.style.setProperty("--proximity", "1.000");
-    slidesNearFocus.set(scroller, new Set([0]));
-    return;
-  }
-  const step = slideStep(scroller);
-  if (step <= 0) return;
-  const firstCenter = first.offsetLeft + first.offsetWidth / 2;
-  const focus =
-    (scroller.scrollLeft + scroller.clientWidth / 2 - firstCenter) / step;
-  // 周を移す前後で見た目が変わらないよう、移す先になる中央の周の同じ位置にも同じ近さを付ける。
-  const middleLapFocus =
-    focus + middleLapShift(Math.round(focus), children.length / LAP_COUNT);
-  // カルーセルには周の数だけ複製があるので、毎回全スライドを書き換えないようにする。
-  const near = new Set<number>();
-  for (const center of [focus, middleLapFocus]) {
-    for (let index = Math.floor(center); index <= Math.ceil(center); index++) {
-      near.add(index);
-    }
-  }
-  for (const index of new Set([
-    ...near,
-    ...(slidesNearFocus.get(scroller) ?? []),
-  ])) {
-    const child = children[index] as HTMLElement | undefined;
-    if (!child) continue;
-    const proximity = Math.max(
-      0,
-      1 - Math.abs(index - focus),
-      1 - Math.abs(index - middleLapFocus),
-    ).toFixed(3);
-    if (child.style.getPropertyValue("--proximity") !== proximity) {
-      child.style.setProperty("--proximity", proximity);
-    }
-  }
-  slidesNearFocus.set(scroller, near);
-}
-
 function closestCopy(index: number, reference: number, count: number): number {
   if (count < 2) return index;
   return Array.from(
-    { length: LAP_COUNT },
+    { length: countLaps(count) },
     (_, lap) => index + lap * count,
   ).reduce((closest, candidate) =>
     Math.abs(candidate - reference) < Math.abs(closest - reference)
@@ -143,20 +98,16 @@ function closestCopy(index: number, reference: number, count: number): number {
 }
 
 function middleLapSlide(index: number, count: number): number {
-  return count > 1 ? MIDDLE_LAP * count + index : index;
+  return countSideLaps(count) * count + index;
 }
 
 function middleLapShift(physicalIndex: number, count: number): number {
-  return count > 1
-    ? (MIDDLE_LAP - Math.floor(physicalIndex / count)) * count
-    : 0;
+  return (countSideLaps(count) - Math.floor(physicalIndex / count)) * count;
 }
 
 export function GameSelectionCarousel({
   games,
   selectedIndex,
-  continuation,
-  continuationId,
   onSelect,
 }: GameSelectionCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -174,20 +125,13 @@ export function GameSelectionCarousel({
     middleLapSlide(selectedIndex, games.length),
   );
   const [previousActiveSlide, setPreviousActiveSlide] = useState(activeSlide);
-  // 送り中の台紙の再描画を避けるため、停止した額だけを詳細に描く。
-  const [restingSlide, setRestingSlide] = useState(activeSlide);
   const [mouseDragging, setMouseDragging] = useState(false);
+  const [furnishedDistance, setFurnishedDistance] = useState(
+    readFurnishedDistance,
+  );
+  const movesFocus = useRef(false);
   const count = games.length;
   const orderKey = games.map(({ to }) => to).join("|");
-  const sheetPreviews = useMemo(
-    () => games.map(({ sheetPreview }) => sheetPreview),
-    [games],
-  );
-  const sheetPictures = useFramedSheetPictures(
-    scrollerRef,
-    sheetPreviews,
-    selectedIndex,
-  );
 
   const scrollToSlide = useCallback(
     (index: number, behavior: ScrollBehavior) => {
@@ -200,17 +144,8 @@ export function GameSelectionCarousel({
         left,
         behavior: prefersReducedMotion() ? "instant" : behavior,
       });
-      if (behavior === "instant") updateVisualProximity(scroller);
     },
     [],
-  );
-
-  const slideTo = useCallback(
-    function slideTo(physicalIndex: number) {
-      isNavigating.current = true;
-      scrollToSlide(physicalIndex, "smooth");
-    },
-    [scrollToSlide],
   );
 
   const focusSlide = useCallback(
@@ -218,15 +153,10 @@ export function GameSelectionCarousel({
       const previous = focusedSlide.current;
       if (previous === index) return;
       focusedSlide.current = index;
+      movesFocus.current =
+        scrollerRef.current?.contains(document.activeElement) ?? false;
       setPreviousActiveSlide(previous);
       setActiveSlide(index);
-      const scroller = scrollerRef.current;
-      // 中央の額が替わってもフォーカスが元の額に残ると、続けて押した Enter で元の額へ戻ってしまう。
-      // マウスで押すと、フォーカスは額の中の台紙に入る。
-      if (scroller?.contains(document.activeElement)) {
-        const slide = scroller.children[index] as HTMLElement | undefined;
-        slide?.focus({ preventScroll: true });
-      }
       if (audible && previous % count !== index % count) {
         const now = performance.now();
         if (now - lastMoveSoundAt.current >= 175) {
@@ -237,6 +167,15 @@ export function GameSelectionCarousel({
     },
     [count],
   );
+
+  // 中央の背表紙が替わってもフォーカスが元の背表紙に残ると、続けて押した Enter で元の背表紙へ戻ってしまう。
+  // 離れた背表紙は、中央に来て初めてフォーカスできる要素になるので、描いた後に移す。
+  useLayoutEffect(() => {
+    if (!movesFocus.current) return;
+    movesFocus.current = false;
+    const slide = scrollerRef.current?.children[activeSlide];
+    if (slide instanceof HTMLElement) slide.focus({ preventScroll: true });
+  }, [activeSlide]);
 
   function recenterScroll(scroller: HTMLDivElement): number {
     const physicalIndex = centeredSlide(scroller);
@@ -257,7 +196,6 @@ export function GameSelectionCarousel({
     if (mouseGesture.current?.dragged) return;
     const physicalIndex = recenterScroll(scroller);
     focusSlide(physicalIndex);
-    setRestingSlide(physicalIndex);
     isNavigating.current = false;
     const logicalIndex = physicalIndex % count;
     if (selectedGameIndex.current !== logicalIndex) {
@@ -275,8 +213,6 @@ export function GameSelectionCarousel({
       const initial = middleLapSlide(selectedIndex, count);
       focusedSlide.current = initial;
       setActiveSlide(initial);
-      setRestingSlide(initial);
-      if (scrollerRef.current) clearVisualProximity(scrollerRef.current);
       scrollToSlide(initial, "instant");
       return;
     }
@@ -313,7 +249,7 @@ export function GameSelectionCarousel({
       scrollToSlide(index, "instant");
       focusedSlide.current = index;
       setActiveSlide(index);
-      setRestingSlide(index);
+      setFurnishedDistance(readFurnishedDistance());
     }
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
@@ -326,7 +262,6 @@ export function GameSelectionCarousel({
     if (event.pointerType !== "mouse") return;
     const physicalIndex = recenterScroll(event.currentTarget);
     focusSlide(physicalIndex);
-    updateVisualProximity(event.currentTarget);
     if (event.button !== 0) return;
     mouseGesture.current = {
       pointerId: event.pointerId,
@@ -355,7 +290,7 @@ export function GameSelectionCarousel({
     if (!gesture || gesture.pointerId !== event.pointerId) return;
     mouseGesture.current = null;
     if (!gesture.dragged) {
-      // 縦に引いて離した操作は、額を押した操作として受けない。額の中の台紙を縦に送ろうとした操作で、ゲームを開かない。
+      // 縦に引いて離した操作は、背表紙を押した操作として受けない。
       suppressClick.current =
         Math.abs(event.clientY - gesture.startY) >= MOUSE_DRAG_SLOP_PX;
       return;
@@ -383,13 +318,8 @@ export function GameSelectionCarousel({
     scrollToSlide(target, "smooth");
   }
 
-  // ゲームのホームへ入る動きは、止まった額の台紙を寄せるので、止まり切る前に押されたら、中央の額をすぐに止まった姿にする。
-  const openSlide = useCallback(function openSlide() {
-    flushSync(() => setRestingSlide(focusedSlide.current));
-  }, []);
-
   if (!count) return null;
-  const lapCount = count > 1 ? LAP_COUNT : 1;
+  const lapCount = countLaps(count);
   const middleLapActiveSlide = activeSlide + middleLapShift(activeSlide, count);
 
   return (
@@ -403,7 +333,6 @@ export function GameSelectionCarousel({
         data-mouse-dragging={mouseDragging}
         onScroll={(event) => {
           const physicalIndex = centeredSlide(event.currentTarget);
-          updateVisualProximity(event.currentTarget);
           focusSlide(physicalIndex, isNavigating.current);
           settleAfterScroll(event.currentTarget);
         }}
@@ -429,7 +358,6 @@ export function GameSelectionCarousel({
           isNavigating.current = true;
           const physicalIndex = recenterScroll(event.currentTarget);
           focusSlide(physicalIndex);
-          updateVisualProximity(event.currentTarget);
         }}
         onPointerDown={handleMouseDown}
         onPointerMove={handleMouseMove}
@@ -470,42 +398,32 @@ export function GameSelectionCarousel({
         {Array.from({ length: lapCount }, (_, lap) => lap).flatMap((lap) =>
           games.map((game, index) => {
             const physicalIndex = lap * count + index;
-            const active = activeSlide === physicalIndex;
-            // 周を移す前後で描き替えが要らないよう、移す先になる中央の周の複製も選んでいる姿で描く。
-            const selected = active || physicalIndex === middleLapActiveSlide;
-            // Home・End キーでは送り始める前に中央の額が行き先へ替わるので、まだ見えている、直前に中央だった額の周りの中身も残す。
+            const isCentered = activeSlide === physicalIndex;
+            // Home・End キーでは送り始める前に中央の背表紙が行き先へ替わるので、まだ見えている、直前に中央だった背表紙の周りの中身も残す。
             const furnished = [
               activeSlide,
               middleLapActiveSlide,
               previousActiveSlide,
             ].some(
-              (center) =>
-                Math.abs(physicalIndex - center) <= FURNISHED_SLIDE_DISTANCE,
+              (center) => Math.abs(physicalIndex - center) <= furnishedDistance,
             );
-            const showsContinuation = selected && selectedIndex === index;
+            if (!furnished) {
+              return (
+                <span
+                  key={`${lap}-${game.to}`}
+                  className="game-selection__slide"
+                />
+              );
+            }
             return (
               <GameSelectionSlide
                 key={`${lap}-${game.to}`}
                 name={game.name}
                 pictogram={game.pictogram}
+                silhouette={game.silhouette}
                 to={game.to}
                 isUnreleased={game.isUnreleased}
-                physicalIndex={physicalIndex}
-                position={index + 1}
-                count={count}
-                active={active}
-                selected={selected}
-                resting={restingSlide === physicalIndex}
-                furnished={furnished}
-                continuation={showsContinuation ? continuation : null}
-                continuationId={continuationId}
-                sheetPreview={game.sheetPreview}
-                sheetPictureUrl={
-                  game.sheetPreview &&
-                  sheetPictures.get(game.sheetPreview.gameId)
-                }
-                onChoose={slideTo}
-                onOpen={openSlide}
+                isCentered={isCentered}
               />
             );
           }),

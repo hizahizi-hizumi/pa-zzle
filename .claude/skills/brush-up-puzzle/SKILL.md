@@ -204,8 +204,9 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
    - `DESIGN.md` の「動き」
    - `.claude/rules/motion.md`
    - `.claude/rules/game-structure.md` の「効果音」のうち、動きを減らす設定の決まり
-8. 部品が固まったら、ピクトグラムに描いた物が、作り変えた盤面の見た目と合うかを確かめる
-   - 合わないときだけ `design-game-pictogram` スキルを起動して直す
+8. 部品が固まったら、ピクトグラムと影絵（`frontend/src/games/<game>/assets/silhouette.svg`）に描いた物が、作り変えた盤面の見た目と合うかを確かめる
+   - ピクトグラムが合わないときだけ `design-game-pictogram` スキルを起動して直す
+   - 影絵が合わないときだけ、`DESIGN.md` の「背表紙と台紙」と `frontend/src/app/game-integration/game-catalog-entry.ts` の `silhouette` の説明を読んで直し、ホームで全ゲームの背表紙と並べて撮り、`DESIGN.md` の影絵の決まりを満たすことを確かめる
 9. `docs/開発/品質検証手順.md` を読んで検証を選び、実行する
 
 ### 6. レビューして PO に見せる（PO の判断）
@@ -215,7 +216,7 @@ allowed-tools: Bash(python3 .claude/skills/brush-up-puzzle/scripts/measure-sound
 3. 1 の基準と並べた最新のスクリーンショットと、測った数字（大きさ・音）を添えて PO に見せる
 4. PO の指摘を P8 に沿って読み、直す
    - 指摘が 4 の表の決まりに触れるとき（例: 模様を消す）は、4 の表を直し、すべての部品に当て直す（P5）
-   - 直した所に関わる 5 の確かめ（大きさ・音・波及・動きを減らす設定・ピクトグラム・検証）をやり直してから 6.1 に戻る
+   - 直した所に関わる 5 の確かめ（大きさ・音・波及・動きを減らす設定・ピクトグラムと影絵・検証）をやり直してから 6.1 に戻る
 5. PO が仕上がりを受け入れたら、聞かずに 7 へ進む
    - 7.2 を済ませた後なら 7.3 へ進む
 

@@ -3,10 +3,6 @@
 @import "./puzzle.css";
 
 @custom-variant dark (&:is(.dark *));
-@custom-variant on-frame (&:is([data-frame-surface] *));
-@custom-variant landscape-phone (
-  @media (max-height: 480px) and (max-width: 1023px)
-);
 /* 縦のまま画面を分割したときは幅が狭く、縦に直しようが無いので、向きではなく幅の下限で横向きを見分ける。
    小さいタブレットはブラウザの枠を除くと高さがスマートフォンに近いので、端末の大きさで除く。 */
 @custom-variant sideways-phone (
@@ -44,6 +40,10 @@
   --text-section-title--line-height: 2.125rem;
   --text-section-title--letter-spacing: 0;
   --text-section-title--font-weight: 700;
+  --text-figure: 1.5rem;
+  --text-figure--line-height: 1.75rem;
+  --text-figure--letter-spacing: 0;
+  --text-figure--font-weight: 600;
   --text-heading: 1.125rem;
   --text-heading--line-height: 1.75rem;
   --text-heading--letter-spacing: 0;
@@ -242,15 +242,14 @@
   --frame-edge: #27313a;
   --frame-mat: #f8f8f6;
   /* `ZUKAN_SHEET_MATERIAL.boardColor` と揃える。 */
-  --sheet-board: #e4e8ea;
+  --sheet-board: #fcfcfd;
   /* 上・右・下・左の順。額の面が左上の光を受けて、角で留め継ぎに見えるようにする。 */
   --frame-edge-sides: color-mix(in srgb, var(--frame-edge), #fff 17%)
     color-mix(in srgb, var(--frame-edge), #000 12%)
     color-mix(in srgb, var(--frame-edge), #000 26%)
     color-mix(in srgb, var(--frame-edge), #fff 8%);
-  /* 広く取った縁の面と、その角に当たる光。 */
+  /* 広く取った縁の面。 */
   --frame-rail-face: color-mix(in srgb, var(--frame-edge), #fff 2%);
-  --frame-rail-light: color-mix(in srgb, var(--frame-edge), #fff 24%);
   --frame-shadow:
     inset 0 0 0 1px rgb(20 28 35 / 0.5),
     inset 2px 3px 5px rgb(25 34 42 / 0.2),

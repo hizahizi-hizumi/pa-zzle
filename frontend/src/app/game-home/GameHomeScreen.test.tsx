@@ -24,15 +24,10 @@ import {
 } from "@/app/game-home/GameHomeScreen";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
 import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
-import {
-  getZukanProblemStatusColorClassName,
-  zukanProblemStatusOrder,
-} from "@/features/zukan/ui/zukan-problem-status-appearance";
 import type {
   GameZukan,
   ZukanDifficultySection,
   ZukanProblem,
-  ZukanProblemStatus,
 } from "@/features/zukan/zukan-collection";
 import { noZukanFilterConditions } from "@/features/zukan/zukan-filter";
 import {
@@ -43,7 +38,7 @@ import {
 import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import { afterScreenTransition } from "@/lib/screen-transition";
 import { goBackInBrowser } from "@/testing/browser-history";
-import { samplePictogram } from "@/testing/sample-pictogram";
+import { samplePictogram, sampleSilhouette } from "@/testing/sample-pictogram";
 
 vi.mock("@/lib/screen-transition", async (importOriginal) => {
   const original =
@@ -193,6 +188,7 @@ function createGameHomeScreen(
       gameId="nanpure"
       gameTitle="ナンプレ"
       pictogram={samplePictogram}
+      silhouette={sampleSilhouette}
       zukan={shownZukan}
       changes={changes}
       initialSelectedProblemId={initialSelectedProblemId}
@@ -303,17 +299,7 @@ function listSquareOrder(sheetName: string): string[] {
 
 function getShownMatchedCount(): string | null {
   const matchedCount = document.querySelector("[data-matched-count]");
-  if (
-    matchedCount === null ||
-    matchedCount.getAttribute("aria-hidden") === "true"
-  ) {
-    return null;
-  }
-  const shown = matchedCount.cloneNode(true) as Element;
-  for (const hidden of shown.querySelectorAll('[aria-hidden="true"]')) {
-    hidden.remove();
-  }
-  return shown.textContent;
+  return matchedCount === null ? null : readShownText(matchedCount);
 }
 
 function getMenuButton(): HTMLElement {
@@ -370,15 +356,6 @@ function describeElementStructure(element: Element): string {
   return `<${element.tagName} ${attributeNames}>${children}</${element.tagName}>`;
 }
 
-function describeLevelCardStructure(tab: Element): string {
-  const card = tab.cloneNode(true) as Element;
-  // 縮図の中の塗り分けはレベルの問題の状態で変わるので、縮図の中は除く。
-  for (const mosaic of card.querySelectorAll("[data-level-mosaic]")) {
-    mosaic.replaceChildren();
-  }
-  return describeElementStructure(card);
-}
-
 function getSheetScroller(name: string): HTMLElement {
   const scroller = getSheet(name).parentElement;
   if (scroller === null) {
@@ -399,7 +376,7 @@ function readShownText(element: Element): string | null {
   return shown.textContent;
 }
 
-function readLevelCardCount(tab: Element): string | undefined {
+function readLevelTabCount(tab: Element): string | undefined {
   const [, problemCount, solvedCount] =
     readShownText(tab)?.match(/(\d+)問中(\d+)問を解いた/) ?? [];
   return problemCount === undefined
@@ -407,23 +384,28 @@ function readLevelCardCount(tab: Element): string | undefined {
     : `${solvedCount} / ${problemCount}`;
 }
 
-function readShownLevelCardCount(tab: Element): string | null | undefined {
-  return tab.querySelector(
-    '[aria-hidden="true"]:not([data-level-mosaic]):not([data-unseen-change-mark])',
-  )?.textContent;
+async function openLevelOverview(): Promise<HTMLElement> {
+  openFromMenu("全レベル");
+  return await screen.findByRole("dialog", { name: "全レベル" });
+}
+
+function getOverviewLevel(overview: HTMLElement, label: string): HTMLElement {
+  return within(overview).getByRole("button", {
+    name: new RegExp(`^${label}`),
+  });
 }
 
 function readLevelMosaicPaths(
+  overview: HTMLElement,
   label: string,
-): Partial<Record<ZukanProblemStatus, string | null>> {
-  const mosaic = getLevelTab(label).querySelector("[data-level-mosaic]");
+): Record<string, string | null> {
   return Object.fromEntries(
-    [...(mosaic?.querySelectorAll("path") ?? [])].map((path) => [
-      zukanProblemStatusOrder.find(
-        (status) =>
-          path.getAttribute("class") ===
-          getZukanProblemStatusColorClassName(status),
+    [
+      ...getOverviewLevel(overview, label).querySelectorAll(
+        "[data-level-mosaic] [data-status]",
       ),
+    ].map((path) => [
+      path.getAttribute("data-status") ?? "",
       path.getAttribute("d"),
     ]),
   );
@@ -451,46 +433,19 @@ function getStatusCountNames(): (string | null)[] {
 
 let scrollIntoView: ReturnType<typeof vi.fn>;
 let scrollTo: ReturnType<typeof vi.fn>;
-let resizeCallbacks: Set<ResizeObserverCallback>;
-
-function resizeObservedElements(blockSize: number) {
-  const entry = {
-    borderBoxSize: [{ blockSize, inlineSize: 0 }],
-  } as unknown as ResizeObserverEntry;
-  act(() => {
-    for (const callback of resizeCallbacks) {
-      callback([entry], {} as ResizeObserver);
-    }
-  });
-}
-
-function createResizeObserver(callback: ResizeObserverCallback) {
-  return {
-    observe: () => resizeCallbacks.add(callback),
-    unobserve: () => resizeCallbacks.delete(callback),
-    disconnect: () => resizeCallbacks.delete(callback),
-  };
-}
 
 beforeEach(() => {
   scrollIntoView = vi.fn();
   scrollTo = vi.fn();
-  resizeCallbacks = new Set();
   Element.prototype.scrollIntoView =
     scrollIntoView as unknown as Element["scrollIntoView"];
   Element.prototype.scrollTo = scrollTo as unknown as Element["scrollTo"];
-  window.ResizeObserver = vi.fn(function ResizeObserver(
-    callback: ResizeObserverCallback,
-  ) {
-    return createResizeObserver(callback);
-  }) as unknown as typeof ResizeObserver;
 });
 
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   Reflect.deleteProperty(Element.prototype, "scrollTo");
-  Reflect.deleteProperty(window, "ResizeObserver");
 });
 
 describe("GameHomeScreen", () => {
@@ -508,13 +463,14 @@ describe("GameHomeScreen", () => {
 
     test("ゲーム名の見出しと、解いた問題の数を全問の数と並べて示すこと", () => {
       const heading = screen.getByRole("heading", { level: 1 });
-      const solvedCount = screen.getByText("解いた問題 2 / 1200");
+      const spokenCount = screen.getByText("1200問中2問を解いた");
+      const shownCount = spokenCount.previousElementSibling;
 
       expect(heading.textContent).toBe("ナンプレ");
-      expect(solvedCount).toBeTruthy();
+      expect(shownCount?.textContent).toBe("2/1200");
     });
 
-    test("レベルごとのカードを並べ、それぞれにそのレベルの解いた問題の数を添えること", () => {
+    test("レベルごとのタブを並べ、それぞれにそのレベルの解いた問題の数を添えること", () => {
       const tabNames = within(screen.getByRole("tablist", { name: "レベル" }))
         .getAllByRole("tab")
         .map(readShownText);
@@ -528,36 +484,19 @@ describe("GameHomeScreen", () => {
       ]);
     });
 
-    test("カードに、解いた数と全問の数を間を空けずに / でつないで見せること", () => {
-      const counts = within(screen.getByRole("tablist", { name: "レベル" }))
-        .getAllByRole("tab")
-        .map(readShownLevelCardCount);
+    test("開いているレベルのタブに、解いた数と全問の数を間を空けずに / でつないで見せること", () => {
+      const count = within(getLevelTab("レベル 3")).getByText("2/4");
 
-      expect(counts).toEqual(["0/3", "0/1", "2/4", "0/1", "0/1"]);
+      expect(count).toBeTruthy();
     });
 
-    test("カードごとに、そのレベルの全問を1問1マスで番号の順に並べ、状態の色で塗った縮図を描くこと", () => {
-      const mosaicCounts = within(
-        screen.getByRole("tablist", { name: "レベル" }),
-      )
-        .getAllByRole("tab")
-        .map((tab) => tab.querySelectorAll("[data-level-mosaic]").length);
-      const levelOnePaths = readLevelMosaicPaths("レベル 1");
-      const levelThreePaths = readLevelMosaicPaths("レベル 3");
+    test("レベルの縮図を、全レベルを開くまで描かないこと", () => {
+      const mosaics = document.querySelectorAll("[data-level-mosaic]");
 
-      expect(mosaicCounts).toEqual([1, 1, 1, 1, 1]);
-      expect(levelOnePaths).toEqual({
-        untouched: "M0,0h3v1h-3z",
-      });
-      expect(levelThreePaths).toEqual({
-        great: "M0,0h1v1h-1z",
-        attempted: "M1,0h1v1h-1z",
-        clear: "M2,0h1v1h-1z",
-        untouched: "M0,1h1v1h-1z",
-      });
+      expect(mosaics).toHaveLength(0);
     });
 
-    test("最後に遊んだレベルのカードを選び、そのレベルの台紙だけを示すこと", () => {
+    test("最後に遊んだレベルのタブを選び、そのレベルの台紙だけを示すこと", () => {
       const selectedTab = screen.getByRole("tab", { selected: true });
       const sheetNames = getShownSheetNames();
 
@@ -565,14 +504,14 @@ describe("GameHomeScreen", () => {
       expect(sheetNames).toEqual(["レベル 3の問題"]);
     });
 
-    test("カードを選ぶと、そのレベルの台紙に切り替えること", () => {
+    test("レベルのタブを選ぶと、そのレベルの台紙に切り替えること", () => {
       chooseLevel("レベル 1");
       const sheetNames = getShownSheetNames();
 
       expect(sheetNames).toEqual(["レベル 1の問題"]);
     });
 
-    test("カードで右矢印キーを押すと、次のレベルのカードへフォーカスだけを移し、台紙を切り替えないこと", async () => {
+    test("レベルのタブで右矢印キーを押すと、次のレベルのタブへフォーカスだけを移し、台紙を切り替えないこと", async () => {
       const tab = getLevelTab("レベル 3");
       tab.focus();
 
@@ -587,7 +526,7 @@ describe("GameHomeScreen", () => {
       expect(selectedTab).toBe(getLevelTab("レベル 3"));
     });
 
-    test("フォーカスのあるカードで Enter を押すと、そのレベルの台紙に切り替えること", () => {
+    test("フォーカスのあるレベルのタブで Enter を押すと、そのレベルの台紙に切り替えること", () => {
       const tab = getLevelTab("レベル 4");
       tab.focus();
 
@@ -725,7 +664,7 @@ describe("GameHomeScreen", () => {
       expect(detail).toBeNull();
     });
 
-    test("解いた問題のマスを選ぶと、番号・難易度と、その問題の特徴に続けて、最高スコア・最速タイム・最短手数を添えた最少手数・最少ミス・初めてクリアした日を詳細に示すこと", () => {
+    test("解いた問題のマスを選ぶと、番号・最高スコア・最速タイムと、その問題の特徴に続けて、最短手数を添えた最少手数・最少ミス・初めてクリアした日を詳細に示すこと", () => {
       fireEvent.click(getSquare("レベル 3の問題", "No.0005"));
       const detail = getDetail();
       const facts = within(detail)
@@ -733,29 +672,28 @@ describe("GameHomeScreen", () => {
         .map((term) => [term.textContent, term.nextSibling?.textContent]);
 
       expect(within(detail).getByText("No.0005")).toBeTruthy();
-      expect(within(detail).getByText("レベル 3")).toBeTruthy();
       expect(facts).toEqual([
+        ["最高スコア", "92点"],
+        ["最速", "01:23"],
         ["盤面", "9×9"],
         ["地雷", "97個"],
-        ["最高スコア", "92点"],
-        ["最速タイム", "01:23"],
         ["最少手数", "21手（最短 20手）"],
         ["最少ミス", "0回"],
         ["初クリア", "10/30"],
       ]);
     });
 
-    test("手数もミスも数えないゲームの解いた問題には、問題の特徴と、最高スコア・最速タイム・初めてクリアした日だけを示すこと", () => {
+    test("手数もミスも数えないゲームの解いた問題には、最高スコア・最速タイムと、問題の特徴・初めてクリアした日だけを示すこと", () => {
       fireEvent.click(getSquare("レベル 3の問題", "No.0007"));
       const facts = within(getDetail())
         .getAllByRole("term")
         .map((term) => [term.textContent, term.nextSibling?.textContent]);
 
       expect(facts).toEqual([
+        ["最高スコア", "70点"],
+        ["最速", "1:02:05"],
         ["盤面", "9×9"],
         ["地雷", "99個"],
-        ["最高スコア", "70点"],
-        ["最速タイム", "1:02:05"],
         ["初クリア", "10/31"],
       ]);
     });
@@ -933,127 +871,6 @@ describe("GameHomeScreen", () => {
       });
     });
 
-    describe("詳細を台紙に重ねる幅で、マスを選んだ場合", () => {
-      const detailHeight = 140;
-      const playRandomRowHeight = 44;
-
-      beforeEach(() => {
-        const playRandomRow = screen.getByRole("button", {
-          name: "ランダムに遊ぶ",
-        }).parentElement;
-        if (playRandomRow === null) {
-          throw new Error("ランダムに遊ぶの行が無い");
-        }
-        Object.defineProperty(playRandomRow, "offsetHeight", {
-          configurable: true,
-          value: playRandomRowHeight,
-        });
-        vi.stubGlobal(
-          "matchMedia",
-          vi.fn(
-            (query: string) =>
-              ({
-                matches: query === "(width < 64rem)",
-                addEventListener: () => {},
-                removeEventListener: () => {},
-              }) as unknown as MediaQueryList,
-          ),
-        );
-        fireEvent.click(getSquare("レベル 3の問題", "No.0008"));
-        scrollIntoView.mockClear();
-      });
-
-      afterEach(() => {
-        vi.unstubAllGlobals();
-      });
-
-      test("詳細の高さが分かると、台紙の下端に、詳細の高さから詳細が覆うランダムに遊ぶの行の分を除いたスクロール余白を取り、選んだマスを見える範囲へ寄せ直すこと", () => {
-        resizeObservedElements(detailHeight);
-        const coveredBottom =
-          getSheetScroller("レベル 3の問題").style.getPropertyValue(
-            "--covered-bottom",
-          );
-        const scrolledSquares = scrollIntoView.mock.contexts.map((context) =>
-          (context as Element).getAttribute("aria-label"),
-        );
-
-        expect(coveredBottom).toBe(`${detailHeight - playRandomRowHeight}px`);
-        expect(scrolledSquares).toEqual(["No.0008 レベル 3 未挑戦"]);
-        expect(scrollIntoView).toHaveBeenCalledWith({
-          block: "nearest",
-          inline: "nearest",
-        });
-      });
-
-      describe("ランダムに遊ぶの行が台紙より上にある場合", () => {
-        beforeEach(() => {
-          const playRandomRow = screen.getByRole("button", {
-            name: "ランダムに遊ぶ",
-          }).parentElement as HTMLElement;
-          vi.spyOn(playRandomRow, "getBoundingClientRect").mockReturnValue(
-            new DOMRect(0, -playRandomRowHeight, 100, playRandomRowHeight),
-          );
-          resizeObservedElements(detailHeight);
-        });
-
-        test("台紙の下端に、詳細の高さと同じスクロール余白を取ること", () => {
-          const coveredBottom =
-            getSheetScroller("レベル 3の問題").style.getPropertyValue(
-              "--covered-bottom",
-            );
-
-          expect(coveredBottom).toBe(`${detailHeight}px`);
-        });
-      });
-
-      describe("詳細がランダムに遊ぶの行より低い場合", () => {
-        beforeEach(() => {
-          resizeObservedElements(playRandomRowHeight - 10);
-        });
-
-        test("台紙の下端にスクロール余白を取らないこと", () => {
-          const coveredBottom =
-            getSheetScroller("レベル 3の問題").style.getPropertyValue(
-              "--covered-bottom",
-            );
-
-          expect(coveredBottom).toBe("0px");
-        });
-      });
-
-      describe("詳細の高さが分かったあと", () => {
-        beforeEach(() => {
-          resizeObservedElements(detailHeight);
-        });
-
-        test("詳細を閉じると、台紙の下端のスクロール余白を無くすこと", () => {
-          fireEvent.keyDown(document.body, { key: "Escape" });
-          const coveredBottom =
-            getSheetScroller("レベル 3の問題").style.getPropertyValue(
-              "--covered-bottom",
-            );
-
-          expect(coveredBottom).toBe("0px");
-        });
-      });
-    });
-
-    describe("詳細を台紙の横に置く幅で、マスを選んだ場合", () => {
-      beforeEach(() => {
-        fireEvent.click(getSquare("レベル 3の問題", "No.0008"));
-      });
-
-      test("詳細の高さが分かっても、台紙の下端にスクロール余白を取らないこと", () => {
-        resizeObservedElements(140);
-        const coveredBottom =
-          getSheetScroller("レベル 3の問題").style.getPropertyValue(
-            "--covered-bottom",
-          );
-
-        expect(coveredBottom).toBe("0px");
-      });
-    });
-
     test("ホームへ戻る導線を示すこと", () => {
       const backLink = screen.getByRole("link", { name: "戻る" });
 
@@ -1110,6 +927,90 @@ describe("GameHomeScreen", () => {
       expect(order).toEqual(["No.0005", "No.0006", "No.0007", "No.0008"]);
       expect(menuButton.getAttribute("aria-label")).toBe("メニュー");
       expect(matchedCount).toBeNull();
+    });
+  });
+
+  describe("メニューから全レベルを開いた場合", () => {
+    let overview: HTMLElement;
+
+    beforeEach(async () => {
+      renderScreen();
+      getSheet("レベル 3の問題").style.gridTemplateColumns = "20px 20px 20px";
+      overview = await openLevelOverview();
+    });
+
+    test("レベルごとに、解いた問題の数と、全問を台紙と同じ列の数で番号の順に並べて状態ごとに塗り分けた縮図を示すこと", () => {
+      const levels = within(overview)
+        .getAllByRole("listitem")
+        .map(readShownText);
+      const levelOnePaths = readLevelMosaicPaths(overview, "レベル 1");
+      const levelThreePaths = readLevelMosaicPaths(overview, "レベル 3");
+
+      expect(levels).toEqual([
+        "レベル 1、3問中0問を解いた",
+        "レベル 2、1問中0問を解いた",
+        "レベル 3、4問中2問を解いた",
+        "レベル 4、1問中0問を解いた",
+        "レベル 5、1問中0問を解いた",
+      ]);
+      expect(levelOnePaths).toEqual({ untouched: "M0,0h3v1h-3z" });
+      expect(levelThreePaths).toEqual({
+        great: "M0,0h1v1h-1z",
+        attempted: "M1,0h1v1h-1z",
+        clear: "M2,0h1v1h-1z",
+        untouched: "M0,1h1v1h-1z",
+      });
+    });
+
+    test("開いているレベルが分かる状態にすること", () => {
+      const current = within(overview).getAllByRole("button", {
+        current: true,
+      });
+
+      expect(current).toEqual([getOverviewLevel(overview, "レベル 3")]);
+    });
+
+    test("別のレベルを押すと、全レベルを閉じてそのレベルの台紙に切り替えること", async () => {
+      fireEvent.click(getOverviewLevel(overview, "レベル 1"));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog", { name: "全レベル" })).toBeNull();
+      });
+      const sheetNames = getShownSheetNames();
+
+      expect(sheetNames).toEqual(["レベル 1の問題"]);
+    });
+  });
+
+  describe("問題を選んだまま、全レベルを開いた場合", () => {
+    let overview: HTMLElement;
+
+    beforeEach(async () => {
+      renderScreen(zukan, noZukanChanges, "p-b");
+      overview = await openLevelOverview();
+    });
+
+    test("開いているレベルを押すと、選んでいる問題を残して閉じること", async () => {
+      fireEvent.click(getOverviewLevel(overview, "レベル 3"));
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog", { name: "全レベル" })).toBeNull();
+      });
+      const detail = queryDetail();
+
+      expect(detail).not.toBeNull();
+    });
+  });
+
+  describe("問題を選んでいる場合", () => {
+    beforeEach(() => {
+      renderScreen(zukan, noZukanChanges, "p-b");
+    });
+
+    test("ランダムに遊ぶを押せなくし、その問題の遊ぶを押せること", () => {
+      const playRandom = screen.getByText("ランダムに遊ぶ");
+      const play = within(getDetail()).getByText("遊ぶ");
+
+      expect(playRandom.closest("[inert]")).not.toBeNull();
+      expect(play.closest("[inert]")).toBeNull();
     });
   });
 
@@ -1191,7 +1092,7 @@ describe("GameHomeScreen", () => {
       expect(findProblemFeatureValues).toHaveBeenCalledTimes(callCount);
     });
 
-    test("条件を付け外ししても、見出し・カード・台紙の上の並びの要素を足し引きしないこと", () => {
+    test("条件を付け外ししても、見出し・レベルのタブ・台紙の上の並びの要素を足し引きしないこと", () => {
       const header = screen.getByRole("banner");
       const tabList = screen.getByRole("tablist", { name: "レベル" });
       const statusRow = getStatusCounts().parentElement as HTMLElement;
@@ -1326,7 +1227,7 @@ describe("GameHomeScreen", () => {
         ]);
       });
 
-      test("台紙の上と絞り込みに当たった数を、メニューのボタンに条件の数を示し、カードは変えないこと", () => {
+      test("台紙の上と絞り込みに当たった数を、メニューのボタンに条件の数を示し、タブは変えないこと", () => {
         const openTab = screen.getByRole("tab", { selected: true });
         const panelCount = within(panel).getByText(/^該当/).textContent;
         const menuButton = getMenuButton();
@@ -1503,9 +1404,9 @@ describe("GameHomeScreen", () => {
     });
   });
 
-  describe("選んでおく問題を渡し、状態で絞った場合", () => {
+  describe("状態で絞った場合", () => {
     beforeEach(() => {
-      renderScreen(zukan, noZukanChanges, "p-b", {
+      renderScreen(zukan, noZukanChanges, null, {
         initialFilterConditions: {
           ...noZukanFilterConditions,
           statuses: ["untouched"],
@@ -1513,7 +1414,7 @@ describe("GameHomeScreen", () => {
       });
     });
 
-    test("ランダムに遊ぶを押すと、条件と選択を外して番号の順に戻してから、ゲームが選んだ問題を始めること", () => {
+    test("ランダムに遊ぶを押すと、条件を外して番号の順に戻してから、ゲームが選んだ問題を始めること", () => {
       fireEvent.click(screen.getByRole("button", { name: "ランダムに遊ぶ" }));
 
       const order = listSquareOrder("レベル 3の問題");
@@ -1609,7 +1510,7 @@ describe("GameHomeScreen", () => {
     function getTabCounts(): (string | undefined)[] {
       return within(screen.getByRole("tablist", { name: "レベル" }))
         .getAllByRole("tab")
-        .map(readLevelCardCount);
+        .map(readLevelTabCount);
     }
 
     function sumTabSolvedCounts(): number {
@@ -1620,11 +1521,11 @@ describe("GameHomeScreen", () => {
     }
 
     function getSolvedCountText(): string | null {
-      return screen.getByText(/^解いた問題 \d+ \/ 1200$/).textContent;
+      return screen.getByText(/^1200問中\d+問を解いた$/).textContent;
     }
 
     function getShownSolvedCount(): number {
-      return Number(getSolvedCountText()?.match(/(\d+) \//)?.[1]);
+      return Number(getSolvedCountText()?.match(/中(\d+)問/)?.[1]);
     }
 
     /** 偽の Animation は setTimeout で終わるので、この時間のうちに終わる Animation もタイマーと一緒に終わる。 */
@@ -1776,22 +1677,7 @@ describe("GameHomeScreen", () => {
           expect(stages).toEqual(["waiting", null, "waiting", null]);
         });
 
-        test("開いているレベルと、変化をまだ見せていないレベルのカードの縮図を、前回の状態で描くこと", () => {
-          const openLevelPaths = readLevelMosaicPaths("レベル 3");
-          const unseenLevelPaths = readLevelMosaicPaths("レベル 1");
-
-          expect(openLevelPaths).toEqual({
-            good: "M0,0h1v1h-1z",
-            attempted: "M1,0h1v1h-1z",
-            untouched: "M2,0h1v1h-1zM0,1h1v1h-1z",
-          });
-          expect(unseenLevelPaths).toEqual({
-            attempted: "M0,0h1v1h-1z",
-            untouched: "M1,0h2v1h-2z",
-          });
-        });
-
-        test("開いているレベルの状態ごとの数とカードの数を前回の数から始め、画面全体の解いた数をカードの数の合計にすること", () => {
+        test("開いているレベルの状態ごとの数とタブの数を前回の数から始め、画面全体の解いた数をタブの数の合計にすること", () => {
           const levelCounts = getStatusCountNames();
           const tabCounts = getTabCounts();
           const solvedCount = getSolvedCountText();
@@ -1811,7 +1697,7 @@ describe("GameHomeScreen", () => {
             "0 / 1",
             "0 / 1",
           ]);
-          expect(solvedCount).toBe("解いた問題 1 / 1200");
+          expect(solvedCount).toBe("1200問中1問を解いた");
         });
 
         test("段階が上がったマスにだけ、押す姿に前の段階の色を重ねておくこと", () => {
@@ -1834,7 +1720,7 @@ describe("GameHomeScreen", () => {
           ]);
         });
 
-        test("開いていないレベルのうち、変化のあるレベルのカードにだけ印を付けること", () => {
+        test("開いていないレベルのうち、変化のあるレベルのタブにだけ印を付けること", () => {
           const markedTabs = getMarkedTabNames();
 
           expect(markedTabs).toEqual(["レベル 1"]);
@@ -1852,19 +1738,32 @@ describe("GameHomeScreen", () => {
           await finishStamps();
         });
 
-        test("開いているレベルのカードの縮図を今の状態へ進め、変化をまだ見せていないレベルの縮図は前回の状態のままにすること", () => {
-          const openLevelPaths = readLevelMosaicPaths("レベル 3");
-          const unseenLevelPaths = readLevelMosaicPaths("レベル 1");
+        describe("全レベルを開いた場合", () => {
+          let overview: HTMLElement;
 
-          expect(openLevelPaths).toEqual({
-            great: "M0,0h1v1h-1z",
-            attempted: "M1,0h1v1h-1z",
-            clear: "M2,0h1v1h-1z",
-            untouched: "M0,1h1v1h-1z",
+          beforeEach(async () => {
+            getSheet("レベル 3の問題").style.gridTemplateColumns =
+              "20px 20px 20px";
+            openFromMenu("全レベル");
+            // メニューが閉じ切ってから全レベルを開くので、閉じるのを待つ。
+            await advanceStamps(20);
+            overview = screen.getByRole("dialog", { name: "全レベル" });
           });
-          expect(unseenLevelPaths).toEqual({
-            attempted: "M0,0h1v1h-1z",
-            untouched: "M1,0h2v1h-2z",
+
+          test("開いているレベルの縮図を今の状態で、変化をまだ見せていないレベルの縮図を前回の状態で描くこと", () => {
+            const openLevelPaths = readLevelMosaicPaths(overview, "レベル 3");
+            const unseenLevelPaths = readLevelMosaicPaths(overview, "レベル 1");
+
+            expect(openLevelPaths).toEqual({
+              great: "M0,0h1v1h-1z",
+              attempted: "M1,0h1v1h-1z",
+              clear: "M2,0h1v1h-1z",
+              untouched: "M0,1h1v1h-1z",
+            });
+            expect(unseenLevelPaths).toEqual({
+              attempted: "M0,0h1v1h-1z",
+              untouched: "M1,0h2v1h-2z",
+            });
           });
         });
 
@@ -1886,7 +1785,7 @@ describe("GameHomeScreen", () => {
           expect(stages).toEqual([null, null, null, null]);
         });
 
-        test("開いているレベルの数を今の数まで数え上げて未挑戦の数を減らし、まだ開いていないレベルのカードは前回の数のまま印を残すこと", () => {
+        test("開いているレベルの数を今の数まで数え上げて未挑戦の数を減らし、まだ開いていないレベルのタブは前回の数のまま印を残すこと", () => {
           const levelCounts = getStatusCountNames();
           const tabCounts = getTabCounts();
           const markedTabs = getMarkedTabNames();
@@ -1909,7 +1808,7 @@ describe("GameHomeScreen", () => {
           expect(markedTabs).toEqual(["レベル 1"]);
         });
 
-        test("画面全体の解いた数を、カードの数の合計に合わせること", () => {
+        test("画面全体の解いた数を、タブの数の合計に合わせること", () => {
           const solvedCount = getShownSolvedCount();
 
           expect(solvedCount).toBe(sumTabSolvedCounts());
@@ -2238,13 +2137,20 @@ describe("GameHomeScreen", () => {
         renderScreen(changedZukan, changes);
       });
 
-      test("変化をまだ見せていないレベルのカードの縮図も、今の状態で描くこと", () => {
-        const unseenLevelStatuses = Object.keys(
-          readLevelMosaicPaths("レベル 1"),
-        );
+      describe("全レベルを開いた場合", () => {
+        let overview: HTMLElement;
 
-        expect(unseenLevelStatuses).not.toContain("attempted");
-        expect(unseenLevelStatuses).toContain("untouched");
+        beforeEach(async () => {
+          openFromMenu("全レベル");
+          await advanceStamps(20);
+          overview = screen.getByRole("dialog", { name: "全レベル" });
+        });
+
+        test("変化をまだ見せていないレベルの縮図も、今の状態で描くこと", () => {
+          const paths = readLevelMosaicPaths(overview, "レベル 1");
+
+          expect(Object.keys(paths).sort()).toEqual(["good", "untouched"]);
+        });
       });
 
       test("マスを動かさず、変化したマスにだけ印を載せること", () => {
@@ -2258,11 +2164,11 @@ describe("GameHomeScreen", () => {
         expect(animatedCount).toBe(0);
       });
 
-      test("数え上げずに、画面全体の解いた数・カードの数を今の数で示すこと", () => {
+      test("数え上げずに、画面全体の解いた数・タブの数を今の数で示すこと", () => {
         const solvedCount = getSolvedCountText();
         const tabCounts = getTabCounts();
 
-        expect(solvedCount).toBe("解いた問題 3 / 1200");
+        expect(solvedCount).toBe("1200問中3問を解いた");
         expect(tabCounts).toEqual([
           "1 / 3",
           "0 / 1",
@@ -2396,6 +2302,18 @@ describe("GameHomeScreen", () => {
         expect(getDetail().textContent).toMatch(/^No\.0007/);
       });
 
+      test("ランダムに遊ぶを1回タップしても、クリックが届くまで、その上に問題の詳細を重ねないこと", () => {
+        const playRandom = screen.getByRole("button", {
+          name: "ランダムに遊ぶ",
+        });
+
+        tap(playRandom, { x: 10, y: 10 });
+        const detail = queryDetail();
+
+        expect(detail).toBeNull();
+        expect(playRandom.closest("[inert]")).toBeNull();
+      });
+
       test("ランダムに遊ぶを1回タップすると、最後の姿まで飛ばして見せ終えたと知らせ、開いているレベルからゲームが選んだ問題を始めること", async () => {
         const playRandom = screen.getByRole("button", {
           name: "ランダムに遊ぶ",
@@ -2408,35 +2326,6 @@ describe("GameHomeScreen", () => {
         expect(onLevelChangesShown.mock.calls).toEqual([["3"]]);
         expect(pickRandomProblemId.mock.calls).toEqual([["3"]]);
         expect(onPlayProblem.mock.calls).toEqual([[levelThreeProblems[3]]]);
-      });
-    });
-
-    describe("詳細を台紙に重ねる幅で、選んでおく問題を渡し、押している途中の場合", () => {
-      beforeEach(async () => {
-        vi.stubGlobal(
-          "matchMedia",
-          vi.fn(
-            (query: string) =>
-              ({
-                matches: query === "(width < 64rem)",
-                addEventListener: () => {},
-                removeEventListener: () => {},
-              }) as unknown as MediaQueryList,
-          ),
-        );
-        renderScreen(changedZukan, changes, "p-c");
-        await advanceStamps(400);
-      });
-
-      test("詳細を出す前から、詳細が覆う見込みの高さのスクロール余白を台紙の下端に取っておくこと", () => {
-        const detail = queryDetail();
-        const coveredBottom =
-          getSheetScroller("レベル 3の問題").style.getPropertyValue(
-            "--covered-bottom",
-          );
-
-        expect(detail).toBeNull();
-        expect(coveredBottom).toBe("72px");
       });
     });
 
@@ -2469,7 +2358,7 @@ describe("GameHomeScreen", () => {
       renderScreen({ ...zukan, latestPlayedDifficulty: null });
     });
 
-    test("最も低いレベルのカードを選び、そのレベルの台紙を示すこと", () => {
+    test("最も低いレベルのタブを選び、そのレベルの台紙を示すこと", () => {
       const selectedTab = screen.getByRole("tab", { selected: true });
       const sheetNames = getShownSheetNames();
 
@@ -2477,12 +2366,12 @@ describe("GameHomeScreen", () => {
       expect(sheetNames).toEqual(["レベル 1の問題"]);
     });
 
-    test("最も低いレベルのカードに、ほかのカードに無い印や要素を足さないこと", () => {
+    test("最も低いレベルのタブに、ほかのタブに無い印や要素を足さないこと", () => {
       const cardStructures = within(
         screen.getByRole("tablist", { name: "レベル" }),
       )
         .getAllByRole("tab")
-        .map(describeLevelCardStructure);
+        .map(describeElementStructure);
 
       expect(new Set(cardStructures).size).toBe(1);
     });
@@ -2494,7 +2383,7 @@ describe("GameHomeScreen", () => {
       expect(onPlayProblem.mock.calls).toEqual([[levelOneProblems[2]]]);
     });
 
-    test("Tab でカードに入っても、別のレベルを選ばないこと", () => {
+    test("Tab キーでレベルのタブに入っても、別のレベルを選ばないこと", () => {
       const tab = getLevelTab("レベル 2");
 
       fireEvent.focus(tab);

@@ -2,6 +2,7 @@ import {
   ChartLine,
   CircleHelp,
   InfoIcon,
+  LayoutGridIcon,
   ListFilterIcon,
   MenuIcon,
 } from "lucide-react";
@@ -90,6 +91,10 @@ export function GameHomeMenu({
         >
           <InfoIcon aria-hidden="true" />
           見方
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => chooseItem("levels")}>
+          <LayoutGridIcon aria-hidden="true" />
+          全レベル
         </DropdownMenuItem>
         <DropdownMenuItem
           aria-label={filterLabel}
