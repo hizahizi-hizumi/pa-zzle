@@ -48,9 +48,6 @@ export const fukumenzanCatalogEntry = {
     );
   },
   listPoolProblemIds: listFukumenzanPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreFukumenzanRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreFukumenzanRecordedResult(record);
     return recorded ? (

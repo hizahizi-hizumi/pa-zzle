@@ -93,7 +93,6 @@ export type GameCatalogEntry = {
     problemId: ProblemId,
   ) => readonly ProblemFeature[] | null;
   problemFeatureFilter: ProblemFeatureFilter;
-  hasRecordResult: (record: PlayRecord) => boolean;
   renderRecordResult: (
     record: PlayRecord,
     context: RecordResultContext,

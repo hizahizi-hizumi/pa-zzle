@@ -24,13 +24,10 @@ import {
 import { parseDifficultyLevel } from "@/games/difficulty";
 import type { ProblemId } from "@/games/problem-id";
 
-export type PlayTimelineEntryDestination =
-  | { kind: "result"; game: GameCatalogEntry; record: PlayRecord }
-  | {
-      kind: "game-home";
-      game: GameCatalogEntry;
-      problemId: ProblemId | undefined;
-    };
+type PlayTimelineEntryDestination = {
+  game: GameCatalogEntry;
+  problemId: ProblemId | undefined;
+};
 
 export function listCatalogPlayTimelineEntries(
   records: readonly PlayRecord[],
@@ -114,11 +111,7 @@ export function findPlayTimelineEntryDestination(
   entry: PlayTimelineEntry,
 ): PlayTimelineEntryDestination {
   const game = requireEntryGame(entry);
-  if (entry.kind === "cleared" && game.hasRecordResult(entry.record)) {
-    return { kind: "result", game, record: entry.record };
-  }
   return {
-    kind: "game-home",
     game,
     problemId: findEntryProblemTarget(game, entry)?.problemId,
   };

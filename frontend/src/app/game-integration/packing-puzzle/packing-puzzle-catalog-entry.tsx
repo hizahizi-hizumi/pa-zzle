@@ -48,9 +48,6 @@ export const packingPuzzleCatalogEntry = {
     );
   },
   listPoolProblemIds: listPackingPuzzlePoolProblemIds,
-  hasRecordResult(record) {
-    return restorePackingPuzzleRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restorePackingPuzzleRecordedResult(record);
     return recorded ? (

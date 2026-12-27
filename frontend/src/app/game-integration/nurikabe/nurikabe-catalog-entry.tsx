@@ -48,9 +48,6 @@ export const nurikabeCatalogEntry = {
     );
   },
   listPoolProblemIds: listNurikabePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreNurikabeRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreNurikabeRecordedResult(record);
     return recorded ? (

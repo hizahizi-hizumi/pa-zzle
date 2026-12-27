@@ -104,19 +104,8 @@ export function PlayRecordsView() {
           ),
         },
       );
-      const destination = findPlayTimelineEntryDestination(entry);
-      if (destination.kind === "result") {
-        navigate("/puzzles/:game/result/:recordId", {
-          params: {
-            game: destination.game.id,
-            recordId: destination.record.id,
-          },
-        });
-        return;
-      }
-      createGameNavigation(navigate, destination.game).openGameHome(
-        destination.problemId,
-      );
+      const { game, problemId } = findPlayTimelineEntryDestination(entry);
+      createGameNavigation(navigate, game).openGameHome(problemId);
     },
     [navigate, navigateHistory, location.pathname, location.search],
   );

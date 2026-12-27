@@ -48,9 +48,6 @@ export const tentsCatalogEntry = {
     );
   },
   listPoolProblemIds: listTentsPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreTentsRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreTentsRecordedResult(record);
     return recorded ? <RecordedTentsResult {...recorded} {...context} /> : null;

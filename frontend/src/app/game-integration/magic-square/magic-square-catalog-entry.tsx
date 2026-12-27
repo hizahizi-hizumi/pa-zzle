@@ -48,9 +48,6 @@ export const magicSquareCatalogEntry = {
     );
   },
   listPoolProblemIds: listMagicSquarePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreMagicSquareRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreMagicSquareRecordedResult(record);
     return recorded ? (

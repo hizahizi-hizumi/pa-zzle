@@ -48,9 +48,6 @@ export const loopPuzzleCatalogEntry = {
     );
   },
   listPoolProblemIds: listLoopPuzzlePoolProblemIds,
-  hasRecordResult(record) {
-    return restoreLoopPuzzleRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreLoopPuzzleRecordedResult(record);
     return recorded ? (

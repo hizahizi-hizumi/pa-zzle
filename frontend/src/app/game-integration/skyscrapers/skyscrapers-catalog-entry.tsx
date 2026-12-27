@@ -48,9 +48,6 @@ export const skyscrapersCatalogEntry = {
     );
   },
   listPoolProblemIds: listSkyscrapersPoolProblemIds,
-  hasRecordResult(record) {
-    return restoreSkyscrapersRecordedResult(record) !== null;
-  },
   renderRecordResult(record, context) {
     const recorded = restoreSkyscrapersRecordedResult(record);
     return recorded ? (
