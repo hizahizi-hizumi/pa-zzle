@@ -243,20 +243,18 @@ export function restoreParkingJamRecordedResult(
   };
 }
 
-type EvaluableParkingJamPlayRecord =
-  | ParkingJamPlayRecordV3
-  | ParkingJamPlayRecord;
-
 function isEvaluableParkingJamPlayRecord(
   record: PlayRecord,
-): record is EvaluableParkingJamPlayRecord {
-  // 現行の基準時間を求める問題の事実がないため、V2は評価対象にできない。
-  return isParkingJamPlayRecord(record) && record.payloadVersion !== 2;
+): record is ParkingJamPlayRecord {
+  return (
+    isParkingJamPlayRecord(record) &&
+    record.payloadVersion === PARKING_JAM_PLAY_RECORD_PAYLOAD_VERSION
+  );
 }
 
 function getSpeedReference({
   payload,
-}: EvaluableParkingJamPlayRecord): ParkingJamSpeedReference {
+}: ParkingJamPlayRecord): ParkingJamSpeedReference {
   return {
     vehicleCount: payload.problemIdentity.conditions.vehicleCount,
     initialBlockedVehicleCount: payload.problemFacts.initialBlockedVehicleCount,
