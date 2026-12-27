@@ -6,6 +6,7 @@ import {
 import {
   cycleLoopPuzzleEdge,
   getNextLoopPuzzleEdgeState,
+  type LoopPuzzleInputMode,
   moveLoopPuzzleStroke,
   startLoopPuzzleStroke,
 } from "@/games/loop-puzzle/puzzle/transitions";
@@ -14,12 +15,19 @@ import {
 const grid = { columns: 2, rows: 1 };
 const empty = createEmptyLoopPuzzleEdgeStates(grid);
 
-function trace(edgeStates: LoopPuzzleEdgeStates, dots: readonly number[]) {
+function trace(
+  edgeStates: LoopPuzzleEdgeStates,
+  dots: readonly number[],
+  inputMode?: LoopPuzzleInputMode,
+) {
   const [start = 0, ...rest] = dots;
-  return rest.reduce((step, dot) => moveLoopPuzzleStroke(grid, step, dot), {
-    edgeStates,
-    stroke: startLoopPuzzleStroke(start),
-  });
+  return rest.reduce(
+    (step, dot) => moveLoopPuzzleStroke(grid, step, dot, inputMode),
+    {
+      edgeStates,
+      stroke: startLoopPuzzleStroke(start),
+    },
+  );
 }
 
 describe("getNextLoopPuzzleEdgeState", () => {
@@ -34,6 +42,24 @@ describe("getNextLoopPuzzleEdgeState", () => {
     const next = getNextLoopPuzzleEdgeState(state, direction);
 
     expect(next).toBe(expected);
+  });
+
+  describe("× を付ける間の場合", () => {
+    test.each([
+      ["forward", null, "cross"],
+      ["forward", "line", "cross"],
+      ["forward", "cross", null],
+      ["backward", null, "cross"],
+      ["backward", "line", "cross"],
+      ["backward", "cross", null],
+    ] as const)(
+      "%s で %s の次を %s にすること",
+      (direction, state, expected) => {
+        const next = getNextLoopPuzzleEdgeState(state, direction, "cross");
+
+        expect(next).toBe(expected);
+      },
+    );
   });
 });
 
@@ -84,6 +110,31 @@ describe("moveLoopPuzzleStroke", () => {
     const { edgeStates } = trace(Object.assign([...empty], before), dots);
 
     expect(edgeStates).toEqual(Object.assign([...empty], expected));
+  });
+
+  describe("× を付ける間の場合", () => {
+    const crossCases: typeof cases = [
+      ["空白の辺を×にする", {}, [0, 1, 4], { 0: "cross", 5: "cross" }],
+      ["線を残す", { 0: "line" }, [0, 1, 2], { 0: "line", 1: "cross" }],
+      ["×を残す", { 0: "cross" }, [0, 1, 2], { 0: "cross", 1: "cross" }],
+      ["直前の点へ戻ると空白に戻す", {}, [0, 1, 2, 1], { 0: "cross" }],
+      [
+        "直前の点へ戻っても元の線を残す",
+        { 1: "line" },
+        [1, 2, 1],
+        { 1: "line" },
+      ],
+    ];
+
+    test.each(crossCases)("%s こと", (_, before, dots, expected) => {
+      const { edgeStates } = trace(
+        Object.assign([...empty], before),
+        dots,
+        "cross",
+      );
+
+      expect(edgeStates).toEqual(Object.assign([...empty], expected));
+    });
   });
 
   describe("隣でない点へ動いた場合", () => {

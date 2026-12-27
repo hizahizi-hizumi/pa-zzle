@@ -73,6 +73,8 @@ export function PlayableLoopPuzzle({
         boardStatus={play.boardStatus}
         operations={play.operations}
         canUndo={play.canUndo}
+        inputMode={play.inputMode}
+        onToggleCrossInput={play.toggleCrossInput}
         onCycleEdge={play.cycleEdge}
         onBeginStroke={play.beginStroke}
         onMoveStroke={play.moveStroke}
