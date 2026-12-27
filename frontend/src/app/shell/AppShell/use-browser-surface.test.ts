@@ -66,12 +66,36 @@ describe("useBrowserSurface", () => {
     });
   });
 
-  describe("地が下の端の色を別に示す場合", () => {
-    test("下の端の面だけをその色にし、上の端とテーマ色は地の色のままにすること", async () => {
+  test("別の画面が覆っている間だけ、後ろの壁に使う色をその画面の色にすること", async () => {
+    const readCoverColor = () =>
+      document.documentElement.style.getPropertyValue(
+        "--browser-surface-cover",
+      );
+
+    act(() => {
+      document.body.insertAdjacentHTML(
+        "beforeend",
+        '<div data-browser-surface="child"><div style="background-color:rgb(229, 238, 240)"></div></div>',
+      );
+    });
+    await waitFor(() => {
+      expect(readCoverColor()).toBe("rgb(229, 238, 240)");
+    });
+
+    act(() =>
+      document.querySelector('[data-browser-surface="child"]')?.remove(),
+    );
+    await waitFor(() => {
+      expect(readCoverColor()).toBe("");
+    });
+  });
+
+  describe("斜めの明暗のある画面が覆っている場合", () => {
+    test("上の端とテーマ色は濃い側の色に、下の端は明るい側の色にすること", async () => {
       act(() => {
         document.body.insertAdjacentHTML(
           "beforeend",
-          '<div data-browser-surface="child"><div style="background-color:rgb(224, 230, 227);--browser-bottom-paint:rgb(214, 221, 218)"></div></div>',
+          '<section><div data-browser-surface="child"><div style="background-color:rgb(200, 100, 50)"></div></div><div data-play-ground-split style="color:rgb(204, 230, 255)"></div></section>',
         );
       });
 
@@ -85,23 +109,13 @@ describe("useBrowserSurface", () => {
             "--browser-surface-bottom",
           ),
         }).toEqual({
-          theme: "rgb(224, 230, 227)",
-          top: "rgb(224, 230, 227)",
-          bottom: "rgb(214, 221, 218)",
+          theme: "rgb(160, 90, 50)",
+          top: "rgb(160, 90, 50)",
+          bottom: "rgb(200, 100, 50)",
         });
       });
 
-      act(() =>
-        document.querySelector('[data-browser-surface="child"]')?.remove(),
-      );
-
-      await waitFor(() => {
-        expect(
-          document.documentElement.style.getPropertyValue(
-            "--browser-surface-bottom",
-          ),
-        ).toBe("rgb(39, 49, 58)");
-      });
+      document.querySelector("section")?.remove();
     });
   });
 

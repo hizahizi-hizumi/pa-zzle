@@ -17,6 +17,30 @@ function toSrgb(color: string): string | null {
   return `rgb(${red}, ${green}, ${blue})`;
 }
 
+const RGB_PATTERN = /^rgba?\((\d+), (\d+), (\d+)/;
+
+function readChannels(color: string): number[] | null {
+  return (
+    RGB_PATTERN.exec(toSrgb(color) ?? "")
+      ?.slice(1)
+      .map(Number) ?? null
+  );
+}
+
+/** 斜めの明暗のある画面では、上端のほとんどが濃い側になるので、その色を返す。 */
+function readTopColor(surface: HTMLElement, groundColor: string): string {
+  const split = surface.parentElement?.querySelector(
+    ":scope > [data-play-ground-split]",
+  );
+  const shade = split && readChannels(getComputedStyle(split).color);
+  const ground = readChannels(groundColor);
+  if (!shade || !ground) return groundColor;
+  const [red, green, blue] = ground.map((channel, index) =>
+    Math.round((channel * (shade[index] ?? 255)) / 255),
+  );
+  return `rgb(${red}, ${green}, ${blue})`;
+}
+
 export function useBrowserSurface() {
   useEffect(() => {
     const root = document.documentElement;
@@ -61,21 +85,19 @@ export function useBrowserSurface() {
       );
       const surface = surfaces[surfaces.length - 1];
       if (!surface) return;
+      // 覆う画面が無くなったら、壁そのものの色を読めるよう、先に外す。
+      const isCovering = surfaces.length > 1;
+      if (!isCovering) root.style.removeProperty("--browser-surface-cover");
       const paint =
         surface.dataset.browserSurface === "child"
           ? (surface.firstElementChild ?? surface)
           : surface;
-      const paintStyle = getComputedStyle(paint);
-      const color = toSrgb(paintStyle.backgroundColor);
+      const color = toSrgb(getComputedStyle(paint).backgroundColor);
       if (!color) return;
-      // 入力と出力の CSS 変数を分け、`html` に書き出した値が面へ継がれても再び入力として読まないようにする。
-      const declaredBottom = paintStyle
-        .getPropertyValue("--browser-bottom-paint")
-        .trim();
-      const bottomColor = (declaredBottom && toSrgb(declaredBottom)) || color;
+      const topColor = readTopColor(surface, color);
       if (!isScreenTransitionRunning() || settledColors === null) {
-        settledColors = { top: color, bottom: bottomColor };
-        if (meta.content !== color) meta.content = color;
+        settledColors = { top: topColor, bottom: color };
+        if (meta.content !== topColor) meta.content = topColor;
       } else if (cancelSettling === null) {
         if (meta.content !== settledColors.top)
           meta.content = settledColors.top;
@@ -91,8 +113,9 @@ export function useBrowserSurface() {
         root.style.backgroundColor = color;
       if (document.body.style.backgroundColor !== color)
         document.body.style.backgroundColor = color;
-      root.style.setProperty("--browser-surface", color);
-      root.style.setProperty("--browser-surface-bottom", bottomColor);
+      root.style.setProperty("--browser-surface", topColor);
+      if (isCovering) root.style.setProperty("--browser-surface-cover", color);
+      root.style.setProperty("--browser-surface-bottom", color);
       root.style.setProperty("--browser-surface-previous", settledColors.top);
       root.style.setProperty(
         "--browser-surface-bottom-previous",
@@ -111,6 +134,7 @@ export function useBrowserSurface() {
       observer.disconnect();
       cancelSettling?.();
       stopFollowing();
+      root.style.removeProperty("--browser-surface-cover");
       root.style.removeProperty("--browser-surface-previous");
       root.style.removeProperty("--browser-surface-bottom-previous");
       root.style.backgroundColor = previousBackground;

@@ -29,7 +29,9 @@ export function PlayGroundOverlay() {
       data-play-ground-split=""
       className="pointer-events-none absolute inset-0 z-40 mix-blend-multiply"
       style={{
-        backgroundImage: `linear-gradient(${SPLIT_ANGLE_DEG}deg, white calc(50% - 0.5px), var(--play-ground-shade) calc(50% + 0.5px))`,
+        // `useBrowserSurface` が濃い側の色を計算後の値で読めるよう、文字色に置いて使う。
+        color: "var(--play-ground-shade)",
+        backgroundImage: `linear-gradient(${SPLIT_ANGLE_DEG}deg, white calc(50% - 0.5px), currentColor calc(50% + 0.5px))`,
       }}
     />
   );
