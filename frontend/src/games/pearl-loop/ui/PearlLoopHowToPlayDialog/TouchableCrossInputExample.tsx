@@ -21,14 +21,14 @@ export function TouchableCrossInputExample() {
             touchable={touchable}
             hinting={example.inputMode === "cross"}
           />
-          <div className="w-32">
+          <div className="flex">
             <PearlLoopCrossInputToggle
               inputMode={example.inputMode}
               overlay={
                 changedFromStart ? null : (
                   <HowToPlayPressHint
                     frame="edge"
-                    outline="square"
+                    outline="round"
                     pointer="outside-corner"
                   />
                 )

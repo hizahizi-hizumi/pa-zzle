@@ -1,6 +1,7 @@
+import { X } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { PlayRoundButton } from "@/components/PlayRoundButton";
 import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import { PEARL_LOOP_CROSS_INPUT_LABEL } from "@/games/pearl-loop/ui/input-labels";
 
@@ -18,13 +19,13 @@ export function PearlLoopCrossInputToggle({
   onToggle,
 }: PearlLoopCrossInputToggleProps) {
   return (
-    <PlayToolButton
+    <PlayRoundButton
+      icon={X}
+      accessibleName={PEARL_LOOP_CROSS_INPUT_LABEL}
       active={inputMode === "cross"}
       disabled={disabled}
       overlay={overlay}
       onClick={onToggle}
-    >
-      {PEARL_LOOP_CROSS_INPUT_LABEL}
-    </PlayToolButton>
+    />
   );
 }

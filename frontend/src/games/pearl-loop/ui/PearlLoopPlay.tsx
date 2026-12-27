@@ -162,13 +162,11 @@ export function PearlLoopPlay({
           style={{ width: `calc(${BOARD_WIDTH} / var(--board-width-ratio))` }}
         >
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
-          <div className="w-1/3 min-w-24">
-            <PearlLoopCrossInputToggle
-              inputMode={inputMode}
-              disabled={progress !== "playing"}
-              onToggle={onToggleCrossInput}
-            />
-          </div>
+          <PearlLoopCrossInputToggle
+            inputMode={inputMode}
+            disabled={progress !== "playing"}
+            onToggle={onToggleCrossInput}
+          />
         </footer>
         {progress === "clearing" && (
           <ClearSkipButton onSkip={onClearAnimationComplete} />
