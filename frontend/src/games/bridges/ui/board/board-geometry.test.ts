@@ -103,9 +103,9 @@ describe("getBridgeLineOffsets", () => {
 describe("findBoardTarget", () => {
   test.each([
     ["島の陸の中", { x: 0.7, y: 0.6 }, { kind: "island", island: 0 }],
-    ["島の陸の縁", { x: 0.9, y: 0.65 }, { kind: "island", island: 0 }],
+    ["島の陸のすぐ外", { x: 0.9, y: 0.65 }, { kind: "island", island: 0 }],
     [
-      "島の陸のすぐ外の、横の線の上",
+      "島を押せる範囲のすぐ外の、横の線の上",
       { x: 1.08, y: 0.5 },
       { kind: "edge", edge: 0 },
     ],
@@ -295,7 +295,7 @@ describe("誤操作が起きやすい形の当たり判定", () => {
     test.each([
       ["2島の真ん中", { x: 1.5, y: 0.5 }, { kind: "edge", edge: shortEdge }],
       [
-        "左の島の陸のすぐ外",
+        "左の島を押せる範囲のすぐ外",
         { x: 1.05, y: 0.5 },
         { kind: "edge", edge: shortEdge },
       ],
@@ -310,7 +310,7 @@ describe("誤操作が起きやすい形の当たり判定", () => {
         { kind: "edge", edge: shortEdge },
       ],
       [
-        "斜め隣の島の陸の上",
+        "斜め隣の島の陸のすぐ外",
         { x: 1.5, y: 1.1 },
         { kind: "island", island: diagonal },
       ],
