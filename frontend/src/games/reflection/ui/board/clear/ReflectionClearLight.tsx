@@ -28,9 +28,15 @@ const CLEAR_LIGHT_HOLD_MS = 700;
 const CLEAR_LIGHT_TOTAL_MS =
   CLEAR_LIGHT_SPREAD_MS + CLEAR_LIGHT_DRAW_MS + CLEAR_LIGHT_HOLD_MS;
 
+/**
+ * 伸ばす間だけ使う、破線の長さと間。
+ * 丸く曲がる線は、描かれる長さが `pathLength` の 1 とわずかにずれるので、1 より長くして端を欠けさせない。
+ */
+const LINE_DASH = 1.05;
+
 const lineKeyframes: Keyframe[] = [
-  { strokeDashoffset: 1 },
-  { strokeDashoffset: 0 },
+  { strokeDasharray: LINE_DASH, strokeDashoffset: LINE_DASH },
+  { strokeDasharray: LINE_DASH, strokeDashoffset: 0 },
 ];
 
 const CELL_LIGHT_MS = 120;
@@ -128,20 +134,18 @@ export function ReflectionClearLight({
         />
       ))}
       {children}
-      <g strokeDasharray="1 1">
-        {traces.map((traced, step) => (
-          <g
-            key={`${traced.entry.side}:${traced.entry.index}`}
-            data-clear-light-delay={step * getStaggerMs(traces.length)}
-          >
-            <ReflectionLaserPath
-              size={board.size}
-              {...traced}
-              endMarksShown={false}
-            />
-          </g>
-        ))}
-      </g>
+      {traces.map((traced, step) => (
+        <g
+          key={`${traced.entry.side}:${traced.entry.index}`}
+          data-clear-light-delay={step * getStaggerMs(traces.length)}
+        >
+          <ReflectionLaserPath
+            size={board.size}
+            {...traced}
+            endMarksShown={false}
+          />
+        </g>
+      ))}
     </g>
   );
 }
