@@ -6,7 +6,6 @@ import {
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
 import { listPearlLoopThreadDirections } from "@/games/pearl-loop/puzzle/loop";
-import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
 import { getCellCenter } from "@/games/pearl-loop/ui/board/board-geometry";
 import {
   getThreadPath,
@@ -15,7 +14,6 @@ import {
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const PEARL_PASS_MS = 180;
-const RIM_APPEAR_MS = 150;
 const THREAD_FADE_MS = 150;
 
 const pearlPassKeyframes: Keyframe[] = [
@@ -24,29 +22,21 @@ const pearlPassKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
 ];
 
-/** 縁取りを、真珠の下から広げて出す。 */
-const rimAppearKeyframes: Keyframe[] = [
-  { transform: "scale(0.79)" },
-  { transform: "scale(1)" },
-];
-
 type ShownBoard = {
   board: PearlLoopBoard;
   edgeStates: PearlLoopEdgeStates;
-  erasingEdges: readonly number[];
-  status: PearlLoopBoardStatus;
 };
 
-/** 盤面が変わった所に、真珠を通った・縁取りが付いた・糸が消えたことの、小さな動きを1つずつ添える。 */
+/** 盤面が変わった所に、真珠を通った・糸が消えたことの、小さな動きを1つずつ添える。 */
 export function useChangeResponse(
   figureRef: RefObject<SVGSVGElement | null>,
-  { board, edgeStates, erasingEdges, status }: ShownBoard,
+  { board, edgeStates }: ShownBoard,
 ): void {
-  const shownRef = useRef({ board, edgeStates, erasingEdges, status });
+  const shownRef = useRef({ board, edgeStates });
 
   useLayoutEffect(() => {
     const before = shownRef.current;
-    shownRef.current = { board, edgeStates, erasingEdges, status };
+    shownRef.current = { board, edgeStates };
     const figure = figureRef.current;
     if (
       figure === null ||
@@ -70,27 +60,19 @@ export function useChangeResponse(
       return listPearlLoopThreadDirections(board, states, cell).length === 2;
     }
 
-    for (const [cell, state] of status.pearlStates.entries()) {
-      if (state === null) {
-        continue;
-      }
+    for (const [cell, pearl] of board.pearls.entries()) {
       if (
-        before.edgeStates !== edgeStates &&
+        pearl !== null &&
         isPassed(edgeStates, cell) &&
         !isPassed(before.edgeStates, cell)
       ) {
         animate(`[data-pearl="${cell}"]`, pearlPassKeyframes, PEARL_PASS_MS);
       }
-      if (state !== "pending" && state !== before.status.pearlStates[cell]) {
-        animate(`[data-rim="${cell}"]`, rimAppearKeyframes, RIM_APPEAR_MS);
-      }
     }
 
     const vanished = before.edgeStates.reduce(
       (states, state, edge) =>
-        (state === "thread" || before.erasingEdges.includes(edge)) &&
-        edgeStates[edge] !== "thread" &&
-        !erasingEdges.includes(edge)
+        state === "thread" && edgeStates[edge] !== "thread"
           ? states.with(edge, "thread")
           : states,
       createEmptyPearlLoopEdgeStates(board),
@@ -111,5 +93,5 @@ export function useChangeResponse(
         easing: MOTION_EASING.exit,
       }).onfinish = () => line.remove();
     }
-  }, [board, edgeStates, erasingEdges, figureRef, status]);
+  }, [board, edgeStates, figureRef]);
 }

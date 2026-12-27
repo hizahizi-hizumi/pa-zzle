@@ -49,10 +49,7 @@ import {
   type LoopClearPlayback,
   playLoopClear,
 } from "@/games/loop-puzzle/ui/board/play-loop-clear";
-import {
-  type EdgeTap,
-  resolveTappedEdge,
-} from "@/games/loop-puzzle/ui/board/repeated-tap";
+import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleBoardProps = {

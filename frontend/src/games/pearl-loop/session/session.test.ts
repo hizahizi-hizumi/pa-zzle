@@ -4,18 +4,15 @@ import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-s
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import {
   beginPearlLoopSessionStroke,
-  cancelPearlLoopSessionStroke,
   canRestartPearlLoopSession,
   canUndoPearlLoopSession,
   createPearlLoopSession,
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
-  listPearlLoopErasingEdges,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
   restartPearlLoopSession,
-  tapPearlLoopSessionEdge,
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 
@@ -50,21 +47,21 @@ function trace(
   );
 }
 
-function tap(session: PearlLoopSession, edge: number): PearlLoopSession {
-  return tapPearlLoopSessionEdge(session, edge, operatedAt);
+function press(session: PearlLoopSession, edge: number): PearlLoopSession {
+  return cyclePearlLoopSessionEdge(session, edge, "forward", operatedAt);
 }
 
-describe("tapPearlLoopSessionEdge", () => {
-  test("空白の境目に×を付け、待ったで戻せるようにすること", () => {
-    const session = tap(initial, 1);
+describe("cyclePearlLoopSessionEdge", () => {
+  test("空白の境目に糸を引き、待ったで戻せるようにすること", () => {
+    const session = press(initial, 1);
     const canUndo = canUndoPearlLoopSession(session);
 
-    expect(session.puzzleState).toEqual(empty.with(1, "cross"));
+    expect(session.puzzleState).toEqual(empty.with(1, "thread"));
     expect(canUndo).toBe(true);
   });
 
   test("盤に無い境目では session をそのまま返すこと", () => {
-    const session = tap(initial, 12);
+    const session = press(initial, 12);
 
     expect(session).toBe(initial);
   });
@@ -75,20 +72,22 @@ describe("tapPearlLoopSessionEdge", () => {
       puzzleState: parsePearlLoopThreads(["┌─┐", "│╶┤", "└─┘"]),
     };
 
-    test("余った糸を押して消すと、操作した時刻でクリアにすること", () => {
-      const session = tap(drawn, 3);
+    test.each(["thread", "cross"] as const)(
+      "%s の間に余った糸を押して×にすると、操作した時刻でクリアにすること",
+      (inputMode) => {
+        const session = cyclePearlLoopSessionEdge(
+          drawn,
+          3,
+          "forward",
+          operatedAt,
+          inputMode,
+        );
 
-      expect(session.status).toBe("cleared");
-      expect(session.clearedAt).toBe(operatedAt);
-    });
-  });
-});
-
-describe("cyclePearlLoopSessionEdge", () => {
-  test("空白の境目に糸を引くこと", () => {
-    const session = cyclePearlLoopSessionEdge(initial, 1, operatedAt);
-
-    expect(session.puzzleState).toEqual(empty.with(1, "thread"));
+        expect(session.puzzleState[3]).toBe("cross");
+        expect(session.status).toBe("cleared");
+        expect(session.clearedAt).toBe(operatedAt);
+      },
+    );
   });
 
   describe("答えの輪が残り1本の場合", () => {
@@ -97,11 +96,7 @@ describe("cyclePearlLoopSessionEdge", () => {
     );
 
     test("最後の1本を引くとクリアにすること", () => {
-      const session = cyclePearlLoopSessionEdge(
-        lastThreadLeft,
-        lastEdge,
-        operatedAt,
-      );
+      const session = press(lastThreadLeft, lastEdge);
 
       expect(session.status).toBe("cleared");
     });
@@ -117,44 +112,26 @@ describe("movePearlLoopSessionStroke", () => {
     );
   });
 
-  test("引いた糸の上から新しい所へ出ると、消しかけた糸を戻して続きを引くこと", () => {
+  test("引いた糸の上をなぞっても、盤面を変えないこと", () => {
     const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1, 2]));
 
-    const states = [
-      trace(drawn, [1, 2]).puzzleState,
-      trace(drawn, [1, 2, 5]).puzzleState,
-    ];
+    const session = trace(drawn, [2, 1, 0]);
 
-    expect(states).toEqual([
-      empty.with(0, "thread"),
-      empty.with(0, "thread").with(1, "thread").with(8, "thread"),
-    ]);
+    expect(session.puzzleState).toBe(drawn.puzzleState);
   });
 
-  test("行き過ぎて新しい所へ出ても、1マス戻れば、また消すなぞりになること", () => {
-    const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1, 2]));
+  test("直前のマスへ戻ると、最後の1本だけをなぞる前に戻すこと", () => {
+    const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1]));
 
     const states = [
-      trace(drawn, [0, 1, 2, 5]).puzzleState,
       trace(drawn, [0, 1, 2, 5, 2]).puzzleState,
+      trace(drawn, [0, 1, 0]).puzzleState,
     ];
 
     expect(states).toEqual([
-      empty.with(0, "thread").with(1, "thread").with(8, "thread"),
-      empty,
+      empty.with(0, "thread").with(1, "thread"),
+      empty.with(0, "thread"),
     ]);
-  });
-
-  test("消すなぞりの間だけ、消している糸を求めること", () => {
-    const drawn = endPearlLoopSessionStroke(trace(initial, [0, 1, 2]));
-
-    const erasingEdges = [
-      trace(drawn, [0, 1]),
-      trace(drawn, [0, 1, 2, 5]),
-      endPearlLoopSessionStroke(trace(drawn, [0, 1])),
-    ].map(listPearlLoopErasingEdges);
-
-    expect(erasingEdges).toEqual([[0], [], []]);
   });
 
   test("なぞりを始めていないときは session をそのまま返すこと", () => {
@@ -194,37 +171,21 @@ describe("endPearlLoopSessionStroke", () => {
   });
 });
 
-describe("cancelPearlLoopSessionStroke", () => {
-  const tapped = tap(initial, 10);
-
-  test("なぞる前の盤面へ戻し、待ったの対象にしないこと", () => {
-    const session = cancelPearlLoopSessionStroke(trace(tapped, [0, 1, 2]));
-
-    expect(session).toEqual(tapped);
-  });
-
-  test("なぞっていないときは session をそのまま返すこと", () => {
-    const session = cancelPearlLoopSessionStroke(tapped);
-
-    expect(session).toBe(tapped);
-  });
-});
-
 describe("undoPearlLoopSession", () => {
-  const tapped = tap(initial, 10);
-  const traced = endPearlLoopSessionStroke(trace(tapped, [0, 1, 2, 5]));
+  const pressed = press(initial, 10);
+  const traced = endPearlLoopSessionStroke(trace(pressed, [0, 1, 2, 5]));
 
   test("1回のなぞりを1回で戻すこと", () => {
     const session = undoPearlLoopSession(traced);
 
-    expect(session.puzzleState).toEqual(tapped.puzzleState);
+    expect(session.puzzleState).toEqual(pressed.puzzleState);
     expect(session.undoCount).toBe(1);
   });
 
   test("指を離す前のなぞりも、なぞる前の盤面へ戻すこと", () => {
-    const session = undoPearlLoopSession(trace(tapped, [0, 1, 2]));
+    const session = undoPearlLoopSession(trace(pressed, [0, 1, 2]));
 
-    expect(session.puzzleState).toEqual(tapped.puzzleState);
+    expect(session.puzzleState).toEqual(pressed.puzzleState);
     expect(session.activeStroke).toBeNull();
   });
 
@@ -236,7 +197,7 @@ describe("undoPearlLoopSession", () => {
 });
 
 describe("restartPearlLoopSession", () => {
-  const played = undoPearlLoopSession(tap(tap(initial, 1), 2));
+  const played = undoPearlLoopSession(press(press(initial, 1), 2));
 
   test("何も引いていない盤面へ戻し、時間と計数を引き継ぐこと", () => {
     const session = restartPearlLoopSession(played);
@@ -264,7 +225,7 @@ describe("クリアした後の場合", () => {
   const cleared = trace(initial, loopCells);
 
   test.each([
-    ["境目を押す", (session: PearlLoopSession) => tap(session, 3)],
+    ["境目を押す", (session: PearlLoopSession) => press(session, 3)],
     [
       "なぞり始める",
       (session: PearlLoopSession) => beginPearlLoopSessionStroke(session, 0),
@@ -274,7 +235,6 @@ describe("クリアした後の場合", () => {
       (session: PearlLoopSession) =>
         movePearlLoopSessionStroke(session, 1, operatedAt),
     ],
-    ["なぞりを打ち切る", cancelPearlLoopSessionStroke],
     ["待った", undoPearlLoopSession],
     ["盤面を戻す", restartPearlLoopSession],
   ])("%s操作を受け付けないこと", (_, operate) => {

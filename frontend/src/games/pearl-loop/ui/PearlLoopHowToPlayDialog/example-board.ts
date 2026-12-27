@@ -8,9 +8,11 @@ import {
   isPearlLoopSolved,
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import {
   beginPearlLoopSessionStroke,
   createPearlLoopSession,
+  endPearlLoopSessionStroke,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
 } from "@/games/pearl-loop/session/session";
@@ -22,6 +24,7 @@ import type {
 export type PearlLoopExampleBoard = {
   definition: PearlLoopHowToPlayExample;
   session: PearlLoopSession;
+  inputMode: PearlLoopInputMode;
 };
 
 export type PearlLoopExampleJudgement = {
@@ -50,6 +53,7 @@ export function createPearlLoopExampleBoard(
       ...createPearlLoopSession({ board: definition.board }, 0),
       puzzleState: definition.edgeStates,
     },
+    inputMode: "thread",
   };
 }
 
@@ -65,11 +69,14 @@ function keepSolvedStartPlaying(
 
 export function operatePearlLoopExample(
   example: PearlLoopExampleBoard,
-  operate: (session: PearlLoopSession) => PearlLoopSession,
+  operate: (
+    session: PearlLoopSession,
+    inputMode: PearlLoopInputMode,
+  ) => PearlLoopSession,
 ): PearlLoopExampleBoard {
   const session = keepSolvedStartPlaying(
     example.definition,
-    operate(example.session),
+    operate(example.session, example.inputMode),
   );
   return { ...example, session };
 }
@@ -79,8 +86,8 @@ export function movePearlLoopExampleStroke(
   example: PearlLoopExampleBoard,
   cell: number,
 ): PearlLoopExampleBoard {
-  const moved = operatePearlLoopExample(example, (session) =>
-    movePearlLoopSessionStroke(session, cell, 0),
+  const moved = operatePearlLoopExample(example, (session, inputMode) =>
+    movePearlLoopSessionStroke(session, cell, 0, inputMode),
   );
   const interrupted =
     example.session.activeStroke !== null &&
@@ -93,11 +100,24 @@ export function movePearlLoopExampleStroke(
     : moved;
 }
 
+export function togglePearlLoopExampleCrossInput(
+  example: PearlLoopExampleBoard,
+): PearlLoopExampleBoard {
+  return {
+    ...operatePearlLoopExample(example, endPearlLoopSessionStroke),
+    inputMode: example.inputMode === "cross" ? "thread" : "cross",
+  };
+}
+
 export function isPearlLoopExampleChanged({
   definition,
   session,
+  inputMode,
 }: PearlLoopExampleBoard): boolean {
-  return !haveSamePearlLoopEdges(session.puzzleState, definition.edgeStates);
+  return (
+    inputMode !== "thread" ||
+    !haveSamePearlLoopEdges(session.puzzleState, definition.edgeStates)
+  );
 }
 
 export function findPearlLoopExampleHint({
