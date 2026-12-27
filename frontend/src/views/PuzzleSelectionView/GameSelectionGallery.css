@@ -1,5 +1,15 @@
 .game-selection {
   --selection-header-height: 32px;
+  /* 棚を上下の真ん中に置いたときの、棚の上の壁の高さ。 */
+  --shelf-top: calc(
+    (
+      100dvh -
+      env(safe-area-inset-top) -
+      env(safe-area-inset-bottom) -
+      var(--game-spine-height)
+    ) /
+    2
+  );
   --selection-ink: var(--brand-foreground);
   --selection-muted-ink: var(--brand-muted-foreground);
   display: flex;
@@ -50,8 +60,8 @@
 .game-selection__carousel-region {
   position: relative;
   flex: none;
-  /* 操作の行の下端は、画面の上端から30px。背表紙の上端を、問題選択の背表紙と同じ高さに置く。 */
-  margin-top: calc(var(--game-spine-top) - 30px);
+  /* 操作の行の下端は、画面の上端から30px。 */
+  margin-top: calc(var(--shelf-top) - 30px);
 }
 .game-selection__carousel {
   position: relative;
@@ -134,7 +144,7 @@
   top: 0;
   right: 0;
   left: 0;
-  height: calc(var(--game-spine-top) + env(safe-area-inset-top));
+  height: calc(30px + env(safe-area-inset-top));
   background: var(--brand-subtle);
   content: "";
 }
