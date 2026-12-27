@@ -8,9 +8,8 @@ import { cn } from "@/lib/utils";
 
 export const nanpureCellToneClassNames = {
   sameUnitAsSelected: playPartStyles.relatedFace,
-  /** 選んだマスはへこみで、同じ数字のマスはへこみの無い同じ色で見せる。 */
-  sameDigitAsSelected:
-    "bg-play-selected [--play-own-color:var(--play-own-on-selected)]",
+  /** 選んだマスは、同じ行と列の面が交わる所にあるので、同じ数字のマスと同じ色でも見分けられる。 */
+  sameDigitAsSelected: playPartStyles.selectedFace,
   selected: playPartStyles.selectedFace,
   clue: playPartStyles.given,
   entered: playPartStyles.own,

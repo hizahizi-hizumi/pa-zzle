@@ -22,16 +22,14 @@ export const playPartStyles = {
   memo: `${figure} font-medium text-play-memo fill-play-memo`,
   mark: `border-play-mark stroke-play-mark stroke-(length:--border-width-play-mark) fill-none ${figureOutline}`,
 
-  /** 隙間なく並ぶマスに使うので、へこみの外の光を隣のマスにかけない。 */
   selectedFace:
-    "bg-play-selected fill-play-selected shadow-recess-deep [--play-recess-rim:transparent] [--play-own-color:var(--play-own-on-selected)] [--play-memo:var(--play-own-on-selected)]",
+    "bg-play-selected fill-play-selected [--play-own-color:var(--play-own-on-selected)] [--play-memo:var(--play-own-on-selected)]",
   relatedFace: "bg-play-related fill-play-related",
   wrongFace: "bg-play-wrong fill-play-wrong",
   onFilledFace: `${figure} font-semibold text-play-touch fill-play-touch`,
 
   slot: "bg-play-recess shadow-recess",
   hollow: "bg-play-recess shadow-recess-deep",
-  pressedFace: "bg-play-line text-play-touch shadow-recess-ink",
 } as const;
 
 /** 大きい数字は同じ字の太さでも線が太く見えるので、`given`・`own` の後に重ねて、小さい数字と線の太さをそろえる。 */
