@@ -31,7 +31,7 @@ type SwipeHintProps = {
   blocked: boolean;
 };
 
-/** 明るい氷の上で枠と矢印が1つの手がかりに見えるよう、共通の ground="light" の枠と同じ色を使う。 */
+/** 氷の上で枠と矢印が1つの手がかりに見えるよう、共通の ground="light" の枠と同じ色を使う。 */
 const ARROW_COLOR = "rgba(0, 0, 0, 0.7)";
 
 const ARROW_START = 0.5;

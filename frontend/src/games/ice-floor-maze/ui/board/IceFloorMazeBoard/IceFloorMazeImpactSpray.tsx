@@ -17,7 +17,7 @@ type IceFloorMazeImpactSprayProps = {
 };
 
 const SPRAY_DURATION_MS = 420;
-/** 明るい氷や雪の上でも、かけらを見分けられるようにする。 */
+/** 白い雪の上でも、かけらを見分けられるようにする。 */
 const CHIP_EDGE_WIDTH = 0.022;
 const FLASH_DURATION_MS = 180;
 const FLASH_HALF_LENGTH = 0.34;

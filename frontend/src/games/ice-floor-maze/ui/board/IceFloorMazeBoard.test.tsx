@@ -426,23 +426,14 @@ describe("IceFloorMazeBoard", () => {
       );
     });
 
-    test("氷を、描くマスと、囲まれた盤面の外の形に沿わせること", () => {
-      const ice = screen
+    test("囲まれた盤面の外だけを岩で埋めること", () => {
+      const rocks = screen
         .getByRole("img", { name: "盤面" })
-        .querySelector("[data-ice]");
+        .querySelector("[data-rock-mass]");
 
-      const iceCells = ice?.getAttribute("d")?.match(/M\d+ \d+/g);
+      const rockCells = rocks?.getAttribute("d")?.match(/M\d+ \d+h1v1h-1Z/g);
 
-      expect(iceCells).toEqual([
-        "M1 0",
-        "M2 0",
-        "M0 1",
-        "M2 1",
-        "M0 2",
-        "M1 2",
-        "M2 2",
-        "M1 1",
-      ]);
+      expect(rockCells).toEqual(["M1 1h1v1h-1Z"]);
     });
   });
 

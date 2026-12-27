@@ -1,5 +1,9 @@
 import type { IceFloorMazePoint } from "@/games/ice-floor-maze/ui/board/board-geometry";
-import { roundIceFloorMazeCoordinate } from "@/games/ice-floor-maze/ui/board/path-coordinate";
+
+/** パスの文字列を短く保つため、座標を丸める。 */
+function roundIceFloorMazeCoordinate(value: number): number {
+  return Math.round(value * 1000) / 1000;
+}
 
 /** 各形の座標もマスの左上を原点とし、1マスを1単位とする。 */
 

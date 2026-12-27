@@ -7,11 +7,8 @@ import {
   type IceFloorMazePoint,
 } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import {
-  createIceFloorMazeDrawnCellPath,
-  createIceFloorMazeEdgePath,
-  createIceFloorMazeEnclosedOutsidePath,
+  createIceFloorMazeCellPath,
   createIceFloorMazeJointPath,
-  listIceFloorMazeEnclosedOutsideCells,
 } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
@@ -39,22 +36,20 @@ function getIceFloorMazeIceLightRadius(
 
 export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
   const iceClipId = `ifm${useId().replace(/[^a-zA-Z0-9]/g, "")}-ice-clip`;
-  const palette = iceFloorMazeTone;
-  // 盤面に囲まれた盤面の外には岩場が載るので、その下も氷の面にする。
-  const enclosed = listIceFloorMazeEnclosedOutsideCells(board);
-  const icePath =
-    createIceFloorMazeDrawnCellPath(board) +
-    createIceFloorMazeEnclosedOutsidePath(board, enclosed);
   const lightCenter = light && getIceFloorMazeCellCenter(board, light.goal);
 
   return (
     <>
-      <path data-ice="" d={icePath} fill={palette.ice} />
       {light && lightCenter && (
         <>
           <defs>
             <clipPath id={iceClipId}>
-              <path d={icePath} />
+              <path
+                d={createIceFloorMazeCellPath(
+                  board,
+                  (cellIndex) => board.cells[cellIndex] !== "outside",
+                )}
+              />
             </clipPath>
           </defs>
           <g clipPath={`url(#${iceClipId})`}>
@@ -64,7 +59,7 @@ export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
               cx={lightCenter.x}
               cy={lightCenter.y}
               r={getIceFloorMazeIceLightRadius(board, lightCenter)}
-              fill={palette.iceLight}
+              fill={iceFloorMazeTone.iceLight}
               opacity={0}
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
             />
@@ -76,24 +71,5 @@ export function IceFloorMazeGround({ board, light }: IceFloorMazeGroundProps) {
         className={playPartStyles.rule}
       />
     </>
-  );
-}
-
-type IceFloorMazeWallProps = {
-  board: IceFloorMazeBoard;
-};
-
-/** 駒が止まる壁。欠けたマスの縁も同じ線で囲む。端のマスの面に線が隠れないよう、マスの上に描く。 */
-export function IceFloorMazeWall({ board }: IceFloorMazeWallProps) {
-  return (
-    <path
-      data-wall=""
-      d={createIceFloorMazeEdgePath(
-        board,
-        listIceFloorMazeEnclosedOutsideCells(board),
-      )}
-      strokeLinecap="square"
-      className={playPartStyles.barrier}
-    />
   );
 }

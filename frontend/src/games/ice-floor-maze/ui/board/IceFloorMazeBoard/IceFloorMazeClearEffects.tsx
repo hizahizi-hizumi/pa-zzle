@@ -2,7 +2,7 @@ import type { Ref } from "react";
 
 import type { IceFloorMazeBoard } from "@/games/ice-floor-maze/puzzle/board";
 import { getIceFloorMazeCellCenter } from "@/games/ice-floor-maze/ui/board/board-geometry";
-import { iceFloorMazeGoalRing } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard/IceFloorMazeGoalBurst";
+import { iceFloorMazeGoalRing } from "@/games/ice-floor-maze/ui/board/IceFloorMazeGoalMark";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 import { MOTION_EASING } from "@/lib/motion";
 
@@ -41,7 +41,7 @@ export function IceFloorMazeClearEffects({
             data-clear-ring=""
             r={iceFloorMazeGoalRing.radius}
             fill="none"
-            stroke={iceFloorMazeTone.piece}
+            stroke={iceFloorMazeTone.goal}
             strokeWidth={iceFloorMazeGoalRing.width}
             opacity={0}
             style={{ transformBox: "fill-box", transformOrigin: "center" }}
