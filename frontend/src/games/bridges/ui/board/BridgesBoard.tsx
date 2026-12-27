@@ -205,7 +205,7 @@ export function BridgesBoard({
   const compact =
     boardWidth !== null && boardWidth / view.width < COMPACT_CELL_PX;
   const network = getBridgesNetwork(board);
-  // 島の陸の輪郭まで指の入力範囲で覆う。
+  // 島を押せる範囲まで指の入力範囲で覆う。
   const islandScrollLockSize = `${Math.max(
     TOUCH_TARGET_MIN_PX,
     boardWidth === null ? 0 : (boardWidth / view.width) * ISLAND_HIT_RADIUS * 2,
@@ -703,13 +703,7 @@ export function BridgesBoard({
         compact={compact}
       />
       {(cues.length > 0 || spotlight !== null) && (
-        <BridgesBoardCues
-          view={view}
-          bridges={bridges}
-          cues={cues}
-          spotlight={spotlight}
-          compact={compact}
-        />
+        <BridgesBoardCues view={view} cues={cues} spotlight={spotlight} />
       )}
       {touchScrollLock === "islands" && !interactionDisabled
         ? board.islands.map((island, index) => {
