@@ -129,7 +129,7 @@ export function ParkingJamTutorialBoardFocus({
             className="absolute -inset-px"
           />
         )}
-        {/* 車は、縁に重ねる線まで覆いから出す。 */}
+        {/* 車と壁は、縁からはみ出す線や印まで覆いから出す。 */}
         {listSpotlightPlacements(board, spotlights).map(
           ({ key, name, shape }) => (
             <span
@@ -142,7 +142,7 @@ export function ParkingJamTutorialBoardFocus({
                 active
                 className={cn(
                   "rounded-[inherit]",
-                  name.startsWith("vehicle-") ? "-inset-0.75" : "inset-0",
+                  name.startsWith("fixed-area-") ? "inset-0" : "-inset-0.75",
                 )}
               />
             </span>
