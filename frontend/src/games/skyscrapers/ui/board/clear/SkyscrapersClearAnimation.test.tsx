@@ -4,7 +4,7 @@ import { BuildingBlock } from "@/games/skyscrapers/ui/board/BuildingBlock";
 import {
   _private,
   getClearFinishOffsetMs,
-  getClearFloorOffsetMs,
+  getClearStepOffsetMs,
   SkyscrapersClearAnimation,
 } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 
@@ -39,12 +39,8 @@ describe("SkyscrapersClearAnimation", () => {
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       render(
-        <SkyscrapersClearAnimation
-          active
-          floorCount={3}
-          onComplete={onComplete}
-        >
-          <span data-clear-part="floor" data-clear-step={0} />
+        <SkyscrapersClearAnimation active citySize={3} onComplete={onComplete}>
+          <span data-clear-part="lot" data-clear-step={0} />
         </SkyscrapersClearAnimation>,
       );
     });
@@ -72,7 +68,7 @@ describe("SkyscrapersClearAnimation", () => {
     });
   });
 
-  describe("いちばん高いビルが3階の街の、2階建てのビルの場合", () => {
+  describe("いちばん高いビルが高さ3の街の、高さ2のビルの場合", () => {
     const started: { part: string | null; delay: number | undefined }[] = [];
 
     beforeEach(() => {
@@ -90,14 +86,11 @@ describe("SkyscrapersClearAnimation", () => {
       };
     });
 
-    test("下の階から順に明るくし、屋上を仕上げの和音と同じ瞬間に明るくすること", () => {
+    test("マスを低いビルから数えた順番に明るくし、屋上を仕上げの和音と同じ瞬間に光らせること", () => {
       render(
-        <SkyscrapersClearAnimation
-          active
-          floorCount={3}
-          onComplete={onComplete}
-        >
+        <SkyscrapersClearAnimation active citySize={3} onComplete={onComplete}>
           <svg aria-hidden="true">
+            <rect data-clear-part="lot" data-clear-step={1} />
             <BuildingBlock size={3} height={2} light="completed" />
           </svg>
         </SkyscrapersClearAnimation>,
@@ -105,8 +98,7 @@ describe("SkyscrapersClearAnimation", () => {
       const animations = started;
 
       expect(animations).toEqual([
-        { part: "floor", delay: getClearFloorOffsetMs(0) },
-        { part: "floor", delay: getClearFloorOffsetMs(1) },
+        { part: "lot", delay: getClearStepOffsetMs(1) },
         { part: "roof", delay: getClearFinishOffsetMs(3) },
       ]);
     });
@@ -117,10 +109,10 @@ describe("SkyscrapersClearAnimation", () => {
       render(
         <SkyscrapersClearAnimation
           active={false}
-          floorCount={3}
+          citySize={3}
           onComplete={onComplete}
         >
-          <span data-clear-part="floor" data-clear-step={0} />
+          <span data-clear-part="lot" data-clear-step={0} />
         </SkyscrapersClearAnimation>,
       );
     });

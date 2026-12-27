@@ -17,43 +17,39 @@ function listHeights(size: number): number[] {
   return Array.from({ length: size }, (_, index) => index + 1);
 }
 
+/** 影の `d` は、四角を右下へ動かした形の並び。それぞれの右下の角の位置を返す。 */
+function listShadowEnds(size: number, height: number): number[] {
+  const { shadow } = getBuildingGeometry(size, height);
+  return Array.from(
+    shadow.matchAll(/M(\S+) \S+h(\S+)l(\S+)/g),
+    ([, start, side, reach]) => Number(start) + Number(side) + Number(reach),
+  );
+}
+
 describe("getBuildingGeometry", () => {
   test.each(sizes)(
-    "一辺 %s の街で、どの高さのビルも、空き地の内側に収めること",
+    "一辺 %s の街で、高いビルほど影を長くし、自分のマスの中に収めること",
     (size) => {
-      const coordinates = listHeights(size).flatMap((height) => {
-        const { silhouette } = getBuildingGeometry(size, height);
-        return silhouette.flat();
-      });
+      const reaches = listHeights(size).map((height) =>
+        Math.max(...listShadowEnds(size, height)),
+      );
 
-      expect(Math.min(...coordinates)).toBeGreaterThanOrEqual(INNER_START);
-      expect(Math.max(...coordinates)).toBeLessThanOrEqual(INNER_END);
+      expect(reaches).toEqual(reaches.toSorted((left, right) => left - right));
+      expect(new Set(reaches).size).toBe(size);
+      expect(Math.max(...reaches)).toBeLessThanOrEqual(LOT_UNITS);
     },
   );
 
   test.each(sizes)(
-    "一辺 %s の街で、屋上の数字を屋根の奥と手前の辺から同じだけ離すこと",
+    "一辺 %s の街で、いちばん高いビルの影にだけ塔を付けること",
     (size) => {
-      const gaps = listHeights(size).map((height) => {
-        const { roof, wall, label } = getBuildingGeometry(size, height);
-        const digitTop = label.baseline - label.fontSize * DIGIT_HEIGHT_RATIO;
-        return { back: digitTop - roof[1]![1], front: wall.y - label.baseline };
-      });
+      const tierCounts = listHeights(size).map(
+        (height) => listShadowEnds(size, height).length,
+      );
 
-      for (const { back, front } of gaps) {
-        expect(back).toBeGreaterThan(2);
-        expect(back).toBeCloseTo(front);
-      }
+      expect(tierCounts).toEqual([1, ...Array(size - 2).fill(2), 3]);
     },
   );
-
-  test("階を高さの数だけ、壁いっぱいに下から積むこと", () => {
-    const { wall, floors } = getBuildingGeometry(7, 3);
-
-    expect(floors).toHaveLength(3);
-    expect(floors[0]?.y).toBeGreaterThan(floors[2]?.y ?? 0);
-    expect(floors[2]?.y).toBeCloseTo(wall.y);
-  });
 });
 
 describe("getMemoPlace", () => {
