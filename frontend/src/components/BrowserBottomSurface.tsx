@@ -11,6 +11,7 @@ export function BrowserBottomSurface({
   return (
     <div
       aria-hidden="true"
+      data-browser-edge="bottom"
       // WebKitの採色は10px以下の面を除くので、通常の余白3単位（12px）を確保する。
       className={cn(
         "pointer-events-none sticky bottom-0 z-20 h-3 shrink-0 bg-[var(--browser-surface-bottom,var(--browser-surface,var(--background)))]",

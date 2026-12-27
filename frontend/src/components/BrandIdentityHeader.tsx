@@ -34,6 +34,7 @@ export function BrandIdentityHeader({
 
   return (
     <header
+      data-browser-edge="top"
       // ブラウザの採色に上端の面を残すため、プレイ・結果では固定する。
       className={cn(
         brandIdentityHeaderClassNames[size],

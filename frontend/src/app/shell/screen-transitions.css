@@ -441,6 +441,43 @@
   }
 }
 
+/*
+ * 時計の並ぶ帯など、ブラウザが画面の上端と下端から色を読んで塗る所の色も、画面の端が次の画面に替わる間に替える。
+ * 行き来の始めに替えると、まだ見えている前の画面とつながらない。
+ */
+:root[data-screen-arrived] [data-browser-edge="top"] {
+  animation: screen-edge-top 0ms linear both;
+}
+:root[data-screen-arrived] [data-browser-edge="bottom"] {
+  animation: screen-edge-bottom 0ms linear both;
+}
+/* 広がる画面が、画面の端に届く間。 */
+:root[data-screen-transition="enter-piece"][data-screen-arrived]
+[data-browser-edge],
+:root[data-screen-transition="open"][data-screen-arrived] [data-browser-edge] {
+  animation-duration: calc(var(--screen-transition-enter-piece) * 0.25);
+  animation-delay: calc(var(--screen-transition-enter-piece) * 0.75);
+}
+/* 解いた画面が、画面の端から離れる間。 */
+:root[data-screen-transition="settle"][data-screen-arrived]
+[data-browser-edge] {
+  animation-duration: calc(var(--screen-transition-settle) * 0.3);
+}
+/* 遷移元が消える間。 */
+:root[data-screen-transition="close"][data-screen-arrived] [data-browser-edge] {
+  animation-duration: calc(var(--screen-transition-close) * 0.4);
+}
+@keyframes screen-edge-top {
+  from {
+    background-color: var(--browser-surface-previous);
+  }
+}
+@keyframes screen-edge-bottom {
+  from {
+    background-color: var(--browser-surface-bottom-previous);
+  }
+}
+
 @keyframes screen-fade-in {
   from {
     opacity: 0;

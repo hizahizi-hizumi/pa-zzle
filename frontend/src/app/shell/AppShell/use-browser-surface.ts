@@ -1,6 +1,10 @@
 import { useEffect } from "react";
 
 import { readCssColorRgba } from "@/lib/css-color";
+import {
+  afterScreenTransition,
+  isScreenTransitionRunning,
+} from "@/lib/screen-transition";
 
 /** CSS の色を、theme-color として Safari でも扱える sRGB にする（背景のトークンには OKLCH もある）。 */
 function toSrgb(color: string): string | null {
@@ -31,6 +35,26 @@ export function useBrowserSurface() {
       meta.name = "theme-color";
       document.head.append(meta);
     }
+    let settledColors: { top: string; bottom: string } | null = null;
+    let followingFrame: number | null = null;
+    let cancelSettling: (() => void) | null = null;
+
+    function stopFollowing() {
+      if (followingFrame !== null) cancelAnimationFrame(followingFrame);
+      followingFrame = null;
+    }
+
+    // theme-color は CSS で動かせないので、行き来の間は、上端の帯の動いている色を写す。
+    function followTopEdge() {
+      followingFrame = requestAnimationFrame(() => {
+        const edges = document.querySelectorAll('[data-browser-edge="top"]');
+        const edge = edges[edges.length - 1];
+        const color = edge && toSrgb(getComputedStyle(edge).backgroundColor);
+        if (color && meta.content !== color) meta.content = color;
+        followTopEdge();
+      });
+    }
+
     function update() {
       const surfaces = document.querySelectorAll<HTMLElement>(
         "[data-browser-surface]",
@@ -49,21 +73,46 @@ export function useBrowserSurface() {
         .getPropertyValue("--browser-bottom-paint")
         .trim();
       const bottomColor = (declaredBottom && toSrgb(declaredBottom)) || color;
-      if (meta.content !== color) meta.content = color;
+      if (!isScreenTransitionRunning() || settledColors === null) {
+        settledColors = { top: color, bottom: bottomColor };
+        if (meta.content !== color) meta.content = color;
+      } else if (cancelSettling === null) {
+        if (meta.content !== settledColors.top)
+          meta.content = settledColors.top;
+        // 着いた画面が続けて次の行き来を始めることがあるので、その前に着いた画面の色を確定する。
+        cancelSettling = afterScreenTransition(() => {
+          cancelSettling = null;
+          stopFollowing();
+          update();
+        });
+        followTopEdge();
+      }
       if (root.style.backgroundColor !== color)
         root.style.backgroundColor = color;
       if (document.body.style.backgroundColor !== color)
         document.body.style.backgroundColor = color;
       root.style.setProperty("--browser-surface", color);
       root.style.setProperty("--browser-surface-bottom", bottomColor);
+      root.style.setProperty("--browser-surface-previous", settledColors.top);
+      root.style.setProperty(
+        "--browser-surface-bottom-previous",
+        settledColors.bottom,
+      );
     }
 
     const observer = new MutationObserver(update);
     observer.observe(document.body, { childList: true, subtree: true });
-    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "data-screen-transition"],
+    });
     update();
     return () => {
       observer.disconnect();
+      cancelSettling?.();
+      stopFollowing();
+      root.style.removeProperty("--browser-surface-previous");
+      root.style.removeProperty("--browser-surface-bottom-previous");
       root.style.backgroundColor = previousBackground;
       document.body.style.backgroundColor = previousBodyBackground;
       if (previousSurface)
