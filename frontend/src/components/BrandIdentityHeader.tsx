@@ -39,8 +39,9 @@ export function BrandIdentityHeader({
         brandIdentityHeaderClassNames[size],
         "bg-[var(--browser-surface,var(--background))]",
         pinned && "sticky top-0 z-20",
-        // 採色は計算後の背景色を読むので、地を見せるときも背景色は残し、文字の形に切り抜いて描かない。
-        seeThrough && "bg-clip-text",
+        // 採色は、上端で最も手前にある面の計算後の背景色を読む。地を見せるときも背景色は残し、文字の形に切り抜いて描かない。
+        // 斜めの明暗（`PlayGroundOverlay`）の下に隠れると、前の画面の色が残るので、それより手前に置く。
+        seeThrough && "z-50 bg-clip-text",
       )}
     >
       {linkToHome ? (
