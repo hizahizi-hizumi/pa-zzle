@@ -98,7 +98,6 @@ export function LightUpPlay({
         <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
           <LightUpClearAnimation
             active={progress === "clearing"}
-            stepCount={clearStepCount}
             onComplete={onClearAnimationComplete}
           >
             <LightUpBoard

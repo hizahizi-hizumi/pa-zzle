@@ -173,7 +173,7 @@ export function LightUpHowToPlayDialog({
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
-        <div className={`contents ${lightUpExampleCellClassName}`}>
+        <div className={`space-y-12 ${lightUpExampleCellClassName}`}>
           <HowToPlayRule
             text="カメラは/上下左右の床を/壁か/盤面の端まで/映します。"
             arrangement="stacked"
@@ -195,7 +195,7 @@ export function LightUpHowToPlayDialog({
         </div>
       }
       operations={
-        <div className={`contents ${lightUpExampleCellClassName}`}>
+        <div className={`space-y-16 ${lightUpExampleCellClassName}`}>
           <HowToPlaySection title="置き方">
             <li>
               <HowToPlayRule

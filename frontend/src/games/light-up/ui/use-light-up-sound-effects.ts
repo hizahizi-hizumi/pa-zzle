@@ -6,7 +6,7 @@ import markPlacedSoundUrl from "@/games/light-up/assets/sounds/mark-placed.flac"
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import {
   CLEAR_STEP_PEAK_MS,
-  getClearFinishOffsetMs,
+  getClearChordOffsetMs,
   getClearStepOffsetMs,
 } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import type { GameProgress } from "@/games/play";
@@ -66,7 +66,7 @@ export function useLightUpSoundEffects(
           playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
         });
       }
-      playClearChord(getClearFinishOffsetMs(clearStepCount));
+      playClearChord(getClearChordOffsetMs(clearStepCount));
     },
     {
       // 動きを減らす設定では、映し終えた盤面をそのまま見せるので、その姿に和音だけを添える。
