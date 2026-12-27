@@ -10,7 +10,7 @@ const groundStyle = { width: "100cqw" } satisfies CSSProperties;
 export function GoalGround({ children }: GoalGroundProps) {
   return (
     <div
-      className="relative flex justify-center overflow-hidden bg-play-ground p-2"
+      className="flex justify-center overflow-hidden p-2"
       style={groundStyle}
     >
       {children}

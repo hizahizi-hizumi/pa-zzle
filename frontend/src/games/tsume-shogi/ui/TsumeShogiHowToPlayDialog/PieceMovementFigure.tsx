@@ -76,7 +76,7 @@ export function PieceMovementFigure({ type }: PieceMovementFigureProps) {
       <svg
         viewBox={`0 0 ${extent} ${extent}`}
         aria-hidden="true"
-        className="size-28 bg-play-ground"
+        className="size-28"
       >
         {Array.from({ length: gridSize - 1 }, (_, index) => {
           const offset = (index + 1) * cellSize;

@@ -42,12 +42,7 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div
-          role="img"
-          aria-label="ゴールの盤面"
-          inert
-          className="bg-play-ground p-4"
-        >
+        <div role="img" aria-label="ゴールの盤面" inert className="p-4">
           <div {...figureBoardAttributes} className={goalBoardClassName}>
             <FormulaBoard
               label="ゴールの式"

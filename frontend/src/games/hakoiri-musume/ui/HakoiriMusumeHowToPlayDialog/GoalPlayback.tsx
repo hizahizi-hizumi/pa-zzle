@@ -134,7 +134,7 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="relative overflow-hidden bg-play-ground"
+            className="overflow-hidden"
             style={goalGroundStyle}
           >
             <HowToPlayBoard

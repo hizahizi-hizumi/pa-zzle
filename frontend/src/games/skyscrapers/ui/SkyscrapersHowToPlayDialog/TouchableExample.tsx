@@ -204,7 +204,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
     <ExampleKeyArea onCommand={handleKeyCommand} onArrowKey={handleArrowKey}>
       <div
         {...scene}
-        className="flex max-w-full flex-col items-end gap-4 bg-play-ground p-2"
+        className="flex max-w-full flex-col items-end gap-4 p-2"
         style={{
           ...scene.style,
           width: exampleGroundWidth,

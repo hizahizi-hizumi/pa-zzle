@@ -76,6 +76,7 @@ export function GamePlayFrame<Result>({
       >
         <div className="size-full bg-play-ground" />
       </div>
+      <PlayGroundOverlay />
       <BrandIdentityHeader pinned seeThrough />
       <div
         className={cn(
@@ -106,7 +107,6 @@ export function GamePlayFrame<Result>({
         })}
         {children}
       </div>
-      <PlayGroundOverlay />
       <BrowserBottomSurface seeThrough />
     </section>
   );

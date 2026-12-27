@@ -81,7 +81,7 @@ export function GoalPlayback() {
           {...scene}
           role="img"
           aria-label="ゴールの盤面"
-          className="aspect-square bg-play-ground p-2"
+          className="aspect-square p-2"
           style={{ ...scene.style, width: goalBoardWidth }}
         >
           <div aria-hidden="true" inert className="size-full">

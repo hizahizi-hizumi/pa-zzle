@@ -6,9 +6,7 @@ import {
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
-const { getContrastRatio, getContrastRatioAcrossSplit } = createPlayColorMeter(
-  waterSortGroundDesign,
-);
+const { getContrastRatio } = createPlayColorMeter(waterSortGroundDesign);
 
 const reagentIndexes = Array.from({ length: 12 }, (_, index) => index);
 
@@ -33,22 +31,14 @@ describe("getReagentColor", () => {
     ["二本線とひし形", 6, 3],
     ["十字と砂時計", 4, 9],
     ["逆三角と輪", 8, 5],
-  ] as const)(
-    "同じ色みの%sの液を、斜めの境目をまたいでも見分けられる濃さにすること",
-    (_, pale, deep) => {
-      const sameSide = getContrastRatio(
-        getReagentColor(deep),
-        getReagentColor(pale),
-      );
-      const acrossSplit = getContrastRatioAcrossSplit(
-        getReagentColor(deep),
-        getReagentColor(pale),
-      );
+  ] as const)("同じ色みの%sの液を、濃さで見分けられること", (_, pale, deep) => {
+    const ratio = getContrastRatio(
+      getReagentColor(deep),
+      getReagentColor(pale),
+    );
 
-      expect(sameSide).toBeGreaterThanOrEqual(1.27);
-      expect(acrossSplit).toBeGreaterThanOrEqual(1.1);
-    },
-  );
+    expect(ratio).toBeGreaterThanOrEqual(1.27);
+  });
 });
 
 describe("getReagentStreamColor", () => {

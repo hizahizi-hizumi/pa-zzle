@@ -108,7 +108,7 @@ export function GoalPlayback() {
       board={
         <div
           {...getPlaySceneAttributes(fleetPuzzleGroundDesign)}
-          className="bg-play-ground p-2"
+          className="p-2"
         >
           <FleetPuzzleClearAnimation
             active={celebrating}

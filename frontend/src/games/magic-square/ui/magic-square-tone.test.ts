@@ -22,9 +22,7 @@ describe("魔方陣の色", () => {
   });
 
   test("選んだ列の面を、背景の濃い側の何も無いマスと見分けられること", () => {
-    expect(getContrastRatioAcrossSplit(related, ground)).toBeGreaterThanOrEqual(
-      1.1,
-    );
+    expect(getContrastRatioAcrossSplit(related)).toBeGreaterThanOrEqual(1.1);
   });
 
   test.each([

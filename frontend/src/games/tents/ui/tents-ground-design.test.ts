@@ -37,7 +37,7 @@ describe("盤面の色", () => {
   );
 
   test("境目の明るい側の張れないマスと、濃い側の空き地を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(closedCell, ground);
+    const ratio = getContrastRatioAcrossSplit(closedCell);
 
     expect(ratio).toBeGreaterThanOrEqual(1.1);
   });

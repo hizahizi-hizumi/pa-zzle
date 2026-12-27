@@ -5,8 +5,7 @@ import {
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
-const { getContrastRatio, getContrastRatioAcrossSplit } =
-  createPlayColorMeter(lightUpGroundDesign);
+const { getContrastRatio } = createPlayColorMeter(lightUpGroundDesign);
 
 const colors = {
   ...blueprintColors,
@@ -55,15 +54,6 @@ describe("blueprintColors", () => {
       expect(ratio).toBeGreaterThanOrEqual(minimum);
     },
   );
-
-  test("斜めの境目の濃い側の映っている床と、明るい側の死角を見分けられること", () => {
-    const ratio = getContrastRatioAcrossSplit(
-      colors["blind-floor"],
-      colors["covered-floor"],
-    );
-
-    expect(ratio).toBeGreaterThanOrEqual(1.1);
-  });
 });
 
 describe("blueprintColorStyle", () => {

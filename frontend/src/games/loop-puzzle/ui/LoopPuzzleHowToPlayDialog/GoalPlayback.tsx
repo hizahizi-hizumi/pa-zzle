@@ -57,10 +57,7 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div
-          className="bg-play-ground"
-          style={{ padding: GOAL_PANEL_PADDING_PX }}
-        >
+        <div style={{ padding: GOAL_PANEL_PADDING_PX }}>
           <HowToPlayFigure
             figure={figure}
             size="goal"

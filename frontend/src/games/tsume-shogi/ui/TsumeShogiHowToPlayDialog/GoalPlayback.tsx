@@ -152,7 +152,7 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="bg-play-ground p-(--tsume-shogi-goal-padding)"
+            className="p-(--tsume-shogi-goal-padding)"
           >
             <div inert className="inline-flex flex-col gap-1">
               <TsumeShogiClearAnimation

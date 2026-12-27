@@ -219,14 +219,19 @@ describe("TutorialFocusScrim", () => {
       renderScrim(true);
     });
 
-    test("重なった所を二重に薄めないよう、範囲をつないだ1つの形で薄めること", () => {
-      const washes = Array.from(
-        document.querySelectorAll("svg[data-tutorial-focus-scrim] > path"),
-      ).map((path) => path.getAttribute("d"));
+    test("重なった所を二重に薄めないよう、範囲をまとめて1回だけ薄めること", () => {
+      const washes = document.querySelectorAll(
+        "svg[data-tutorial-focus-scrim] > [mask]",
+      );
+      const areas = getMaskPaths("white");
 
-      expect(washes).toEqual([
-        "M0,0 H60 A0,0 0 0 1 60,0 V100 A0,0 0 0 1 60,100 H0 A0,0 0 0 1 0,100 V0 A0,0 0 0 1 0,0 Z M40,0 H100 A0,0 0 0 1 100,0 V100 A0,0 0 0 1 100,100 H40 A0,0 0 0 1 40,100 V0 A0,0 0 0 1 40,0 Z",
-      ]);
+      expect({ washCount: washes.length, areas }).toEqual({
+        washCount: 1,
+        areas: [
+          "M0,0 H60 A0,0 0 0 1 60,0 V100 A0,0 0 0 1 60,100 H0 A0,0 0 0 1 0,100 V0 A0,0 0 0 1 0,0 Z",
+          "M40,0 H100 A0,0 0 0 1 100,0 V100 A0,0 0 0 1 100,100 H40 A0,0 0 0 1 40,100 V0 A0,0 0 0 1 40,0 Z",
+        ],
+      });
     });
   });
 

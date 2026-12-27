@@ -121,10 +121,7 @@ describe("cityColors", () => {
 });
 
 test("境目の明るい側の隠れたビルのマスと、濃い側の空き地を見分けられること", () => {
-  const ratio = getContrastRatioAcrossSplit(
-    cityColors["hidden-lot"],
-    "var(--play-ground-color)",
-  );
+  const ratio = getContrastRatioAcrossSplit(cityColors["hidden-lot"]);
 
   expect(ratio).toBeGreaterThanOrEqual(1.1);
 });

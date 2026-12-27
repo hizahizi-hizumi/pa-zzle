@@ -159,7 +159,6 @@ export function GoalPlayback() {
           <div
             role="img"
             aria-label="ゴールの盤面"
-            className="bg-play-ground"
             style={{ padding: GOAL_SURFACE_PADDING_PX }}
           >
             <div

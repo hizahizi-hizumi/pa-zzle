@@ -130,7 +130,7 @@ export function ExampleBoard({
     <div
       {...playScene}
       className={cn(
-        "relative shrink-0 overflow-hidden bg-play-ground",
+        "relative shrink-0 overflow-hidden",
         bridgesFigureCellClassName,
       )}
       style={{ ...playScene.style, ...getBridgesFigureBoxStyle(board) }}
