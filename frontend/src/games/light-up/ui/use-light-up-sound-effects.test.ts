@@ -3,7 +3,7 @@ import { renderHook } from "@testing-library/react";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import {
   CLEAR_STEP_PEAK_MS,
-  getClearFinishOffsetMs,
+  getClearChordOffsetMs,
   getClearStepOffsetMs,
 } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
@@ -105,7 +105,7 @@ describe("useLightUpSoundEffects", () => {
         })),
         {
           name: "clear-chord",
-          delayMs: getClearFinishOffsetMs(3),
+          delayMs: getClearChordOffsetMs(3),
           playbackRate: undefined,
           varied: false,
         },
