@@ -11,9 +11,9 @@ const stripMarkMaximumSizeRatio = 14.5 / 47;
 const cornerMarkSizeRatio = 30 / 47;
 const cornerMarkBottomRatio = 6 / 47;
 
-/** 札の縁をまたいで、内と外へ半分ずつ引く線。 */
+/** 札の縁をまたいで、内と外へ半分ずつ引く線。札は何枚も重なって並ぶので、`PUZZLE-DESIGN.md` の輪郭より細くする。 */
 export const SOLITAIRE_CARD_LINE_SHADOW =
-  "0 0 0 calc(var(--border-width-play-line) / 2) var(--play-line-color), inset 0 0 0 calc(var(--border-width-play-line) / 2) var(--play-line-color)";
+  "0 0 0 calc(var(--border-width-play-rule) / 2) var(--play-line-color), inset 0 0 0 calc(var(--border-width-play-rule) / 2) var(--play-line-color)";
 
 export function getSolitaireCardRadius(cardWidth: number): number {
   return (cardWidth * 2) / 47;
