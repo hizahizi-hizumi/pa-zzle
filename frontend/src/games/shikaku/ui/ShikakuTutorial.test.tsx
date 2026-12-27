@@ -299,7 +299,7 @@ describe("ShikakuTutorial", () => {
       wait(0);
     });
 
-    test("本番と同じクリアの音を、四角を照らす段に合わせて鳴らすこと", () => {
+    test("本番と同じクリアの音を、四角を光らせる段に合わせて鳴らすこと", () => {
       const played = vi
         .mocked(playSound)
         .mock.calls.map(([{ url }, options]) => [

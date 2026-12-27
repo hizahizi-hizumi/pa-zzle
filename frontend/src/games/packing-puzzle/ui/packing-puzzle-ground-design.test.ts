@@ -18,7 +18,6 @@ describe("盤面の色", () => {
     ["着く所の影と枠の底", landingShadowColor, floor, 1.5],
     ["マスの区切りと枠の底", "var(--play-rule)", floor, 1.5],
     ["つかえたマスの縁とピース", "var(--play-touch)", piece, 3],
-    ["完成して照らしたピースと枠の底", "var(--play-touch)", floor, 1.8],
   ] as const;
 
   test.each(cases)(

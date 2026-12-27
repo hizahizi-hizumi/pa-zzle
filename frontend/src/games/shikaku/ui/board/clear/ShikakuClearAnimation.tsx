@@ -1,5 +1,6 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
+import { flashedFaceColor } from "@/games/shikaku/ui/board/board-colors";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type ShikakuClearAnimationProps = {
@@ -8,16 +9,16 @@ type ShikakuClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 最後の四角が引かれるのを見せてから、照らし始める。 */
+/** 最後の四角が引かれるのを見せてから、光らせ始める。 */
 const CLEAR_START_MS = 260;
 const CLEAR_STEP_INTERVAL_MS = 150;
 const CLEAR_LIGHT_DURATION_MS = 260;
-/** 最後の段を照らしてから、仕上げの和音を鳴らすまでの間。 */
+/** 最後の段を光らせてから、仕上げの和音を鳴らすまでの間。 */
 const CLEAR_CHORD_DELAY_MS = 240;
 const CLEAR_HOLD_MS = 1_000;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 
-/** 段の四角を照らす時刻。段の音はここに合わせる。 */
+/** 段の四角を光らせ始める時刻。段の音はここに合わせる。 */
 export function getClearStepLightMs(step: number): number {
   return CLEAR_START_MS + step * CLEAR_STEP_INTERVAL_MS;
 }
@@ -27,33 +28,26 @@ export function getClearFinishOffsetMs(stepCount: number): number {
   return getClearStepLightMs(Math.max(1, stepCount) - 1) + CLEAR_CHORD_DELAY_MS;
 }
 
-// 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
-const keyframesByPart = {
-  face: [{ fill: "var(--play-own-color)" }, { fill: "var(--play-touch)" }],
-  clue: [{ fill: "var(--play-touch)" }, { fill: "var(--play-own-color)" }],
-} as const satisfies Record<string, Keyframe[]>;
+const flashKeyframes: Keyframe[] = [
+  { fill: "var(--play-own-color)" },
+  { fill: flashedFaceColor },
+  { fill: "var(--play-own-color)" },
+];
 
 function animateSteps(container: HTMLElement): Animation[] {
-  return Object.entries(keyframesByPart).flatMap(([part, keyframes]) =>
-    Array.from(
-      container.querySelectorAll(
-        `[data-clear-part="${part}"][data-clear-step]`,
-      ),
-    ).flatMap(
-      (element) =>
-        element.animate?.([...keyframes], {
-          delay: getClearStepLightMs(
-            Number(element.getAttribute("data-clear-step")),
-          ),
-          duration: CLEAR_LIGHT_DURATION_MS,
-          easing: MOTION_EASING.standard,
-          fill: "backwards",
-        }) ?? [],
-    ),
+  return Array.from(container.querySelectorAll("[data-clear-step]")).flatMap(
+    (face) =>
+      face.animate?.(flashKeyframes, {
+        delay: getClearStepLightMs(
+          Number(face.getAttribute("data-clear-step")),
+        ),
+        duration: CLEAR_LIGHT_DURATION_MS,
+        easing: MOTION_EASING.standard,
+      }) ?? [],
   );
 }
 
-/** 左上の四角から段ごとに、濃い面を白く照らして結果へ進める。 */
+/** 左上の四角から段ごとに、面を少し明るく光らせて結果へ進める。 */
 export function ShikakuClearAnimation({
   active,
   onComplete,
@@ -61,8 +55,7 @@ export function ShikakuClearAnimation({
 }: ShikakuClearAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!active) {
       return;
     }

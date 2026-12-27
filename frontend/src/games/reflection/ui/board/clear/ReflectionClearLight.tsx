@@ -124,7 +124,7 @@ export function ReflectionClearLight({
           {...getReflectionCellRect(board.size, cellIndex)}
           data-lit-cell=""
           data-clear-light-delay={delayMs}
-          fill={reflectionLightColors["passed-again"]}
+          fill={reflectionLightColors.passed}
         />
       ))}
       {children}

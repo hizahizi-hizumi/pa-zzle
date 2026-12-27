@@ -1,6 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { CLEAR_ANIMATION_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
+import {
+  CLEAR_ANIMATION_MS,
+  CLEAR_REDUCED_MOTION_HOLD_MS,
+} from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 
 const onComplete = vi.fn();
@@ -12,6 +15,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -38,5 +42,19 @@ describe("useClearHold", () => {
     act(() => vi.advanceTimersByTime(CLEAR_ANIMATION_MS + offsetMs));
 
     expect(onComplete).toHaveBeenCalledTimes(completedCount);
+  });
+
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    });
+
+    test("光を待たずに完了を知らせること", () => {
+      renderHook(() => useClearHold(true, onComplete));
+
+      act(() => vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS));
+
+      expect(onComplete).toHaveBeenCalledTimes(1);
+    });
   });
 });

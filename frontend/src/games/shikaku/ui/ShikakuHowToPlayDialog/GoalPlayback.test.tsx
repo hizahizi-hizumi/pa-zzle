@@ -27,9 +27,7 @@ function countRectangles(): number {
 }
 
 function isCompleted(): boolean {
-  return (
-    document.querySelector('[data-clear-part="face"][data-clear-step]') !== null
-  );
+  return document.querySelector("[data-clear-step]") !== null;
 }
 
 function isReplayEnabled(): boolean {

@@ -19,8 +19,8 @@ import type {
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBlockerMark } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamBlockerMark";
-import { ParkingJamClearedFloor } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamClearedFloor";
 import { ParkingJamExitMask } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamExitMask";
+import { ParkingJamFloorLight } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamFloorLight";
 import { ParkingJamCar } from "@/games/parking-jam/ui/board/ParkingJamCar";
 import {
   getParkingJamDirectionControls,
@@ -60,8 +60,8 @@ export type ParkingJamDeparture = ParkingJamMove & { delayMs: number };
 
 /** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
 export const PARKING_JAM_EXIT_MS = 520;
-/** `parking-jam-board.css` の、空になった床を見せる動き（`pj-cleared-floor`）の長さ。 */
-export const PARKING_JAM_CLEARED_FLOOR_MS = 420;
+/** `parking-jam-board.css` の、空になった床を照らす動き（`pj-floor-light`）の長さ。 */
+export const PARKING_JAM_FLOOR_LIGHT_MS = 420;
 
 /** 空になった床を、結果へ進める前に見せておく時間。 */
 const CLEARED_FLOOR_HOLD_MS = 260;
@@ -163,7 +163,7 @@ export function ParkingJamBoard({
       : [];
   });
   const exitingCarRef = useRef<SVGGElement>(null);
-  const clearedFloorRef = useRef<SVGRectElement>(null);
+  const floorLightRef = useRef<SVGRectElement>(null);
   const boardRef = useRef<SVGSVGElement>(null);
   useVehicleTouchLock(boardRef, touchLock === "vehicles");
 
@@ -175,7 +175,7 @@ export function ParkingJamBoard({
     return playAnimations({
       // 出ていく動きは CSS アニメーションなので、要素に付いた Animation を待つ。
       animate: () =>
-        [exitingCarRef.current, clearedFloorRef.current].flatMap(
+        [exitingCarRef.current, floorLightRef.current].flatMap(
           (element) => element?.getAnimations?.() ?? [],
         ),
       completion: {
@@ -246,16 +246,14 @@ export function ParkingJamBoard({
       }
     >
       <ParkingJamExitMask id={exitMaskId} board={board} frame={frame} />
-      {remaining.size === 0 && (
-        <ParkingJamClearedFloor
+      {remaining.size === 0 && exits.length > 0 && (
+        <ParkingJamFloorLight
           board={board}
           delayMs={
-            exits.length === 0
-              ? null
-              : Math.max(...exits.map(({ delayMs }) => delayMs)) +
-                PARKING_JAM_EXIT_MS
+            Math.max(...exits.map(({ delayMs }) => delayMs)) +
+            PARKING_JAM_EXIT_MS
           }
-          ref={clearedFloorRef}
+          ref={floorLightRef}
         />
       )}
       <ParkingJamLot board={board} frame={frame} />
