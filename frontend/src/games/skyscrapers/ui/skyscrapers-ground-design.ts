@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const skyscrapersGroundDesign = {
-  groundColor: "#a9cfbe",
-  lineColor: "#22584a",
-  ownColor: "oklch(0.42 0.09 168)",
+  ...playPalette.green.light,
 } as const satisfies PlayGroundDesign;

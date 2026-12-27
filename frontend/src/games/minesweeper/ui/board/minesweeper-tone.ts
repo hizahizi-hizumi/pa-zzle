@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 /** 伏せたマスは、開いたマスの明るい面とも背景とも見分けられる中間の濃さにするので、共通の色とは別に決める。 */
 export const minesweeperToneClassNames = {
-  covered: "bg-[#98a852] fill-[#98a852]",
+  covered: "bg-[#9fb57a] fill-[#9fb57a]",
   coveredRule:
-    "outline-[color-mix(in_oklab,#98a852_40%,var(--play-line-color))] stroke-[color-mix(in_oklab,#98a852_40%,var(--play-line-color))] stroke-(length:--border-width-play-rule) fill-none [vector-effect:non-scaling-stroke]",
+    "outline-[color-mix(in_oklab,#9fb57a_40%,var(--play-line-color))] stroke-[color-mix(in_oklab,#9fb57a_40%,var(--play-line-color))] stroke-(length:--border-width-play-rule) fill-none [vector-effect:non-scaling-stroke]",
   coveredEdge:
     "stroke-play-line stroke-(length:--border-width-play-line) fill-none [vector-effect:non-scaling-stroke]",
   clearedMineFace: "fill-play-line",

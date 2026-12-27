@@ -14,5 +14,5 @@ export const hakoiriMusumeToneClassNames = {
 /** 目標の駒と、その駒を運ぶ出口の両側の縁の色。並びは目標の番号。 */
 export const targetPieceColors = [
   "var(--play-own-color)",
-  "oklch(0.54 0.11 84)",
+  "color-mix(in oklab, var(--play-own-color) 68%, black)",
 ] as const;

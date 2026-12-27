@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
  * `focus` はキーボードの居場所で、配色によらず明るい背景の上に出すので、明るい配色の `ring` と同じ色にする。
  */
 export const numberSnakeTone = {
-  completed: "#2a7a45",
+  completed: "var(--play-own-color)",
   focus: "#484848",
 } as const;
 

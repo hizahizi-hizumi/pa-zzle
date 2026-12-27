@@ -4,4 +4,4 @@ export const UNREACHED_TARGET_COLOR =
 
 /** 打ちかけの数字と、補って見せる閉じかっこ。 */
 export const PROVISIONAL_INK_COLOR =
-  "color-mix(in oklab, var(--play-own-color) 70%, transparent)";
+  "color-mix(in oklab, var(--play-own-color) 78%, transparent)";

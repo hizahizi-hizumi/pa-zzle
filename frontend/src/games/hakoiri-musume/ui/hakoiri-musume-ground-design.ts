@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const hakoiriMusumeGroundDesign = {
-  groundColor: "#cfcba0",
-  lineColor: "#565020",
-  ownColor: "oklch(0.4 0.095 120)",
+  ...playPalette.wood.deep,
 } as const satisfies PlayGroundDesign;

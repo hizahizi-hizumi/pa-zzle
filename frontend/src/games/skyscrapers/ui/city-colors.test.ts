@@ -40,7 +40,7 @@ describe("cityColors", () => {
     [
       "隠れて陰になったビルの数字と屋上",
       cityColors["roof-ink"],
-      `color-mix(in oklab, #143c2e 40%, ${cityColors["tall-roof"]})`,
+      `color-mix(in oklab, #1c3b28 40%, ${cityColors["tall-roof"]})`,
       3,
     ],
     ["見ている外の数字と札", "var(--play-touch)", "var(--play-own-color)", 4.5],

@@ -59,7 +59,7 @@ function renderShip(length: number, found: boolean) {
       <path
         d={getHullOutline(length)}
         transform={`translate(0.5 ${middle})`}
-        className={found ? "fill-play-recess" : "fill-play-own"}
+        className={found ? "fill-play-recess" : "fill-(--sea-ship)"}
       />
       {!found &&
         Array.from({ length: length - 1 }, (_, seam) => (

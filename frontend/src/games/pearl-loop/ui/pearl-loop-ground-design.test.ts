@@ -12,11 +12,22 @@ describe("pearlLoopGroundDesign", () => {
       ["糸", "var(--play-own-color)"],
       ["×", "var(--play-mark)"],
       ["選んだ所の線", "var(--play-line-color)"],
-      ["違反の赤", "var(--play-wrong)"],
     ] as const)("%s (%s) を輝度比 3 以上に見分けられること", (_, color) => {
       const ratio = getContrastRatio(color, ground);
 
       expect(ratio).toBeGreaterThanOrEqual(3);
     });
   });
+
+  test.each([
+    ["明るい側", "var(--play-ground-color)", 3],
+    ["濃い側", "var(--play-ground-cut)", 2.7],
+  ] as const)(
+    "違反の赤い線を、背景の%sで見分けられること",
+    (_, ground, minimum) => {
+      const ratio = getContrastRatio("var(--play-wrong)", ground);
+
+      expect(ratio).toBeGreaterThanOrEqual(minimum);
+    },
+  );
 });

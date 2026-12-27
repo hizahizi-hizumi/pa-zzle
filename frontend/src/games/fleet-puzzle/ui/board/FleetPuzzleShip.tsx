@@ -12,7 +12,7 @@ type FleetPuzzleShipProps = {
 /** 続いた船のマスを、1つの形につなげて描く。 */
 export function FleetPuzzleShip({ view, cellIndices }: FleetPuzzleShipProps) {
   return (
-    <g data-ship="" className="fill-play-own">
+    <g data-ship="" className="fill-(--sea-ship)">
       {cellIndices.map(function renderPiece(cellIndex) {
         const ship = view.cells[cellIndex]?.ship;
         const { x, y } = getCellCenter(view.size, cellIndex);

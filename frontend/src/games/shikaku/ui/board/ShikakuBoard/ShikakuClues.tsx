@@ -5,6 +5,7 @@ import {
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
+import { violatingClueColor } from "@/games/shikaku/ui/board/board-colors";
 import { CELL_UNIT } from "@/games/shikaku/ui/board/board-geometry";
 
 type ShikakuCluesProps = {
@@ -38,17 +39,15 @@ export function ShikakuClues({
     if (clue === null) {
       return null;
     }
+    const violating = violatingCells?.has(cellIndex);
     const { row, column } = getShikakuCellPosition(board, cellIndex);
     return (
       <text
         key={cellIndex}
         data-clear-part="clue"
         data-clear-step={clearStep ?? undefined}
-        className={
-          violatingCells?.has(cellIndex)
-            ? playPartStyles.wrong
-            : figureClassNames[ground]
-        }
+        className={violating ? playPartStyles.wrong : figureClassNames[ground]}
+        style={violating ? { fill: violatingClueColor } : undefined}
         fontSize={FONT_SIZE}
         textAnchor="middle"
         x={(column + 0.5) * CELL_UNIT}

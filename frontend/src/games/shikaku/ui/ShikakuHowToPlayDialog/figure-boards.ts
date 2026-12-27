@@ -202,7 +202,7 @@ export const misplacedCountFlows: readonly ShikakuMisplacedCountFlow[] = [
       },
       { type: "undo" },
     ],
-    caption: "違う形の/青い四角を/引いて/「待った」で戻す",
+    caption: "違う形の/濃い四角を/引いて/「待った」で戻す",
   },
   {
     moves: [

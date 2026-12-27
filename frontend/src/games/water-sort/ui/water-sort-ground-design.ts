@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const waterSortGroundDesign = {
-  groundColor: "#c4e4ea",
-  lineColor: "#2a6577",
-  ownColor: "oklch(0.5 0.12 215)",
+  ...playPalette.water.medium,
 } as const satisfies PlayGroundDesign;

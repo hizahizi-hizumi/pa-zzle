@@ -1,16 +1,18 @@
 import type { CSSProperties } from "react";
 
 export const blueprintColors = {
-  "blind-floor": "#7090c6",
-  "covered-floor": "#e0ecfc",
+  "blind-floor":
+    "color-mix(in oklab, var(--play-ground-color) 50%, var(--play-own-color))",
+  "covered-floor": "color-mix(in oklab, white 70%, var(--play-ground-color))",
   "completed-floor": "#ffffff",
   sight: "rgb(255 255 255 / 0.85)",
   "wall-line": "#ffffff",
   "completed-wall-line": "var(--play-own-color)",
   "mark-blind": "#ffffff",
-  "mark-covered": "#3f63a5",
+  "mark-covered": "var(--play-mark)",
   press: "rgb(255 255 255 / 0.2)",
-  "press-covered": "rgb(20 60 124 / 0.18)",
+  "press-covered":
+    "color-mix(in oklab, var(--play-line-color) 18%, transparent)",
 } as const;
 
 export const blueprintColorStyle = Object.fromEntries(

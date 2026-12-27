@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const iceFloorMazeGroundDesign = {
-  groundColor: "#c6dfec",
-  lineColor: "#36699a",
-  ownColor: "oklch(0.47 0.16 253)",
+  ...playPalette.water.light,
 } as const satisfies PlayGroundDesign;

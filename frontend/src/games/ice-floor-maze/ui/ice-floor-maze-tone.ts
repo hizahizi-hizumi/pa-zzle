@@ -7,8 +7,9 @@ export const iceFloorMazeTone = {
   brittleRockCrack: "var(--play-line-color)",
   rubble:
     "color-mix(in oklab, var(--play-ground-color) 72%, var(--play-line-color))",
-  // 白いひびが見える濃さにする。計算で決まる濃さでは、氷ではなく床に見える。
-  thinIce: "#9ccdea",
+  // 白いひびが見える濃さにする。背景の色をそのまま濃くするだけでは床と似るので、鮮やかさも上げる。
+  thinIce:
+    "oklch(from var(--play-ground-color) calc(l - 0.055) min(c + 0.03, 0.115) h)",
   thinIceCrack: "var(--play-touch)",
   water: "var(--play-line-color)",
   waterRipple: "var(--play-touch)",

@@ -1,7 +1,6 @@
 import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
+import { playPalette } from "@/components/play-palette";
 
 export const tsumeShogiGroundDesign = {
-  groundColor: "#deba80",
-  lineColor: "#6b4417",
-  ownColor: "oklch(0.52 0.11 75)",
+  ...playPalette.wood.medium,
 } as const satisfies PlayGroundDesign;

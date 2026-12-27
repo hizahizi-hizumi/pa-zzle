@@ -729,7 +729,7 @@ export const nanpureTutorial: Tutorial<
 > = {
   intro: {
     purpose: "空いたマスに1〜9の数字を入れて\n盤面を完成させるパズルです",
-    goalCaption: "紫の数字を入れていきます",
+    goalCaption: "色の付いた数字を入れていきます",
   },
   rules: [
     { id: "row", label: "全ての行に1〜9が1つずつ入ります" },
