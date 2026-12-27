@@ -22,11 +22,10 @@ type ReflectionPieceIconProps = {
 const appearingClassName =
   "animate-in fade-in-0 zoom-in-125 duration-(--duration-normal) motion-reduce:animate-none";
 
-const MIRROR_THICKNESS = 0.17;
-const MIRROR_MINIMUM_THICKNESS_PX = 5.4;
+const MIRROR_THICKNESS = 0.12;
+const MIRROR_MINIMUM_THICKNESS_PX = 4;
 const REFLECTOR_SIDE = 0.6;
 const BLACK_HOLE_RADIUS = 0.32;
-const SMALL_PIECE_SIDE_PX = 34;
 
 type MirrorPlate = {
   x: number;
@@ -130,8 +129,7 @@ export function ReflectionPieceIcon({
       <g
         filter={recessed ? `url(#${filterId})` : undefined}
         className={getPieceClassName(piece, spent)}
-        strokeWidth={sidePx < SMALL_PIECE_SIDE_PX ? 1.3 : 1.6}
-        strokeLinejoin="round"
+        strokeWidth={1}
       >
         {renderShape(piece, sidePx)}
       </g>
