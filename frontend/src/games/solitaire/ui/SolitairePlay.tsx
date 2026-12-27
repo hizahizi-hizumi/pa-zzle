@@ -120,7 +120,7 @@ export function SolitairePlay({
           onClearAnimationComplete={onClearAnimationComplete}
         />
       </main>
-      <footer className="shrink-0 px-2 pb-2 [@media(max-aspect-ratio:1/2)]:pb-[1.4375rem]">
+      <footer className="shrink-0 px-2 pb-3 max-sm:pb-play-controls">
         <SolitaireUndoBar notice={showStuckNotice && <SolitaireStuckNotice />}>
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
         </SolitaireUndoBar>

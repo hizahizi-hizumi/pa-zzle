@@ -8,8 +8,6 @@ export const solitaireTone = {
   black: "var(--play-given)",
   cardBack:
     "color-mix(in oklab, var(--play-ground-color) 35%, var(--play-line-color))",
-  heldCardShadow:
-    "color-mix(in oklab, transparent 60%, var(--play-line-color))",
 } as const;
 
 export function getSolitaireSuitColor(suit: SolitaireSuit): string {
@@ -17,7 +15,6 @@ export function getSolitaireSuitColor(suit: SolitaireSuit): string {
 }
 
 export const solitaireToneClassNames = {
-  slotSuitMark:
-    "text-[color-mix(in_oklab,var(--play-ground-color)_18%,var(--play-line-color))]",
+  slotSuitMark: "text-play-line",
   stockRecycleMark: "text-play-given",
 } as const;

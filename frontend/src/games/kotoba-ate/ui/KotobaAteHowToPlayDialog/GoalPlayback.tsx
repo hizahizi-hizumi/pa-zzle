@@ -45,7 +45,7 @@ export function GoalPlayback() {
           aria-label="ゴールの盤面"
           inert
           {...getPlaySceneAttributes(kotobaAteGroundDesign)}
-          className="rounded-md bg-play-ground p-2"
+          className="bg-play-ground p-2"
         >
           <div className="[container-type:size]" style={goalBoardStyle}>
             <GoalScene

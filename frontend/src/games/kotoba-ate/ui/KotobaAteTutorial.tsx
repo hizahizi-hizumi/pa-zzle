@@ -244,8 +244,10 @@ export function KotobaAteTutorial({
     press?.answer.type !== "kana" ||
     findKotobaAteRowIndex(press.answer.kana) === selectedRowIndex;
   const keyCue = findKeyCue();
+  // 「薄い文字」の意味を伝える手順でほかの文字まで薄めると、どの薄さのことかが分からなくなる。
+  const explainsFaintKana = step?.introducedRuleId === "absent";
   const reasonPlaces =
-    !playing || holding
+    !playing || holding || explainsFaintKana
       ? []
       : (press?.reasonPlaces ?? hint?.reasonPlaces ?? []);
   const markedWords = listKotobaAteTutorialMarkedWords(boardState);
@@ -509,13 +511,13 @@ export function KotobaAteTutorial({
                 isSamePlace(place, rowIndex, kanaIndex),
               ))
           }
-          className="inset-0 rounded-[6px]"
+          className="inset-0"
         />
         {acknowledged ? (
           <TutorialCue kind="acknowledgement" id={moveCount} ground="light" />
         ) : null}
         {rowIndex === inputRowIndex && kanaIndex === hint?.slotIndex ? (
-          <span className="pointer-events-none absolute inset-0 rounded-[6px]">
+          <span className="pointer-events-none absolute inset-0">
             <TutorialCue kind="mark" recallId={null} ground="light" />
           </span>
         ) : null}
@@ -538,7 +540,7 @@ export function KotobaAteTutorial({
     }
     // キーの中の小さい文字と、文字を囲む丸に枠を重ねないよう、キーの外側に描く。
     return (
-      <span className="pointer-events-none absolute -inset-0.5 z-10 rounded-[6px]">
+      <span className="pointer-events-none absolute -inset-0.5 z-10">
         <TutorialCue kind="mark" recallId={recallId} ground="light" />
       </span>
     );

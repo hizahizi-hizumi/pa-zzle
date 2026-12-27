@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { playPartStyles } from "@/components/play-part-styles";
 import {
   getKotobaAteKanaForms,
   type KotobaAteKana,
@@ -6,8 +7,8 @@ import {
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KanaGlyph } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaGlyph";
 import { KanaKeyButton } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKeyButton";
-import { KanaPadSurface } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/KanaPadSurface";
 import { KanaRowTab } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/KanaRowTab";
+import { kanaKeyDividerClassName } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/key-divider";
 import {
   findRowHintPlace,
   type RowHintPlace,
@@ -55,8 +56,12 @@ export function KanaRowPicker({
   }
 
   return (
-    <div className={cn("@container relative", faded && "opacity-60")}>
-      <KanaPadSurface selectedRowIndex={selectedRowIndex} />
+    <div
+      className={cn(
+        "@container relative grid gap-play-pieces",
+        faded && "opacity-75",
+      )}
+    >
       <div
         role="group"
         aria-label="行"
@@ -66,6 +71,8 @@ export function KanaRowPicker({
           <KanaRowTab
             key={top}
             kana={top!}
+            faded={faded}
+            first={rowIndex === 0}
             selected={rowIndex === selectedRowIndex}
             disabled={disabled}
             onSelect={() => onSelectRow(rowIndex)}
@@ -78,7 +85,7 @@ export function KanaRowPicker({
         {renderHint(({ type }) => type === "every-row")}
       </div>
       <div className="grid h-15 grid-cols-5">
-        {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position) =>
+        {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
           kana === null ? null : (
             <div
               key={kana}
@@ -92,7 +99,16 @@ export function KanaRowPicker({
                 onPress={onPressKana}
                 pressTiming={pressTiming}
                 className={cn(
-                  "flex items-center justify-center gap-[4.5px] @max-[20.5rem]:gap-0.5 enabled:active:bg-play-line/12",
+                  "flex items-center justify-center gap-[4.5px] @max-[20.5rem]:gap-0.5",
+                  // 使い切った後は、押せない物として面を消し、調べた結果の字だけを残す。
+                  !faded && playPartStyles.touch,
+                  !disabled && [
+                    playPartStyles.touchHover,
+                    "active:bg-play-related",
+                  ],
+                  position > 0 &&
+                    row[position - 1] !== null &&
+                    kanaKeyDividerClassName,
                   // 小さい文字は元の文字より軽く見えるので、組を少し右へ寄せて左右の余白をそろえて見せる。
                   getKotobaAteKanaForms(kana).length > 1 &&
                     "pl-[4.5px] @max-[20.5rem]:pl-0",

@@ -236,7 +236,7 @@ export function HowToPlayBoard({
     <div
       className={cn(
         // 盤面内の重なりを閉じ、外から重ねる飛ばす面より上に出さない。
-        "isolate flex min-w-fit justify-center rounded-md",
+        "isolate flex min-w-fit justify-center",
         groundWidth === null && "w-fit",
         // 札の無い山の跡は卓の地を透かすため、本番と同じ地を使う。
         "bg-play-ground",

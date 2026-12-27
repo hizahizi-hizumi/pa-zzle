@@ -49,12 +49,6 @@ export function NanpureClearAnimation({
   return (
     <div ref={containerRef} className="relative">
       {children}
-      {active && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-play-own/5"
-        />
-      )}
     </div>
   );
 }
