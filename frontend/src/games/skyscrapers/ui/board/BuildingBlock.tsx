@@ -34,11 +34,138 @@ function getRoofFill(
   return light === "visible" ? "var(--city-visible-roof)" : roof;
 }
 
+const V: string = (globalThis as { __v?: { b?: string } }).__v?.b ?? "S";
+
+function FlatBuilding({ size, height, light = "day", duplicated = false }: BuildingBlockProps) {
+  const lit = light === "visible" || light === "completed";
+  const body = duplicated
+    ? "var(--play-wrong)"
+    : light === "hidden"
+      ? "var(--play-wall)"
+      : "var(--play-own-color)";
+  const white = "var(--play-touch)";
+  const text = (x: number, y: number, fontSize: number, fill = white) => (
+    <text x={x} y={y + fontSize * 0.36} fontSize={fontSize} fontWeight={700} textAnchor="middle" fill={fill}>
+      {height}
+    </text>
+  );
+  if (V === "C") {
+    const reach = 6 + ((height - 1) / Math.max(size - 1, 1)) * 30;
+    const [l, t, w] = [14, 14, 46];
+    return (
+      <>
+        <path
+          d={`M${l + w} ${t}l${reach} ${reach}v${w}h${-w}l${-reach} ${-reach}z`}
+          fill="var(--play-line-color)"
+          opacity={0.32}
+        />
+        <rect x={l} y={t} width={w} height={w} fill={lit ? white : body} />
+        {text(l + w / 2, t + w / 2, 36, lit ? "var(--play-own-color)" : white)}
+      </>
+    );
+  }
+  const base = 91;
+  if (V === "A") {
+    const roof = 36;
+    const floor = 48 / size;
+    const wall = floor * height;
+    const w = 62;
+    const l = 50 - w / 2;
+    return (
+      <>
+        <rect x={l} y={base - wall} width={w} height={wall} fill={body} />
+        {Array.from({ length: height }, (_, k) => (
+          <rect
+            // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+            key={k}
+            x={l + 7}
+            y={base - floor * (k + 1) + floor * 0.3}
+            width={w - 14}
+            height={floor * 0.4}
+            fill={white}
+            opacity={lit ? 1 : 0.28}
+          />
+        ))}
+        <rect x={l} y={base - wall - roof} width={w} height={roof} fill={duplicated ? body : "color-mix(in oklab, var(--play-own-color) 22%, white)"} />
+        {text(50, base - wall - roof / 2, 36, duplicated ? white : "var(--play-given)")}
+      </>
+    );
+  }
+  if (V === "S" || V === "T") {
+    const w = V === "S" ? 52 : 58;
+    const l = 50 - w / 2;
+    const ground = V === "S" ? 100 : 93;
+    const topFloor = 38;
+    const step = (V === "S" ? 50 : 46) / Math.max(size - 1, 1);
+    const top = ground - topFloor - step * (height - 1);
+    const pitch = (w - 6) / 3;
+    const windows = Array.from({ length: height - 1 }, (_, k) =>
+      [0, 1, 2]
+        .map((c) => {
+          const ww = pitch * 0.56;
+          return `M${l + 3 + pitch * c + (pitch - ww) / 2} ${top + topFloor + step * k}h${ww}v${step * 0.5}h${-ww}z`;
+        })
+        .join(""),
+    ).join("");
+    return (
+      <>
+        <rect x={l} y={top} width={w} height={ground - top} fill={body} />
+        <path d={windows} fill={white} opacity={lit ? 1 : 0.38} />
+        {text(50, top + topFloor / 2 + 1, 36)}
+      </>
+    );
+  }
+  const w = V === "B" ? 56 : 56;
+  const l = 50 - w / 2;
+  const topFloor = 41;
+  const floor = 42 / Math.max(size - 1, 1);
+  const total = topFloor + floor * (height - 1);
+  const top = base - total;
+  return (
+    <>
+      <rect x={l} y={top} width={w} height={total} fill={body} />
+      {Array.from({ length: height - 1 }, (_, k) => {
+        const y = base - floor * (k + 1) + floor * 0.1;
+        const h = floor * 0.46;
+        return V === "B" ? (
+          <rect
+            // biome-ignore lint/suspicious/noArrayIndexKey: 試作
+            key={k}
+            x={l + 9}
+            y={y}
+            width={w - 18}
+            height={h}
+            fill={white}
+            opacity={lit ? 1 : 0.3}
+          />
+        ) : (
+          [0, 1, 2].map((c) => (
+            <rect
+              key={`${k}-${c}`}
+              x={l + 9 + c * 14.5}
+              y={y}
+              width={9}
+              height={h}
+              fill={white}
+              opacity={lit ? 1 : 0.3}
+            />
+          ))
+        );
+      })}
+      {text(50, top + topFloor / 2, 37)}
+    </>
+  );
+}
+
+export function BuildingBlock(props: BuildingBlockProps) {
+  return V === "now" ? <OldBuilding {...props} /> : <FlatBuilding {...props} />;
+}
+
 /**
  * 高さの数だけ窓の段があるビル。`LOT_UNITS` の座標の SVG の中に描く。
  * 重複の赤は屋上に、見えている印は窓とほかの屋上に出し、両方を同時に読めるようにする。
  */
-export function BuildingBlock({
+function OldBuilding({
   size,
   height,
   light = "day",
