@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   type HowToPlayKey,
   HowToPlayKeyTable,
@@ -17,21 +19,21 @@ import {
   PEARL_LOOP_SCORE_MAXIMUMS,
   PEARL_LOOP_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/pearl-loop/score";
+import { PEARL_LOOP_CROSS_INPUT_LABEL } from "@/games/pearl-loop/ui/input-labels";
 import type { PearlLoopExampleRule } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import {
   blackRuleExamples,
   branchRuleExamples,
-  crossOperationExample,
+  cycleOperationExample,
   drawOperationExample,
-  eraseOperationExample,
   extendOperationExample,
   leftoverRuleExample,
   loopRuleExamples,
   type PearlLoopHowToPlayExample,
-  removeOperationExample,
   whiteRuleExamples,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/GoalPlayback";
+import { TouchableCrossInputExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableCrossInputExample";
 import { TouchableExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/TouchableExample";
 import { pearlLoopGameIdentity } from "@/games/pearl-loop/ui/pearl-loop-game-identity";
 import {
@@ -66,11 +68,7 @@ function renderRule(
   );
 }
 
-function renderOperation(
-  text: string,
-  example: PearlLoopHowToPlayExample,
-  note?: string,
-) {
+function renderOperation(text: string, example: ReactNode, note: string) {
   return (
     <li>
       <HowToPlayRule
@@ -78,7 +76,7 @@ function renderOperation(
         text={text}
         note={note}
         arrangement="stacked"
-        examples={<TouchableExample example={example} />}
+        examples={example}
       />
     </li>
   );
@@ -100,17 +98,18 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
+const crossInputKeyNote = `「${PEARL_LOOP_CROSS_INPUT_LABEL}」が/オンの間は/×を/付け外しします。`;
+
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面のマスに/移ります。" },
   { keys: ["↑", "↓", "←", "→"], description: "隣のマスに/移ります。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description:
-      "矢印の向きの/隣のマスとの間が/押すたびに/糸・×・なしの順に/変わります。",
+    description: `矢印の向きの/隣のマスとの間が/押すたびに/糸・×・空白の順に/変わります。/${crossInputKeyNote}`,
   },
   {
     keys: ["右クリック"],
-    description: "押した所の糸を/消したり/×を/付け外ししたり/します。",
+    description: `マスとマスの間が/押すたびに/×・糸・空白の順に/変わります。/${crossInputKeyNote}`,
   },
 ];
 
@@ -166,26 +165,23 @@ export function PearlLoopHowToPlayDialog({
           <HowToPlaySection title="引き方">
             {renderOperation(
               "マスからマスへ/なぞると/糸を/引けます。",
-              drawOperationExample,
-              "どのマスからでも/引き始められます。/行き過ぎたら/離す前に/なぞった所を/戻ると/戻った分の糸が/消えます。",
+              <TouchableExample example={drawOperationExample} />,
+              "どのマスからでも/引き始められます。/離さずに/来た道を/戻ると/今引いた糸が/消えます。",
             )}
             {renderOperation(
               "引いた糸の上から/糸の無いマスまで/なぞると/糸が/延びます。",
-              extendOperationExample,
+              <TouchableExample example={extendOperationExample} />,
+              "引いた糸の上を/なぞっても/糸は/消えません。",
             )}
             {renderOperation(
-              "引いた糸の上だけを/なぞると/なぞった分が/消えます。",
-              eraseOperationExample,
+              "マスとマスの間を/押すと/糸を/引けます。/押すたびに/糸・×・空白の順に/変わります。",
+              <TouchableExample example={cycleOperationExample} />,
+              "糸を通さない所に/×を付けて/目印にできます。/×の所も/なぞると/糸に/変わります。/×を/付けなくても/クリアできます。/マスの真ん中を/押しても/何も/変わりません。",
             )}
             {renderOperation(
-              "マスとマスの間の/糸を/押すと/そこの糸だけが/消えます。",
-              removeOperationExample,
-              "マスの真ん中を/押しても/何も/変わりません。",
-            )}
-            {renderOperation(
-              "マスとマスの間で/糸の無い所を/押すと/×が付きます。/もう一度/押すと/×が消えます。",
-              crossOperationExample,
-              "糸を通さない所に/×を付けて/目印にできます。/×の上を/なぞると/×が/糸に/変わります。",
+              `盤面の下の/×の/ボタンで/「${PEARL_LOOP_CROSS_INPUT_LABEL}」を/オンにして/マスとマスの間を/押すと/×を/付けられます。/同じ所を/もう一度/押すと/消えます。`,
+              <TouchableCrossInputExample />,
+              "オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/糸は/なぞっても/そのままで/押すと/×に/変わります。",
             )}
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">

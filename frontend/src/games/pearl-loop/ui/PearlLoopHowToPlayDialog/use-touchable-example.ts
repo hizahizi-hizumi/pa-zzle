@@ -2,13 +2,15 @@ import { useCallback, useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
+import type {
+  PearlLoopCycleDirection,
+  PearlLoopInputMode,
+} from "@/games/pearl-loop/puzzle/transitions";
 import {
   beginPearlLoopSessionStroke,
-  cancelPearlLoopSessionStroke,
   cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   type PearlLoopSession,
-  tapPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
 import type { PearlLoopBoardStage } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import {
@@ -17,19 +19,20 @@ import {
   movePearlLoopExampleStroke,
   operatePearlLoopExample,
   type PearlLoopExampleBoard,
+  togglePearlLoopExampleCrossInput,
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import type { PearlLoopHowToPlayExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 
 export type PearlLoopTouchableExample = {
   example: PearlLoopExampleBoard;
+  changedFromStart: boolean;
   stage: PearlLoopBoardStage;
-  tapEdge: (edge: number) => void;
-  cycleEdge: (edge: number) => void;
+  toggleCrossInput: () => void;
+  cycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
   beginStroke: (cell: number) => void;
   moveStroke: (cell: number) => void;
   endStroke: () => void;
-  cancelStroke: () => void;
   completeClearAnimation: () => void;
 };
 
@@ -55,21 +58,20 @@ export function useTouchableExample(
     "playing",
   );
 
-  function show(
-    next: PearlLoopExampleBoard,
-    origin: PearlLoopBoardOrigin,
-  ): void {
+  function show(next: PearlLoopExampleBoard): void {
     exampleRef.current = next;
     setExample(next);
-    setBoardOrigin(origin);
+    setBoardOrigin("operated");
     reportChange(isPearlLoopExampleChanged(next));
   }
 
   function operate(
-    change: (session: PearlLoopSession) => PearlLoopSession,
-    origin: PearlLoopBoardOrigin = "operated",
+    change: (
+      session: PearlLoopSession,
+      inputMode: PearlLoopInputMode,
+    ) => PearlLoopSession,
   ): void {
-    show(operatePearlLoopExample(exampleRef.current, change), origin);
+    show(operatePearlLoopExample(exampleRef.current, change));
   }
 
   const completeClearAnimation = useCallback(
@@ -79,29 +81,29 @@ export function useTouchableExample(
 
   return {
     example,
+    changedFromStart: isPearlLoopExampleChanged(example),
     stage:
       example.session.status === "playing"
         ? "playing"
         : clearAnimationDone
           ? "completed"
           : "clearing",
-    tapEdge(edge) {
-      operate((session) => tapPearlLoopSessionEdge(session, edge, 0));
+    toggleCrossInput() {
+      show(togglePearlLoopExampleCrossInput(exampleRef.current));
     },
-    cycleEdge(edge) {
-      operate((session) => cyclePearlLoopSessionEdge(session, edge, 0));
+    cycleEdge(edge, direction) {
+      operate((session, inputMode) =>
+        cyclePearlLoopSessionEdge(session, edge, direction, 0, inputMode),
+      );
     },
     beginStroke(cell) {
       operate((session) => beginPearlLoopSessionStroke(session, cell));
     },
     moveStroke(cell) {
-      show(movePearlLoopExampleStroke(exampleRef.current, cell), "operated");
+      show(movePearlLoopExampleStroke(exampleRef.current, cell));
     },
     endStroke() {
       operate(endPearlLoopSessionStroke);
-    },
-    cancelStroke() {
-      operate(cancelPearlLoopSessionStroke, "returned");
     },
     completeClearAnimation,
   };

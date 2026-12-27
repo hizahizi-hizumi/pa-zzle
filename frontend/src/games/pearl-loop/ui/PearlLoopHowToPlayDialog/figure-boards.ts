@@ -39,7 +39,11 @@ function findEdge(board: PearlLoopBoard, from: number, to: number): number {
 const blackBoard = parsePearlLoopBoard(["B..", "...", "..."]);
 const blackSatisfied = parsePearlLoopThreads(["┌─╴", "│・・", "╵・・"]);
 const blackBroken = parsePearlLoopThreads(["┌┐・", "│╵・", "╵・・"]);
-const blackOpened = parsePearlLoopThreads(["┌╴・", "│・・", "╵・・"]);
+const blackBrokenEdge = findEdge(blackBoard, 1, 4);
+const blackCrossed = parsePearlLoopThreads(["┌╴・", "│・・", "╵・・"]).with(
+  blackBrokenEdge,
+  "cross",
+);
 
 export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   {
@@ -55,9 +59,9 @@ export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
     hints: [
       {
         edgeStates: blackBroken,
-        hint: { kind: "press", edge: findEdge(blackBoard, 1, 4) },
+        hint: { kind: "press", edge: blackBrokenEdge },
       },
-      { edgeStates: blackOpened, hint: { kind: "trace", from: 1, to: 2 } },
+      { edgeStates: blackCrossed, hint: { kind: "trace", from: 1, to: 2 } },
     ],
   },
 ];
@@ -77,13 +81,14 @@ const whiteBroken = parsePearlLoopThreads([
   "│・・",
   "╵・・",
 ]);
-const whiteOpened = parsePearlLoopThreads([
+const whiteBrokenEdge = findEdge(whiteBoard, 0, 3);
+const whiteCrossed = parsePearlLoopThreads([
   "・・・",
   "╷・・",
   "│・・",
   "│・・",
   "╵・・",
-]);
+]).with(whiteBrokenEdge, "cross");
 
 export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   {
@@ -99,9 +104,9 @@ export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
     hints: [
       {
         edgeStates: whiteBroken,
-        hint: { kind: "press", edge: findEdge(whiteBoard, 0, 3) },
+        hint: { kind: "press", edge: whiteBrokenEdge },
       },
-      { edgeStates: whiteOpened, hint: { kind: "trace", from: 3, to: 4 } },
+      { edgeStates: whiteCrossed, hint: { kind: "trace", from: 3, to: 4 } },
     ],
   },
 ];
@@ -153,7 +158,6 @@ export const leftoverRuleExample: PearlLoopHowToPlayExample = {
 const operationBoard = parsePearlLoopBoard(["W..B", "...."]);
 const blankOperation = createEmptyPearlLoopEdgeStates(operationBoard);
 const shortThread = parsePearlLoopThreads(["・・・・", "╶─╴・"]);
-const longThread = parsePearlLoopThreads(["・・・・", "╶──╴"]);
 const middleEdge = findEdge(operationBoard, 5, 6);
 
 export const drawOperationExample: PearlLoopHowToPlayExample = {
@@ -172,29 +176,23 @@ export const extendOperationExample: PearlLoopHowToPlayExample = {
   hints: [{ edgeStates: shortThread, hint: { kind: "trace", from: 4, to: 7 } }],
 };
 
-export const eraseOperationExample: PearlLoopHowToPlayExample = {
-  id: "erase",
-  board: operationBoard,
-  edgeStates: longThread,
-  hints: [{ edgeStates: longThread, hint: { kind: "trace", from: 5, to: 7 } }],
-};
-
-export const removeOperationExample: PearlLoopHowToPlayExample = {
-  id: "remove",
-  board: operationBoard,
-  edgeStates: longThread,
-  hints: [
-    { edgeStates: longThread, hint: { kind: "press", edge: middleEdge } },
-  ],
-};
-
-export const crossOperationExample: PearlLoopHowToPlayExample = {
-  id: "cross",
+export const cycleOperationExample: PearlLoopHowToPlayExample = {
+  id: "cycle",
   board: operationBoard,
   edgeStates: blankOperation,
-  hints: [blankOperation, blankOperation.with(middleEdge, "cross")].map(
-    (edgeStates) => ({ edgeStates, hint: { kind: "press", edge: middleEdge } }),
-  ),
+  hints: ([null, "thread", "cross"] as const).map((state) => ({
+    edgeStates: blankOperation.with(middleEdge, state),
+    hint: { kind: "press", edge: middleEdge },
+  })),
+};
+
+export const crossInputOperationExample: PearlLoopHowToPlayExample = {
+  id: "cross-input",
+  board: operationBoard,
+  edgeStates: blankOperation,
+  hints: [
+    { edgeStates: blankOperation, hint: { kind: "press", edge: middleEdge } },
+  ],
 };
 
 export const pearlLoopHowToPlayExamples: readonly PearlLoopHowToPlayExample[] =
@@ -206,9 +204,8 @@ export const pearlLoopHowToPlayExamples: readonly PearlLoopHowToPlayExample[] =
     leftoverRuleExample,
     drawOperationExample,
     extendOperationExample,
-    eraseOperationExample,
-    removeOperationExample,
-    crossOperationExample,
+    cycleOperationExample,
+    crossInputOperationExample,
   ];
 
 export type PearlLoopGoalFigure = {
