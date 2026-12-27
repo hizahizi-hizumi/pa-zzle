@@ -3,7 +3,7 @@ import {
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { drawShikakuRectangles } from "@/games/shikaku/puzzle/transitions";
 
 /** 例が見せる手。マスは行優先の番号で書く。 */
@@ -176,7 +176,7 @@ export type ShikakuMisplacedCountFlow = {
  */
 export const misplacedCountBoard = parseShikakuBoard(["2.", "..", "4."]);
 
-/** どの流れも、答えの場所の部屋が1つある姿から始めて、同じ姿で終える。 */
+/** どの流れも、答えの場所に四角が1つある姿から始めて、同じ姿で終える。 */
 export const misplacedCountOpening: ShikakuRectangle = {
   top: 0,
   left: 0,
@@ -202,7 +202,7 @@ export const misplacedCountFlows: readonly ShikakuMisplacedCountFlow[] = [
       },
       { type: "undo" },
     ],
-    caption: "違う形で/部屋になって/「待った」で戻す",
+    caption: "違う形の/青い四角を/引いて/「待った」で戻す",
   },
   {
     moves: [

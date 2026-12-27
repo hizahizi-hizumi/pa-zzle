@@ -45,7 +45,6 @@ import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsGround } from "@/games/tents/ui/TentsGround";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { tentsGroundDesign } from "@/games/tents/ui/tents-ground-design";
-import { useDuskSkip } from "@/games/tents/ui/use-dusk-skip";
 import {
   playTreeRustleSound,
   useTentsSoundEffects,
@@ -136,7 +135,6 @@ export function TentsTutorial({
   const { boardState, phase, violated } = progress;
   const playing = phase === "playing";
   const finished = phase === "solved" || phase === "completed";
-  const { duskSkipped, skipDusk } = useDuskSkip(finished);
   const situation = getTutorialSituation(tentsTutorial, progress);
   const lingering = playing && finishedStep?.progress === progress;
   const step = lingering ? null : situation.step;
@@ -170,7 +168,7 @@ export function TentsTutorial({
     TENTS_TUTORIAL_TENT_COUNT,
   );
 
-  // 草にする途中で通るテントの違反では、一言を替えない。
+  // 張らない印にする途中で通るテントの違反では、一言を替えない。
   useEffect(() => {
     if (!open || !violated) {
       return;
@@ -239,7 +237,7 @@ export function TentsTutorial({
     }
   }
 
-  // 指を戻すと草も戻るよう、なぞっている間はいつもなぞり始める前の盤面から生やし直す。
+  // 指を戻すと印も戻るよう、なぞっている間はいつもなぞり始める前の盤面から付け直す。
   function sweepGrass(cellIndices: readonly number[]): void {
     if (situation.step !== null) {
       if (sweepBaseRef.current === null) {
@@ -311,7 +309,7 @@ export function TentsTutorial({
     if (hint !== null) {
       return hint.message;
     }
-    // 赤くなるのを待つ間は、草へ進む途中かもしれないので、一言を替えない。
+    // 赤くなるのを待つ間は、張らない印へ進む途中かもしれないので、一言を替えない。
     if (playing && !lingering && situation.step === null && !violationSettled) {
       return describeTentsTutorialFreePlay(situation, boardState);
     }
@@ -415,10 +413,7 @@ export function TentsTutorial({
         <TentsClearAnimation
           active={phase === "solved"}
           tentCount={TENTS_TUTORIAL_TENT_COUNT}
-          onSkip={() => {
-            stopClearSound();
-            skipDusk();
-          }}
+          onSkip={stopClearSound}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -461,14 +456,7 @@ export function TentsTutorial({
       open={open}
       title={TENTS_DISPLAY_NAME}
       pictogramSvg={pictogramSvg}
-      background={
-        <TentsGround
-          dusk={finished}
-          // 入口では、日の暮れたゴールの盤面と背景の時刻をそろえる。
-          goalShown={phase === "intro"}
-          duskSkipped={duskSkipped}
-        />
-      }
+      background={<TentsGround />}
       groundDesign={tentsGroundDesign}
       intro={tentsTutorial.intro}
       recap={recap}

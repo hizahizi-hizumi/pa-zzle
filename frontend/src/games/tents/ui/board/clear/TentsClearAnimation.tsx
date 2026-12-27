@@ -9,18 +9,11 @@ import {
 } from "react";
 
 import {
-  DUSK_DELAY_MS,
-  DUSK_DURATION_MS,
-  EMBER_DURATION_MS,
-  EVENING_OFFSET,
+  FINISH_DURATION_MS,
   getClearFinishOffsetMs,
-  getDuskRatio,
-  getSkippedDuskDurationMs,
-  LIGHT_DURATION_MS,
-  LIGHT_PEAK_OFFSET,
-  NIGHT_OFFSET_MS,
+  PAIR_DURATION_MS,
+  PAIR_PEAK_OFFSET,
 } from "@/games/tents/ui/board/clear/clear-timing";
-import { campColors } from "@/games/tents/ui/camp-colors";
 import {
   MOTION_EASING,
   playAnimations,
@@ -37,204 +30,66 @@ type TentsClearAnimationProps = {
 };
 
 const CLEAR_HOLD_MS = 400;
-const CLEAR_REDUCED_MOTION_HOLD_MS = NIGHT_OFFSET_MS + 700;
+const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 /** 最後のテントを続けて押した分を、演出を飛ばす操作として受けない間。 */
 const SKIP_GUARD_MS = 400;
-/** 途中だけ急に明るさが変わらないよう、色は同じ速さで移す。 */
-const COLOR_SHIFT_EASING = "linear";
-
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
-// 動きは終わった後に残さない。最後の姿は、完成した盤面の見た目と同じにする。
-const groundDuskKeyframes: Keyframe[] = [
-  { backgroundColor: campColors.ground },
-  { backgroundColor: campColors.evening, offset: EVENING_OFFSET },
-  {},
-];
-
-const boardDuskKeyframes: Keyframe[] = [
-  { opacity: 0, backgroundColor: campColors["evening-light"], offset: 0 },
-  {
-    opacity: 0.36,
-    backgroundColor: campColors["evening-light"],
-    offset: EVENING_OFFSET,
-  },
-  // 夜へ一度に向かうと途中だけ急に暗くなるので、間の色を挟んで明るさの落ち方をならす。
-  { opacity: 0.6, backgroundColor: campColors.nightfall, offset: 0.66 },
-];
-/** 灯りがともっていく間の夜の濃さ。 */
-const DEEPEST_NIGHT_OPACITY = 0.82;
-
-function createBoardNightKeyframes(
-  finishOffsetMs: number,
-  durationMs: number,
-): Keyframe[] {
-  const deepest = {
-    opacity: DEEPEST_NIGHT_OPACITY,
-    backgroundColor: campColors.night,
-  };
-  return [
-    ...boardDuskKeyframes.map((keyframe) => ({
-      ...keyframe,
-      offset: ((keyframe.offset ?? 0) * DUSK_DURATION_MS) / durationMs,
-    })),
-    { ...deepest, offset: DUSK_DURATION_MS / durationMs },
-    { ...deepest, offset: (finishOffsetMs - DUSK_DELAY_MS) / durationMs },
-    {},
-  ];
-}
-
-/** 動きを減らす設定では、灯りを動かさず、暮れていく間にそろって浮かび上がらせる。 */
-const lightsAppearKeyframes: Keyframe[] = [
-  { opacity: 0 },
-  { opacity: 0, offset: EVENING_OFFSET },
-  {},
-];
-
-/** 前の灯りがともった後、続けてともる1つの灯り。`offset` は灯りの動きの中の時刻。 */
-function lightUpAt(offset: number): Keyframe[] {
-  return [
-    { opacity: 0 },
-    { opacity: 0, offset },
-    { opacity: 1, offset: offset + 0.08 },
-    { opacity: 1 },
-  ];
-}
-
-/** テントに灯りがともり、ロープが組の木へ伸びて下げた灯りが順にともり、最後に木が照らされる。 */
-const lightKeyframesByPart = {
-  lantern: [
-    { opacity: 0 },
-    { opacity: 1, offset: LIGHT_PEAK_OFFSET },
-    { opacity: 1 },
-  ],
-  glow: [
-    { opacity: 0, transform: "scale(0.3)" },
-    { opacity: 1, transform: "scale(1.15)", offset: LIGHT_PEAK_OFFSET },
-    { opacity: 1, transform: "scale(1)" },
-  ],
-  rope: [
-    { strokeDashoffset: 1.05 },
-    { strokeDashoffset: 1.05, offset: LIGHT_PEAK_OFFSET },
-    { strokeDashoffset: 0, offset: 0.8 },
-    { strokeDashoffset: 0 },
-  ],
-  "bulb-0": lightUpAt(0.42),
-  "bulb-1": lightUpAt(0.56),
-  "bulb-2": lightUpAt(0.7),
-  // 最後の濃さは、木に付けた `opacity` に任せる。
-  tree: [{ opacity: 0 }, { opacity: 0, offset: 0.72 }, {}],
-} as const satisfies Record<string, Keyframe[]>;
-
-const emberKeyframes: Keyframe[] = [
+const pairKeyframes: Keyframe[] = [
   { transform: "scale(1)" },
-  { transform: "scale(1.2)", offset: 0.35 },
+  { transform: "scale(1.18)", offset: PAIR_PEAK_OFFSET },
   { transform: "scale(1)" },
 ];
 
-function listParts(container: HTMLElement, part: string): Element[] {
-  return Array.from(container.querySelectorAll(`[data-clear-part="${part}"]`));
-}
+/** 組の面が、木とテントの下に広がる。 */
+const pairPanelKeyframes: Keyframe[] = [
+  { opacity: 0, transform: "scale(0.6)" },
+  { opacity: 1, transform: "scale(1)" },
+];
 
-function animate(
-  element: Element,
-  keyframes: readonly Keyframe[],
-  timing: KeyframeAnimationOptions,
-): Animation[] {
-  const animation = element.animate?.([...keyframes], {
-    easing: MOTION_EASING.celebrate,
-    ...timing,
-  });
-  return animation ? [animation] : [];
-}
-
-function animateColors(
-  container: HTMLElement,
-  part: string,
-  keyframes: readonly Keyframe[],
-  durationMs: number = DUSK_DURATION_MS,
-): Animation[] {
-  return listParts(container, part).flatMap((element) =>
-    animate(element, keyframes, {
-      duration: durationMs,
-      delay: DUSK_DELAY_MS,
-      easing: COLOR_SHIFT_EASING,
-      fill: "backwards",
-    }),
-  );
-}
-
-/** 色だけの移り変わりなので、動きを減らす設定でも流す。切り替えると、急に暗くなるため。 */
-function animateDuskWithoutMotion(container: HTMLElement): Animation[] {
-  return [
-    ...animateColors(container, "ground-dusk", groundDuskKeyframes),
-    ...animateColors(container, "board-dusk", [...boardDuskKeyframes, {}]),
-    ...animateColors(container, "lights", lightsAppearKeyframes),
-  ];
-}
-
-function getNightFinishOffsetMs(tentCount: number): number {
-  return Math.max(NIGHT_OFFSET_MS, getClearFinishOffsetMs(tentCount));
-}
+const finishKeyframes: Keyframe[] = [
+  { transform: "scale(1)" },
+  { transform: "scale(1.12)", offset: 0.35 },
+  { transform: "scale(1)" },
+];
 
 /** 飛ばさなかったときに、演出が始まってから完了を知らせるまでの時間。 */
 function getClearDurationMs(tentCount: number): number {
   return prefersReducedMotion()
     ? CLEAR_REDUCED_MOTION_HOLD_MS
-    : getNightFinishOffsetMs(tentCount) + EMBER_DURATION_MS + CLEAR_HOLD_MS;
+    : getClearFinishOffsetMs(tentCount) + FINISH_DURATION_MS + CLEAR_HOLD_MS;
 }
 
-function animateDusk(container: HTMLElement, tentCount: number): Animation[] {
-  const finishOffsetMs = getNightFinishOffsetMs(tentCount);
-  const nightDurationMs = finishOffsetMs + EMBER_DURATION_MS - DUSK_DELAY_MS;
-  return [
-    ...animateColors(container, "ground-dusk", groundDuskKeyframes),
-    ...animateColors(
-      container,
-      "board-dusk",
-      createBoardNightKeyframes(finishOffsetMs, nightDurationMs),
-      nightDurationMs,
-    ),
-  ];
-}
-
-/** 演出を飛ばしたとき、今の見た目から最後の姿まで移り変わらせる。 */
-function animateToFinalLook(
-  container: HTMLElement,
-  durationMs: number,
-): Animation[] {
-  const elements = Array.from(container.querySelectorAll("[data-clear-part]"));
-  const currentLooks = elements.map((element) => {
-    const { opacity, backgroundColor, strokeDashoffset, transform } =
-      getComputedStyle(element);
-    return { opacity, backgroundColor, strokeDashoffset, transform };
-  });
-  return elements.flatMap((element, index) =>
-    animate(element, [currentLooks[index] ?? {}, {}], {
-      duration: durationMs,
-      easing: COLOR_SHIFT_EASING,
-    }),
+function animatePairs(container: HTMLElement, tentCount: number): Animation[] {
+  const easing = MOTION_EASING.celebrate;
+  const panels = Array.from(
+    container.querySelectorAll<HTMLElement>("[data-pair-delay]"),
+  ).flatMap(
+    (element) =>
+      element.animate?.(pairPanelKeyframes, {
+        duration: PAIR_DURATION_MS * PAIR_PEAK_OFFSET,
+        delay: Number(element.dataset.pairDelay),
+        easing: MOTION_EASING.enter,
+        fill: "backwards",
+      }) ?? [],
   );
-}
-
-function animateLights(container: HTMLElement, tentCount: number): Animation[] {
-  return [
-    ...Object.entries(lightKeyframesByPart).flatMap(([part, keyframes]) =>
-      listParts(container, part).flatMap((element) =>
-        animate(element, keyframes, {
-          duration: LIGHT_DURATION_MS,
-          delay: Number(element.getAttribute("data-clear-delay")),
-          fill: "backwards",
-        }),
-      ),
-    ),
-    ...listParts(container, "glow").flatMap((element) =>
-      animate(element, emberKeyframes, {
-        duration: EMBER_DURATION_MS,
-        delay: getClearFinishOffsetMs(tentCount),
+  const icons = Array.from(
+    container.querySelectorAll<HTMLElement>("[data-clear-delay]"),
+  ).flatMap((element) =>
+    [
+      element.animate?.(pairKeyframes, {
+        duration: PAIR_DURATION_MS,
+        delay: Number(element.dataset.clearDelay),
+        easing,
       }),
-    ),
-  ];
+      element.animate?.(finishKeyframes, {
+        duration: FINISH_DURATION_MS,
+        delay: getClearFinishOffsetMs(tentCount),
+        easing,
+      }),
+    ].filter((animation) => animation !== undefined),
+  );
+  return [...panels, ...icons];
 }
 
 type ClearRunProps = Pick<
@@ -256,44 +111,28 @@ function ClearRun({
   const skippedRef = useRef(false);
   const startedAtRef = useRef(0);
   const stopPlayingRef = useRef<() => void>(() => {});
-  const stopFinishingRef = useRef<() => void>(() => {});
+  const finishTimerRef = useRef<number>(undefined);
 
-  // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
     if (skippedRef.current) {
       return;
     }
     startedAtRef.current = performance.now();
-    const container = containerRef.current;
-    const colorAnimations =
-      container && prefersReducedMotion()
-        ? animateDuskWithoutMotion(container)
-        : [];
-    const cancelMotion = playAnimations({
+    const stopPlaying = playAnimations({
       animate() {
-        return container
-          ? [
-              ...animateDusk(container, tentCount),
-              ...animateLights(container, tentCount),
-            ]
-          : [];
+        const container = containerRef.current;
+        return container ? animatePairs(container, tentCount) : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-    function stopPlaying() {
-      cancelMotion();
-      for (const animation of colorAnimations) {
-        animation.cancel();
-      }
-    }
     stopPlayingRef.current = stopPlaying;
     return stopPlaying;
   }, [containerRef, tentCount, onComplete]);
 
-  useEffect(() => () => stopFinishingRef.current(), []);
+  useEffect(() => () => window.clearTimeout(finishTimerRef.current), []);
 
   function skip(): void {
     const elapsedMs = performance.now() - startedAtRef.current;
@@ -301,30 +140,15 @@ function ClearRun({
       return;
     }
     skippedRef.current = true;
-    const container = containerRef.current;
-    const durationMs = getSkippedDuskDurationMs(getDuskRatio(elapsedMs));
-    // 今の見た目を読んでから、流れている動きを止める。
-    const animations = container
-      ? animateToFinalLook(container, durationMs)
-      : [];
     stopPlayingRef.current();
-    const timer = window.setTimeout(
+    finishTimerRef.current = window.setTimeout(
       onComplete,
       // 終わり際に飛ばしても、飛ばさないより長く待たせない。
       Math.max(
         0,
-        Math.min(
-          durationMs + CLEAR_HOLD_MS,
-          getClearDurationMs(tentCount) - elapsedMs,
-        ),
+        Math.min(CLEAR_HOLD_MS, getClearDurationMs(tentCount) - elapsedMs),
       ),
     );
-    stopFinishingRef.current = () => {
-      window.clearTimeout(timer);
-      for (const animation of animations) {
-        animation.cancel();
-      }
-    };
     onSkip?.();
   }
   const skipByKey = useEffectEvent(skip);
@@ -378,7 +202,7 @@ function ClearRun({
   );
 }
 
-/** 日がゆっくり暮れ、暗くなりきる前に、テントに上の行から段ごとに灯りがともって組の木まで灯りが渡り、最後にそろって明るくなる。 */
+/** テントと組の木を、上の行から段ごとに、下に敷いた面と一緒にふくらませて組を見せ、最後にすべてをそろってふくらませる。 */
 export function TentsClearAnimation({
   active,
   tentCount,

@@ -26,7 +26,7 @@ type MatchedLightOptions = {
   toShownIndex: (cellIndex: number) => number;
 };
 
-/** 建てて数字と合った札から、見えるビルへ明かりを送る。 */
+/** 建てて数字と合った札から、見えるビルを順に明るくする。 */
 export function useMatchedLight({
   boardRef,
   enabled,
@@ -76,7 +76,7 @@ export function useMatchedLight({
       return;
     }
 
-    // 2つの数字から見えるビルが一緒にともると、どちらの数字とも数が合わないので、札ごとに順番に送る。
+    // 2つの数字から見えるビルが一緒に明るくなると、どちらの数字とも数が合わないので、札ごとに順番に明るくする。
     let startMs = BUILDING_LANDING_MS;
     for (const candidate of matched) {
       const run =

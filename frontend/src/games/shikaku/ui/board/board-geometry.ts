@@ -22,32 +22,7 @@ export const CELL_UNIT = 100;
 /** 境目を行き来する指で囲む範囲がちらつかないよう、今のマスの外へこの幅（マスの辺に対する比）だけ出るまで移らない。 */
 export const CELL_SWITCH_INSET = 0.15;
 
-const REFERENCE_BOARD_WIDTH_PX = 345;
-/** 遊び方の図のように列の少ない盤面でも、この列の数の盤面と同じ、マスに対する太さにする。 */
-const REFERENCE_MINIMUM_COLUMNS = 7;
-
-/** 盤面の幅が 345px のときの 1px を、SVG の座標の長さにした値。 */
-export function getPixelLength({
-  columns,
-}: Pick<BoardShape, "columns">): number {
-  return (
-    (Math.max(columns, REFERENCE_MINIMUM_COLUMNS) * CELL_UNIT) /
-    REFERENCE_BOARD_WIDTH_PX
-  );
-}
-
-const WALL_CELL_RATIO = 0.105;
-const WALL_MINIMUM_PX = 4.2;
-
-/** SVG の座標での壁の太さ。マスの細かい盤面では、マスに対する比ではなく、見える太さを保つ。 */
-export function getWallWidth(board: Pick<BoardShape, "columns">): number {
-  return Math.max(
-    WALL_CELL_RATIO * CELL_UNIT,
-    WALL_MINIMUM_PX * getPixelLength(board),
-  );
-}
-
-/** 完成した家を囲む外の壁と、縁に置いた指を受ける所の幅。 */
+/** 盤面の外で、縁に置いた指を受ける所の幅。 */
 export const BOARD_RIM_PX = 10;
 
 const TOUCH_LOCK_MIN_PX = 44;
@@ -120,7 +95,7 @@ export function getTouchLockStyle(
   };
 }
 
-/** どの四角も盤面と同じ座標で描き、部屋になっても数字の位置が動かず、床の模様がマスに合うようにする。 */
+/** どの四角も盤面と同じ座標で描き、引いても数字の位置が動かないようにする。 */
 export function getRectangleViewBox({
   top,
   left,
@@ -130,25 +105,67 @@ export function getRectangleViewBox({
   return [left, top, width, height].map((side) => side * CELL_UNIT).join(" ");
 }
 
-/** 四角の中の、マスとマスの区切り。 */
-export function getInnerSeamPath({
+/** 隣り合う四角の境目が分かるように空ける、すき間の半分の幅。 */
+export const FACE_INSET = 3.2;
+
+/** 四角の面を塗る所。SVG の座標。 */
+export function getRectangleFaceBox({
   top,
   left,
   height,
   width,
-}: ShikakuRectangle): string {
+}: ShikakuRectangle) {
+  return {
+    x: left * CELL_UNIT + FACE_INSET,
+    y: top * CELL_UNIT + FACE_INSET,
+    width: width * CELL_UNIT - FACE_INSET * 2,
+    height: height * CELL_UNIT - FACE_INSET * 2,
+  };
+}
+
+/** 四角の中の、マスとマスの区切り。`inset` は、四角の縁から線の端までの長さ。 */
+export function getInnerSeamPath(
+  { top, left, height, width }: ShikakuRectangle,
+  inset = 0,
+): string {
   return [
     ...Array.from(
       { length: width - 1 },
       (_, index) =>
-        `M${(left + index + 1) * CELL_UNIT} ${top * CELL_UNIT}v${height * CELL_UNIT}`,
+        `M${(left + index + 1) * CELL_UNIT} ${top * CELL_UNIT + inset}v${height * CELL_UNIT - inset * 2}`,
     ),
     ...Array.from(
       { length: height - 1 },
       (_, index) =>
-        `M${left * CELL_UNIT} ${(top + index + 1) * CELL_UNIT}h${width * CELL_UNIT}`,
+        `M${left * CELL_UNIT + inset} ${(top + index + 1) * CELL_UNIT}h${width * CELL_UNIT - inset * 2}`,
     ),
   ].join("");
+}
+
+/** 四角がまだ覆っていないマスの区切り。覆ったマスどうしの間は、四角の間から切れ端が見えるので引かない。 */
+export function getOpenSeamPath(
+  { rows, columns }: BoardShape,
+  coveredCells: Pick<ReadonlyMap<number, unknown>, "has">,
+): string {
+  return Array.from({ length: rows * columns }, (_, cellIndex) => {
+    const row = Math.floor(cellIndex / columns);
+    const column = cellIndex % columns;
+    const right = (column + 1) * CELL_UNIT;
+    const bottom = (row + 1) * CELL_UNIT;
+    function hasOpenCell(neighborCellIndex: number): boolean {
+      return !(
+        coveredCells.has(cellIndex) && coveredCells.has(neighborCellIndex)
+      );
+    }
+    return [
+      column < columns - 1 && hasOpenCell(cellIndex + 1)
+        ? `M${right} ${bottom - CELL_UNIT}v${CELL_UNIT}`
+        : "",
+      row < rows - 1 && hasOpenCell(cellIndex + columns)
+        ? `M${right - CELL_UNIT} ${bottom}h${CELL_UNIT}`
+        : "",
+    ].join("");
+  }).join("");
 }
 
 export function getBoardWidthWithin(

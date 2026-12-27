@@ -4,7 +4,6 @@ import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   getClearFinishOffsetMs,
   getClearStepPeakMs,
-  NIGHT_OFFSET_MS,
 } from "@/games/tents/ui/board/clear/clear-timing";
 import { useTentsSoundEffects } from "@/games/tents/ui/use-tents-sound-effects";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -96,7 +95,7 @@ describe("useTentsSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、段ごとに高くなる灯りの音と、仕上げの和音を、演出に合わせた時刻に鳴らすこと", () => {
+    test("クリアで、段ごとに高くなる音と、仕上げの和音を、演出に合わせた時刻に鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const playedCounts = [
         getClearStepPeakMs(0),
@@ -142,9 +141,8 @@ describe("useTentsSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアで、夜になった盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、完成した盤面に和音だけを鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
-      vi.advanceTimersByTime(NIGHT_OFFSET_MS);
 
       expect(listPlayedSounds()).toEqual([
         {

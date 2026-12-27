@@ -29,7 +29,7 @@ import type {
 import type { ShikakuPooledProblem } from "@/games/shikaku/problem/problem-pool";
 import { selectShikakuProblemForDifficulty } from "@/games/shikaku/problem-selection";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { findRemovedShikakuRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
   calculateShikakuPlayScore,

@@ -129,7 +129,7 @@ describe("createFleetPuzzleBoardView", () => {
     ] as const;
 
     test.each(markCases)(
-      "%s を、両端が決まらなくても、軍艦に見える長さに、一覧の数まで数えること",
+      "%s を、両端が決まらなくても、1隻の船に見える長さに、一覧の数まで数えること",
       (_, cellIndices, expected) => {
         const { fleet } = createFleetPuzzleBoardView(
           openBoard,

@@ -106,7 +106,7 @@ export function PackingPuzzleHowToPlayDialog({
   onClose,
   onOpenTutorial,
 }: PackingPuzzleHowToPlayDialogProps) {
-  const [openGap, roundCookieGap] = placementRuleExamples;
+  const [openGap, closedGap] = placementRuleExamples;
   const [turnedGap, flippedGap] = turnRuleExamples;
   return (
     <HowToPlayOverlay
@@ -120,8 +120,8 @@ export function PackingPuzzleHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="すべてのピースを/使って/丸いクッキー/以外のマスを/すき間なく/埋めると/完成です。"
-            note="丸いクッキーは/始めから/枠に入っていて/動きません。"
+            text="すべてのピースを/使って/枠のマスを/すき間なく/埋めると/完成です。"
+            note="枠の中の/マスの無い所は/埋めません。"
             arrangement="stacked"
             ground={<PackingPuzzleGround />}
             examples={
@@ -132,16 +132,13 @@ export function PackingPuzzleHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="枠の中で/丸いクッキーにも/ほかのピースにも/重ならない所に/ピースを/置けます。"
+            text="枠のマスの/中で/ほかのピースに/重ならない所に/ピースを/置けます。"
             note="置けない所で/離すと/重なったマスや/枠から/はみ出したマスに/印が出ます。/ピースは/手元に/戻ります。"
             ground={<PackingPuzzleGround />}
             examples={
               <>
                 <TouchableExample example={openGap} caption="placement" />
-                <TouchableExample
-                  example={roundCookieGap}
-                  caption="placement"
-                />
+                <TouchableExample example={closedGap} caption="placement" />
               </>
             }
           />
@@ -167,7 +164,7 @@ export function PackingPuzzleHowToPlayDialog({
             )}
             {renderOperation(
               "手元のピースを/枠まで/運んで/離すと/置けます。",
-              "指で/運ぶと/ピースは/指の少し上に/見えます。/ピースが/入るマスに/灰色の影が/出たら/離します。",
+              "指で/運ぶと/ピースは/指の少し上に/見えます。/ピースが/入るマスに/濃い影が/出たら/離します。",
               placeOperationExample,
             )}
             {renderOperation(

@@ -11,27 +11,19 @@ type CellMotion = {
 /** 幕を広げ終える時刻。張る音の低い音をここに合わせる（`scripts/assets/tents_sounds.ts`）。 */
 const CLOTH_SPREAD_MS = 165;
 
-/** 柱を立て、幕を左右へ引き広げる。 */
-const pitchMotions: readonly CellMotion[] = [
-  {
-    selector: '[data-pitched] [data-tent-part="poles"]',
-    keyframes: [{ transform: "scaleY(0.2)" }, { transform: "scaleY(1)" }],
-    durationMs: 70,
-  },
-  {
-    selector: '[data-pitched] [data-tent-part="cloth"]',
-    keyframes: [
-      { transform: "scaleX(0.06)" },
-      { transform: "scaleX(0.06)", offset: 0.2 },
-      { transform: "scaleX(1.08)", offset: 0.75 },
-      { transform: "scaleX(1)" },
-    ],
-    durationMs: CLOTH_SPREAD_MS,
-    easing: "linear",
-  },
-];
+/** 幕を左右へ引き広げる。 */
+const pitchMotion: CellMotion = {
+  selector: "[data-pitched] [data-tent-cloth]",
+  keyframes: [
+    { transform: "scaleX(0.3)" },
+    { transform: "scaleX(1.08)", offset: 0.75 },
+    { transform: "scaleX(1)" },
+  ],
+  durationMs: CLOTH_SPREAD_MS,
+  easing: "linear",
+};
 
-/** 柱から外れた幕が、その場に低くたたまれる。 */
+/** 幕が、その場に低くたたまれる。 */
 const foldMotion: CellMotion = {
   selector: "[data-folded]",
   keyframes: [
@@ -42,33 +34,15 @@ const foldMotion: CellMotion = {
   durationMs: 150,
 };
 
-/** 広がる途中の野原のまわりを、空き地の色で隠す。 */
-const surroundingSoil = "0 0 0 var(--tents-cell-size) var(--play-ground-color)";
-
-/** 野原がマスの中ほどから広がり、草が伸びる。 */
-const growMotions: readonly CellMotion[] = [
-  {
-    selector: "[data-meadow]",
-    keyframes: [
-      {
-        transform: "scale(0.35)",
-        borderRadius: "50%",
-        boxShadow: surroundingSoil,
-      },
-      { transform: "scale(1)", boxShadow: surroundingSoil },
-    ],
-    durationMs: 150,
-  },
-  {
-    selector: "[data-grown]",
-    keyframes: [{ transform: "scale(0.7, 0.1)" }, { transform: "scale(1, 1)" }],
-    durationMs: 170,
-  },
-];
+const markMotion: CellMotion = {
+  selector: "[data-marked]",
+  keyframes: [{ transform: "scale(0.3)" }, { transform: "scale(1)" }],
+  durationMs: 150,
+};
 
 const motionsByType: Record<TentsOperation["type"], readonly CellMotion[]> = {
-  "tent-pitched": pitchMotions,
-  "grass-grown": [foldMotion, ...growMotions],
+  "tent-pitched": [pitchMotion],
+  "grass-grown": [foldMotion, markMotion],
   emptied: [foldMotion],
 };
 

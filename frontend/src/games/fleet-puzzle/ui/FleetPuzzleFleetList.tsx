@@ -59,17 +59,16 @@ function renderShip(length: number, found: boolean) {
       <path
         d={getHullOutline(length)}
         transform={`translate(0.5 ${middle})`}
-        className={found ? "fill-play-recess" : "fill-play-given"}
+        className={found ? "fill-play-recess" : "fill-play-own"}
       />
       {!found &&
-        Array.from({ length }, (_, position) => (
-          <circle
+        Array.from({ length: length - 1 }, (_, seam) => (
+          <path
             // biome-ignore lint/suspicious/noArrayIndexKey: 船のマスは並びが変わらない。
-            key={position}
-            cx={position + 0.5}
-            cy={middle}
-            r={0.1}
-            className="fill-play-ground"
+            key={seam}
+            d={`M${seam + 1} 0V${FLEET_LIST_SHIP_HEIGHT}`}
+            strokeWidth={0.09}
+            className="stroke-play-ground"
           />
         ))}
     </svg>
@@ -92,7 +91,7 @@ function describeGroup({
 
 /**
  * 1段と2段のうち、船が大きく描けるほうで並べる。1段でも十分に大きければ1段にする。
- * 盤面に見えている船の数だけ、船の形にへこませる。残りの船は、マスの数だけ点を並べて濃くする。
+ * 盤面に見えている船の数だけ、船の形にへこませる。残りの船は、マスの境い目で切って、何マスの船かを見せる。
  * 両端の決まった船が一覧より多い長さには、多い数を添える。
  */
 export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {

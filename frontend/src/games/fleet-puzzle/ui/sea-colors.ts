@@ -1,18 +1,10 @@
-/** 朝霧の海。晴れた海・最初から見えていた深い海の順に濃くする。 */
-const seaColors = {
-  water: "#5a97ad",
-  "given-water": "#2f6d84",
-  wave: "#dcedf2",
-  hull: "#f7f8f6",
-  deck: "#c9925a",
-  plank: "#ab7743",
-  superstructure: "#93a5ad",
-  tower: "#e6ecee",
-  funnel: "#26353c",
-  gun: "#3d505a",
-  "gun-hatch": "#647983",
-  "fillable-ground": "rgb(255 255 255 / 0.62)",
-  "alert-ink": "#ffffff",
+/** `water` は、海と決めたマス。`given-ship` は、最初から見えている船のマスの面。`mark` は、海の上の点と、クリアで船のまわりに広がる輪。 */
+export const seaColors = {
+  // 残りの空白を見渡して読むパズルなので、斜めの境目で出る明るさの差よりずっと濃くする。
+  water:
+    "color-mix(in oklab, var(--play-ground-color) 62%, var(--play-line-color))",
+  "given-ship": "color-mix(in oklab, var(--play-ground-color) 42%, white)",
+  mark: "color-mix(in oklab, var(--play-ground-color) 45%, white)",
 } as const;
 
 export const seaColorStyle = Object.fromEntries(

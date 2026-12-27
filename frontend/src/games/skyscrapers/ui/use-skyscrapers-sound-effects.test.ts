@@ -107,7 +107,7 @@ describe("useSkyscrapersSoundEffects", () => {
       expect(played).toEqual([]);
     });
 
-    test("クリアすると、階ごとの明かりと、全部ともった後の和音を鳴らすこと", () => {
+    test("クリアすると、階ごとの音と、全部明るくなった後の和音を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const played = listPlayedSounds();
 

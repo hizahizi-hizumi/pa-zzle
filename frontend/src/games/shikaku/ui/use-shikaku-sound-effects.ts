@@ -7,11 +7,11 @@ import {
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
 import erasedSoundUrl from "@/games/shikaku/assets/sounds/erased.flac";
-import furnishedSoundUrl from "@/games/shikaku/assets/sounds/furnished.flac";
-import housedSoundUrl from "@/games/shikaku/assets/sounds/housed.flac";
+import fittingSoundUrl from "@/games/shikaku/assets/sounds/furnished.flac";
+import clearedSoundUrl from "@/games/shikaku/assets/sounds/housed.flac";
 import litSoundUrl from "@/games/shikaku/assets/sounds/lit.flac";
 import tracedSoundUrl from "@/games/shikaku/assets/sounds/traced.flac";
-import walledSoundUrl from "@/games/shikaku/assets/sounds/walled.flac";
+import drawnSoundUrl from "@/games/shikaku/assets/sounds/walled.flac";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
 import {
   getClearFinishOffsetMs,
@@ -26,25 +26,25 @@ import {
 } from "@/lib/audio/sound-effects";
 
 const tracedSound = defineSoundEffect(tracedSoundUrl);
-const walledSound = defineSoundEffect(walledSoundUrl);
-const furnishedSound = defineSoundEffect(furnishedSoundUrl);
+const drawnSound = defineSoundEffect(drawnSoundUrl);
+const fittingSound = defineSoundEffect(fittingSoundUrl);
 const erasedSound = defineSoundEffect(erasedSoundUrl);
 const litSound = defineSoundEffect(litSoundUrl);
-const housedSound = defineSoundEffect(housedSoundUrl);
+const clearedSound = defineSoundEffect(clearedSoundUrl);
 
 const shikakuSounds: readonly SoundEffect[] = [
   tracedSound,
-  walledSound,
-  furnishedSound,
+  drawnSound,
+  fittingSound,
   erasedSound,
   litSound,
-  housedSound,
+  clearedSound,
 ];
 
 const variation = REPEATED_SOUND_VARIATION;
 
-/** 家具が床に着く頃に合わせる。 */
-const FURNISHED_SOUND_OFFSET_MS = 150;
+/** 四角を引き終える頃に合わせる。 */
+const FITTING_SOUND_OFFSET_MS = 150;
 
 /** 速くなぞっても1つずつの音に聞こえる、なぞる音の間隔の下限。 */
 const TRACED_SOUND_INTERVAL_MS = 40;
@@ -57,10 +57,10 @@ function playOperationSound({ type, rectangle }: ShikakuOperation) {
     case "drawn":
       playLayeredSound(
         [
-          { sound: walledSound, offsetMs: 0 },
-          ...(rectangle?.roomKind === null
+          { sound: drawnSound, offsetMs: 0 },
+          ...(rectangle?.isFitting === false
             ? []
-            : [{ sound: furnishedSound, offsetMs: FURNISHED_SOUND_OFFSET_MS }]),
+            : [{ sound: fittingSound, offsetMs: FITTING_SOUND_OFFSET_MS }]),
         ],
         { variation },
       );
@@ -90,14 +90,14 @@ export function useShikakuSoundEffects(
           playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
         });
       }
-      playSound(housedSound, {
+      playSound(clearedSound, {
         delayMs: getClearFinishOffsetMs(clearStepCount),
       });
     },
     {
-      // 動きを減らす設定では、明かりのついた家をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、完成した盤面をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
-        playSound(housedSound);
+        playSound(clearedSound);
       },
     },
   );

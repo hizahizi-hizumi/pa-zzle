@@ -7,7 +7,6 @@ import {
 } from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
-import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -34,11 +33,12 @@ import {
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
-import { useLidClosing } from "@/games/packing-puzzle/ui/board/clear/use-lid-closing";
+import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleGround } from "@/games/packing-puzzle/ui/PackingPuzzleGround";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
 import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
+import { LandingCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/LandingCue";
 import { PieceCue } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/PieceCue";
 import { packingPuzzleGroundDesign } from "@/games/packing-puzzle/ui/packing-puzzle-ground-design";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
@@ -136,10 +136,7 @@ export function PackingPuzzleTutorial({
     (cancelHolding: (() => void) | null) => setHolding(cancelHolding !== null),
     [],
   );
-  const lidClosing = useLidClosing(
-    progress.phase === "solved",
-    handleClearAnimationComplete,
-  );
+  useClearHold(progress.phase === "solved", handleClearAnimationComplete);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -292,22 +289,18 @@ export function PackingPuzzleTutorial({
               }
               operation={showsGoal ? null : operation}
               interactionDisabled={!playing}
-              lid={
-                progress.phase === "completed"
-                  ? "closed"
-                  : lidClosing
-                    ? "closing"
-                    : "open"
-              }
-              markedCells={showsGoal ? undefined : guide?.cells}
-              renderCellMark={() => (
-                <TutorialCue kind="mark" recallId={recallId} ground="light" />
-              )}
               renderOverlay={(layout) =>
                 showsGoal || guide === null ? null : (
                   <>
                     {spotlitCells !== null && (
                       <CellSpotlight layout={layout} cells={spotlitCells} />
+                    )}
+                    {guide.cells.length > 0 && (
+                      <LandingCue
+                        layout={layout}
+                        cells={guide.cells}
+                        recallId={recallId}
+                      />
                     )}
                     {!holding && guide.pieceIndex !== null && (
                       <PieceCue

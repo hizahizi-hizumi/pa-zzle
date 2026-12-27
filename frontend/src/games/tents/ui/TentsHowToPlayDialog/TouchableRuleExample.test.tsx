@@ -327,7 +327,7 @@ describe("TouchableRuleExample", () => {
     expect(listViolatedCells()).toEqual([]);
   });
 
-  test("ふさがった木の例は、草を空き地に戻すと、赤い木が無くなること", () => {
+  test("ふさがった木の例は、張らない印を空き地に戻すと、赤い木が無くなること", () => {
     renderExample(blockedTreeExample);
     const before = [readCaption(), listViolatedCells()];
     pressHint();

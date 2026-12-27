@@ -3,5 +3,5 @@ import type { PlayGroundDesign } from "@/components/PlayGroundOverlay";
 export const tentsGroundDesign = {
   groundColor: "#bccf9a",
   lineColor: "#48682a",
-  ownColor: "oklch(0.54 0.15 47)",
+  ownColor: "oklch(0.4 0.11 134)",
 } as const satisfies PlayGroundDesign;

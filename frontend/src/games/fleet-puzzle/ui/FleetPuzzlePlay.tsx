@@ -50,6 +50,10 @@ type FleetPuzzlePlayProps = GamePlayScreenProps<
     onPressLine: (line: FleetPuzzleLine) => void;
   };
 
+/** 盤の下の一覧（3rem）と、操作（ボタンの 3rem と上下の余白）の高さを残した、盤の一辺。 */
+const BOARD_WIDTH =
+  "min(100cqw, 100cqh - 6rem - var(--spacing-play-groups) - var(--spacing-play-controls), 44rem)";
+
 export function FleetPuzzlePlay({
   difficulty,
   progress,
@@ -127,43 +131,49 @@ export function FleetPuzzlePlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 flex-col items-center justify-center max-sm:-mt-5 [container-type:size]">
-        <div className="aspect-square w-[min(100cqw,100cqh-3rem,44rem)]">
-          <FleetPuzzleClearAnimation
-            active={progress === "clearing"}
-            stepCount={clearStepCount}
-            onComplete={onClearAnimationComplete}
-          >
-            <FleetPuzzleBoard
-              view={view}
-              operation={operation}
-              completion={completion}
-              selectedMark={selectedMark}
-              boardRevision={boardRevision}
-              interactionDisabled={completed}
-              onTraceStroke={onTraceStroke}
-              onEndStroke={onEndStroke}
-              onCancelStroke={onCancelStroke}
-              onPressClue={onPressLine}
-            />
-          </FleetPuzzleClearAnimation>
-        </div>
-        <div className="w-full px-4.75">
-          <FleetPuzzleFleetList fleet={view.fleet} />
-        </div>
-      </main>
-      <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
-        <div className="flex w-full max-w-md items-center gap-play-groups px-3">
-          <div className="shrink-0">
-            <UndoButton disabled={!canUndo} onUndo={onUndo} />
+      {/* 操作と一覧の左右の端を盤にそろえるため、どれも盤の幅を測れる1つの箱に入れる。 */}
+      <div className="flex min-h-0 flex-1 flex-col max-sm:-mt-5 [container-type:size]">
+        <main className="flex min-h-0 flex-1 flex-col items-center justify-center">
+          <div className="aspect-square" style={{ width: BOARD_WIDTH }}>
+            <FleetPuzzleClearAnimation
+              active={progress === "clearing"}
+              stepCount={clearStepCount}
+              onComplete={onClearAnimationComplete}
+            >
+              <FleetPuzzleBoard
+                view={view}
+                operation={operation}
+                completion={completion}
+                selectedMark={selectedMark}
+                boardRevision={boardRevision}
+                interactionDisabled={completed}
+                onTraceStroke={onTraceStroke}
+                onEndStroke={onEndStroke}
+                onCancelStroke={onCancelStroke}
+                onPressClue={onPressLine}
+              />
+            </FleetPuzzleClearAnimation>
           </div>
-          <FleetPuzzleMarkToggle
-            selectedMark={selectedMark}
-            disabled={completed}
-            onSelect={onSelectMark}
-          />
-        </div>
-      </footer>
+          <div className="px-3" style={{ width: BOARD_WIDTH }}>
+            <FleetPuzzleFleetList fleet={view.fleet} />
+          </div>
+        </main>
+        <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
+          <div
+            className="flex items-center gap-play-groups px-3"
+            style={{ width: BOARD_WIDTH }}
+          >
+            <div className="shrink-0">
+              <UndoButton disabled={!canUndo} onUndo={onUndo} />
+            </div>
+            <FleetPuzzleMarkToggle
+              selectedMark={selectedMark}
+              disabled={completed}
+              onSelect={onSelectMark}
+            />
+          </div>
+        </footer>
+      </div>
     </GamePlayFrame>
   );
 }

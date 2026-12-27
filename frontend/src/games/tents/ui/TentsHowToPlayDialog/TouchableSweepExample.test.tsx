@@ -57,14 +57,14 @@ afterEach(() => {
 });
 
 describe("TouchableSweepExample", () => {
-  test("手がかりどおりになぞると、テントを残して空き地だけを草にし、手がかりを消して元に戻せるようにすること", () => {
+  test("手がかりどおりになぞると、テントを残して空き地だけを張らない印にし、手がかりを消して元に戻せるようにすること", () => {
     const hintsBefore = countHints();
     fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(2, 4) });
     fireEvent.pointerUp(getBoard(), { ...touch, ...getCenter(2, 4) });
 
     const row = readRow(2);
 
-    expect(row).toEqual(["草", "草", "テント", "草"]);
+    expect(row).toEqual(["張らない印", "張らない印", "テント", "張らない印"]);
     expect([hintsBefore, countHints()]).toEqual([1, 0]);
     expect(getResetButton().disabled).toBe(false);
     expect(
@@ -99,20 +99,20 @@ describe("TouchableSweepExample", () => {
     const rows = [2, 3, 4].map(readRow);
 
     expect(rows).toEqual([
-      ["草", "草", "テント", "空き地"],
+      ["張らない印", "張らない印", "テント", "空き地"],
       ["空き地", "空き地", "木", "空き地"],
       ["空き地", "空き地", "空き地", "空き地"],
     ]);
   });
 
-  test("指を戻すと、離れたマスの草が空き地に戻ること", () => {
+  test("指を戻すと、離れたマスの張らない印が空き地に戻ること", () => {
     fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(2, 4) });
     fireEvent.pointerMove(getBoard(), { ...touch, ...getCenter(2, 2) });
     fireEvent.pointerUp(getBoard(), { ...touch, ...getCenter(2, 2) });
 
     const row = readRow(2);
 
-    expect(row).toEqual(["草", "草", "テント", "空き地"]);
+    expect(row).toEqual(["張らない印", "張らない印", "テント", "空き地"]);
   });
 
   test("なぞりが打ち切られると、なぞり始める前の姿と手がかりに戻すこと", () => {

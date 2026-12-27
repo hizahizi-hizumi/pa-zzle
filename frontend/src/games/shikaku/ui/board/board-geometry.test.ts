@@ -5,6 +5,7 @@ import {
   getBoardWidthWithin,
   getCountTagFingerClearance,
   getCountTagPosition,
+  getOpenSeamPath,
   getRectangleBoxStyle,
   getRectangleViewBox,
 } from "@/games/shikaku/ui/board/board-geometry";
@@ -156,5 +157,25 @@ describe("getCountTagPosition", () => {
     );
 
     expect(tag).toEqual({ left: 7 * cellSide + 2, top: 5 * cellSide + 2 });
+  });
+});
+
+describe("getOpenSeamPath", () => {
+  const shape = { rows: 2, columns: 2 };
+
+  test("四角が覆ったマスどうしの間だけを除いて、マスの区切りを引くこと", () => {
+    const coveredCells = new Set([0, 1]);
+
+    const path = getOpenSeamPath(shape, coveredCells);
+
+    expect(path).toBe("M0 100h100M100 100h100M100 100v100");
+  });
+
+  test("盤面がすべて覆われたら、区切りを引かないこと", () => {
+    const coveredCells = new Set([0, 1, 2, 3]);
+
+    const path = getOpenSeamPath(shape, coveredCells);
+
+    expect(path).toBe("");
   });
 });

@@ -7,11 +7,10 @@ import {
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import {
-  chooseShikakuRoomKind,
-  type ShikakuDrawnRectangle,
-} from "@/games/shikaku/puzzle/rooms";
 import { isShikakuRectangleFitting } from "@/games/shikaku/puzzle/rules";
+
+/** `isFitting` は、数字とマスの数の決まりに合っているか。 */
+export type ShikakuDrawnRectangle = ShikakuRectangle & { isFitting: boolean };
 
 const minimumRectangleArea = 2;
 
@@ -32,10 +31,10 @@ export function drawShikakuRectangle(
   const remaining = rectangles.filter(
     (rectangle) => !doShikakuRectanglesOverlap(rectangle, drawn),
   );
-  const roomKind = isShikakuRectangleFitting(board, drawn)
-    ? chooseShikakuRoomKind(remaining, drawn)
-    : null;
-  return [...remaining, { ...drawn, roomKind }];
+  return [
+    ...remaining,
+    { ...drawn, isFitting: isShikakuRectangleFitting(board, drawn) },
+  ];
 }
 
 export function drawShikakuRectangles(

@@ -120,7 +120,7 @@ export function useFleetPuzzleSoundEffects(
       playClearChord(getClearFinishOffsetMs(clearStepCount));
     },
     {
-      // 動きを減らす設定でも、霧の晴れた海を見せて待つので、その姿に和音だけを添える。
+      // 動きを減らす設定でも、空白の無くなった海を見せて待つので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playClearChord(0);
       },

@@ -32,26 +32,32 @@ export function listSeaWaveSteps(
   return steps;
 }
 
-export function listBloomSteps(
+/** 庭ごとに、囲む壁のどれかへ光が届いた次の順番。`seaWaveSteps` で順番の無いマスを庭とみなす。 */
+export function listGardenWaveSteps(
   width: number,
   height: number,
   seaWaveSteps: readonly (number | null)[],
 ): (number | null)[] {
-  const steps = [...seaWaveSteps];
-  const isSea = seaWaveSteps.map((step) => step !== null);
-  // 壁に接するマスによって光の着く時が違うので、早い道が見つかるたびに順番を付け直す。
-  const queue = isSea.flatMap((sea, cell) => (sea ? [cell] : []));
-  for (const cell of queue) {
-    const nextStep = (steps[cell] ?? 0) + 1;
-    for (const neighbor of listNurikabeNeighbors(width, height, cell)) {
-      if (
-        !isSea[neighbor] &&
-        nextStep < (steps[neighbor] ?? Number.POSITIVE_INFINITY)
-      ) {
-        steps[neighbor] = nextStep;
-        queue.push(neighbor);
+  const steps: (number | null)[] = seaWaveSteps.map(() => null);
+  seaWaveSteps.forEach((seaStep, start) => {
+    if (seaStep !== null || steps[start] !== null) {
+      return;
+    }
+    const garden = new Set([start]);
+    const surroundingSteps: number[] = [];
+    for (const cell of garden) {
+      for (const neighbor of listNurikabeNeighbors(width, height, cell)) {
+        const neighborStep = seaWaveSteps[neighbor] ?? null;
+        if (neighborStep === null) {
+          garden.add(neighbor);
+        } else {
+          surroundingSteps.push(neighborStep);
+        }
       }
     }
-  }
-  return steps.map((step, cell) => (isSea[cell] ? null : step));
+    for (const cell of garden) {
+      steps[cell] = Math.min(...surroundingSteps) + 1;
+    }
+  });
+  return steps;
 }

@@ -2,9 +2,9 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
-  MIST_CLEARING_DURATION_MS,
-  MIST_CLEARING_INTERVAL_MS,
-} from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/mist-clearing";
+  BLANK_CLEARING_DURATION_MS,
+  BLANK_CLEARING_INTERVAL_MS,
+} from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/blank-clearing";
 import {
   MOTION_EASING,
   playRejectionShake,
@@ -19,7 +19,7 @@ const rippleKeyframes: Keyframe[] = [
   { opacity: 0.9, transform: "scale(0.7)" },
   { opacity: 0, transform: "scale(1.25)" },
 ];
-const mistClearingKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
+const blankClearingKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 const lineOutlineKeyframes: Keyframe[] = [
   { opacity: 0 },
   { opacity: 0.8, offset: 0.2 },
@@ -56,13 +56,13 @@ function animateAll(
     const order = Number(element.getAttribute("data-motion-order") ?? 0);
     element.animate?.(keyframes, {
       ...options,
-      delay: order * MIST_CLEARING_INTERVAL_MS,
+      delay: order * BLANK_CLEARING_INTERVAL_MS,
       fill: "backwards",
     });
   }
 }
 
-/** 船を置くと波紋が広がり、数字を押すと霧が数字の側から晴れ、合っていない数字を押すと数字とその行・列が揺れて光る。
+/** 船を置くと波紋が広がり、数字を押すと空白が数字の側から海に変わり、合っていない数字を押すと数字とその行・列が揺れて光る。
  * 最初から見えているマスを押すと、動かせないと分かる錠が浮かぶ。 */
 export function useBoardMotion(
   containerRef: RefObject<HTMLElement | null>,
@@ -110,10 +110,10 @@ export function useBoardMotion(
       case "line-filled":
         animateAll(
           container,
-          '[data-motion="mist-clearing"]',
-          mistClearingKeyframes,
+          '[data-motion="blank-clearing"]',
+          blankClearingKeyframes,
           {
-            duration: MIST_CLEARING_DURATION_MS,
+            duration: BLANK_CLEARING_DURATION_MS,
             easing: MOTION_EASING.standard,
           },
         );

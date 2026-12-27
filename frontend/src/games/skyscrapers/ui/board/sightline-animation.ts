@@ -81,18 +81,16 @@ export function animateSightline(
   };
 }
 
-/** 数えられるよう、いちばん奥のビルがともった後も、全部を一緒に見せておく時間。 */
+/** 数えられるよう、いちばん奥のビルが明るくなった後も、全部を一緒に見せておく時間。 */
 const GLOW_HOLD_MS = 480;
-/** 窓の色は壁の色を通って変わり、ゆっくり変えると窓が無くなって見えるので、つけるのも消すのも素早くする。 */
+/** どのビルが見えるかがはっきりするよう、明るくするのも戻すのも素早くする。 */
 const GLOW_SWITCH_MS = 60;
 const SIGN_FADE_MS = 200;
 
 /** 外の数字を押して見たときの、見えるビルと同じ色。 */
 const buildingGlowFills = {
-  "[data-wall]": "var(--city-visible-wall)",
-  "[data-side-wall]": "var(--city-visible-side-wall)",
   "[data-windows]": "var(--city-lit-window)",
-  // 重複の赤い屋上には付いていない印なので、赤は明かりの間も変わらない。
+  // 重複の赤い屋上には付いていない印なので、赤は明るくしている間も変わらない。
   "[data-roof]": "var(--city-visible-roof)",
 } as const;
 
@@ -122,7 +120,7 @@ export type MatchedSightline = {
   startMs: number;
 };
 
-/** 全部建って数字と合った札から光を送り、見えるビルを手前から順にともし、全部を一緒に消す。 */
+/** 全部建って数字と合った札から光を送り、見えるビルを手前から順に明るくし、全部を一緒に戻す。 */
 export function animateMatchedSightline(
   board: HTMLElement,
   { clueKey, visibleBuildings, startMs }: MatchedSightline,

@@ -14,10 +14,10 @@ import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import {
-  listBloomSteps,
+  listGardenWaveSteps,
   listSeaWaveSteps,
 } from "@/games/nurikabe/ui/board/clear/sea-wave";
-import { listClosedIslands } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
+import { findClosedIslandCells } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CELL_ATTRIBUTE,
   CLUE_ATTRIBUTE,
@@ -30,7 +30,6 @@ import {
   findCellAt,
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
-import { nurikabeSceneColorClassName } from "@/games/nurikabe/ui/nurikabe-scene-colors";
 import { cn } from "@/lib/utils";
 
 export type NurikabeTouchScrollLock = "board" | "none";
@@ -96,12 +95,7 @@ export function NurikabeBoard({
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
-  const closedIslands = listClosedIslands(width, height, cells);
-  const closedIslandCells = new Set(
-    closedIslands.flatMap((island) =>
-      island.cells.map(({ cellIndex }) => cellIndex),
-    ),
-  );
+  const closedIslandCells = findClosedIslandCells(width, height, cells);
   const seaWaveSteps = solved
     ? listSeaWaveSteps(
         width,
@@ -110,7 +104,6 @@ export function NurikabeBoard({
         operation?.type === "painted" ? operation.lastCellIndex : null,
       )
     : [];
-  const bloomSteps = listBloomSteps(width, height, seaWaveSteps);
 
   const { noteStrokeStart } = useGardenMotion(gardenRef, width, cells, solved);
   useLayoutEffect(() => {
@@ -241,17 +234,16 @@ export function NurikabeBoard({
   return (
     <div
       ref={gardenRef}
-      className={cn(
-        "relative size-full [container-type:inline-size]",
-        nurikabeSceneColorClassName,
-      )}
+      className="relative size-full [container-type:inline-size]"
     >
       <NurikabeGarden
         width={width}
         height={height}
         cells={cells}
-        closedIslands={closedIslands}
-        solved={solved}
+        closedIslandCells={closedIslandCells}
+        gardenWaveSteps={
+          solved ? listGardenWaveSteps(width, height, seaWaveSteps) : null
+        }
       />
       <div
         ref={boardRef}
@@ -286,7 +278,6 @@ export function NurikabeBoard({
               inClosedIsland={closedIslandCells.has(cellIndex)}
               solved={solved}
               clearWaveStep={seaWaveSteps[cellIndex] ?? null}
-              bloomStep={bloomSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
               cue={cues.find((cue) => cue.cellIndex === cellIndex)}
               spotlit={spotlitCells?.includes(cellIndex) ?? false}

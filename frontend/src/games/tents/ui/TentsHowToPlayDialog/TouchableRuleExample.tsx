@@ -22,7 +22,6 @@ import {
   type TentsRuleExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/tents/ui/TentsHowToPlayDialog/HowToPlayFigure";
-import { PairOutlines } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample/PairOutlines";
 import { useShownState } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample/use-shown-state";
 import { useTouchableExample } from "@/games/tents/ui/TentsHowToPlayDialog/use-touchable-example";
 
@@ -112,23 +111,15 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
             size="example"
             lineNumbers={lineNumbers}
             operation={operation}
+            shownPairs={pairsShown ? listTentsExamplePairs(shown) : undefined}
             overlay={
-              <>
-                {pairsShown ? (
-                  <PairOutlines
-                    size={shown.board.size}
-                    pairs={listTentsExamplePairs(shown)}
-                  />
-                ) : null}
-                {hint === null ? null : (
-                  <ExampleHint
-                    hint={hint}
-                    state={state}
-                    lineNumbers={lineNumbers}
-                    insideOutline={pairsShown}
-                  />
-                )}
-              </>
+              hint === null ? null : (
+                <ExampleHint
+                  hint={hint}
+                  state={state}
+                  lineNumbers={lineNumbers}
+                />
+              )
             }
             onCycleCell={cycle}
             onPlaceCell={place}

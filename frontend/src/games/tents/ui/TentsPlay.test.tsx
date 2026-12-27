@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -15,8 +14,6 @@ import {
 } from "@/games/tents/play/use-tents-play";
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { createTentsBoardView } from "@/games/tents/session/session";
-import { getSkippedDuskDurationMs } from "@/games/tents/ui/board/clear/clear-timing";
-import { _private } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsPlay } from "@/games/tents/ui/TentsPlay";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
@@ -195,58 +192,6 @@ describe("TentsPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行1列/ }));
 
       expect(callbacks.onCycleCell).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("完成演出の途中で飛ばした場合", () => {
-    const TWILIGHT = "rgb(201, 209, 232)";
-    let frameCallbacks: FrameRequestCallback[];
-
-    function runFrame(now: number): void {
-      const callbacks = frameCallbacks;
-      frameCallbacks = [];
-      act(() => {
-        for (const callback of callbacks) {
-          callback(now);
-        }
-      });
-    }
-
-    beforeEach(() => {
-      frameCallbacks = [];
-      vi.stubGlobal("requestAnimationFrame", (next: FrameRequestCallback) =>
-        frameCallbacks.push(next),
-      );
-      vi.stubGlobal("cancelAnimationFrame", () => {
-        frameCallbacks = [];
-      });
-      vi.useFakeTimers({
-        toFake: ["setTimeout", "clearTimeout", "performance"],
-      });
-      const { rerender } = renderPlay("playing");
-      rerender(createPlayElement("clearing", result));
-      act(() => {
-        vi.advanceTimersByTime(_private.SKIP_GUARD_MS);
-      });
-      fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }), {
-        detail: 0,
-      });
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.unstubAllGlobals();
-    });
-
-    test("盤面の外の野原も、一緒に短く暮れさせること", () => {
-      runFrame(0);
-      runFrame(getSkippedDuskDurationMs(0));
-
-      const groundColors = Array.from(
-        document.querySelectorAll<HTMLElement>("[style]"),
-        (element) => element.style.backgroundColor,
-      );
-      expect(groundColors).toContain(TWILIGHT);
     });
   });
 

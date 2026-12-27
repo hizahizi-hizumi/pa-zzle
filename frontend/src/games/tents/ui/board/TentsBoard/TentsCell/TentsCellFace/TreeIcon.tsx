@@ -5,7 +5,7 @@ import {
 } from "@/games/tents/ui/board/TentsBoard/TreeShape";
 
 type TreeIconProps = {
-  tone: Exclude<TreeTone, "lit">;
+  tone: TreeTone;
 };
 
 export function TreeIcon({ tone }: TreeIconProps) {

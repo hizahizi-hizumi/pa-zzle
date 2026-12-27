@@ -63,7 +63,7 @@ describe("cycleTentsSessionCell", () => {
     expect(result.inputCount).toBe(1);
   });
 
-  test("逆の巡回で空き地に草を生やすこと", () => {
+  test("逆の巡回で空き地に張らない印を付けること", () => {
     const result = cycleTentsSessionCell(session, 3, "backward", 200);
 
     expect(result.puzzleState[3]).toBe("grass");
@@ -96,7 +96,7 @@ describe("cycleTentsSessionCell", () => {
 });
 
 describe("placeTentsSessionCell", () => {
-  test("空き地へ草を直接置いて押した回数を数えること", () => {
+  test("空き地へ張らない印を直接置いて押した回数を数えること", () => {
     const result = placeTentsSessionCell(session, 3, "grass", 200);
 
     expect(result.puzzleState[3]).toBe("grass");
@@ -111,7 +111,7 @@ describe("placeTentsSessionCell", () => {
 });
 
 describe("sweepTentsSessionGrass", () => {
-  test("通った空き地だけを草にし、1回の操作と数えること", () => {
+  test("通った空き地だけを張らない印にし、1回の操作と数えること", () => {
     const result = sweepTentsSessionGrass(pressCells(session, [4]), [3, 4, 5]);
 
     expect(result.puzzleState.slice(3, 6)).toEqual(["grass", "tent", "grass"]);
@@ -138,27 +138,27 @@ describe("sweepTentsSessionGrass", () => {
 describe("getTentsSessionRemovedTentCount", () => {
   const cases = [
     [
-      "同じマスを続けて押し、テントを通り過ぎて草にした",
+      "同じマスを続けて押し、テントを通り過ぎて張らない印にした",
       pressCells(session, [3, 3]),
       0,
     ],
     [
-      "同じマスを続けて押し、テント・草・空き地と回した",
+      "同じマスを続けて押し、テント・張らない印・空き地と回した",
       pressCells(session, [3, 3, 3]),
       0,
     ],
     [
-      "テントを張り、ほかのマスを押してから戻って草にし、まだそのマスを押している",
+      "テントを張り、ほかのマスを押してから戻って張らない印にし、まだそのマスを押している",
       pressCells(session, [3, 5, 3]),
       0,
     ],
     [
-      "テントを張り、ほかのマスを押してから戻って草にし、別のマスへ移った",
+      "テントを張り、ほかのマスを押してから戻って張らない印にし、別のマスへ移った",
       pressCells(session, [3, 5, 3, 4]),
       1,
     ],
     [
-      "テントを張り、草をなぞってから戻って草にし、別のマスへ移った",
+      "テントを張り、張らない印をなぞってから戻って張らない印にし、別のマスへ移った",
       pressCells(
         sweepTentsSessionGrass(pressCells(session, [3]), [4, 5]),
         [3, 8],
@@ -171,7 +171,7 @@ describe("getTentsSessionRemovedTentCount", () => {
       0,
     ],
     [
-      "草にした後、ほかのマスから戻って空き地にした",
+      "張らない印にした後、ほかのマスから戻って空き地にした",
       pressCells(session, [3, 3, 5, 3]),
       0,
     ],
@@ -181,7 +181,7 @@ describe("getTentsSessionRemovedTentCount", () => {
       2,
     ],
     [
-      "余分に張ったテントを草にした1手でクリアした",
+      "余分に張ったテントを張らない印にした1手でクリアした",
       pressCells(session, [1, 3, 6, 3]),
       1,
     ],
@@ -233,7 +233,7 @@ describe("考え違いと数えた時に、もう張ってあったテントの�
 });
 
 describe("undoTentsSession", () => {
-  describe("同じマスを続けて押して草にした場合", () => {
+  describe("同じマスを続けて押して張らない印にした場合", () => {
     const grown = pressCells(session, [3, 3]);
 
     test("途中のテントに止まらず、押す前の空き地へ1回で戻すこと", () => {
@@ -256,7 +256,7 @@ describe("undoTentsSession", () => {
     });
   });
 
-  describe("草をなぞった場合", () => {
+  describe("張らない印をなぞった場合", () => {
     const swept = sweepTentsSessionGrass(pressCells(session, [4]), [3, 4, 5]);
 
     test("1回のなぞりを1回で戻し、なぞる前に張ったテントを残すこと", () => {
@@ -365,7 +365,7 @@ describe("canUndoTentsSession", () => {
 });
 
 describe("restartTentsSession", () => {
-  describe("テントと草を置いた後の場合", () => {
+  describe("テントと張らない印を置いた後の場合", () => {
     const placed = pressCells(session, [3, 4, 4, 5]);
 
     test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
@@ -396,7 +396,7 @@ describe("restartTentsSession", () => {
 describe("canRestartTentsSession", () => {
   const cases = [
     ["何も置いていない", session, false],
-    ["草だけを生やした", pressCells(session, [3, 3]), true],
+    ["張らない印だけを付けた", pressCells(session, [3, 3]), true],
     ["クリアした", pressCells(session, solvingCells), false],
   ] as const;
 

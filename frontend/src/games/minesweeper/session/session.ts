@@ -90,6 +90,9 @@ function getVisibleCell(
   if (puzzleState.steppedMineCellIndices.includes(cellIndex)) {
     return { state: "steppedMine" };
   }
+  if (cleared && isMinesweeperMine(board, cellIndex)) {
+    return { state: "mine" };
+  }
   if (puzzleState.flaggedCellIndices.includes(cellIndex)) {
     return { state: "flagged" };
   }
@@ -105,9 +108,6 @@ function getVisibleCell(
         markedMineCount === adjacentMineCount &&
         openableCellIndices.length === 0,
     };
-  }
-  if (cleared && isMinesweeperMine(board, cellIndex)) {
-    return { state: "mine" };
   }
   return { state: "hidden" };
 }

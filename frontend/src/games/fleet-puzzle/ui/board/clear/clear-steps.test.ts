@@ -1,8 +1,8 @@
 import {
+  getBlankClearOffsetMs,
   getClearFinishOffsetMs,
   getClearStepCount,
   getClearStepOffsetMs,
-  getMistClearOffsetMs,
   getShipClearSteps,
 } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 
@@ -17,10 +17,10 @@ describe("getClearFinishOffsetMs", () => {
   );
 });
 
-describe("getMistClearOffsetMs", () => {
-  test("最後に手を入れたマスから遠いほど、遅く晴らすこと", () => {
+describe("getBlankClearOffsetMs", () => {
+  test("最後に手を入れたマスから遠いほど、遅く海に変えること", () => {
     const offsets = [4, 5, 8].map((cellIndex) =>
-      getMistClearOffsetMs(3, 4, cellIndex),
+      getBlankClearOffsetMs(3, 4, cellIndex),
     );
 
     expect(offsets[0]).toBe(0);

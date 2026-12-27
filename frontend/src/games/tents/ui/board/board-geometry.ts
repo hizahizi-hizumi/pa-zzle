@@ -1,5 +1,3 @@
-import { getTentsCellPosition } from "@/games/tents/puzzle/board";
-
 /** `hidden` は、外の数字ごと除いた、マスだけの盤面。 */
 export type TentsLineNumbers = "shown" | "hidden";
 
@@ -25,8 +23,8 @@ type TentsLineNumberLayout = {
 /** 数字と線の大きさを決めるときに使う、マスの並びの幅。 */
 const REFERENCE_CELLS_WIDTH_PX = 308;
 /** マスの並びの左右に空ける幅。マスの一辺を1とする。 */
-const SIDE_WIDTH = 0.375;
-const LINE_NUMBER_GAP_PX = 6;
+const SIDE_WIDTH = 0.5;
+const LINE_NUMBER_GAP_PX = 7;
 /** 字の大きさに対する、数字の高さと、数字の幅の半分。 */
 const DIGIT_HEIGHT_RATIO = 0.71;
 const HALF_DIGIT_WIDTH_RATIO = 0.3;
@@ -76,22 +74,6 @@ export function getTentsBoardLayout(
 /** 行の数字を真ん中に置く箱の、盤面の左端から見た左端。左の余白より広いので、盤面の外へはみ出して負になる。 */
 export function getTentsRowNumberLeft(size: number): number {
   return SIDE_WIDTH - getTentsLineNumberLayout(size).rowCenterDistance * 2;
-}
-
-/** 絵の線の太さを決める、マスの一辺に対する1pxの長さ。 */
-export function getTentsReferencePixel(size: number): number {
-  return 1 / getReferenceCellPx(size);
-}
-
-/** 盤面の左上を原点に、マスの一辺を1とした、マスの中心。 */
-export function getTentsCellCenter(
-  size: number,
-  cellIndex: number,
-  lineNumbers: TentsLineNumbers = "shown",
-): TentsBoardPoint {
-  const { row, column } = getTentsCellPosition(size, cellIndex);
-  const { cellsLeft, cellsTop } = getTentsBoardLayout(size, lineNumbers);
-  return { x: cellsLeft + column + 0.5, y: cellsTop + row + 0.5 };
 }
 
 /** 数字を出さない盤面でもマスを置く列と行の番号が変わらないよう、数字の列と行は太さ0で残す。 */

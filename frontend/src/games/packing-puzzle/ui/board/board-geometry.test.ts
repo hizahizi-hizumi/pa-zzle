@@ -15,10 +15,10 @@ import {
   createBoardLayout,
   findLandingCell,
   getCarriedPiecePoint,
+  getFrameFloorRect,
   getNearestCell,
   getPieceGrip,
   getPiecePlacement,
-  getTinGeometry,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 
 const board = createPackingPuzzleProblem({
@@ -32,9 +32,9 @@ const layout = createBoardLayout(board, area);
 type Box = { left: number; top: number; right: number; bottom: number };
 
 function listBoxes(boardLayout: BoardLayout, frame: PackingPuzzleFrame): Box[] {
-  const tin = getTinGeometry(boardLayout, frame).rect;
+  const floor = getFrameFloorRect(boardLayout, frame);
   return [
-    tin,
+    floor,
     ...boardLayout.traySlots.map(({ x, y, size }) => ({
       x,
       y,
@@ -140,6 +140,58 @@ describe("createBoardLayout", () => {
     );
 
     expect(tooSmall).toEqual([]);
+  });
+});
+
+describe("手元の並び", () => {
+  test("四角が重ならない範囲で、始めの向きで見えるピースの間を段の中で揃えること", () => {
+    const mixed = createPackingPuzzleProblem({
+      generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,
+      seed: "ABBB##CC/ABBB#CCC/AA##DEEC/AFFFDDEE/##FFD#EE/GGGDDHHH/GIIJJJJH/GGIII##H",
+      conditions: { initialRotations: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1] },
+    });
+    const { traySlots, trayCellPx } = createBoardLayout(mixed, area);
+    const boxes = traySlots
+      .map((slot, pieceIndex) => {
+        const width = mixed.pieces[pieceIndex]!.columnCount * trayCellPx;
+        const center = slot.x + slot.size / 2;
+        return {
+          rowCenter: Math.round(slot.y + slot.size / 2),
+          slotLeft: slot.x,
+          slotRight: slot.x + slot.size,
+          left: center - width / 2,
+          right: center + width / 2,
+        };
+      })
+      .toSorted(
+        (first, second) =>
+          first.rowCenter - second.rowCenter || first.left - second.left,
+      );
+
+    const gaps = boxes.flatMap((box, index) => {
+      const next = boxes[index + 1];
+      return next === undefined || next.rowCenter !== box.rowCenter
+        ? []
+        : [
+            {
+              rowCenter: box.rowCenter,
+              shapeGap: next.left - box.right,
+              slotGap: next.slotLeft - box.slotRight,
+            },
+          ];
+    });
+
+    expect(gaps.length).toBeGreaterThan(0);
+    for (const { rowCenter, shapeGap, slotGap } of gaps) {
+      const narrowest = Math.min(
+        ...gaps
+          .filter((gap) => gap.rowCenter === rowCenter)
+          .map((gap) => gap.shapeGap),
+      );
+      expect(slotGap).toBeGreaterThan(-0.01);
+      // 四角どうしが触れている所だけは、これより詰められない。
+      expect(slotGap < 0.01 || shapeGap - narrowest < 0.1).toBe(true);
+    }
   });
 });
 

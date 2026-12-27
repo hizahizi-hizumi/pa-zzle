@@ -1,7 +1,7 @@
 import { type ReactNode, type Ref, useCallback } from "react";
 
 import type { ShikakuCellPosition } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/rooms";
+import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { getShikakuCellAccessibleName } from "@/games/shikaku/ui/board/cell-accessible-name";
 
 type ShikakuCellProps = {
@@ -51,7 +51,7 @@ export function ShikakuCell({
         }
       }}
       onFocus={() => onFocus(cellIndex)}
-      className="relative min-h-0 min-w-0 cursor-crosshair select-none outline-none disabled:cursor-default focus-visible:bg-white/40 focus-visible:inset-ring-3 focus-visible:inset-ring-play-line"
+      className="relative min-h-0 min-w-0 cursor-crosshair select-none outline-none disabled:cursor-default focus-visible:inset-ring-3 focus-visible:inset-ring-play-line focus-visible:inset-shadow-[0_0_0_5px_var(--play-touch)]"
     >
       {overlay}
     </button>

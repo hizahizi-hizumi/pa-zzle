@@ -209,12 +209,12 @@ describe("TouchableExample", () => {
       expect(playSound).not.toHaveBeenCalled();
     });
 
-    test("最後のマスを開くと、踏んだ地雷と旗を残したまま完成と言うこと", () => {
+    test("最後のマスを開くと、踏んだ地雷を残し、旗を置いた地雷も見せて完成と言うこと", () => {
       fireEvent.click(getCell(4));
 
       expect(screen.queryByRole("figure", { name: "完成" })).not.toBeNull();
       expect(getCell(2).getAttribute("aria-label")).toBe("マス 2 踏んだ地雷");
-      expect(getCell(3).getAttribute("aria-label")).toBe("マス 3 旗");
+      expect(getCell(3).getAttribute("aria-label")).toBe("マス 3 地雷");
     });
   });
 

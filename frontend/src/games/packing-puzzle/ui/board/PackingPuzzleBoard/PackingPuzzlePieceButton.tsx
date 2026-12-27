@@ -10,13 +10,12 @@ import type {
   PiecePlacement,
   TraySlot,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { useCookieMotion } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-cookie-motion";
+import { usePieceMotion } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-piece-motion";
 import type { PieceTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-turn-hint";
-import { PackingPuzzleCookie } from "@/games/packing-puzzle/ui/board/PackingPuzzleCookie";
+import { PackingPuzzlePieceFace } from "@/games/packing-puzzle/ui/board/PackingPuzzlePieceFace";
 import { getPieceAccessibleName } from "@/games/packing-puzzle/ui/board/piece-accessible-name";
 import type { PackingPuzzlePieceHandlers } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { PIECE_INDEX_ATTRIBUTE } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
-import type { CookieDough } from "@/games/packing-puzzle/ui/packing-puzzle-colors";
 import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
@@ -24,8 +23,9 @@ type PackingPuzzlePieceButtonProps = {
   /** 手元の並びでの番号。 */
   trayIndex: number;
   shape: PackingPuzzleShape;
-  dough: CookieDough;
-  /** 全部詰まった後にふくらみ始めるまでの時間。ふくらまなければ `null`。 */
+  /** 全部詰まって、白く照らされている。 */
+  packed: boolean;
+  /** 最後のピースが置かれてから、照らされるまでの時間。初めから詰まっている盤面のように、照らす動きを見せなければ `null`。 */
   packedDelayMs: number | null;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
@@ -47,7 +47,7 @@ export function PackingPuzzlePieceButton({
   pieceIndex,
   trayIndex,
   shape,
-  dough,
+  packed,
   packedDelayMs,
   position,
   placement,
@@ -69,7 +69,7 @@ export function PackingPuzzlePieceButton({
   const carried = carriedPoint !== null;
   const shown = carried ? { ...carriedPoint, cellPx: frameCellPx } : placement;
   const box = slot ?? shown;
-  useCookieMotion({
+  usePieceMotion({
     buttonRef,
     faceRef,
     turnRef,
@@ -89,9 +89,9 @@ export function PackingPuzzlePieceButton({
       data-carried={carried ? "" : undefined}
       {...{ [PIECE_INDEX_ATTRIBUTE]: pieceIndex }}
       className={cn(
-        "group/cookie absolute touch-none outline-none",
+        "group/piece absolute touch-none outline-none",
         slot === null && "pointer-events-none",
-        // 詰まった隣のクッキーに、フォーカスの輪郭を隠させない。
+        // 詰まった隣のピースに、フォーカスの輪郭を隠させない。
         carried ? "z-20 cursor-grabbing" : "cursor-grab focus-visible:z-10",
       )}
       style={{
@@ -111,7 +111,8 @@ export function PackingPuzzlePieceButton({
         ref={faceRef}
         className={cn(
           "pointer-events-none absolute origin-top-left",
-          packedDelayMs !== null && "packing-cookie-packed",
+          packed && "packing-piece-packed",
+          packedDelayMs !== null && "packing-piece-lighting",
         )}
         style={
           {
@@ -128,12 +129,12 @@ export function PackingPuzzlePieceButton({
             // 押すと右へ傾いて浮き、離すと回ることを先に見せる。
             slot !== null &&
               tiltsOnHover &&
-              "motion-safe:[@media(hover:hover)]:group-hover/cookie:rotate-4",
+              "motion-safe:[@media(hover:hover)]:group-hover/piece:rotate-4",
             slot !== null &&
               pressed &&
               "motion-safe:rotate-12 motion-safe:scale-110",
-            turnHint?.type === "arrival" && "packing-cookie-arrival",
-            turnHint?.type === "nudge" && "packing-cookie-nudge",
+            turnHint?.type === "arrival" && "packing-piece-arrival",
+            turnHint?.type === "nudge" && "packing-piece-nudge",
           )}
           style={
             turnHint?.type === "arrival"
@@ -141,10 +142,9 @@ export function PackingPuzzlePieceButton({
               : undefined
           }
         >
-          <PackingPuzzleCookie
+          <PackingPuzzlePieceFace
             shape={shape}
             cellPx={shown.cellPx}
-            dough={dough}
             lifted={carried}
             pressableByShape={slot === null}
           />
