@@ -1,4 +1,3 @@
-import { PlaySelectedRect } from "@/components/PlaySelectedRect";
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   getSkyscrapersViewpointKey,
@@ -9,10 +8,7 @@ import {
   BuildingBlock,
   type BuildingLight,
 } from "@/games/skyscrapers/ui/board/BuildingBlock";
-import {
-  LOT_UNITS,
-  toLotUnits,
-} from "@/games/skyscrapers/ui/board/building-geometry";
+import { LOT_UNITS } from "@/games/skyscrapers/ui/board/building-geometry";
 import { LotMemo } from "@/games/skyscrapers/ui/board/LotMemo";
 
 type CityScenePosition = { row: number; column: number };
@@ -172,9 +168,9 @@ export function CityScene({
           ),
       )}
       {selected !== null && (
-        <PlaySelectedRect
+        <rect
           {...getLotRect(selected)}
-          unitsPerPixel={toLotUnits(size, 1)}
+          className={playPartStyles.selectedFace}
         />
       )}
       <path

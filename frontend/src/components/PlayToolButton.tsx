@@ -45,20 +45,18 @@ export function PlayToolButton({
         // 見える面より広く押せるようにする。
         "after:absolute after:-inset-y-2.5 after:inset-x-0",
         playPartStyles.touch,
-        active
-          ? playPartStyles.pressedFace
+        active || primary
+          ? "bg-play-line text-play-touch"
           : recessed
             ? [
                 // へこみと薄い字だけで見せ、押せない間の薄さを重ねない。
                 playPartStyles.slot,
                 "text-play-done disabled:opacity-100",
               ]
-            : primary
-              ? "bg-play-line text-play-touch"
-              : [
-                  playPartStyles.touchHover,
-                  "text-play-given disabled:bg-transparent aria-disabled:pointer-events-none aria-disabled:bg-transparent aria-disabled:opacity-50",
-                ],
+            : [
+                playPartStyles.touchHover,
+                "text-play-given disabled:bg-transparent aria-disabled:pointer-events-none aria-disabled:bg-transparent aria-disabled:opacity-50",
+              ],
       )}
       disabled={disabled}
       {...getTapHandlers(onClick)}
