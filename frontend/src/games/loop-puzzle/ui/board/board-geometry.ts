@@ -41,6 +41,11 @@ export function getBoardAspectRatio(grid: LoopPuzzleGrid): number {
   return width / height;
 }
 
+/** 盤面の絵の幅のうち、左端の点から右端の点までが占める割合。 */
+export function getDotsWidthRatio(grid: LoopPuzzleGrid): number {
+  return grid.columns / getBoardFrame(grid).width;
+}
+
 /** 点に重ねる物を置く正方形の一辺。 */
 export const DOT_OVERLAY_SIDE = 0.56;
 

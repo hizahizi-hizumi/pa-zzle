@@ -142,6 +142,126 @@ describe("useLoopPuzzlePlay", () => {
     });
   });
 
+  describe("× を付ける切り替えをオンにした場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        cycleLoopPuzzleSessionEdge(initialSession, 0, "forward", 2_000),
+      );
+      act(() => result.current.toggleCrossInput());
+    });
+
+    test("空白の辺を押すと、×にしたことを知らせること", () => {
+      act(() => result.current.cycleEdge(1, "forward"));
+      const { operations } = result.current;
+
+      expect(operations).toEqual([{ type: "cross-marked", edge: 1 }]);
+    });
+
+    test("線をまたいでなぞると、空白だけに×を付け、待った1回で全部戻せるようにすること", () => {
+      act(() => {
+        result.current.beginStroke(0);
+        result.current.moveStroke(1);
+        result.current.moveStroke(2);
+        result.current.moveStroke(5);
+        result.current.endStroke();
+      });
+      const { operations, edgeStates, session } = result.current;
+
+      expect(operations).toEqual([
+        { type: "cross-marked", edge: 1 },
+        { type: "cross-marked", edge: 8 },
+      ]);
+      expect(edgeStates[0]).toBe("line");
+      expect(session.history).toHaveLength(2);
+    });
+
+    test("もう一度切り替えると、押した所に線を引く動きへ戻すこと", () => {
+      act(() => result.current.toggleCrossInput());
+      act(() => result.current.cycleEdge(1, "forward"));
+      const { inputMode, edgeStates } = result.current;
+
+      expect(inputMode).toBe("line");
+      expect(edgeStates[1]).toBe("line");
+    });
+
+    test("待ったではオンのままにすること", () => {
+      act(() => result.current.undo());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("cross");
+    });
+
+    test.each(["restart", "replay"] as const)(
+      "%s でオフに戻すこと",
+      (operation) => {
+        act(() => result.current[operation]());
+        const { inputMode } = result.current;
+
+        expect(inputMode).toBe("line");
+      },
+    );
+
+    test("開き直しても、オンのまま続けること", () => {
+      const { result: reopened } = renderHook(() =>
+        useLoopPuzzlePlay(difficulty, pooled, createProblemId(pooled.identity)),
+      );
+      const { inputMode } = reopened.current;
+
+      expect(inputMode).toBe("cross");
+    });
+  });
+
+  describe("なぞりの途中で × を付ける切り替えを押した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initialSession);
+      act(() => {
+        result.current.beginStroke(0);
+        result.current.moveStroke(1);
+      });
+    });
+
+    test("なぞりをそこまでで1回の操作にし、続く指の動きで盤面を変えないこと", () => {
+      act(() => {
+        result.current.toggleCrossInput();
+        result.current.moveStroke(2);
+      });
+      const { edgeStates, session } = result.current;
+
+      expect([edgeStates[0], edgeStates[1]]).toEqual(["line", null]);
+      expect(session.history).toHaveLength(1);
+    });
+  });
+
+  describe("× を付ける切り替えを持たない保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const problemId = createProblemId(pooled.identity);
+      const { inputMode: _inputMode, ...saved } = createPlayState(
+        pooled,
+        startedAt,
+      );
+      savePlayState("loop-puzzle", problemId, {
+        ...saved,
+        session: lastLineSession,
+      });
+      ({ result } = renderHook(() =>
+        useLoopPuzzlePlay(difficulty, pooled, problemId),
+      ));
+    });
+
+    test("盤面を捨てずに、オフから続けること", () => {
+      const { edgeStates, inputMode } = result.current;
+
+      expect(edgeStates).toEqual(lastLineSession.puzzleState);
+      expect(inputMode).toBe("line");
+    });
+  });
+
   describe("答えの線が残り1本の盤面を開き直した場合", () => {
     let result: HookResult;
 
@@ -175,6 +295,13 @@ describe("useLoopPuzzlePlay", () => {
       const { edgeStates } = result.current;
 
       expect(edgeStates[4]).toBeNull();
+    });
+
+    test("× を付ける切り替えを受け付けないこと", () => {
+      act(() => result.current.toggleCrossInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("line");
     });
 
     test("完成演出を終えると結果へ進むこと", () => {

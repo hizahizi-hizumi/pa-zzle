@@ -20,6 +20,7 @@ import {
 } from "@/games/loop-puzzle/puzzle/edge-state";
 import { createLoopPuzzleEnclosingLines } from "@/games/loop-puzzle/puzzle/loop";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
+import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
 import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzlePlay } from "@/games/loop-puzzle/ui/LoopPuzzlePlay";
 import type { GameProgress } from "@/games/play";
@@ -45,6 +46,7 @@ afterEach(cleanup);
 
 describe("LoopPuzzlePlay", () => {
   const callbacks = {
+    onToggleCrossInput: vi.fn(),
     onCycleEdge: vi.fn(),
     onBeginStroke: vi.fn(),
     onMoveStroke: vi.fn(),
@@ -63,7 +65,13 @@ describe("LoopPuzzlePlay", () => {
   function renderPlay(
     progress: GameProgress,
     edgeStates: LoopPuzzleEdgeStates,
-    playResult: LoopPuzzleResult | null = null,
+    {
+      playResult = null,
+      inputMode = "line",
+    }: {
+      playResult?: LoopPuzzleResult | null;
+      inputMode?: LoopPuzzleInputMode;
+    } = {},
   ) {
     render(
       <LoopPuzzlePlay
@@ -72,6 +80,7 @@ describe("LoopPuzzlePlay", () => {
         edgeStates={edgeStates}
         boardStatus={inspectLoopPuzzleBoard(board, edgeStates)}
         operations={[]}
+        inputMode={inputMode}
         progress={progress}
         canUndo
         canRestart
@@ -111,6 +120,14 @@ describe("LoopPuzzlePlay", () => {
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
     });
 
+    test("×を付ける切り替えをオフで見せ、押すと切り替えを通知すること", () => {
+      const toggle = screen.getByRole("button", { name: "×を付ける" });
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(callbacks.onToggleCrossInput).toHaveBeenCalledOnce();
+    });
+
     test("戻るボタンでゲームのホームへの移動を通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: "問題選択へ戻る" }));
 
@@ -143,6 +160,32 @@ describe("LoopPuzzlePlay", () => {
     });
   });
 
+  describe("×を付ける切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", empty, { inputMode: "cross" });
+    });
+
+    test("オンの姿で見せること", () => {
+      const toggle = screen.getByRole("button", { name: "×を付ける" });
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+
+  describe("完成演出の間の場合", () => {
+    beforeEach(() => {
+      renderPlay("clearing", createLoopPuzzleEnclosingLines(board, [4]));
+    });
+
+    test("×を付ける切り替えを押せなくすること", () => {
+      const toggle = screen.getByRole<HTMLButtonElement>("button", {
+        name: "×を付ける",
+      });
+
+      expect(toggle.disabled).toBe(true);
+    });
+  });
+
   describe("数字は全部合うが、輪が2つある盤面の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -164,7 +207,9 @@ describe("LoopPuzzlePlay", () => {
 
   describe("結果の場合", () => {
     beforeEach(() => {
-      renderPlay("result", createLoopPuzzleEnclosingLines(board, [4]), result);
+      renderPlay("result", createLoopPuzzleEnclosingLines(board, [4]), {
+        playResult: result,
+      });
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
     });
 
