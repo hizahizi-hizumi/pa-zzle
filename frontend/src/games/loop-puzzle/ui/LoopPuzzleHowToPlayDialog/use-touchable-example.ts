@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
-import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
+import type {
+  LoopPuzzleCycleDirection,
+  LoopPuzzleInputMode,
+} from "@/games/loop-puzzle/puzzle/transitions";
 import {
   followLoopPuzzleOperations,
   type LoopPuzzleOperation,
@@ -23,6 +26,8 @@ export type LoopPuzzleTouchableExample = {
   changed: boolean;
   /** 最後に押した辺。最後の操作がなぞりなら `null`。 */
   pressedEdge: number | null;
+  inputMode: LoopPuzzleInputMode;
+  toggleCrossInput: () => void;
   cycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
   beginStroke: (dot: number) => void;
   moveStroke: (dot: number) => void;
@@ -33,6 +38,7 @@ type ExampleState = {
   session: LoopPuzzleSession;
   operations: readonly LoopPuzzleOperation[];
   pressedEdge: number | null;
+  inputMode: LoopPuzzleInputMode;
 };
 
 /** 例は解き終える問題ではないので、輪ができても続けて触れるようにする。 */
@@ -49,6 +55,7 @@ export function useTouchableExample(
     ),
     operations: [],
     pressedEdge: null,
+    inputMode: "line",
   }));
   // 1回のなぞりで描き直しを待たずに続けて手を受けるので、次の手を当てる今の姿を同時に持つ。
   const stateRef = useRef(state);
@@ -56,33 +63,54 @@ export function useTouchableExample(
 
   useLoopPuzzleSoundEffects(state.operations, "playing", 0);
 
+  function update(next: ExampleState): void {
+    stateRef.current = next;
+    setState(next);
+    reportChange(
+      next.inputMode !== "line" ||
+        isLoopPuzzleExampleChanged(example, next.session.puzzleState),
+    );
+  }
+
   function apply(
-    operate: (session: LoopPuzzleSession) => LoopPuzzleSession,
+    operate: (
+      session: LoopPuzzleSession,
+      inputMode: LoopPuzzleInputMode,
+    ) => LoopPuzzleSession,
     pressedEdge: number | null,
   ): void {
-    const { session, operations } = stateRef.current;
-    const next = operate(session);
-    stateRef.current = {
+    const { session, operations, inputMode } = stateRef.current;
+    const next = operate(session, inputMode);
+    update({
+      ...stateRef.current,
       session: next,
       operations: followLoopPuzzleOperations(operations, session, next),
       pressedEdge,
-    };
-    setState(stateRef.current);
-    reportChange(isLoopPuzzleExampleChanged(example, next.puzzleState));
+    });
   }
 
   return {
     session: state.session,
     changed: isLoopPuzzleExampleChanged(example, state.session.puzzleState),
     pressedEdge: state.pressedEdge,
+    inputMode: state.inputMode,
+    toggleCrossInput() {
+      const { session, inputMode } = stateRef.current;
+      update({
+        ...stateRef.current,
+        session: endLoopPuzzleSessionStroke(session),
+        inputMode: inputMode === "cross" ? "line" : "cross",
+      });
+    },
     cycleEdge(edge, direction) {
       apply(
-        (session) =>
+        (session, inputMode) =>
           cycleLoopPuzzleSessionEdge(
             session,
             edge,
             direction,
             EXAMPLE_OPERATED_AT,
+            inputMode,
           ),
         edge,
       );
@@ -92,8 +120,13 @@ export function useTouchableExample(
     },
     moveStroke(dot) {
       apply(
-        (session) =>
-          moveLoopPuzzleSessionStroke(session, dot, EXAMPLE_OPERATED_AT),
+        (session, inputMode) =>
+          moveLoopPuzzleSessionStroke(
+            session,
+            dot,
+            EXAMPLE_OPERATED_AT,
+            inputMode,
+          ),
         null,
       );
     },
