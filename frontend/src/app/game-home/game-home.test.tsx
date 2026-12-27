@@ -171,6 +171,7 @@ function renderAt(path: string, { strict = false } = {}) {
         element: <GameHome game={minesweeperGame} />,
       },
       { path: "/puzzles/nanpure/play/:problemId", element: <PlayLocation /> },
+      { path: "/settings/random", element: null },
     ],
     { initialEntries: [path] },
   );
@@ -601,6 +602,7 @@ describe("useGameHome", () => {
           gameId: "nanpure",
           avoidsCurrentProblem: false,
           onPlayAny: expect.any(Function),
+          openTargetsScreen: expect.any(Function),
         });
       });
     });
@@ -628,6 +630,15 @@ describe("useGameHome", () => {
 
         expect(search).toBe("");
         expect(nanpureGame.listPoolProblemIds("1")).toContain(problemId);
+      });
+
+      test("知らせから出題対象を変えると、そのゲームのランダム出題の画面を開くこと", async () => {
+        await act(async () => {
+          randomProblemUnavailable.getSnapshot()?.openTargetsScreen?.();
+        });
+        const { pathname, search } = router.state.location;
+
+        expect(pathname + search).toBe("/settings/random?game=nanpure");
       });
     });
   });

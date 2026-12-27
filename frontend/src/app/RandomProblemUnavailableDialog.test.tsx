@@ -101,6 +101,30 @@ describe("出題候補がない場合", () => {
     });
   });
 
+  describe("出題対象を変える画面がある場合", () => {
+    let openTargetsScreen: () => void;
+
+    beforeEach(() => {
+      openTargetsScreen = vi.fn();
+      renderDialog();
+      act(() =>
+        randomProblemUnavailable.show({
+          gameId: "nanpure",
+          avoidsCurrentProblem: false,
+          openTargetsScreen,
+        }),
+      );
+    });
+
+    test("出題対象を変更を押すと、設定を重ねずに、その画面を開くこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "出題対象を変更" }));
+      const settings = screen.queryByRole("dialog", { name: "設定" });
+
+      expect(openTargetsScreen).toHaveBeenCalledExactlyOnceWith();
+      expect(settings).toBeNull();
+    });
+  });
+
   describe("遊んでいる問題とは別の問題を探した場合", () => {
     beforeEach(() => {
       renderDialog();

@@ -13,6 +13,7 @@ import {
   readRecordSaveOutcome,
   readUnsavedRecord,
 } from "@/app/navigation/record-result-location-state";
+import { openSettingsPanel } from "@/app/navigation/settings-navigation";
 import { ResultEmblemContext } from "@/components/GameResultScreen/result-emblem";
 import { useArrivingPlayRecords } from "@/features/records/hooks/use-arriving-play-records";
 import { useSavePlayRecord } from "@/features/records/hooks/use-save-play-record";
@@ -97,7 +98,10 @@ export function PlayResultView() {
           onReplay: replayDestination
             ? () => openRecordProblemPlay(navigate, replayDestination)
             : undefined,
-          navigation: createGameNavigation(navigate, game),
+          navigation: createGameNavigation(navigate, game, {
+            openRandomTargetsScreen: () =>
+              openSettingsPanel(navigate, "random", game.id),
+          }),
         })
       : null;
 

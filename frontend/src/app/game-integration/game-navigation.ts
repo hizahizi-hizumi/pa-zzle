@@ -29,10 +29,15 @@ function cameFromGameHome(state: unknown): boolean {
   );
 }
 
+type GameNavigationOptions = {
+  locationState?: unknown;
+  openRandomTargetsScreen?: () => void;
+};
+
 export function createGameNavigation(
   navigate: Navigate,
   game: GameNavigationTarget,
-  locationState?: unknown,
+  { locationState, openRandomTargetsScreen }: GameNavigationOptions = {},
 ): GameNavigation {
   return {
     openGameHome(selectedProblemId, options) {
@@ -84,6 +89,7 @@ export function createGameNavigation(
           gameId: game.id,
           avoidsCurrentProblem: true,
           onPlayAny: anyProblemId ? () => openProblem(anyProblemId) : undefined,
+          openTargetsScreen: openRandomTargetsScreen,
         });
         return;
       }
@@ -96,7 +102,8 @@ export function useGameNavigation(game: GameNavigationTarget): GameNavigation {
   const navigate = useNavigate();
   const location = useLocation();
   return useMemo(
-    () => createGameNavigation(navigate, game, location.state),
+    () =>
+      createGameNavigation(navigate, game, { locationState: location.state }),
     [navigate, game, location.state],
   );
 }

@@ -2,6 +2,7 @@ type RandomProblemUnavailable = {
   gameId: string;
   avoidsCurrentProblem: boolean;
   onPlayAny?: () => void;
+  openTargetsScreen?: () => void;
 };
 
 let notice: RandomProblemUnavailable | null = null;

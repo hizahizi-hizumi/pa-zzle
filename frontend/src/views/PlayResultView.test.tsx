@@ -12,6 +12,11 @@ import {
 } from "react-router";
 
 import { createRecordResultLocationState } from "@/app/navigation/record-result-location-state";
+import {
+  randomProblemSettings,
+  _private as randomSettingsPrivate,
+} from "@/features/random-play/random-problem-settings";
+import { randomProblemUnavailable } from "@/features/random-play/random-problem-unavailable";
 import type { PlayRecord } from "@/features/records/play-record";
 import { appendPlayRecord, readPlayRecords } from "@/features/records/storage";
 import { createNanpurePlayRecord } from "@/games/nanpure/play-record";
@@ -46,6 +51,8 @@ afterEach(() => {
   cleanup();
   arrival.isArriving = false;
   window.localStorage.clear();
+  randomSettingsPrivate.reset();
+  randomProblemUnavailable.dismiss();
   window.history.replaceState({}, "", "/");
 });
 
@@ -77,6 +84,7 @@ function renderAt(entry: InitialEntry): ResultRouter {
       { path: "/puzzles/nanpure/play/:problemId", element: <p>プレイ画面</p> },
       { path: "/puzzles/nanpure", element: <p>ゲームのホーム</p> },
       { path: "/records", element: <p>記録画面</p> },
+      { path: "/settings/random", element: null },
     ],
     { initialEntries: [entry] },
   );
@@ -122,6 +130,21 @@ describe("今の版の記録の場合", () => {
     expect(nextProblemId).toBeTruthy();
     expect(nextProblemId).not.toBe(nanpureProblemId);
     expect(location.search).toBe("");
+  });
+
+  describe("出題条件に合う問題が無い場合", () => {
+    beforeEach(() => {
+      randomProblemSettings.setGame("nanpure", ["perfect"]);
+      fireEvent.click(screen.getByRole("button", { name: "次の問題" }));
+    });
+
+    test("知らせから出題対象を変えると、そのゲームのランダム出題の画面を開くこと", () => {
+      act(() => randomProblemUnavailable.getSnapshot()?.openTargetsScreen?.());
+
+      const { pathname, search } = router.state.location;
+
+      expect(pathname + search).toBe("/settings/random?game=nanpure");
+    });
   });
 
   test("もう一度で記録の問題 ID を付けたプレイ画面へ移ること", () => {

@@ -16,6 +16,7 @@ import {
 } from "@/app/game-integration/game-catalog-entry";
 import { openRecordProblemPlay } from "@/app/game-integration/game-navigation";
 import { useRequestedProblemId } from "@/app/navigation/problem-id-query";
+import { openSettingsPanel } from "@/app/navigation/settings-navigation";
 import {
   selectAnyRandomProblemId,
   selectRandomProblemId,
@@ -181,6 +182,8 @@ export function useGameHome(game: GameCatalogEntry): GameHome {
                       },
                       { fromGameHome: true },
                     ),
+            openTargetsScreen: () =>
+              openSettingsPanel(navigate, "random", game.id),
           });
         }
         return problemId;
