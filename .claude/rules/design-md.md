@@ -56,10 +56,12 @@ paths:
 - 正確な値（色値・数値・フォント名など）は書かない
   - `PUZZLE-DESIGN.md` では、色の組を見分けられるかを判定するコントラスト比の下限は書いてよい
 - 値の正本への参照を、最初の `##` 節より前に1か所だけ置く
-  - `DESIGN.md` では `frontend/styles/globals.css` の `@theme`、`PUZZLE-DESIGN.md` では `frontend/styles/puzzle.css` の `@theme` と `[data-play-scene]` を正本とする
+  - `DESIGN.md`: `frontend/styles/globals.css` の `@theme`
+  - `PUZZLE-DESIGN.md`: `frontend/styles/puzzle.css` の `@theme` と `[data-play-scene]`
+    - マスの一辺に対する比: `frontend/src/components/play-figure-proportions.ts`
 - YAML front matter やトークンのコードブロックは置かない
 - トークン名を書く・変える前に正本を読み、そこにあるトークンだけを書く
 - トークン名は正本の名前から先頭の `--` を除き、色のトークンは `--color-` も除いて書く（`--color-primary` は `primary`、`--radius-sm` は `radius-sm`）
 - トークンは、名前と、そのトークンを使う意味・状態を言葉で定義した文で書く
-- トークンの定義を足す・変える・消すときは、同じ変更で、正本の CSS も揃える
+- トークンの定義を足す・変える・消すときは、同じ変更で、正本も揃える
 - 意味と使い分けを決めないまま、トークンや段階の定義を足さない
