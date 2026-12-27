@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Pencil } from "lucide-react";
 
 import { PlayKey } from "@/components/PlayKey";
+import { PlayRoundButton } from "@/components/PlayRoundButton";
 import { PlayToolButton } from "@/components/PlayToolButton";
 
 const touch = { pointerType: "touch", isPrimary: true } as const;
@@ -9,15 +11,24 @@ afterEach(() => {
   cleanup();
 });
 
-describe.each([
-  ["PlayKey", PlayKey],
-  ["PlayToolButton", PlayToolButton],
-])("%s", (_name, Button) => {
-  const onClick = vi.fn();
+const onClick = vi.fn();
 
+describe.each([
+  ["PlayKey", () => <PlayKey onClick={onClick}>押す</PlayKey>],
+  [
+    "PlayToolButton",
+    () => <PlayToolButton onClick={onClick}>押す</PlayToolButton>,
+  ],
+  [
+    "PlayRoundButton",
+    () => (
+      <PlayRoundButton icon={Pencil} accessibleName="押す" onClick={onClick} />
+    ),
+  ],
+])("%s", (_name, renderButton) => {
   beforeEach(() => {
     onClick.mockReset();
-    render(<Button onClick={onClick}>押す</Button>);
+    render(renderButton());
   });
 
   test("指で押した直後に届く click を、もう一度押したことにしないこと", () => {

@@ -10,7 +10,7 @@ import {
   HowToPlayVerdictMark,
   type HowToPlayVerdictMarkKind,
 } from "@/components/HowToPlayVerdictMark";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
@@ -45,7 +45,6 @@ import { useTouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPla
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGroundDesign } from "@/games/magic-square/ui/magic-square-ground-design";
 import { findMagicSquareCellRejection } from "@/games/magic-square/ui/magic-square-rejection";
-import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 
 type TouchableExampleCaption = "line" | "given" | "used-values" | "memo";
 
@@ -183,18 +182,16 @@ export function TouchableExample({
           />
         ) : null;
         const memoToggle = example.controls.includes("memo") ? (
-          <PlayToolButton
+          <MemoButton
             active={state.inputMode === "memo"}
             disabled={cleared}
-            onClick={toggleMemoInput}
+            onToggle={toggleMemoInput}
             overlay={
               hint?.kind === "memo" ? (
                 <HowToPlayPressHint {...magicSquareControlHintPlacement} />
               ) : null
             }
-          >
-            {MEMO_INPUT_LABEL}
-          </PlayToolButton>
+          />
         ) : null;
         return (
           <HowToPlayExample
