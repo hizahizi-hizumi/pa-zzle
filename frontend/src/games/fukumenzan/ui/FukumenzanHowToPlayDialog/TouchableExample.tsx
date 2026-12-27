@@ -11,7 +11,7 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import type {
   FukumenzanOperation,
   FukumenzanSelection,
@@ -66,7 +66,6 @@ import {
   getExampleEquationStyle,
   getExampleFigureAttributes,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
-import { FUKUMENZAN_INPUT_LABELS } from "@/games/fukumenzan/ui/input-labels";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import { cn } from "@/lib/utils";
 
@@ -85,9 +84,13 @@ const placedLetterHint = (
   <HowToPlayPressHint frame="edge" outline="square" pointer="none" />
 );
 
-// ボタンの縁と紛れず、名前も隠さない位置にする。
+// ボタンの縁と紛れず、鉛筆の絵も隠さない位置にする。
 const notesHint = (
-  <HowToPlayPressHint frame="outside" pointer="inside-corner" />
+  <HowToPlayPressHint
+    frame="outside"
+    outline="round"
+    pointer="outside-corner"
+  />
 );
 
 // 札を区切る線に手がかりの枠を重ねない。
@@ -312,15 +315,13 @@ export function TouchableExample({
           ) : null}
           {example.notesToggle ? (
             <div className="flex justify-end" style={exampleRowStyle}>
-              <div className="w-2/5" {...fukumenzanSelectionKeeperAttributes}>
-                <PlayToolButton
+              <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
+                <MemoButton
                   active={notesMode}
                   disabled={solved}
                   overlay={hint?.kind === "notes" ? notesHint : undefined}
-                  onClick={toggleNotesMode}
-                >
-                  {FUKUMENZAN_INPUT_LABELS.notes}
-                </PlayToolButton>
+                  onToggle={toggleNotesMode}
+                />
               </div>
             </div>
           ) : null}

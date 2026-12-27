@@ -36,8 +36,9 @@ import { MistakeCountExamples } from "@/games/nanpure/ui/NanpureHowToPlayDialog/
 import { TouchableExample } from "@/games/nanpure/ui/NanpureHowToPlayDialog/TouchableExample";
 import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
 import { nanpureGroundDesign } from "@/games/nanpure/ui/nanpure-ground-design";
-import { NANPURE_INPUT_LABELS } from "@/games/nanpure/ui/play/input-labels";
 import {
+  MEMO_BUTTON_NAME,
+  MEMO_INPUT_LABEL,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -50,7 +51,6 @@ type NanpureHowToPlayDialogProps = {
 };
 
 const { undo, restart, replay, startNewProblem } = PLAY_OPERATION_LABELS;
-const { erase, notes } = NANPURE_INPUT_LABELS;
 
 const MINUTE_MS = 60 * 1_000;
 
@@ -108,7 +108,7 @@ function renderScoreRows(item: keyof typeof NANPURE_SCORE_MAXIMUMS) {
         <HowToPlayScoreRow
           measure="ミス"
           deduction={formatDeduction(NANPURE_MISTAKE_PENALTY)}
-          text={`答えと/違う/数字を/入れるたびに/数えます。/メモと/「${erase}」は/数えません。`}
+          text="答えと/違う/数字を/入れるたびに/数えます。/メモを/書いたときと/数字を/消したときは/数えません。"
           figure={
             <MistakeCountExamples
               examples={[
@@ -243,11 +243,11 @@ export function NanpureHowToPlayDialog({
               />
             </li>
           </HowToPlaySection>
-          <HowToPlaySection title={notes}>
+          <HowToPlaySection title={MEMO_INPUT_LABEL}>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`「${notes}」を/オンにして/数字を/押すと/小さく/書けます。/同じ数字を/もう一度/押すと/消えます。`}
+                text={`${MEMO_BUTTON_NAME}で/「${MEMO_INPUT_LABEL}」を/オンにして/数字を/押すと/小さく/書けます。/同じ数字を/もう一度/押すと/消えます。`}
                 arrangement="stacked"
                 examples={<TouchableExample example={notesOperationExample} />}
               />
@@ -267,7 +267,7 @@ export function NanpureHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`「${erase}」で/選んだマスの/数字も/メモも/消します。`}
+                text="消しゴムの/ボタンを/押すと/選んだマスの/数字も/メモも/消えます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={eraseOperationExample} />}
               />

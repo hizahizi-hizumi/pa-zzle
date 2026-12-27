@@ -33,10 +33,9 @@ type MagicSquareNumberPadProps = {
 type MagicSquarePadLayout = {
   columnCount: number;
   frameClassName: string;
-  memoToggleClassName: string;
   keyClassName: string;
   /** 広い画面で、盤面と横に並べるときの形。縦が余るので、盤面と同じ数の列と行に並べる。 */
-  beside: { frameClassName: string; memoToggleClassName: string };
+  besideFrameClassName: string;
 };
 
 const wideScreenKeyClassName =
@@ -45,12 +44,9 @@ const wideScreenKeyClassName =
 const smallPadLayout: MagicSquarePadLayout = {
   columnCount: 8,
   frameClassName: "gap-play-groups pt-3",
-  memoToggleClassName: "w-1/4",
   keyClassName: "h-11.5 text-[1.1875rem]",
-  beside: {
-    frameClassName: "lg:landscape:w-64 lg:landscape:[&>fieldset]:grid-cols-4",
-    memoToggleClassName: "lg:landscape:w-1/2",
-  },
+  besideFrameClassName:
+    "lg:landscape:w-64 lg:landscape:[&>fieldset]:grid-cols-4",
 };
 
 // 盤面の下に並べる間は、行を少なくして、押しやすい高さのまま盤面に高さを残す。
@@ -59,22 +55,16 @@ const padLayoutBySize: Readonly<Record<number, MagicSquarePadLayout>> = {
   5: {
     columnCount: 9,
     frameClassName: "gap-play-groups pt-2",
-    memoToggleClassName: "w-2/9",
     keyClassName: "h-11 text-[1.0625rem]",
-    beside: {
-      frameClassName: "lg:landscape:w-80 lg:landscape:[&>fieldset]:grid-cols-5",
-      memoToggleClassName: "lg:landscape:w-2/5",
-    },
+    besideFrameClassName:
+      "lg:landscape:w-80 lg:landscape:[&>fieldset]:grid-cols-5",
   },
   6: {
     columnCount: 9,
     frameClassName: "gap-play-groups pt-2",
-    memoToggleClassName: "w-2/9",
     keyClassName: "h-11 text-[1.0625rem] [@media(max-height:600px)]:h-9",
-    beside: {
-      frameClassName: "lg:landscape:w-84 lg:landscape:[&>fieldset]:grid-cols-6",
-      memoToggleClassName: "lg:landscape:w-1/3",
-    },
+    besideFrameClassName:
+      "lg:landscape:w-84 lg:landscape:[&>fieldset]:grid-cols-6",
   },
 };
 
@@ -98,20 +88,15 @@ export function MagicSquareNumberPad({
   cue = null,
   renderValueOverlay,
 }: MagicSquareNumberPadProps) {
-  const {
-    columnCount,
-    frameClassName,
-    memoToggleClassName,
-    keyClassName,
-    beside,
-  } = padLayoutBySize[size] ?? smallPadLayout;
+  const { columnCount, frameClassName, keyClassName, besideFrameClassName } =
+    padLayoutBySize[size] ?? smallPadLayout;
 
   return (
     <div
       className={cn(
         "flex touch-manipulation select-none flex-col [-webkit-touch-callout:none]",
         frameClassName,
-        besideBoardOnWideScreen && beside.frameClassName,
+        besideBoardOnWideScreen && besideFrameClassName,
       )}
     >
       <PlayKeyPad legend="盤面の下に並んだ数" columns={columnCount}>
@@ -148,20 +133,9 @@ export function MagicSquareNumberPad({
         })}
       </PlayKeyPad>
       {(undoButton || memoToggle) && (
-        // 「メモ」の押せる範囲は見える面より上へ広いので、一番下の数のすぐ下まで届かないように切る。
-        <div className="flex h-12 items-center [clip-path:inset(-4px_-100vmax_-100vmax)]">
+        <div className="flex">
           {undoButton}
-          {memoToggle && (
-            <div
-              className={cn(
-                "ml-auto",
-                memoToggleClassName,
-                besideBoardOnWideScreen && beside.memoToggleClassName,
-              )}
-            >
-              {memoToggle}
-            </div>
-          )}
+          {memoToggle && <div className="ml-auto flex">{memoToggle}</div>}
         </div>
       )}
     </div>

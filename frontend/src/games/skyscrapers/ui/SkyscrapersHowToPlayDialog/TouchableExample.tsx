@@ -8,9 +8,8 @@ import {
 } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
-import { PlayToolButton } from "@/components/PlayToolButton";
+import { MemoButton } from "@/components/MemoButton";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import { MEMO_INPUT_LABEL } from "@/games/play-vocabulary";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import {
   canInputSkyscrapersSessionHeight,
@@ -117,7 +116,7 @@ const clueHint = (
 const memoHint = (
   <HowToPlayPressHint
     frame="outside"
-    outline="square"
+    outline="round"
     pointer="outside-corner"
   />
 );
@@ -234,15 +233,11 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
           />
         </div>
         {hasMemo && (
-          <div className="w-1/4">
-            <PlayToolButton
-              active={inputMode === "memo"}
-              overlay={hint?.kind === "memo" ? memoHint : null}
-              onClick={() => press({ kind: "memo" })}
-            >
-              {MEMO_INPUT_LABEL}
-            </PlayToolButton>
-          </div>
+          <MemoButton
+            active={inputMode === "memo"}
+            overlay={hint?.kind === "memo" ? memoHint : null}
+            onToggle={() => press({ kind: "memo" })}
+          />
         )}
       </div>
     </ExampleKeyArea>

@@ -15,7 +15,7 @@ import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
 import {
-  MEMO_INPUT_LABEL,
+  MEMO_BUTTON_NAME,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -99,7 +99,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: [SKYSCRAPERS_MEMO_KEY.toUpperCase()],
-    description: `「${MEMO_INPUT_LABEL}」のボタンと/同じです。/メモと/ビルを/切り替えます。`,
+    description: `${MEMO_BUTTON_NAME}と/同じです。/メモと/ビルを/切り替えます。`,
   },
 ];
 
@@ -207,8 +207,8 @@ export function SkyscrapersHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`「${MEMO_INPUT_LABEL}」のボタンを/押して/メモに/切り替えます。/空き地を/選んで/高さを/押すと/建てる高さの候補を/メモに/書けます。`}
-                note={`同じ高さを/もう一度/押すと/その高さだけ/消えます。/「${MEMO_INPUT_LABEL}」のボタンを/もう一度/押すと/また/ビルを/建てられます。`}
+                text={`${MEMO_BUTTON_NAME}を/押して/メモに/切り替えます。/空き地を/選んで/高さを/押すと/建てる高さの候補を/メモに/書けます。`}
+                note={`同じ高さを/もう一度/押すと/その高さだけ/消えます。/${MEMO_BUTTON_NAME}を/もう一度/押すと/また/ビルを/建てられます。`}
                 arrangement="stacked"
                 examples={<TouchableExample example={memoOperationExample} />}
               />
