@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { playPartStyles } from "@/components/play-part-styles";
 import type {
   PearlLoopBoard,
@@ -68,8 +69,7 @@ type PearlLoopFigureProps = {
 };
 
 /** マスの一辺を 1 とした寸法。 */
-const CELL_DOT_RADIUS = 0.048;
-const THREAD_WIDTH = 0.1;
+const THREAD_WIDTH = playFigureProportions.drawnLineWidth;
 const PEARL_SHINE_PATH = "M-0.145 -0.067A0.16 0.16 0 0 1 -0.067 -0.145";
 const PEARL_SHINE_WIDTH = 0.04;
 /** 黒い真珠の縁取りも1本の輪に見えるよう、真珠との間に背景をのぞかせる。 */
@@ -94,10 +94,9 @@ const ERASE_VEIL_REACH = 0.2;
 const ERASE_VEIL_REACH_TO_PEARL = 0.15;
 const FOCUS_INSET = 0.05;
 const FOCUS_WIDTH = 0.05;
-/** 完成した輪の真ん中に通す光。 */
-const LOOP_LIGHT_WIDTH = 0.045;
 const THREAD_COLOR = "var(--play-own-color)";
 const CROSS_COLOR = "var(--play-mark)";
+const CELL_DOT_COLOR = "var(--play-dot)";
 const VIOLATION_COLOR = "var(--play-wrong)";
 
 const pearlAppearances = {
@@ -357,9 +356,7 @@ export function PearlLoopFigure({
         <g
           data-clear-fade
           fill={
-            loopReceded
-              ? recedeIntoGround(pearlColors["cell-dot"], 40)
-              : pearlColors["cell-dot"]
+            loopReceded ? recedeIntoGround(CELL_DOT_COLOR, 40) : CELL_DOT_COLOR
           }
         >
           {board.pearls.map((pearl, cell) => {
@@ -373,7 +370,7 @@ export function PearlLoopFigure({
                 data-cell-dot={cell}
                 cx={x}
                 cy={y}
-                r={CELL_DOT_RADIUS}
+                r={playFigureProportions.dotRadius}
               />
             );
           })}
@@ -398,7 +395,7 @@ export function PearlLoopFigure({
             data-loop-light
             d={getTrailPath({ cells: loopCells, closed: true })}
             pathLength={1}
-            strokeWidth={LOOP_LIGHT_WIDTH}
+            strokeWidth={playFigureProportions.solvedLightWidth}
             strokeLinecap="butt"
             className="stroke-play-touch"
           />

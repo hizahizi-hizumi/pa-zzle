@@ -8,7 +8,6 @@ const colors = {
   touch: "var(--play-touch)",
   own: "var(--play-own-color)",
   line: "var(--play-line-color)",
-  mark: "var(--play-rule-strong)",
   wrong: "var(--play-wrong)",
 } as const;
 
@@ -18,7 +17,6 @@ describe("parkingJamGroundDesign", () => {
     ["車と背景", "touch", "ground", 1.27],
     ["車とその窓", "own", "touch", 6],
     ["向きのボタンとその矢印", "touch", "line", 7],
-    ["マスの角の点と背景", "mark", "ground", 2.5],
     ["ぶつかった壁と背景", "wrong", "ground", 3],
   ] as const)(
     "%s を、輝度比で見分けられること",

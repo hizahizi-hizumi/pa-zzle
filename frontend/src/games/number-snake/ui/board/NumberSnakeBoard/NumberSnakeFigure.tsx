@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import {
   isNumberSnakeGivenCell,
   type NumberSnakeBoard,
@@ -7,7 +8,6 @@ import {
 } from "@/games/number-snake/puzzle/board";
 import type { NumberSnakeLink } from "@/games/number-snake/puzzle/rules";
 import {
-  getBoardUnit,
   getShapeCellCenter,
   SHAPE_CELL_SIZE,
 } from "@/games/number-snake/ui/board/board-geometry";
@@ -30,7 +30,7 @@ type NumberSnakeFigureProps = {
   completedSnake: CompletedSnake | null;
 };
 
-const LINK_WIDTH = 11;
+const LINK_WIDTH = playFigureProportions.drawnLineWidth * SHAPE_CELL_SIZE;
 
 /** 大きくした数字を囲む輪の、丸の縁から外側の端まで。隣どうしを囲んでも触れない太さにする。 */
 const EMPHASIS_RING_REACH = 7.5;
@@ -49,7 +49,6 @@ export function NumberSnakeFigure({
 }: NumberSnakeFigureProps) {
   const { size } = board;
   const shapeSize = size * SHAPE_CELL_SIZE;
-  const boardUnit = getBoardUnit(size);
   const beads = listNumberBeads(size, numbers, links);
 
   const gapMaskId = `number-snake-gap-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -89,7 +88,6 @@ export function NumberSnakeFigure({
         separated={separatedCells.has(bead.cellIndex)}
         nearestToSelected={nearestToSelectedCells.has(bead.cellIndex)}
         completed={completedSnake !== null}
-        boardUnit={boardUnit}
       />
     );
   }

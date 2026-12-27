@@ -2,6 +2,7 @@ import { playPartStyles } from "@/components/play-part-styles";
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 
 export const bridgesToneClassNames = {
+  /** 共通の点の色では、島と橋より点の並びが目に入るので、薄くする。 */
   gridDot: "fill-play-rule",
   bridgeDeck: "stroke-play-own",
   bridgeDeckLit: "stroke-[color-mix(in_oklab,var(--play-own-color)_72%,black)]",

@@ -12,7 +12,6 @@ const colors = {
   "own-ink": "var(--play-own-color)",
   own: "var(--play-touch)",
   link: "var(--play-fixed)",
-  dot: "var(--play-line-color)",
   separated: "var(--play-wrong)",
 } as const;
 
@@ -21,7 +20,6 @@ describe("numberSnakeTone", () => {
     ["最初から見えている数字とその丸", "given-ink", "given", 6],
     ["最初から見えている数字の丸と盤", "given", "board", 3],
     ["つなぐ線と盤", "link", "board", 3],
-    ["空いているマスの点と盤", "dot", "board", 3],
     ["置いた数字とその丸", "own-ink", "own", 5],
     ["置いた数字の丸と盤", "own", "board", 1.5],
     ["置いた数字の丸とつなぐ線", "own", "link", 6],

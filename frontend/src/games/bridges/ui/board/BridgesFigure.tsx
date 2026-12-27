@@ -155,6 +155,13 @@ export function BridgesFigure({
   const bridgedEdges = edges.flatMap((_, edge) =>
     bridges[edge] === 0 ? [] : [edge],
   );
+  const markedEdges = [
+    ...bridgedEdges,
+    ...(guide?.edges ?? []),
+    ...(candidateEdges ?? []),
+    ...(ghostEdge === null ? [] : [ghostEdge]),
+    ...(pressedEdge === null ? [] : [pressedEdge]),
+  ];
   const phoneCell = getPhoneCellSize(board);
   const pixel = 1 / phoneCell;
   const selectedRingRadius =
@@ -207,7 +214,7 @@ export function BridgesFigure({
           ))}
         </g>
       )}
-      {!lit && <GridDots view={view} hiddenUnderEdges={bridgedEdges} />}
+      {!lit && <GridDots view={view} hiddenUnderEdges={markedEdges} />}
       {ghostEdge !== null && bridges[ghostEdge] !== 2 && (
         <GhostBridge
           segment={getEdgeViewSegment(view, ghostEdge)}

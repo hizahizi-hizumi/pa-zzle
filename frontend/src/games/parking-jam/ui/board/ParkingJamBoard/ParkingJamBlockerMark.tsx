@@ -23,9 +23,6 @@ type ParkingJamBlockerMarkProps = {
   move: ParkingJamMove;
 };
 
-const MARK_WIDTH_PX = 3;
-/** 囲む車の縁から、線の中央までの長さ。隣の車や壁とくっつかず、選んだ車の線も隠れるよう、車体の縁に重ねる。 */
-const MARK_OUTSET_PX = 0.85;
 /** 壁の線は細く、線と同じ太さで赤くしても気づけないので、まわりへ広げて塗る。 */
 const WALL_MARK_OUTLINE_PX = 4;
 
@@ -39,13 +36,12 @@ export function ParkingJamBlockerMark({
   if (blocker === undefined) {
     return null;
   }
-  const pixelLength = parkingJamBoardGeometry.getPixelLength(board, frame);
   if (blocker.kind === "vehicle") {
     const shape = getParkingJamVehicleShape(board, frame, blocker.vehicleId);
+    // 隣の車や壁とくっつかず、選んだ車の線も隠れるよう、車体の縁を線の中央にする。
     return shape ? (
       <path
-        d={getParkingJamOutlinePath(shape, MARK_OUTSET_PX * pixelLength)}
-        strokeWidth={MARK_WIDTH_PX * pixelLength}
+        d={getParkingJamOutlinePath(shape)}
         className={`parking-jam-blocker-mark ${parkingJamToneClassNames.blockingVehicle}`}
       />
     ) : null;
@@ -58,7 +54,10 @@ export function ParkingJamBlockerMark({
     <path
       d={getParkingJamOutlinePath(shape)}
       strokeWidth={
-        blocker.kind === "wall" ? WALL_MARK_OUTLINE_PX * pixelLength : 0
+        blocker.kind === "wall"
+          ? WALL_MARK_OUTLINE_PX *
+            parkingJamBoardGeometry.getPixelLength(board, frame)
+          : 0
       }
       className={`parking-jam-blocker-mark ${parkingJamToneClassNames.blockingObstacle}`}
     />

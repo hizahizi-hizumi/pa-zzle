@@ -80,18 +80,16 @@ export function getParkingJamLaneCurbShape(
     : null;
 }
 
-/** 図形の縁を `outset` だけ外へ広げた輪郭。 */
-export function getParkingJamOutlinePath(
-  { x, y, width, height, radii }: ParkingJamShape,
-  outset = 0,
-): string {
-  const left = x - outset;
-  const top = y - outset;
-  const right = x + width + outset;
-  const bottom = y + height + outset;
-  const [topLeft, topRight, bottomRight, bottomLeft] = radii.map(
-    (radius) => radius + outset,
-  ) as [number, number, number, number];
+/** 図形の縁をなぞる輪郭。 */
+export function getParkingJamOutlinePath({
+  x: left,
+  y: top,
+  width,
+  height,
+  radii: [topLeft, topRight, bottomRight, bottomLeft],
+}: ParkingJamShape): string {
+  const right = left + width;
+  const bottom = top + height;
   return [
     `M${left + topLeft} ${top}H${right - topRight}`,
     `A${topRight} ${topRight} 0 0 1 ${right} ${top + topRight}V${bottom - bottomRight}`,

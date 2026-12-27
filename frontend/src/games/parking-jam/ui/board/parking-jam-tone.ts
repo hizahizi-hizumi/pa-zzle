@@ -1,7 +1,7 @@
 import { playPartStyles } from "@/components/play-part-styles";
 
 export const parkingJamToneClassNames = {
-  lotMark: "fill-play-rule-strong",
+  lotMark: "fill-play-dot",
   /** 車が通れない、駐車場の縁と柱。 */
   obstacle: "fill-play-line",
   floorLight: playPartStyles.touch,
@@ -11,8 +11,7 @@ export const parkingJamToneClassNames = {
     "fill-none stroke-ring stroke-[8px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
   focusRingGap:
     "fill-play-ground stroke-play-ground stroke-[4px] [stroke-linejoin:round] [vector-effect:non-scaling-stroke]",
-  blockingVehicle:
-    "pointer-events-none fill-none stroke-play-wrong [stroke-linejoin:round]",
+  blockingVehicle: `pointer-events-none [stroke-linejoin:round] ${playPartStyles.wrongOutline}`,
   blockingObstacle: "pointer-events-none fill-play-wrong stroke-play-wrong",
   directionButton: "fill-play-line",
   directionArrow:

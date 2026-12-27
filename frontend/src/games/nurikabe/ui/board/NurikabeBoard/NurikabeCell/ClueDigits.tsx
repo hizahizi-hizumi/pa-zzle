@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { playPartStyles } from "@/components/play-part-styles";
 
 type ClueDigitsProps = {
@@ -23,7 +24,7 @@ export function ClueDigits({ clue, violating, done }: ClueDigitsProps) {
         y="50"
         dy="0.364em"
         textAnchor="middle"
-        fontSize={clue > 9 ? 48 : 54}
+        fontSize={clue > 9 ? 48 : playFigureProportions.clueFontSize * 100}
         className={getClueClassName(violating, done)}
       >
         {clue}

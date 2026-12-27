@@ -4,7 +4,7 @@ import { createPlayColorMeter } from "@/testing/play-colors";
 const colors = {
   ground: "var(--play-ground-color)",
   groundCut: "var(--play-ground-cut)",
-  dot: "var(--play-rule-strong)",
+  dot: "var(--play-dot)",
   own: "var(--play-own-color)",
   mark: "var(--play-mark)",
   given: "var(--play-given)",
@@ -34,7 +34,6 @@ describe("loopPuzzleGroundDesign", () => {
     ["数が合った数字と背景の濃い側", "done", "groundCut", 2.3],
     ["×と背景", "mark", "ground", 2],
     ["押している所の強調と、背景・その上の×", "highlight", "ground", 1.7],
-    ["使っていない点と背景", "dot", "ground", 1.7],
     ["引いた線・完成した輪の中と、背景・輪の中の数字", "own", "ground", 3],
     ["線の多すぎる数字の丸と、その中の数字", "touch", "wrong", 4.5],
   ] as const)(

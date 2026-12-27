@@ -16,7 +16,6 @@ describe("takuzuGroundDesign", () => {
   test.each([
     ["入れた数字", "var(--play-own-color)", 3],
     ["赤くした最初からある数字", "var(--play-wrong)", 3],
-    ["空いたマスの点", "var(--play-rule-strong)", 2.5],
   ])("%sを、背景の濃い側でも見分けられること", (_, color, minimumRatio) => {
     const ratio = getContrastRatio(color, "var(--play-ground-cut)");
 

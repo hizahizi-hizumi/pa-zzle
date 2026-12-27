@@ -1,5 +1,5 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
-import { GRID_DOT_RADIUS } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
 import {
   type BoardPoint,
   type BoardView,
@@ -36,7 +36,12 @@ export function GridDots({ view, hiddenUnderEdges }: GridDotsProps) {
   return (
     <g className={bridgesToneClassNames.gridDot}>
       {dots.map(({ x, y }) => (
-        <circle key={`${x}:${y}`} cx={x} cy={y} r={GRID_DOT_RADIUS} />
+        <circle
+          key={`${x}:${y}`}
+          cx={x}
+          cy={y}
+          r={playFigureProportions.dotRadius}
+        />
       ))}
     </g>
   );

@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import {
   describeLineConnectThread,
@@ -10,8 +11,6 @@ type LineConnectSolvedLineProps = {
   line: number;
   route: readonly number[];
 };
-
-const TRACE_WIDTH = 0.04;
 
 /** 完成した盤面で、つながった線に重ねる、丸から丸までを白くたどる線。 */
 export function LineConnectSolvedLine({
@@ -33,7 +32,7 @@ export function LineConnectSolvedLine({
         {...{ [lineConnectFigureParts.clearTrace]: line }}
         pathLength={1}
         className="stroke-play-touch"
-        strokeWidth={TRACE_WIDTH}
+        strokeWidth={playFigureProportions.solvedLightWidth}
       />
     </>
   );

@@ -9,9 +9,7 @@ import {
   getRectangleFaceBox,
   getRectangleViewBox,
 } from "@/games/shikaku/ui/board/board-geometry";
-import { rectangleOutlineClassName } from "@/games/shikaku/ui/board/ShikakuBoard/rectangle-outline";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
-import { cn } from "@/lib/utils";
 
 type ShikakuRectangleFaceProps = {
   board: ShikakuBoard;
@@ -57,10 +55,7 @@ export function ShikakuRectangleFace({
             className={playPartStyles.rule}
           />
           <rect
-            className={cn(
-              rectangleOutlineClassName,
-              "fill-none stroke-play-wrong",
-            )}
+            className={playPartStyles.wrongOutline}
             {...getRectangleFaceBox(rectangle)}
           />
         </>
