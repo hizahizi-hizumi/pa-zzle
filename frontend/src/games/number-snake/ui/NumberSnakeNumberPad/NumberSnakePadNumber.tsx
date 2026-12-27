@@ -1,4 +1,5 @@
 import { playPartStyles } from "@/components/play-part-styles";
+import { V } from "@/games/number-snake/ui/board/board-geometry";
 import { cn } from "@/lib/utils";
 
 type NumberSnakePadNumberProps = {
@@ -20,7 +21,7 @@ export function NumberSnakePadNumber({
       className={cn(
         "absolute inset-x-0 inset-y-1 flex items-center justify-center",
         fillsButton && "lg:inset-y-0",
-        selected && playPartStyles.selectedFace,
+        selected && (V === "now" || V === "c") && playPartStyles.selectedFace,
       )}
     >
       <span
@@ -28,6 +29,10 @@ export function NumberSnakePadNumber({
           playPartStyles.touch,
           playPartStyles.own,
           "flex size-9 items-center justify-center rounded-full leading-none",
+          selected &&
+            (V === "r" || V === "n") &&
+            "ring-2 ring-(--play-own-color) ring-offset-3 ring-offset-(--play-ground-color)",
+          selected && V === "s" && "scale-[1.28]",
           number < 10 ? "text-[1.25rem]" : "text-[1.15625rem]",
         )}
       >

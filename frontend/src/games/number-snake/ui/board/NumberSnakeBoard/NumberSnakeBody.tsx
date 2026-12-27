@@ -17,6 +17,7 @@ type NumberSnakeBodyProps = {
   separatedNumbers: ReadonlySet<number>;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
+  markedCellIndices?: readonly number[];
 };
 
 /** 数字の下に敷く蛇。小さい数字から重ね、折り返しと斜めの交わりでは、大きい数字の節が上を通る。 */
@@ -26,6 +27,7 @@ export function NumberSnakeBody({
   givens,
   separatedNumbers,
   completed,
+  markedCellIndices = [],
 }: NumberSnakeBodyProps) {
   const shapeSize = size * SHAPE_CELL_SIZE;
 
@@ -52,7 +54,12 @@ export function NumberSnakeBody({
       fill="none"
     >
       {V !== "now" && !completed && (
-        <ThinSnake size={size} segments={segments} getKind={getKind} />
+        <ThinSnake
+          size={size}
+          segments={segments}
+          getKind={getKind}
+          marked={markedCellIndices}
+        />
       )}
       {(V === "now" || completed) &&
         segments.map((segment) => (

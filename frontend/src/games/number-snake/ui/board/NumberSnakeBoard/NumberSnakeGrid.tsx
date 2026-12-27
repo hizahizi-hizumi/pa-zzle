@@ -21,27 +21,29 @@ export function NumberSnakeGrid({
   const cellPercent = 100 / size;
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-      {markedCellIndices.map(function renderMark(cellIndex) {
-        const { row, column } = getNumberSnakeCellPosition(size, cellIndex);
-        return (
-          <span
-            key={cellIndex}
-            data-marked-cell={cellIndex}
-            className={cn("absolute", playPartStyles.selectedFace)}
-            style={{
-              left: `${column * cellPercent}%`,
-              top: `${row * cellPercent}%`,
-              width: `${cellPercent}%`,
-              height: `${cellPercent}%`,
-            }}
-          />
-        );
-      })}
+      {(V === "now" || V === "c" ? markedCellIndices : []).map(
+        function renderMark(cellIndex) {
+          const { row, column } = getNumberSnakeCellPosition(size, cellIndex);
+          return (
+            <span
+              key={cellIndex}
+              data-marked-cell={cellIndex}
+              className={cn("absolute", playPartStyles.selectedFace)}
+              style={{
+                left: `${column * cellPercent}%`,
+                top: `${row * cellPercent}%`,
+                width: `${cellPercent}%`,
+                height: `${cellPercent}%`,
+              }}
+            />
+          );
+        },
+      )}
       <svg
         viewBox={`0 0 ${size} ${size}`}
         className="absolute inset-0 size-full"
       >
-        {V === "c" ? (
+        {V !== "now" ? (
           Array.from({ length: size * size }, (_, i) => (
             <circle
               key={`${i}`}

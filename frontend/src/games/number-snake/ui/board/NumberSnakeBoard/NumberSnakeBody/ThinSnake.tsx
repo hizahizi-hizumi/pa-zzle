@@ -1,4 +1,4 @@
-import { getBoardUnit } from "@/games/number-snake/ui/board/board-geometry";
+import { getBoardUnit, V } from "@/games/number-snake/ui/board/board-geometry";
 import type { BodySegment } from "@/games/number-snake/ui/board/NumberSnakeBoard/body-shape";
 import type { SegmentKind } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeBody/NumberSnakeSegment";
 
@@ -9,10 +9,12 @@ export function ThinSnake({
   size,
   segments,
   getKind,
+  marked,
 }: {
   size: number;
   segments: readonly BodySegment[];
   getKind: (number: number) => SegmentKind;
+  marked: readonly number[];
 }) {
   const unit = getBoardUnit(size);
   const byNumber = new Map(segments.map((s) => [s.number, s]));
@@ -25,7 +27,9 @@ export function ThinSnake({
   return (
     <>
       <path d={lines.join("")} stroke="var(--play-fixed)" strokeWidth={LINE} />
-      {segments.map(({ number, center, end }) => {
+      {segments.map(({ number, center, end, cellIndex }) => {
+        const isMarked = marked.includes(cellIndex);
+        const r = isMarked && V === "s" ? 36 : R;
         const kind = getKind(number);
         const face =
           kind === "own"
@@ -55,7 +59,16 @@ export function ThinSnake({
                 />
               </>
             )}
-            <circle cx={center.x} cy={center.y} r={R} fill={face} />
+            <circle cx={center.x} cy={center.y} r={r} fill={face} />
+            {isMarked && V === "r" && (
+              <circle
+                cx={center.x}
+                cy={center.y}
+                r={38}
+                stroke="var(--play-own-color)"
+                strokeWidth={unit * 1.6}
+              />
+            )}
             {end && (
               <g
                 transform={`translate(${center.x} ${center.y}) rotate(${end.outwardAngle})`}

@@ -277,7 +277,7 @@ export function NumberSnakeBoard({
       })}
       className={cn(
         "relative size-full select-none [-webkit-touch-callout:none]",
-        V !== "c" && playPartStyles.boardEdge,
+        V === "now" && playPartStyles.boardEdge,
         trace && touchScrollLock === "board"
           ? "touch-none"
           : "touch-manipulation",
@@ -300,6 +300,7 @@ export function NumberSnakeBoard({
         givens={board.givens}
         separatedNumbers={separatedNumbers}
         completed={completed}
+        markedCellIndices={markedCellIndices}
       />
       <div
         className="relative grid size-full"
