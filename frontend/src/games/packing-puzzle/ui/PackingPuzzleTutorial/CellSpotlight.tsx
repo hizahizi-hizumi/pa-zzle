@@ -27,10 +27,9 @@ export function CellSpotlight({ layout, cells }: CellSpotlightProps) {
       className="pointer-events-none absolute"
       style={{ left: x, top: y, width, height }}
     >
-      {/* 枠の右下の縁の外に出る光まで覆う。 */}
       <span
         {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-        className="absolute -inset-0.5"
+        className="absolute inset-0"
       />
       {cells.map(({ row, column }) => (
         <span

@@ -47,8 +47,6 @@ export function PlayKey({
       className={cn(
         // 区切りの線は上と左にだけ引き、文字が中央からずれないよう、下と右に同じ太さの余白を置く。
         "group/play-key relative min-w-0 border-t-(length:--border-width-play-rule) border-l-(length:--border-width-play-rule) border-play-rule-strong pt-0 pr-(--border-width-play-rule) pb-(--border-width-play-rule) pl-0 transition-colors outline-none focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none",
-        // へこみの外の光を、隣のキーにかけない。
-        "[--play-recess-rim:transparent]",
         state === "spent"
           ? [playPartStyles.done, playPartStyles.slot]
           : [

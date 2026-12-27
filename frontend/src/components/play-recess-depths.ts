@@ -4,6 +4,3 @@ export const playRecessDepths = {
   shallow: { offset: 1.8, blur: 1.6, shade: 0.3 },
   ink: { offset: 1.8, blur: 1.8, shade: 0.62 },
 } as const;
-
-/** 右下の縁の光のずれが、影のずれの何倍か。 */
-export const PLAY_RECESS_RIM_RATIO = 0.45;
