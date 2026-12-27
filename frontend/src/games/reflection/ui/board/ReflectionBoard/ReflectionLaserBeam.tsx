@@ -5,6 +5,7 @@ import type {
   ReflectionLaserTrace,
 } from "@/games/reflection/puzzle/laser";
 import {
+  M,
   getReflectionCellRect,
   listReflectionLightHits,
   listReflectionLitSteps,
@@ -118,17 +119,30 @@ export function ReflectionLaserBeam({
   return (
     <g ref={groupRef}>
       {listReflectionLitSteps(trace).map(
-        ({ cellIndex, progress, passedAgain }) => (
-          <rect
-            key={progress}
-            {...getReflectionCellRect(size, cellIndex)}
-            data-lit-cell={passedAgain ? "again" : "once"}
-            data-light-progress={progress}
-            fill={
-              reflectionLightColors[passedAgain ? "passed-again" : "passed"]
-            }
-          />
-        ),
+        ({ cellIndex, progress, passedAgain }) => {
+          const rect = getReflectionCellRect(size, cellIndex);
+          return M !== "now" ? (
+            <circle
+              key={progress}
+              cx={rect.x + 0.5}
+              cy={rect.y + 0.5}
+              r={passedAgain ? 0.2 : 0.12}
+              data-lit-cell={passedAgain ? "again" : "once"}
+              data-light-progress={progress}
+              className="fill-play-own"
+            />
+          ) : (
+            <rect
+              key={progress}
+              {...getReflectionCellRect(size, cellIndex)}
+              data-lit-cell={passedAgain ? "again" : "once"}
+              data-light-progress={progress}
+              fill={
+                reflectionLightColors[passedAgain ? "passed-again" : "passed"]
+              }
+            />
+          );
+        },
       )}
       {children}
       <g strokeDasharray="1 1">

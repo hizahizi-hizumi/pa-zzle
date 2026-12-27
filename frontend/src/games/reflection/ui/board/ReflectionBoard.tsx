@@ -1,3 +1,4 @@
+import { M } from "@/games/reflection/ui/board/board-geometry";
 import {
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -207,24 +208,42 @@ export function ReflectionBoard({
           data-selection-mark=""
         />
       )}
-      {listReflectionGridLines(size).map(function renderGridLine(line) {
-        return (
-          <line
-            key={`${line.x1},${line.y1}`}
-            {...line}
-            className={playPartStyles.rule}
-          />
-        );
-      })}
-      {listReflectionFrameLines(size).map(function renderFrameLine(line) {
-        return (
-          <line
-            key={`${line.x1},${line.y1},${line.x2}`}
-            {...line}
-            className={playPartStyles.strongRule}
-          />
-        );
-      })}
+      {M !== "now" &&
+        playing &&
+        board.cells.map((cell, i) => {
+          const r = getReflectionCellRect(size, i);
+          return cell === null ? (
+            <circle
+              key={`${r.x},${r.y}`}
+              cx={r.x + r.width / 2}
+              cy={r.y + r.height / 2}
+              r={r.width * 0.05}
+              className="fill-(--play-line-color)"
+            />
+          ) : null;
+        })}
+      {(M === "now" ? listReflectionGridLines(size) : []).map(
+        function renderGridLine(line) {
+          return (
+            <line
+              key={`${line.x1},${line.y1}`}
+              {...line}
+              className={playPartStyles.rule}
+            />
+          );
+        },
+      )}
+      {(M === "now" ? listReflectionFrameLines(size) : []).map(
+        function renderFrameLine(line) {
+          return (
+            <line
+              key={`${line.x1},${line.y1},${line.x2}`}
+              {...line}
+              className={playPartStyles.strongRule}
+            />
+          );
+        },
+      )}
     </>
   );
 

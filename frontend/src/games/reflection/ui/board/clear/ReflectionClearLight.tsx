@@ -2,6 +2,7 @@ import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 
 import type { ReflectionBoard } from "@/games/reflection/puzzle/board";
 import {
+  M,
   getReflectionCellRect,
   getReflectionStepProgress,
   listDistinctReflectionLaserTraces,
@@ -118,15 +119,17 @@ export function ReflectionClearLight({
 
   return (
     <g ref={groupRef}>
-      {listLitCells(board, traces).map(({ cellIndex, delayMs }) => (
-        <rect
-          key={cellIndex}
-          {...getReflectionCellRect(board.size, cellIndex)}
-          data-lit-cell=""
-          data-clear-light-delay={delayMs}
-          fill={reflectionLightColors.passed}
-        />
-      ))}
+      {(M === "now" ? listLitCells(board, traces) : []).map(
+        ({ cellIndex, delayMs }) => (
+          <rect
+            key={cellIndex}
+            {...getReflectionCellRect(board.size, cellIndex)}
+            data-lit-cell=""
+            data-clear-light-delay={delayMs}
+            fill={reflectionLightColors.passed}
+          />
+        ),
+      )}
       {children}
       <g strokeDasharray="1 1">
         {traces.map((traced, step) => (

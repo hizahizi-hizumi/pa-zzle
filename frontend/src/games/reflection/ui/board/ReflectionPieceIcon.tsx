@@ -3,6 +3,7 @@ import { type ReactNode, useId } from "react";
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import type { ReflectionPiece } from "@/games/reflection/puzzle/board";
 import {
+  M,
   getReflectionCellPx,
   stockPieceSidePx,
 } from "@/games/reflection/ui/board/board-geometry";
@@ -22,10 +23,10 @@ type ReflectionPieceIconProps = {
 const appearingClassName =
   "animate-in fade-in-0 zoom-in-125 duration-(--duration-normal) motion-reduce:animate-none";
 
-const MIRROR_THICKNESS = 0.17;
-const MIRROR_MINIMUM_THICKNESS_PX = 5.4;
-const REFLECTOR_SIDE = 0.6;
-const BLACK_HOLE_RADIUS = 0.32;
+const MIRROR_THICKNESS = M === "now" ? 0.17 : 0.11;
+const MIRROR_MINIMUM_THICKNESS_PX = M === "now" ? 5.4 : 3;
+const REFLECTOR_SIDE = M === "now" ? 0.6 : 0.46;
+const BLACK_HOLE_RADIUS = M === "now" ? 0.32 : 0.22;
 const SMALL_PIECE_SIDE_PX = 34;
 
 type MirrorPlate = {
@@ -39,14 +40,14 @@ const mirrorPlates = {
   slash: [{ x: 0.5, y: 0.5, length: 0.86, angle: -45 }],
   backslash: [{ x: 0.5, y: 0.5, length: 0.86, angle: 45 }],
   "vertical-double": [
-    { x: 0.29, y: 0.5, length: 0.68, angle: 90 },
-    { x: 0.71, y: 0.5, length: 0.68, angle: 90 },
+    { x: M === "now" ? 0.29 : 0.34, y: 0.5, length: 0.68, angle: 90 },
+    { x: M === "now" ? 0.71 : 0.66, y: 0.5, length: 0.68, angle: 90 },
   ],
   "horizontal-double": [
-    { x: 0.5, y: 0.29, length: 0.68, angle: 0 },
-    { x: 0.5, y: 0.71, length: 0.68, angle: 0 },
+    { x: 0.5, y: M === "now" ? 0.29 : 0.34, length: 0.68, angle: 0 },
+    { x: 0.5, y: M === "now" ? 0.71 : 0.66, length: 0.68, angle: 0 },
   ],
-} as const satisfies Record<
+} satisfies Record<
   Exclude<ReflectionPiece, "reflector" | "black-hole">,
   readonly MirrorPlate[]
 >;
@@ -93,6 +94,11 @@ function renderShape(piece: ReflectionPiece, sidePx: number): ReactNode {
 }
 
 function getPieceClassName(piece: ReflectionPiece, spent: boolean): string {
+  if (M !== "now")
+    return cn(
+      piece === "black-hole" ? "fill-play-own" : "fill-play-touch",
+      spent && "opacity-35",
+    );
   if (spent) return "fill-play-recess";
   return piece === "black-hole"
     ? "fill-play-line"
@@ -107,7 +113,7 @@ export function ReflectionPieceIcon({
 }: ReflectionPieceIconProps) {
   const filterId = `reflection-recess-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const sidePx = getSidePx(place);
-  const recessed = spent || piece === "black-hole";
+  const recessed = M === "now" && (spent || piece === "black-hole");
 
   return (
     <svg
