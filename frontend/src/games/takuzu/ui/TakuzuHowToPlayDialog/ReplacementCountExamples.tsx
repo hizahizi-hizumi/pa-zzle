@@ -1,10 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { HowToPlayFlowFigures } from "@/components/HowToPlayFlowFigures";
-import {
-  getTerminalScreenWidth,
-  toTerminalCellWidths,
-} from "@/games/takuzu/ui/board/terminal-geometry";
+import { getPaddedFigureSideLength } from "@/games/takuzu/ui/board/board-geometry";
 import { createTakuzuExampleBoard } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import type { TakuzuHowToPlayReplacementCountFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/HowToPlayFigure";
@@ -23,7 +20,7 @@ const figureCellSizeClassName =
   "[--takuzu-figure-cell:min(40px,calc((100cqw-88px)/var(--takuzu-flow-frames)))] lg:[--takuzu-figure-cell:56px]";
 
 const flowFramesStyle = {
-  "--takuzu-flow-frames": 3 * toTerminalCellWidths(getTerminalScreenWidth(2)),
+  "--takuzu-flow-frames": 3 * getPaddedFigureSideLength(2),
 } as CSSProperties;
 
 const pressWord = "押す";

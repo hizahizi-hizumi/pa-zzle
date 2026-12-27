@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { TakuzuLine } from "@/games/takuzu/puzzle/board";
 import {
-  lineViolationBarClassName,
-  lineViolationBarPlacementClassNames,
+  lineViolationMarkClassName,
+  lineViolationMarkPlacementClassNames,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import { violationMarkTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
@@ -54,8 +54,8 @@ export function TakuzuLineViolationMark({
         <span
           className={cn(
             "absolute",
-            lineViolationBarClassName,
-            lineViolationBarPlacementClassNames[line.axis][edge],
+            lineViolationMarkClassName,
+            lineViolationMarkPlacementClassNames[line.axis][edge],
             violationMarkTimingClassName,
           )}
         />

@@ -1,5 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 
+import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 
 afterEach(() => {
@@ -31,6 +32,43 @@ describe("TakuzuClearAnimation", () => {
       );
 
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("数字が埋まった盤で演出に入った場合", () => {
+    const animate = vi.fn(
+      (_keyframes: Keyframe[], _options: KeyframeAnimationOptions) => ({
+        finished: new Promise(() => {}),
+        cancel() {},
+      }),
+    );
+
+    beforeEach(() => {
+      animate.mockClear();
+      Element.prototype.animate = animate as unknown as Element["animate"];
+      render(
+        <TakuzuClearAnimation active cleared size={2} onComplete={onComplete}>
+          <span data-takuzu-digit="" />
+          <span data-takuzu-digit="" />
+          <span data-takuzu-digit="" />
+          <span data-takuzu-digit="" />
+        </TakuzuClearAnimation>,
+      );
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("左の列の数字から順に動かすこと", () => {
+      const delays = animate.mock.calls.map(([, { delay }]) => delay);
+
+      expect(delays).toEqual([
+        0,
+        CLEAR_WAVE_STAGGER_MS,
+        0,
+        CLEAR_WAVE_STAGGER_MS,
+      ]);
     });
   });
 

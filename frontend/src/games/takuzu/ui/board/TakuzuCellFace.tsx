@@ -1,28 +1,23 @@
 import { useLayoutEffect, useRef } from "react";
 
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
-import {
-  TERMINAL_CELL_HEIGHT,
-  TERMINAL_CELL_WIDTH,
-  TERMINAL_DIGIT_WIDTH,
-  TERMINAL_DIGIT_X,
-} from "@/games/takuzu/ui/board/terminal-geometry";
-import { terminalGlyphPaths } from "@/games/takuzu/ui/board/terminal-glyph";
 import { prefersReducedMotion } from "@/lib/motion";
 
 export type TakuzuCellFaceSize = "board" | "figure" | "symbol";
 
-const cellViewBox = `0 0 ${TERMINAL_CELL_WIDTH} ${TERMINAL_CELL_HEIGHT}`;
-
 const viewBoxes = {
-  board: cellViewBox,
-  figure: cellViewBox,
-  // 文に添える正方形の記号では、下線を省き、数字を真ん中に大きく見せる。
-  symbol: "1 2 16 16",
+  board: "0 0 18 18",
+  figure: "0 0 18 18",
+  // 文に添える記号では、空いたマスの点を省き、数字を大きく見せる。
+  symbol: "2 2 14 14",
 } as const satisfies Record<TakuzuCellFaceSize, string>;
 
-const UNDERLINE_Y = 19;
-const UNDERLINE_THICKNESS = 8 / 9;
+const CELL_CENTER = 9;
+const EMPTY_DOT_RADIUS = 0.75;
+
+const DIGIT_HEIGHT = 11.8;
+const ZERO_STROKE_WIDTH = 2.2;
+const ONE_WIDTH = 4.8;
 
 const TYPED_DIGIT_FLICKER_MS = 180;
 
@@ -48,7 +43,7 @@ export function TakuzuCellFace({
   size,
   settledOnMount = false,
 }: TakuzuCellFaceProps) {
-  const digitRef = useRef<SVGPathElement>(null);
+  const digitRef = useRef<SVGGElement>(null);
   const flickers =
     cell !== null && !given && size === "board" && !settledOnMount;
 
@@ -69,21 +64,39 @@ export function TakuzuCellFace({
       className="block size-full"
     >
       {cell === null && size !== "symbol" ? (
-        <rect
-          x={TERMINAL_DIGIT_X}
-          y={UNDERLINE_Y}
-          width={TERMINAL_DIGIT_WIDTH}
-          height={UNDERLINE_THICKNESS}
+        <circle
+          data-takuzu-empty-dot=""
+          cx={CELL_CENTER}
+          cy={CELL_CENTER}
+          r={EMPTY_DOT_RADIUS}
           className="fill-play-rule-strong"
         />
       ) : null}
       {cell === null ? null : (
-        <path
+        <g
           ref={digitRef}
           data-takuzu-digit=""
-          d={terminalGlyphPaths[cell]}
-          fill="currentColor"
-        />
+          className="origin-center [transform-box:fill-box]"
+        >
+          {cell === "a" ? (
+            <circle
+              cx={CELL_CENTER}
+              cy={CELL_CENTER}
+              r={(DIGIT_HEIGHT - ZERO_STROKE_WIDTH) / 2}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={ZERO_STROKE_WIDTH}
+            />
+          ) : (
+            <rect
+              x={CELL_CENTER - ONE_WIDTH / 2}
+              y={CELL_CENTER - DIGIT_HEIGHT / 2}
+              width={ONE_WIDTH}
+              height={DIGIT_HEIGHT}
+              fill="currentColor"
+            />
+          )}
+        </g>
       )}
     </svg>
   );

@@ -28,7 +28,7 @@ const goal = createTakuzuExampleBoard(goalFigure);
 const givenCount = goal.givens.cells.filter((cell) => cell !== null).length;
 const tileCount = goal.board.cells.filter((cell) => cell !== null).length;
 
-/** ゴールの盤面の絵に描かれている数字の数。空いたマスの絵は入力を待つ下線だけで、数字の画素のまとまりを持たない。 */
+/** ゴールの盤面の絵に描かれている数字の数。空いたマスの絵は点だけで、数字を持たない。 */
 function countDrawnTiles(): number {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
@@ -56,12 +56,12 @@ const cancel = vi.fn();
 function createUnfinishedAnimation(): Animation {
   return { finished: new Promise(() => {}), cancel } as unknown as Animation;
 }
-const animate = vi.fn(createUnfinishedAnimation);
+const animate = vi.fn((_keyframes: Keyframe[]) => createUnfinishedAnimation());
 
+/** 数字の大きさを変える動きだけを数える。数字を入れたときの動きは濃さだけを変える。 */
 function countClearWaveAnimations(): number {
-  return animate.mock.contexts.filter(
-    (element) =>
-      element instanceof Element && element.matches("[data-clear-light]"),
+  return animate.mock.calls.filter(([keyframes]) =>
+    keyframes.some(({ transform }) => transform !== undefined),
   ).length;
 }
 
@@ -158,8 +158,8 @@ describe("GoalPlayback", () => {
 
         fireEvent.click(querySkipTarget() as HTMLElement);
 
-        expect(startedAnimations).toBe(1);
-        expect(cancel).toHaveBeenCalledOnce();
+        expect(startedAnimations).toBe(tileCount);
+        expect(cancel).toHaveBeenCalledTimes(tileCount);
         expect(countDrawnTiles()).toBe(tileCount);
         expect(querySkipTarget()).toBeNull();
       });
