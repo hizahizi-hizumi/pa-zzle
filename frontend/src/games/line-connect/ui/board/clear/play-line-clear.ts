@@ -3,10 +3,7 @@ import {
   getClearFinishMs,
   getClearLineStartMs,
 } from "@/games/line-connect/ui/board/clear/clear-timeline";
-import {
-  LINE_CONNECT_THREAD_UNIT,
-  LINE_CONNECT_TIGHT_THREAD_WIDTH,
-} from "@/games/line-connect/ui/board/figure-geometry";
+import { LINE_CONNECT_TIGHT_THREAD_WIDTH } from "@/games/line-connect/ui/board/figure-geometry";
 import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
@@ -20,7 +17,7 @@ const SKIP_GUARD_MS = 400;
 /** つながった太さから、完成した太さへ。 */
 const solvedThreadKeyframes: Keyframe[] = [
   {
-    strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH * LINE_CONNECT_THREAD_UNIT}px`,
+    strokeWidth: `${LINE_CONNECT_TIGHT_THREAD_WIDTH}px`,
   },
   {},
 ];

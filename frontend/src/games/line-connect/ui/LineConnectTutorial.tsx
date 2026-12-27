@@ -102,7 +102,7 @@ type LineConnectTutorialRefusal = {
   id: number;
   stepIndex: number;
   lines: LineConnectLines;
-  /** 線を引き始められない、空いたマスを押した。 */
+  /** 線を引き始められない、空きマスを押した。 */
   onEmptyCell: boolean;
 };
 

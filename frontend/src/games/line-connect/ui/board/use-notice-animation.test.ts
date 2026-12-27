@@ -1,12 +1,7 @@
 import { renderHook } from "@testing-library/react";
 
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
-import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
-import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
-
-vi.mock("@/games/line-connect/ui/board/animate-notice", () => ({
-  animateLineConnectNotice: vi.fn(),
-}));
+import { useNoticeAnimation } from "@/games/line-connect/ui/board/use-notice-animation";
 
 const connected: LineConnectPlayNotice = {
   id: 3,
@@ -15,14 +10,15 @@ const connected: LineConnectPlayNotice = {
 };
 
 describe("useNoticeAnimation", () => {
-  const figureRef = { current: null };
+  const targetRef = { current: null };
+  const animate = vi.fn();
   let rerender: (notice: LineConnectPlayNotice | null) => void;
 
   beforeEach(() => {
-    vi.mocked(animateLineConnectNotice).mockClear();
+    animate.mockClear();
     ({ rerender } = renderHook(
       (notice: LineConnectPlayNotice | null) =>
-        useNoticeAnimation(figureRef, notice),
+        useNoticeAnimation(targetRef, notice, animate),
       { initialProps: connected as LineConnectPlayNotice | null },
     ));
   });
@@ -35,7 +31,7 @@ describe("useNoticeAnimation", () => {
 
   test.each(cases)("%sこと", (_, notice, expected) => {
     rerender(notice);
-    const callCount = vi.mocked(animateLineConnectNotice).mock.calls.length;
+    const callCount = animate.mock.calls.length;
 
     expect(callCount).toBe(expected);
   });

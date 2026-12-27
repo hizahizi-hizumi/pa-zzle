@@ -73,7 +73,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   {
     keys: ["Enter", "Space"],
     description:
-      "今いるマスを/押します。/選んだ丸・線・空いたマスを/もう一度押すと/選んでいない状態に/戻ります。",
+      "今いるマスを/押します。/選んだ丸・線・空きマスを/もう一度押すと/選んでいない状態に/戻ります。",
   },
 ];
 
@@ -158,7 +158,7 @@ export function LineConnectHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="同じ数字の丸どうしを/すべてつないで/空いたマスが/なくなると/完成です。"
+            text="同じ数字の丸どうしを/すべてつないで/空きマスが/なくなると/完成です。"
             examples={
               <>
                 <TouchableExample
@@ -232,13 +232,13 @@ export function LineConnectHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空いたマスを/続けて/なぞると/下書きの線を/引けます。"
-                note="空いたマスを/押してから/隣のマスを/1つずつ/押しても/引けます。/線か/下書きの線を/選んでいる間は/離れた空いたマスを/押しても/選べないので/なぞって/引きます。"
+                text="空きマスを/続けて/なぞると/下書きの線を/引けます。"
+                note="空きマスを/押してから/隣のマスを/1つずつ/押しても/引けます。/線か/下書きの線を/選んでいる間は/離れた空きマスを/押しても/選べないので/なぞって/引きます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
                     example={bastingExamples.draw}
-                    // 空いたマスが引き始めになるので、盤面のどこから指を動かしても引けるようにする。
+                    // 空きマスが引き始めになるので、盤面のどこから指を動かしても引けるようにする。
                     touchScrollLock="board"
                   />
                 }

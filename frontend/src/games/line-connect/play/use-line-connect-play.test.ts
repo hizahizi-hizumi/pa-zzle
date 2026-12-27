@@ -244,7 +244,7 @@ describe("useLineConnectPlay", () => {
       expect(result.current.drawing.selectedCell).toBeNull();
     });
 
-    test("離れた空いたマスを押すと、届かないマスを知らせること", () => {
+    test("離れた空きマスを押すと、届かないマスを知らせること", () => {
       act(() => {
         result.current.beginStroke(20);
         result.current.endStroke();

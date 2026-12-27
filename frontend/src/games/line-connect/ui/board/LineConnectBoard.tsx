@@ -32,6 +32,7 @@ import {
   isLineConnectSolved,
   listLineConnectLeftoverCells,
 } from "@/games/line-connect/puzzle/rules";
+import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
 import {
@@ -40,13 +41,13 @@ import {
 } from "@/games/line-connect/ui/board/clear/play-line-clear";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
-import { useNoticeAnimation } from "@/games/line-connect/ui/board/LineConnectBoard/use-notice-animation";
 import { useRecentCuts } from "@/games/line-connect/ui/board/LineConnectBoard/use-recent-cuts";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
 import {
   findLineConnectPressedCell,
   getLineConnectGripShift,
 } from "@/games/line-connect/ui/board/pressed-cell";
+import { useNoticeAnimation } from "@/games/line-connect/ui/board/use-notice-animation";
 import { cn } from "@/lib/utils";
 
 type LineConnectBoardProps = {
@@ -157,7 +158,7 @@ export function LineConnectBoard({
   }, [touchScrollLock]);
 
   const recentCuts = useRecentCuts(notice);
-  useNoticeAnimation(figureRef, notice);
+  useNoticeAnimation(figureRef, notice, animateLineConnectNotice);
 
   // 仕上がった姿を1コマ先に見せないよう、描かれる前に動かし始める。
   useLayoutEffect(() => {

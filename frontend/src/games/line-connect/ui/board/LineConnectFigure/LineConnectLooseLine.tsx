@@ -1,5 +1,8 @@
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
-import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
+import {
+  getLineConnectCellCenter,
+  LINE_CONNECT_TIP_RING_RADIUS,
+} from "@/games/line-connect/ui/board/figure-geometry";
 import { LineConnectThinLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectThinLine";
 
 type LineConnectLooseLineProps = {
@@ -9,8 +12,7 @@ type LineConnectLooseLineProps = {
   held: boolean;
 };
 
-const TIP_RING_RADIUS = 0.15;
-const TIP_RING_WIDTH = 0.07;
+const TIP_RING_WIDTH = 0.05;
 
 /** まだつながっていない線。両側から引いた線が隣どうしになってもつながって見えないよう、先端に輪を残す。 */
 export function LineConnectLooseLine({
@@ -22,13 +24,17 @@ export function LineConnectLooseLine({
   const tip = getLineConnectCellCenter(board, path.at(-1)!);
   return (
     <g data-line={line} data-cells={path.join("-")}>
-      <LineConnectThinLine board={board} path={path} />
+      <LineConnectThinLine
+        board={board}
+        path={path}
+        endGap={held ? 0 : LINE_CONNECT_TIP_RING_RADIUS}
+      />
       {held ? null : (
         <circle
           cx={tip.x}
           cy={tip.y}
-          r={TIP_RING_RADIUS}
-          className="fill-play-ground stroke-play-own"
+          r={LINE_CONNECT_TIP_RING_RADIUS}
+          className="fill-none stroke-play-own"
           strokeWidth={TIP_RING_WIDTH}
         />
       )}

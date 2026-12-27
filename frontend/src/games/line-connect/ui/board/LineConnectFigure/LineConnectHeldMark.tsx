@@ -10,15 +10,15 @@ import {
 type LineConnectHeldMarkProps = {
   board: LineConnectBoard;
   cell: number;
-  /** 下書きの線か空いたマスなら `null`。 */
+  /** 下書きの線か空きマスなら `null`。 */
   line: number | null;
 };
 
 const RING_WIDTH_UNITS = 3;
 /** 丸との間に、輪だと分かる隙間を残す。 */
-const RING_INNER_RADIUS = 0.41;
-const TIP_RADIUS = 0.2;
-const BASTING_TIP_EDGE_WIDTH = 0.06;
+const RING_INNER_RADIUS = 0.335;
+const TIP_RADIUS = 0.15;
+const BASTING_TIP_EDGE_WIDTH = 0.045;
 
 export function LineConnectHeldMark({
   board,
