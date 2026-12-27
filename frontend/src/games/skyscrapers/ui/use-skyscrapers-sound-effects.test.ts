@@ -4,7 +4,7 @@ import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrap
 import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
 import {
   getClearFinishOffsetMs,
-  getClearFloorOffsetMs,
+  getClearStepOffsetMs,
 } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 import { playSound } from "@/lib/audio/sound-effects";
@@ -107,7 +107,7 @@ describe("useSkyscrapersSoundEffects", () => {
       expect(played).toEqual([]);
     });
 
-    test("クリアすると、階ごとの音と、全部明るくなった後の和音を鳴らすこと", () => {
+    test("クリアすると、低いビルから順に明るくするのに合わせた音と、全部明るくなった後の和音を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const played = listPlayedSounds();
 
@@ -116,8 +116,8 @@ describe("useSkyscrapersSoundEffects", () => {
         "cleared-finish",
       ]);
       expect(played.map(({ delayMs }) => delayMs)).toEqual([
-        ...Array.from({ length: size }, (_, floor) =>
-          getClearFloorOffsetMs(floor),
+        ...Array.from({ length: size }, (_, step) =>
+          getClearStepOffsetMs(step),
         ),
         getClearFinishOffsetMs(size),
       ]);

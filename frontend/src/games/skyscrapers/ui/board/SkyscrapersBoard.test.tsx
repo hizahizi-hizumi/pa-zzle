@@ -11,6 +11,7 @@ import {
   parseSkyscrapersBoard,
 } from "@/games/skyscrapers/puzzle/board";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
+import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
 import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 
 const board = parseSkyscrapersBoard("103002000000");
@@ -238,8 +239,25 @@ describe("SkyscrapersBoard", () => {
       rerender(renderOperated({ ...built, id: 6 }, { ...city }));
       const afterRedraw = listAnimatedParts();
 
-      expect(afterOperation).toEqual(["building"]);
+      expect(afterOperation).toEqual(["buildingRoof", "buildingShadow"]);
       expect(afterRedraw).toEqual(afterOperation);
+    });
+
+    test("高いビルほど、屋上を置いてから影が伸びきるまでを長くすること", () => {
+      const { rerender } = render(renderOperated(built));
+      rerender(renderOperated({ ...built, id: 6, buildingHeight: 1 }));
+      rerender(renderOperated({ ...built, id: 7, buildingHeight: 3 }));
+      const [low, tall] = animate.mock.calls
+        .filter((_, call) =>
+          (animate.mock.contexts[call] as Element).matches(
+            "[data-building-shadow]",
+          ),
+        )
+        .map(([, options]) => options as KeyframeAnimationOptions);
+
+      expect(low?.delay).toBe(BUILDING_LANDING_MS);
+      expect(tall?.delay).toBe(BUILDING_LANDING_MS);
+      expect(Number(tall?.duration)).toBeGreaterThan(Number(low?.duration));
     });
 
     test("消したときは、消したビルを取り払う動きを流すこと", () => {
@@ -325,7 +343,7 @@ describe("SkyscrapersBoard", () => {
 
     function listGlows() {
       return animated.filter(({ element }) =>
-        element.matches("[data-building] [data-windows]"),
+        element.matches("[data-lot-glow]"),
       );
     }
 
@@ -355,7 +373,7 @@ describe("SkyscrapersBoard", () => {
     test("建てて数字と合うと、その数字から見えるビルだけを明るくすること", () => {
       rerender(createBoard(matched, built));
       const buildings = listGlows().map(({ element }) =>
-        element.closest("[data-building]")?.getAttribute("data-building"),
+        element.getAttribute("data-lot-glow"),
       );
 
       expect(buildings).toEqual(["0"]);
@@ -374,7 +392,7 @@ describe("SkyscrapersBoard", () => {
         .filter(({ element }) => element.matches("[data-sight-unlit]"))
         .map(({ delay }) => delay ?? 0);
 
-      expect(delays).toHaveLength(3);
+      expect(delays).toHaveLength(2);
       expect(delays).toEqual(delays.toSorted((left, right) => right - left));
     });
 
@@ -405,7 +423,7 @@ describe("SkyscrapersBoard", () => {
         );
         const glows = listGlows();
         const buildings = glows.map(({ element }) =>
-          element.closest("[data-building]")?.getAttribute("data-building"),
+          element.getAttribute("data-lot-glow"),
         );
         const [left = 0, ...right] = glows.map(({ delay }) => delay ?? 0);
 

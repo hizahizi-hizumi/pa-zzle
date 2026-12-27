@@ -87,7 +87,7 @@ export function GoalPlayback() {
           <div aria-hidden="true" inert className="size-full">
             <SkyscrapersClearAnimation
               active={phase === "celebrating"}
-              floorCount={GOAL_CITY_SIZE}
+              citySize={GOAL_CITY_SIZE}
               onComplete={settle}
             >
               <SkyscrapersBoard
