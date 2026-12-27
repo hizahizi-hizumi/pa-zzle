@@ -1,4 +1,4 @@
-/** 影のずれ・ぼかし・濃さは、CSS の `shadow-recess-*` と揃える。ずれとぼかしは画面の px。 */
+/** ずれとぼかしは画面の px。`deep` と `shallow` は、CSS の `shadow-recess-deep` と `shadow-recess` に揃える。`ink` は濃い面の穴に使い、CSS には同じ影が無い。 */
 export const playRecessDepths = {
   deep: { offset: 3, blur: 2.8, shade: 0.3 },
   shallow: { offset: 1.8, blur: 1.6, shade: 0.3 },
