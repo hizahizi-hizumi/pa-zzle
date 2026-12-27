@@ -1,5 +1,8 @@
 import { parseReflectionBoard } from "@/games/reflection/puzzle/board";
-import { traceReflectionLaser } from "@/games/reflection/puzzle/laser";
+import {
+  reflectionSides,
+  traceReflectionLaser,
+} from "@/games/reflection/puzzle/laser";
 import {
   DIGIT_HEIGHT_RATIO,
   getReflectionBoardOrigin,
@@ -114,34 +117,25 @@ describe("listReflectionFrameLines", () => {
 describe("getReflectionClueLayout", () => {
   const sizes = [5, 6, 7, 8, 9, 10];
 
-  /** 数字と記号の、盤面に近い側の端から、枠までの間。 */
-  function measureGapToBoard(
-    size: number,
-    side: "top" | "left",
-    distance: number,
-  ): number {
+  /** 2桁の数字と記号の、盤面に近い側の端から、枠までの間。 */
+  function measureGapToBoard(size: number, side: "top" | "left"): number {
     const { numberPx, markPx, gapPx, shiftPx } = getReflectionClueLayout(
       size,
       side,
-      distance,
     );
-    const digitsWidth = numberPx * 0.62 * String(distance).length;
     const contentPx =
       side === "top"
         ? numberPx * DIGIT_HEIGHT_RATIO + gapPx + markPx
-        : Math.max(digitsWidth, markPx);
+        : numberPx * 0.62 * 2;
     const bandPx =
       getReflectionCellPx(size) * (1 - getReflectionFrameGap(size));
     return (bandPx - contentPx) / 2 - shiftPx;
   }
 
-  test.each([
-    ["1桁", 4],
-    ["2桁", 19],
-  ])("左右の%sの数字を、上下と同じだけ枠から離すこと", (_, distance) => {
+  test("左右の2桁の数字を、上下と同じだけ枠から離すこと", () => {
     const gaps = sizes.map((size) => ({
-      top: measureGapToBoard(size, "top", distance),
-      left: measureGapToBoard(size, "left", distance),
+      top: measureGapToBoard(size, "top"),
+      left: measureGapToBoard(size, "left"),
     }));
 
     for (const { top, left } of gaps) {
@@ -150,10 +144,23 @@ describe("getReflectionClueLayout", () => {
     }
   });
 
+  test("数字の面を、どの辺でも同じ大きさにすること", () => {
+    const layouts = sizes.map((size) =>
+      reflectionSides.map((side) => {
+        const { tilePx, litTilePx } = getReflectionClueLayout(size, side);
+        return { tilePx, litTilePx };
+      }),
+    );
+
+    for (const [first, ...others] of layouts) {
+      expect(others).toEqual(others.map(() => first));
+    }
+  });
+
   test("光を入れた面に、記号と2桁の今の光のマスの数を並べて収めること", () => {
     const rooms = sizes.flatMap((size) =>
       (["top", "left"] as const).map((side) => {
-        const { markPx, litTilePx } = getReflectionClueLayout(size, side, 4);
+        const { markPx, litTilePx } = getReflectionClueLayout(size, side);
         const countPx = (markPx / DIGIT_HEIGHT_RATIO) * 0.62 * 2;
         return litTilePx.width - markPx - countPx;
       }),
