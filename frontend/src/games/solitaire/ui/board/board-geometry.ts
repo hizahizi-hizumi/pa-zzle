@@ -11,6 +11,8 @@ import {
 const SOLITAIRE_BOARD_SIDE_PADDING_PX = 11;
 /** 端数にすると、1倍の画面で札の縁の線が隣とくっつく所と離れる所ができる。 */
 export const SOLITAIRE_SLOT_GAP_PX = 3;
+/** 長い列や山札の一覧と、盤面の下の操作の間に空ける、`--spacing-play-groups` と同じ間隔。 */
+export const SOLITAIRE_GROUP_GAP_PX = 12;
 const SOLITAIRE_ROW_GAP_PX = 16;
 /** 札の大きさが高さで決まる画面では、札を大きく保つため、段の間をここまで詰める。 */
 const SOLITAIRE_TIGHT_ROW_GAP_PX = 6;
@@ -28,9 +30,9 @@ export type SolitaireBoardLayout = {
 
 export const solitaireFullLayout: SolitaireBoardLayout = {
   topRow: [
+    null,
     { pile: "stock" },
     { pile: "waste" },
-    null,
     ...solitaireSuits.map((suit) => ({ pile: "foundation", suit }) as const),
   ],
   columns: Array.from({ length: SOLITAIRE_COLUMN_COUNT }, (_, index) => index),
@@ -59,10 +61,12 @@ export function getSolitaireBoardGeometry({
   width,
   height,
   columnLengths,
+  reservedBottomHeight = 0,
 }: {
   width: number;
   height: number;
   columnLengths: readonly number[];
+  reservedBottomHeight?: number;
 }): SolitaireBoardGeometry {
   const layout = solitaireFullLayout;
   const slotCount = getSlotCount(layout);
@@ -91,7 +95,7 @@ export function getSolitaireBoardGeometry({
     Math.min(SOLITAIRE_ROW_GAP_PX, height - cardHeight * contentHeightInCards),
   );
   const columnTop = cardHeight + rowGap;
-  const columnHeight = Math.max(0, height - columnTop);
+  const columnHeight = Math.max(0, height - columnTop - reservedBottomHeight);
   const naturalOffset = cardHeight * SOLITAIRE_CARD_OFFSET_RATIO;
   return {
     layout,

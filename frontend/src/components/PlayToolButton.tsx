@@ -41,9 +41,11 @@ export function PlayToolButton({
       aria-pressed={active}
       aria-disabled={unavailable || undefined}
       className={cn(
-        "relative flex h-12 w-full items-center justify-center gap-2 font-ui font-medium text-[0.9375rem] transition-colors outline-(length:--border-width-play-line) outline-solid outline-(--play-touch-outline,transparent) focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
+        "relative flex h-12 w-full items-center justify-center gap-2 font-ui font-medium text-[0.9375rem] outline-(length:--border-width-play-line) outline-solid outline-(--play-touch-outline,transparent) focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
         // 見える面より広く押せるようにする。
         "after:absolute after:-inset-y-2.5 after:inset-x-0",
+        // オンとオフは、押した瞬間に切り替える。
+        active === undefined && "transition-colors",
         playPartStyles.touch,
         active
           ? playPartStyles.pressedFace

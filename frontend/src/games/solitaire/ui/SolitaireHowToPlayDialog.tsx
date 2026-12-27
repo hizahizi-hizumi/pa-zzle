@@ -30,6 +30,7 @@ import {
   type SolitaireHowToPlayExample,
   stackDestinationExample,
   stockDrawExample,
+  stockPreviewExample,
   stockRecycleExample,
   stockWhileSelectedExample,
   wasteTopExample,
@@ -308,6 +309,22 @@ export function SolitaireHowToPlayDialog({
                 undefined,
                 4,
               )}
+            </li>
+          </HowToPlaySection>
+          <HowToPlaySection title="山札を見る">
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="山札の左の虫眼鏡を/押すと/山札の札が/めくる順に/並びます。"
+                note="いま/めくれている札に/色が/付きます。/もう一度/押すと/閉じます。"
+                arrangement="stacked"
+                examples={
+                  <TouchableExample
+                    example={stockPreviewExample}
+                    stockPreview
+                  />
+                }
+              />
             </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">

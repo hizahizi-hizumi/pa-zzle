@@ -186,6 +186,7 @@ export function SolitaireTutorial({
   );
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const [cardsMoving, setCardsMoving] = useState(false);
+  const [stockPreviewVisible, setStockPreviewVisible] = useState(false);
   const [progressBeforeMove, setProgressBeforeMove] =
     useState<SolitaireTutorialProgress | null>(null);
   // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
@@ -289,6 +290,7 @@ export function SolitaireTutorial({
 
   function reset(): void {
     awaitingCardMotionRef.current = false;
+    setStockPreviewVisible(false);
     setHint(null);
     setOffStep(null);
     setProgressBeforeMove(null);
@@ -382,6 +384,15 @@ export function SolitaireTutorial({
               operation={showsGoal ? null : operation}
               interactionDisabled={showsGoal || !solving || guidedMoveShowing}
               onSelectPile={handleSelectPile}
+              stockPreview={
+                solving
+                  ? {
+                      visible: stockPreviewVisible,
+                      onToggle: () =>
+                        setStockPreviewVisible((visible) => !visible),
+                    }
+                  : undefined
+              }
               onCardMotionActivityChange={
                 showsGoal ? undefined : handleCardMotionActivityChange
               }

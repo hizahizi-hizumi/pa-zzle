@@ -24,14 +24,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function installBoardSize() {
+function installBoardSize(height = 900) {
   window.ResizeObserver = vi.fn(function ResizeObserver(
     callback: ResizeObserverCallback,
   ) {
     return {
       observe() {
         callback(
-          [{ contentRect: { width: 372, height: 900 } } as ResizeObserverEntry],
+          [{ contentRect: { width: 372, height } } as ResizeObserverEntry],
           this as unknown as ResizeObserver,
         );
       },
@@ -156,6 +156,55 @@ describe("SolitaireBoard", () => {
         .map((button) => button.getAttribute("aria-label"));
 
       expect(pressed).toEqual(["捨て札、♥2"]);
+    });
+  });
+
+  describe("山札の中身を見ている場合", () => {
+    let onToggle: () => void;
+
+    beforeEach(() => {
+      installBoardSize();
+      onToggle = vi.fn();
+      render(
+        <SolitaireBoard
+          {...createProps()}
+          stockPreview={{ visible: true, onToggle }}
+        />,
+      );
+    });
+
+    test("盤面の下に山札の中身を出すこと", () => {
+      const list = screen.queryByRole("list", { name: "山札の中身" });
+
+      expect(list).not.toBeNull();
+    });
+
+    test("ボタンを押すと、閉じるよう知らせること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "山札の中身を見る" }));
+
+      expect(onToggle).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("山札と捨て札が無くなった場合", () => {
+    beforeEach(() => {
+      installBoardSize();
+      render(
+        <SolitaireBoard
+          {...createProps()}
+          state={{ ...state, stock: [], waste: [] }}
+          stockPreview={{ visible: true, onToggle: vi.fn() }}
+        />,
+      );
+    });
+
+    test("山札の中身を出さず、ボタンを押せなくすること", () => {
+      const list = screen.queryByRole("list", { name: "山札の中身" });
+      const button = screen.getByRole("button", { name: "山札の中身を見る" });
+
+      expect(list).toBeNull();
+      expect(button.hasAttribute("disabled")).toBe(true);
+      expect(button.getAttribute("aria-pressed")).toBe("false");
     });
   });
 
@@ -286,6 +335,65 @@ describe("SolitaireBoard", () => {
         expect(animated).toEqual([]);
         expect(onCardMotionActivityChange).not.toHaveBeenCalled();
       });
+    });
+  });
+
+  describe("山札の中身を見ながら、最後の捨て札を列へ運んだ場合", () => {
+    const longColumn = parseCards("KS QH JS 10D 9S 8D 7S 6D 5S 4H 3S");
+    const before: SolitaireState = {
+      ...state,
+      columns: [longColumn, parseCards("3C"), ...state.columns.slice(2)],
+      stock: [],
+    };
+    let animated: ReturnType<typeof installAnimations>;
+
+    beforeEach(() => {
+      installBoardSize(420);
+      stubReducedMotion(false);
+      animated = installAnimations();
+      const stockPreview = { visible: true, onToggle: vi.fn() };
+      const { rerender } = render(
+        <SolitaireBoard
+          {...createProps()}
+          state={before}
+          stockPreview={stockPreview}
+        />,
+      );
+      rerender(
+        <SolitaireBoard
+          {...createProps()}
+          state={{
+            ...before,
+            columns: [
+              longColumn,
+              parseCards("3C 2H"),
+              ...before.columns.slice(2),
+            ],
+            waste: [],
+          }}
+          operation={{
+            id: 1,
+            type: "moved",
+            move: {
+              kind: "transfer",
+              source: { pile: "waste" },
+              destination: { pile: "column", columnIndex: 1 },
+              cardCount: 1,
+            },
+            stateBefore: before,
+            isClearingMove: false,
+          }}
+          stockPreview={stockPreview}
+        />,
+      );
+    });
+
+    test("詰めていた列の、奥の1枚を除く札を、見えていた位置から広げること", () => {
+      const spreading = listStartTransforms(animated).filter((transform) =>
+        /^translate\(0, -[\d.]+px\)$/.test(String(transform)),
+      );
+
+      expect(spreading).toHaveLength(longColumn.length - 1);
     });
   });
 

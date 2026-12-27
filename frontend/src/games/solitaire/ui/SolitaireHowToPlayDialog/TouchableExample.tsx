@@ -16,6 +16,8 @@ import {
   findSolitaireRunStart,
   getSolitaireFoundationTop,
 } from "@/games/solitaire/puzzle/state";
+import { SolitaireStockPreview } from "@/games/solitaire/ui/board/SolitaireStockPreview";
+import { getSolitaireStockPreviewLayout } from "@/games/solitaire/ui/board/stock-preview-layout";
 import { SolitaireCardText } from "@/games/solitaire/ui/SolitaireCardText";
 import { FigureCardSizeScope } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardSizeScope";
 import { FigureCardWidth } from "@/games/solitaire/ui/SolitaireHowToPlayDialog/FigureCardWidth";
@@ -48,9 +50,13 @@ export type TouchableExampleCaption =
   | { kind: "amount" }
   | { kind: "events" };
 
+/** 393px 幅のプレイ画面に出る一覧と、同じ大きさにする幅。 */
+const howToPlayStockPreviewLayout = getSolitaireStockPreviewLayout(368);
+
 type TouchableExampleProps = {
   example: SolitaireHowToPlayExample;
   caption?: TouchableExampleCaption;
+  stockPreview?: boolean;
 };
 
 const columnRejectionNames = {
@@ -284,8 +290,13 @@ function renderTextLayers(texts: readonly string[], shown: string) {
   );
 }
 
-export function TouchableExample({ example, caption }: TouchableExampleProps) {
-  const { board, operation, press } = useTouchableExample(example);
+export function TouchableExample({
+  example,
+  caption,
+  stockPreview = false,
+}: TouchableExampleProps) {
+  const { board, operation, press, stockPreviewVisible, toggleStockPreview } =
+    useTouchableExample(example);
 
   function renderCaption() {
     if (caption === undefined) {
@@ -341,21 +352,45 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
         {(cardWidth) => (
           <HowToPlayExample
             figure={
-              <HowToPlayBoard
-                state={board.state}
-                layout={example.layout}
-                cardWidth={cardWidth}
-                columnCardCapacity={example.columnCardCapacity}
-                selectedSource={board.selectedSource}
-                operation={operation}
-                onSelectPile={press}
-                hintedPile={getSolitaireExampleHintPile(board, example)}
-                landingPreview={
-                  caption?.kind === "amount"
-                    ? findMovingRun(board, example)
-                    : null
-                }
-              />
+              <div className="flex flex-col items-center gap-2">
+                <HowToPlayBoard
+                  state={board.state}
+                  layout={example.layout}
+                  cardWidth={cardWidth}
+                  columnCardCapacity={example.columnCardCapacity}
+                  selectedSource={board.selectedSource}
+                  operation={operation}
+                  onSelectPile={press}
+                  stockPreview={
+                    stockPreview
+                      ? {
+                          visible: stockPreviewVisible,
+                          onToggle: toggleStockPreview,
+                        }
+                      : undefined
+                  }
+                  hintedPile={getSolitaireExampleHintPile(board, example)}
+                  landingPreview={
+                    caption?.kind === "amount"
+                      ? findMovingRun(board, example)
+                      : null
+                  }
+                />
+                {stockPreview && (
+                  // 開いても、下に続く説明が動かないようにする。
+                  <div
+                    style={{ height: howToPlayStockPreviewLayout.cardHeight }}
+                  >
+                    {stockPreviewVisible && (
+                      <SolitaireStockPreview
+                        stock={board.state.stock}
+                        waste={board.state.waste}
+                        layout={howToPlayStockPreviewLayout}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
             }
             caption={renderCaption()}
           />

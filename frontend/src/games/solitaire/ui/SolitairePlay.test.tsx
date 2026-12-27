@@ -124,6 +124,19 @@ describe("SolitairePlay", () => {
       });
     });
 
+    test("虫眼鏡を押すと山札の中身を出すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "山札の中身を見る" }));
+
+      const list = screen.queryByRole("list", { name: "山札の中身" });
+      expect(list).not.toBeNull();
+    });
+
+    test("虫眼鏡を押しても、山を押したことにはしないこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "山札の中身を見る" }));
+
+      expect(props.onSelectPile).not.toHaveBeenCalled();
+    });
+
     test("盤面下の待ったで直前の手を戻せること", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
@@ -142,6 +155,23 @@ describe("SolitairePlay", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "リセット" }));
 
       expect(props.onReplay).toHaveBeenCalledOnce();
+    });
+
+    describe("山札の中身を出している場合", () => {
+      beforeEach(() => {
+        fireEvent.click(
+          screen.getByRole("button", { name: "山札の中身を見る" }),
+        );
+      });
+
+      test("虫眼鏡を押すと閉じること", () => {
+        fireEvent.click(
+          screen.getByRole("button", { name: "山札の中身を見る" }),
+        );
+
+        const list = screen.queryByRole("list", { name: "山札の中身" });
+        expect(list).toBeNull();
+      });
     });
   });
 

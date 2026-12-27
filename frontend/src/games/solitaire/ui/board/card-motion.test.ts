@@ -126,7 +126,7 @@ describe("listSolitaireMoveTravels", () => {
       expect(travels).toEqual([
         {
           key: getSolitaireCardMotionKey(parseSolitaireCard("AH")!),
-          from: { left: slotPitch, top: 0 },
+          from: { left: slotPitch * 2, top: 0 },
           to: { left: slotPitch * 4, top: 0 },
         },
       ]);
@@ -150,8 +150,8 @@ describe("listSolitaireMoveTravels", () => {
       expect(travels).toEqual([
         {
           key: getSolitaireCardMotionKey(parseSolitaireCard("QS")!),
-          from: { left: 0, top: 0 },
-          to: { left: slotPitch, top: 0 },
+          from: { left: slotPitch, top: 0 },
+          to: { left: slotPitch * 2, top: 0 },
         },
       ]);
     });
@@ -174,8 +174,8 @@ describe("listSolitaireMoveTravels", () => {
       expect(travels).toEqual([
         {
           key: "stock",
-          from: { left: slotPitch, top: 0 },
-          to: { left: 0, top: 0 },
+          from: { left: slotPitch * 2, top: 0 },
+          to: { left: slotPitch, top: 0 },
         },
       ]);
     });
