@@ -17,6 +17,7 @@ import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import { listLineConnectLeftoverCells } from "@/games/line-connect/puzzle/rules";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectGround } from "@/games/line-connect/ui/LineConnectGround";
+import { LineConnectLeftoverNotice } from "@/games/line-connect/ui/LineConnectPlay/LineConnectLeftoverNotice";
 import { LineConnectStatusAnnouncement } from "@/games/line-connect/ui/LineConnectPlay/LineConnectStatusAnnouncement";
 import { lineConnectGroundDesign } from "@/games/line-connect/ui/line-connect-ground-design";
 import { LineConnectResultScreen } from "@/games/line-connect/ui/result/LineConnectResultScreen";
@@ -92,6 +93,10 @@ export function LineConnectPlay({
     board.pairs.length,
   );
 
+  const leftoverCellCount = listLineConnectLeftoverCells(
+    board,
+    drawing.lines,
+  ).length;
   const cellSide = `min(${[
     `100cqw / ${board.width}`,
     `100cqh / ${board.height}`,
@@ -158,13 +163,15 @@ export function LineConnectPlay({
             onClearSkip={skipClearSound}
             onClearAnimationComplete={onClearAnimationComplete}
           />
+          <LineConnectLeftoverNotice
+            hasLeftover={!drawing.stroke?.moved && leftoverCellCount > 0}
+            notice={notice}
+          />
         </div>
         <LineConnectStatusAnnouncement
           board={board}
           notice={notice}
-          leftoverCellCount={
-            listLineConnectLeftoverCells(board, drawing.lines).length
-          }
+          leftoverCellCount={leftoverCellCount}
           solved={!playing}
         />
       </main>

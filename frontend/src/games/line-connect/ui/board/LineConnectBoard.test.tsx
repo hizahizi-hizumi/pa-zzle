@@ -126,7 +126,7 @@ describe("LineConnectBoard", () => {
 
   describe("触る所を案内している場合", () => {
     const heldName = "2行2列 線2 選択中";
-    const goalName = "3行3列 空いたマス";
+    const goalName = "3行3列 空きマス";
     let element: HTMLElement;
 
     beforeEach(() => {
@@ -160,7 +160,7 @@ describe("LineConnectBoard", () => {
     const nameCases = [
       ["丸", "1行1列 丸1"],
       ["選んだ先端", "2行2列 線2 選択中"],
-      ["空いたマス", "3行3列 空いたマス"],
+      ["空きマス", "3行3列 空きマス"],
       ["下書きの線", "3行1列 下書きの線"],
     ] as const;
 

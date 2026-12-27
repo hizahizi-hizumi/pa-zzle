@@ -29,7 +29,7 @@ function describeContent(
     return `線${line + 1}`;
   }
   return findLineConnectBastingAt(bastings, cell) === null
-    ? "空いたマス"
+    ? "空きマス"
     : "下書きの線";
 }
 

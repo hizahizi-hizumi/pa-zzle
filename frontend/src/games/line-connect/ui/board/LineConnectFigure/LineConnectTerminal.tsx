@@ -15,7 +15,7 @@ type LineConnectTerminalProps = {
   refused: boolean;
 };
 
-const TERMINAL_RADIUS = 0.377;
+const TERMINAL_RADIUS = 0.3;
 
 export function LineConnectTerminal({
   board,
@@ -35,7 +35,7 @@ export function LineConnectTerminal({
           y={y}
           dy="0.35em"
           textAnchor="middle"
-          fontSize={0.5}
+          fontSize={0.4}
           className={numberClassName}
         >
           {line + 1}
