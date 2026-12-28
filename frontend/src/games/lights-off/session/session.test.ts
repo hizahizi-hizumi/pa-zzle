@@ -69,7 +69,11 @@ describe("pressLightsOffSessionCell", () => {
     ["付けた印をすぐ消した", [1, 1], 0],
     ["ほかのマスを押してから印を消した", [1, 2, 1], 1],
     ["ほかのマスを押して戻してから印を消した", [1, 2, 2, 1], 1],
-    ["消した印を付け直した", [1, 2, 1, 1], 1],
+    ["消した印をすぐ付け直した", [1, 2, 1, 1], 0],
+    ["消した印をすぐ付け直してまた消した", [1, 2, 1, 1, 1], 1],
+    ["消した印をほかのマスを押してから付け直した", [1, 2, 1, 3, 1], 1],
+    ["付けたばかりの印を何度も消して付け直した", [1, 1, 1, 1, 1], 0],
+    ["すぐ付け直した印を、ほかのマスを押してから消した", [1, 2, 1, 1, 2, 1], 2],
   ] as const;
 
   test.each(removedMarkCases)(
@@ -80,6 +84,17 @@ describe("pressLightsOffSessionCell", () => {
       expect(pressed.removedMarkCount).toBe(expected);
     },
   );
+
+  test("消した直後のプレイを保存して読み戻しても、すぐ付け直した印を数えないこと", () => {
+    const restored: LightsOffSession = JSON.parse(
+      JSON.stringify(pressCells(initial, [1, 2, 1])),
+    );
+
+    const pressed = pressCells(restored, [1]);
+
+    expect(restored.removedMarkCount).toBe(1);
+    expect(pressed.removedMarkCount).toBe(0);
+  });
 
   describe("1マス押せば消える5×5の盤の場合", () => {
     const session = createLightsOffSession(
@@ -121,6 +136,14 @@ describe("restartLightsOffSession", () => {
       removedMarkCount: 3,
       restartCount: 1,
     });
+  });
+
+  test("消した直後に盤面を戻してから同じマスを押しても、数えた印を戻さないこと", () => {
+    const restarted = restartLightsOffSession(pressCells(initial, [1, 2, 1]));
+    const pressed = pressCells(restarted, [1]);
+
+    expect(restarted.removedMarkCount).toBe(2);
+    expect(pressed.removedMarkCount).toBe(2);
   });
 
   const unrestartableSessions = [

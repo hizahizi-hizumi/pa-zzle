@@ -6,6 +6,14 @@ import {
   lightsOffPlayRecordDefinition,
   restoreLightsOffRecordedResult,
 } from "@/games/lights-off/play-record";
+import type { LightsOffProblemIdentity } from "@/games/lights-off/problem/problem";
+import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
+import {
+  createLightsOffSession,
+  getLightsOffSessionResult,
+  type LightsOffSession,
+  pressLightsOffSessionCell,
+} from "@/games/lights-off/session/session";
 
 const { getLightsOffPlayRecordScore, getLightsOffPlayRecordTimeDelta } =
   _private;
@@ -19,13 +27,15 @@ const performance = {
 };
 const workload = { minimumPressCount: 6, imaginedPressCount: 8 };
 
+const problemIdentity: LightsOffProblemIdentity = {
+  generatorVersion: "1",
+  seed: "----#-/--.#--/--##-#/-#----/-.----/------",
+  conditions: { size: 6, holeCount: 2, pressCount: 6 },
+};
+
 const record = createLightsOffPlayRecord({
   difficulty: "4",
-  problemIdentity: {
-    generatorVersion: "1",
-    seed: "----#-/--.#--/--##-#/-#----/-.----/------",
-    conditions: { size: 6, holeCount: 2, pressCount: 6 },
-  },
+  problemIdentity,
   startedAt: 1_000,
   completedAt: 81_000,
   result: { ...performance, workload },
@@ -77,6 +87,37 @@ test("難易度を自己ベストの比較単位にし、手数とミスをク�
 });
 
 describe("isLightsOffPlayRecord", () => {
+  const { board, flags: initialLights } = parseLightsOffGrid([
+    "##-",
+    "#.#",
+    "-##",
+  ]);
+  const remarkedSession = [0, 1, 0, 0, 1, 8].reduce<LightsOffSession>(
+    (session, cellIndex) => pressLightsOffSessionCell(session, cellIndex, 100),
+    createLightsOffSession({ board, initialLights }, 0),
+  );
+  const remarkedResult = getLightsOffSessionResult(remarkedSession);
+
+  test("消した印をすぐ付け直して解いたプレイの記録も認めること", () => {
+    const recognized =
+      remarkedResult !== null &&
+      isLightsOffPlayRecord(
+        createLightsOffPlayRecord({
+          difficulty: "1",
+          problemIdentity,
+          startedAt: 0,
+          completedAt: 100,
+          result: {
+            ...remarkedResult,
+            workload: { minimumPressCount: 2, imaginedPressCount: 3 },
+          },
+        }),
+      );
+
+    expect(remarkedResult?.removedMarkCount).toBe(1);
+    expect(recognized).toBe(true);
+  });
+
   test("保存用記録を消灯パズルの記録として認めること", () => {
     const recognized = isLightsOffPlayRecord(record);
 
@@ -93,6 +134,10 @@ describe("isLightsOffPlayRecord", () => {
     [
       "問題の identity の欠落",
       { ...record, payload: { ...record.payload, problemIdentity: null } },
+    ],
+    [
+      "押した回数より多い、残った印と消した印の合計",
+      withPerformance({ removedMarkCount: 5 }),
     ],
     ["最少の数より少ない印", withPerformance({ markedCellCount: 5 })],
     ["押した回数より多い印", withPerformance({ pressCount: 8 })],

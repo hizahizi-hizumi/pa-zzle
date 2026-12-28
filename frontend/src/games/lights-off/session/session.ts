@@ -14,16 +14,25 @@ import {
 import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
+type LightsOffLastPress = {
+  cellIndex: number;
+  /** このマスを続けて押し始める前から、印が付いていたか。 */
+  startedMarked: boolean;
+};
+
 /** `puzzleState` は、奇数回押したマス。盤には印で見せる。 */
 export type LightsOffSession = GameSession<
   LightsOffProblem,
   LightsOffCellFlags
 > & {
   pressCount: number;
-  /** ほかのマスを押した後に消した印と、盤面を戻して消えた印の数。続けて同じマスを押して消した印は数えない。 */
+  /**
+   * ほかのマスを押した後に消した印と、盤面を戻して消えた印の数。続けて同じマスを押している間に付けて消した印は数えず、消して
+   * 付け直した印は数から外す。
+   */
   removedMarkCount: number;
   restartCount: number;
-  lastPressedCellIndex: number | null;
+  lastPress: LightsOffLastPress | null;
 };
 
 export type LightsOffSessionResult = {
@@ -49,7 +58,7 @@ export function createLightsOffSession(
     pressCount: 0,
     removedMarkCount: 0,
     restartCount: 0,
-    lastPressedCellIndex: null,
+    lastPress: null,
   };
 }
 
@@ -70,6 +79,17 @@ export function countLightsOffSessionMarkedCells({
   return listFlaggedLightsOffCells(puzzleState).length;
 }
 
+/** 続けて押し始める前から付いていた印を、消したら1つ増やし、付け直したら1つ戻す。 */
+function getRemovedMarkCountChange(
+  { startedMarked }: LightsOffLastPress,
+  marked: boolean,
+): number {
+  if (!startedMarked) {
+    return 0;
+  }
+  return marked ? -1 : 1;
+}
+
 export function pressLightsOffSessionCell(
   session: LightsOffSession,
   cellIndex: number,
@@ -88,17 +108,18 @@ export function pressLightsOffSessionCell(
     return session;
   }
 
+  const lastPress =
+    session.lastPress?.cellIndex === cellIndex
+      ? session.lastPress
+      : { cellIndex, startedMarked: session.puzzleState[cellIndex] === true };
   const pressed: LightsOffSession = {
     ...session,
     puzzleState: presses,
     pressCount: session.pressCount + 1,
     removedMarkCount:
       session.removedMarkCount +
-      (session.puzzleState[cellIndex] &&
-      cellIndex !== session.lastPressedCellIndex
-        ? 1
-        : 0),
-    lastPressedCellIndex: cellIndex,
+      getRemovedMarkCountChange(lastPress, presses[cellIndex] === true),
+    lastPress,
   };
   return areAllLightsOff(getLightsOffSessionLights(pressed))
     ? { ...pressed, status: "cleared", clearedAt: pressedAt }
@@ -125,7 +146,7 @@ export function restartLightsOffSession(
     removedMarkCount:
       session.removedMarkCount + countLightsOffSessionMarkedCells(session),
     restartCount: session.restartCount + 1,
-    lastPressedCellIndex: null,
+    lastPress: null,
   };
 }
 

@@ -188,7 +188,7 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure={LIGHTS_OFF_REMOVED_MARK_LABEL}
         deduction={`1個 −${LIGHTS_OFF_REMOVED_MARK_PENALTY}点`}
-        text="印を/付けて/ほかのマスを/押してから/その印を/消すと/1個と/数えます。/ほかのマスを/押す前に/消した印は/数えません。"
+        text="印を/付けて/ほかのマスを/押してから/その印を/消すと/1個と/数えます。/ほかのマスを/押す前に/消した印と/消して/すぐ/付け直した印は/数えません。"
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow

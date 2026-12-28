@@ -66,11 +66,11 @@ function applyMove(
 function toFrame({
   problem,
   puzzleState,
-  lastPressedCellIndex,
+  lastPress,
 }: LightsOffSession): LightsOffRemovalCountFrame {
   return {
     figure: { ...problem, presses: puzzleState },
-    pressedCellIndex: lastPressedCellIndex,
+    pressedCellIndex: lastPress?.cellIndex ?? null,
   };
 }
 

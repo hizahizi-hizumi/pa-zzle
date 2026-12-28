@@ -43,7 +43,7 @@ export function getLightsOffScoreCriteria({
           },
         ],
         [
-          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、印を付けて、ほかのマスを押してから消した印の数。ほかのマスを押す前に消した印は数えない。`,
+          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、印を付けて、ほかのマスを押してから消した印の数。ほかのマスを押す前に消した印と、消してすぐ付け直した印は数えない。`,
           `${restart}では、付いていた印を全部数える。${restart}の回数そのものは減点しない。`,
           `${LIGHTS_OFF_EXTRA_MARK_LABEL}は、消し終えた盤面の印が最少の${workload.minimumPressCount}マスより多い分。`,
         ],
