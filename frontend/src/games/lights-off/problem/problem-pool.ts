@@ -6,6 +6,7 @@ import {
   LIGHTS_OFF_GENERATOR_VERSION,
   type LightsOffBoardSize,
   type LightsOffIdentifiedProblem,
+  type LightsOffProblem,
   type LightsOffProblemIdentity,
   type LightsOffReadingWorkload,
 } from "@/games/lights-off/problem/problem";
@@ -19,7 +20,10 @@ import {
   type LightsOffGrid,
   parseLightsOffGrid,
 } from "@/games/lights-off/puzzle/grid-notation";
-import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
+import {
+  applyLightsOffPresses,
+  listLightsOffAffectedCells,
+} from "@/games/lights-off/puzzle/rules";
 import {
   createBoardSizeFeatureValue,
   createCountFeatureValue,
@@ -132,21 +136,36 @@ export function findLightsOffPoolEntryByProblemId(
 export type LightsOffProblemFeatures = {
   size: number;
   lightCount: number;
+  /** 上下左右のどこにも点いた明かりが無い、点いた明かりの数。斜めは見ない。 */
+  isolatedLightCount: number;
+  holeCount: number;
 };
+
+export function readLightsOffProblemFeatures({
+  board,
+  initialLights,
+}: LightsOffProblem): LightsOffProblemFeatures {
+  const lightCells = listFlaggedLightsOffCells(initialLights);
+  return {
+    size: board.size,
+    lightCount: lightCells.length,
+    isolatedLightCount: lightCells.filter((lightCell) =>
+      listLightsOffAffectedCells(board, lightCell).every(
+        (cellIndex) => cellIndex === lightCell || !initialLights[cellIndex],
+      ),
+    ).length,
+    holeCount: board.holeCellIndices.length,
+  };
+}
 
 export function findLightsOffPoolProblemFeatures(
   difficulty: LightsOffDifficulty,
   problemId: string,
 ): LightsOffProblemFeatures | null {
   const entry = findLightsOffPoolEntryByProblemId(difficulty, problemId);
-  if (entry === null) {
-    return null;
-  }
-  const { board, initialLights } = toLightsOffPooledProblem(entry).problem;
-  return {
-    size: board.size,
-    lightCount: listFlaggedLightsOffCells(initialLights).length,
-  };
+  return entry === null
+    ? null
+    : readLightsOffProblemFeatures(toLightsOffPooledProblem(entry).problem);
 }
 
 export const lightsOffProblemFeatureAxes = [
@@ -160,6 +179,18 @@ export const lightsOffProblemFeatureAxes = [
     id: "light-count",
     getValue({ lightCount }) {
       return createCountFeatureValue(lightCount);
+    },
+  },
+  {
+    id: "isolated-light-count",
+    getValue({ isolatedLightCount }) {
+      return createCountFeatureValue(isolatedLightCount);
+    },
+  },
+  {
+    id: "hole-count",
+    getValue({ holeCount }) {
+      return createCountFeatureValue(holeCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<LightsOffProblemFeatures>[];

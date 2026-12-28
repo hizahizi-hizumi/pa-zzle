@@ -1,10 +1,12 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
+import featureReference from "@/games/lights-off/problem/feature-reference.json";
 import { listLightsOffMinimumSolutions } from "@/games/lights-off/problem/generation/minimum-solutions";
 import {
   findLightsOffPoolProblemFeatures,
   listLightsOffPoolEntries,
   listLightsOffPoolProblemIds,
+  readLightsOffProblemFeatures,
   toLightsOffPooledProblem,
 } from "@/games/lights-off/problem/problem-pool";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
@@ -61,19 +63,33 @@ describe("toLightsOffPooledProblem", () => {
   });
 });
 
+describe("readLightsOffProblemFeatures", () => {
+  // 期待値は導入調査の調査コードが書き出した値（feature-reference.json の source）。
+  test.each(featureReference.cases)(
+    "調査の期待値と、大きさ・明かり・孤立した明かり・穴の数が一致すること（$lights）",
+    ({ lights, ...expected }) => {
+      const { board, flags } = parseLightsOffGrid(lights.split("/"));
+
+      const features = readLightsOffProblemFeatures({
+        board,
+        initialLights: flags,
+      });
+
+      expect(features).toEqual(expected);
+    },
+  );
+});
+
 describe("findLightsOffPoolProblemFeatures", () => {
   const { problem, identity } = toLightsOffPooledProblem(
     listLightsOffPoolEntries("1")[0]!,
   );
   const problemId = createProblemId(identity);
 
-  test("盤の大きさと、始めに点いている明かりの数を返すこと", () => {
+  test("その ID の問題の特徴を返すこと", () => {
     const features = findLightsOffPoolProblemFeatures("1", problemId);
 
-    expect(features).toEqual({
-      size: problem.board.size,
-      lightCount: problem.initialLights.filter(Boolean).length,
-    });
+    expect(features).toEqual(readLightsOffProblemFeatures(problem));
   });
 
   const unknownCases = [
