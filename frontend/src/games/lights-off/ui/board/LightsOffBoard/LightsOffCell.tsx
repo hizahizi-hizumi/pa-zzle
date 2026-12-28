@@ -18,7 +18,7 @@ type LightsOffCellProps = {
   completed: boolean;
   disabled: boolean;
   focusable: boolean;
-  /** 押しをマスへ通す物にする。 */
+  /** 窓に重ねる物。押しはマスへ通す。 */
   overlay?: ReactNode;
   tapHandlers: OverlappingTapHandlers;
   onElementChange: (
@@ -27,6 +27,13 @@ type LightsOffCellProps = {
   ) => void;
   onFocus: (cellIndex: number) => void;
 };
+
+/** 窓の左と上に空ける隙間。残りは右と下に空ける。半分ずつにすると窓の端が半端な px になり、動いている間だけ端や印がずれて見える。 */
+const WINDOW_GAP_START = "1px";
+const WINDOW_GAP_END = `calc(var(--spacing-play-pieces) - ${WINDOW_GAP_START})`;
+const windowInsetStyle = {
+  inset: `${WINDOW_GAP_START} ${WINDOW_GAP_END} ${WINDOW_GAP_END} ${WINDOW_GAP_START}`,
+} as const;
 
 export function LightsOffCell({
   boardSize,
@@ -65,7 +72,8 @@ export function LightsOffCell({
       {/* 窓と窓の間を押しても受けるよう、隙間は押す所の内側に空ける。 */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[calc(var(--spacing-play-pieces)/2)] flex items-center justify-center overflow-hidden bg-(--window-dark)"
+        className="pointer-events-none absolute overflow-hidden bg-(--window-dark)"
+        style={windowInsetStyle}
       >
         <span
           data-light=""
@@ -82,8 +90,8 @@ export function LightsOffCell({
             className="absolute size-[100cqw] opacity-0"
             // どの窓にも盤と同じ大きさの帯を同じ位置に敷き、窓をまたいで1本の光に見せる。
             style={{
-              left: `calc(${-position.column} * 100cqw / ${boardSize} - var(--spacing-play-pieces) / 2)`,
-              top: `calc(${-position.row} * 100cqw / ${boardSize} - var(--spacing-play-pieces) / 2)`,
+              left: `calc(${-position.column} * 100cqw / ${boardSize} - ${WINDOW_GAP_START})`,
+              top: `calc(${-position.row} * 100cqw / ${boardSize} - ${WINDOW_GAP_START})`,
               backgroundImage: MOONLIGHT_BACKGROUND,
             }}
           />
@@ -96,14 +104,19 @@ export function LightsOffCell({
             }
             className={cn(
               // 角丸の面は端が画素にそろえられ、縦と横の長さがずれる。円で切り抜くと、どの位置でも正円になる。
-              "relative size-[calc(28%+2px)] [clip-path:circle(calc(50%-1px))]",
+              // 印の端も画素にそろえ、窓の真ん中からずらさない。
+              "absolute inset-[round(36%-1px,1px)] [clip-path:circle(calc(50%-1px))]",
               completed ? "bg-play-touch" : "bg-(--window-mark)",
             )}
           />
         )}
         <span className="absolute inset-0 inset-ring-(--window-mark) group-focus-visible:inset-ring-4" />
       </span>
-      {overlay}
+      {overlay && (
+        <span className="pointer-events-none absolute" style={windowInsetStyle}>
+          {overlay}
+        </span>
+      )}
     </button>
   );
 }

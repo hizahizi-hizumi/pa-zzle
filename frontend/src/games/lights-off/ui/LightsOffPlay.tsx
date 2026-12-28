@@ -101,8 +101,9 @@ export function LightsOffPlay({
       )}
     >
       <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
-        <div className="flex size-full items-center justify-center [container-type:size]">
-          <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
+        <div className="relative size-full [--board-size:min(100cqw,100cqh,40rem)] [container-type:size]">
+          {/* 真ん中に寄せた位置が半端な px だと、動いている間だけ窓の端と印がずれて見える。 */}
+          <div className="absolute top-[round(down,(100cqh-var(--board-size))/2,1px)] left-[round(down,(100cqw-var(--board-size))/2,1px)] size-(--board-size)">
             <LightsOffClearAnimation
               active={progress === "clearing"}
               onComplete={onClearAnimationComplete}

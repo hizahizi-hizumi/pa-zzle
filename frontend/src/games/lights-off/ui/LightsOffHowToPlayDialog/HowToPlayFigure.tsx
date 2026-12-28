@@ -74,7 +74,7 @@ function createOverlays(
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-[8%] border-2",
+          "pointer-events-none absolute inset-[round(8%,1px)] border-2",
           lights[outlinedCellIndex] ? "border-play-line" : "border-play-touch",
         )}
       />,

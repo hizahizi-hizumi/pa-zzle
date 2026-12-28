@@ -30,7 +30,9 @@ export function listLightSpreads(
   );
 }
 
-const wholeInset = "inset(0% 0% 0% 0%)";
+// 切り抜きの端は画素にそろわず、窓の面の端はそろう。端がずれる位置でも前の明るさが線で残らないよう、動かさない辺を窓の外まで広げる。
+const OUT = "-1px";
+const wholeInset = `inset(${OUT} ${OUT} ${OUT} ${OUT})`;
 
 const clipPaths = {
   center: {
@@ -38,20 +40,20 @@ const clipPaths = {
     turnedOff: ["circle(72% at 50% 50%)", "circle(0% at 50% 50%)"],
   },
   top: {
-    turnedOn: ["inset(0% 0% 100% 0%)", wholeInset],
-    turnedOff: [wholeInset, "inset(100% 0% 0% 0%)"],
+    turnedOn: [`inset(${OUT} ${OUT} 100% ${OUT})`, wholeInset],
+    turnedOff: [wholeInset, `inset(100% ${OUT} ${OUT} ${OUT})`],
   },
   bottom: {
-    turnedOn: ["inset(100% 0% 0% 0%)", wholeInset],
-    turnedOff: [wholeInset, "inset(0% 0% 100% 0%)"],
+    turnedOn: [`inset(100% ${OUT} ${OUT} ${OUT})`, wholeInset],
+    turnedOff: [wholeInset, `inset(${OUT} ${OUT} 100% ${OUT})`],
   },
   left: {
-    turnedOn: ["inset(0% 100% 0% 0%)", wholeInset],
-    turnedOff: [wholeInset, "inset(0% 0% 0% 100%)"],
+    turnedOn: [`inset(${OUT} 100% ${OUT} ${OUT})`, wholeInset],
+    turnedOff: [wholeInset, `inset(${OUT} ${OUT} ${OUT} 100%)`],
   },
   right: {
-    turnedOn: ["inset(0% 0% 0% 100%)", wholeInset],
-    turnedOff: [wholeInset, "inset(0% 100% 0% 0%)"],
+    turnedOn: [`inset(${OUT} ${OUT} ${OUT} 100%)`, wholeInset],
+    turnedOff: [wholeInset, `inset(${OUT} 100% ${OUT} ${OUT})`],
   },
 } as const satisfies Record<
   SpreadFrom,

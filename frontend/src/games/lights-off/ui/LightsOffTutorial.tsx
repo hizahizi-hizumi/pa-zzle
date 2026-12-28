@@ -104,11 +104,11 @@ function createCellOverlays(
       >
         <TutorialSpotlight
           active={spotlitCellIndices.includes(cellIndex)}
-          className="inset-0"
+          className="-inset-play-pieces"
         />
         {cuedCellIndices.includes(cellIndex) && (
           // 輪郭の外側の白い縁が、隣の点いた窓に紛れないよう、窓の内側に描く。
-          <span data-cell-cue="" className="absolute inset-[8%]">
+          <span data-cell-cue="" className="absolute inset-[round(8%,1px)]">
             {cuedCellIndices.length === 1 ? (
               <TutorialCue
                 kind="pointer"
@@ -127,7 +127,7 @@ function createCellOverlays(
           </span>
         )}
         {cellIndex === acknowledgedCellIndex && (
-          <span className="absolute inset-[8%]">
+          <span className="absolute inset-[round(8%,1px)]">
             <TutorialCue
               kind="acknowledgement"
               id={acknowledgedCellIndex}

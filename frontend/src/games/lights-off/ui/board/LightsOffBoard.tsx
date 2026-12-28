@@ -139,16 +139,19 @@ export function LightsOffBoard({
     cellElementRefs.current.get(nextCellIndex)?.focus();
   }
 
+  const boardWidth = `round(down, 100%, ${size}px)`;
+
   return (
     <div
       {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${LIGHTS_OFF_DISPLAY_NAME}盤面`}
-      className="relative mx-auto grid aspect-square [container-type:inline-size]"
+      className="relative grid aspect-square [container-type:inline-size]"
       style={{
         ...windowColorStyle,
-        // マスの一辺が半端な px だと、画素に丸めたときに窓の間の幅がそろわない。
-        width: `round(down, 100%, ${size}px)`,
+        // マスの一辺か盤の左端が半端な px だと、画素に丸めたときに、窓の間の幅と、窓の中の動く物の位置がそろわない。
+        width: boardWidth,
+        marginLeft: `round(down, (100% - ${boardWidth}) / 2, 1px)`,
         gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
         gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
       }}
