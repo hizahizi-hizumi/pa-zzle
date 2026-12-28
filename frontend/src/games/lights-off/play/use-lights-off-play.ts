@@ -11,7 +11,9 @@ import {
   calculateLightsOffPlayScore,
   calculateLightsOffSpeedScoreRule,
   countLightsOffExtraMarks,
+  getLightsOffScoredWorkload,
   type LightsOffPlayScore,
+  type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
 import {
   canRestartLightsOffSession,
@@ -48,7 +50,7 @@ export type LightsOffOperation = {
 };
 
 export type LightsOffResult = LightsOffSessionResult & {
-  minimumPressCount: number;
+  workload: LightsOffScoredWorkload;
   extraMarkCount: number;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
@@ -57,19 +59,19 @@ export type LightsOffResult = LightsOffSessionResult & {
 
 export function createLightsOffResult(
   sessionResult: LightsOffSessionResult,
-  minimumPressCount: number,
+  workload: LightsOffScoredWorkload,
 ): LightsOffResult {
-  const speedRule = calculateLightsOffSpeedScoreRule(minimumPressCount);
+  const speedRule = calculateLightsOffSpeedScoreRule(workload);
   return {
     ...sessionResult,
-    minimumPressCount,
+    workload,
     extraMarkCount: countLightsOffExtraMarks({
       markedCellCount: sessionResult.markedCellCount,
-      minimumPressCount,
+      workload,
     }),
     speedRule,
     timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
-    score: calculateLightsOffPlayScore({ ...sessionResult, minimumPressCount }),
+    score: calculateLightsOffPlayScore({ ...sessionResult, workload }),
   };
 }
 
@@ -92,19 +94,19 @@ export type LightsOffPlay = GamePlay<
 type LightsOffPlayState = {
   session: LightsOffSession;
   problemIdentity: LightsOffProblemIdentity;
-  minimumPressCount: number;
+  workload: LightsOffScoredWorkload;
   progress: GameProgress;
   operation: LightsOffOperation | null;
 };
 
 function createPlayState(
-  { problem, identity, minimumPressCount }: LightsOffPooledProblem,
+  { problem, identity, minimumPressCount, workload }: LightsOffPooledProblem,
   startedAt: number,
 ): LightsOffPlayState {
   return {
     session: createLightsOffSession(problem, startedAt),
     problemIdentity: identity,
-    minimumPressCount,
+    workload: getLightsOffScoredWorkload(minimumPressCount, workload),
     progress: "playing",
     operation: null,
   };
@@ -118,8 +120,8 @@ const lightsOffPlayDefinition = defineGamePlay({
     operation: null,
   }),
   getSessionResult: getLightsOffSessionResult,
-  createResult: (sessionResult, { minimumPressCount }) =>
-    createLightsOffResult(sessionResult, minimumPressCount),
+  createResult: (sessionResult, { workload }) =>
+    createLightsOffResult(sessionResult, workload),
 });
 
 export function useLightsOffPlay(
@@ -136,7 +138,7 @@ export function useLightsOffPlay(
     play,
     setPlay,
   });
-  const { session, minimumPressCount, operation } = play;
+  const { session, workload, operation } = play;
   const nextOperationId = useRef(getNextOperationId(operation));
 
   const pressCell = useCallback((cellIndex: number) => {
@@ -184,7 +186,7 @@ export function useLightsOffPlay(
     lights: getLightsOffSessionLights(session),
     presses: session.puzzleState,
     markedCellCount: countLightsOffSessionMarkedCells(session),
-    minimumPressCount,
+    minimumPressCount: workload.minimumPressCount,
     operation,
     canRestart: canRestartLightsOffSession(session),
     pressCell,

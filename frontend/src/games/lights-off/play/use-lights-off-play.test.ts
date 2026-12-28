@@ -155,7 +155,7 @@ describe("useLightsOffPlay", () => {
       expect(operation).toMatchObject({ cellIndex: 8 });
       expect(playResult).toMatchObject({
         markedCellCount: 2,
-        minimumPressCount: 2,
+        workload: { minimumPressCount: 2, imaginedPressCount: 2 },
         extraMarkCount: 0,
       });
     });

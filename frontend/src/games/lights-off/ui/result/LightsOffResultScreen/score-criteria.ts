@@ -11,16 +11,20 @@ import {
   LIGHTS_OFF_REMOVED_MARK_PENALTY,
   LIGHTS_OFF_SCORE_MAXIMUMS,
   LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
+  LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
   LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
 } from "@/games/lights-off/score";
 import {
   LIGHTS_OFF_EXTRA_MARK_LABEL,
+  LIGHTS_OFF_IMAGINED_PRESS_LABEL,
   LIGHTS_OFF_REMOVED_MARK_LABEL,
 } from "@/games/lights-off/ui/score-vocabulary";
 
-export function getLightsOffScoreCriteria(
-  result: LightsOffResult,
-): GameResultScoreCriteria {
+export function getLightsOffScoreCriteria({
+  speedRule,
+  workload,
+}: LightsOffResult): GameResultScoreCriteria {
+  const restart = formatOperationName("restart");
   return [
     createScoreItemCriterion(
       "accuracy",
@@ -39,9 +43,9 @@ export function getLightsOffScoreCriteria(
           },
         ],
         [
-          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、印を付けてほかのマスを押した後に消えた印の数。${formatOperationName("restart")}で消えた印も数える。付けた印をすぐ消せば数えない。`,
-          `${LIGHTS_OFF_EXTRA_MARK_LABEL}は、消し終えた盤面の印が最少の${result.minimumPressCount}マスより多い分。`,
-          `${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、印を付けて、ほかのマスを押した後に消した印の数。付けてすぐ、同じマスを押して消した印は数えない。`,
+          `${restart}では、付いていた印を全部数える。${restart}の回数そのものは減点しない。`,
+          `${LIGHTS_OFF_EXTRA_MARK_LABEL}は、消し終えた盤面の印が最少の${workload.minimumPressCount}マスより多い分。`,
         ],
       ),
     ),
@@ -49,7 +53,7 @@ export function getLightsOffScoreCriteria(
       "speed",
       describeSpeedScoreCriterion({
         maximum: LIGHTS_OFF_SCORE_MAXIMUMS.speed,
-        rule: result.speedRule,
+        rule: speedRule,
         formula: [
           {
             label: "盤面把握",
@@ -57,10 +61,19 @@ export function getLightsOffScoreCriteria(
           },
           {
             label: "最少",
-            count: result.minimumPressCount,
+            count: workload.minimumPressCount,
             unit: "マス",
             durationMsPerUnit: LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
           },
+          {
+            label: LIGHTS_OFF_IMAGINED_PRESS_LABEL,
+            count: workload.imaginedPressCount,
+            unit: "か所",
+            durationMsPerUnit: LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+          },
+        ],
+        notes: [
+          `${LIGHTS_OFF_IMAGINED_PRESS_LABEL}は、必ず押すマスを決めるまでに、頭の中で押してみるマスの数。問題ごとに決まっている。`,
         ],
       }),
     ),

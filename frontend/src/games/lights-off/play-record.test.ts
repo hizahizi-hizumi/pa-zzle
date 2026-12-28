@@ -16,8 +16,8 @@ const performance = {
   markedCellCount: 8,
   removedMarkCount: 1,
   restartCount: 1,
-  minimumPressCount: 6,
 };
+const workload = { minimumPressCount: 6, imaginedPressCount: 8 };
 
 const record = createLightsOffPlayRecord({
   difficulty: "4",
@@ -28,7 +28,7 @@ const record = createLightsOffPlayRecord({
   },
   startedAt: 1_000,
   completedAt: 81_000,
-  result: performance,
+  result: { ...performance, workload },
 });
 
 function withPerformance(
@@ -47,7 +47,12 @@ test("評価値を保存せず、評価元の事実だけを保存用記録へ�
     "lights-off:1000:81000:----#-/--.#--/--##-#/-#----/-.----/------",
   );
   expect(payloadVersion).toBe(1);
-  expect(payload.performance).toEqual(performance);
+  expect(payload).toEqual({
+    difficulty: "4",
+    problemIdentity: record.payload.problemIdentity,
+    workload,
+    performance,
+  });
 });
 
 test("保存した事実から、今の評価と比較指標を導くこと", () => {
@@ -91,7 +96,10 @@ describe("isLightsOffPlayRecord", () => {
     ],
     ["最少の数より少ない印", withPerformance({ markedCellCount: 5 })],
     ["押した回数より多い印", withPerformance({ pressCount: 8 })],
-    ["最少の数の欠落", withPerformance({ minimumPressCount: null })],
+    [
+      "問題の量の欠落",
+      { ...record, payload: { ...record.payload, workload: null } },
+    ],
   ];
 
   test.each(invalidRecords)(
@@ -115,6 +123,7 @@ describe("restoreLightsOffRecordedResult", () => {
       problemIdentity: record.payload.problemIdentity,
       result: {
         ...performance,
+        workload,
         extraMarkCount: 2,
         timeDeltaMs: 10_000,
         score: { total: 82 },

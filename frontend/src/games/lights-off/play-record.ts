@@ -27,20 +27,18 @@ import {
 import {
   calculateLightsOffPlayScore,
   calculateLightsOffTimeDeltaMs,
+  type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
 import type { LightsOffSessionResult } from "@/games/lights-off/session/session";
 
 const LIGHTS_OFF_GAME_ID = "lights-off";
 const LIGHTS_OFF_PLAY_RECORD_PAYLOAD_VERSION = 1;
 
-type LightsOffPlayPerformance = LightsOffSessionResult & {
-  minimumPressCount: number;
-};
-
 type LightsOffPlayRecordPayload = {
   difficulty: LightsOffDifficulty;
   problemIdentity: LightsOffRecordedProblemIdentity;
-  performance: LightsOffPlayPerformance;
+  workload: LightsOffScoredWorkload;
+  performance: LightsOffSessionResult;
 };
 
 type LightsOffPlayRecord = PlayRecord & {
@@ -54,12 +52,22 @@ type CreateLightsOffPlayRecordInput = {
   problemIdentity: LightsOffProblemIdentity;
   startedAt: number;
   completedAt: number;
-  result: LightsOffPlayPerformance;
+  result: LightsOffSessionResult & { workload: LightsOffScoredWorkload };
 };
+
+function isLightsOffScoredWorkload(
+  value: unknown,
+): value is LightsOffScoredWorkload {
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.minimumPressCount) &&
+    isPositiveInteger(value.imaginedPressCount)
+  );
+}
 
 function isLightsOffPerformance(
   value: unknown,
-): value is LightsOffPlayPerformance {
+): value is LightsOffSessionResult {
   return (
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
@@ -67,8 +75,6 @@ function isLightsOffPerformance(
     isPositiveInteger(value.markedCellCount) &&
     isNonNegativeInteger(value.removedMarkCount) &&
     isNonNegativeInteger(value.restartCount) &&
-    isPositiveInteger(value.minimumPressCount) &&
-    value.minimumPressCount <= value.markedCellCount &&
     // 残った印も消した印も、付けるときに1回ずつ押している。
     value.markedCellCount + value.removedMarkCount <= value.pressCount
   );
@@ -85,12 +91,14 @@ export function isLightsOffPlayRecord(
     return false;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return (
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isLightsOffRecordedProblemIdentity(problemIdentity) &&
-    isLightsOffPerformance(performance)
+    isLightsOffScoredWorkload(workload) &&
+    isLightsOffPerformance(performance) &&
+    workload.minimumPressCount <= performance.markedCellCount
   );
 }
 
@@ -118,13 +126,13 @@ export function createLightsOffPlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
+      workload: { ...result.workload },
       performance: {
         elapsedMs: result.elapsedMs,
         pressCount: result.pressCount,
         markedCellCount: result.markedCellCount,
         removedMarkCount: result.removedMarkCount,
         restartCount: result.restartCount,
-        minimumPressCount: result.minimumPressCount,
       },
     },
   };
@@ -146,23 +154,27 @@ export function restoreLightsOffRecordedResult(
     return null;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
-  const { minimumPressCount, ...sessionResult } = performance;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return {
     difficulty,
     problemIdentity,
-    result: createLightsOffResult(sessionResult, minimumPressCount),
+    result: createLightsOffResult(performance, workload),
   };
 }
 
 const getLightsOffPlayRecordScore = createPlayRecordValueReader(
   isLightsOffPlayRecord,
-  ({ payload }) => calculateLightsOffPlayScore(payload.performance).total,
+  ({ payload: { workload, performance } }) =>
+    calculateLightsOffPlayScore({ ...performance, workload }).total,
 );
 
 const getLightsOffPlayRecordTimeDelta = createPlayRecordValueReader(
   isLightsOffPlayRecord,
-  ({ payload }) => calculateLightsOffTimeDeltaMs(payload.performance),
+  ({ payload: { workload, performance } }) =>
+    calculateLightsOffTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
 );
 
 export const lightsOffPlayRecordDefinition = createPlayRecordDefinition({

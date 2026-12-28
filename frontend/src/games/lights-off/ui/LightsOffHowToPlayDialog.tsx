@@ -15,8 +15,6 @@ import {
   LIGHTS_OFF_EXTRA_MARK_PENALTY,
   LIGHTS_OFF_REMOVED_MARK_PENALTY,
   LIGHTS_OFF_SCORE_MAXIMUMS,
-  LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
-  LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
   LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/lights-off/score";
 import {
@@ -117,7 +115,7 @@ export function LightsOffHowToPlayDialog({
             <HowToPlayScoreRow
               measure={LIGHTS_OFF_REMOVED_MARK_LABEL}
               deduction={`1個 −${LIGHTS_OFF_REMOVED_MARK_PENALTY}点`}
-              text="印を/付けて/ほかのマスを/押した後に/消えた/印を/数えます。/「盤面を/戻す」で/消えた/印も/数えます。/付けて/すぐ/消した印は/数えません。"
+              text="印を/付けて/ほかのマスを/押した後に/消した印を/数えます。/付けてすぐ/消した印は/数えません。/「盤面を/戻す」では/付いていた印を/全部/数えます。"
             />
             <HowToPlayScoreRow
               measure={LIGHTS_OFF_EXTRA_MARK_LABEL}
@@ -132,7 +130,7 @@ export function LightsOffHowToPlayDialog({
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text={`${LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS / 1000}秒に/最少の数/1マスごとに/${LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS / 1000}秒を/足した/時間です。`}
+              text="最少の数が/多い問題ほど/長くなります。/押すマスを/決めるまでに/多くのマスを/確かめる問題も/長くなります。"
             />
           </HowToPlaySection>
         </>

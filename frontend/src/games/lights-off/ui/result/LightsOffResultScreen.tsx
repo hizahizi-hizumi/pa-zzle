@@ -56,7 +56,7 @@ export function LightsOffResultScreen({
           result.markedCellCount,
           "マス",
         ),
-        createCountMetric("最少", result.minimumPressCount, "マス"),
+        createCountMetric("最少", result.workload.minimumPressCount, "マス"),
         createCountMetric(
           LIGHTS_OFF_EXTRA_MARK_LABEL,
           result.extraMarkCount,

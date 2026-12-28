@@ -23,7 +23,7 @@ const result = createLightsOffResult(
     removedMarkCount: 1,
     restartCount: 1,
   },
-  6,
+  { minimumPressCount: 6, imaginedPressCount: 8 },
 );
 
 afterEach(cleanup);
