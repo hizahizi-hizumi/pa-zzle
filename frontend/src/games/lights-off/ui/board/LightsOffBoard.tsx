@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import { LIGHTS_OFF_DISPLAY_NAME } from "@/games/lights-off/display-name";
@@ -17,25 +18,21 @@ import {
   type LightsOffBoard as LightsOffBoardShape,
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
+import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 import {
   findNextLightsOffCell,
   lightsOffArrowKeys,
 } from "@/games/lights-off/ui/board/keyboard-input";
 import { LightsOffCell } from "@/games/lights-off/ui/board/LightsOffBoard/LightsOffCell";
-import {
-  animateLightSpread,
-  listLightSpreads,
-} from "@/games/lights-off/ui/board/light-spread";
-import { windowColorStyle } from "@/games/lights-off/ui/window-colors";
+import { animateLightSpread } from "@/games/lights-off/ui/board/light-spread";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type LightsOffBoardProps = {
   board: LightsOffBoardShape;
   lights: LightsOffCellFlags;
-  presses: LightsOffCellFlags;
   interactionDisabled: boolean;
   operation?: LightsOffOperation | null;
-  completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを盤に掛けるか。覆いから抜くマスは `cellOverlays` で渡す。 */
@@ -47,20 +44,18 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-const MARK_POP_MS = 110;
-
-const markPopKeyframes: Keyframe[] = [
-  { transform: "scale(1.6)" },
-  { transform: "scale(1)" },
-];
+/** 外枠を除いた区切りの線。マスの一辺を1とする。 */
+function createGridPath(size: number): string {
+  return Array.from({ length: size - 1 }, (_, index) => index + 1)
+    .map((line) => `M${line} 0v${size}M0 ${line}h${size}`)
+    .join("");
+}
 
 export function LightsOffBoard({
   board,
   lights,
-  presses,
   interactionDisabled,
   operation = null,
-  completed = false,
   cellOverlays,
   spotlighting = false,
   onPressCell,
@@ -83,11 +78,8 @@ export function LightsOffBoard({
     if (prefersReducedMotion()) {
       return;
     }
-    cellElementRefs.current
-      .get(operation.cellIndex)
-      ?.querySelector("[data-mark]")
-      ?.animate?.(markPopKeyframes, { duration: MARK_POP_MS });
-    for (const { cellIndex, from } of listLightSpreads(
+    const pressed = getLightsOffCellPosition(size, operation.cellIndex);
+    for (const cellIndex of listLightsOffAffectedCells(
       board,
       operation.cellIndex,
     )) {
@@ -97,13 +89,18 @@ export function LightsOffBoard({
       // 続けて押したときに前の動きが残ると、前の明るさが後から見える。
       lightAnimationsRef.current.get(cellIndex)?.cancel();
       const animation = lightLayer
-        ? animateLightSpread(lightLayer, from, lights[cellIndex] === true)
+        ? animateLightSpread(
+            lightLayer,
+            getLightsOffCellPosition(size, cellIndex),
+            pressed,
+            lights[cellIndex] === true,
+          )
         : null;
       if (animation) {
         lightAnimationsRef.current.set(cellIndex, animation);
       }
     }
-  }, [board, lights, operation]);
+  }, [board, size, lights, operation]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -139,21 +136,14 @@ export function LightsOffBoard({
     cellElementRefs.current.get(nextCellIndex)?.focus();
   }
 
-  const boardWidth = `round(down, 100%, ${size}px)`;
-
   return (
     <div
       {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${LIGHTS_OFF_DISPLAY_NAME}盤面`}
-      className="group/board relative grid aspect-square [container-type:inline-size]"
+      className="relative grid aspect-square w-full"
       style={{
-        ...windowColorStyle,
-        // マスの一辺か盤の左端が半端な px だと、画素に丸めたときに、窓の間の幅と、窓の中の動く物の位置がそろわない。
-        width: boardWidth,
-        marginLeft: `round(down, (100% - ${boardWidth}) / 2, 1px)`,
-        gridTemplateColumns: `repeat(${size}, minmax(0, 1fr))`,
-        gridTemplateRows: `repeat(${size}, minmax(0, 1fr))`,
+        gridTemplate: `repeat(${size}, minmax(0, 1fr)) / repeat(${size}, minmax(0, 1fr))`,
       }}
       onKeyDown={handleKeyDown}
     >
@@ -161,18 +151,13 @@ export function LightsOffBoard({
         const position = getLightsOffCellPosition(size, cellIndex);
         const key = `${position.row}:${position.column}`;
         return isLightsOffHole(board, cellIndex) ? (
-          // 穴は窓の無い壁なので、へこんだ底（`play-recess`）にせず背景のまま見せる。へこんだ面を足すと、点いた窓・消えた
-          // 窓に次ぐ3つ目の明るさに見え、明かりの状態の1つと読み違える。
-          <span key={key} aria-hidden="true" />
+          <span key={key} aria-hidden="true" className="bg-play-wall" />
         ) : (
           <LightsOffCell
             key={key}
-            boardSize={size}
             cellIndex={cellIndex}
             position={position}
             lit={lit}
-            marked={presses[cellIndex] === true}
-            completed={completed}
             disabled={interactionDisabled}
             focusable={cellIndex === focusableCellIndex}
             overlay={cellOverlays?.get(cellIndex)}
@@ -182,6 +167,16 @@ export function LightsOffBoard({
           />
         );
       })}
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 size-full",
+          playPartStyles.boardEdge,
+        )}
+      >
+        <path d={createGridPath(size)} className={playPartStyles.rule} />
+      </svg>
     </div>
   );
 }

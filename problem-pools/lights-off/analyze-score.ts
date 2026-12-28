@@ -27,6 +27,7 @@ import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import {
   calculateLightsOffPlayScore,
   calculateLightsOffSpeedScoreRule,
+  countLightsOffExtraMoves,
   getLightsOffScoredWorkload,
   LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
   LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
@@ -148,7 +149,7 @@ function listReadPresses({ steps }: Problem): number[] {
   return steps.flatMap(({ pressedCells }) => pressedCells);
 }
 
-/** 読んだとおりに押すが、`count` 回だけ、違うマスに印を付けて次へ進み、後から消す。 */
+/** 読んだとおりに押すが、`count` 回だけ、違うマスを押して次へ進み、後から押し直す。 */
 function reconsider(problem: Problem, count: number): Action[] {
   const presses = listReadPresses(problem);
   const wrongCells = listCells(problem.board.pressableCells)
@@ -372,7 +373,7 @@ function playSession(
 
 function printPlayerTable(problems: readonly Problem[]): void {
   console.log(
-    "## 解き方ごとの点（中央値。左が製品の採点、右が同じ基準時間で速さだけを100点満点にした採点。かっこは、後から消した印の中央値と、解けた割合）",
+    "## 解き方ごとの点（中央値。左が製品の採点、右が同じ基準時間で速さだけを100点満点にした採点。かっこは、最少より多い手数の中央値と、解けた割合）",
   );
   console.log(
     `| 解き方 | ${difficultyLevels.map(({ id }) => `L${id}`).join(" | ")} |`,
@@ -398,14 +399,17 @@ function printPlayerTable(problems: readonly Problem[]): void {
               facts.elapsedMs,
               calculateLightsOffSpeedScoreRule(problem.scored),
             ),
-            removedMarkCount: facts.removedMarkCount,
+            extraMoveCount: countLightsOffExtraMoves({
+              ...facts,
+              workload: problem.scored,
+            }),
           },
         ];
       });
       const solvedShare = Math.round((100 * scored.length) / own.length);
       return scored.length === 0
         ? "—（0%）"
-        : `${getMedian(scored.map(({ total }) => total)).toFixed(0)} / ${getMedian(scored.map(({ speedOnly }) => speedOnly)).toFixed(0)}（${getMedian(scored.map(({ removedMarkCount }) => removedMarkCount))}、${solvedShare}%）`;
+        : `${getMedian(scored.map(({ total }) => total)).toFixed(0)} / ${getMedian(scored.map(({ speedOnly }) => speedOnly)).toFixed(0)}（${getMedian(scored.map(({ extraMoveCount }) => extraMoveCount))}、${solvedShare}%）`;
     });
     console.log(`| ${name} | ${cells.join(" | ")} |`);
   }

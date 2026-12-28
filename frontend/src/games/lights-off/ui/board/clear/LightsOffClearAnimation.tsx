@@ -1,11 +1,8 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import {
-  MOONLIGHT_START_MS,
-  MOONLIGHT_SWEEP_MS,
-  moonlightKeyframes,
-} from "@/games/lights-off/ui/board/clear/moonlight";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { PLAY_GROUND_SPLIT_ANGLE_DEG } from "@/components/PlayGroundOverlay";
+import { LIGHT_SPREAD_MS } from "@/games/lights-off/ui/board/light-spread";
+import { playAnimations } from "@/lib/motion";
 
 type LightsOffClearAnimationProps = {
   active: boolean;
@@ -13,64 +10,38 @@ type LightsOffClearAnimationProps = {
   children: ReactNode;
 };
 
-const MARK_GLEAM_MS = 320;
-const CLEAR_HOLD_MS = 650;
+const SWEEP_MS = 700;
+const CLEAR_HOLD_MS = 250;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
 
-const markGleamKeyframes: Keyframe[] = [
-  { backgroundColor: "var(--window-mark)", transform: "scale(1)" },
-  // 印は帯と近い明るさなので、帯の明るい所が重なる前に白くしないと、消えたように見える。
-  { backgroundColor: "var(--play-touch)", offset: 0.1 },
-  {
-    backgroundColor: "var(--play-touch)",
-    transform: "scale(1.6)",
-    offset: 0.4,
-  },
-  { backgroundColor: "var(--play-touch)", transform: "scale(1)" },
+const sweepKeyframes: Keyframe[] = [
+  { opacity: 1, transform: "translateX(-85%)" },
+  { opacity: 1, transform: "translateX(85%)" },
 ];
 
-function animateMoonlight(container: HTMLElement): Animation[] {
-  const sweeps = Array.from(
-    container.querySelectorAll("[data-moonlight]"),
-  ).flatMap(
-    (element) =>
-      element.animate?.(moonlightKeyframes, {
-        duration: MOONLIGHT_SWEEP_MS,
-        delay: MOONLIGHT_START_MS,
-      }) ?? [],
-  );
-  const gleams = Array.from(
-    container.querySelectorAll("[data-gleam-ms]"),
-  ).flatMap(
-    (element) =>
-      element.animate?.(markGleamKeyframes, {
-        duration: MARK_GLEAM_MS,
-        delay:
-          MOONLIGHT_START_MS + Number(element.getAttribute("data-gleam-ms")),
-        easing: MOTION_EASING.celebrate,
-        fill: "backwards",
-      }) ?? [],
-  );
-  return [...sweeps, ...gleams];
-}
-
-/** 暗くなった窓を月明かりの帯が1回横切り、通った窓の印を白く光らせてから、結果へ進める。 */
+/** 全部消えた盤を、背景の境目と同じ傾きの白い光が1本、一度だけ横切る。 */
 export function LightsOffClearAnimation({
   active,
   onComplete,
   children,
 }: LightsOffClearAnimationProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sweepRef = useRef<HTMLSpanElement>(null);
 
-  // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
   useLayoutEffect(() => {
     if (!active) {
       return;
     }
 
-    const container = containerRef.current;
     return playAnimations({
-      animate: () => (container ? animateMoonlight(container) : []),
+      animate: () =>
+        sweepRef.current?.animate
+          ? [
+              sweepRef.current.animate(sweepKeyframes, {
+                duration: SWEEP_MS,
+                delay: LIGHT_SPREAD_MS,
+              }),
+            ]
+          : [],
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
@@ -79,8 +50,20 @@ export function LightsOffClearAnimation({
   }, [active, onComplete]);
 
   return (
-    <div ref={containerRef} className="size-full">
+    <div className="relative size-full">
       {children}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 overflow-hidden"
+      >
+        <span
+          ref={sweepRef}
+          className="absolute inset-0 opacity-0"
+          style={{
+            backgroundImage: `linear-gradient(${PLAY_GROUND_SPLIT_ANGLE_DEG}deg, transparent 42%, var(--play-touch) 50%, transparent 58%)`,
+          }}
+        />
+      </span>
     </div>
   );
 }

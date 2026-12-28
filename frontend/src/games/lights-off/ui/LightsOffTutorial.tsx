@@ -17,7 +17,6 @@ import {
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
-import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
 import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 import {
   findLightsOffTutorialHint,
@@ -58,7 +57,7 @@ type LightsOffTutorialProps = {
   onClose: () => void;
 };
 
-/** 押したマスの周りの明かりが変わったのを見届けてから、次の一言と印へ替える。 */
+/** 押したマスの周りの明かりが変わったのを見届けてから、次の一言と、押すマスの示し方へ替える。 */
 const NEXT_STEP_DELAY_MS = 900;
 
 /** 一言を読み、形から押すマスを探し始めるのを待ってから、押すマスを指す。 */
@@ -73,22 +72,19 @@ const soundProgressByPhase = {
 
 const goalBoardState = lightsOffTutorial.goal();
 
-type TutorialBoardMarks = {
+type TutorialBoardCues = {
   cuedCellIndices: readonly number[];
   recallId: number | null;
   acknowledgedCellIndex: number | null;
   spotlitCellIndices: readonly number[];
 };
 
-function createCellOverlays(
-  lights: LightsOffCellFlags,
-  {
-    cuedCellIndices,
-    recallId,
-    acknowledgedCellIndex,
-    spotlitCellIndices,
-  }: TutorialBoardMarks,
-): ReadonlyMap<number, ReactNode> {
+function createCellOverlays({
+  cuedCellIndices,
+  recallId,
+  acknowledgedCellIndex,
+  spotlitCellIndices,
+}: TutorialBoardCues): ReadonlyMap<number, ReactNode> {
   const cellIndices = new Set([
     ...cuedCellIndices,
     ...spotlitCellIndices,
@@ -104,34 +100,28 @@ function createCellOverlays(
       >
         <TutorialSpotlight
           active={spotlitCellIndices.includes(cellIndex)}
-          className="-inset-play-pieces"
+          className="inset-0"
         />
         {cuedCellIndices.includes(cellIndex) && (
-          // 輪郭の外側の白い縁が、隣の点いた窓に紛れないよう、窓の内側に描く。
-          <span data-cell-cue="" className="absolute inset-[round(8%,1px)]">
+          <span data-cell-cue="" className="absolute inset-1">
             {cuedCellIndices.length === 1 ? (
               <TutorialCue
                 kind="pointer"
                 placement="center"
                 recallId={recallId}
-                // 指は隣のマスにも重なるので、消えた窓の上でも輪郭が読める色にする。
                 ground="light"
               />
             ) : (
-              <TutorialCue
-                kind="mark"
-                recallId={recallId}
-                ground={lights[cellIndex] ? "light" : "dark"}
-              />
+              <TutorialCue kind="mark" recallId={recallId} ground="light" />
             )}
           </span>
         )}
         {cellIndex === acknowledgedCellIndex && (
-          <span className="absolute inset-[round(8%,1px)]">
+          <span className="absolute inset-1">
             <TutorialCue
               kind="acknowledgement"
               id={acknowledgedCellIndex}
-              ground={lights[cellIndex] ? "light" : "dark"}
+              ground="light"
             />
           </span>
         )}
@@ -198,7 +188,7 @@ export function LightsOffTutorial({
   const { strayCellIndex } = boardState;
   const searching =
     guidedStep !== null && !guidedStep.pointed && strayCellIndex === null;
-  const marks: TutorialBoardMarks = {
+  const cues: TutorialBoardCues = {
     cuedCellIndices: listCuedCells(),
     recallId: recall?.progress === progress ? recall.id : null,
     acknowledgedCellIndex: lingering ? (operation?.cellIndex ?? null) : null,
@@ -216,7 +206,7 @@ export function LightsOffTutorial({
           ],
   };
 
-  const spotlighting = marks.spotlitCellIndices.length > 0;
+  const spotlighting = cues.spotlitCellIndices.length > 0;
 
   function listCuedCells(): readonly number[] {
     if (guidedStep === null) {
@@ -273,11 +263,7 @@ export function LightsOffTutorial({
       return;
     }
     operationIdRef.current += 1;
-    setOperation({
-      id: operationIdRef.current,
-      cellIndex,
-      marked: next.boardState.presses[cellIndex] === true,
-    });
+    setOperation({ id: operationIdRef.current, cellIndex });
     if (next.stepIndex !== current.stepIndex) {
       lingeringProgressRef.current = next;
       setFinishedStep({ progress: next, previous: current });
@@ -333,31 +319,19 @@ export function LightsOffTutorial({
             playing={introPlaying}
             onSceneEnd={onSceneEnd}
           >
-            {(showsGoal) => {
-              const shownState = showsGoal ? goalBoardState : boardState;
-              const shownLights = getLightsOffTutorialLights(shownState);
-              return (
-                <LightsOffBoard
-                  board={lightsOffTutorialBoard}
-                  lights={shownLights}
-                  presses={shownState.presses}
-                  interactionDisabled={showsGoal || !playing}
-                  operation={showsGoal ? null : operation}
-                  completed={
-                    showsGoal ||
-                    progress.phase === "solved" ||
-                    progress.phase === "completed"
-                  }
-                  cellOverlays={
-                    showsGoal
-                      ? undefined
-                      : createCellOverlays(shownLights, marks)
-                  }
-                  spotlighting={spotlighting && !showsGoal}
-                  onPressCell={handlePressCell}
-                />
-              );
-            }}
+            {(showsGoal) => (
+              <LightsOffBoard
+                board={lightsOffTutorialBoard}
+                lights={getLightsOffTutorialLights(
+                  showsGoal ? goalBoardState : boardState,
+                )}
+                interactionDisabled={showsGoal || !playing}
+                operation={showsGoal ? null : operation}
+                cellOverlays={showsGoal ? undefined : createCellOverlays(cues)}
+                spotlighting={spotlighting && !showsGoal}
+                onPressCell={handlePressCell}
+              />
+            )}
           </TutorialCrossFadeIntroScene>
         </LightsOffClearAnimation>
       </div>

@@ -4,7 +4,6 @@ import {
 } from "@pa-zzle/shared/records/play-record";
 import {
   isNonNegativeFiniteNumber,
-  isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
@@ -27,6 +26,7 @@ import {
 import {
   calculateLightsOffPlayScore,
   calculateLightsOffTimeDeltaMs,
+  countLightsOffExtraMoves,
   type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
 import type { LightsOffSessionResult } from "@/games/lights-off/session/session";
@@ -71,12 +71,7 @@ function isLightsOffPerformance(
   return (
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
-    isPositiveInteger(value.pressCount) &&
-    isPositiveInteger(value.markedCellCount) &&
-    isNonNegativeInteger(value.removedMarkCount) &&
-    isNonNegativeInteger(value.restartCount) &&
-    // 残った印も消した印も、付けるときに1回ずつ押している。
-    value.markedCellCount + value.removedMarkCount <= value.pressCount
+    isPositiveInteger(value.moveCount)
   );
 }
 
@@ -98,7 +93,7 @@ export function isLightsOffPlayRecord(
     isLightsOffRecordedProblemIdentity(problemIdentity) &&
     isLightsOffScoredWorkload(workload) &&
     isLightsOffPerformance(performance) &&
-    workload.minimumPressCount <= performance.markedCellCount
+    workload.minimumPressCount <= performance.moveCount
   );
 }
 
@@ -129,10 +124,7 @@ export function createLightsOffPlayRecord({
       workload: { ...result.workload },
       performance: {
         elapsedMs: result.elapsedMs,
-        pressCount: result.pressCount,
-        markedCellCount: result.markedCellCount,
-        removedMarkCount: result.removedMarkCount,
-        restartCount: result.restartCount,
+        moveCount: result.moveCount,
       },
     },
   };
@@ -184,14 +176,21 @@ export const lightsOffPlayRecordDefinition = createPlayRecordDefinition({
   getTimeDelta: getLightsOffPlayRecordTimeDelta,
   additionalMetrics: [
     {
-      id: "removed-mark-count",
+      id: "move-delta",
       direction: "lower",
       getValue: createPlayRecordValueReader(
         isLightsOffPlayRecord,
-        ({ payload }) => payload.performance.removedMarkCount,
+        ({ payload: { workload, performance } }) =>
+          countLightsOffExtraMoves({ ...performance, workload }),
       ),
     },
   ],
+  getClearCounts: ({ payload: { workload, performance } }) => ({
+    moves: {
+      completionMoveCount: performance.moveCount,
+      optimalMoveCount: workload.minimumPressCount,
+    },
+  }),
 });
 
 export const _private = {

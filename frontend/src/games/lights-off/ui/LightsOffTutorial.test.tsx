@@ -63,9 +63,9 @@ function getCell(cellIndex: number): HTMLElement {
   ).getByRole("button", { name: new RegExp(`^${position} `) });
 }
 
-function listMarkedCells(): (string | undefined)[] {
+function listLitCells(): (string | undefined)[] {
   return within(getScreen())
-    .getAllByRole("button", { name: /灯 印$/ })
+    .getAllByRole("button", { name: /点灯$/ })
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
@@ -112,7 +112,7 @@ describe("LightsOffTutorial", () => {
       const solvedCell = getCell(7).getAttribute("aria-label");
 
       expect(purpose).not.toBeNull();
-      expect(solvedCell).toBe("2行2列 消灯 印");
+      expect(solvedCell).toBe("2行2列 消灯");
     });
 
     test("はじめるを押すと、最初の盤面と一言に替え、押すマスを指すこと", () => {
@@ -156,9 +156,10 @@ describe("LightsOffTutorial", () => {
       fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
       fireEvent.pointerUp(second, { ...touch, pointerId: 2 });
 
-      const markedCells = listMarkedCells();
+      const litCells = listLitCells();
 
-      expect(markedCells).toEqual(["2行2列", "3行5列"]);
+      expect(litCells).not.toContain("2行2列");
+      expect(litCells).toContain("3行5列");
     });
 
     test("手の結果を見せている間に次の手順のマスを押すと、その手の結果も同じ長さだけ見せてから、次の一言に替えること", () => {
@@ -192,10 +193,10 @@ describe("LightsOffTutorial", () => {
       const headline = queryShownText(steps[1]?.message.headline);
 
       expect(headline).not.toBeNull();
-      expect(listMarkedCells()).toEqual(["2行2列"]);
+      expect(listLitCells()).not.toContain("1行1列");
     });
 
-    test("ほかのマスを押しても盤面を変えず、指しているマスの印を濃くし直すこと", () => {
+    test("ほかのマスを押しても盤面を変えず、指しているマスの枠を濃くし直すこと", () => {
       fireEvent.click(getCell(0));
 
       const recall = getCell(7).querySelector('[data-tutorial-cue="recall"]');
@@ -234,7 +235,7 @@ describe("LightsOffTutorial", () => {
       expect(shownStrayHeadline).not.toBeNull();
       expect(strayCues).toEqual(["1行1列"]);
       expect(headline).not.toBeNull();
-      expect(listMarkedCells()).toEqual(["2行2列"]);
+      expect(listLitCells()).not.toContain("1行1列");
     });
   });
 

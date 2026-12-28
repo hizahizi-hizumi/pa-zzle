@@ -1,26 +1,28 @@
-import {
-  createEmptyLightsOffCellFlags,
-  listFlaggedLightsOffCells,
-} from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
-import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
+import { pressLightsOffCell } from "@/games/lights-off/puzzle/transitions";
 
-const { board } = parseLightsOffGrid(["----", "-.--", "----", "----"]);
+const { board, flags: lights } = parseLightsOffGrid([
+  "#---",
+  "-.--",
+  "--#-",
+  "----",
+]);
 const holeCellIndex = 5;
-const noPresses = createEmptyLightsOffCellFlags(board);
 
-describe("toggleLightsOffPress", () => {
-  test("押したマスに印を付け、もう一度押すと外すこと", () => {
-    const once = toggleLightsOffPress(board, noPresses, 10);
-    const twice = toggleLightsOffPress(board, once, 10);
+describe("pressLightsOffCell", () => {
+  test("押したマスと上下左右の明かりを入れ替え、もう一度押すと元に戻すこと", () => {
+    const once = pressLightsOffCell(board, lights, 10);
+    const twice = pressLightsOffCell(board, once, 10);
 
-    expect(listFlaggedLightsOffCells(once)).toEqual([10]);
-    expect(twice).toEqual(noPresses);
+    expect(once).toEqual(
+      parseLightsOffGrid(["#---", "-.#-", "-#-#", "--#-"]).flags,
+    );
+    expect(twice).toEqual(lights);
   });
 
   test("穴を押しても、渡した値をそのまま返すこと", () => {
-    const presses = toggleLightsOffPress(board, noPresses, holeCellIndex);
+    const pressed = pressLightsOffCell(board, lights, holeCellIndex);
 
-    expect(presses).toBe(noPresses);
+    expect(pressed).toBe(lights);
   });
 });

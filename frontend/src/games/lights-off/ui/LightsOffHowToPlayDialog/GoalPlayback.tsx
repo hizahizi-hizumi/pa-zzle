@@ -28,7 +28,7 @@ function listGoalFigures(): LightsOffFigureState[] {
 }
 
 const goalOperations: readonly LightsOffOperation[] = goalPressedCells.map(
-  (cellIndex, index) => ({ id: index + 1, cellIndex, marked: true }),
+  (cellIndex, index) => ({ id: index + 1, cellIndex }),
 );
 
 export function GoalPlayback() {
@@ -79,7 +79,6 @@ export function GoalPlayback() {
               figure={goalFigures[pressCount] ?? goalFigure}
               size="goal"
               operation={operation}
-              completed={pressCount === goalPressCount}
             />
           </LightsOffClearAnimation>
         </div>

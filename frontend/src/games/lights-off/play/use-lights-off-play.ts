@@ -10,16 +10,14 @@ import type {
 import {
   calculateLightsOffPlayScore,
   calculateLightsOffSpeedScoreRule,
-  countLightsOffExtraMarks,
+  countLightsOffExtraMoves,
   getLightsOffScoredWorkload,
   type LightsOffPlayScore,
   type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
 import {
   canRestartLightsOffSession,
-  countLightsOffSessionMarkedCells,
   createLightsOffSession,
-  getLightsOffSessionLights,
   getLightsOffSessionResult,
   type LightsOffSession,
   type LightsOffSessionResult,
@@ -45,13 +43,11 @@ import {
 export type LightsOffOperation = {
   id: number;
   cellIndex: number;
-  /** 押して印が付いたか。`false` なら消えた。 */
-  marked: boolean;
 };
 
 export type LightsOffResult = LightsOffSessionResult & {
   workload: LightsOffScoredWorkload;
-  extraMarkCount: number;
+  moveDelta: number;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: LightsOffPlayScore;
@@ -65,10 +61,7 @@ export function createLightsOffResult(
   return {
     ...sessionResult,
     workload,
-    extraMarkCount: countLightsOffExtraMarks({
-      markedCellCount: sessionResult.markedCellCount,
-      workload,
-    }),
+    moveDelta: countLightsOffExtraMoves({ ...sessionResult, workload }),
     speedRule,
     timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
     score: calculateLightsOffPlayScore({ ...sessionResult, workload }),
@@ -84,9 +77,6 @@ export type LightsOffPlay = GamePlay<
   RestartableGamePlay & {
     board: LightsOffBoard;
     lights: LightsOffCellFlags;
-    presses: LightsOffCellFlags;
-    markedCellCount: number;
-    minimumPressCount: number;
     operation: LightsOffOperation | null;
     pressCell: (cellIndex: number) => void;
   };
@@ -138,7 +128,7 @@ export function useLightsOffPlay(
     play,
     setPlay,
   });
-  const { session, workload, operation } = play;
+  const { session, operation } = play;
   const nextOperationId = useRef(getNextOperationId(operation));
 
   const pressCell = useCallback((cellIndex: number) => {
@@ -157,7 +147,6 @@ export function useLightsOffPlay(
             operation: {
               id: operationId,
               cellIndex,
-              marked: nextSession.puzzleState[cellIndex] === true,
             },
           };
     });
@@ -183,10 +172,7 @@ export function useLightsOffPlay(
   return {
     ...gamePlay,
     board: session.problem.board,
-    lights: getLightsOffSessionLights(session),
-    presses: session.puzzleState,
-    markedCellCount: countLightsOffSessionMarkedCells(session),
-    minimumPressCount: workload.minimumPressCount,
+    lights: session.puzzleState,
     operation,
     canRestart: canRestartLightsOffSession(session),
     pressCell,

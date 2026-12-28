@@ -7,23 +7,13 @@ import {
   restoreLightsOffRecordedResult,
 } from "@/games/lights-off/play-record";
 import type { LightsOffProblemIdentity } from "@/games/lights-off/problem/problem";
-import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
-import {
-  createLightsOffSession,
-  getLightsOffSessionResult,
-  type LightsOffSession,
-  pressLightsOffSessionCell,
-} from "@/games/lights-off/session/session";
 
 const { getLightsOffPlayRecordScore, getLightsOffPlayRecordTimeDelta } =
   _private;
 
 const performance = {
   elapsedMs: 80_000,
-  pressCount: 12,
-  markedCellCount: 8,
-  removedMarkCount: 1,
-  restartCount: 1,
+  moveCount: 9,
 };
 const workload = { minimumPressCount: 6, imaginedPressCount: 8 };
 
@@ -68,56 +58,28 @@ test("評価値を保存せず、評価元の事実だけを保存用記録へ�
 test("保存した事実から、今の評価と比較指標を導くこと", () => {
   const score = getLightsOffPlayRecordScore(record);
   const timeDelta = getLightsOffPlayRecordTimeDelta(record);
-  const removedMarkCount = lightsOffPlayRecordDefinition.personalBestMetrics
-    .find(({ id }) => id === "removed-mark-count")
+  const moveDelta = lightsOffPlayRecordDefinition.personalBestMetrics
+    .find(({ id }) => id === "move-delta")
     ?.getValue(record);
 
-  expect(score).toBe(82);
+  expect(score).toBe(88);
   expect(timeDelta).toBe(10_000);
-  expect(removedMarkCount).toBe(1);
+  expect(moveDelta).toBe(3);
 });
 
-test("難易度を自己ベストの比較単位にし、手数とミスをクリアの成績に入れないこと", () => {
+test("難易度を自己ベストの比較単位にし、最少の数と比べる手数をクリアの成績に入れること", () => {
   const comparisonKey = lightsOffPlayRecordDefinition.getComparisonKey(record);
   const clearPerformance =
     lightsOffPlayRecordDefinition.getClearPerformance(record);
 
   expect(comparisonKey).toBe("4");
-  expect(clearPerformance).toEqual({ elapsedMs: 80_000 });
+  expect(clearPerformance).toEqual({
+    elapsedMs: 80_000,
+    moves: { completionMoveCount: 9, optimalMoveCount: 6 },
+  });
 });
 
 describe("isLightsOffPlayRecord", () => {
-  const { board, flags: initialLights } = parseLightsOffGrid([
-    "##-",
-    "#.#",
-    "-##",
-  ]);
-  const remarkedSession = [0, 1, 0, 0, 1, 8].reduce<LightsOffSession>(
-    (session, cellIndex) => pressLightsOffSessionCell(session, cellIndex, 100),
-    createLightsOffSession({ board, initialLights }, 0),
-  );
-  const remarkedResult = getLightsOffSessionResult(remarkedSession);
-
-  test("消した印をすぐ付け直して解いたプレイの記録も認めること", () => {
-    const recognized =
-      remarkedResult !== null &&
-      isLightsOffPlayRecord(
-        createLightsOffPlayRecord({
-          difficulty: "1",
-          problemIdentity,
-          startedAt: 0,
-          completedAt: 100,
-          result: {
-            ...remarkedResult,
-            workload: { minimumPressCount: 2, imaginedPressCount: 3 },
-          },
-        }),
-      );
-
-    expect(remarkedResult?.removedMarkCount).toBe(1);
-    expect(recognized).toBe(true);
-  });
-
   test("保存用記録を消灯パズルの記録として認めること", () => {
     const recognized = isLightsOffPlayRecord(record);
 
@@ -135,12 +97,7 @@ describe("isLightsOffPlayRecord", () => {
       "問題の identity の欠落",
       { ...record, payload: { ...record.payload, problemIdentity: null } },
     ],
-    [
-      "押した回数より多い、残った印と消した印の合計",
-      withPerformance({ removedMarkCount: 5 }),
-    ],
-    ["最少の数より少ない印", withPerformance({ markedCellCount: 5 })],
-    ["押した回数より多い印", withPerformance({ pressCount: 8 })],
+    ["最少の数より少ない手数", withPerformance({ moveCount: 5 })],
     [
       "問題の量の欠落",
       { ...record, payload: { ...record.payload, workload: null } },
@@ -169,9 +126,9 @@ describe("restoreLightsOffRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        extraMarkCount: 2,
+        moveDelta: 3,
         timeDeltaMs: 10_000,
-        score: { total: 82 },
+        score: { total: 88 },
       },
     });
   });
@@ -193,7 +150,7 @@ describe("restoreLightsOffRecordedResult", () => {
       const score = getLightsOffPlayRecordScore(olderRecord);
       const restored = restoreLightsOffRecordedResult(olderRecord);
 
-      expect(score).toBe(82);
+      expect(score).toBe(88);
       expect(restored).toBeNull();
     });
   });

@@ -9,8 +9,7 @@ import {
 const workload = { minimumPressCount: 6, imaginedPressCount: 13 };
 const perfectPlay = {
   elapsedMs: 100_000,
-  markedCellCount: 6,
-  removedMarkCount: 0,
+  moveCount: 6,
   workload,
 };
 
@@ -27,10 +26,9 @@ describe("LIGHTS_OFF_SCORE_MAXIMUMS", () => {
 
 describe("calculateLightsOffPlayScore", () => {
   const cases = [
-    ["印を消さず、余分も無く、基準時間ちょうど", {}, 60, 40],
-    ["後から印を2つ消した", { removedMarkCount: 2 }, 50, 40],
-    ["余分な印が3つ残った", { markedCellCount: 9 }, 45, 40],
-    ["減点が満点を超えた", { removedMarkCount: 13 }, 0, 40],
+    ["最少の手数で、基準時間ちょうど", {}, 60, 40],
+    ["最少より2手多い", { moveCount: 8 }, 54, 40],
+    ["減点が満点を超えた", { moveCount: 27 }, 0, 40],
     ["基準時間の2倍かかった", { elapsedMs: 200_000 }, 60, 20],
     ["基準時間の3倍かかった", { elapsedMs: 300_000 }, 60, 0],
   ] as const;

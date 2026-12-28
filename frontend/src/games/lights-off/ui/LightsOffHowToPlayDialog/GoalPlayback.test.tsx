@@ -42,12 +42,6 @@ const animate = vi.fn(function createPendingAnimation(): Animation {
   return { finished, cancel: vi.fn() } as unknown as Animation;
 });
 
-function countMoonlightSweeps(): number {
-  return animate.mock.contexts.filter((element) =>
-    (element as Element).hasAttribute("data-moonlight"),
-  ).length;
-}
-
 async function finishClearAnimation(): Promise<void> {
   await act(async () => {
     finishAnimations();
@@ -80,25 +74,22 @@ describe("GoalPlayback", () => {
     });
 
     test("最初の盤面から、間を置いて1マスずつ押し、最後に明かりを全部消すこと", () => {
-      const markCounts = [countCells("灯 印")];
+      const litCounts = [countCells("点灯")];
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
-      markCounts.push(countCells("灯 印"));
+      litCounts.push(countCells("点灯"));
       for (let pressed = 2; pressed < goalFigures.length; pressed += 1) {
         act(() => {
           vi.advanceTimersByTime(GOAL_PRESS_INTERVAL_MS);
         });
-        markCounts.push(countCells("灯 印"));
+        litCounts.push(countCells("点灯"));
       }
 
-      const litCount = countCells("点灯");
-
-      expect(markCounts).toEqual([0, 1, 2, 3]);
-      expect(litCount).toBe(0);
+      expect(litCounts).toEqual([9, 8, 3, 0]);
     });
 
-    test("全部消えたら、音を鳴らさずに月明かりの演出を流し、終わったら飛ばす面を外して見せ直すボタンを出すこと", async () => {
+    test("全部消えたら、音を鳴らさずに光の演出を流し、終わったら飛ばす面を外して見せ直すボタンを出すこと", async () => {
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
@@ -107,7 +98,7 @@ describe("GoalPlayback", () => {
           vi.advanceTimersByTime(GOAL_PRESS_INTERVAL_MS);
         });
       }
-      const sweepCount = countMoonlightSweeps();
+      const animatedBefore = animate.mock.calls.length;
       const skippableBefore = screen.queryByLabelText("全部消えた姿まで飛ばす");
       await finishClearAnimation();
 
@@ -116,7 +107,7 @@ describe("GoalPlayback", () => {
         name: "始まりの盤面から見せ直す",
       });
 
-      expect(sweepCount).toBe(25);
+      expect(animatedBefore).toBeGreaterThan(0);
       expect(skippableBefore).not.toBeNull();
       expect(skippable).toBeNull();
       expect(replay).not.toBeNull();
@@ -133,10 +124,10 @@ describe("GoalPlayback", () => {
         screen.getByRole("button", { name: "始まりの盤面から見せ直す" }),
       );
 
-      const markCount = countCells("灯 印");
+      const replayedLitCount = countCells("点灯");
 
       expect(skippedLitCount).toBe(0);
-      expect(markCount).toBe(0);
+      expect(replayedLitCount).toBeGreaterThan(0);
     });
   });
 
@@ -154,10 +145,8 @@ describe("GoalPlayback", () => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
 
-      const markCount = countCells("灯 印");
       const litCount = countCells("点灯");
 
-      expect(markCount).toBe(goalFigures.length - 1);
       expect(litCount).toBe(0);
     });
   });

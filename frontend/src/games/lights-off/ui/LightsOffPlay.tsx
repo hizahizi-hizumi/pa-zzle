@@ -12,10 +12,6 @@ import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/Light
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import { lightsOffGameIdentity } from "@/games/lights-off/ui/lights-off-game-identity";
 import { LightsOffResultScreen } from "@/games/lights-off/ui/result/LightsOffResultScreen";
-import {
-  describeLightsOffMinimumPressCount,
-  LIGHTS_OFF_MARKED_CELL_LABEL,
-} from "@/games/lights-off/ui/score-vocabulary";
 import { useLightsOffSoundEffects } from "@/games/lights-off/ui/use-lights-off-sound-effects";
 import type {
   GamePlayScreenProps,
@@ -29,9 +25,6 @@ type LightsOffPlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps & {
     board: LightsOffBoardShape;
     lights: LightsOffCellFlags;
-    presses: LightsOffCellFlags;
-    markedCellCount: number;
-    minimumPressCount: number;
     operation: LightsOffOperation | null;
     onPressCell: (cellIndex: number) => void;
   };
@@ -44,9 +37,6 @@ export function LightsOffPlay({
   recordFeedback,
   board,
   lights,
-  presses,
-  markedCellCount,
-  minimumPressCount,
   operation,
   onPressCell,
   canRestart,
@@ -67,18 +57,7 @@ export function LightsOffPlay({
       progress={progress}
       result={result}
       game={lightsOffGameIdentity}
-      metrics={[
-        {
-          type: "count",
-          label: LIGHTS_OFF_MARKED_CELL_LABEL,
-          count: markedCellCount,
-        },
-        {
-          type: "problem-fact",
-          text: describeLightsOffMinimumPressCount(minimumPressCount),
-        },
-        { type: "elapsed-time", elapsedMs },
-      ]}
+      metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
       onReplay={onReplay}
@@ -101,9 +80,8 @@ export function LightsOffPlay({
       )}
     >
       <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
-        <div className="relative size-full [--board-size:min(100cqw,100cqh,40rem)] [container-type:size]">
-          {/* 真ん中に寄せた位置が半端な px だと、動いている間だけ窓の端と印がずれて見える。 */}
-          <div className="absolute top-[round(down,(100cqh-var(--board-size))/2,1px)] left-[round(down,(100cqw-var(--board-size))/2,1px)] size-(--board-size)">
+        <div className="flex size-full items-center justify-center [container-type:size]">
+          <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
             <LightsOffClearAnimation
               active={progress === "clearing"}
               onComplete={onClearAnimationComplete}
@@ -111,10 +89,8 @@ export function LightsOffPlay({
               <LightsOffBoard
                 board={board}
                 lights={lights}
-                presses={presses}
                 interactionDisabled={progress !== "playing"}
                 operation={operation}
-                completed={progress !== "playing"}
                 onPressCell={onPressCell}
               />
             </LightsOffClearAnimation>

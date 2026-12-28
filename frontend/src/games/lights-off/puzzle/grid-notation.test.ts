@@ -4,7 +4,7 @@ import {
 } from "@/games/lights-off/puzzle/grid-notation";
 
 describe("parseLightsOffGrid", () => {
-  test("行の並びから、盤の大きさ・穴・印の付いたマスを読むこと", () => {
+  test("行の並びから、盤の大きさ・穴・`#` のマスを読むこと", () => {
     const grid = parseLightsOffGrid(["#--", "-.-", "--#"]);
 
     expect(grid).toEqual({

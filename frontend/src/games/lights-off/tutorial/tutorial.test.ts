@@ -43,10 +43,6 @@ const searchingPair = pressCells(playing, [crossCenter]);
 const searchingCenter = pressCells(searchingPair, [firstOfPair]);
 const released = pressCells(searchingCenter, [secondOfPair]);
 
-function listMarkedCells({ boardState }: Progress): number[] {
-  return listFlaggedLightsOffCells(boardState.presses);
-}
-
 function listLitCells({ boardState }: Progress): number[] {
   return listFlaggedLightsOffCells(getLightsOffTutorialLights(boardState));
 }
@@ -175,13 +171,17 @@ describe("手を引く手順", () => {
   describe("探す手順で、手順に無いマスを押した場合", () => {
     const strayed = pressCells(searchingPair, [strayCell]);
 
-    test("本番と同じに明かりを変えて印を付け、戻し方と今の手順ですることを言うこと", () => {
+    test("本番と同じに明かりを変え、戻し方と今の手順ですることを言うこと", () => {
       const message = getTutorialMessage(lightsOffTutorial, strayed, {
         entry: "home",
         violationSettled: true,
       });
 
-      expect(listMarkedCells(strayed)).toEqual([strayCell, crossCenter]);
+      expect(listLitCells(strayed)).toEqual(
+        expect.arrayContaining(
+          listLightsOffAffectedCells(lightsOffTutorialBoard, strayCell),
+        ),
+      );
       expect(message).toEqual({
         headline: "いま押したマスをもう一度押すと\n押す前に戻ります",
         detail: "戻したら輪の中の2マスのどちらかを押します",
@@ -211,7 +211,6 @@ describe("手を離した後", () => {
     expect(stepIndex).toBe(lightsOffTutorial.steps.length);
     expect(earnedRuleIds).toEqual(lightsOffTutorial.rules.map(({ id }) => id));
     expect(phase).toBe("playing");
-    expect(listMarkedCells(released)).toEqual([crossCenter, ...adjacentPair]);
     expect(listLitCells(released)).toEqual([25, 26, 30, 33]);
   });
 
@@ -242,17 +241,20 @@ describe("手を離した後", () => {
   );
 
   test("どのマスを押した盤面からも、ヒントのとおりに押し続ければ解けること", () => {
-    const solvedPhases = released.boardState.presses.map((_, cellIndex) => {
-      let progress = pressCells(released, [cellIndex]);
-      for (let count = 0; count < 4; count += 1) {
-        const [hinted] =
-          findLightsOffTutorialHint(progress.boardState)?.cellIndices ?? [];
-        if (hinted !== undefined) {
-          progress = pressCells(progress, [hinted]);
+    const solvedPhases = released.boardState.remainingPresses.map(
+      (_, cellIndex) => {
+        let progress = pressCells(released, [cellIndex]);
+        for (let count = 0; count < 4; count += 1) {
+          const [hinted] = findLightsOffTutorialHint(
+            progress.boardState,
+          ).cellIndices;
+          if (hinted !== undefined) {
+            progress = pressCells(progress, [hinted]);
+          }
         }
-      }
-      return progress.phase;
-    });
+        return progress.phase;
+      },
+    );
 
     expect(new Set(solvedPhases)).toEqual(new Set(["solved"]));
   });
@@ -268,13 +270,13 @@ describe("findLightsOffTutorialHint", () => {
     ],
     ["端の十字が残る盤面では、その真ん中", [31], [32], [26, 31, 32, 33]],
     [
-      "余分な印のある盤面では、その印のマス",
+      "ほかのマスを押した盤面では、そのマス",
       [strayCell],
       [strayCell],
       [0, 1, 6],
     ],
     [
-      "伝えた形の印を消した盤面では、そのマス",
+      "前の手順のマスを押し直した盤面では、そのマス",
       [crossCenter],
       [crossCenter],
       [1, 6, 7, 8, 13],
@@ -288,8 +290,8 @@ describe("findLightsOffTutorialHint", () => {
 
       const hint = findLightsOffTutorialHint(boardState);
 
-      expect(hint?.cellIndices).toEqual(expected);
-      expect(hint?.shapeCellIndices.toSorted((a, b) => a - b)).toEqual(shape);
+      expect(hint.cellIndices).toEqual(expected);
+      expect(hint.shapeCellIndices.toSorted((a, b) => a - b)).toEqual(shape);
     },
   );
 });

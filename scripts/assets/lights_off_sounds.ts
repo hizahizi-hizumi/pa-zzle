@@ -1,11 +1,9 @@
 /**
  * 消灯パズルの効果音（frontend/src/games/lights-off/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、部屋の壁にある押し込み式の照明スイッチと、静かな夜。印が付く音は、樹脂の面が沈んで奥で掛かる「カコッ」、
- * 印が消える音は、掛かりが外れて面が戻る、少し低く小さい「コッ」にする。1回押すと点く明かりと消える明かりの両方が
- * 出るので、明かりの点く音や消える音にはせず、電子音とガラスの響きも足さない。
- * クリアは、月明かりが差してくるときの静かなふくらみと、月明かりが盤の真ん中へ来たときに開く、穏やかな和音。
- * 明かりを消し終えた夜の音なので、段ごとに上がる音にせず、和音の後に高い音を2つ、星がまたたくように下りて置く。
+ * 素材は、部屋の壁にある押し込み式の照明スイッチ。マスを押す音は、樹脂の面が沈んで奥で掛かる「カコッ」にする。1回押すと
+ * 点く明かりと消える明かりの両方が出るので、明かりの点く音や消える音にはせず、電子音とガラスの響きも足さない。
+ * クリアは、全部消えた盤を光が横切るときの、穏やかな和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -24,7 +22,7 @@ import {
 
 const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
   {
-    name: "mark-placed",
+    name: "press",
     durationMs: 90,
     loudnessDbfs: -38,
     layers: [
@@ -54,69 +52,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
       },
       { kind: "tone", frequencyHz: 392, atMs: 24, decayMs: 13, gain: 0.42 },
       { kind: "tone", frequencyHz: 1010, atMs: 24, decayMs: 5, gain: 0.16 },
-    ],
-  },
-  {
-    name: "mark-removed",
-    durationMs: 70,
-    loudnessDbfs: -40,
-    layers: [
-      {
-        kind: "noise",
-        seed: 13,
-        atMs: 0,
-        decayMs: 2,
-        gain: 0.5,
-        filters: [{ type: "bandpass", frequencyHz: 850, q: 1.2 }],
-      },
-      { kind: "tone", frequencyHz: 554.37, atMs: 0, decayMs: 7, gain: 0.3 },
-      {
-        kind: "tone",
-        frequencyHz: 311.13,
-        atMs: 18,
-        attackMs: 3,
-        decayMs: 9,
-        gain: 0.2,
-      },
-      {
-        kind: "noise",
-        seed: 14,
-        atMs: 18,
-        decayMs: 3,
-        gain: 0.14,
-        filters: [{ type: "lowpass", frequencyHz: 700, q: 0.7 }],
-      },
-    ],
-  },
-  {
-    name: "moonlight-rising",
-    durationMs: 620,
-    loudnessDbfs: -36,
-    layers: [
-      {
-        kind: "tone",
-        frequencyHz: 329.63,
-        atMs: 0,
-        attackMs: 420,
-        decayMs: 70,
-        gain: 0.3,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 493.88,
-        atMs: 60,
-        attackMs: 380,
-        decayMs: 65,
-        gain: 0.16,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 987.77,
-        atMs: 140,
-        attackMs: 300,
-        decayMs: 50,
-        gain: 0.05,
-      },
     ],
   },
   {

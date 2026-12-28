@@ -21,9 +21,7 @@ describe("LightsOffClearAnimation", () => {
   function renderAnimation(active: boolean) {
     render(
       <LightsOffClearAnimation active={active} onComplete={onComplete}>
-        <span data-moonlight="" />
-        <span data-gleam-ms={200} />
-        <span data-gleam-ms={500} />
+        盤面
       </LightsOffClearAnimation>,
     );
   }
@@ -41,15 +39,12 @@ describe("LightsOffClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("月明かりの帯を通し、印を、帯が通る順に光らせること", () => {
+  test("完成したら、光を1本だけ動かすこと", () => {
     renderAnimation(true);
 
-    const [sweep = 0, near = 0, far = 0] = animate.mock.calls.map(
-      ([, timing]) => Number((timing as KeyframeAnimationOptions).delay),
-    );
+    const animated = animate.mock.calls.length;
 
-    expect(near - sweep).toBe(200);
-    expect(far - sweep).toBe(500);
+    expect(animated).toBe(1);
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {

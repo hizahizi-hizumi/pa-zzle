@@ -50,9 +50,6 @@ export function PlayableLightsOff({
         {...screenProps}
         board={play.board}
         lights={play.lights}
-        presses={play.presses}
-        markedCellCount={play.markedCellCount}
-        minimumPressCount={play.minimumPressCount}
         operation={play.operation}
         onPressCell={play.pressCell}
         canRestart={play.canRestart}

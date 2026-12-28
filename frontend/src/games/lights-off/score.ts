@@ -16,9 +16,8 @@ export const LIGHTS_OFF_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
-// 読み違いを1、2回直しても、評価段階が大きく落ちない値にする。
-export const LIGHTS_OFF_REMOVED_MARK_PENALTY = 5;
-export const LIGHTS_OFF_EXTRA_MARK_PENALTY = 5;
+// 押したマスを後で戻すと2手増える。読み違いを1、2回直しても、評価段階が大きく落ちない値にする。
+export const LIGHTS_OFF_EXTRA_MOVE_PENALTY = 3;
 
 export const LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS = 2_000;
@@ -42,10 +41,9 @@ export function getLightsOffScoredWorkload(
   return { minimumPressCount, imaginedPressCount: totalCost };
 }
 
-type LightsOffPlayScoreInput = Pick<
-  LightsOffSessionResult,
-  "elapsedMs" | "markedCellCount" | "removedMarkCount"
-> & { workload: LightsOffScoredWorkload };
+type LightsOffPlayScoreInput = LightsOffSessionResult & {
+  workload: LightsOffScoredWorkload;
+};
 
 export function calculateLightsOffSpeedScoreRule({
   minimumPressCount,
@@ -69,25 +67,24 @@ export function calculateLightsOffTimeDeltaMs({
   );
 }
 
-export function countLightsOffExtraMarks({
-  markedCellCount,
+/** 最少の数より多く押した手数。 */
+export function countLightsOffExtraMoves({
+  moveCount,
   workload,
-}: Pick<LightsOffPlayScoreInput, "markedCellCount" | "workload">): number {
-  return Math.max(0, markedCellCount - workload.minimumPressCount);
+}: Pick<LightsOffPlayScoreInput, "moveCount" | "workload">): number {
+  return moveCount - workload.minimumPressCount;
 }
 
 export function calculateLightsOffPlayScore({
   elapsedMs,
-  markedCellCount,
-  removedMarkCount,
+  moveCount,
   workload,
 }: LightsOffPlayScoreInput): LightsOffPlayScore {
   return sumPlayScore({
     accuracy: subtractWithFloor(
       LIGHTS_OFF_SCORE_MAXIMUMS.accuracy,
-      removedMarkCount * LIGHTS_OFF_REMOVED_MARK_PENALTY +
-        countLightsOffExtraMarks({ markedCellCount, workload }) *
-          LIGHTS_OFF_EXTRA_MARK_PENALTY,
+      countLightsOffExtraMoves({ moveCount, workload }) *
+        LIGHTS_OFF_EXTRA_MOVE_PENALTY,
     ),
     speed: calculateSpeedScore(
       LIGHTS_OFF_SCORE_MAXIMUMS.speed,

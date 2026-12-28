@@ -2,6 +2,7 @@ import {
   createEmptyLightsOffCellFlags,
   type LightsOffBoard,
   type LightsOffCellFlags,
+  listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import {
@@ -9,7 +10,6 @@ import {
   areAllLightsOff,
   listLightsOffAffectedCells,
 } from "@/games/lights-off/puzzle/rules";
-import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import type {
   Tutorial,
   TutorialMessage,
@@ -34,7 +34,8 @@ export type LightsOffTutorialStep = TutorialStep<LightsOffTutorialRuleId> & {
 };
 
 export type LightsOffTutorialBoardState = {
-  presses: LightsOffCellFlags;
+  /** 1回ずつ押すと全部消えるマス。 */
+  remainingPresses: LightsOffCellFlags;
   /** 手を引いている間に押した、手順に無いマス。もう一度押して戻すまで、ほかのマスは押せない。 */
   strayCellIndex: number | null;
 };
@@ -66,13 +67,7 @@ const edgePair = [31, 32] as const;
 
 export const lightsOffTutorialBoard: LightsOffBoard = solution.board;
 
-const noPresses = createEmptyLightsOffCellFlags(lightsOffTutorialBoard);
-
-const initialLights = applyLightsOffPresses(
-  lightsOffTutorialBoard,
-  noPresses,
-  solution.flags,
-);
+const noFlags = createEmptyLightsOffCellFlags(lightsOffTutorialBoard);
 
 function listChangedCells(pressedCells: readonly number[]): number[] {
   return [
@@ -121,24 +116,30 @@ const steps: readonly LightsOffTutorialStep[] = [
 ];
 
 export function getLightsOffTutorialLights({
-  presses,
+  remainingPresses,
 }: LightsOffTutorialBoardState): LightsOffCellFlags {
-  return applyLightsOffPresses(lightsOffTutorialBoard, initialLights, presses);
+  return applyLightsOffPresses(
+    lightsOffTutorialBoard,
+    noFlags,
+    remainingPresses,
+  );
 }
 
 /** 手順で押すマスのうち、まだ押していないマス。 */
 export function listLightsOffTutorialStepCells(
   { cellIndices }: LightsOffTutorialStep,
-  { presses }: LightsOffTutorialBoardState,
+  { remainingPresses }: LightsOffTutorialBoardState,
 ): number[] {
-  return cellIndices.filter((cellIndex) => !presses[cellIndex]);
+  return cellIndices.filter((cellIndex) => remainingPresses[cellIndex]);
 }
 
-function toggleCell(
-  { presses }: LightsOffTutorialBoardState,
-  cellIndex: number,
+function pressCell(
+  { remainingPresses }: LightsOffTutorialBoardState,
+  pressedCellIndex: number,
 ): LightsOffCellFlags {
-  return toggleLightsOffPress(lightsOffTutorialBoard, presses, cellIndex);
+  return remainingPresses.map((remaining, cellIndex) =>
+    cellIndex === pressedCellIndex ? !remaining : remaining,
+  );
 }
 
 function performGuidedPress(
@@ -150,7 +151,7 @@ function performGuidedPress(
     return cellIndex === state.strayCellIndex
       ? {
           state: {
-            presses: toggleCell(state, cellIndex),
+            remainingPresses: pressCell(state, cellIndex),
             strayCellIndex: null,
           },
           outcome: "continued",
@@ -159,7 +160,7 @@ function performGuidedPress(
   }
   if (listLightsOffTutorialStepCells(step, state).includes(cellIndex)) {
     return {
-      state: { ...state, presses: toggleCell(state, cellIndex) },
+      state: { ...state, remainingPresses: pressCell(state, cellIndex) },
       outcome: "stepped",
     };
   }
@@ -167,7 +168,7 @@ function performGuidedPress(
     ? { state, outcome: "ignored" }
     : {
         state: {
-          presses: toggleCell(state, cellIndex),
+          remainingPresses: pressCell(state, cellIndex),
           strayCellIndex: cellIndex,
         },
         outcome: "violated",
@@ -182,7 +183,7 @@ function performLightsOffTutorialAction(
   if (step !== null) {
     return performGuidedPress(step, state, cellIndex);
   }
-  const next = { ...state, presses: toggleCell(state, cellIndex) };
+  const next = { ...state, remainingPresses: pressCell(state, cellIndex) };
   return {
     state: next,
     outcome: areAllLightsOff(getLightsOffTutorialLights(next))
@@ -201,59 +202,36 @@ function describeStrayPress({
   };
 }
 
-/** 手を離した後の盤面で、次に押すマスと、そのマスを決める読み。余分な印、伝えた形、端の形の順に探す。 */
+/** 手を離した後の盤面で、次に押すマスと、そのマスを決める形。端の輪は最後に回す。 */
 export function findLightsOffTutorialHint({
-  presses,
-}: LightsOffTutorialBoardState): LightsOffTutorialHint | null {
-  const extraMark = presses.findIndex(
-    (pressed, cellIndex) => pressed && !solution.flags[cellIndex],
+  remainingPresses,
+}: LightsOffTutorialBoardState): LightsOffTutorialHint {
+  const remaining = listFlaggedLightsOffCells(remainingPresses);
+  const beforeEdge = remaining.filter(
+    (cellIndex) => !edgePair.some((edgeCell) => edgeCell === cellIndex),
   );
-  if (extraMark !== -1) {
+  if (beforeEdge.length === 0 && remaining.length === edgePair.length) {
     return {
-      cellIndices: [extraMark],
-      shapeCellIndices: listChangedCells([extraMark]),
+      cellIndices: edgePair,
+      shapeCellIndices: listChangedCells(edgePair),
       message: {
-        headline: "このマスは押さなくても全部消せます",
-        detail: "もう一度押すと明かりが元に戻って印も消えます",
+        headline: "下の輪も中の2マスを両方押すと消えます",
+        detail: "盤面の端なので輪の下が切れています\nまずどちらかを押します",
       },
     };
   }
-  const guidedCell = [crossCenter, ...adjacentPair].find(
-    (cellIndex) => !presses[cellIndex],
+  const cellIndices = (beforeEdge.length > 0 ? beforeEdge : remaining).slice(
+    0,
+    1,
   );
-  if (guidedCell !== undefined) {
-    return {
-      cellIndices: [guidedCell],
-      shapeCellIndices: listChangedCells([guidedCell]),
-      message: {
-        headline: "印を消したのでまた明かりが点いています",
-        detail: "もう一度押して印を付けます",
-      },
-    };
-  }
-  const [cellIndex, otherCellIndex] = edgePair.filter(
-    (candidate) => !presses[candidate],
-  );
-  if (cellIndex === undefined) {
-    return null;
-  }
-  return otherCellIndex === undefined
-    ? {
-        cellIndices: [cellIndex],
-        shapeCellIndices: listChangedCells([cellIndex]),
-        message: {
-          headline: "残った十字の真ん中を押します",
-          detail: "盤面の端なので十字の下が切れています",
-        },
-      }
-    : {
-        cellIndices: [cellIndex, otherCellIndex],
-        shapeCellIndices: listChangedCells(edgePair),
-        message: {
-          headline: "下の輪も中の2マスを両方押すと消えます",
-          detail: "盤面の端なので輪の下が切れています\nまずどちらかを押します",
-        },
-      };
+  return {
+    cellIndices,
+    shapeCellIndices: listChangedCells(cellIndices),
+    message: {
+      headline: "十字の真ん中を押します",
+      detail: "盤面の端では十字が途中で切れます",
+    },
+  };
 }
 
 export const LIGHTS_OFF_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
@@ -268,7 +246,7 @@ export const lightsOffTutorial: Tutorial<
 > = {
   intro: {
     purpose: "マスを押して\n明かりを全部消すパズルです",
-    goalCaption: "押したマスには印が付きます",
+    goalCaption: "もう一度押すと元に戻ります",
   },
   rules: [
     { id: "toggle", label: "押したマスと上下左右の明かりが変わります" },
@@ -289,8 +267,8 @@ export const lightsOffTutorial: Tutorial<
       detail: `プレイ中の盤面では十字の真ん中を押すとは限りません\n${howToPlayGuide}`,
     },
   },
-  start: () => ({ presses: noPresses, strayCellIndex: null }),
-  goal: () => ({ presses: solution.flags, strayCellIndex: null }),
+  start: () => ({ remainingPresses: solution.flags, strayCellIndex: null }),
+  goal: () => ({ remainingPresses: noFlags, strayCellIndex: null }),
   perform: performLightsOffTutorialAction,
   describeViolation: describeStrayPress,
 };

@@ -1,18 +1,17 @@
-import {
-  isLightsOffPressableCell,
-  type LightsOffBoard,
-  type LightsOffCellFlags,
+import type {
+  LightsOffBoard,
+  LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
+import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 
-/** `presses` は、奇数回押したマス。押せないマスでは、渡された `presses` をそのまま返す。 */
-export function toggleLightsOffPress(
+/** 押せないマスでは、渡された `lights` をそのまま返す。 */
+export function pressLightsOffCell(
   board: LightsOffBoard,
-  presses: LightsOffCellFlags,
+  lights: LightsOffCellFlags,
   cellIndex: number,
 ): LightsOffCellFlags {
-  return isLightsOffPressableCell(board, cellIndex)
-    ? presses.map((pressed, index) =>
-        index === cellIndex ? !pressed : pressed,
-      )
-    : presses;
+  const affectedCells = listLightsOffAffectedCells(board, cellIndex);
+  return affectedCells.length === 0
+    ? lights
+    : lights.map((lit, index) => lit !== affectedCells.includes(index));
 }

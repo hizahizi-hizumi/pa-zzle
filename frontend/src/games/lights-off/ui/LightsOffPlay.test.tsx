@@ -14,14 +14,10 @@ import type { GameProgress } from "@/games/play";
 
 const { board, flags: lights } = parseLightsOffGrid(["-#-", "###", "-#-"]);
 const noFlags = lights.map(() => false);
-const presses = parseLightsOffGrid(["---", "-#-", "---"]).flags;
 const result = createLightsOffResult(
   {
     elapsedMs: 80_000,
-    pressCount: 12,
-    markedCellCount: 8,
-    removedMarkCount: 1,
-    restartCount: 1,
+    moveCount: 8,
   },
   { minimumPressCount: 6, imaginedPressCount: 8 },
 );
@@ -49,12 +45,9 @@ describe("LightsOffPlay", () => {
         progress={progress}
         board={board}
         lights={playing ? lights : noFlags}
-        presses={playing ? noFlags : presses}
-        markedCellCount={7}
-        minimumPressCount={6}
         elapsedMs={65_000}
         canRestart
-        operation={playing ? null : { id: 1, cellIndex: 4, marked: true }}
+        operation={playing ? null : { id: 1, cellIndex: 4 }}
         result={playing ? null : result}
         recordFeedback={{ kind: "none" }}
         {...callbacks}
@@ -79,16 +72,12 @@ describe("LightsOffPlay", () => {
       renderPlay("playing");
     });
 
-    test("ゲーム名と、印の付いたマスの数・最少の数・経過時間を見出しに出すこと", () => {
-      const heading = screen.getByRole("heading", { name: "消灯パズル" });
-      const markedCells = screen.getByText("印のマス").parentElement;
-      const minimum = screen.getByText("6マスで消える");
-      const elapsedTime = screen.getByText("時間").parentElement;
+    test("ゲーム名と経過時間だけを見出しに出すこと", () => {
+      const summary = screen.getByRole("heading", {
+        name: "消灯パズル",
+      }).parentElement;
 
-      expect(heading).toBeTruthy();
-      expect(markedCells?.textContent).toBe("印のマス7");
-      expect(minimum).toBeTruthy();
-      expect(elapsedTime?.textContent).toBe("時間01:05");
+      expect(summary?.textContent).toBe("消灯パズル時間01:05");
     });
 
     test("押したマスを知らせること", () => {
@@ -146,31 +135,30 @@ describe("LightsOffPlay", () => {
       renderPlay("result");
     });
 
-    test("スコアと時間と、減点になった後から消した印・余分な印の数を表示すること", () => {
-      const score = screen.getByText("82点（100点満点）");
+    test("スコアと時間と、最短との差を添えた手数を表示すること", () => {
+      const score = screen.getByText("91点（100点満点）");
       const elapsedTime = screen.getByText("01:20");
-      const removedMarks = screen.getByText("後から消した印").parentElement;
-      const extraMarks = screen.getByText("余分な印").parentElement;
+      const moveCount = screen.getByText("8手");
+      const moveDelta = screen.getByText(/\+2手/);
 
       expect(score).toBeTruthy();
       expect(elapsedTime).toBeTruthy();
-      expect(removedMarks?.textContent).toContain("1個");
-      expect(extraMarks?.textContent).toContain("2個");
+      expect(moveCount).toBeTruthy();
+      expect(moveDelta).toBeTruthy();
     });
 
-    test("採点内訳に、正確さ・速さと、減点になった後から消した印・余分な印の数と、最少を出すこと", () => {
+    test("採点内訳に、正確さ・速さ・基準時間・手数・最短手数を出すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(45 \/ 60|37 \/ 40|1個|2個|6マス)$/,
+        /^(54 \/ 60|37 \/ 40|8手|6手)$/,
       );
 
       expect(values.map(({ textContent }) => textContent)).toEqual([
-        "45 / 60",
+        "54 / 60",
         "37 / 40",
-        "1個",
-        "2個",
-        "6マス",
+        "8手",
+        "6手",
       ]);
     });
   });

@@ -6,7 +6,6 @@ import {
   useLightsOffPlay,
 } from "@/games/lights-off/play/use-lights-off-play";
 import type { LightsOffPooledProblem } from "@/games/lights-off/problem/problem-pool";
-import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import {
   createLightsOffSession,
@@ -33,8 +32,8 @@ const pooledProblem: LightsOffPooledProblem = {
 };
 const problemId = createProblemId(pooledProblem.identity);
 const initialSession = createLightsOffSession(pooledProblem.problem, 1_000);
-const markedSession = pressLightsOffSessionCell(initialSession, 0, 2_000);
-const clearedSession = pressLightsOffSessionCell(markedSession, 8, 3_000);
+const pressedSession = pressLightsOffSessionCell(initialSession, 0, 2_000);
+const clearedSession = pressLightsOffSessionCell(pressedSession, 8, 3_000);
 
 const { createPlayState } = _private;
 
@@ -68,24 +67,19 @@ describe("useLightsOffPlay", () => {
       ));
     });
 
-    test("始めの明かりと最少の数を渡し、盤面を戻せないこと", () => {
-      const { lights, markedCellCount, minimumPressCount, canRestart } =
-        result.current;
+    test("始めの明かりを渡し、盤面を戻せないこと", () => {
+      const { lights, canRestart } = result.current;
 
       expect(lights).toEqual(initialLights);
-      expect(markedCellCount).toBe(0);
-      expect(minimumPressCount).toBe(2);
       expect(canRestart).toBe(false);
     });
 
-    test("マスを押すと、印の付いたことを知らせ、押したマスを数えること", () => {
+    test("マスを押すと、押したマスを知らせ、明かりを変えること", () => {
       act(() => result.current.pressCell(0));
-      const { presses, markedCellCount, operation, canRestart } =
-        result.current;
+      const { lights, operation, canRestart } = result.current;
 
-      expect(listFlaggedLightsOffCells(presses)).toEqual([0]);
-      expect(markedCellCount).toBe(1);
-      expect(operation).toMatchObject({ cellIndex: 0, marked: true });
+      expect(lights).toEqual(pressedSession.puzzleState);
+      expect(operation).toMatchObject({ cellIndex: 0 });
       expect(canRestart).toBe(true);
     });
 
@@ -94,12 +88,11 @@ describe("useLightsOffPlay", () => {
         result.current.pressCell(0);
         result.current.pressCell(0);
       });
-      const { lights, markedCellCount, operation, session } = result.current;
+      const { lights, operation, session } = result.current;
 
       expect(lights).toEqual(initialLights);
-      expect(markedCellCount).toBe(0);
-      expect(operation).toMatchObject({ cellIndex: 0, marked: false });
-      expect(session.pressCount).toBe(2);
+      expect(operation).toMatchObject({ cellIndex: 0 });
+      expect(session.moveCount).toBe(0);
     });
 
     test("穴を押しても、何も知らせないこと", () => {
@@ -107,20 +100,19 @@ describe("useLightsOffPlay", () => {
       const { operation, session } = result.current;
 
       expect(operation).toBeNull();
-      expect(session.pressCount).toBe(0);
+      expect(session.moveCount).toBe(0);
     });
   });
 
-  describe("印が1つ付いた盤面の場合", () => {
+  describe("1マス押した盤面の場合", () => {
     const lastOperation: LightsOffOperation = {
       id: 0,
       cellIndex: 0,
-      marked: true,
     };
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(markedSession, lastOperation);
+      result = renderRestoredPlay(pressedSession, lastOperation);
     });
 
     test("開き直して最初の操作の知らせに、開き直す前の知らせと別の番号を付けること", () => {
@@ -133,12 +125,11 @@ describe("useLightsOffPlay", () => {
 
     test("盤面を戻すと、始めの盤に戻して操作の知らせを消すこと", () => {
       act(() => result.current.restart());
-      const { lights, markedCellCount, operation, session } = result.current;
+      const { lights, operation, session } = result.current;
 
       expect(lights).toEqual(initialLights);
-      expect(markedCellCount).toBe(0);
       expect(operation).toBeNull();
-      expect(session.restartCount).toBe(1);
+      expect(session.moveCount).toBe(1);
     });
 
     test("最後の明かりを消すと、完成演出へ進み、問題の最少の数で結果を作ること", () => {
@@ -154,9 +145,9 @@ describe("useLightsOffPlay", () => {
       expect(progress).toBe("clearing");
       expect(operation).toMatchObject({ cellIndex: 8 });
       expect(playResult).toMatchObject({
-        markedCellCount: 2,
+        moveCount: 2,
         workload: { minimumPressCount: 2, imaginedPressCount: 2 },
-        extraMarkCount: 0,
+        moveDelta: 0,
       });
     });
   });
@@ -172,7 +163,7 @@ describe("useLightsOffPlay", () => {
       act(() => result.current.pressCell(1));
       const { session } = result.current;
 
-      expect(session.pressCount).toBe(2);
+      expect(session.moveCount).toBe(2);
     });
 
     test("同じ問題を新しいプレイとして始め直せること", () => {
@@ -181,7 +172,7 @@ describe("useLightsOffPlay", () => {
 
       expect(lights).toEqual(initialLights);
       expect(progress).toBe("playing");
-      expect(session.pressCount).toBe(0);
+      expect(session.moveCount).toBe(0);
     });
   });
 });

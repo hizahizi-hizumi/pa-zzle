@@ -2,45 +2,25 @@ import {
   assertLightsOffProblem,
   type LightsOffProblem,
 } from "@/games/lights-off/problem/problem";
-import {
-  createEmptyLightsOffCellFlags,
-  type LightsOffCellFlags,
-  listFlaggedLightsOffCells,
-} from "@/games/lights-off/puzzle/board";
-import {
-  applyLightsOffPresses,
-  areAllLightsOff,
-} from "@/games/lights-off/puzzle/rules";
-import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
+import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
+import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
+import { pressLightsOffCell } from "@/games/lights-off/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-type LightsOffLastPress = {
-  cellIndex: number;
-  /** このマスを続けて押し始める前から、印が付いていたか。 */
-  startedMarked: boolean;
-};
-
-/** `puzzleState` は、奇数回押したマス。盤には印で見せる。 */
+/** `puzzleState` は、今の明かり。 */
 export type LightsOffSession = GameSession<
   LightsOffProblem,
   LightsOffCellFlags
 > & {
-  pressCount: number;
-  /**
-   * ほかのマスを押した後に消した印と、盤面を戻して消えた印の数。続けて同じマスを押している間に付けて消した印は数えず、消して
-   * 付け直した印は数から外す。
-   */
-  removedMarkCount: number;
-  restartCount: number;
-  lastPress: LightsOffLastPress | null;
+  /** 続けて同じマスを2回押した手は、押し間違いの直しか様子見なので数えない。盤面を戻しても引き継ぐ。 */
+  moveCount: number;
+  /** 続けてもう一度押したら、数えた手を取り消すマス。 */
+  cancellableCellIndex: number | null;
 };
 
 export type LightsOffSessionResult = {
   elapsedMs: number;
-  pressCount: number;
-  markedCellCount: number;
-  removedMarkCount: number;
-  restartCount: number;
+  moveCount: number;
 };
 
 export function createLightsOffSession(
@@ -52,42 +32,12 @@ export function createLightsOffSession(
   return {
     status: "playing",
     problem,
-    puzzleState: createEmptyLightsOffCellFlags(problem.board),
+    puzzleState: problem.initialLights,
     startedAt,
     clearedAt: null,
-    pressCount: 0,
-    removedMarkCount: 0,
-    restartCount: 0,
-    lastPress: null,
+    moveCount: 0,
+    cancellableCellIndex: null,
   };
-}
-
-export function getLightsOffSessionLights({
-  problem,
-  puzzleState,
-}: LightsOffSession): LightsOffCellFlags {
-  return applyLightsOffPresses(
-    problem.board,
-    problem.initialLights,
-    puzzleState,
-  );
-}
-
-export function countLightsOffSessionMarkedCells({
-  puzzleState,
-}: LightsOffSession): number {
-  return listFlaggedLightsOffCells(puzzleState).length;
-}
-
-/** 続けて押し始める前から付いていた印を、消したら1つ増やし、付け直したら1つ戻す。 */
-function getRemovedMarkCountChange(
-  { startedMarked }: LightsOffLastPress,
-  marked: boolean,
-): number {
-  if (!startedMarked) {
-    return 0;
-  }
-  return marked ? -1 : 1;
 }
 
 export function pressLightsOffSessionCell(
@@ -99,70 +49,57 @@ export function pressLightsOffSessionCell(
     return session;
   }
 
-  const presses = toggleLightsOffPress(
+  const lights = pressLightsOffCell(
     session.problem.board,
     session.puzzleState,
     cellIndex,
   );
-  if (presses === session.puzzleState) {
+  if (lights === session.puzzleState) {
     return session;
   }
 
-  const lastPress =
-    session.lastPress?.cellIndex === cellIndex
-      ? session.lastPress
-      : { cellIndex, startedMarked: session.puzzleState[cellIndex] === true };
+  const cancelled = cellIndex === session.cancellableCellIndex;
   const pressed: LightsOffSession = {
     ...session,
-    puzzleState: presses,
-    pressCount: session.pressCount + 1,
-    removedMarkCount:
-      session.removedMarkCount +
-      getRemovedMarkCountChange(lastPress, presses[cellIndex] === true),
-    lastPress,
+    puzzleState: lights,
+    moveCount: session.moveCount + (cancelled ? -1 : 1),
+    cancellableCellIndex: cancelled ? null : cellIndex,
   };
-  return areAllLightsOff(getLightsOffSessionLights(pressed))
+  return areAllLightsOff(lights)
     ? { ...pressed, status: "cleared", clearedAt: pressedAt }
     : pressed;
 }
 
-export function canRestartLightsOffSession(session: LightsOffSession): boolean {
+export function canRestartLightsOffSession({
+  status,
+  problem,
+  puzzleState,
+}: LightsOffSession): boolean {
   return (
-    session.status === "playing" &&
-    countLightsOffSessionMarkedCells(session) > 0
+    status === "playing" &&
+    puzzleState.some(
+      (lit, cellIndex) => lit !== problem.initialLights[cellIndex],
+    )
   );
 }
 
 export function restartLightsOffSession(
   session: LightsOffSession,
 ): LightsOffSession {
-  if (!canRestartLightsOffSession(session)) {
-    return session;
-  }
-
-  return {
-    ...session,
-    puzzleState: createEmptyLightsOffCellFlags(session.problem.board),
-    removedMarkCount:
-      session.removedMarkCount + countLightsOffSessionMarkedCells(session),
-    restartCount: session.restartCount + 1,
-    lastPress: null,
-  };
+  return canRestartLightsOffSession(session)
+    ? {
+        ...session,
+        puzzleState: session.problem.initialLights,
+        cancellableCellIndex: null,
+      }
+    : session;
 }
 
 export function getLightsOffSessionResult(
   session: LightsOffSession,
 ): LightsOffSessionResult | null {
   const elapsedMs = getClearedSessionElapsedMs(session);
-  if (elapsedMs === null) {
-    return null;
-  }
-
-  return {
-    elapsedMs,
-    pressCount: session.pressCount,
-    markedCellCount: countLightsOffSessionMarkedCells(session),
-    removedMarkCount: session.removedMarkCount,
-    restartCount: session.restartCount,
-  };
+  return elapsedMs === null
+    ? null
+    : { elapsedMs, moveCount: session.moveCount };
 }

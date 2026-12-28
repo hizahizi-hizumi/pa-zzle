@@ -8,7 +8,6 @@ import {
   areAllLightsOff,
   listLightsOffAffectedCells,
 } from "@/games/lights-off/puzzle/rules";
-import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import {
   createProblemSeededRandom,
   shuffleProblemValues,
@@ -19,10 +18,7 @@ const holeCellIndex = 5;
 const noPresses = createEmptyLightsOffCellFlags(board);
 
 function pressAll(cellIndices: readonly number[]): LightsOffCellFlags {
-  return cellIndices.reduce<LightsOffCellFlags>(
-    (presses, cellIndex) => toggleLightsOffPress(board, presses, cellIndex),
-    noPresses,
-  );
+  return noPresses.map((_, cellIndex) => cellIndices.includes(cellIndex));
 }
 
 describe("listLightsOffAffectedCells", () => {

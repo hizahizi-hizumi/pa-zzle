@@ -52,12 +52,14 @@ describe("PlayableLightsOff", () => {
       expect(cells).toHaveLength(size * size - holeCount);
     });
 
-    test("マスを押すと、見出しの、印の付いたマスの数が増えること", () => {
-      fireEvent.click(screen.getByRole("button", { name: /^1行1列 / }));
+    test("マスを押すと、そのマスの明かりが入れ替わること", () => {
+      const cell = screen.getByRole("button", { name: /^1行1列 / });
+      const before = cell.getAttribute("aria-label");
+      fireEvent.click(cell);
 
-      const markedCells = screen.getByText("印のマス").parentElement;
+      const after = cell.getAttribute("aria-label");
 
-      expect(markedCells?.textContent).toBe("印のマス1");
+      expect(after).not.toBe(before);
     });
   });
 

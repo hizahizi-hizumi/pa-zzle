@@ -10,7 +10,6 @@ import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 
 const { board, flags: lights } = parseLightsOffGrid(["##-", "#.-", "---"]);
-const presses = parseLightsOffGrid(["-#-", "-.-", "--#"]).flags;
 
 afterEach(cleanup);
 
@@ -33,27 +32,26 @@ describe("LightsOffBoard", () => {
         <LightsOffBoard
           board={board}
           lights={lights}
-          presses={presses}
           interactionDisabled={false}
           onPressCell={onPressCell}
         />,
       );
     });
 
-    test("穴を除いたマスだけをボタンにし、位置・明かり・印を名前で伝えること", () => {
+    test("穴を除いたマスだけをボタンにし、位置と明かりを名前で伝えること", () => {
       const names = within(screen.getByRole("group"))
         .getAllByRole("button")
         .map((cell) => cell.getAttribute("aria-label"));
 
       expect(names).toEqual([
         "1行1列 点灯",
-        "1行2列 点灯 印",
+        "1行2列 点灯",
         "1行3列 消灯",
         "2行1列 点灯",
         "2行3列 消灯",
         "3行1列 消灯",
         "3行2列 消灯",
-        "3行3列 消灯 印",
+        "3行3列 消灯",
       ]);
     });
 
@@ -78,7 +76,7 @@ describe("LightsOffBoard", () => {
 
     test("矢印キーで、穴を飛び越えて隣のマスへフォーカスを移すこと", () => {
       fireEvent.keyDown(getCell("1行1列 点灯"), { key: "ArrowRight" });
-      fireEvent.keyDown(getCell("1行2列 点灯 印"), { key: "ArrowDown" });
+      fireEvent.keyDown(getCell("1行2列 点灯"), { key: "ArrowDown" });
 
       const focusedName = document.activeElement?.getAttribute("aria-label");
 
@@ -106,7 +104,6 @@ describe("LightsOffBoard", () => {
         <LightsOffBoard
           board={board}
           lights={lights}
-          presses={presses}
           interactionDisabled
           onPressCell={onPressCell}
         />,
@@ -142,27 +139,18 @@ describe("LightsOffBoard", () => {
         <LightsOffBoard
           board={board}
           lights={lights}
-          presses={presses}
-          operation={{ id, cellIndex, marked: true }}
+          operation={{ id, cellIndex }}
           interactionDisabled={false}
           onPressCell={onPressCell}
         />
       );
     }
 
-    /** 動かした窓の明かりを、マスの名前と、動き出すまでの時間で返す。 */
+    /** 明かりを動かしたマスの名前。 */
     function listSpreads() {
-      return animate.mock.calls.flatMap(([, timing], index) => {
-        const element = animate.mock.contexts[index] as Element;
-        return element.matches("[data-light]")
-          ? [
-              [
-                element.closest("button")?.getAttribute("aria-label"),
-                Number((timing as KeyframeAnimationOptions).delay) > 0,
-              ],
-            ]
-          : [];
-      });
+      return animate.mock.contexts.map((element) =>
+        (element as Element).closest("button")?.getAttribute("aria-label"),
+      );
     }
 
     describe("動かす設定の場合", () => {
@@ -178,19 +166,15 @@ describe("LightsOffBoard", () => {
         expect(spreads).toEqual([]);
       });
 
-      test("押した窓をすぐ、上下左右の窓を遅れて動かし、ほかの窓と穴は動かさないこと", () => {
+      test("押したマスと上下左右の明かりを動かし、ほかのマスと穴は動かさないこと", () => {
         rerender(renderOperation(2, 1));
 
         const spreads = listSpreads();
 
-        expect(spreads).toEqual([
-          ["1行2列 点灯 印", false],
-          ["1行1列 点灯", true],
-          ["1行3列 消灯", true],
-        ]);
+        expect(spreads).toEqual(["1行2列 点灯", "1行1列 点灯", "1行3列 消灯"]);
       });
 
-      test("続けて押すと、同じ窓の前の動きを止めてから動かすこと", () => {
+      test("続けて押すと、同じマスの前の動きを止めてから動かすこと", () => {
         rerender(renderOperation(2, 1));
         rerender(renderOperation(3, 2));
 
