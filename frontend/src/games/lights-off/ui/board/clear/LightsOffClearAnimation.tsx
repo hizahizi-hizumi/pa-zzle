@@ -55,7 +55,7 @@ function animateMoonlight(container: HTMLElement): Animation[] {
   return [...sweeps, ...gleams];
 }
 
-/** 暗くなった窓を月明かりの帯が1回横切り、通った窓の点を白く光らせてから、結果へ進める。 */
+/** 暗くなった窓を月明かりの帯が1回横切り、通った窓の印を白く光らせてから、結果へ進める。 */
 export function LightsOffClearAnimation({
   active,
   onComplete,

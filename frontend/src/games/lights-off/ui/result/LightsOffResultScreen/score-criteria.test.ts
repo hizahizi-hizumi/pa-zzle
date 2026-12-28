@@ -13,15 +13,15 @@ describe("getLightsOffScoreCriteria", () => {
     6,
   );
 
-  test("正確さは、後から消した点と余分な点だけを減点し、すぐ消した点を数えないと言うこと", () => {
+  test("正確さは、後から消した印と余分な印だけを減点し、すぐ消した印を数えないと言うこと", () => {
     const [accuracy] = getLightsOffScoreCriteria(result);
 
     expect(accuracy?.description).toContain(
-      "60点から、後から消した点1個につき5点、余分な点1個につき5点を減らす。",
+      "60点から、後から消した印1個につき5点、余分な印1個につき5点を減らす。",
     );
-    expect(accuracy?.description).toContain("付けた点をすぐ消せば数えない。");
+    expect(accuracy?.description).toContain("付けた印をすぐ消せば数えない。");
     expect(accuracy?.description).toContain(
-      "消し終えた盤面の点が最少の6マスより多い分",
+      "消し終えた盤面の印が最少の6マスより多い分",
     );
   });
 

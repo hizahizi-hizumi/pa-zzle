@@ -75,7 +75,7 @@ describe("findLightsOffTutorialHintCell", () => {
   const cases = [
     ["答えのマスが残る盤では、そのマス", released, solutionCells.at(-1)],
     [
-      "答えに無いマスを押した盤では、点を消すマス",
+      "答えに無いマスを押した盤では、印を消すマス",
       pressCells(released, [0]),
       0,
     ],

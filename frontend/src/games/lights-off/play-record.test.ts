@@ -87,8 +87,8 @@ describe("isLightsOffPlayRecord", () => {
       "問題の identity の欠落",
       { ...record, payload: { ...record.payload, problemIdentity: null } },
     ],
-    ["最少の数より少ない点", withPerformance({ markedCellCount: 5 })],
-    ["押した回数より多い点", withPerformance({ pressCount: 8 })],
+    ["最少の数より少ない印", withPerformance({ markedCellCount: 5 })],
+    ["押した回数より多い印", withPerformance({ pressCount: 8 })],
     ["最少の数の欠落", withPerformance({ minimumPressCount: null })],
   ];
 

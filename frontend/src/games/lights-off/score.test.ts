@@ -25,9 +25,9 @@ describe("LIGHTS_OFF_SCORE_MAXIMUMS", () => {
 
 describe("calculateLightsOffPlayScore", () => {
   const cases = [
-    ["点を消さず、余分も無く、基準時間ちょうど", {}, 60, 40],
-    ["後から点を2つ消した", { removedMarkCount: 2 }, 50, 40],
-    ["余分な点が3つ残った", { markedCellCount: 9 }, 45, 40],
+    ["印を消さず、余分も無く、基準時間ちょうど", {}, 60, 40],
+    ["後から印を2つ消した", { removedMarkCount: 2 }, 50, 40],
+    ["余分な印が3つ残った", { markedCellCount: 9 }, 45, 40],
     ["減点が満点を超えた", { removedMarkCount: 13 }, 0, 40],
     ["基準時間の2倍かかった", { elapsedMs: 140_000 }, 60, 20],
     ["基準時間の3倍かかった", { elapsedMs: 210_000 }, 60, 0],

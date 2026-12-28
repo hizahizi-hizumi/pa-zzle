@@ -107,7 +107,7 @@ describe("LightsOffTutorial", () => {
       const solvedCell = getCell(6).getAttribute("aria-label");
 
       expect(purpose).not.toBeNull();
-      expect(solvedCell).toBe("2行2列 消灯 点");
+      expect(solvedCell).toBe("2行2列 消灯 印");
     });
 
     test("はじめるを押すと、始めの盤と最初の一言に替え、押すマスを指すこと", () => {

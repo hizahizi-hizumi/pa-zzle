@@ -54,7 +54,7 @@ export function LightsOffCell({
       aria-label={[
         `${position.row + 1}行${position.column + 1}列`,
         lit ? "点灯" : "消灯",
-        ...(marked ? ["点"] : []),
+        ...(marked ? ["印"] : []),
       ].join(" ")}
       disabled={disabled}
       tabIndex={focusable ? 0 : -1}

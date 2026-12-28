@@ -77,7 +77,7 @@ describe("useLightsOffPlay", () => {
       expect(canRestart).toBe(false);
     });
 
-    test("マスを押すと、点の付いたことを知らせ、押したマスを数えること", () => {
+    test("マスを押すと、印の付いたことを知らせ、押したマスを数えること", () => {
       act(() => result.current.pressCell(0));
       const { presses, markedCellCount, operation, canRestart } =
         result.current;
@@ -110,7 +110,7 @@ describe("useLightsOffPlay", () => {
     });
   });
 
-  describe("点が1つ付いた盤面の場合", () => {
+  describe("印が1つ付いた盤面の場合", () => {
     const lastOperation: LightsOffOperation = {
       id: 0,
       cellIndex: 0,

@@ -41,7 +41,7 @@ describe("LightsOffClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("月明かりの帯を通し、点を、帯が通る順に光らせること", () => {
+  test("月明かりの帯を通し、印を、帯が通る順に光らせること", () => {
     renderAnimation(true);
 
     const [sweep = 0, near = 0, far = 0] = animate.mock.calls.map(

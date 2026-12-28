@@ -30,16 +30,16 @@ describe("GoalPlayback", () => {
     });
 
     test("始めの盤から、間を置いて1マスずつ押し、最後に明かりを全部消すこと", () => {
-      const markCounts = [countCells(" 点")];
+      const markCounts = [countCells("灯 印")];
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
-      markCounts.push(countCells("灯 点"));
+      markCounts.push(countCells("灯 印"));
       for (let pressed = 2; pressed < goalFigures.length; pressed += 1) {
         act(() => {
           vi.advanceTimersByTime(GOAL_PRESS_INTERVAL_MS);
         });
-        markCounts.push(countCells("灯 点"));
+        markCounts.push(countCells("灯 印"));
       }
 
       const litCount = countCells("点灯");
@@ -63,7 +63,7 @@ describe("GoalPlayback", () => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
 
-      const markCount = countCells("灯 点");
+      const markCount = countCells("灯 印");
       const litCount = countCells("点灯");
 
       expect(markCount).toBe(goalFigures.length - 1);

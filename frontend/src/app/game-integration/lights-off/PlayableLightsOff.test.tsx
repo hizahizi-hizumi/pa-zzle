@@ -41,12 +41,12 @@ describe("PlayableLightsOff", () => {
       expect(cells).toHaveLength(32);
     });
 
-    test("マスを押すと、見出しの押したマスの数が増えること", () => {
+    test("マスを押すと、見出しの、印の付いたマスの数が増えること", () => {
       fireEvent.click(screen.getByRole("button", { name: "1行6列 消灯" }));
 
-      const markedCells = screen.getByText("押したマス").parentElement;
+      const markedCells = screen.getByText("印のマス").parentElement;
 
-      expect(markedCells?.textContent).toBe("押したマス1");
+      expect(markedCells?.textContent).toBe("印のマス1");
     });
   });
 

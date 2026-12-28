@@ -40,20 +40,20 @@ describe("LightsOffBoard", () => {
       );
     });
 
-    test("穴を除いたマスだけをボタンにし、位置・明かり・点を名前で伝えること", () => {
+    test("穴を除いたマスだけをボタンにし、位置・明かり・印を名前で伝えること", () => {
       const names = within(screen.getByRole("group"))
         .getAllByRole("button")
         .map((cell) => cell.getAttribute("aria-label"));
 
       expect(names).toEqual([
         "1行1列 点灯",
-        "1行2列 点灯 点",
+        "1行2列 点灯 印",
         "1行3列 消灯",
         "2行1列 点灯",
         "2行3列 消灯",
         "3行1列 消灯",
         "3行2列 消灯",
-        "3行3列 消灯 点",
+        "3行3列 消灯 印",
       ]);
     });
 
@@ -78,7 +78,7 @@ describe("LightsOffBoard", () => {
 
     test("矢印キーで、穴を飛び越えて隣のマスへフォーカスを移すこと", () => {
       fireEvent.keyDown(getCell("1行1列 点灯"), { key: "ArrowRight" });
-      fireEvent.keyDown(getCell("1行2列 点灯 点"), { key: "ArrowDown" });
+      fireEvent.keyDown(getCell("1行2列 点灯 印"), { key: "ArrowDown" });
 
       const focusedName = document.activeElement?.getAttribute("aria-label");
 
@@ -178,7 +178,7 @@ describe("LightsOffBoard", () => {
       const spreads = listSpreads();
 
       expect(spreads).toEqual([
-        ["1行2列 点灯 点", false],
+        ["1行2列 点灯 印", false],
         ["1行1列 点灯", true],
         ["1行3列 消灯", true],
       ]);

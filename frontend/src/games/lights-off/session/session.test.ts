@@ -35,7 +35,7 @@ function pressCells(
 const cleared = pressCells(initial, [0, 8]);
 
 describe("pressLightsOffSessionCell", () => {
-  test("押したマスに点を付け、そのマスと上下左右の明かりを入れ替え、押した回数を数えること", () => {
+  test("押したマスに印を付け、そのマスと上下左右の明かりを入れ替え、押した回数を数えること", () => {
     const pressed = pressLightsOffSessionCell(initial, 1, 2_000);
     const lights = getLightsOffSessionLights(pressed);
 
@@ -65,15 +65,15 @@ describe("pressLightsOffSessionCell", () => {
   });
 
   const removedMarkCases = [
-    ["点を付けたまま", [1, 2], 0],
-    ["付けた点をすぐ消した", [1, 1], 0],
-    ["ほかのマスを押してから点を消した", [1, 2, 1], 1],
-    ["ほかのマスを押して戻してから点を消した", [1, 2, 2, 1], 1],
-    ["消した点を付け直した", [1, 2, 1, 1], 1],
+    ["印を付けたまま", [1, 2], 0],
+    ["付けた印をすぐ消した", [1, 1], 0],
+    ["ほかのマスを押してから印を消した", [1, 2, 1], 1],
+    ["ほかのマスを押して戻してから印を消した", [1, 2, 2, 1], 1],
+    ["消した印を付け直した", [1, 2, 1, 1], 1],
   ] as const;
 
   test.each(removedMarkCases)(
-    "%sとき、後から消した点を数えること",
+    "%sとき、後から消した印を数えること",
     (_, cellIndices, expected) => {
       const pressed = pressCells(initial, cellIndices);
 
@@ -109,7 +109,7 @@ describe("pressLightsOffSessionCell", () => {
 });
 
 describe("restartLightsOffSession", () => {
-  test("始めの盤に戻し、時刻と押した回数を残し、最後に付けた点のほかを、後から消した点に数えること", () => {
+  test("始めの盤に戻し、時刻と押した回数を残し、最後に付けた印のほかを、後から消した印に数えること", () => {
     const restarted = restartLightsOffSession(pressCells(initial, [1, 2, 3]));
 
     expect(getLightsOffSessionLights(restarted)).toEqual(initialLights);
@@ -124,7 +124,7 @@ describe("restartLightsOffSession", () => {
 
   const unrestartableSessions = [
     ["まだ押していない", initial],
-    ["押して戻し、点が無い", pressCells(initial, [1, 1])],
+    ["押して戻し、印が無い", pressCells(initial, [1, 1])],
     ["クリアした", cleared],
   ] as const;
 

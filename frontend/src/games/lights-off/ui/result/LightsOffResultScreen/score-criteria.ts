@@ -39,8 +39,8 @@ export function getLightsOffScoreCriteria(
           },
         ],
         [
-          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、点を付けてほかのマスを押した後に消えた点の数。${formatOperationName("restart")}で消えた点も数える。付けた点をすぐ消せば数えない。`,
-          `${LIGHTS_OFF_EXTRA_MARK_LABEL}は、消し終えた盤面の点が最少の${result.minimumPressCount}マスより多い分。`,
+          `${LIGHTS_OFF_REMOVED_MARK_LABEL}は、印を付けてほかのマスを押した後に消えた印の数。${formatOperationName("restart")}で消えた印も数える。付けた印をすぐ消せば数えない。`,
+          `${LIGHTS_OFF_EXTRA_MARK_LABEL}は、消し終えた盤面の印が最少の${result.minimumPressCount}マスより多い分。`,
           `${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),

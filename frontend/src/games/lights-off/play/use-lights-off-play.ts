@@ -43,7 +43,7 @@ import {
 export type LightsOffOperation = {
   id: number;
   cellIndex: number;
-  /** 押して点が付いたか。`false` なら消えた。 */
+  /** 押して印が付いたか。`false` なら消えた。 */
   marked: boolean;
 };
 

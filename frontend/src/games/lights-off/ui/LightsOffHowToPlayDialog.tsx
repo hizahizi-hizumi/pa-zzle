@@ -96,7 +96,7 @@ export function LightsOffHowToPlayDialog({
         <>
           <HowToPlaySection
             title="マスの押し方"
-            lead="押したマスには/点が/付きます。/もう一度/押すと/点が/消えて/押す前に/戻ります。/画面の上の/「6マスで消える」は/いちばん/少ない数で/全部/消せる/マスの数です。"
+            lead="押したマスには/印が/付きます。/もう一度/押すと/印が/消えて/押す前に/戻ります。/画面の上の/「6マスで消える」は/いちばん/少ない数で/全部/消せる/マスの数です。"
           />
           <HowToPlaySection title="やり直し">
             <HowToPlayMenuOperations operations={menuOperations} />
@@ -117,12 +117,12 @@ export function LightsOffHowToPlayDialog({
             <HowToPlayScoreRow
               measure={LIGHTS_OFF_REMOVED_MARK_LABEL}
               deduction={`1個 −${LIGHTS_OFF_REMOVED_MARK_PENALTY}点`}
-              text="点を/付けて/ほかのマスを/押した後に/消えた/点を/数えます。/「盤面を/戻す」で/消えた/点も/数えます。/付けて/すぐ/消した点は/数えません。"
+              text="印を/付けて/ほかのマスを/押した後に/消えた/印を/数えます。/「盤面を/戻す」で/消えた/印も/数えます。/付けて/すぐ/消した印は/数えません。"
             />
             <HowToPlayScoreRow
               measure={LIGHTS_OFF_EXTRA_MARK_LABEL}
               deduction={`1個 −${LIGHTS_OFF_EXTRA_MARK_PENALTY}点`}
-              text="消し終えたとき/最少の数より/多い点を/数えます。"
+              text="消し終えたとき/最少の数より/多い印を/数えます。"
             />
           </HowToPlaySection>
           <HowToPlaySection

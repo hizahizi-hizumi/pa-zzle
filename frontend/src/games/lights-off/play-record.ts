@@ -69,7 +69,7 @@ function isLightsOffPerformance(
     isNonNegativeInteger(value.restartCount) &&
     isPositiveInteger(value.minimumPressCount) &&
     value.minimumPressCount <= value.markedCellCount &&
-    // 残った点も消した点も、付けるときに1回ずつ押している。
+    // 残った印も消した印も、付けるときに1回ずつ押している。
     value.markedCellCount + value.removedMarkCount <= value.pressCount
   );
 }

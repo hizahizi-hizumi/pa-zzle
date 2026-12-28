@@ -14,13 +14,13 @@ import {
 } from "@/games/lights-off/puzzle/rules";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
-/** `puzzleState` は、奇数回押したマス。盤には点で見せる。 */
+/** `puzzleState` は、奇数回押したマス。盤には印で見せる。 */
 export type LightsOffSession = GameSession<
   LightsOffProblem,
   LightsOffCellFlags
 > & {
   pressCount: number;
-  /** 点を付けた後、ほかのマスを押してから消した点の数。盤面を戻して消えた点も数える。 */
+  /** 印を付けた後、ほかのマスを押してから消した印の数。盤面を戻して消えた印も数える。 */
   removedMarkCount: number;
   restartCount: number;
   lastPressedCellIndex: number | null;
@@ -70,7 +70,7 @@ export function countLightsOffSessionMarkedCells({
   return listFlaggedLightsOffCells(puzzleState).length;
 }
 
-/** 付けた直後の点は、押し間違いの直しか様子見なので、消しても数えない。 */
+/** 付けた直後の印は、押し間違いの直しか様子見なので、消しても数えない。 */
 function countRemovedMarks(
   { lastPressedCellIndex }: LightsOffSession,
   clearedMarkCellIndices: readonly number[],

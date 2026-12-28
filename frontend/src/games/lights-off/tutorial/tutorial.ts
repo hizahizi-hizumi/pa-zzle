@@ -102,7 +102,7 @@ function performLightsOffTutorialAction(
   return { state: next, outcome: step === null ? "continued" : "stepped" };
 }
 
-/** 答えのマスでまだ点の無い所か、答えに無いマスで点の付いている所を1つ返す。 */
+/** 答えのマスでまだ印の無い所か、答えに無いマスで印の付いている所を1つ返す。 */
 export function findLightsOffTutorialHintCell({
   presses,
 }: LightsOffTutorialBoardState): number | null {

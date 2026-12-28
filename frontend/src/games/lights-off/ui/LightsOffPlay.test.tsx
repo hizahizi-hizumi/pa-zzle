@@ -79,14 +79,14 @@ describe("LightsOffPlay", () => {
       renderPlay("playing");
     });
 
-    test("ゲーム名と、押したマスの数・最少の数・経過時間を見出しに出すこと", () => {
+    test("ゲーム名と、印の付いたマスの数・最少の数・経過時間を見出しに出すこと", () => {
       const heading = screen.getByRole("heading", { name: "消灯パズル" });
-      const markedCells = screen.getByText("押したマス").parentElement;
+      const markedCells = screen.getByText("印のマス").parentElement;
       const minimum = screen.getByText("6マスで消える");
       const elapsedTime = screen.getByText("時間").parentElement;
 
       expect(heading).toBeTruthy();
-      expect(markedCells?.textContent).toBe("押したマス7");
+      expect(markedCells?.textContent).toBe("印のマス7");
       expect(minimum).toBeTruthy();
       expect(elapsedTime?.textContent).toBe("時間01:05");
     });
@@ -146,7 +146,7 @@ describe("LightsOffPlay", () => {
       renderPlay("result");
     });
 
-    test("スコアと時間と後から消した点を表示すること", () => {
+    test("スコアと時間と後から消した印を表示すること", () => {
       const score = screen.getByText("82点（100点満点）");
       const elapsedTime = screen.getByText("01:20");
       const removedMarks = screen.getByText("1個");
@@ -156,7 +156,7 @@ describe("LightsOffPlay", () => {
       expect(removedMarks).toBeTruthy();
     });
 
-    test("採点内訳に、正確さ・速さと、押したマス・最少・余分な点を出すこと", () => {
+    test("採点内訳に、正確さ・速さと、印の付いたマス・最少・余分な印を出すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = ["45 / 60", "37 / 40", "8マス", "6マス", "2個"].map(
