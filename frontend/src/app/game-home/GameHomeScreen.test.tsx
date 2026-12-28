@@ -23,6 +23,7 @@ import {
   type ZukanFeatureAxis,
 } from "@/app/game-home/GameHomeScreen";
 import type { ZukanChangeStage } from "@/app/game-home/GameHomeScreen/zukan-change-reveal";
+import { appTour } from "@/features/app-tour/app-tour";
 import { holdZukanPieceOver } from "@/features/zukan/ui/zukan-held-piece";
 import type {
   GameZukan,
@@ -435,6 +436,8 @@ let scrollIntoView: ReturnType<typeof vi.fn>;
 let scrollTo: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
+  // 案内を終えた人に見せる画面を確かめる。
+  appTour.close();
   scrollIntoView = vi.fn();
   scrollTo = vi.fn();
   Element.prototype.scrollIntoView =

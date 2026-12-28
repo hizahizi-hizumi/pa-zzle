@@ -29,6 +29,7 @@ paths:
 - `features/collection/` はゲーム横断の集計・推移を所有する。
 - `features/random-play/` は出題条件と候補の選択を所有する。
 - `features/settings/` は設定UIとゲームの並び順を所有する。
+- `features/app-tour/` はアプリの案内を出すかどうか、案内の進み、使い方の一覧の表示を所有する。
 - `features/error-reports/` は画面で起きた不具合と端末の種類の収集、サーバーへの送信を所有する。
 - `components/` は複数の画面・ゲームで意味と操作を共有するUIと、`.claude/rules/game-structure.md` の「遊び方」が置き場所に決めた遊び方の共通の部品を所有する。
 - `lib/` は機能固有の意味を知らない技術基盤を所有する。

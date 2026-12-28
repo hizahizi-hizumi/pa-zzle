@@ -18,6 +18,7 @@ import {
   GameHomeMenu,
   type GameHomeMenuItem,
 } from "@/app/game-home/GameHomeScreen/GameHomeMenu";
+import { GameHomeTour } from "@/app/game-home/GameHomeScreen/GameHomeTour";
 import { GameLevelOverview } from "@/app/game-home/GameHomeScreen/GameLevelOverview";
 import { GameLevelTabs } from "@/app/game-home/GameHomeScreen/GameLevelTabs";
 import type { GameLevelSummary } from "@/app/game-home/GameHomeScreen/game-level-summary";
@@ -590,11 +591,10 @@ export function GameHomeScreen({
     openProblems,
     selectedKey,
   );
+  const isRevealing =
+    openChanges !== undefined && openRevealStatus === undefined;
   // 数え上げていく数の所に詳細が替わって入らないよう、開いているレベルの変化を見せ終えるまで、選んでおいた問題の詳細を出さない。
-  const detailProblem =
-    openChanges !== undefined && openRevealStatus === undefined
-      ? null
-      : (selected?.problem ?? null);
+  const detailProblem = isRevealing ? null : (selected?.problem ?? null);
   const numberDigitCount = getZukanNumberDigitCount(zukan.problemCount);
 
   const handleSelect = useCallback(
@@ -659,7 +659,7 @@ export function GameHomeScreen({
   }, [isDetailOpen]);
 
   function finishOpenLevelReveal() {
-    if (openChanges !== undefined && openRevealStatus === undefined) {
+    if (isRevealing) {
       finishLevelReveal(openDifficulty, "done");
     }
   }
@@ -800,6 +800,15 @@ export function GameHomeScreen({
             onChoose={handleMenuChoice}
           />
         </GameHomeHeading>
+        <GameHomeTour
+          isPaused={isRevealing}
+          findSolvedSquare={
+            selected?.problem.kind === "solved"
+              ? () => findSquareElement(scrollerRef.current, selected.index)
+              : null
+          }
+          menuButtonRef={menuButtonRef}
+        />
         <ZukanLegend
           open={openLayer === "legend"}
           onOpenChange={(open) => changeLayerOpen("legend", open)}

@@ -72,6 +72,7 @@ export function SettingsMenu({ placement, onOpenPanel }: SettingsMenuProps) {
       panel: "sound",
       summary: `効果音 ${soundEffectsVolume === 0 ? "オフ" : soundEffectsVolume} · BGM ${backgroundMusicVolume === 0 ? "オフ" : backgroundMusicVolume}`,
     },
+    { panel: "guide", summary: null },
     { panel: "about", summary: null },
   ] as const;
 

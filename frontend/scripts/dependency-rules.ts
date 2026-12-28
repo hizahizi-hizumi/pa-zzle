@@ -40,7 +40,8 @@ type FeatureArea =
   | "collection"
   | "random-play"
   | "settings"
-  | "error-reports";
+  | "error-reports"
+  | "app-tour";
 
 // 別featureの内部実装ではなく、ここに明示した公開契約だけを参照する。
 export const featurePublicImports: Record<
@@ -57,12 +58,16 @@ export const featurePublicImports: Record<
     zukan: ["zukan-collection"],
   },
   settings: {
+    "app-tour": ["ui/AppUsageGuide"],
     "random-play": ["random-problem-settings"],
     records: ["hooks/use-record-owner-id", "read-record-sync-status"],
     zukan: ["ui/ZukanPieceSwatch", "ui/zukan-problem-status-appearance"],
   },
   "error-reports": {
     records: ["client-id", "play-record-save-failed"],
+  },
+  "app-tour": {
+    records: ["read-play-history", "read-record-sync-status"],
   },
 };
 export const featureAreas = Object.keys(featurePublicImports) as FeatureArea[];
@@ -132,6 +137,7 @@ export const featurePublicModules: Record<FeatureArea, readonly string[]> = {
     "settings-panel",
   ],
   "error-reports": ["running-error-reporter"],
+  "app-tour": ["app-tour", "ui/AppUsageGuide"],
 };
 
 // shared のうち、featureが扱うデータの契約は、参照してよいものだけをfeatureごとに明示する。
@@ -150,6 +156,7 @@ export const featureSharedImports: Record<FeatureArea, readonly string[]> = {
     "error-reports/error-report-contract",
     "records/sync-contract",
   ],
+  "app-tour": [],
 };
 // app・viewsが使う、sharedにあるfeatureの契約。
 export const publicSharedContracts = [

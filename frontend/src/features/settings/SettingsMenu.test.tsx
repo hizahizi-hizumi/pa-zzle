@@ -40,7 +40,7 @@ describe("SettingsMenu", () => {
       renderMenu();
     });
 
-    test("並び順・ランダム出題・サウンドを現在値とともに並べ、最後にこのアプリについてを並べること", () => {
+    test("並び順・ランダム出題・サウンドを現在値とともに並べ、最後に使い方とこのアプリについてを並べること", () => {
       const navigation = screen.getByRole("navigation", { name: "設定項目" });
       const items = within(navigation).getAllByRole("button");
       const contents = items.map((item) => item.textContent);
@@ -49,6 +49,7 @@ describe("SettingsMenu", () => {
         "パズルの並び順初期順",
         "ランダム出題出題対象 6/6",
         "サウンド効果音 5 · BGM 5",
+        "アプリの使い方",
         "このアプリについて",
       ]);
     });

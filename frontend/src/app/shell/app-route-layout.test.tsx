@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
+import { appTour } from "@/features/app-tour/app-tour";
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
@@ -36,6 +37,8 @@ function renderAppAt(path: string): void {
 }
 
 beforeEach(() => {
+  // 案内を終えた人に見せる画面を確かめる。
+  appTour.close();
   Element.prototype.scrollIntoView = vi.fn();
   vi.stubGlobal(
     "ResizeObserver",

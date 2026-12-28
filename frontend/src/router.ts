@@ -15,6 +15,7 @@ export type Path =
   | `/puzzles/:game/tutorial`
   | `/records`
   | `/settings`
+  | `/settings/guide`
   | `/settings/order`
   | `/settings/random`
   | `/settings/sound`

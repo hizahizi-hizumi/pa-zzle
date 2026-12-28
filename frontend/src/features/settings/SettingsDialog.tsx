@@ -12,6 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { AppUsageGuide } from "@/features/app-tour/ui/AppUsageGuide";
 import { useRecordOwnerId } from "@/features/records/hooks/use-record-owner-id";
 import { GameSelectionOrderPanel } from "@/features/settings/GameSelectionOrderPanel";
 import { RandomProblemSettingsPanel } from "@/features/settings/RandomProblemSettingsPanel";
@@ -86,7 +87,7 @@ export function SettingsDialog({
             </DialogClose>
           </div>
           <DialogDescription className="sr-only">
-            パズルの並び順、ランダム出題、サウンドの設定と、このアプリの情報です。
+            パズルの並び順、ランダム出題、サウンドの設定と、アプリの使い方、このアプリの情報です。
           </DialogDescription>
         </DialogHeader>
         <div
@@ -112,6 +113,7 @@ export function SettingsDialog({
             />
           )}
           {panel === "sound" && <SoundSettingsPanel />}
+          {panel === "guide" && <AppUsageGuide />}
           {panel === "about" && (
             <AboutApp
               recordOwnerId={recordOwnerId}

@@ -11,6 +11,7 @@ import {
   gameCatalog,
 } from "@/app/game-integration/game-catalog";
 import type { GameCatalogEntry } from "@/app/game-integration/game-catalog-entry";
+import { appTour } from "@/features/app-tour/app-tour";
 import type { DifficultyLevel } from "@/games/difficulty";
 import { GameHomeView } from "@/views/GameHomeView";
 
@@ -38,6 +39,8 @@ vi.mock("@/app/game-integration/game-catalog", async (importOriginal) => {
 let fetchProblemPool: ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
+  // 案内を終えた人に見せる画面を確かめる。
+  appTour.close();
   Element.prototype.scrollIntoView = vi.fn();
   window.ResizeObserver = vi.fn(function ResizeObserver() {
     return { observe() {}, unobserve() {}, disconnect() {} };
