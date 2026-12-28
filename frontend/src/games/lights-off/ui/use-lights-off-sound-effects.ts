@@ -3,8 +3,10 @@ import markPlacedSoundUrl from "@/games/lights-off/assets/sounds/mark-placed.fla
 import markRemovedSoundUrl from "@/games/lights-off/assets/sounds/mark-removed.flac";
 import moonlightRisingSoundUrl from "@/games/lights-off/assets/sounds/moonlight-rising.flac";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
-import { MOONLIGHT_START_MS } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
-import { MOONLIGHT_SWEEP_MS } from "@/games/lights-off/ui/board/clear/moonlight";
+import {
+  MOONLIGHT_START_MS,
+  MOONLIGHT_SWEEP_MS,
+} from "@/games/lights-off/ui/board/clear/moonlight";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,

@@ -1,3 +1,4 @@
+import { MOONLIGHT_OPACITY } from "@/games/lights-off/ui/board/clear/moonlight";
 import { lightsOffGroundDesign } from "@/games/lights-off/ui/lights-off-ground-design";
 import { windowColors } from "@/games/lights-off/ui/window-colors";
 import { createPlayColorMeter } from "@/testing/play-colors";
@@ -14,6 +15,12 @@ describe("windowColors", () => {
     ["点いた窓の上の印", windowColors.mark, lit, 3],
     ["暗い窓の上の印", windowColors.mark, windowColors.dark, 3],
     ["完成した窓の上の印", lit, windowColors.dark, 7],
+    [
+      "暗い窓を横切る月明かり",
+      `color-mix(in oklab, ${windowColors.moonlight} ${MOONLIGHT_OPACITY * 100}%, transparent)`,
+      windowColors.dark,
+      3,
+    ],
   ] as const)(
     "%sを、輝度比で見分けられること",
     (_, foreground, background, minimum) => {
