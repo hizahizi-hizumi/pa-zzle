@@ -1,18 +1,19 @@
 """消灯パズルの問題供給の計測。標準ライブラリだけ。難易度の調査の分類(lights_off_levels.py)をそのまま使う。
 
 使い方: python3 lights_off_supply.py <計測> [引数]。<置き場所> は途中の問題集を置くディレクトリ(リポジトリの外)。
-  same [N]                 早く捨てる判定が、難易度の調査の分類と同じ結果になるか(各レベル N 候補)と、時間の差
+  same [N] [LEVEL]         早く捨てる判定が、難易度の調査の分類と同じ結果になるか(各レベル N 候補)と、時間の差
   funnel LEVEL [N]         どの条件で候補が落ちるか
-  yields [N]               向けた作り方の、条件ごとの当たる割合と時間(条件ごとに N 候補)
+  yields [N] [LEVEL]       向けた作り方の、条件ごとの当たる割合と時間(条件ごとに N 候補)
   limits LEVEL             5×5 を全部数え上げ、近い問題を除く規則ごとに採れる数を出す(LEVEL は 1 か 2)
   picks                    L1 の採り方で特徴が偏らないか
   wide                     L1 を 6×6 でも作った場合
-  pools N <置き場所>        各レベル N 問の問題集を作る
+  pools N [LEVEL] <置き場所> 各レベル N 問の問題集を作る(LEVEL を渡すと、そのレベルだけ作り直す)
   verify N <置き場所>       作った問題集を、難易度の調査の分類で判定し直す
   contents N <置き場所>     分布・近い問題の残り・穴の形の種類
   orders N <置き場所>       並べ方の比較
   bias LEVEL N <置き場所>   作り方ごとの偏りの比較(pools 500 の後に)
   sizes N <置き場所>        ファイルの大きさ
+  clues N <置き場所>        「手順では消えない問題しか出ない」と気づいた人の読みと、穴のすぐ先のマスの偏り(L3〜L5)
   play                     集める日数と、新しい問題に当たる割合
   expected N <置き場所>     移植の期待値 lights_off_supply.expected.json を書き出す(pools N の後に)
 """
@@ -31,9 +32,9 @@ from multiprocessing import Pool
 from pathlib import Path
 
 from lights_off_levels import (CLUSTERS, HARDEST_COST, PICK_TOTAL, STANDARDS, analyze, candidate, canonical, classify, conditions,
-                               make_board, make_presses, picked, shape_features)
+                               make_board, make_presses, picked, scheme_mixed, shape_features, summarize)
 from lights_off_model import DIRECTIONS, Board, popcount
-from lights_off_reading import Reader, bits, chase_first_pass, chase_fixed_form, straight_share
+from lights_off_reading import ClueReader, Reader, bits, chase_first_pass, chase_fixed_form, procedure_clues, straight_share
 
 SEED = 20261228
 WORKERS = 3
@@ -72,7 +73,7 @@ def cheap(level, board, presses, masks):
         return "最少が2通り以上"
     if level >= 3 and any(not a & free for free, _ in masks for a in answers):
         return "手順の1回目で消える"
-    if level == 5 and any(not a & behind for _, behind in masks for a in answers):
+    if level >= 4 and any(not a & behind for _, behind in masks for a in answers):
         return "形のままの手順で消える"
     return None
 
@@ -133,9 +134,9 @@ def same_job(job):
     return level, old, agree, mask_ok, middle - start, end - again
 
 
-def same(count=2000):
+def same(count=2000, *levels):
     with Pool(WORKERS) as pool:
-        for level in range(1, 6):
+        for level in levels or range(1, 6):
             v = pool.map(same_job, ((level, i) for i in range(count)), 20)
             print(f"L{level}: {count} 候補、当たり {sum(x[1] for x in v)}、判定の食い違い {sum(not x[2] for x in v)}、"
                   f"手順の見分けの食い違い {sum(not x[3] for x in v)}、1候補 {1000 * statistics.mean(x[4] for x in v):.1f}ms"
@@ -203,10 +204,10 @@ def aimed_job(job):
     return condition, index, tries, reason, problem, time.process_time() - start
 
 
-def yields(count=200):
+def yields(count=200, *levels):
     """条件(大きさ・穴・押す数・寄せ方)ごとに count 候補。当たる割合と1問あたりの秒。"""
     with Pool(WORKERS) as pool:
-        for level in range(1, 6):
+        for level in levels or range(1, 6):
             v = pool.map(aimed_job, [(level, c, i) for c in conditions(level) for i in range(count)], 20)
             table = defaultdict(lambda: [0, 0, 0.0, 0])
             for (size, hole, k, cluster), _, tries, reason, _, spent in v:
@@ -538,9 +539,13 @@ def cache(name):
     return Path(sys.argv[-1]) / f"{name}.json"
 
 
-def pools(count, folder, *_):
+def pools(count, *rest):
+    """rest は [レベル] <置き場所>。レベルを渡すと、前に作った問題集のそのレベルだけを作り直す。"""
+    level = rest[0] if len(rest) > 1 else None
+    out = json.loads(cache(f"pool{count}").read_text(encoding="utf-8")) if level else {}
     with Pool(WORKERS) as pool:
-        out = {level: build_level(level, count, pool, log=lambda text: print(text, flush=True))[0] for level in range(1, 6)}
+        for lv in [level] if level else range(1, 6):
+            out[str(lv)] = build_level(lv, count, pool, log=lambda text: print(text, flush=True))[0]
     cache(f"pool{count}").write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
 
 
@@ -763,6 +768,54 @@ def bias(level, count, folder):
                   f"元と近い(1つだけ違う以下) {100 * sum(x[2] <= 3 for x in good) / max(1, len(good)):.0f}%")
 
 
+# ---- 選び方に気づいた人 ----
+
+def clue_job(job):
+    """手順では消えない問題しか出ないと気づいた人の読みと、答えのうち穴の隣・穴のすぐ先にあるマスの割合。"""
+    level, rows, mask, f = job
+    board, size = Board(rows), len(rows)
+    presses = sum(1 << board.index[divmod(p, size)] for p in bits(mask))
+    clues = procedure_clues(board, level >= 4)
+    lights = board.lights(presses)
+    clued = ClueReader(board, clues).read(lights, f["k"], 3)
+    pressed = sum(1 << p for s in clued["steps"] for p in s["presses"])
+    g = summarize(clued, f["k"])
+    plain_read = summarize(Reader(board).read(lights, f["k"], 3), f["k"])
+    gone = {(r, c) for r in range(size) for c in range(size) if rows[r][c] != "#"}
+    beside = sum(1 << i for i, (r, c) in enumerate(board.cells)
+                 if gone & {(r - 1, c), (r + 1, c), (r, c - 1), (r, c + 1)})
+    return {"ok": clued["done"] and pressed == presses, "stay": scheme_mixed({**f, **g}) == level, "cost": g["cost"], "total": g["total"],
+            "entry": g["entry"], "plain": plain_read["total"], "answer": popcount(presses & beside) / f["k"],
+            "board": popcount(beside) / board.n, "few": min(popcount(c) for c in clues)}
+
+
+def clues(count, folder):
+    data = load(count)
+    with Pool(WORKERS) as pool:
+        for level in (3, 4, 5):
+            entries = data[level]
+            v = pool.map(clue_job, ((level, e["rows"], e["mask"], e["f"]) for e in entries), 5)
+
+            def stay(rows):
+                rows = list(rows)
+                return f"{100 * sum(x['stay'] for x in rows) / len(rows):.0f}%({len(rows)}問)" if rows else "-"
+            print(f"== L{level}: 誤り {sum(not x['ok'] for x in v)}、同じレベルのまま {stay(v)}、重さ {spread(x['cost'] for x in v)}、"
+                  f"合計 {spread(x['total'] for x in v)}(気づかない人 {spread(x['plain'] for x in v)})、"
+                  f"1手先で始められる {100 * sum(x['entry'] > 0 for x in v) / len(v):.0f}%")
+            if level == 3:
+                continue
+            print(f"   穴の隣のマスの割合: 答え {100 * statistics.mean(x['answer'] for x in v):.0f}%、盤 {100 * statistics.mean(x['board'] for x in v):.0f}%")
+            groups = sorted({e["group"][:2] for e in entries})
+            print("   盤ごと: " + "、".join(f"{s}x{s}穴{h} {stay(x for x, e in zip(v, entries) if e['group'][:2] == (s, h))}" for s, h in groups))
+            print("   押す数ごと: " + "、".join(f"{k} {stay(x for x, e in zip(v, entries) if e['f']['k'] == k)}"
+                                          for k in sorted({e["f"]["k"] for e in entries})))
+            used = Counter(layout_of(e) for e in entries)
+            print("   同じ穴の形の問題の数ごと: " + "、".join(f"{low}〜{high}問 {stay(x for x, e in zip(v, entries) if low <= used[layout_of(e)] <= high)}"
+                                                 for low, high in ((1, 2), (3, 5), (6, 8))))
+            print("   穴のすぐ先のマスがいちばん少ない向きの、そのマスの数ごと: " + "、".join(
+                f"{n}マス {stay(x for x in v if x['few'] == n)}" for n in sorted({x["few"] for x in v})))
+
+
 # ---- 大きさ ----
 
 def encodings(e):
@@ -910,5 +963,5 @@ def verify_job(job):
 if __name__ == "__main__":
     commands = {"same": same, "funnel": funnel, "yields": yields, "limits": limits, "pools": pools, "orders": orders, "contents": contents,
                 "bias": bias, "sizes": sizes, "play": play, "picks": picks, "wide": wide, "expected": expected,
-                "verify": verify}
+                "verify": verify, "clues": clues}
     commands[sys.argv[1]](*(int(a) if a.isdigit() else a for a in sys.argv[2:]))
