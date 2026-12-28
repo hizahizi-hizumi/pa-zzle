@@ -6,9 +6,15 @@ import {
 } from "@/games/lights-off/difficulty";
 import { analyzeLightsOffDifficulty } from "@/games/lights-off/problem/difficulty-analysis";
 import {
+  listCells,
+  toCellSet,
+} from "@/games/lights-off/problem/generation/cell-set";
+import {
   getLightsOffReadingBoard,
   type LightsOffReadingBoard,
 } from "@/games/lights-off/problem/generation/reading-board";
+import { chaseLightsOffRows } from "@/games/lights-off/problem/generation/row-chase";
+import { listOrientations } from "@/games/lights-off/problem/generation/symmetry";
 import {
   type LightsOffGenerationConditions,
   lightsOffBoardSizes,
@@ -17,7 +23,10 @@ import {
   createEmptyLightsOffCellFlags,
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
-import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
+import {
+  applyLightsOffPresses,
+  areAllLightsOff,
+} from "@/games/lights-off/puzzle/rules";
 import {
   createProblemSeededRandom,
   type ProblemRandom,
@@ -36,7 +45,12 @@ export type LightsOffCandidateResult =
     }
   | {
       status: "rejected";
-      reason: "invalid" | "unsupported" | "out-of-range" | "not-minimum";
+      reason:
+        | "invalid"
+        | "unsupported"
+        | "out-of-range"
+        | "not-minimum"
+        | "cleared-by-row-chase";
     };
 
 function drawPresses(
@@ -69,6 +83,31 @@ function drawPresses(
     );
   }
   return presses;
+}
+
+/**
+ * 答えを、上の段から1回追うだけでは消えない向きへ回すか裏返す。どの向きでも消えるなら `null`。
+ * 1回追うだけで消える向きのまま出すと、形を読まなくても最短の手数で消せる。
+ */
+function turnAwayFromRowChase(
+  size: number,
+  solution: readonly number[],
+): LightsOffCellFlags | null {
+  const board = { size };
+  const noPresses = createEmptyLightsOffCellFlags(board);
+  return (
+    listOrientations(size, toCellSet(solution))
+      .map((cells) => {
+        const pressedCells = new Set(listCells(cells));
+        return noPresses.map((_, cellIndex) => pressedCells.has(cellIndex));
+      })
+      .find((presses) => {
+        const initialLights = applyLightsOffPresses(board, noPresses, presses);
+        return !areAllLightsOff(
+          chaseLightsOffRows(board, initialLights).lights,
+        );
+      }) ?? null
+  );
 }
 
 /** 盤の大きさと押す数を決めて、候補番号ごとに1問を作り、そのレベルを調べる。 */
@@ -106,10 +145,14 @@ export function generateLightsOffCandidate(
   if (solution.length !== pressCount) {
     return { status: "rejected", reason: "not-minimum" };
   }
+  const turnedSolution = turnAwayFromRowChase(size, solution);
+  if (turnedSolution === null) {
+    return { status: "rejected", reason: "cleared-by-row-chase" };
+  }
   return {
     status: "accepted",
     difficulty: assessment.difficulty,
-    solution: noLights.map((_, cellIndex) => solution.includes(cellIndex)),
+    solution: turnedSolution,
     checkedCellCount: features.checkedCellCount,
   };
 }

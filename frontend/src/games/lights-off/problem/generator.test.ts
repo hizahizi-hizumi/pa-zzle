@@ -1,8 +1,13 @@
+import { chaseLightsOffRows } from "@/games/lights-off/problem/generation/row-chase";
 import {
   generateLightsOffCandidate,
   listLightsOffGenerationConditions,
 } from "@/games/lights-off/problem/generator";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
+import {
+  applyLightsOffPresses,
+  areAllLightsOff,
+} from "@/games/lights-off/puzzle/rules";
 
 const conditions = { size: 6, pressCount: 4 } as const;
 const candidateIndices = Array.from({ length: 20 }, (_, index) => index);
@@ -27,6 +32,27 @@ describe("generateLightsOffCandidate", () => {
     });
 
     expect(new Set(pressCounts)).toEqual(new Set([4]));
+  });
+});
+
+describe("上の段から1回追うだけで消える候補", () => {
+  test("消えない向きに直して採ること", () => {
+    const board = { size: conditions.size };
+    const clearedResults = candidateIndices.flatMap((index) => {
+      const result = generateLightsOffCandidate(conditions, index);
+      if (result.status === "rejected") {
+        return [];
+      }
+      const { solution } = result;
+      const initialLights = applyLightsOffPresses(
+        board,
+        solution.map(() => false),
+        solution,
+      );
+      return [areAllLightsOff(chaseLightsOffRows(board, initialLights).lights)];
+    });
+
+    expect(new Set(clearedResults)).toEqual(new Set([false]));
   });
 });
 

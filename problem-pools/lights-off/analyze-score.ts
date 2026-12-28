@@ -6,6 +6,7 @@ import {
   readLightsOffProblem,
 } from "@/games/lights-off/problem/generation/human-solver";
 import { getLightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
+import { chaseLightsOffRows } from "@/games/lights-off/problem/generation/row-chase";
 import {
   type LightsOffPooledProblem,
   listLightsOffPoolEntries,
@@ -138,38 +139,22 @@ function reconsider({ pooled, presses }: Problem, count: number): Action[] {
   });
 }
 
-/** 点いている明かりのすぐ下のマスを、上の段から順に押す。 */
-function chaseLights(
-  size: number,
-  initialLights: LightsOffCellFlags,
-): { lights: LightsOffCellFlags; actions: number[] } {
-  const actions: number[] = [];
-  let lights = initialLights;
-  for (let cell = 0; cell < lights.length - size; cell += 1) {
-    if (lights[cell]) {
-      actions.push(cell + size);
-      lights = pressLightsOffCell({ size }, lights, cell + size);
-    }
-  }
-  return { lights, actions };
-}
-
 /** 上の段から追い、残ったら、残り方の表から上の段で押すマスを引いて、もう一度追う。 */
 function followProcedure({ pooled, presses }: Problem): Action[] {
   const { board, initialLights } = pooled.problem;
-  const first = chaseLights(board.size, initialLights);
+  const first = chaseLightsOffRows(board, initialLights);
   if (areAllLightsOff(first.lights)) {
-    return first.actions;
+    return [...first.pressedCells];
   }
   const topPresses = presses.filter((cellIndex) => cellIndex < board.size);
-  const second = chaseLights(
-    board.size,
+  const second = chaseLightsOffRows(
+    board,
     topPresses.reduce<LightsOffCellFlags>(
       (lights, cellIndex) => pressLightsOffCell(board, lights, cellIndex),
       first.lights,
     ),
   );
-  return [...first.actions, ...topPresses, ...second.actions];
+  return [...first.pressedCells, ...topPresses, ...second.pressedCells];
 }
 
 function pressByGlance({ pooled }: Problem): Action[] | null {
@@ -397,44 +382,6 @@ function printFormulaTable(levels: readonly (readonly Problem[])[]): void {
   );
 }
 
-/** 盤を右へ90度回す。 */
-function turnLights(size: number, lights: LightsOffCellFlags): boolean[] {
-  return lights.map(
-    (_, cellIndex) =>
-      lights[
-        (size - 1 - (cellIndex % size)) * size + Math.floor(cellIndex / size)
-      ]!,
-  );
-}
-
-/** 上の段から1回追うだけで消えるか。このとき、手順の手数は最短になる。 */
-function isClearedByOneChase(size: number, initialLights: LightsOffCellFlags) {
-  const { lights } = chaseLights(size, initialLights);
-  return areAllLightsOff(lights);
-}
-
-function printOneChaseTable(levels: readonly (readonly Problem[])[]): void {
-  console.log(
-    "\n## 段ごとに押していく手順を1回追うだけで消える問題の割合（見えている向き / 4つの向きのどれか）",
-  );
-  levels.forEach((own, index) => {
-    const cleared = own.map(({ pooled }) => {
-      const { board, initialLights } = pooled.problem;
-      let lights: LightsOffCellFlags = initialLights;
-      return Array.from({ length: 4 }, () => {
-        const isCleared = isClearedByOneChase(board.size, lights);
-        lights = turnLights(board.size, lights);
-        return isCleared;
-      });
-    });
-    const toShare = (count: number) =>
-      `${Math.round((100 * count) / own.length)}%`;
-    console.log(
-      `- L${index + 1}: ${toShare(cleared.filter(([first]) => first).length)} / ${toShare(cleared.filter((turns) => turns.includes(true)).length)}`,
-    );
-  });
-}
-
 const levels = difficultyLevels.map(({ id }) =>
   listLightsOffPoolEntries(id).map((entry) =>
     readProblem(id, toLightsOffPooledProblem(entry)),
@@ -442,4 +389,3 @@ const levels = difficultyLevels.map(({ id }) =>
 );
 printPlayerTable(levels);
 printFormulaTable(levels);
-printOneChaseTable(levels);

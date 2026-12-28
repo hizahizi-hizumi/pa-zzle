@@ -14,6 +14,7 @@ import {
   createLightsOffPoolCandidate,
   pickLightsOffPoolCandidates,
 } from "@/games/lights-off/problem/generation/pool-rules";
+import { chaseLightsOffRows } from "@/games/lights-off/problem/generation/row-chase";
 import {
   generateLightsOffCandidate,
   listLightsOffGenerationConditions,
@@ -32,6 +33,7 @@ import {
 } from "@/games/lights-off/problem/problem-pool";
 import { selectLightsOffProblemById } from "@/games/lights-off/problem-selection";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
+import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
 import { countOccurrences } from "../toolkit/counts";
 import { readToolOptions } from "../toolkit/options";
 import { formatPoolJson } from "../toolkit/pool-json";
@@ -51,12 +53,13 @@ const usage = `Usage: bun run --cwd problem-pools generate lights-off [options]
 
 盤の大きさと押す数の組ごとに、候補を番号の順に作ってレベルを調べ、レベルごとに組から1問ずつ順に採る。
 同じレベルの問題と、回転・裏返しで重ねて、答えが同じか、押すマスが1つ多いか少ないか、1つが隣へずれただけの候補は除く。
+点いている明かりのすぐ下を上の段から1回追うだけで消える候補は、消えない向きへ回すか裏返す。どの向きでも消える候補は除く。
 
 Options:
   --per-level <n>    レベルごとの問題数の上限 (default: ${defaultPerLevel})
   --candidates <n>   1つの組で調べる候補の数 (default: ${defaultCandidatesPerGroup})
   --jobs <n>         並列ワーカー数 (default: 4)
-  --verify           生成せず、同梱の問題集の全問を、盤だけから解き直して最短の手数・レベル・読む量を確かめ、似た問題を数え直し、
+  --verify           生成せず、同梱の問題集の全問を、盤だけから解き直して最短の手数・レベル・読む量と、上の段から追うだけでは消えないことを確かめ、似た問題を数え直し、
                      分布・代表の問題・JSON の大きさ・選択時間を出す`;
 
 const options = readToolOptions(usage, {
@@ -131,6 +134,9 @@ function verifyEntry({ difficulty, entry }: Hit): {
       `${label}: 最短の手数が ${features.minimumPressCount}`,
     features.checkedCellCount !== checkedCellCount &&
       `${label}: 読む量が ${features.checkedCellCount}`,
+    areAllLightsOff(
+      chaseLightsOffRows(problem.board, problem.initialLights).lights,
+    ) && `${label}: 上の段から1回追うだけで消える`,
   ].filter((failure) => failure !== false);
   return { failures, problem: { difficulty, entry, features, steps } };
 }
