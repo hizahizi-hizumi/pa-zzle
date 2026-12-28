@@ -15,15 +15,19 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
+import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
+import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 import {
-  findLightsOffTutorialHintCell,
+  findLightsOffTutorialHint,
   getLightsOffTutorialLights,
   LIGHTS_OFF_TUTORIAL_PROGRESS_STEP_COUNT,
   type LightsOffTutorialBoardState,
   type LightsOffTutorialRuleId,
   lightsOffTutorial,
   lightsOffTutorialBoard,
+  listLightsOffTutorialStepCells,
 } from "@/games/lights-off/tutorial/tutorial";
 import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
@@ -57,6 +61,9 @@ type LightsOffTutorialProps = {
 /** 押したマスの周りの明かりが変わったのを見届けてから、次の一言と印へ替える。 */
 const NEXT_STEP_DELAY_MS = 900;
 
+/** 一言を読み、形から押すマスを探し始めるのを待ってから、押すマスを指す。 */
+const IDLE_CUE_DELAY_MS = 8000;
+
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -65,6 +72,70 @@ const soundProgressByPhase = {
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = lightsOffTutorial.goal();
+
+type TutorialBoardMarks = {
+  cuedCellIndices: readonly number[];
+  recallId: number | null;
+  acknowledgedCellIndex: number | null;
+  spotlitCellIndices: readonly number[];
+};
+
+function createCellOverlays(
+  lights: LightsOffCellFlags,
+  {
+    cuedCellIndices,
+    recallId,
+    acknowledgedCellIndex,
+    spotlitCellIndices,
+  }: TutorialBoardMarks,
+): ReadonlyMap<number, ReactNode> {
+  const cellIndices = new Set([
+    ...cuedCellIndices,
+    ...spotlitCellIndices,
+    ...(acknowledgedCellIndex === null ? [] : [acknowledgedCellIndex]),
+  ]);
+  return new Map(
+    [...cellIndices].map((cellIndex) => [
+      cellIndex,
+      <span
+        key="tutorial"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
+        <TutorialSpotlight
+          active={spotlitCellIndices.includes(cellIndex)}
+          className="inset-0"
+        />
+        {cuedCellIndices.includes(cellIndex) && (
+          // 輪郭の外側の白い縁が、隣の点いた窓に紛れないよう、窓の内側に描く。
+          <span data-cell-cue="" className="absolute inset-[8%]">
+            {cuedCellIndices.length === 1 ? (
+              <TutorialCue
+                kind="pointer"
+                placement="center"
+                recallId={recallId}
+                ground={lights[cellIndex] ? "light" : "dark"}
+              />
+            ) : (
+              <TutorialCue
+                kind="mark"
+                recallId={recallId}
+                ground={lights[cellIndex] ? "light" : "dark"}
+              />
+            )}
+          </span>
+        )}
+        {cellIndex === acknowledgedCellIndex && (
+          <TutorialCue
+            kind="acknowledgement"
+            id={acknowledgedCellIndex}
+            ground={lights[cellIndex] ? "light" : "dark"}
+          />
+        )}
+      </span>,
+    ]),
+  );
+}
 
 export function LightsOffTutorial({
   open,
@@ -84,6 +155,8 @@ export function LightsOffTutorial({
     progress: LightsOffTutorialProgress;
     previous: LightsOffTutorialProgress;
   } | null>(null);
+  const [idleProgress, setIdleProgress] =
+    useState<LightsOffTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<LightsOffTutorialProgress | null>(null);
   const [recall, setRecall] = useState<{
@@ -104,12 +177,48 @@ export function LightsOffTutorial({
   const lingering = playing && finishedStep?.progress === progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
   const hintRequestable = playing && step === null && !lingering;
-  const hintShown = hintRequestable && hintRequestedProgress === progress;
-  const cueCellIndex =
-    !playing || lingering
-      ? null
-      : (step?.pressedCellIndex ??
-        (hintShown ? findLightsOffTutorialHintCell(boardState) : null));
+  const hint =
+    hintRequestable && hintRequestedProgress === progress
+      ? findLightsOffTutorialHint(boardState)
+      : null;
+  const guidedStep = playing && !lingering ? step : null;
+  const shownStep = playing
+    ? getTutorialSituation(lightsOffTutorial, shownProgress).step
+    : null;
+  const { strayCellIndex } = boardState;
+  const searching =
+    guidedStep !== null && !guidedStep.pointed && strayCellIndex === null;
+  const marks: TutorialBoardMarks = {
+    cuedCellIndices: listCuedCells(),
+    recallId: recall?.progress === progress ? recall.id : null,
+    acknowledgedCellIndex: lingering ? (operation?.cellIndex ?? null) : null,
+    spotlitCellIndices:
+      shownStep === null
+        ? []
+        : [
+            ...shownStep.shapeCellIndices,
+            ...(strayCellIndex === null
+              ? []
+              : listLightsOffAffectedCells(
+                  lightsOffTutorialBoard,
+                  strayCellIndex,
+                )),
+          ],
+  };
+
+  const spotlighting = marks.spotlitCellIndices.length > 0;
+
+  function listCuedCells(): readonly number[] {
+    if (guidedStep === null) {
+      return hint?.cellIndices ?? [];
+    }
+    if (strayCellIndex !== null) {
+      return [strayCellIndex];
+    }
+    return guidedStep.pointed || idleProgress === progress
+      ? listLightsOffTutorialStepCells(guidedStep, boardState)
+      : [];
+  }
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -121,6 +230,17 @@ export function LightsOffTutorial({
     );
     return () => window.clearTimeout(timer);
   }, [open, lingering]);
+
+  useEffect(() => {
+    if (!open || !searching) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setIdleProgress(progress),
+      IDLE_CUE_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [open, progress, searching]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -152,6 +272,7 @@ export function LightsOffTutorial({
 
   function reset(): void {
     setFinishedStep(null);
+    setIdleProgress(null);
     setHintRequestedProgress(null);
     setRecall(null);
     setOperation(null);
@@ -179,29 +300,6 @@ export function LightsOffTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  function renderCue(): ReadonlyMap<number, ReactNode> {
-    return cueCellIndex === null
-      ? new Map()
-      : new Map([
-          [
-            cueCellIndex,
-            <span
-              key="cue"
-              aria-hidden="true"
-              data-cell-cue=""
-              className="pointer-events-none absolute inset-0"
-            >
-              <TutorialCue
-                kind="pointer"
-                placement="center"
-                recallId={recall?.progress === progress ? recall.id : null}
-                ground="light"
-              />
-            </span>,
-          ],
-        ]);
-  }
-
   function renderBoard({
     scene,
     playing: introPlaying,
@@ -220,10 +318,11 @@ export function LightsOffTutorial({
           >
             {(showsGoal) => {
               const shownState = showsGoal ? goalBoardState : boardState;
+              const shownLights = getLightsOffTutorialLights(shownState);
               return (
                 <LightsOffBoard
                   board={lightsOffTutorialBoard}
-                  lights={getLightsOffTutorialLights(shownState)}
+                  lights={shownLights}
                   presses={shownState.presses}
                   interactionDisabled={showsGoal || !playing}
                   operation={showsGoal ? null : operation}
@@ -232,7 +331,12 @@ export function LightsOffTutorial({
                     progress.phase === "solved" ||
                     progress.phase === "completed"
                   }
-                  cellOverlays={showsGoal ? undefined : renderCue()}
+                  cellOverlays={
+                    showsGoal
+                      ? undefined
+                      : createCellOverlays(shownLights, marks)
+                  }
+                  spotlighting={spotlighting && !showsGoal}
                   onPressCell={handlePressCell}
                 />
               );
@@ -243,16 +347,21 @@ export function LightsOffTutorial({
     );
   }
 
+  const message =
+    hint?.message ??
+    getTutorialMessage(lightsOffTutorial, shownProgress, {
+      entry: finish.entry,
+      violationSettled: true,
+    });
+
   return (
     <TutorialOverlay
       open={open}
       game={lightsOffGameIdentity}
       intro={lightsOffTutorial.intro}
       recap={lightsOffTutorial.rules.map((rule) => rule.label)}
-      message={getTutorialMessage(lightsOffTutorial, shownProgress, {
-        entry: finish.entry,
-        violationSettled: true,
-      })}
+      message={message}
+      spotlighting={spotlighting}
       phase={progress.phase}
       progress={
         progress.phase === "solved" || progress.phase === "completed"
@@ -268,7 +377,7 @@ export function LightsOffTutorial({
         <LightsOffHowToPlayDialog {...control} />
       )}
       onRequestHint={
-        hintRequestable && !hintShown
+        hintRequestable && hint === null
           ? () => setHintRequestedProgress(progress)
           : null
       }

@@ -29,7 +29,8 @@ type Progress = TutorialProgress<
 
 const { intro, steps, freePlay, completion } = lightsOffTutorial;
 const nextStepDelayMs = 900;
-const lastCellIndex = 23;
+const idleCueDelayMs = 8000;
+const boardSize = 6;
 
 function pressCells(progress: Progress, cellIndices: readonly number[]) {
   return cellIndices.reduce(
@@ -40,12 +41,10 @@ function pressCells(progress: Progress, cellIndices: readonly number[]) {
 }
 
 const playingProgress = finishTutorialIntro(startTutorial(lightsOffTutorial));
-const releasedProgress = pressCells(
-  playingProgress,
-  steps.map(({ pressedCellIndex }) => pressedCellIndex),
-);
+const searchingProgress = pressCells(playingProgress, [7]);
+const releasedProgress = pressCells(searchingProgress, [16, 22]);
 const completedProgress = completeTutorial(
-  pressCells(releasedProgress, [lastCellIndex]),
+  pressCells(releasedProgress, [31, 32]),
 );
 
 function getScreen(): HTMLElement {
@@ -58,7 +57,7 @@ function queryShownText(text = ""): HTMLElement | null {
 }
 
 function getCell(cellIndex: number): HTMLElement {
-  const position = `${Math.floor(cellIndex / 5) + 1}行${(cellIndex % 5) + 1}列`;
+  const position = `${Math.floor(cellIndex / boardSize) + 1}行${(cellIndex % boardSize) + 1}列`;
   return within(
     within(getScreen()).getByRole("group", { name: "消灯パズル盤面" }),
   ).getByRole("button", { name: new RegExp(`^${position} `) });
@@ -110,7 +109,7 @@ describe("LightsOffTutorial", () => {
 
     test("何をするパズルかを、全部消えた盤と一緒に見せること", () => {
       const purpose = queryShownText(intro.purpose);
-      const solvedCell = getCell(6).getAttribute("aria-label");
+      const solvedCell = getCell(7).getAttribute("aria-label");
 
       expect(purpose).not.toBeNull();
       expect(solvedCell).toBe("2行2列 消灯 印");
@@ -124,7 +123,7 @@ describe("LightsOffTutorial", () => {
       const headline = queryShownText(steps[0]?.message.headline);
 
       expect(headline).not.toBeNull();
-      expect(getCell(6).getAttribute("aria-label")).toBe("2行2列 点灯");
+      expect(getCell(7).getAttribute("aria-label")).toBe("2行2列 点灯");
       expect(getCuedCells()).toEqual(["2行2列"]);
     });
   });
@@ -134,10 +133,9 @@ describe("LightsOffTutorial", () => {
       renderTutorial(playingProgress);
     });
 
-    test("指したマスを押すと、変わった明かりを見せてから、次の一言と印に替えること", () => {
-      fireEvent.click(getCell(6));
+    test("指したマスを押すと、変わった明かりを見せてから、次の一言に替え、押すマスは指さないこと", () => {
+      fireEvent.click(getCell(7));
       const heldHeadline = queryShownText(steps[0]?.message.headline);
-      const heldCues = getCuedCells();
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs);
       });
@@ -145,15 +143,14 @@ describe("LightsOffTutorial", () => {
       const headline = queryShownText(steps[1]?.message.headline);
 
       expect(heldHeadline).not.toBeNull();
-      expect(heldCues).toEqual([]);
       expect(headline).not.toBeNull();
-      expect(getCuedCells()).toEqual(["4行4列"]);
+      expect(getCuedCells()).toEqual([]);
     });
 
     test("前の指を離す前に次の手順のマスへ触れても、2つとも押したことにすること", () => {
       const touch = { pointerType: "touch", clientX: 0, clientY: 0 };
-      const first = getCell(6);
-      const second = getCell(18);
+      const first = getCell(7);
+      const second = getCell(16);
       fireEvent.pointerDown(first, { ...touch, pointerId: 1 });
       fireEvent.pointerDown(second, { ...touch, pointerId: 2 });
       fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
@@ -161,16 +158,49 @@ describe("LightsOffTutorial", () => {
 
       const markedCells = listMarkedCells();
 
-      expect(markedCells).toEqual(["2行2列", "4行4列"]);
+      expect(markedCells).toEqual(["2行2列", "3行5列"]);
     });
 
-    test("ほかのマスを押しても盤を変えず、指しているマスの印を濃くし直すこと", () => {
+    test("ほかのマスを押しても盤面を変えず、指しているマスの印を濃くし直すこと", () => {
       fireEvent.click(getCell(0));
 
-      const recall = getCell(6).querySelector('[data-tutorial-cue="recall"]');
+      const recall = getCell(7).querySelector('[data-tutorial-cue="recall"]');
 
       expect(getCell(0).getAttribute("aria-label")).toBe("1行1列 消灯");
       expect(recall).not.toBeNull();
+    });
+  });
+
+  describe("押すマスを探す手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(searchingProgress);
+    });
+
+    test("手が止まったときだけ、押せる2マスを両方とも示すこと", () => {
+      const cuesBefore = getCuedCells();
+      act(() => {
+        vi.advanceTimersByTime(idleCueDelayMs);
+      });
+
+      const cues = getCuedCells();
+
+      expect(cuesBefore).toEqual([]);
+      expect(cues).toEqual(["3行5列", "4行5列"]);
+    });
+
+    test("手順に無いマスを押すと、そのマスを指して戻し方を言い、押し直すと元の一言に戻ること", () => {
+      const strayHeadline = "いま押したマスをもう一度押すと 押す前に戻ります";
+      fireEvent.click(getCell(0));
+      const shownStrayHeadline = queryShownText(strayHeadline);
+      const strayCues = getCuedCells();
+      fireEvent.click(getCell(0));
+
+      const headline = queryShownText(steps[1]?.message.headline);
+
+      expect(shownStrayHeadline).not.toBeNull();
+      expect(strayCues).toEqual(["1行1列"]);
+      expect(headline).not.toBeNull();
+      expect(listMarkedCells()).toEqual(["2行2列"]);
     });
   });
 
@@ -179,21 +209,39 @@ describe("LightsOffTutorial", () => {
       renderTutorial(releasedProgress);
     });
 
-    test("ヒントを押したときだけ、次に押すマスを指すこと", () => {
+    test("ヒントを押したときだけ、次に押すマスを一言と一緒に示し、次の手で消すこと", () => {
+      const freePlayHeadline = queryShownText(freePlay.headline);
       const cuesBefore = getCuedCells();
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
+      const hintHeadline = queryShownText(
+        "この形も隣り合う2マスを押した跡です",
+      );
+      const hintedCues = getCuedCells();
+      fireEvent.click(getCell(31));
 
       const cues = getCuedCells();
 
-      expect(queryShownText(freePlay.headline)).not.toBeNull();
+      expect(freePlayHeadline).not.toBeNull();
       expect(cuesBefore).toEqual([]);
-      expect(cues).toEqual(["5行4列"]);
+      expect(hintHeadline).not.toBeNull();
+      expect(hintedCues).toEqual(["6行2列", "6行3列"]);
+      expect(cues).toEqual([]);
+    });
+
+    test("答えに無いマスを押しても、本番と同じく正誤を言わないこと", () => {
+      fireEvent.click(getCell(0));
+
+      const headline = queryShownText(freePlay.headline);
+
+      expect(headline).not.toBeNull();
+      expect(getCuedCells()).toEqual([]);
     });
 
     test("最後の明かりを消すと、完成の一言に替えること", () => {
-      fireEvent.click(getCell(lastCellIndex));
+      fireEvent.click(getCell(31));
+      fireEvent.click(getCell(32));
 
       const headline = queryShownText(completion.home.headline);
 
