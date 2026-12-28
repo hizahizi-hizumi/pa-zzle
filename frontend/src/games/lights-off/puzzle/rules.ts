@@ -37,19 +37,6 @@ export function listLightsOffAffectedCells(
   });
 }
 
-/** `presses` は、奇数回押したマス。押せないマスでは、渡された `presses` をそのまま返す。 */
-export function toggleLightsOffPress(
-  board: LightsOffBoard,
-  presses: LightsOffCellFlags,
-  cellIndex: number,
-): LightsOffCellFlags {
-  return isLightsOffPressableCell(board, cellIndex)
-    ? presses.map((pressed, index) =>
-        index === cellIndex ? !pressed : pressed,
-      )
-    : presses;
-}
-
 /** `initialLights` の盤で `presses` のマスを1回ずつ押した後の明かり。 */
 export function applyLightsOffPresses(
   board: LightsOffBoard,

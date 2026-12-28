@@ -9,8 +9,8 @@ import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import {
   applyLightsOffPresses,
   areAllLightsOff,
-  toggleLightsOffPress,
 } from "@/games/lights-off/puzzle/rules";
+import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import type {
   Tutorial,
   TutorialMoveOutcome,

@@ -10,8 +10,8 @@ import {
 import {
   applyLightsOffPresses,
   areAllLightsOff,
-  toggleLightsOffPress,
 } from "@/games/lights-off/puzzle/rules";
+import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 /** `puzzleState` は、奇数回押したマス。盤には印で見せる。 */

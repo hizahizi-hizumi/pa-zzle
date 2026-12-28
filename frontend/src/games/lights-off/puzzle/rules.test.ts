@@ -1,15 +1,14 @@
 import {
   createEmptyLightsOffCellFlags,
   type LightsOffCellFlags,
-  listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import {
   applyLightsOffPresses,
   areAllLightsOff,
   listLightsOffAffectedCells,
-  toggleLightsOffPress,
 } from "@/games/lights-off/puzzle/rules";
+import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 import {
   createProblemSeededRandom,
   shuffleProblemValues,
@@ -40,22 +39,6 @@ describe("listLightsOffAffectedCells", () => {
     const affected = listLightsOffAffectedCells(board, cellIndex);
 
     expect(affected).toEqual(expected);
-  });
-});
-
-describe("toggleLightsOffPress", () => {
-  test("押したマスに印を付け、もう一度押すと外すこと", () => {
-    const once = toggleLightsOffPress(board, noPresses, 10);
-    const twice = toggleLightsOffPress(board, once, 10);
-
-    expect(listFlaggedLightsOffCells(once)).toEqual([10]);
-    expect(twice).toEqual(noPresses);
-  });
-
-  test("穴を押しても、渡した値をそのまま返すこと", () => {
-    const presses = toggleLightsOffPress(board, noPresses, holeCellIndex);
-
-    expect(presses).toBe(noPresses);
   });
 });
 

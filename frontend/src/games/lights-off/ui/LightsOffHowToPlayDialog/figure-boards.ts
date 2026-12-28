@@ -4,10 +4,8 @@ import {
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
-import {
-  applyLightsOffPresses,
-  toggleLightsOffPress,
-} from "@/games/lights-off/puzzle/rules";
+import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
+import { toggleLightsOffPress } from "@/games/lights-off/puzzle/transitions";
 
 export type LightsOffFigureState = {
   board: LightsOffBoard;
