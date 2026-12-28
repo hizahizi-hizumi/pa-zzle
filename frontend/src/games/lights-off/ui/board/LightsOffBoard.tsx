@@ -7,7 +7,6 @@ import {
   useState,
 } from "react";
 
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import { LIGHTS_OFF_DISPLAY_NAME } from "@/games/lights-off/display-name";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
@@ -38,8 +37,6 @@ type LightsOffBoardProps = {
   completed?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
-  /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
-  spotlightArea?: boolean;
   onPressCell: (cellIndex: number) => void;
 };
 
@@ -62,7 +59,6 @@ export function LightsOffBoard({
   operation = null,
   completed = false,
   cellOverlays,
-  spotlightArea = false,
   onPressCell,
 }: LightsOffBoardProps) {
   const { size } = board;
@@ -176,13 +172,6 @@ export function LightsOffBoard({
           />
         );
       })}
-      {spotlightArea && (
-        <span
-          aria-hidden="true"
-          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
-          className="pointer-events-none absolute inset-0"
-        />
-      )}
     </div>
   );
 }
