@@ -109,7 +109,7 @@ describe("pressLightsOffSessionCell", () => {
 });
 
 describe("restartLightsOffSession", () => {
-  test("始めの盤に戻し、時刻と押した回数を残し、最後に付けた印のほかを、後から消した印に数えること", () => {
+  test("始めの盤に戻し、時刻と押した回数を残し、付いていた印を全部、後から消した印に数えること", () => {
     const restarted = restartLightsOffSession(pressCells(initial, [1, 2, 3]));
 
     expect(getLightsOffSessionLights(restarted)).toEqual(initialLights);
@@ -117,7 +117,7 @@ describe("restartLightsOffSession", () => {
     expect(restarted).toMatchObject({
       startedAt: 1_000,
       pressCount: 3,
-      removedMarkCount: 2,
+      removedMarkCount: 3,
       restartCount: 1,
     });
   });
@@ -153,7 +153,7 @@ describe("getLightsOffSessionResult", () => {
       elapsedMs: 1_100,
       pressCount: 4,
       markedCellCount: 2,
-      removedMarkCount: 1,
+      removedMarkCount: 2,
       restartCount: 1,
     });
   });

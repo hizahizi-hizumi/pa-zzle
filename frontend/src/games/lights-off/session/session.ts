@@ -20,7 +20,7 @@ export type LightsOffSession = GameSession<
   LightsOffCellFlags
 > & {
   pressCount: number;
-  /** 印を付けた後、ほかのマスを押してから消した印の数。盤面を戻して消えた印も数える。 */
+  /** ほかのマスを押した後に消した印と、盤面を戻して消えた印の数。続けて同じマスを押して消した印は数えない。 */
   removedMarkCount: number;
   restartCount: number;
   lastPressedCellIndex: number | null;
@@ -70,16 +70,6 @@ export function countLightsOffSessionMarkedCells({
   return listFlaggedLightsOffCells(puzzleState).length;
 }
 
-/** 付けた直後の印は、押し間違いの直しか様子見なので、消しても数えない。 */
-function countRemovedMarks(
-  { lastPressedCellIndex }: LightsOffSession,
-  clearedMarkCellIndices: readonly number[],
-): number {
-  return clearedMarkCellIndices.filter(
-    (cellIndex) => cellIndex !== lastPressedCellIndex,
-  ).length;
-}
-
 export function pressLightsOffSessionCell(
   session: LightsOffSession,
   cellIndex: number,
@@ -102,10 +92,12 @@ export function pressLightsOffSessionCell(
     ...session,
     puzzleState: presses,
     pressCount: session.pressCount + 1,
+    // 付けた直後の印は、押し間違いの直しか様子見なので、押し直して消しても数えない。
     removedMarkCount:
       session.removedMarkCount +
-      (session.puzzleState[cellIndex]
-        ? countRemovedMarks(session, [cellIndex])
+      (session.puzzleState[cellIndex] &&
+      cellIndex !== session.lastPressedCellIndex
+        ? 1
         : 0),
     lastPressedCellIndex: cellIndex,
   };
@@ -132,11 +124,7 @@ export function restartLightsOffSession(
     ...session,
     puzzleState: createEmptyLightsOffCellFlags(session.problem.board),
     removedMarkCount:
-      session.removedMarkCount +
-      countRemovedMarks(
-        session,
-        listFlaggedLightsOffCells(session.puzzleState),
-      ),
+      session.removedMarkCount + countLightsOffSessionMarkedCells(session),
     restartCount: session.restartCount + 1,
     lastPressedCellIndex: null,
   };
