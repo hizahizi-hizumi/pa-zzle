@@ -230,7 +230,7 @@ describe("LightsOffTutorial", () => {
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
       const hintHeadline = queryShownText(
-        "下の輪も隣り合う2マスを押すとできます",
+        "下の輪も中の2マスを両方押すと消えます",
       );
       const hintedCues = getCuedCells();
       fireEvent.click(getCell(31));

@@ -98,8 +98,8 @@ const steps: readonly LightsOffTutorialStep[] = [
   },
   {
     message: {
-      headline: "この輪は隣り合う2マスを押すとできます",
-      detail: "輪の中の2マスは2回変わって消えています\nそのどちらかを押します",
+      headline: "輪は中の2マスを両方押すと消えます",
+      detail: "その2マスは2回変わって元に戻ります\nまずどちらかを押します",
     },
     introducedRuleId: "overlap",
     cellIndices: adjacentPair,
@@ -250,9 +250,8 @@ export function findLightsOffTutorialHint({
         cellIndices: [cellIndex, otherCellIndex],
         shapeCellIndices: listChangedCells(edgePair),
         message: {
-          headline: "下の輪も隣り合う2マスを押すとできます",
-          detail:
-            "盤面の端なので輪の下が切れています\n2マスのどちらかを押します",
+          headline: "下の輪も中の2マスを両方押すと消えます",
+          detail: "盤面の端なので輪の下が切れています\nまずどちらかを押します",
         },
       };
 }
@@ -283,11 +282,11 @@ export const lightsOffTutorial: Tutorial<
   completion: {
     home: {
       headline: "明かりが全部消えて完成です",
-      detail: `本番では十字に見えても違うことがあります\n${howToPlayGuide}`,
+      detail: `本番では十字の真ん中を押すとは限りません\n${howToPlayGuide}`,
     },
     play: {
       headline: "明かりが全部消えて完成です",
-      detail: `プレイ中の盤面は十字に見えても違うことがあります\n${howToPlayGuide}`,
+      detail: `プレイ中の盤面では十字の真ん中を押すとは限りません\n${howToPlayGuide}`,
     },
   },
   start: () => ({ presses: noPresses, strayCellIndex: null }),
