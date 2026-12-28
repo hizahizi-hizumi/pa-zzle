@@ -73,6 +73,8 @@ export function GoalPlayback() {
         <div role="img" aria-label="ゴールの盤面">
           <LightsOffClearAnimation
             active={clearing}
+            size={goalFigure.board.size}
+            lastPressedCellIndex={operation?.cellIndex ?? null}
             onComplete={finishClearing}
           >
             <HowToPlayFigure

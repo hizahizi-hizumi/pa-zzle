@@ -19,7 +19,7 @@ const clearChordSound = defineSoundEffect(clearChordSoundUrl);
 
 const lightsOffSounds: readonly SoundEffect[] = [pressSound, clearChordSound];
 
-/** 最後の1手の音が鳴り終わり、光が盤を横切っている間。 */
+/** 最後の1手の音が鳴り終わり、光が盤の端へ広がっている間。 */
 const CLEAR_CHORD_DELAY_MS = 250;
 
 // 点くか消えるかや、変わる数で音を変えると、押すべきマスかどうかの当てにならない手がかりになる。

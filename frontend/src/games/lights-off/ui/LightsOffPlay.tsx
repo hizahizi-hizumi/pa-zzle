@@ -84,6 +84,8 @@ export function LightsOffPlay({
           <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
             <LightsOffClearAnimation
               active={progress === "clearing"}
+              size={board.size}
+              lastPressedCellIndex={operation?.cellIndex ?? null}
               onComplete={onClearAnimationComplete}
             >
               <LightsOffBoard

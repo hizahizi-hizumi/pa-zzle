@@ -312,6 +312,8 @@ export function LightsOffTutorial({
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
         <LightsOffClearAnimation
           active={progress.phase === "solved"}
+          size={lightsOffTutorialBoard.size}
+          lastPressedCellIndex={operation?.cellIndex ?? null}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene

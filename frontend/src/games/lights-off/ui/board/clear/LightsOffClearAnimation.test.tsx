@@ -20,8 +20,16 @@ describe("LightsOffClearAnimation", () => {
 
   function renderAnimation(active: boolean) {
     render(
-      <LightsOffClearAnimation active={active} onComplete={onComplete}>
-        盤面
+      <LightsOffClearAnimation
+        active={active}
+        size={3}
+        lastPressedCellIndex={0}
+        onComplete={onComplete}
+      >
+        {Array.from({ length: 9 }, (_, cellIndex) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: マスは入れ替わらない。
+          <span key={cellIndex} data-light="" />
+        ))}
       </LightsOffClearAnimation>,
     );
   }
@@ -39,12 +47,22 @@ describe("LightsOffClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("完成したら、光を1本だけ動かすこと", () => {
+  test("完成したら、最後に押したマスから上下左右に近い順に、ほかのマスを光らせること", () => {
     renderAnimation(true);
 
-    const animated = animate.mock.calls.length;
+    const animated = animate.mock.contexts.map((light, call) => ({
+      cellIndex: Array.from(document.querySelectorAll("[data-light]")).indexOf(
+        light as Element,
+      ),
+      delay: (
+        animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
+      )?.delay,
+    }));
+    const cellsInOrder = Object.values(
+      Object.groupBy(animated, ({ delay }) => String(delay)),
+    ).map((cells) => cells?.map(({ cellIndex }) => cellIndex));
 
-    expect(animated).toBe(1);
+    expect(cellsInOrder).toEqual([[1, 3], [2, 4, 6], [5, 7], [8]]);
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {
