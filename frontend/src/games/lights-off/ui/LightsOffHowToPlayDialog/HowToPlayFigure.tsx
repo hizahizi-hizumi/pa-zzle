@@ -4,6 +4,7 @@ import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoa
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
+import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import {
   getLightsOffFigureLights,
@@ -51,6 +52,7 @@ function getFigureStyle(
 function ignorePress() {}
 
 function createOverlays(
+  lights: LightsOffCellFlags,
   hintCellIndex: number | null,
   outlinedCellIndex: number | null,
 ): ReadonlyMap<number, ReactNode> {
@@ -71,7 +73,10 @@ function createOverlays(
       outlinedCellIndex,
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-[8%] border-(--window-mark) border-2 border-dashed"
+        className={cn(
+          "pointer-events-none absolute inset-[8%] border-2",
+          lights[outlinedCellIndex] ? "border-black/75" : "border-white",
+        )}
       />,
     );
   }
@@ -87,6 +92,7 @@ export function HowToPlayFigure({
   completed = false,
   onPressCell,
 }: HowToPlayFigureProps) {
+  const lights = getLightsOffFigureLights(figure);
   const scene = getPlaySceneAttributes(lightsOffGroundDesign);
   return (
     <div
@@ -97,12 +103,16 @@ export function HowToPlayFigure({
       <div className="aspect-square w-full">
         <LightsOffBoard
           board={figure.board}
-          lights={getLightsOffFigureLights(figure)}
+          lights={lights}
           presses={figure.presses}
           interactionDisabled={onPressCell === undefined}
           operation={operation}
           completed={completed}
-          cellOverlays={createOverlays(hintCellIndex, outlinedCellIndex)}
+          cellOverlays={createOverlays(
+            lights,
+            hintCellIndex,
+            outlinedCellIndex,
+          )}
           onPressCell={onPressCell ?? ignorePress}
         />
       </div>

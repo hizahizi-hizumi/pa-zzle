@@ -25,19 +25,21 @@ import {
 } from "@/games/lights-off/ui/board/keyboard-input";
 import {
   renderChangedCells,
+  renderCornerChanges,
   renderHeaderCounts,
   renderReturnedLights,
   renderSolvedVerdict,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/example-captions";
 import {
-  countReadingExample,
+  cornerReadingExample,
   headerCountExample,
   holeRuleExamples,
   type LightsOffCountedExample,
   type LightsOffHowToPlayExample,
+  misleadingCrossExample,
   overlapReadingExample,
   pressOperationExample,
-  solvedRuleExamples,
+  solvedRuleExample,
   toggleRuleExamples,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/GoalPlayback";
@@ -118,17 +120,14 @@ function renderCountedExample(example: LightsOffCountedExample) {
 const headerCount = describeLightsOffMinimumPressCount(
   headerCountExample.minimumPressCount,
 );
-const readingCount = describeLightsOffMinimumPressCount(
-  countReadingExample.minimumPressCount,
-);
 
 const reading = (
   <HowToPlaySection title="解き方のコツ">
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text="押した形が/重なると/2回変わった明かりは/元に/戻ります。"
-        note="消えているマスも/押すマスを/探す/手がかりに/なります。"
+        text="押して/変わる十字が/2つ/重なると/重なった所は/2回/変わって/元に/戻ります。"
+        note="隣り合う2マスだけでなく/斜めの2マスや/間を1マス空けた2マスを/押しても/重なります。"
         arrangement="stacked"
         examples={
           <TouchableExample
@@ -143,10 +142,26 @@ const reading = (
     <li>
       <HowToPlayRule
         headingLevel={4}
-        text={`明かりの/まとまりが/1つでも/「${readingCount}」なら/2マスを/押した形が/くっついています。`}
-        note="画面の上の数より/まとまりが/少ないときは/どこかで/押した形が/重なっているか/くっついています。"
+        text="明かりが/十字に/見えても/その真ん中を/押すとは/限りません。"
+        note="残りの明かりが/うまく/消えないときは/印を/消して/別の形から/試します。"
         arrangement="stacked"
-        examples={renderCountedExample(countReadingExample)}
+        examples={renderCountedExample(misleadingCrossExample)}
+      />
+    </li>
+    <li>
+      <HowToPlayRule
+        headingLevel={4}
+        text="押すマスは/角から/考えると/決めやすく/なります。"
+        note="角の明かりは/角と/その隣の2マスの/どれかを/押したときだけ/変わります。/角が/消えていれば/この3マスのうち/0マスか2マスを/押します。/点いていれば/1マスか3マスを/押します。"
+        arrangement="stacked"
+        examples={
+          <TouchableExample
+            example={cornerReadingExample}
+            renderCaption={(state) =>
+              renderCornerChanges(cornerReadingExample.cornerCellIndex, state)
+            }
+          />
+        }
       />
     </li>
   </HowToPlaySection>
@@ -158,7 +173,7 @@ const scoreItems = Object.entries(LIGHTS_OFF_SCORE_MAXIMUMS) as [
 ][];
 
 const scoreLeads = {
-  accuracy: `${LIGHTS_OFF_SCORE_MAXIMUMS.accuracy}点から/${LIGHTS_OFF_REMOVED_MARK_LABEL}と/${LIGHTS_OFF_EXTRA_MARK_LABEL}の分を/引きます。/0点より/低くは/なりません。`,
+  accuracy: `${LIGHTS_OFF_REMOVED_MARK_LABEL}と/${LIGHTS_OFF_EXTRA_MARK_LABEL}が/あると/${LIGHTS_OFF_SCORE_MAXIMUMS.accuracy}点から/下がります。/0点より/低くは/なりません。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof LIGHTS_OFF_SCORE_MAXIMUMS, string>;
 
@@ -168,24 +183,24 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure={LIGHTS_OFF_REMOVED_MARK_LABEL}
         deduction={`1個 −${LIGHTS_OFF_REMOVED_MARK_PENALTY}点`}
-        text={`印を/付けて/ほかのマスを/押した後に/その印を/消すと/1個と/数えます。/付けてすぐに/消した印は/数えません。/「${restart}」では/付いていた印を/全部/数えます。`}
+        text="印を/付けて/ほかのマスを/押してから/その印を/消すと/1個と/数えます。/ほかのマスを/押す前に/消した印は/数えません。"
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
         measure={LIGHTS_OFF_EXTRA_MARK_LABEL}
         deduction={`1個 −${LIGHTS_OFF_EXTRA_MARK_PENALTY}点`}
-        text="全部/消えたときの/印の数が/いちばん少ない数より/多い分を/数えます。"
+        text="全部/消えたときに/「〇マスで消える」の数より/多く/付いている印を/数えます。"
       />
       <HowToPlayScoreRow
         measure={`「${restart}」`}
-        text="戻した回数では/点は/下がりません。"
+        text={`付いていた印を/全部/${LIGHTS_OFF_REMOVED_MARK_LABEL}に/数えます。/戻した回数では/点は/下がりません。`}
       />
     </>
   ),
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="押すマスが/多い問題ほど/長くなります。/頭の中で/確かめるマスが/多い問題も/長くなります。"
+      text="押すマスが/多い問題ほど/長くなります。/押すマスを/決めるまでに/頭の中で/確かめるマスが/多い問題も/長くなります。"
     />
   ),
 } as const satisfies Record<keyof typeof LIGHTS_OFF_SCORE_MAXIMUMS, ReactNode>;
@@ -206,24 +221,24 @@ export function LightsOffHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="マスを/押すと/そのマスと/上下左右の/明かりが/入れ替わります。"
-            note="点いている明かりは/消えます。/消えている明かりは/点きます。/盤面の端では/変わるマスが/少なくなります。"
+            text="マスを/押すと/そのマスと/上下左右の明かりが/変わります。"
+            note="点いている明かりは/消えます。/消えている明かりは/点きます。/押したマスには/印が/付きます。"
             examples={renderChangeExamples(toggleRuleExamples)}
           />
           <HowToPlayRule
             text="明かりが/全部/消えたら/完成です。"
-            note="押す順番と/印の数は/問いません。"
-            examples={solvedRuleExamples.map((example) => (
+            note="どの順番で/何マス/押しても/かまいません。"
+            arrangement="stacked"
+            examples={
               <TouchableExample
-                key={example.hintCellIndices.join()}
-                example={example}
+                example={solvedRuleExample}
                 renderCaption={renderSolvedVerdict}
               />
-            ))}
+            }
           />
           <HowToPlayRule
-            text="隣に/マスの無い所が/あるときは/残りのマスだけが/入れ替わります。"
-            note="マスの無い所は/押しても/変わりません。/難しいレベルの/盤面に/あります。"
+            text="押したマスの/上下左右に/マスの無い所が/あるときは/マスのある所だけが/変わります。"
+            note="マスの無い所は/押しても/何も/起きません。/難しいレベルの盤面に/出てきます。"
             examples={renderChangeExamples(holeRuleExamples)}
           />
           {reading}
@@ -235,7 +250,7 @@ export function LightsOffHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/押すと/印が/付きます。/もう一度/押すと/印が/消えて/明かりも/押す前に/戻ります。"
+                text="マスを/押すと/明かりが/変わって/印が/付きます。/もう一度/押すと/明かりが/元に/戻って/印も/消えます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={pressOperationExample} />}
               />
@@ -243,13 +258,13 @@ export function LightsOffHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection
             title="画面の上の数"
-            lead={`「${LIGHTS_OFF_MARKED_CELL_LABEL}」は/印の付いているマスの/数です。`}
+            lead={`「${LIGHTS_OFF_MARKED_CELL_LABEL}」には/今/印が付いているマスの数が/出ます。`}
           >
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`「${headerCount}」は/全部/消すのに/押すマスの/いちばん少ない数です。`}
-                note="いちばん少ない数は/問題ごとに/変わります。/それより/多く/押しても/完成できます。"
+                text={`「${headerCount}」と/出ている問題は/うまく/押せば/${headerCountExample.minimumPressCount}マスだけで/全部/消せます。`}
+                note="この数は/始めの盤面で/数えるので/押しても/減りません。/この数より/多く/押しても/完成できます。"
                 arrangement="stacked"
                 examples={renderCountedExample(headerCountExample)}
               />

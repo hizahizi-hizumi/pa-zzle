@@ -5,7 +5,7 @@ import {
   type LightsOffHowToPlayExample,
   overlapReadingExample,
   pressOperationExample,
-  solvedRuleExamples,
+  solvedRuleExample,
   toggleRuleExamples,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/TouchableExample";
@@ -43,7 +43,10 @@ afterEach(() => {
 function renderExample(example: LightsOffHowToPlayExample) {
   render(
     <HowToPlayExamplePanel resettable>
-      <TouchableExample example={example} />
+      <TouchableExample
+        example={example}
+        renderCaption={({ pressedCells }) => `押した数 ${pressedCells.length}`}
+      />
     </HowToPlayExamplePanel>,
   );
 }
@@ -71,7 +74,7 @@ describe("TouchableExample", () => {
 
   describe("1回押すと完成する例の場合", () => {
     beforeEach(() => {
-      renderExample(solvedRuleExamples[1]);
+      renderExample(solvedRuleExample);
     });
 
     test("明かりが全部消えても、押した音だけを鳴らし、クリア音を鳴らさないこと", () => {
@@ -120,6 +123,7 @@ describe("TouchableExample", () => {
       const markedCells = screen.queryAllByRole("button", { name: /灯 印$/ });
 
       expect(disabledBefore).toBe(true);
+      expect(screen.queryByText("押した数 0")).not.toBeNull();
       expect(markedCells).toEqual([]);
       expect(listHintedCells()).toEqual(["2行2列"]);
     });
@@ -132,14 +136,15 @@ describe("TouchableExample", () => {
 
     test("押すたびに同じマスを指し、印が付く音と消える音を鳴らすこと", () => {
       fireEvent.click(getCell("2行2列"));
-      const hints = listHintedCells();
+      const hints = [listHintedCells()];
       fireEvent.click(getCell("2行2列"));
+      hints.push(listHintedCells());
 
       const sounds = vi
         .mocked(playSound)
         .mock.calls.map(([sound]) => sound.url.match(/([\w-]+)\.flac/)?.[1]);
 
-      expect(hints).toEqual(["2行2列"]);
+      expect(hints).toEqual([["2行2列"], ["2行2列"]]);
       expect(sounds).toEqual(["mark-placed", "mark-removed"]);
     });
   });

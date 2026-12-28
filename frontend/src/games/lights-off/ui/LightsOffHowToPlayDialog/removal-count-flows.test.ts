@@ -12,7 +12,7 @@ function listMarks(presses: LightsOffCellFlags | undefined): number[] {
 
 describe("lightsOffRemovalCountFigures", () => {
   const cases = [
-    ["付けた印を/続けて押して/消す", [[0, 2], [2]], ["押す"], 0],
+    ["最後に/押したマスを/もう一度/押す", [[0, 2], [2]], ["押す"], 0],
     [
       "ほかのマスを/押してから/消す",
       [
@@ -53,15 +53,15 @@ describe("lightsOffRemovalCountFigures", () => {
     expect(darkFrames).toEqual([]);
   });
 
-  test("押して進めたコマだけに、押したマスを持たせること", () => {
+  test("最後に押したマスを持たせ、盤面を戻したコマには持たせないこと", () => {
     const pressedCells = lightsOffRemovalCountFigures.map(({ frames }) =>
       frames.map(({ pressedCellIndex }) => pressedCellIndex),
     );
 
     expect(pressedCells).toEqual([
-      [null, 0],
-      [null, 1, 0],
-      [null, null],
+      [0, 0],
+      [0, 1, 0],
+      [0, null],
     ]);
   });
 });

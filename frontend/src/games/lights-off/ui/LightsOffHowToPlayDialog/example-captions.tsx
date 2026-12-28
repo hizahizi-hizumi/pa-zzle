@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { HowToPlayCaptionFacts } from "@/components/HowToPlayCaptionFacts";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import {
@@ -7,6 +8,7 @@ import {
   listLightsOffAffectedCells,
 } from "@/games/lights-off/puzzle/rules";
 import {
+  countLightsOffFigureChanges,
   countLightsOffFigureReturnedLights,
   getLightsOffFigureLights,
   type LightsOffCountedExample,
@@ -34,19 +36,26 @@ export function renderChangedCells(
   return `${changedCount}マスが${lastPressedCell === undefined ? "変わる" : "変わった"}`;
 }
 
-/** 押す前は手がかりのとおりに押したときに、押した後は今までに、いくつの明かりが元に戻るか。 */
+/** 押す前は手がかりのとおりに押したときに、押した後は今までに、2回以上変わって元に戻るマスの数。 */
 export function renderReturnedLights(
   { hintCellIndices }: LightsOffHowToPlayExample,
   { figure, pressedCells }: LightsOffExampleState,
 ): ReactNode {
   if (pressedCells.length === 0) {
     const finished = hintCellIndices.reduce(pressLightsOffFigure, figure);
-    return `重なった${countLightsOffFigureReturnedLights(finished)}マスは元に戻る`;
+    return `${countLightsOffFigureReturnedLights(finished)}マスが元に戻る`;
   }
   const returnedCount = countLightsOffFigureReturnedLights(figure);
   return returnedCount === 0
-    ? "まだ重なっていない"
-    : `重なった${returnedCount}マスは元に戻った`;
+    ? "元に戻ったマスはない"
+    : `${returnedCount}マスが元に戻った`;
+}
+
+export function renderCornerChanges(
+  cornerCellIndex: number,
+  { figure }: LightsOffExampleState,
+): ReactNode {
+  return `左上の角は${countLightsOffFigureChanges(figure, cornerCellIndex)}回変わった`;
 }
 
 export function renderSolvedVerdict({
@@ -57,7 +66,7 @@ export function renderSolvedVerdict({
       verdict={
         areAllLightsOff(getLightsOffFigureLights(figure))
           ? "allowed"
-          : "disallowed"
+          : "incomplete"
       }
       labels={solvedLabels}
     />
@@ -70,12 +79,11 @@ export function renderHeaderCounts(
   { figure }: LightsOffExampleState,
 ): ReactNode {
   return (
-    <span className="flex gap-4 tabular-nums">
-      <span>
-        {LIGHTS_OFF_MARKED_CELL_LABEL}{" "}
-        {listFlaggedLightsOffCells(figure.presses).length}
-      </span>
-      <span>{describeLightsOffMinimumPressCount(minimumPressCount)}</span>
-    </span>
+    <HowToPlayCaptionFacts
+      facts={[
+        `${LIGHTS_OFF_MARKED_CELL_LABEL} ${listFlaggedLightsOffCells(figure.presses).length}`,
+        describeLightsOffMinimumPressCount(minimumPressCount),
+      ]}
+    />
   );
 }

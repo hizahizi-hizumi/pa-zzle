@@ -49,18 +49,24 @@ export function getLightsOffFigureLights({
   return applyLightsOffPresses(board, initialLights, presses);
 }
 
-/** 印のマスを1回ずつ押したときに、2回以上の偶数回変わって元に戻った明かりの数。 */
-export function countLightsOffFigureReturnedLights({
-  board,
-  presses,
-}: LightsOffFigureState): number {
-  const changedCells = listFlaggedLightsOffCells(presses).flatMap((cellIndex) =>
-    listLightsOffAffectedCells(board, cellIndex),
-  );
-  return [...new Set(changedCells)].filter(
-    (cellIndex) =>
-      changedCells.filter((changed) => changed === cellIndex).length % 2 === 0,
+/** 印のマスを1回ずつ押したときに、`cellIndex` のマスが変わった回数。 */
+export function countLightsOffFigureChanges(
+  { board, presses }: LightsOffFigureState,
+  cellIndex: number,
+): number {
+  return listFlaggedLightsOffCells(presses).filter((pressedCellIndex) =>
+    listLightsOffAffectedCells(board, pressedCellIndex).includes(cellIndex),
   ).length;
+}
+
+/** 2回以上の偶数回変わって元に戻ったマスの数。 */
+export function countLightsOffFigureReturnedLights(
+  figure: LightsOffFigureState,
+): number {
+  return figure.presses.filter((_, cellIndex) => {
+    const changeCount = countLightsOffFigureChanges(figure, cellIndex);
+    return changeCount > 0 && changeCount % 2 === 0;
+  }).length;
 }
 
 export type LightsOffHowToPlayExample = {
@@ -93,17 +99,11 @@ export const holeRuleExamples = [
   },
 ] as const satisfies readonly LightsOffHowToPlayExample[];
 
-/** 左は押し終えて全部消えた盤面、右はあと1マス押すと全部消える盤面。 */
-export const solvedRuleExamples = [
-  {
-    figure: createLightsOffFigure(["---", "-#-", "#--"], [4, 6]),
-    hintCellIndices: [2],
-  },
-  {
-    figure: createLightsOffFigure(["---", "-#-", "#--"], [6]),
-    hintCellIndices: [4],
-  },
-] as const satisfies readonly LightsOffHowToPlayExample[];
+/** あと1マス押すと全部消える例。 */
+export const solvedRuleExample: LightsOffHowToPlayExample = {
+  figure: createLightsOffFigure(["---", "-#-", "#--"], [6]),
+  hintCellIndices: [4],
+};
 
 /** 全部消えた盤面から、隣り合う2マスを押す例。 */
 export const overlapReadingExample: LightsOffHowToPlayExample = {
@@ -116,12 +116,20 @@ export type LightsOffCountedExample = LightsOffHowToPlayExample & {
   minimumPressCount: number;
 };
 
-/** 2マスを押した形がくっつき、明かりが1つにまとまって見える例。 */
-export const countReadingExample: LightsOffCountedExample = {
-  figure: createLightsOffFigure(["----", "-#--", "---#", "----"]),
-  hintCellIndices: [5, 11],
-  minimumPressCount: 2,
-};
+/** 点いた十字が見えるのに、その真ん中を押さずに全部消える例。 */
+export const misleadingCrossExample = {
+  figure: createLightsOffFigure(["###-", "----", "----", "-#--"]),
+  crossCenterCellIndex: 5,
+  hintCellIndices: [13, 0, 1, 2],
+  minimumPressCount: 4,
+} as const satisfies LightsOffCountedExample & { crossCenterCellIndex: number };
+
+/** 全部消えた盤面から、左上の角の隣の2マスを押す例。 */
+export const cornerReadingExample = {
+  figure: createLightsOffFigure(["----", "----", "----", "----"]),
+  cornerCellIndex: 0,
+  hintCellIndices: [1, 4],
+} as const satisfies LightsOffHowToPlayExample & { cornerCellIndex: number };
 
 /** 同じマスを2回続けて押す例。 */
 export const pressOperationExample: LightsOffHowToPlayExample = {

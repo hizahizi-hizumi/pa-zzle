@@ -21,7 +21,7 @@ type LightsOffRemovalCountFlow = {
 
 export type LightsOffRemovalCountFrame = {
   figure: LightsOffFigureState;
-  /** このコマへ進めるのに押したマス。 */
+  /** 最後に押したマス。盤面を戻したコマでは無い。 */
   pressedCellIndex: number | null;
 };
 
@@ -39,7 +39,7 @@ const openingCells = [2, 0] as const;
 const flows: readonly LightsOffRemovalCountFlow[] = [
   {
     moves: [{ type: "press", cellIndex: 0 }],
-    caption: "付けた印を/続けて押して/消す",
+    caption: "最後に/押したマスを/もう一度/押す",
   },
   {
     moves: [
@@ -63,13 +63,14 @@ function applyMove(
     : restartLightsOffSession(session);
 }
 
-function toFrame(
-  { problem, puzzleState }: LightsOffSession,
-  move?: LightsOffRemovalCountMove,
-): LightsOffRemovalCountFrame {
+function toFrame({
+  problem,
+  puzzleState,
+  lastPressedCellIndex,
+}: LightsOffSession): LightsOffRemovalCountFrame {
   return {
     figure: { ...problem, presses: puzzleState },
-    pressedCellIndex: move?.type === "press" ? move.cellIndex : null,
+    pressedCellIndex: lastPressedCellIndex,
   };
 }
 
@@ -85,7 +86,7 @@ function createRemovalCountFigure({
   const frames = [toFrame(session)];
   for (const move of moves) {
     session = applyMove(session, move);
-    frames.push(toFrame(session, move));
+    frames.push(toFrame(session));
   }
   return {
     frames,
