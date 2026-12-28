@@ -2,6 +2,7 @@ import {
   type ReactNode,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -64,6 +65,11 @@ export function LightsOffTutorial({
   const [progress, setProgress] = useState<LightsOffTutorialProgress>(
     () => initialProgress ?? startTutorial(lightsOffTutorial),
   );
+  // 前の指を離す前に触れたマスは、前のマスを押す前の描画の関数で知らされるので、描いた進み具合ではなく最新の進み具合から進める。
+  const latestProgressRef = useRef(progress);
+  useLayoutEffect(() => {
+    latestProgressRef.current = progress;
+  }, [progress]);
   const [finishedStep, setFinishedStep] = useState<{
     progress: LightsOffTutorialProgress;
     previous: LightsOffTutorialProgress;
@@ -109,13 +115,14 @@ export function LightsOffTutorial({
   }, []);
 
   function handlePressCell(cellIndex: number): void {
-    const next = performTutorialAction(lightsOffTutorial, progress, {
+    const current = latestProgressRef.current;
+    const next = performTutorialAction(lightsOffTutorial, current, {
       cellIndex,
     });
-    if (next === progress) {
-      if (step !== null) {
+    if (next === current) {
+      if (getTutorialSituation(lightsOffTutorial, current).step !== null) {
         recallIdRef.current += 1;
-        setRecall({ progress, id: recallIdRef.current });
+        setRecall({ progress: current, id: recallIdRef.current });
       }
       return;
     }
@@ -125,8 +132,8 @@ export function LightsOffTutorial({
       cellIndex,
       marked: next.boardState.presses[cellIndex] === true,
     });
-    if (next.stepIndex !== progress.stepIndex) {
-      setFinishedStep({ progress: next, previous: progress });
+    if (next.stepIndex !== current.stepIndex) {
+      setFinishedStep({ progress: next, previous: current });
     }
     setProgress(next);
   }

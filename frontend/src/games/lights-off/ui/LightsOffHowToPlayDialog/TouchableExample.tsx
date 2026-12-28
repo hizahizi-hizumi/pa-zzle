@@ -27,11 +27,14 @@ export function TouchableExample({
   const [figure, setFigure] = useState(example.figure);
   const [operation, setOperation] = useState<LightsOffOperation | null>(null);
   const operationIdRef = useRef(0);
+  // 前の指を離す前に触れたマスは、前のマスを押す前の描画の関数で知らされるので、描いた図ではなく最新の図から進める。
+  const latestFigureRef = useRef(figure);
   const reportChange = useReportHowToPlayExampleChange();
   const untouched = listFlaggedLightsOffCells(figure.presses).length === 0;
 
   function handlePressCell(cellIndex: number): void {
-    const next = pressLightsOffFigure(figure, cellIndex);
+    const next = pressLightsOffFigure(latestFigureRef.current, cellIndex);
+    latestFigureRef.current = next;
     operationIdRef.current += 1;
     setOperation({
       id: operationIdRef.current,

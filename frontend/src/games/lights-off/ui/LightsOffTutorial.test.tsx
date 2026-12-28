@@ -64,6 +64,12 @@ function getCell(cellIndex: number): HTMLElement {
   ).getByRole("button", { name: new RegExp(`^${position} `) });
 }
 
+function listMarkedCells(): (string | undefined)[] {
+  return within(getScreen())
+    .getAllByRole("button", { name: /灯 印$/ })
+    .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
+}
+
 function getCuedCells(): (string | undefined)[] {
   return within(getScreen())
     .getAllByRole("button")
@@ -142,6 +148,20 @@ describe("LightsOffTutorial", () => {
       expect(heldCues).toEqual([]);
       expect(headline).not.toBeNull();
       expect(getCuedCells()).toEqual(["4行4列"]);
+    });
+
+    test("前の指を離す前に次の手順のマスへ触れても、2つとも押したことにすること", () => {
+      const touch = { pointerType: "touch", clientX: 0, clientY: 0 };
+      const first = getCell(6);
+      const second = getCell(18);
+      fireEvent.pointerDown(first, { ...touch, pointerId: 1 });
+      fireEvent.pointerDown(second, { ...touch, pointerId: 2 });
+      fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
+      fireEvent.pointerUp(second, { ...touch, pointerId: 2 });
+
+      const markedCells = listMarkedCells();
+
+      expect(markedCells).toEqual(["2行2列", "4行4列"]);
     });
 
     test("ほかのマスを押しても盤を変えず、指しているマスの印を濃くし直すこと", () => {
