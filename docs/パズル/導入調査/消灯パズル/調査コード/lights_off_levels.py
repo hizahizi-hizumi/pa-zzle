@@ -47,8 +47,11 @@ def make_presses(board, count, cluster, rng):
 
 
 def reading_features(board, lights, minimum, separated=True, pairs=False, **options):
-    reader = Reader(board, separated, pairs)
-    result = reader.read(lights, minimum, MAX_DEPTH, **options)
+    return summarize(Reader(board, separated, pairs).read(lights, minimum, MAX_DEPTH, **options), minimum)
+
+
+def summarize(result, minimum):
+    """読みの段の並びから、特徴を取り出す。"""
     steps = result["steps"]
     if not result["done"]:
         return {"done": False}
@@ -199,7 +202,7 @@ STANDARDS = {
     1: {"size": (5, 5), "holes": (0, 0), "k": (3, 5)},
     2: {"size": (5, 6), "holes": (0, 0), "k": (4, 7)},
     3: {"size": (6, 7), "holes": (0, 0), "k": (6, 9)},
-    4: {"size": (6, 7), "holes": (2, 4), "k": (6, 10)},
+    4: {"size": (6, 7), "holes": (3, 4), "k": (6, 10)},
     5: {"size": (6, 7), "holes": (4, 6), "k": (6, 11)},
 }
 # 問題集に採るときに外す、帯の中の弱すぎる問題と重すぎる問題の線(合計 total の範囲)。レベルの判定には使わない
@@ -219,7 +222,7 @@ def classify(f, holes_matter=True):
     level = scheme_adopted(f)
     if level == 1 and not 1 <= f["intact"] < f["k"]:
         level = 0
-    if level == 5 and holes_matter and f["fixed"]:
+    if level >= 4 and holes_matter and f["fixed"]:
         level = 0
     if level:
         for name, (low, high) in STANDARDS[level].items():
@@ -243,14 +246,27 @@ def conditions(level, holes=None):
     return [(size, hole, k, cluster) for k in ks for hole in range(low, high + 1) for size in sizes for cluster in CLUSTERS]
 
 
-def candidate(level, index, seed, holes=None):
-    """候補番号 index の問題。番号ごとに乱数を分けるので、並列でも同じ結果になる。"""
+def draw(level, index, seed, holes=None):
+    """候補番号 index の盤・押すマス・生成条件。番号ごとに乱数を分けるので、並列でも同じ結果になる。"""
     turn = conditions(level, holes)
     size, hole, k, cluster = turn[index % len(turn)]
     rng = random.Random(f"lights-off/{seed}/{level}/{holes}/{index}")
     board = make_board(size, hole, rng)
-    presses = make_presses(board, k, cluster, rng)
+    return board, make_presses(board, k, cluster, rng), {"size": size, "holes": hole, "cluster": cluster}
+
+
+def procedure_solves(level, board, presses, holes_matter=True):
+    """読む前に、手順で消えるのでこのレベルに当たらないと分かるか。classify の pass1 と fixed の条件と同じ。"""
+    if level < 3:
+        return False
+    lights = board.lights(presses)
+    return bool(chase_first_pass(board, lights) or level >= 4 and holes_matter and chase_fixed_form(board, lights))
+
+
+def candidate(level, index, seed, holes=None):
+    """候補番号 index の問題を、特徴まで求めて返す。"""
+    board, presses, condition = draw(level, index, seed, holes)
     f = analyze(board, presses)
     if f is not None:
-        f.update(size=size, holes=hole, cluster=cluster)
+        f.update(condition)
     return board, presses, f

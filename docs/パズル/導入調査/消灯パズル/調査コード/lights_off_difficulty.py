@@ -8,6 +8,7 @@
   small [N]        L1・L2 を広い盤で作った場合の比較
   levels [N]       採った案の5レベルを N 問ずつ作り、検査の表を出す
   compare [N]      L5 を穴ありと穴なし(ほかの条件は同じ)で N 問ずつ作って並べる
+  gates 番号 [N]   L4(と L3)の穴の数と、形のままの手順が効く向きの上限の案を1つ、N 問作って表にする(番号は GATES の順)
   top [N]          L5 の条件のまま、盤の大きさだけを変えて N 問ずつ作って並べる
   supply           L1 の 5×5 を全部数え上げる
   expected         移植の期待値 lights_off_difficulty.expected.json を書き出す
@@ -22,13 +23,13 @@ from itertools import combinations
 from multiprocessing import Pool
 from pathlib import Path
 
-from lights_off_levels import (CLUSTERS, SCHEMES, STANDARDS, analyze, candidate, canonical, classify, conditions, make_board,
-                               make_presses, picked, reading_features, run_trials, scheme_adopted, scheme_mixed)
+from lights_off_levels import (CLUSTERS, SCHEMES, STANDARDS, analyze, candidate, canonical, classify, conditions, draw, make_board,
+                               make_presses, picked, procedure_solves, reading_features, run_trials, scheme_adopted, scheme_mixed, summarize)
 from lights_off_model import DIRECTIONS, Board, Chase, popcount
-from lights_off_reading import TRIALS, Reader, bits
+from lights_off_reading import TRIALS, ClueReader, Reader, bits, chase_first_pass, chase_fixed_form, procedure_clues
 
 SEED = 20261227
-WORKERS = 4
+WORKERS = 3
 VARIANTS = {"離れた組を数えない": {"separated": False}, "1か所ずつ押す": {"one_by_one": True},
             "押さないマスを覚える": {"remember": True}, "2か所の跡も見分ける": {"pairs": True}}
 
@@ -264,7 +265,10 @@ def small(count=400):
 def level_job(job):
     level, index, holes = job
     start = time.process_time()
-    board, presses, f = candidate(level, index, SEED, holes)
+    board, presses, _ = draw(level, index, SEED, holes)
+    if procedure_solves(level, board, presses, holes_matter=holes is None):
+        return index, board.rows, presses, None, "手順で消える", 0, time.process_time() - start
+    f = candidate(level, index, SEED, holes)[2]
     state, got = classify(f, holes_matter=holes is None)
     return index, board.rows, presses, f, state, got, time.process_time() - start
 
@@ -408,6 +412,118 @@ def compare(count=60):
                           f" 対応表の回数 {statistics.median(f['chase'][2] for f in x):.0f}")
 
 
+# 案: (名前, 読みのレベル, 穴の数の範囲, 形のままの手順で消せる向きの数の上限)
+GATES = (("a 初めの案 穴2〜4・条件なし", 4, (2, 4), 4), ("b1 穴2〜4・効く向き0", 4, (2, 4), 0), ("b2 穴3〜5・効く向き0", 4, (3, 5), 0),
+         ("b3 穴4〜6・効く向き0", 4, (4, 6), 0), ("c1 穴2〜4・効く向き1以下", 4, (2, 4), 1),
+         ("c2 穴3〜5・効く向き1以下", 4, (3, 5), 1), ("d L4 は穴なし", 4, (0, 0), 4),
+         ("L3 穴なし", 3, (0, 0), 4), ("L3 穴1〜3・条件なし", 3, (1, 3), 4), ("L3 穴2〜3・効く向き0", 3, (2, 3), 0),
+         ("L5 穴4〜6・効く向き0", 5, (4, 6), 0), ("b4 穴3〜4・効く向き0", 4, (3, 4), 0))
+
+
+def gate_job(job):
+    """案の条件のうち、読まずに分かるものを先に確かめる。戻り値は (状態, 問題, かかった時間)。"""
+    level, holes, limit, index = job
+    turn = conditions(level, holes)
+    size, hole, k, cluster = turn[index % len(turn)]
+    rng = random.Random(f"gates/{SEED}/{level}/{holes}/{limit}/{index}")
+    start = time.process_time()
+
+    def out(state, f=None):
+        return state, f, time.process_time() - start
+    board = make_board(size, hole, rng)
+    presses = make_presses(board, k, cluster, rng)
+    if board.minimum(presses) != presses or any(popcount(presses ^ v) == k for v in board.coset[1:]):
+        return out("最少でないか、2通り以上")
+    lights = board.lights(presses)
+    if chase_first_pass(board, lights):
+        return out("手順の1回目で消える")
+    fixed = chase_fixed_form(board, lights)
+    if fixed > limit:
+        return out("形のままの手順が効く")
+    f = analyze(board, presses)
+    if not f["done"]:
+        return out("読み切れない")
+    if scheme_adopted(f) != level:
+        return out("ほかの読み")
+    if not picked(level, f):
+        return out("弱すぎる・重すぎる")
+    f.update(size=size, holes=hole, cluster=cluster, index=index, rows=board.rows, presses=presses, key=canonical(board, lights))
+    return out("当たり", f)
+
+
+def layout(rows):
+    """穴の形。回転・反転をまとめる。"""
+    board = Board(rows)
+    return canonical(board, 0)
+
+
+def beside_hole(f):
+    """(答えのうち穴の隣にあるマスの割合, 盤のうち穴の隣にあるマスの割合)。"""
+    board = Board(f["rows"])
+    size = len(f["rows"])
+    near = [any(0 <= r + a < size and 0 <= c + b < size and (r + a, c + b) not in board.index
+                for a, b in DIRECTIONS.values()) for r, c in board.cells]
+    return sum(near[p] for p in bits(f["presses"])) / f["k"], sum(near) / board.n
+
+
+def clue_job(f):
+    """手順では消えない問題しか出ないと気づいた人の読みでの、(正しいか, 特徴)。"""
+    board = Board(f["rows"])
+    lights = board.lights(f["presses"])
+    clues = procedure_clues(board, f["fixed"] == 0)
+    result = ClueReader(board, clues).read(lights, f["k"], 3)
+    pressed = sum(1 << p for s in result["steps"] for p in s["presses"])
+    return pressed & ~f["presses"] == 0 and result["done"], summarize(result, f["k"])
+
+
+def gates(number, count=100):
+    name, level, holes, limit = GATES[number]
+    v, states, seconds, seen = [], Counter(), 0.0, set()
+    with Pool(WORKERS) as pool:
+        first = 0
+        while len(v) < count and first < 200000:
+            for state, f, spent in pool.map(gate_job, ((level, holes, limit, i) for i in range(first, first + 1500)), 25):
+                if len(v) == count:
+                    break
+                seconds += spent
+                states[state] += 1
+                if f and f["key"] not in seen:
+                    seen.add(f["key"])
+                    v.append(f)
+            first += 1500
+        v = pool.map(extra_job, v, 4)
+        clued = pool.map(clue_job, v, 4)
+    report(name, v)
+    print("   選び方に気づいた人の読み: 誤り", sum(not ok for ok, _ in clued), "重さ", spread([g["cost"] for _, g in clued]),
+          "合計", spread([g["total"] for _, g in clued]), "入口が1以上", share(g["entry"] > 0 for _, g in clued),
+          "読みが元のレベルのまま", share(scheme_mixed({**f, **g}) == level for f, (_, g) in zip(v, clued)),
+          "穴の数ごと", {h: share(scheme_mixed({**f, **g}) == level for f, (_, g) in zip(v, clued) if f["holes"] == h)
+                    for h in range(holes[0], holes[1] + 1)})
+    total = sum(states.values())
+    print("   候補", total, dict(states), f"当たり {100 * len(v) / total:.2f}% 1問あたり {seconds / len(v):.2f}秒")
+    print("   効く向きの数", dict(sorted(Counter(f["fixed"] for f in v).items())),
+          f"下向きだけなら {100 * statistics.mean(chase_fixed_form(Board(f['rows']), Board(f['rows']).lights(f['presses']), ('下',)) for f in v):.0f}%")
+    if holes[1]:
+        shapes = Counter(layout(f["rows"]) for f in v)
+        print("   穴の形", len(shapes), "種類、1つの形の最多", max(shapes.values()),
+              "組ごと(問題の数/形の数/1つの形の最多)", {f"{s}×{s}穴{h}": f"{len(x)}/{len(set(x))}/{max(Counter(x).values())}"
+              for s in (6, 7) for h in range(holes[0], holes[1] + 1)
+              for x in [[layout(f["rows"]) for f in v if f["size"] == s and f["holes"] == h]] if x})
+        near = [beside_hole(f) for f in v]
+        print(f"   穴の隣のマス: 答えのうち {100 * statistics.mean(a for a, _ in near):.0f}%、盤のうち {100 * statistics.mean(b for _, b in near):.0f}%")
+    print("   押す数ごとの重さ/合計", {k: f"{statistics.median(f['cost'] for f in x):.0f}/{statistics.median(f['total'] for f in x):.0f}({len(x)}問)"
+                            for k in range(6, 12) for x in [[f for f in v if f["k"] == k]] if len(x) >= 5})
+    print("   合計÷対応表を覚えた人の押す回数", spread([f["total"] / f["chase"][2] for f in v], 2),
+          "対応表を覚えた人の押す回数", spread([f["chase"][2] for f in v]))
+    for n in VARIANTS:
+        c = Counter()
+        for f in v:
+            g = {**f, **f["variant"][n]}
+            got = scheme_adopted(g) if g["done"] else None
+            c["読み切れない" if got is None else f"L{got}" if got else "どれにも当たらない"] += 1
+        print("  ", n, dict(c))
+
+
 def top(count=60):
     """L5 の条件(読み・見た目・手順)のまま、大きさを変える。穴の割合は 10〜17%、押す数はその大きさで読み切れる範囲。"""
     for size, holes, ks in ((6, (4, 6), (6, 9)), (7, (5, 7), (7, 11)), (8, (6, 9), (8, 13))):
@@ -458,22 +574,37 @@ def dump(level, index, board, presses, f, state, got):
     return out
 
 
+# 難易度の資料 §7 の問題(弱い・代表・重い)の候補番号
+SHOWN = {1: (1, 316, 357), 2: (10, 82, 1696), 3: (30, 597, 3592), 4: (11886, 23642, 515), 5: (502, 1729, 3401)}
+
+
 def expected(count=12):
     cases, summary = [], {}
     for level in range(1, 6):
         states, got_count, other, index = Counter(), 0, Counter(), 0
         while got_count < count:
-            board, presses, f = candidate(level, index, SEED)
+            board, presses, _ = draw(level, index, SEED)
+            solved = procedure_solves(level, board, presses)
+            if solved and other[solved] >= 3:
+                states["手順で消える"] += 1
+                index += 1
+                continue
+            f = candidate(level, index, SEED)[2]
             state, got = classify(f)
-            states[f"L{got}" if got else state] += 1
+            states["手順で消える" if solved else f"L{got}" if got else state] += 1
+            kind = solved or (state, got)
             if got == level and picked(level, f):
                 got_count += 1
                 cases.append(dump(level, index, board, presses, f, state, got))
-            elif other[state, got] < 3:
-                other[state, got] += 1
+            elif other[kind] < 3:
+                other[kind] += 1
                 cases.append(dump(level, index, board, presses, f, state, got))
             index += 1
         summary[f"L{level}"] = {"candidates": index, "states": dict(states)}
+        for shown in SHOWN[level]:
+            if all((c["stream"], c["index"]) != (level, shown) for c in cases):
+                board, presses, f = candidate(level, shown, SEED)
+                cases.append(dump(level, shown, board, presses, f, *classify(f)))
     path = Path(__file__).with_suffix(".expected.json")
     head = {"seed": SEED, "note": "探索の打ち切りは無い(深さ3までを全部調べる)。穴は '.'、明かり・押すマスは '1'。"
             " 生成は Python の乱数に依るので、盤から特徴とレベルを求め直して突き合わせる。",
@@ -486,5 +617,5 @@ def expected(count=12):
 
 if __name__ == "__main__":
     commands = {"check": check, "schemes": schemes, "readable": readable, "sizes": sizes, "small": small, "levels": levels,
-                "compare": compare, "top": top, "supply": supply, "expected": expected}
+                "compare": compare, "gates": gates, "top": top, "supply": supply, "expected": expected}
     commands[sys.argv[1]](*map(int, sys.argv[2:]))

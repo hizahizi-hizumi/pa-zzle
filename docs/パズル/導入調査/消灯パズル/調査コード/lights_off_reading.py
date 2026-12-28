@@ -12,7 +12,7 @@
 """
 import random
 
-from lights_off_model import Chase, popcount
+from lights_off_model import DIRECTIONS, Chase, popcount
 
 INF = 10 ** 9
 
@@ -158,6 +158,47 @@ class Reader:
         return any(v < INF and not excluded >> q & 1 for q, v in cost.items())
 
 
+class ClueReader(Reader):
+    """「手順では消えない」という問題の選び方に気づいた人の読み。
+
+    選び方から、向きごとに、手順で押さないマス(clues の1つの集まり)のうち少なくとも1つは必ず答えに入る。
+    まだどれも押していない集まりで、1か所を残して全部「押すと無理」と分かれば、その1か所を押す。
+    """
+
+    def __init__(self, board, clues):
+        super().__init__(board)
+        self.clues = clues
+
+    def decided(self, lights, left, used, depth, excluded=0):
+        found, cost = super().decided(lights, left, used, depth, excluded)
+        for clue in self.clues:
+            if clue & used:
+                continue
+            open_cells, total = [], 0
+            for q in bits(clue):
+                if q not in cost:
+                    cost[q] = self.refute(lights ^ self.fp[q], left - 1, used | 1 << q, depth)
+                if cost[q] >= INF:
+                    open_cells.append(q)
+                    if len(open_cells) > 1:
+                        break
+                else:
+                    total += cost[q]
+            if len(open_cells) == 1:
+                found[open_cells[0]] = min(found.get(open_cells[0], INF), total)
+        return found, cost
+
+
+def procedure_clues(board, behind_holes):
+    """向きごとの、手順で押さないマスの集まり。behind_holes なら穴のすぐ先だけ、そうでなければいちばん手前の段も含む。"""
+    out = []
+    for dr, dc in DIRECTIONS.values():
+        edge = min(r * dr + c * dc for r, c in board.cells)
+        out.append(sum(1 << i for i, (r, c) in enumerate(board.cells) if (r - dr, c - dc) not in board.index
+                       and not (behind_holes and r * dr + c * dc == edge)))
+    return out
+
+
 # ---- 試すモデル(素朴な解き方)。見えるもの(明かり・点・残りの数)だけを使い、上限の押す回数で打ち切る ----
 
 def _gain(board, lights, q):
@@ -238,10 +279,11 @@ def chase_first_pass(board, lights):
     return sum(Chase(board, d, table=False).run(lights)[1] == 0 for d in ("下", "上", "右", "左"))
 
 
-def chase_fixed_form(board, lights):
+def chase_fixed_form(board, lights, names=("下", "上", "右", "左")):
     """穴の無い盤で覚えた形のまま追ったとき(変えるのはいちばん上の段だけ。穴の下のマスは押さない)に消せる向きの数。"""
     count = 0
-    for name, (dr, dc) in {"下": (1, 0), "上": (-1, 0), "右": (0, 1), "左": (0, -1)}.items():
+    for name in names:
+        dr, dc = DIRECTIONS[name]
         chase = Chase(board, name, table=False)
         edge = min(r * dr + c * dc for r, c in board.cells)
         reach = {0}
