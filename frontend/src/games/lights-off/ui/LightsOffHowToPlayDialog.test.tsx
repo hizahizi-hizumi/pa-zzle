@@ -38,13 +38,13 @@ describe("LightsOffHowToPlayDialog", () => {
     render(<LightsOffHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、明かりの変わり方・完成・マスの無い所・解き方のコツの順に並べること", () => {
+  test("ルールを、明かりの変わり方・完成・穴・解き方のコツの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
       "マスを押すとそのマスと上下左右の明かりが変わります。",
       "明かりが全部消えたら完成です。",
-      "上下左右にマスの無い所があっても押したマスと残りのマスの明かりは変わります。",
+      "上下左右に穴があっても押したマスと残りのマスの明かりは変わります。",
       "解き方のコツ",
     ]);
   });
@@ -134,7 +134,7 @@ describe("LightsOffHowToPlayDialog", () => {
     );
   });
 
-  test("角のマスと、隣にマスの無い所があるマスを押す例は、どちらも3マスが変わると添え、押しても数が同じであること", () => {
+  test("角のマスと、隣に穴があるマスを押す例は、どちらも3マスが変わると添え、押しても数が同じであること", () => {
     const examples = within(openTab("ルール")).getAllByRole("figure", {
       name: "3マスが変わる",
     });

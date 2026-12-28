@@ -89,7 +89,7 @@ test("角の例で、角が変わるのが、角と隣の2マスを押したと�
   expect(changingCells).toEqual([0, 1, 4]);
 });
 
-test("マスの無い所を押しても図が変わらないこと", () => {
+test("穴を押しても図が変わらないこと", () => {
   const { figure } = holeRuleExamples[1];
   const [holeCellIndex = -1] = figure.board.holeCellIndices;
   const pressed = pressLightsOffFigure(figure, holeCellIndex);

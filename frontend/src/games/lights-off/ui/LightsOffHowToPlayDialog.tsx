@@ -242,8 +242,8 @@ export function LightsOffHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="上下左右に/マスの無い所が/あっても/押したマスと/残りのマスの明かりは/変わります。"
-            note="マスの無い所は/押しても/何も/起きません。/難しいレベルの盤面に/出てきます。"
+            text="上下左右に/穴が/あっても/押したマスと/残りのマスの明かりは/変わります。"
+            note="穴は/マスが/無く/押しても/何も/起きません。/難しいレベルの盤面に/出てきます。"
             examples={renderChangeExamples(holeRuleExamples)}
           />
           {reading}
