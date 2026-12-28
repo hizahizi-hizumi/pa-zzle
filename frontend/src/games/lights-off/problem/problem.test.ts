@@ -7,7 +7,7 @@ import {
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 
 describe("assertLightsOffProblem", () => {
-  const { board, flags } = parseLightsOffGrid(["#--", "-.-", "---"]);
+  const { board, flags } = parseLightsOffGrid(["#--", "---", "---"]);
 
   test("明かりの付いた盤を受け入れること", () => {
     const act = () => assertLightsOffProblem({ board, initialLights: flags });
@@ -17,7 +17,6 @@ describe("assertLightsOffProblem", () => {
 
   const invalidLights = [
     ["1つも点いていない", flags.map(() => false)],
-    ["穴が点いている", flags.map((_, cellIndex) => cellIndex === 4)],
     ["盤のマスの数と合わない", [true]],
   ] as const;
 
@@ -31,8 +30,8 @@ describe("assertLightsOffProblem", () => {
 describe("LightsOffProblemIdentity", () => {
   const identity = {
     generatorVersion: LIGHTS_OFF_GENERATOR_VERSION,
-    seed: "----#-/--.#--/--##-#/-#----/-.----/------",
-    conditions: { size: 6, holeCount: 2, pressCount: 6 },
+    seed: "----#-/---#--/--##-#/-#----/------/------",
+    conditions: { size: 6, pressCount: 6 },
   };
 
   test("今の版の identity を認めること", () => {
@@ -47,10 +46,6 @@ describe("LightsOffProblemIdentity", () => {
     [
       "遊べない大きさ",
       { ...identity, conditions: { ...identity.conditions, size: 8 } },
-    ],
-    [
-      "穴の数が無い",
-      { ...identity, conditions: { ...identity.conditions, holeCount: null } },
     ],
     [
       "押すマスが0",

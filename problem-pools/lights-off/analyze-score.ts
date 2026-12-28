@@ -1,39 +1,25 @@
 import { difficultyLevels } from "@/games/difficulty";
 import type { LightsOffDifficulty } from "@/games/lights-off/difficulty";
+import { listMostCrossLikeCells } from "@/games/lights-off/problem/generation/glance-solver";
 import {
-  type CellSet,
-  emptyCellSet,
-  hasCell,
-  listCells,
-  toCellSet,
-} from "@/games/lights-off/problem/generation/cell-set";
-import {
-  createLightsOffReader,
   type LightsOffReadingStep,
+  readLightsOffProblem,
 } from "@/games/lights-off/problem/generation/human-solver";
-import { playLightsOffNaively } from "@/games/lights-off/problem/generation/naive-solver";
-import { listLightsOffProcedures } from "@/games/lights-off/problem/generation/procedure";
+import { getLightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
 import {
-  createLightsOffReadingBoard,
-  type LightsOffReadingBoard,
-} from "@/games/lights-off/problem/generation/reading-board";
-import {
-  decodeLightsOffSolution,
   type LightsOffPooledProblem,
   listLightsOffPoolEntries,
   toLightsOffPooledProblem,
 } from "@/games/lights-off/problem/problem-pool";
-import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
+import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
+import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
+import { pressLightsOffCell } from "@/games/lights-off/puzzle/transitions";
 import {
   calculateLightsOffPlayScore,
-  calculateLightsOffSpeedScoreRule,
   countLightsOffExtraMoves,
-  getLightsOffScoredWorkload,
   LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
-  LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+  LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
   LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
-  LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO,
-  type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
 import {
   createLightsOffSession,
@@ -42,14 +28,18 @@ import {
   pressLightsOffSessionCell,
   restartLightsOffSession,
 } from "@/games/lights-off/session/session";
-import { createProblemSeededRandom } from "@/games/problem-seed";
-import { calculateSpeedScore, createSpeedScoreRule } from "@/games/score";
+import {
+  createProblemSeededRandom,
+  pickProblemValue,
+} from "@/games/problem-seed";
 import { readToolOptions } from "../toolkit/options";
 import {
   correlateRanks,
   interpolatedQuantile,
   sortAscending,
 } from "../toolkit/statistics";
+
+const defaultFormulas = "10,10,0;10,2,4;10,2,5;10,2,6;10,3,4";
 
 const usage = `Usage: bun run --cwd problem-pools analyze lights-off-score [options]
 
@@ -58,21 +48,19 @@ const usage = `Usage: bun run --cwd problem-pools analyze lights-off-score [opti
 ときに流す。
 
 Options:
-  --per-level <n>      レベルごとに調べる問題数 (default: 全部)
-  --formulas <f;...>   比べる基準時間の式。1つは「盤面把握,最少1マス,頭の中の1マス,いちばん重い所の1マス」の秒数
-                       (default: ${"10,10,0,0;10,5,4,0;10,3,5,0;5,2,6,0;10,3,3,4"})`;
+  --formulas <f;...>   比べる基準時間の式。1つは「盤面把握,最短の1手,確かめる1マス」の秒数 (default: ${defaultFormulas})`;
 
-const defaultFormulas = "10,10,0,0;10,5,4,0;10,3,5,0;5,2,6,0;10,3,3,4";
-
-const options = readToolOptions(usage, { values: ["per-level", "formulas"] });
+const options = readToolOptions(usage, { values: ["formulas"] });
 
 /** 人の時間の見積もり。実際のプレイを測った値ではない。 */
 const referenceSeconds = {
   graspBoard: 5,
   /** 段ごとに、手を付ける所を探す時間。 */
-  findSpot: 3,
-  /** 頭の中で1マス押して確かめる時間。先まで読むほど、途中の形を覚えておくのに時間がかかる。 */
-  imaginePressByDepth: [0, 3, 4, 5],
+  findSpot: 2,
+  /** 1つのマスとその周りを見て、押すかを決める時間。 */
+  checkSeenCell: 2,
+  /** 仮に決めて先を追うときの1マス。途中の形を覚えておくのと、外れの仮定を捨てるのに時間がかかる。 */
+  checkAssumedCell: 5,
   press: 1,
   /** 間違いに気づいて、読み直す時間。 */
   reconsider: 15,
@@ -83,19 +71,13 @@ const referenceSeconds = {
   guessPress: 1.5,
 } as const;
 
-/** 押して試す人があきらめるまでの、押す回数。最少の数のこの倍まで。 */
-const guessPressLimitRatio = 40;
-/** 手順で解く人があきらめるまでの、押す回数。 */
-const procedurePressLimit = 2000;
+/** 見た目だけで押す人があきらめるまでの、押す回数。最短の手数のこの倍まで。 */
+const guessPressLimitRatio = 10;
 
 type Problem = {
   difficulty: LightsOffDifficulty;
   pooled: LightsOffPooledProblem;
-  board: LightsOffReadingBoard;
-  lights: CellSet;
-  scored: LightsOffScoredWorkload;
-  heaviestStepCost: number;
-  steps: readonly LightsOffReadingStep[];
+  presses: readonly number[];
   readingSeconds: number;
 };
 
@@ -105,20 +87,24 @@ type Action = number | "restart";
 /** 解き方ごとの、操作の並びとかかる時間。解けなければ `null`。 */
 type Player = {
   name: string;
-  play: (problem: Problem) => { actions: Action[]; seconds: number } | null;
+  play: (
+    problem: Problem,
+  ) => { actions: readonly Action[]; seconds: number } | null;
 };
 
 function estimateReadingSeconds(
   steps: readonly LightsOffReadingStep[],
 ): number {
-  const { graspBoard, findSpot, imaginePressByDepth, press } = referenceSeconds;
   return steps.reduce<number>(
-    (seconds, { depth, cost, pressedCells }) =>
+    (seconds, { depth, checkedCellCount, pressedCells }) =>
       seconds +
-      findSpot +
-      cost * imaginePressByDepth[depth]! +
-      pressedCells.length * press,
-    graspBoard,
+      referenceSeconds.findSpot +
+      checkedCellCount *
+        (depth === 0
+          ? referenceSeconds.checkSeenCell
+          : referenceSeconds.checkAssumedCell) +
+      pressedCells.length * referenceSeconds.press,
+    referenceSeconds.graspBoard,
   );
 }
 
@@ -126,34 +112,23 @@ function readProblem(
   difficulty: LightsOffDifficulty,
   pooled: LightsOffPooledProblem,
 ): Problem {
-  const { problem, minimumPressCount, workload } = pooled;
-  const board = createLightsOffReadingBoard(problem.board);
-  const lights = toCellSet(listFlaggedLightsOffCells(problem.initialLights));
-  const { steps } = createLightsOffReader(board).trace(
-    lights,
-    minimumPressCount,
+  const { board, initialLights } = pooled.problem;
+  const { steps } = readLightsOffProblem(
+    getLightsOffReadingBoard(board.size),
+    initialLights,
   );
   return {
     difficulty,
     pooled,
-    board,
-    lights,
-    scored: getLightsOffScoredWorkload(minimumPressCount, workload),
-    heaviestStepCost: workload.heaviestStepCost,
-    steps,
+    presses: steps.flatMap(({ pressedCells }) => pressedCells),
     readingSeconds: estimateReadingSeconds(steps),
   };
 }
 
-function listReadPresses({ steps }: Problem): number[] {
-  return steps.flatMap(({ pressedCells }) => pressedCells);
-}
-
 /** 読んだとおりに押すが、`count` 回だけ、違うマスを押して次へ進み、後から押し直す。 */
-function reconsider(problem: Problem, count: number): Action[] {
-  const presses = listReadPresses(problem);
-  const wrongCells = listCells(problem.board.pressableCells)
-    .filter((cellIndex) => !presses.includes(cellIndex))
+function reconsider({ pooled, presses }: Problem, count: number): Action[] {
+  const wrongCells = pooled.problem.initialLights
+    .flatMap((_, cellIndex) => (presses.includes(cellIndex) ? [] : [cellIndex]))
     .slice(0, count);
   return presses.flatMap((cellIndex, index) => {
     const wrongCell = wrongCells[index];
@@ -163,82 +138,62 @@ function reconsider(problem: Problem, count: number): Action[] {
   });
 }
 
-/**
- * 点いている明かりのすぐ下のマスを上の段から順に押す手順。残ったら、手順では押さないマスの押し方を変えて追い直す。
- * - `knowsTable`: 残り方から、変える押し方が分かる。分からなければ、変えるマスの少ない順に試す。表は盤ごとに違うので、穴のある盤の
- *   表を覚えている人はいないとみなし、解けないことにする。
- */
-function followProcedure(
-  { board, lights, pooled }: Problem,
-  knowsTable: boolean,
-): Action[] | null {
-  const { size, footprints, pressableCells } = board;
-  const { skippedCells } = listLightsOffProcedures(board)[0]!;
-  const { holeCellIndices } = pooled.problem.board;
-  if (knowsTable && holeCellIndices.length > 0) {
-    return null;
-  }
-  const actions: Action[] = [];
-  let currentLights = lights;
-
-  function press(cellIndex: number): void {
-    actions.push(cellIndex);
-    currentLights ^= footprints[cellIndex]!;
-  }
-
-  function chase(): void {
-    for (const cellIndex of listCells(pressableCells)) {
-      const next = cellIndex + size;
-      if (hasCell(currentLights, cellIndex) && hasCell(pressableCells, next)) {
-        press(next);
-      }
+/** 点いている明かりのすぐ下のマスを、上の段から順に押す。 */
+function chaseLights(
+  size: number,
+  initialLights: LightsOffCellFlags,
+): { lights: LightsOffCellFlags; actions: number[] } {
+  const actions: number[] = [];
+  let lights = initialLights;
+  for (let cell = 0; cell < lights.length - size; cell += 1) {
+    if (lights[cell]) {
+      actions.push(cell + size);
+      lights = pressLightsOffCell({ size }, lights, cell + size);
     }
   }
-
-  chase();
-  if (currentLights === emptyCellSet) {
-    return actions;
-  }
-  if (knowsTable) {
-    const { flags } = decodeLightsOffSolution(pooled.identity.seed);
-    listCells(
-      toCellSet(listFlaggedLightsOffCells(flags)) & skippedCells,
-    ).forEach(press);
-    chase();
-    return currentLights === emptyCellSet ? actions : null;
-  }
-  const freeCells = listCells(skippedCells);
-  let chosen = emptyCellSet;
-  for (const trial of listTrials(freeCells)) {
-    listCells(chosen ^ trial).forEach(press);
-    chosen = trial;
-    chase();
-    if (currentLights === emptyCellSet) {
-      return actions;
-    }
-    if (actions.length > procedurePressLimit) {
-      return null;
-    }
-  }
-  return null;
+  return { lights, actions };
 }
 
-/** `cells` から選ぶ組み合わせを、選ぶ数の少ない順に返す。 */
-function* listTrials(cells: readonly number[]): Generator<CellSet> {
-  function* choose(count: number, start: number): Generator<CellSet> {
-    if (count === 0) {
-      yield emptyCellSet;
-      return;
-    }
-    for (let index = start; index <= cells.length - count; index += 1) {
-      for (const rest of choose(count - 1, index + 1)) {
-        yield rest | (1n << BigInt(cells[index]!));
-      }
-    }
+/** 上の段から追い、残ったら、残り方の表から上の段で押すマスを引いて、もう一度追う。 */
+function followProcedure({ pooled, presses }: Problem): Action[] {
+  const { board, initialLights } = pooled.problem;
+  const first = chaseLights(board.size, initialLights);
+  if (areAllLightsOff(first.lights)) {
+    return first.actions;
   }
-  for (let count = 1; count <= cells.length; count += 1) {
-    yield* choose(count, 0);
+  const topPresses = presses.filter((cellIndex) => cellIndex < board.size);
+  const second = chaseLights(
+    board.size,
+    topPresses.reduce<LightsOffCellFlags>(
+      (lights, cellIndex) => pressLightsOffCell(board, lights, cellIndex),
+      first.lights,
+    ),
+  );
+  return [...first.actions, ...topPresses, ...second.actions];
+}
+
+function pressByGlance({ pooled }: Problem): Action[] | null {
+  const { problem, identity, minimumPressCount } = pooled;
+  const random = createProblemSeededRandom(`lights-off-score:${identity.seed}`);
+  const actions: number[] = [];
+  let lights: LightsOffCellFlags = problem.initialLights;
+  while (!areAllLightsOff(lights)) {
+    if (actions.length === minimumPressCount * guessPressLimitRatio) {
+      return null;
+    }
+    const cellIndex = pickProblemValue(
+      listMostCrossLikeCells(
+        getLightsOffReadingBoard(problem.board.size),
+        lights,
+        actions.at(-1) ?? null,
+        "ratio",
+      ),
+      random,
+    );
+    actions.push(cellIndex);
+    lights = pressLightsOffCell(problem.board, lights, cellIndex);
   }
+  return actions;
 }
 
 /** 読み切る人の速さの違い。 */
@@ -252,22 +207,18 @@ const players: readonly Player[] = [
   ...readingPaces.map(
     ([name, pace]): Player => ({
       name,
-      play: (problem) => ({
-        actions: listReadPresses(problem),
-        seconds: problem.readingSeconds * pace,
+      play: ({ presses, readingSeconds }) => ({
+        actions: presses,
+        seconds: readingSeconds * pace,
       }),
     }),
   ),
   {
     name: "標準で、押してすぐ戻す様子見を毎回する",
-    play: (problem) => {
-      const presses = listReadPresses(problem);
-      return {
-        actions: presses.flatMap((cell) => [cell, cell, cell]),
-        seconds:
-          problem.readingSeconds + presses.length * referenceSeconds.peek,
-      };
-    },
+    play: ({ presses, readingSeconds }) => ({
+      actions: presses.flatMap((cell) => [cell, cell, cell]),
+      seconds: readingSeconds + presses.length * referenceSeconds.peek,
+    }),
   },
   ...[1, 2, 3].map(
     (count): Player => ({
@@ -280,69 +231,49 @@ const players: readonly Player[] = [
   ),
   {
     name: "標準で、半分押してから盤面を戻してやり直す",
-    play: (problem) => {
-      const presses = listReadPresses(problem);
+    play: ({ presses, readingSeconds }) => {
       const half = Math.floor(presses.length / 2);
       return {
         actions: [...presses.slice(0, half), "restart", ...presses],
         seconds:
-          problem.readingSeconds +
+          readingSeconds +
           referenceSeconds.reconsider +
           half * referenceSeconds.press,
       };
     },
   },
-  ...(
-    [
-      ["手順で解く（直し方の表を覚えている）", true],
-      ["手順で解く（表を知らず、順に試す）", false],
-    ] as const
-  ).map(
-    ([name, knowsTable]): Player => ({
-      name,
-      play: (problem) => {
-        const actions = followProcedure(problem, knowsTable);
-        return (
-          actions && {
-            actions,
-            seconds:
-              referenceSeconds.graspBoard +
-              actions.length * referenceSeconds.mechanicalPress,
-          }
-        );
-      },
-    }),
-  ),
   {
-    name: "多く減るマスから試して戻す",
-    play: ({ board, lights, pooled }) => {
-      const { minimumPressCount, identity } = pooled;
-      const { solved, pressedCells } = playLightsOffNaively("trial-and-undo", {
-        board,
-        initialLights: lights,
-        minimumPressCount,
-        random: createProblemSeededRandom(`lights-off-score:${identity.seed}`),
-        pressLimit: minimumPressCount * guessPressLimitRatio,
-      });
-      return solved
-        ? {
-            actions: [...pressedCells],
-            seconds: pressedCells.length * referenceSeconds.guessPress,
-          }
-        : null;
+    name: "段ごとに押していく手順で解く（直し方の表を覚えている）",
+    play: (problem) => {
+      const actions = followProcedure(problem);
+      return {
+        actions,
+        seconds:
+          referenceSeconds.graspBoard +
+          actions.length * referenceSeconds.mechanicalPress,
+      };
+    },
+  },
+  {
+    name: "読まずに、いちばん十字らしいマスを押す",
+    play: (problem) => {
+      const actions = pressByGlance(problem);
+      return (
+        actions && {
+          actions,
+          seconds: actions.length * referenceSeconds.guessPress,
+        }
+      );
     },
   },
   {
     name: "覚えた答えをなぞる2回目",
-    play: (problem) => {
-      const presses = listReadPresses(problem);
-      return {
-        actions: presses,
-        seconds:
-          referenceSeconds.findSpot +
-          presses.length * referenceSeconds.mechanicalPress,
-      };
-    },
+    play: ({ presses }) => ({
+      actions: presses,
+      seconds:
+        referenceSeconds.findSpot +
+        presses.length * referenceSeconds.mechanicalPress,
+    }),
   },
 ];
 
@@ -356,13 +287,12 @@ function playSession(
   actions: readonly Action[],
   seconds: number,
 ) {
-  const startedAt = 0;
   const finished = actions.reduce<LightsOffSession>(
     (session, action) =>
       action === "restart"
         ? restartLightsOffSession(session)
         : pressLightsOffSessionCell(session, action, seconds * 1000),
-    createLightsOffSession(pooled.problem, startedAt),
+    createLightsOffSession(pooled.problem, 0),
   );
   const result = getLightsOffSessionResult(finished);
   if (result === null) {
@@ -371,184 +301,145 @@ function playSession(
   return result;
 }
 
-function printPlayerTable(problems: readonly Problem[]): void {
+function printPlayerTable(levels: readonly (readonly Problem[])[]): void {
   console.log(
-    "## 解き方ごとの点（中央値。左が製品の採点、右が同じ基準時間で速さだけを100点満点にした採点。かっこは、最少より多い手数の中央値と、解けた割合）",
+    "## 解き方ごとの点（中央値。かっこは、最短より多い手数の中央値と、解けた割合）",
   );
   console.log(
     `| 解き方 | ${difficultyLevels.map(({ id }) => `L${id}`).join(" | ")} |`,
   );
   console.log(`|---|${difficultyLevels.map(() => "---").join("|")}|`);
   for (const { name, play } of players) {
-    const cells = difficultyLevels.map(({ id }) => {
-      const own = problems.filter(({ difficulty }) => difficulty === id);
-      const scored = own.flatMap((problem) => {
+    const cells = levels.map((own) => {
+      const inputs = own.flatMap((problem) => {
         const played = play(problem);
-        if (played === null) {
-          return [];
-        }
-        const facts = playSession(problem, played.actions, played.seconds);
-        return [
-          {
-            total: calculateLightsOffPlayScore({
-              ...facts,
-              workload: problem.scored,
-            }).total,
-            speedOnly: calculateSpeedScore(
-              100,
-              facts.elapsedMs,
-              calculateLightsOffSpeedScoreRule(problem.scored),
-            ),
-            extraMoveCount: countLightsOffExtraMoves({
-              ...facts,
-              workload: problem.scored,
-            }),
-          },
-        ];
+        return played === null
+          ? []
+          : [
+              {
+                ...playSession(problem, played.actions, played.seconds),
+                workload: problem.pooled,
+              },
+            ];
       });
-      const solvedShare = Math.round((100 * scored.length) / own.length);
-      return scored.length === 0
-        ? "—（0%）"
-        : `${getMedian(scored.map(({ total }) => total)).toFixed(0)} / ${getMedian(scored.map(({ speedOnly }) => speedOnly)).toFixed(0)}（${getMedian(scored.map(({ extraMoveCount }) => extraMoveCount))}、${solvedShare}%）`;
+      const score = getMedian(
+        inputs.map((input) => calculateLightsOffPlayScore(input).total),
+      );
+      const extraMoveCount = getMedian(inputs.map(countLightsOffExtraMoves));
+      const solvedShare = Math.round((100 * inputs.length) / own.length);
+      return `${score.toFixed(0)}（${extraMoveCount}、${solvedShare}%）`;
     });
     console.log(`| ${name} | ${cells.join(" | ")} |`);
   }
 }
 
-type Formula = {
-  label: string;
-  /** 盤面把握・最少のマス・頭の中のマス・いちばん重い所のマスの秒数。 */
-  seconds: readonly [number, number, number, number];
-};
+/** 盤面把握・最短の1手・確かめる1マスの秒数。 */
+type Formula = readonly [number, number, number];
 
 function readFormulas(): Formula[] {
   const adopted = [
     LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
     LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
-    LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+    LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
   ].map((milliseconds) => milliseconds / 1000);
-  return [
-    `${adopted.join(",")},0`,
-    ...(options.read("formulas") ?? defaultFormulas).split(";"),
-  ].map((text, index) => {
-    const seconds = text.split(",").map(Number);
-    if (seconds.length !== 4 || !seconds.every(Number.isFinite)) {
-      throw new RangeError(`--formulas の「${text}」は4つの数で書く`);
+  const compared = (options.read("formulas") ?? defaultFormulas)
+    .split(";")
+    .map((text) => text.split(",").map(Number));
+  return [adopted, ...compared].map((seconds) => {
+    if (seconds.length !== 3 || !seconds.every(Number.isFinite)) {
+      throw new RangeError(`--formulas の「${seconds}」は3つの数で書く`);
     }
-    return {
-      label: index === 0 ? `製品 ${text}` : text,
-      seconds: seconds as unknown as Formula["seconds"],
-    };
+    return seconds as unknown as Formula;
   });
 }
 
-function listTerms({ seconds }: Formula, problem: Problem): number[] {
-  const { minimumPressCount, imaginedPressCount } = problem.scored;
-  const [initial, perPress, perImagined, perHeaviest] = seconds;
-  return [
-    initial,
-    perPress * minimumPressCount,
-    perImagined * imaginedPressCount,
-    perHeaviest * problem.heaviestStepCost,
-  ];
-}
-
-function sum(values: readonly number[]): number {
-  return values.reduce((total, value) => total + value, 0);
-}
-
-function printFormulaTable(problems: readonly Problem[]): void {
+function printFormulaTable(levels: readonly (readonly Problem[])[]): void {
+  console.log("\n## 基準時間の式の比べ（L1〜L5。1行目が製品の式）");
   console.log(
-    "\n## 基準時間の式の比べ（L1〜L5 の中央値。同じ腕前の人は、見積もった時間に、全問の基準÷見積もりの中央値の1.5倍を掛けた人）",
+    "| 式（秒） | 基準時間の中央値 | 基準÷見積もりの中央値 | レベルの中の順位相関 |",
   );
-  console.log(
-    "| 式（秒） | 基準時間 | 基準÷見積もり | レベルの中の順位相関 | 同じ腕前の人の速さの点（40点満点） | 項の割合（把握・最少・頭の中・重い所） | 操作だけの時間が基準に占める割合の最大 |",
-  );
-  console.log("|---|---|---|---|---|---|---|");
-  const levels = difficultyLevels.map(({ id }) =>
-    problems.filter(({ difficulty }) => difficulty === id),
-  );
-  const perLevel = (measure: (own: readonly Problem[]) => number) =>
-    levels.map(measure);
+  console.log("|---|---|---|---|");
   for (const formula of readFormulas()) {
-    const getFullScoreSeconds = (problem: Problem) =>
-      sum(listTerms(formula, problem));
-    const getRatio = (problem: Problem) =>
-      getFullScoreSeconds(problem) / problem.readingSeconds;
-    const pace = getMedian(problems.map(getRatio)) * 1.5;
+    const [initial, perPress, perCheckedCell] = formula;
+    const getFullScoreSeconds = ({ pooled }: Problem) =>
+      initial +
+      perPress * pooled.minimumPressCount +
+      perCheckedCell * pooled.checkedCellCount;
+    const describe = (
+      measure: (own: readonly Problem[]) => number,
+      digits: number,
+    ) => levels.map((own) => measure(own).toFixed(digits)).join(" / ");
     const cells = [
-      perLevel((own) => getMedian(own.map(getFullScoreSeconds)))
-        .map((value) => value.toFixed(0))
-        .join(" / "),
-      perLevel((own) => getMedian(own.map(getRatio)))
-        .map((value) => value.toFixed(2))
-        .join(" / "),
-      perLevel((own) =>
-        correlateRanks(
-          own.map(getFullScoreSeconds),
-          own.map(({ readingSeconds }) => readingSeconds),
-        ),
-      )
-        .map((value) => value.toFixed(2))
-        .join(" / "),
-      perLevel((own) =>
-        getMedian(
-          own.map((problem) =>
-            calculateSpeedScore(
-              40,
-              problem.readingSeconds * pace,
-              createSpeedScoreRule(
-                getFullScoreSeconds(problem),
-                LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO,
-              ),
+      describe((own) => getMedian(own.map(getFullScoreSeconds)), 0),
+      describe(
+        (own) =>
+          getMedian(
+            own.map(
+              (problem) =>
+                getFullScoreSeconds(problem) / problem.readingSeconds,
             ),
           ),
-        ),
-      ).join(" / "),
-      levels
-        .map((own) =>
-          formula.seconds
-            .map((_, term) =>
-              getMedian(
-                own.map(
-                  (problem) =>
-                    listTerms(formula, problem)[term]! /
-                    getFullScoreSeconds(problem),
-                ),
-              )
-                .toFixed(2)
-                .slice(1),
-            )
-            .join("·"),
-        )
-        .join(" / "),
-      perLevel((own) =>
-        Math.max(
-          ...own.map(
-            (problem) =>
-              (problem.scored.minimumPressCount * referenceSeconds.press) /
-              getFullScoreSeconds(problem),
+        2,
+      ),
+      describe(
+        (own) =>
+          correlateRanks(
+            own.map(getFullScoreSeconds),
+            own.map(({ readingSeconds }) => readingSeconds),
           ),
-        ),
-      )
-        .map((value) => `${(100 * value).toFixed(0)}%`)
-        .join(" / "),
+        2,
+      ),
     ];
-    console.log(`| ${formula.label} | ${cells.join(" | ")} |`);
+    console.log(`| ${formula.join("、")} | ${cells.join(" | ")} |`);
   }
   console.log(
-    `見積もった時間の中央値（秒） ${perLevel((own) => getMedian(own.map(({ readingSeconds }) => readingSeconds))).join(" / ")}`,
+    `見積もった時間の中央値（秒） ${levels.map((own) => getMedian(own.map(({ readingSeconds }) => readingSeconds))).join(" / ")}`,
   );
 }
 
-const perLevel = options.readPositiveInteger(
-  "per-level",
-  Number.MAX_SAFE_INTEGER,
+/** 盤を右へ90度回す。 */
+function turnLights(size: number, lights: LightsOffCellFlags): boolean[] {
+  return lights.map(
+    (_, cellIndex) =>
+      lights[
+        (size - 1 - (cellIndex % size)) * size + Math.floor(cellIndex / size)
+      ]!,
+  );
+}
+
+/** 上の段から1回追うだけで消えるか。このとき、手順の手数は最短になる。 */
+function isClearedByOneChase(size: number, initialLights: LightsOffCellFlags) {
+  const { lights } = chaseLights(size, initialLights);
+  return areAllLightsOff(lights);
+}
+
+function printOneChaseTable(levels: readonly (readonly Problem[])[]): void {
+  console.log(
+    "\n## 段ごとに押していく手順を1回追うだけで消える問題の割合（見えている向き / 4つの向きのどれか）",
+  );
+  levels.forEach((own, index) => {
+    const cleared = own.map(({ pooled }) => {
+      const { board, initialLights } = pooled.problem;
+      let lights: LightsOffCellFlags = initialLights;
+      return Array.from({ length: 4 }, () => {
+        const isCleared = isClearedByOneChase(board.size, lights);
+        lights = turnLights(board.size, lights);
+        return isCleared;
+      });
+    });
+    const toShare = (count: number) =>
+      `${Math.round((100 * count) / own.length)}%`;
+    console.log(
+      `- L${index + 1}: ${toShare(cleared.filter(([first]) => first).length)} / ${toShare(cleared.filter((turns) => turns.includes(true)).length)}`,
+    );
+  });
+}
+
+const levels = difficultyLevels.map(({ id }) =>
+  listLightsOffPoolEntries(id).map((entry) =>
+    readProblem(id, toLightsOffPooledProblem(entry)),
+  ),
 );
-const problems = difficultyLevels.flatMap(({ id }) =>
-  listLightsOffPoolEntries(id)
-    .slice(0, perLevel)
-    .map((entry) => readProblem(id, toLightsOffPooledProblem(entry))),
-);
-printPlayerTable(problems);
-printFormulaTable(problems);
+printPlayerTable(levels);
+printFormulaTable(levels);
+printOneChaseTable(levels);

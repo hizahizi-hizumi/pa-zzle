@@ -3,11 +3,11 @@ import { pressLightsOffCell } from "@/games/lights-off/puzzle/transitions";
 
 const { board, flags: lights } = parseLightsOffGrid([
   "#---",
-  "-.--",
+  "----",
   "--#-",
   "----",
 ]);
-const holeCellIndex = 5;
+const outsideCellIndex = 16;
 
 describe("pressLightsOffCell", () => {
   test("押したマスと上下左右の明かりを入れ替え、もう一度押すと元に戻すこと", () => {
@@ -15,13 +15,13 @@ describe("pressLightsOffCell", () => {
     const twice = pressLightsOffCell(board, once, 10);
 
     expect(once).toEqual(
-      parseLightsOffGrid(["#---", "-.#-", "-#-#", "--#-"]).flags,
+      parseLightsOffGrid(["#---", "--#-", "-#-#", "--#-"]).flags,
     );
     expect(twice).toEqual(lights);
   });
 
-  test("穴を押しても、渡した値をそのまま返すこと", () => {
-    const pressed = pressLightsOffCell(board, lights, holeCellIndex);
+  test("盤の外のマスを押しても、渡した値をそのまま返すこと", () => {
+    const pressed = pressLightsOffCell(board, lights, outsideCellIndex);
 
     expect(pressed).toBe(lights);
   });

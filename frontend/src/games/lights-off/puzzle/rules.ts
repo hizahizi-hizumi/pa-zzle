@@ -1,6 +1,6 @@
 import {
   getLightsOffCellPosition,
-  isLightsOffPressableCell,
+  isLightsOffCell,
   type LightsOffBoard,
   type LightsOffCellFlags,
   listFlaggedLightsOffCells,
@@ -14,12 +14,12 @@ const affectedOffsets = [
   { row: 1, column: 0 },
 ] as const;
 
-/** 押すと明かりが入れ替わるマス。押せないマスでは空。 */
+/** 押すと明かりが入れ替わるマス。盤の外のマスでは空。 */
 export function listLightsOffAffectedCells(
   board: LightsOffBoard,
   cellIndex: number,
 ): number[] {
-  if (!isLightsOffPressableCell(board, cellIndex)) {
+  if (!isLightsOffCell(board, cellIndex)) {
     return [];
   }
   const { row, column } = getLightsOffCellPosition(board.size, cellIndex);
@@ -30,8 +30,7 @@ export function listLightsOffAffectedCells(
     return affectedRow >= 0 &&
       affectedRow < board.size &&
       affectedColumn >= 0 &&
-      affectedColumn < board.size &&
-      isLightsOffPressableCell(board, affectedCellIndex)
+      affectedColumn < board.size
       ? [affectedCellIndex]
       : [];
   });

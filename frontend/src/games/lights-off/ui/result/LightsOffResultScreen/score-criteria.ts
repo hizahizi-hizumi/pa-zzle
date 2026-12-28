@@ -10,11 +10,11 @@ import {
   LIGHTS_OFF_EXTRA_MOVE_PENALTY,
   LIGHTS_OFF_SCORE_MAXIMUMS,
   LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS,
-  LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+  LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
   LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
 } from "@/games/lights-off/score";
 
-const IMAGINED_PRESS_LABEL = "確かめるマス";
+const CHECKED_CELL_LABEL = "確かめるマス";
 
 export function getLightsOffScoreCriteria({
   speedRule,
@@ -54,14 +54,14 @@ export function getLightsOffScoreCriteria({
             durationMsPerUnit: LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS,
           },
           {
-            label: IMAGINED_PRESS_LABEL,
-            count: workload.imaginedPressCount,
+            label: CHECKED_CELL_LABEL,
+            count: workload.checkedCellCount,
             unit: "か所",
-            durationMsPerUnit: LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+            durationMsPerUnit: LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
           },
         ],
         notes: [
-          `${IMAGINED_PRESS_LABEL}は、押すマスを決めるまでに、頭の中で押してみるマスの数。`,
+          `${CHECKED_CELL_LABEL}は、全部の押すマスを決めるまでに、押すかどうかを確かめるマスの数。`,
         ],
       }),
     ),

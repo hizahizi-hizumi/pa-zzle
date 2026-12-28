@@ -1,9 +1,9 @@
 import { analyzeLightsOffDifficulty } from "@/games/lights-off/problem/difficulty-analysis";
-import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
+import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 
-function createProblem(encodedSolution: string) {
-  const { board, flags } = decodeLightsOffSolution(encodedSolution);
+function createProblem(rows: readonly string[]) {
+  const { board, flags } = parseLightsOffGrid(rows);
   return {
     board,
     initialLights: applyLightsOffPresses(
@@ -15,10 +15,41 @@ function createProblem(encodedSolution: string) {
 }
 
 describe("analyzeLightsOffDifficulty", () => {
-  const { board, flags } = decodeLightsOffSolution(
-    "#----/-----/-----/-----/-----",
-  );
+  test("読み切れる問題の、押すマス・見た目・先を追う長さ・読む量を返すこと", () => {
+    const analysis = analyzeLightsOffDifficulty(
+      createProblem([
+        "-------",
+        "-#-----",
+        "--#---#",
+        "-------",
+        "------#",
+        "------#",
+        "------#",
+      ]),
+    );
 
+    expect(analysis).toMatchObject({
+      status: "analyzed",
+      solution: [8, 16, 20, 34, 41, 48],
+      features: {
+        size: 7,
+        minimumPressCount: 6,
+        glance: "never",
+        readingDepth: 2,
+        stepCount: 8,
+        heaviestStepCellCount: 5,
+        checkedCellCount: 12,
+      },
+    });
+  });
+
+  const { board, flags } = parseLightsOffGrid([
+    "#----",
+    "-----",
+    "-----",
+    "-----",
+    "-----",
+  ]);
   const unanalyzed = [
     [
       "どう押しても消せない明かりを不成立",
@@ -26,8 +57,8 @@ describe("analyzeLightsOffDifficulty", () => {
       "invalid",
     ],
     [
-      "最少の消し方が2通り以上ある明かりを評価不能",
-      createProblem("--#--/#----/-----/#---#/###--"),
+      "読んでも押すマスが決まらない明かりを評価不能",
+      createProblem(["--#--", "#----", "-----", "#---#", "###--"]),
       "unsupported",
     ],
   ] as const;
@@ -36,14 +67,5 @@ describe("analyzeLightsOffDifficulty", () => {
     const { status } = analyzeLightsOffDifficulty(problem);
 
     expect(status).toBe(expected);
-  });
-
-  test("固まりの数を残りの数と比べない人には、読み切れない問題があること", () => {
-    const { status } = analyzeLightsOffDifficulty(
-      createProblem("------/#.-.--/##-#.-/-.#---/-##-.-/-----#"),
-      { comparesGroupsWithRemaining: false },
-    );
-
-    expect(status).toBe("unsupported");
   });
 });

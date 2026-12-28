@@ -1,156 +1,91 @@
-import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
+import { difficultyLevels } from "@/games/difficulty";
 import {
   assessLightsOffDifficulty,
-  type LightsOffLevelCombination,
   lightsOffLevelCombinations,
 } from "@/games/lights-off/difficulty";
-import {
-  analyzeLightsOffDifficulty,
-  type LightsOffDifficultyFeatures,
-} from "@/games/lights-off/problem/difficulty-analysis";
-import reference from "@/games/lights-off/problem/generation/difficulty-reference.json";
-import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
+import type { LightsOffDifficultyFeatures } from "@/games/lights-off/problem/difficulty-analysis";
 
-// 期待値は導入調査の調査コードが書き出した値（difficulty-reference.json の source）。
-const cases = reference.cases.map((entry) => {
-  const { board, flags } = decodeLightsOffSolution(entry.lights);
-  return {
-    ...entry,
-    assessment: assessLightsOffDifficulty(
-      analyzeLightsOffDifficulty({ board, initialLights: flags }),
-    ),
-  };
-});
+const features: LightsOffDifficultyFeatures = {
+  size: 6,
+  minimumPressCount: 5,
+  lightCount: 12,
+  glance: "never",
+  readingDepth: 0,
+  stepCount: 6,
+  heaviestStepCellCount: 1,
+  checkedCellCount: 6,
+};
 
-const combinations: readonly LightsOffLevelCombination[] = difficultyLevels.map(
-  ({ id }) => lightsOffLevelCombinations[id],
-);
+function assess(change: Partial<LightsOffDifficultyFeatures>) {
+  return assessLightsOffDifficulty({
+    status: "analyzed",
+    features: { ...features, ...change },
+    steps: [],
+    solution: [],
+  });
+}
 
 describe("assessLightsOffDifficulty", () => {
-  test("調査の問題の全部で、状態とレベルが一致すること", () => {
-    const levels = cases.map(({ assessment }) =>
-      assessment.status === "classified"
-        ? assessment.difficulty
-        : assessment.status,
-    );
-
-    expect(levels).toEqual(
-      cases.map(({ state, level }) => {
-        // 調査は、示した押し方より少なく消せる問題を不成立とした。明かりだけを受け取ると、最少の消し方で評価する。
-        const status = state === "invalid" ? "unsupported" : state;
-        return level === 0 ? status : String(level);
-      }),
-    );
-  });
-
-  test("調査の問題の全部で、特徴が一致すること", () => {
-    const features = cases.flatMap(({ assessment, features: expected }) =>
-      expected && "features" in assessment ? [assessment.features] : [],
-    );
-
-    expect(features).toEqual(
-      cases.flatMap(({ features: expected }) => {
-        if (!expected) {
-          return [];
-        }
-        const { mostLightsOffChance, fullestCrossChance, ...counted } =
-          expected;
-        return [
-          {
-            ...counted,
-            overlappedFootprintCount:
-              counted.minimumPressCount - counted.clearFootprintCount,
-            straightSolveChance: expect.closeTo(
-              Math.max(mostLightsOffChance, fullestCrossChance),
-              6,
-            ),
-          },
-        ];
-      }),
-    );
-  });
-
-  const hardest: LightsOffDifficultyFeatures = {
-    size: 7,
-    holeCount: 5,
-    minimumPressCount: 9,
-    lightCount: 14,
-    clearFootprintCount: 0,
-    overlappedFootprintCount: 9,
-    readingDepth: 3,
-    stepCount: 4,
-    deepStepCount: 2,
-    heaviestStepCost: 24,
-    totalCost: 40,
-    entryCount: 0,
-    hiddenPressCount: 2,
-    firstPassDirectionCount: 0,
-    memorizedProcedureDirectionCount: 0,
-    straightSolveChance: 0,
-  };
-  const boundaries = [
-    ["重さが上限ちょうどの問題をレベル5にする", {}, "5"],
-    ["重さが上限を超えると外す", { heaviestStepCost: 25 }, null],
+  const levels = [
+    ["いつも見た目だけで消せる", { glance: "always" }, "1"],
+    ["見た目だけで消せることがある", { glance: "sometimes" }, "2"],
+    ["見た目だけでは消せず、見れば決まる", {}, "3"],
     [
-      "覚えた手順で消える向きがあると外す",
-      { memorizedProcedureDirectionCount: 1 },
-      null,
-    ],
-    ["見た目だけで消えることがあると外す", { straightSolveChance: 0.1 }, null],
-    [
-      "3手先が要らなければ、穴の数で許すレベル4にする",
-      { readingDepth: 2, holeCount: 4 },
+      "仮に決めて2つ先まで追う",
+      { readingDepth: 2, heaviestStepCellCount: 5 },
       "4",
     ],
-    ["1か所目が1手先で決まると外す", { entryCount: 1 }, null],
+    [
+      "仮に決めて4つ先まで追う",
+      { readingDepth: 4, heaviestStepCellCount: 12 },
+      "5",
+    ],
   ] as const;
 
-  test.each(boundaries)("%sこと", (_, change, expected) => {
-    const assessment = assessLightsOffDifficulty({
-      status: "analyzed",
-      features: { ...hardest, ...change },
-    });
+  test.each(levels)(
+    "大きさと押す数が同じでも、%s問題を、別のレベルに分けること",
+    (_, change, expected) => {
+      const assessment = assess(change);
 
-    expect(
-      assessment.status === "classified" ? assessment.difficulty : null,
-    ).toBe(expected);
+      expect(assessment).toMatchObject({
+        status: "classified",
+        difficulty: expected,
+      });
+    },
+  );
+
+  test("仮に決めて頭に置くマスが多すぎる問題を、提供しないこと", () => {
+    const { status } = assess({ readingDepth: 4, heaviestStepCellCount: 14 });
+
+    expect(status).toBe("out-of-range");
   });
+
+  test.each(["invalid", "unsupported"] as const)(
+    "分析できなかった問題の状態 %s をそのまま返すこと",
+    (status) => {
+      const assessment = assessLightsOffDifficulty({ status });
+
+      expect(assessment).toEqual({ status });
+    },
+  );
 });
 
 describe("lightsOffLevelCombinations", () => {
-  test("上のレベルほど、読みの深さ・止まる回数・穴・盤の大きさ・押す数の下限を下げないこと", () => {
-    const keys = [
-      "readingDepth",
-      "deepStepCount",
-      "holeCount",
-      "size",
-      "minimumPressCount",
-    ] as const;
+  const combinations = difficultyLevels.map(
+    ({ id }) => lightsOffLevelCombinations[id],
+  );
+  const keys = [
+    "size",
+    "minimumPressCount",
+    "readingDepth",
+    "heaviestStepCellCount",
+  ] as const;
 
-    const lowered = combinations
-      .slice(1)
-      .flatMap((combination, index) =>
-        keys.filter(
-          (key) => combination[key].minimum < combinations[index]![key].minimum,
-        ),
-      );
+  test.each(keys)("上のレベルほど、%s の下限と上限を下げないこと", (key) => {
+    const minimums = combinations.map((ranges) => ranges[key].minimum);
+    const maximums = combinations.map((ranges) => ranges[key].maximum);
 
-    expect(lowered).toEqual([]);
-  });
-
-  test("どの2つのレベルにも、両方に当たる問題が無いこと", () => {
-    const overlapping = combinations.flatMap((left, index) =>
-      combinations
-        .slice(index + 1)
-        .filter((right) =>
-          (Object.keys(left) as (keyof LightsOffLevelCombination)[]).every(
-            (key) =>
-              isInNumericRange(left[key].minimum, right[key]) ||
-              isInNumericRange(right[key].minimum, left[key]),
-          ),
-        ),
-    );
-
-    expect(overlapping).toEqual([]);
+    expect(minimums).toEqual([...minimums].sort((left, right) => left - right));
+    expect(maximums).toEqual([...maximums].sort((left, right) => left - right));
   });
 });

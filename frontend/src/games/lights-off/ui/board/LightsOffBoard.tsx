@@ -14,7 +14,6 @@ import { LIGHTS_OFF_DISPLAY_NAME } from "@/games/lights-off/display-name";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
 import {
   getLightsOffCellPosition,
-  isLightsOffHole,
   type LightsOffBoard as LightsOffBoardShape,
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
@@ -61,9 +60,7 @@ export function LightsOffBoard({
   onPressCell,
 }: LightsOffBoardProps) {
   const { size } = board;
-  const [focusableCellIndex, setFocusableCellIndex] = useState(() =>
-    lights.findIndex((_, cellIndex) => !isLightsOffHole(board, cellIndex)),
-  );
+  const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const { getTapHandlers } = useOverlappingTouchTap();
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
@@ -149,12 +146,9 @@ export function LightsOffBoard({
     >
       {lights.map(function renderCell(lit, cellIndex) {
         const position = getLightsOffCellPosition(size, cellIndex);
-        const key = `${position.row}:${position.column}`;
-        return isLightsOffHole(board, cellIndex) ? (
-          <span key={key} aria-hidden="true" className="bg-play-wall" />
-        ) : (
+        return (
           <LightsOffCell
-            key={key}
+            key={`${position.row}:${position.column}`}
             cellIndex={cellIndex}
             position={position}
             lit={lit}

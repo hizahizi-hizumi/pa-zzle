@@ -38,18 +38,18 @@ function renderPlay(difficulty: DifficultyLevel): void {
 
 describe("PlayableLightsOff", () => {
   describe("レベル 5 の問題の場合", () => {
-    const { size, holeCount } = getFirstConditions("5");
+    const { size } = getFirstConditions("5");
 
     beforeEach(() => {
       renderPlay("5");
     });
 
-    test("盤から穴を除いた、押せるマスを表示すること", () => {
+    test("盤の全部のマスを表示すること", () => {
       const cells = within(
         screen.getByRole("group", { name: "消灯パズル盤面" }),
       ).getAllByRole("button");
 
-      expect(cells).toHaveLength(size * size - holeCount);
+      expect(cells).toHaveLength(size * size);
     });
 
     test("マスを押すと、そのマスの明かりが入れ替わること", () => {
@@ -64,7 +64,7 @@ describe("PlayableLightsOff", () => {
   });
 
   describe("内部診断を使える環境の場合", () => {
-    const { size, holeCount, pressCount } = getFirstConditions("4");
+    const { size, pressCount } = getFirstConditions("4");
 
     beforeEach(() => {
       internalDiagnostics.available = true;
@@ -83,7 +83,7 @@ describe("PlayableLightsOff", () => {
       expect(within(dialog).getByText("レベル 4")).toBeTruthy();
       expect(
         within(dialog).getByText(
-          `盤面 ${size}×${size} / 穴 ${holeCount} / 押すマス ${pressCount}`,
+          `盤面 ${size}×${size} / 押すマス ${pressCount}`,
         ),
       ).toBeTruthy();
     });

@@ -9,7 +9,7 @@ import {
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 
-const { board, flags: lights } = parseLightsOffGrid(["##-", "#.-", "---"]);
+const { board, flags: lights } = parseLightsOffGrid(["##-", "#--", "---"]);
 
 afterEach(cleanup);
 
@@ -38,7 +38,7 @@ describe("LightsOffBoard", () => {
       );
     });
 
-    test("穴を除いたマスだけをボタンにし、位置と明かりを名前で伝えること", () => {
+    test("全部のマスをボタンにし、位置と明かりを名前で伝えること", () => {
       const names = within(screen.getByRole("group"))
         .getAllByRole("button")
         .map((cell) => cell.getAttribute("aria-label"));
@@ -48,6 +48,7 @@ describe("LightsOffBoard", () => {
         "1行2列 点灯",
         "1行3列 消灯",
         "2行1列 点灯",
+        "2行2列 消灯",
         "2行3列 消灯",
         "3行1列 消灯",
         "3行2列 消灯",
@@ -74,13 +75,13 @@ describe("LightsOffBoard", () => {
       expect(onPressCell.mock.calls).toEqual([[0], [6]]);
     });
 
-    test("矢印キーで、穴を飛び越えて隣のマスへフォーカスを移すこと", () => {
+    test("矢印キーで、隣のマスへフォーカスを移すこと", () => {
       fireEvent.keyDown(getCell("1行1列 点灯"), { key: "ArrowRight" });
       fireEvent.keyDown(getCell("1行2列 点灯"), { key: "ArrowDown" });
 
       const focusedName = document.activeElement?.getAttribute("aria-label");
 
-      expect(focusedName).toBe("3行2列 消灯");
+      expect(focusedName).toBe("2行2列 消灯");
     });
 
     const enterCases = [
@@ -166,12 +167,17 @@ describe("LightsOffBoard", () => {
         expect(spreads).toEqual([]);
       });
 
-      test("押したマスと上下左右の明かりを動かし、ほかのマスと穴は動かさないこと", () => {
+      test("押したマスと上下左右の明かりを動かし、ほかのマスは動かさないこと", () => {
         rerender(renderOperation(2, 1));
 
         const spreads = listSpreads();
 
-        expect(spreads).toEqual(["1行2列 点灯", "1行1列 点灯", "1行3列 消灯"]);
+        expect(spreads).toEqual([
+          "1行2列 点灯",
+          "1行1列 点灯",
+          "1行3列 消灯",
+          "2行2列 消灯",
+        ]);
       });
 
       test("続けて押すと、同じマスの前の動きを止めてから動かすこと", () => {

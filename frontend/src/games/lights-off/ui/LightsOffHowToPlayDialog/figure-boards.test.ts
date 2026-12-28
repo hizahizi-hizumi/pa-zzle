@@ -1,4 +1,9 @@
-import { listLightsOffMinimumSolutions } from "@/games/lights-off/problem/generation/minimum-solutions";
+import {
+  countCells,
+  listCells,
+  toCellSet,
+} from "@/games/lights-off/problem/generation/cell-set";
+import { getLightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import {
   areAllLightsOff,
@@ -23,17 +28,22 @@ function followHints({
   return hintCellIndices.reduce(pressLightsOffFigure, figure);
 }
 
-function listMinimumSolutions({
-  board,
-  lights,
-}: LightsOffFigureState): number[][] {
-  return listLightsOffMinimumSolutions(board, lights).map(
-    listFlaggedLightsOffCells,
+/** `solution` と同じ明かりを消せる押し方のうち、押すマスがいちばん少ないもの。 */
+function listMinimumSolutions(
+  { board }: LightsOffFigureState,
+  solution: readonly number[],
+): number[][] {
+  const solutions = getLightsOffReadingBoard(board.size).unchangingPresses.map(
+    (cells) => cells ^ toCellSet(solution),
   );
+  const minimumPressCount = Math.min(...solutions.map(countCells));
+  return solutions
+    .filter((cells) => countCells(cells) === minimumPressCount)
+    .map(listCells);
 }
 
 test("ゴールの図で押すマスが、いちばん少ない押し方のただ1つであること", () => {
-  const solutions = listMinimumSolutions(goalFigure);
+  const solutions = listMinimumSolutions(goalFigure, goalPressedCells);
 
   expect(solutions).toEqual([goalPressedCells]);
 });
@@ -53,13 +63,14 @@ test.each([
 );
 
 test("十字に見える例で、真ん中とその上下左右が全部点いているのに、いちばん少ない押し方のどれにも真ん中が入らないこと", () => {
-  const { figure, crossCenterCellIndex } = misleadingCrossExample;
+  const { figure, crossCenterCellIndex, hintCellIndices } =
+    misleadingCrossExample;
 
   const crossLights = listLightsOffAffectedCells(
     figure.board,
     crossCenterCellIndex,
   ).map((cellIndex) => figure.lights[cellIndex]);
-  const solutions = listMinimumSolutions(figure);
+  const solutions = listMinimumSolutions(figure, hintCellIndices);
 
   expect(crossLights).toEqual([true, true, true, true, true]);
   expect(solutions.flat()).not.toContain(crossCenterCellIndex);

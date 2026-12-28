@@ -13,8 +13,7 @@ import {
   shuffleProblemValues,
 } from "@/games/problem-seed";
 
-const { board } = parseLightsOffGrid(["----", "-.--", "----", "----"]);
-const holeCellIndex = 5;
+const { board } = parseLightsOffGrid(["----", "----", "----", "----"]);
 const noPresses = createEmptyLightsOffCellFlags(board);
 
 function pressAll(cellIndices: readonly number[]): LightsOffCellFlags {
@@ -26,8 +25,6 @@ describe("listLightsOffAffectedCells", () => {
     ["内側のマスでは、自分と上下左右", 10, [10, 6, 9, 11, 14]],
     ["角のマスでは、盤の外を除いた3マス", 0, [0, 1, 4]],
     ["右端のマスでは、次の行の左端を除いた4マス", 7, [7, 3, 6, 11]],
-    ["穴の隣のマスでは、穴を除いたマス", 1, [1, 0, 2]],
-    ["穴では、何も", holeCellIndex, []],
     ["盤の外では、何も", 16, []],
   ] as const;
 
@@ -41,13 +38,11 @@ describe("listLightsOffAffectedCells", () => {
 describe("applyLightsOffPresses", () => {
   const { flags: initialLights } = parseLightsOffGrid([
     "#-#-",
-    "-.##",
+    "--##",
     "--#-",
     "#--#",
   ]);
-  const cellIndices = noPresses.flatMap((_, cellIndex) =>
-    cellIndex === holeCellIndex ? [] : [cellIndex],
-  );
+  const cellIndices = noPresses.map((_, cellIndex) => cellIndex);
   const random = createProblemSeededRandom("lights-off-rules");
   const sequences = Array.from({ length: 20 }, () => {
     const picked = shuffleProblemValues(cellIndices, random).slice(0, 8);
@@ -57,11 +52,11 @@ describe("applyLightsOffPresses", () => {
     };
   });
 
-  test("押したマスと上下左右の明かりだけを入れ替え、穴に明かりを付けないこと", () => {
+  test("押したマスと上下左右の明かりだけを入れ替えること", () => {
     const lights = applyLightsOffPresses(board, initialLights, pressAll([6]));
 
     expect(lights).toEqual(
-      parseLightsOffGrid(["#---", "-.--", "----", "#--#"]).flags,
+      parseLightsOffGrid(["#---", "-#--", "----", "#--#"]).flags,
     );
   });
 

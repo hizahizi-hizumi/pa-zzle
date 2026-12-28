@@ -1,12 +1,11 @@
 import {
   calculateLightsOffPlayScore,
   calculateLightsOffTimeDeltaMs,
-  getLightsOffScoredWorkload,
   LIGHTS_OFF_SCORE_MAXIMUMS,
 } from "@/games/lights-off/score";
 
 /** 基準時間は 10秒 + 6×2秒 + 13×6秒 = 100秒。 */
-const workload = { minimumPressCount: 6, imaginedPressCount: 13 };
+const workload = { minimumPressCount: 6, checkedCellCount: 13 };
 const perfectPlay = {
   elapsedMs: 100_000,
   moveCount: 6,
@@ -54,13 +53,5 @@ describe("calculateLightsOffTimeDeltaMs", () => {
     });
 
     expect(delta).toBe(-5_000);
-  });
-});
-
-describe("getLightsOffScoredWorkload", () => {
-  test("読み切るまでの重さの合計を、確かめるマスの数とすること", () => {
-    const scored = getLightsOffScoredWorkload(6, { totalCost: 13 });
-
-    expect(scored).toEqual(workload);
   });
 });

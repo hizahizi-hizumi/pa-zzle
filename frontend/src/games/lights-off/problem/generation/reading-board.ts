@@ -1,121 +1,135 @@
 import {
   type CellSet,
+  countCells,
   emptyCellSet,
   getHighestCell,
-  listCells,
   toCellSet,
 } from "@/games/lights-off/problem/generation/cell-set";
-import {
-  countLightsOffCells,
-  isLightsOffPressableCell,
-  type LightsOffBoard,
-} from "@/games/lights-off/puzzle/board";
+import { countLightsOffCells } from "@/games/lights-off/puzzle/board";
 import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 
-type Combination = {
-  /** `presses` を押すと入れ替わるマス。 */
-  affected: CellSet;
-  presses: CellSet;
+/**
+ * 見ただけで押すマスが分かる形。1マス押した十字か、隣り合う2マスを押した輪。
+ * - `surroundingCells`: 押した跡と、その外側の1周り。
+ * - `litCells`: そのうち点いているマス。ほかが全部消えていれば、離れた1つの形として見える。
+ */
+export type LightsOffKnownShape = {
+  pressedCells: readonly number[];
+  surroundingCells: readonly number[];
+  litCells: ReadonlySet<number>;
 };
-
-/** 1回の押しで変わるマスの最大の数。 */
-export const LARGEST_FOOTPRINT_CELL_COUNT = 5;
 
 /**
  * 解法器が読む盤。
- * - `footprints`: マスの番号ごとの、そのマスを押すと入れ替わるマス。穴では空。
- * - `basis`: 押し方を掃き出した組。キーは、入れ替わるマスのうちいちばん大きい番号。
+ * - `crosses`: マスの番号ごとの、そのマスを押すと入れ替わるマス。
  * - `unchangingPresses`: 押しても明かりが変わらない押し方の全部。何も押さない押し方を含む。
  */
 export type LightsOffReadingBoard = {
   size: number;
   cellCount: number;
-  pressableCells: CellSet;
-  footprints: readonly CellSet[];
-  basis: ReadonlyMap<number, Combination>;
+  crosses: readonly (readonly number[])[];
   unchangingPresses: readonly CellSet[];
+  knownShapes: readonly LightsOffKnownShape[];
 };
 
-function reduceCombination(
-  combination: Combination,
-  basis: ReadonlyMap<number, Combination>,
-): Combination {
-  let { affected, presses } = combination;
-  while (affected !== emptyCellSet) {
-    const pivot = basis.get(getHighestCell(affected));
-    if (pivot === undefined) {
-      break;
-    }
-    affected ^= pivot.affected;
-    presses ^= pivot.presses;
-  }
-  return { affected, presses };
-}
-
-export function createLightsOffReadingBoard(
-  board: LightsOffBoard,
-): LightsOffReadingBoard {
-  const cellCount = countLightsOffCells(board);
-  const cellIndices = Array.from({ length: cellCount }, (_, index) => index);
-  const pressableCellIndices = cellIndices.filter((cellIndex) =>
-    isLightsOffPressableCell(board, cellIndex),
-  );
-  const footprints = cellIndices.map((cellIndex) =>
-    toCellSet(listLightsOffAffectedCells(board, cellIndex)),
-  );
-  const basis = new Map<number, Combination>();
-  let unchangingPresses: CellSet[] = [emptyCellSet];
-  for (const cellIndex of pressableCellIndices) {
-    const { affected, presses } = reduceCombination(
-      { affected: footprints[cellIndex]!, presses: toCellSet([cellIndex]) },
-      basis,
+function listKnownShapes(
+  size: number,
+  crosses: readonly (readonly number[])[],
+): LightsOffKnownShape[] {
+  const pressedCellGroups = crosses.flatMap((_, cellIndex) => [
+    [cellIndex],
+    ...(cellIndex % size < size - 1 ? [[cellIndex, cellIndex + 1]] : []),
+    ...(cellIndex + size < crosses.length
+      ? [[cellIndex, cellIndex + size]]
+      : []),
+  ]);
+  return pressedCellGroups.map((pressedCells) => {
+    const changedCells = pressedCells.flatMap(
+      (cellIndex) => crosses[cellIndex]!,
     );
-    if (affected === emptyCellSet) {
-      unchangingPresses = unchangingPresses.flatMap((cells) => [
-        cells,
-        cells ^ presses,
-      ]);
-    } else {
-      basis.set(getHighestCell(affected), { affected, presses });
-    }
-  }
-  return {
-    size: board.size,
-    cellCount,
-    pressableCells: toCellSet(pressableCellIndices),
-    footprints,
-    basis,
-    unchangingPresses,
-  };
+    return {
+      pressedCells,
+      surroundingCells: [
+        ...new Set(changedCells.flatMap((cellIndex) => crosses[cellIndex]!)),
+      ],
+      litCells: new Set(
+        changedCells.filter(
+          (cellIndex) =>
+            changedCells.filter((other) => other === cellIndex).length === 1,
+        ),
+      ),
+    };
+  });
 }
 
-/** 消えた盤で `presses` を押してできる明かり。同じ押し方で、その明かりを全部消せる。 */
-export function getLightsMadeByPresses(
-  { footprints }: LightsOffReadingBoard,
-  presses: CellSet,
-): CellSet {
-  return listCells(presses).reduce(
-    (lights, cellIndex) => lights ^ footprints[cellIndex]!,
-    emptyCellSet,
-  );
-}
-
-/** `lights` を全部消す押し方の1つ。消せない明かりでは `null`。 */
-export function findLightsOffSolution(
-  { basis }: LightsOffReadingBoard,
-  lights: CellSet,
-): CellSet | null {
-  const { affected, presses } = reduceCombination(
-    { affected: lights, presses: emptyCellSet },
-    basis,
-  );
-  return affected === emptyCellSet ? presses : null;
-}
-
-/** `solution` と同じ明かりを消す押し方の全部。 */
-export function listEquivalentSolutions(
-  { unchangingPresses }: LightsOffReadingBoard,
-  solution: CellSet,
+function listUnchangingPresses(
+  crosses: readonly (readonly number[])[],
 ): CellSet[] {
-  return unchangingPresses.map((cells) => solution ^ cells);
+  const basis = new Map<number, { affected: CellSet; presses: CellSet }>();
+  let unchangingPresses: CellSet[] = [emptyCellSet];
+  crosses.forEach((cross, cellIndex) => {
+    let affected = toCellSet(cross);
+    let presses = toCellSet([cellIndex]);
+    while (affected !== emptyCellSet) {
+      const highestCell = getHighestCell(affected);
+      const pivot = basis.get(highestCell);
+      if (pivot === undefined) {
+        basis.set(highestCell, { affected, presses });
+        return;
+      }
+      affected ^= pivot.affected;
+      presses ^= pivot.presses;
+    }
+    unchangingPresses = unchangingPresses.flatMap((cells) => [
+      cells,
+      cells ^ presses,
+    ]);
+  });
+  return unchangingPresses;
+}
+
+const boardsBySize = new Map<number, LightsOffReadingBoard>();
+
+export function getLightsOffReadingBoard(size: number): LightsOffReadingBoard {
+  const known = boardsBySize.get(size);
+  if (known !== undefined) {
+    return known;
+  }
+  const cellCount = countLightsOffCells({ size });
+  const crosses = Array.from({ length: cellCount }, (_, cellIndex) =>
+    listLightsOffAffectedCells({ size }, cellIndex),
+  );
+  const board = {
+    size,
+    cellCount,
+    crosses,
+    unchangingPresses: listUnchangingPresses(crosses),
+    knownShapes: listKnownShapes(size, crosses),
+  };
+  boardsBySize.set(size, board);
+  return board;
+}
+
+/** `solution` と同じ明かりを消せる押し方の、押すマスの数の最小。 */
+export function getLightsOffMinimumPressCount(
+  { unchangingPresses }: LightsOffReadingBoard,
+  solution: readonly number[],
+): number {
+  const presses = toCellSet(solution);
+  return Math.min(
+    ...unchangingPresses.map((cells) => countCells(presses ^ cells)),
+  );
+}
+
+/** 消せる明かりか。押しても変わらない押し方のどれとも、偶数マスで重なる明かりだけが消せる。 */
+export function areLightsOffLightsSolvable(
+  { unchangingPresses }: LightsOffReadingBoard,
+  lights: readonly boolean[],
+): boolean {
+  const litCells = toCellSet(
+    lights.flatMap((lit, cellIndex) => (lit ? [cellIndex] : [])),
+  );
+  return unchangingPresses.every(
+    (cells) => countCells(cells & litCells) % 2 === 0,
+  );
 }

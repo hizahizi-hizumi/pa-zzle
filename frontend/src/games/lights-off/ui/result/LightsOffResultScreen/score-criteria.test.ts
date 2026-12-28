@@ -7,7 +7,7 @@ describe("getLightsOffScoreCriteria", () => {
       elapsedMs: 60_000,
       moveCount: 9,
     },
-    { minimumPressCount: 6, imaginedPressCount: 13 },
+    { minimumPressCount: 6, checkedCellCount: 13 },
   );
 
   test("正確さは、最短より多い手数だけを減点すること", () => {

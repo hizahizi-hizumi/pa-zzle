@@ -54,13 +54,6 @@ export function listOrientations(size: number, cells: CellSet): CellSet[] {
   );
 }
 
-/** 回転・裏返しで重なるマスの集まりに共通の値。 */
-export function getOrientationKey(size: number, cells: CellSet): CellSet {
-  return listOrientations(size, cells).reduce((left, right) =>
-    left < right ? left : right,
-  );
-}
-
 /**
  * 2つの答えの近さ。小さいほど似ている。
  * - `oneAdded`: 押すマスが1つ多いか少ない。
@@ -104,7 +97,7 @@ function compareSolutions(
     : lightsOffCloseness.oneMoved;
 }
 
-/** 同じ大きさの盤の答えどうしの、回転・裏返しで重ねたときのいちばん近い近さ。穴の位置は見ない。 */
+/** 同じ大きさの盤の答えどうしの、回転・裏返しで重ねたときのいちばん近い近さ。 */
 export function measureLightsOffCloseness(
   size: number,
   solution: CellSet,

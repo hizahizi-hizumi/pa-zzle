@@ -38,10 +38,6 @@ export function getHighestCell(cells: CellSet): number {
   return cells.toString(2).length - 1;
 }
 
-export function hasCell(cells: CellSet, cellIndex: number): boolean {
-  return ((cells >> BigInt(cellIndex)) & 1n) === 1n;
-}
-
 export function toCellSet(cellIndices: readonly number[]): CellSet {
   return cellIndices.reduce(
     (cells, cellIndex) => cells | (1n << BigInt(cellIndex)),

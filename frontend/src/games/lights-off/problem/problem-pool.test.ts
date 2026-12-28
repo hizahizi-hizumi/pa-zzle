@@ -1,8 +1,11 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import featureReference from "@/games/lights-off/problem/feature-reference.json";
-import { listLightsOffMinimumSolutions } from "@/games/lights-off/problem/generation/minimum-solutions";
 import {
+  getLightsOffMinimumPressCount,
+  getLightsOffReadingBoard,
+} from "@/games/lights-off/problem/generation/reading-board";
+import {
+  decodeLightsOffSolution,
   findLightsOffPoolProblemFeatures,
   listLightsOffPoolEntries,
   listLightsOffPoolProblemIds,
@@ -18,66 +21,57 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 
 describe("toLightsOffPooledProblem", () => {
   test("答えのマスを押してできる明かりを、始めの明かりにすること", () => {
-    const { problem, identity, minimumPressCount, workload } =
+    const { problem, identity, minimumPressCount, checkedCellCount } =
       toLightsOffPooledProblem([
-        "----#-/--.#--/--##-#/-#----/-.----/------",
-        4,
-        9,
+        "----#-/---#--/--##-#/-#----/------/------",
         21,
       ]);
 
     expect(problem).toEqual({
-      board: { size: 6, holeCellIndices: [8, 25] },
+      board: { size: 6 },
       initialLights: parseLightsOffGrid([
         "----##",
-        "--.--#",
+        "-----#",
         "---#-#",
         "##-#-#",
-        "-.----",
+        "-#----",
         "------",
       ]).flags,
     });
     expect(identity).toEqual({
       generatorVersion: "1",
-      seed: "----#-/--.#--/--##-#/-#----/-.----/------",
-      conditions: { size: 6, holeCount: 2, pressCount: 6 },
+      seed: "----#-/---#--/--##-#/-#----/------/------",
+      conditions: { size: 6, pressCount: 6 },
     });
     expect(minimumPressCount).toBe(6);
-    expect(workload).toEqual({
-      stepCount: 4,
-      heaviestStepCost: 9,
-      totalCost: 21,
-    });
+    expect(checkedCellCount).toBe(21);
   });
 
-  test("全問の最少の数が、同じ明かりを消せるすべての押し方の中の最少で、その押し方が1通りであること", () => {
-    const solved = pooledProblems.map(({ problem }) =>
-      listLightsOffMinimumSolutions(problem.board, problem.initialLights).map(
-        (presses) => listFlaggedLightsOffCells(presses).length,
+  test("全問の最短の手数が、同じ明かりを消せるすべての押し方の中の最小であること", () => {
+    const shortest = pooledProblems.map(({ problem, identity }) =>
+      getLightsOffMinimumPressCount(
+        getLightsOffReadingBoard(problem.board.size),
+        listFlaggedLightsOffCells(decodeLightsOffSolution(identity.seed).flags),
       ),
     );
 
-    expect(solved).toEqual(
-      pooledProblems.map(({ minimumPressCount }) => [minimumPressCount]),
+    expect(shortest).toEqual(
+      pooledProblems.map(({ minimumPressCount }) => minimumPressCount),
     );
   });
 });
 
 describe("readLightsOffProblemFeatures", () => {
-  // 期待値は導入調査の調査コードが書き出した値（feature-reference.json の source）。
-  test.each(featureReference.cases)(
-    "調査の期待値と、大きさ・明かり・孤立した明かり・穴の数が一致すること（$lights）",
-    ({ lights, ...expected }) => {
-      const { board, flags } = parseLightsOffGrid(lights.split("/"));
+  const { board, flags } = parseLightsOffGrid(["--#", "###", "--#"]);
 
-      const features = readLightsOffProblemFeatures({
-        board,
-        initialLights: flags,
-      });
+  test("盤面の大きさと、点いている明かりの数を数えること", () => {
+    const features = readLightsOffProblemFeatures({
+      board,
+      initialLights: flags,
+    });
 
-      expect(features).toEqual(expected);
-    },
-  );
+    expect(features).toEqual({ size: 3, lightCount: 5 });
+  });
 });
 
 describe("findLightsOffPoolProblemFeatures", () => {

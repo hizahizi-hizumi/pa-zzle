@@ -8,7 +8,6 @@ import {
   type LightsOffIdentifiedProblem,
   type LightsOffProblem,
   type LightsOffProblemIdentity,
-  type LightsOffReadingWorkload,
 } from "@/games/lights-off/problem/problem";
 import problemPoolJson from "@/games/lights-off/problem/problem-pool.json";
 import {
@@ -20,10 +19,7 @@ import {
   type LightsOffGrid,
   parseLightsOffGrid,
 } from "@/games/lights-off/puzzle/grid-notation";
-import {
-  applyLightsOffPresses,
-  listLightsOffAffectedCells,
-} from "@/games/lights-off/puzzle/rules";
+import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 import {
   createBoardSizeFeatureValue,
   createCountFeatureValue,
@@ -33,20 +29,18 @@ import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。始めの明かりは、消えた盤で答えのマスを押して作る。
- * - `encodedSolution`: 答えの押すマス。`parseLightsOffGrid` の行を `/` でつなぐ。どの問題も、同じ明かりを消せる
- *   押し方のうち、押すマスがいちばん少ないただ1つの押し方なので、押すマスの数が最少の数になる。
- * - 続く3つの数は `LightsOffReadingWorkload` の値。
+ * - `encodedSolution`: 答えの押すマス。`parseLightsOffGrid` の行を `/` でつなぐ。同じ明かりを消せる押し方の中で、
+ *   押すマスがいちばん少ない押し方なので、押すマスの数が最短の手数になる。
+ * - `checkedCellCount`: `LightsOffDifficultyFeatures` の値。
  */
 export type LightsOffProblemPoolEntry = readonly [
   encodedSolution: string,
-  stepCount: number,
-  heaviestStepCost: number,
-  totalCost: number,
+  checkedCellCount: number,
 ];
 
 export type LightsOffPooledProblem = LightsOffIdentifiedProblem & {
   minimumPressCount: number;
-  workload: LightsOffReadingWorkload;
+  checkedCellCount: number;
 };
 
 export type LightsOffProblemPool = {
@@ -78,13 +72,12 @@ export function decodeLightsOffSolution(
 export function toLightsOffPoolIdentity([
   encodedSolution,
 ]: LightsOffProblemPoolEntry): LightsOffProblemIdentity {
-  const { size, board, flags } = decodeLightsOffSolution(encodedSolution);
+  const { size, flags } = decodeLightsOffSolution(encodedSolution);
   return {
     generatorVersion: LIGHTS_OFF_GENERATOR_VERSION,
     seed: encodedSolution,
     conditions: {
       size,
-      holeCount: board.holeCellIndices.length,
       pressCount: listFlaggedLightsOffCells(flags).length,
     },
   };
@@ -93,7 +86,7 @@ export function toLightsOffPoolIdentity([
 export function toLightsOffPooledProblem(
   entry: LightsOffProblemPoolEntry,
 ): LightsOffPooledProblem {
-  const [encodedSolution, stepCount, heaviestStepCost, totalCost] = entry;
+  const [encodedSolution, checkedCellCount] = entry;
   const { board, flags } = decodeLightsOffSolution(encodedSolution);
   const problem = {
     board,
@@ -108,7 +101,7 @@ export function toLightsOffPooledProblem(
     problem,
     identity: toLightsOffPoolIdentity(entry),
     minimumPressCount: listFlaggedLightsOffCells(flags).length,
-    workload: { stepCount, heaviestStepCost, totalCost },
+    checkedCellCount,
   };
 }
 
@@ -136,25 +129,15 @@ export function findLightsOffPoolEntryByProblemId(
 export type LightsOffProblemFeatures = {
   size: number;
   lightCount: number;
-  /** 上下左右のどこにも点いた明かりが無い、点いた明かりの数。斜めは見ない。 */
-  isolatedLightCount: number;
-  holeCount: number;
 };
 
 export function readLightsOffProblemFeatures({
   board,
   initialLights,
 }: LightsOffProblem): LightsOffProblemFeatures {
-  const lightCells = listFlaggedLightsOffCells(initialLights);
   return {
     size: board.size,
-    lightCount: lightCells.length,
-    isolatedLightCount: lightCells.filter((lightCell) =>
-      listLightsOffAffectedCells(board, lightCell).every(
-        (cellIndex) => cellIndex === lightCell || !initialLights[cellIndex],
-      ),
-    ).length,
-    holeCount: board.holeCellIndices.length,
+    lightCount: listFlaggedLightsOffCells(initialLights).length,
   };
 }
 
@@ -179,18 +162,6 @@ export const lightsOffProblemFeatureAxes = [
     id: "light-count",
     getValue({ lightCount }) {
       return createCountFeatureValue(lightCount);
-    },
-  },
-  {
-    id: "isolated-light-count",
-    getValue({ isolatedLightCount }) {
-      return createCountFeatureValue(isolatedLightCount);
-    },
-  },
-  {
-    id: "hole-count",
-    getValue({ holeCount }) {
-      return createCountFeatureValue(holeCount);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<LightsOffProblemFeatures>[];

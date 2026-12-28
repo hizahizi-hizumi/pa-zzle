@@ -11,7 +11,6 @@ import {
   calculateLightsOffPlayScore,
   calculateLightsOffSpeedScoreRule,
   countLightsOffExtraMoves,
-  getLightsOffScoredWorkload,
   type LightsOffPlayScore,
   type LightsOffScoredWorkload,
 } from "@/games/lights-off/score";
@@ -90,13 +89,18 @@ type LightsOffPlayState = {
 };
 
 function createPlayState(
-  { problem, identity, minimumPressCount, workload }: LightsOffPooledProblem,
+  {
+    problem,
+    identity,
+    minimumPressCount,
+    checkedCellCount,
+  }: LightsOffPooledProblem,
   startedAt: number,
 ): LightsOffPlayState {
   return {
     session: createLightsOffSession(problem, startedAt),
     problemIdentity: identity,
-    workload: getLightsOffScoredWorkload(minimumPressCount, workload),
+    workload: { minimumPressCount, checkedCellCount },
     progress: "playing",
     operation: null,
   };

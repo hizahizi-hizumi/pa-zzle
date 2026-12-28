@@ -1,15 +1,12 @@
 import {
   isNonEmptyString,
-  isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
 import {
   countLightsOffCells,
-  isLightsOffPressableCell,
   type LightsOffBoard,
   type LightsOffCellFlags,
-  listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
 import type { ProblemSeed } from "@/games/problem-seed";
@@ -31,7 +28,6 @@ export type LightsOffBoardSize = (typeof lightsOffBoardSizes)[number];
 
 export type LightsOffGenerationConditions = {
   size: LightsOffBoardSize;
-  holeCount: number;
   pressCount: number;
 };
 
@@ -43,18 +39,6 @@ export type LightsOffProblemIdentity = {
   generatorVersion: typeof LIGHTS_OFF_GENERATOR_VERSION;
   seed: ProblemSeed;
   conditions: LightsOffGenerationConditions;
-};
-
-/**
- * 読むモデルが問題を読み切るまでの量。速さの基準時間に使うのは `totalCost` だけで、ほかの2つは問題集の検証と分析に使う。
- * - `stepCount`: 必ず押すマスを見つけて押すまでを1段としたときの、段の数。
- * - `heaviestStepCost`: 1段のうち、押すマスの1つを決めるのに頭の中で押すマスの数の、いちばん多い段の値。
- * - `totalCost`: その数の、全部の段の和。
- */
-export type LightsOffReadingWorkload = {
-  stepCount: number;
-  heaviestStepCost: number;
-  totalCost: number;
 };
 
 export type LightsOffRecordedProblemIdentity = RecordedProblemIdentity;
@@ -74,13 +58,6 @@ export function assertLightsOffProblem({
   if (areAllLightsOff(initialLights)) {
     throw new RangeError("Lights Off problem must start with a light on");
   }
-  if (
-    listFlaggedLightsOffCells(initialLights).some(
-      (cellIndex) => !isLightsOffPressableCell(board, cellIndex),
-    )
-  ) {
-    throw new RangeError("Lights Off hole must not have a light");
-  }
 }
 
 export function isLightsOffBoardSize(
@@ -98,7 +75,6 @@ export function isCurrentLightsOffProblemIdentity(
     isNonEmptyString(value.seed) &&
     isRecordObject(value.conditions) &&
     isLightsOffBoardSize(value.conditions.size) &&
-    isNonNegativeInteger(value.conditions.holeCount) &&
     isPositiveInteger(value.conditions.pressCount)
   );
 }

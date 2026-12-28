@@ -9,8 +9,8 @@ const snapshot: LightsOffDiagnosticSnapshot = {
   difficulty: "4",
   problemIdentity: {
     generatorVersion: "1",
-    seed: "----#-/--.#--/--##-#/-#----/-.----/------",
-    conditions: { size: 6, holeCount: 2, pressCount: 6 },
+    seed: "----#-/---#--/--##-#/-#----/------/------",
+    conditions: { size: 6, pressCount: 6 },
   },
   buildRevision: "abcdef1234567890",
 };
@@ -24,8 +24,8 @@ describe("LightsOffDiagnostics", () => {
 
   test("消灯パズル固有の診断値を共通ダイアログへ表示すること", () => {
     const difficulty = screen.getByText("レベル 4");
-    const seed = screen.getByText("----#-/--.#--/--##-#/-#----/-.----/------");
-    const conditions = screen.getByText("盤面 6×6 / 穴 2 / 押すマス 6");
+    const seed = screen.getByText("----#-/---#--/--##-#/-#----/------/------");
+    const conditions = screen.getByText("盤面 6×6 / 押すマス 6");
 
     expect(difficulty).toBeTruthy();
     expect(seed).toBeTruthy();

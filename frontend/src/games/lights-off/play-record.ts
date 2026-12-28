@@ -61,7 +61,7 @@ function isLightsOffScoredWorkload(
   return (
     isRecordObject(value) &&
     isPositiveInteger(value.minimumPressCount) &&
-    isPositiveInteger(value.imaginedPressCount)
+    isPositiveInteger(value.checkedCellCount)
   );
 }
 

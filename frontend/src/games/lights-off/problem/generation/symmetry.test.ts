@@ -1,18 +1,9 @@
 import { toCellSet } from "@/games/lights-off/problem/generation/cell-set";
-import reference from "@/games/lights-off/problem/generation/supply-reference.json";
 import {
-  getOrientationKey,
   lightsOffCloseness,
   listOrientations,
   measureLightsOffCloseness,
 } from "@/games/lights-off/problem/generation/symmetry";
-import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
-import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
-
-function readSolution(encodedSolution: string) {
-  const { size, flags } = decodeLightsOffSolution(encodedSolution);
-  return { size, solution: toCellSet(listFlaggedLightsOffCells(flags)) };
-}
 
 describe("listOrientations", () => {
   const cells = toCellSet([0, 1, 7]);
@@ -25,36 +16,24 @@ describe("listOrientations", () => {
   });
 });
 
-describe("getOrientationKey", () => {
-  const orientations = listOrientations(5, toCellSet([0, 1, 7]));
-
-  test("8通りの向きのどれからも、同じ値を返すこと", () => {
-    const keys = orientations.map((cells) => getOrientationKey(5, cells));
-
-    expect(new Set(keys).size).toBe(1);
-  });
-});
-
 describe("measureLightsOffCloseness", () => {
-  // 期待値は導入調査の調査コードが書き出した値（supply-reference.json の source）。
-  const pairs = reference.closePairs.map(({ left, right }) => {
-    const { size, solution } = readSolution(left);
-    return {
-      size,
-      solution,
-      orientations: listOrientations(size, readSolution(right).solution),
-    };
-  });
+  /** 右へ90度回した `[0, 1, 7]`。 */
+  const turnedCells = [4, 9, 13];
+  const cases = [
+    ["回すと重なる", turnedCells, lightsOffCloseness.same],
+    ["1マス多い", [...turnedCells, 20], lightsOffCloseness.oneAdded],
+    ["1マスが隣へずれた", [4, 9, 12], lightsOffCloseness.oneShifted],
+    ["1マスが離れた所へ動いた", [4, 9, 20], lightsOffCloseness.oneMoved],
+    ["2マスが動いた", [4, 20, 24], lightsOffCloseness.distinct],
+  ] as const;
 
-  test("調査の組の全部で、近さが一致すること", () => {
-    const closenesses = pairs.map(({ size, solution, orientations }) =>
-      measureLightsOffCloseness(size, solution, orientations),
+  test.each(cases)("%s答えの近さを返すこと", (_, cells, expected) => {
+    const closeness = measureLightsOffCloseness(
+      5,
+      toCellSet([0, 1, 7]),
+      listOrientations(5, toCellSet(cells)),
     );
 
-    expect(closenesses).toEqual(
-      reference.closePairs.map(({ closeness }) =>
-        Math.min(closeness, lightsOffCloseness.distinct),
-      ),
-    );
+    expect(closeness).toBe(expected);
   });
 });

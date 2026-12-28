@@ -9,14 +9,14 @@ import {
   restartLightsOffSession,
 } from "@/games/lights-off/session/session";
 
-/** 左上と右下を押すと全部消える。真ん中は穴。 */
+/** 左上と右下を押すと全部消える。 */
 const { board, flags: initialLights } = parseLightsOffGrid([
   "##-",
-  "#.#",
+  "#-#",
   "-##",
 ]);
 const problem: LightsOffProblem = { board, initialLights };
-const holeCellIndex = 4;
+const outsideCellIndex = 9;
 const initial = createLightsOffSession(problem, 1_000);
 
 function pressCells(
@@ -37,13 +37,13 @@ describe("pressLightsOffSessionCell", () => {
     const pressed = pressLightsOffSessionCell(initial, 1, 2_000);
 
     expect(pressed.puzzleState).toEqual(
-      parseLightsOffGrid(["--#", "#.#", "-##"]).flags,
+      parseLightsOffGrid(["--#", "###", "-##"]).flags,
     );
     expect(pressed.status).toBe("playing");
   });
 
-  test("穴を押しても、同じ session を返すこと", () => {
-    const pressed = pressLightsOffSessionCell(initial, holeCellIndex, 2_000);
+  test("盤の外のマスを押しても、同じ session を返すこと", () => {
+    const pressed = pressLightsOffSessionCell(initial, outsideCellIndex, 2_000);
 
     expect(pressed).toBe(initial);
   });

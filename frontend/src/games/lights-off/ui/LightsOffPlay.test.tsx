@@ -19,7 +19,7 @@ const result = createLightsOffResult(
     elapsedMs: 80_000,
     moveCount: 8,
   },
-  { minimumPressCount: 6, imaginedPressCount: 8 },
+  { minimumPressCount: 6, checkedCellCount: 8 },
 );
 
 afterEach(cleanup);

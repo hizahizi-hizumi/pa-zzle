@@ -15,12 +15,12 @@ const performance = {
   elapsedMs: 80_000,
   moveCount: 9,
 };
-const workload = { minimumPressCount: 6, imaginedPressCount: 8 };
+const workload = { minimumPressCount: 6, checkedCellCount: 8 };
 
 const problemIdentity: LightsOffProblemIdentity = {
   generatorVersion: "1",
-  seed: "----#-/--.#--/--##-#/-#----/-.----/------",
-  conditions: { size: 6, holeCount: 2, pressCount: 6 },
+  seed: "----#-/---#--/--##-#/-#----/------/------",
+  conditions: { size: 6, pressCount: 6 },
 };
 
 const record = createLightsOffPlayRecord({
@@ -44,7 +44,7 @@ test("評価値を保存せず、評価元の事実だけを保存用記録へ�
   const { id, payloadVersion, payload } = record;
 
   expect(id).toBe(
-    "lights-off:1000:81000:----#-/--.#--/--##-#/-#----/-.----/------",
+    "lights-off:1000:81000:----#-/---#--/--##-#/-#----/------/------",
   );
   expect(payloadVersion).toBe(1);
   expect(payload).toEqual({

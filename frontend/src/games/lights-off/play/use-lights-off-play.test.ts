@@ -16,19 +16,19 @@ import { savePlayState } from "@/games/play-state-persistence";
 
 const { board, flags: initialLights } = parseLightsOffGrid([
   "##-",
-  "#.#",
+  "#-#",
   "-##",
 ]);
-const holeCellIndex = 4;
+const outsideCellIndex = 9;
 const pooledProblem: LightsOffPooledProblem = {
   problem: { board, initialLights },
   identity: {
     generatorVersion: "1",
     seed: "use-lights-off-play",
-    conditions: { size: 5, holeCount: 1, pressCount: 2 },
+    conditions: { size: 5, pressCount: 2 },
   },
   minimumPressCount: 2,
-  workload: { stepCount: 1, heaviestStepCost: 2, totalCost: 2 },
+  checkedCellCount: 2,
 };
 const problemId = createProblemId(pooledProblem.identity);
 const initialSession = createLightsOffSession(pooledProblem.problem, 1_000);
@@ -95,8 +95,8 @@ describe("useLightsOffPlay", () => {
       expect(session.moveCount).toBe(0);
     });
 
-    test("穴を押しても、何も知らせないこと", () => {
-      act(() => result.current.pressCell(holeCellIndex));
+    test("盤の外のマスを押しても、何も知らせないこと", () => {
+      act(() => result.current.pressCell(outsideCellIndex));
       const { operation, session } = result.current;
 
       expect(operation).toBeNull();
@@ -146,7 +146,7 @@ describe("useLightsOffPlay", () => {
       expect(operation).toMatchObject({ cellIndex: 8 });
       expect(playResult).toMatchObject({
         moveCount: 2,
-        workload: { minimumPressCount: 2, imaginedPressCount: 2 },
+        workload: { minimumPressCount: 2, checkedCellCount: 2 },
         moveDelta: 0,
       });
     });

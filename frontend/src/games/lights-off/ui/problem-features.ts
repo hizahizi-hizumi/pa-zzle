@@ -15,11 +15,6 @@ export const lightsOffProblemFeatureAxisDisplays = {
     label: "明かり",
     valueFormat: { kind: "count", unit: "個", rangeWidth: 3 },
   },
-  "isolated-light-count": {
-    label: "孤立した明かり",
-    valueFormat: { kind: "count", unit: "個" },
-  },
-  "hole-count": { label: "穴", valueFormat: { kind: "count", unit: "マス" } },
 } as const satisfies Record<
   LightsOffProblemFeatureAxisId,
   ProblemFeatureAxisDisplay
@@ -30,9 +25,7 @@ export function formatLightsOffProblemFeatures(
 ): ProblemFeature[] {
   return formatProblemFeatures(
     features,
-    lightsOffProblemFeatureAxes.filter(
-      ({ id }) => id !== "hole-count" || features.holeCount > 0,
-    ),
+    lightsOffProblemFeatureAxes,
     lightsOffProblemFeatureAxisDisplays,
   );
 }

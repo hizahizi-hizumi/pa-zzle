@@ -1,4 +1,3 @@
-import type { LightsOffReadingWorkload } from "@/games/lights-off/problem/problem";
 import type { LightsOffSessionResult } from "@/games/lights-off/session/session";
 import {
   calculateSpeedScore,
@@ -21,25 +20,18 @@ export const LIGHTS_OFF_EXTRA_MOVE_PENALTY = 3;
 
 export const LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS = 2_000;
-export const LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS = 6_000;
+export const LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS = 6_000;
 export const LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO = 3;
 
 export type LightsOffPlayScore = PlayScore<
   keyof typeof LIGHTS_OFF_SCORE_MAXIMUMS
 >;
 
-/** 基準時間を決める問題の量。`imaginedPressCount` は、読み切るまでに頭の中で押して確かめるマスの数。 */
+/** 基準時間を決める問題の量。`checkedCellCount` は、読み切るまでに押すかどうかを確かめるマスの数。 */
 export type LightsOffScoredWorkload = {
   minimumPressCount: number;
-  imaginedPressCount: number;
+  checkedCellCount: number;
 };
-
-export function getLightsOffScoredWorkload(
-  minimumPressCount: number,
-  { totalCost }: Pick<LightsOffReadingWorkload, "totalCost">,
-): LightsOffScoredWorkload {
-  return { minimumPressCount, imaginedPressCount: totalCost };
-}
 
 type LightsOffPlayScoreInput = LightsOffSessionResult & {
   workload: LightsOffScoredWorkload;
@@ -47,12 +39,12 @@ type LightsOffPlayScoreInput = LightsOffSessionResult & {
 
 export function calculateLightsOffSpeedScoreRule({
   minimumPressCount,
-  imaginedPressCount,
+  checkedCellCount,
 }: LightsOffScoredWorkload): SpeedScoreRule {
   return createSpeedScoreRule(
     LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS +
       minimumPressCount * LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS +
-      imaginedPressCount * LIGHTS_OFF_SPEED_PER_IMAGINED_PRESS_MS,
+      checkedCellCount * LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
     LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO,
   );
 }
@@ -67,7 +59,7 @@ export function calculateLightsOffTimeDeltaMs({
   );
 }
 
-/** 最少の数より多く押した手数。 */
+/** 最短の手数より多く押した手数。 */
 export function countLightsOffExtraMoves({
   moveCount,
   workload,
