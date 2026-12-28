@@ -10,6 +10,7 @@
   overlap             特徴どうしの順位相関と、特徴の組で選んだときの散らばり
   hints               答えの手がかりを余分に教えないか
   width               数をまとめる幅ごとの、絞り込みの選択肢
+  even                大きさ・穴の数・押す数の組に同じ数ずつ割り当てたときの、採る特徴の分かれ方と相関
   moves               押すマスの数を「最短手数」に使えるか
   expected            移植の期待値(採る特徴の値)を書く
 """
@@ -25,11 +26,11 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from lights_off_difficulty import SEED, rho  # noqa: E402
-from lights_off_levels import candidate, canonical, classify, picked  # noqa: E402
+from lights_off_levels import candidate, canonical, classify, draw, picked, procedure_solves  # noqa: E402
 from lights_off_model import popcount  # noqa: E402
 from lights_off_reading import Reader, bits  # noqa: E402
 
-WORKERS = 3
+WORKERS = 1
 PATH = Path(__file__).with_suffix(".expected.json")
 LEVELS = range(1, 6)
 MAX_EXACT = 8  # frontend/src/features/zukan/zukan-filter.ts の MAX_EXACT_COUNT_OPTION_COUNT
@@ -123,6 +124,9 @@ def grid_of(board, mask):
 
 def hit_job(job):
     level, index = job
+    board, presses, _ = draw(level, index, SEED)
+    if procedure_solves(level, board, presses):
+        return index, False
     _, _, f = candidate(level, index, SEED)
     return index, classify(f)[1] == level and picked(level, f)
 
@@ -308,6 +312,32 @@ def width():
             print(f"  L{lv}", " ".join(f"{a}〜{b}:{n}" if a < b else f"{a}:{n}" for a, b, n in options(column(v, "点いた明かり"), w)))
 
 
+def even(count=500, times=200, least=5):
+    """問題供給の割り当て(大きさ・穴の数・押す数の組に同じ数ずつ)に近づけて抜き出す。least 問に満たない組は使わない。"""
+    pool = problems()
+    rng = random.Random(f"zukan/even/{SEED}")
+    draws = {}
+    for lv, v in pool.items():
+        cells = {}
+        for p in v:
+            cells.setdefault((p["size"], p["holes"], p["k"]), []).append(p)
+        cells = [x for x in cells.values() if len(x) >= least]
+        draws[lv] = [[rng.choice(cells[i % len(cells)]) for i in range(count)] for _ in range(times)]
+        print(f"L{lv} 使った組 {len(cells)}")
+
+    def middle(v, value):
+        got = [x for x in map(value, v) if x is not None]
+        return statistics.median(got) if got else None
+    for name in ADOPTED.values():
+        most = [middle(v, lambda x: max(n for *_, n in options(column(x, name), 3 if name == "点いた明かり" else None)) / count)
+                for v in draws.values()]
+        print(name, "最も多い選択肢", "/".join(f"{100 * x:.0f}" for x in most) + "%", *(
+            f"{label} " + " / ".join(text(middle(v, lambda x: rho(column(x, name), [p[key] for p in x]))) for v in draws.values())
+            for label, key in EFFORT[:2]))
+    for a, b in combinations(ADOPTED.values(), 2):
+        print(a, "×", b, " / ".join(text(middle(v, lambda x: rho(column(x, a), column(x, b)))) for v in draws.values()))
+
+
 def moves():
     for lv, v in problems().items():
         gaps = Counter(p["next_answer"] for p in v)
@@ -339,6 +369,6 @@ def expected(per_level=12):
 
 
 if __name__ == "__main__":
-    commands = {"build": build, "spread": spread, "copy": copy, "overlap": overlap, "hints": hints, "width": width,
+    commands = {"build": build, "spread": spread, "copy": copy, "overlap": overlap, "hints": hints, "width": width, "even": even,
                 "moves": moves, "expected": expected}
     commands[sys.argv[1]](*map(int, sys.argv[2:]))
