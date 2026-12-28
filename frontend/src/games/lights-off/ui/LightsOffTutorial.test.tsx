@@ -115,7 +115,7 @@ describe("LightsOffTutorial", () => {
       expect(solvedCell).toBe("2行2列 消灯 印");
     });
 
-    test("はじめるを押すと、始めの盤と最初の一言に替え、押すマスを指すこと", () => {
+    test("はじめるを押すと、最初の盤面と一言に替え、押すマスを指すこと", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "はじめる" }),
       );
@@ -159,6 +159,26 @@ describe("LightsOffTutorial", () => {
       const markedCells = listMarkedCells();
 
       expect(markedCells).toEqual(["2行2列", "3行5列"]);
+    });
+
+    test("手の結果を見せている間に次の手順のマスを押すと、その手の結果も同じ長さだけ見せてから、次の一言に替えること", () => {
+      fireEvent.click(getCell(7));
+      act(() => {
+        vi.advanceTimersByTime(nextStepDelayMs - 100);
+      });
+      fireEvent.click(getCell(16));
+      act(() => {
+        vi.advanceTimersByTime(nextStepDelayMs - 100);
+      });
+      const heldHeadline = queryShownText(steps[1]?.message.headline);
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+
+      const headline = queryShownText(steps[2]?.message.headline);
+
+      expect(heldHeadline).not.toBeNull();
+      expect(headline).not.toBeNull();
     });
 
     test("手の結果を見せている間に次の手順に無いマスを押しても、受けずに次の一言へ進むこと", () => {
@@ -215,6 +235,20 @@ describe("LightsOffTutorial", () => {
       expect(strayCues).toEqual(["1行1列"]);
       expect(headline).not.toBeNull();
       expect(listMarkedCells()).toEqual(["2行2列"]);
+    });
+  });
+
+  describe("残った十字の真ん中を探す手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(pressCells(searchingProgress, [16]));
+    });
+
+    test("手順に無いマスを押すと、戻した後に十字の真ん中を押すことを言うこと", () => {
+      fireEvent.click(getCell(0));
+
+      const detail = queryShownText("戻したら残った十字の真ん中を押します");
+
+      expect(detail).not.toBeNull();
     });
   });
 
@@ -278,6 +312,28 @@ describe("LightsOffTutorial", () => {
 
       expect(rules).not.toContain(null);
       expect(playStart.onStart).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("プレイ中のメニューから開いて解き終えた場合", () => {
+    beforeEach(() => {
+      render(
+        <LightsOffTutorial
+          open
+          initialProgress={completedProgress}
+          onClose={onClose}
+        />,
+      );
+    });
+
+    test("プレイ中の盤面へのつながりを言い、プレイに戻れること", () => {
+      const detail = queryShownText(completion.play.detail ?? "");
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "プレイに戻る" }),
+      );
+
+      expect(detail).not.toBeNull();
+      expect(onClose).toHaveBeenCalledOnce();
     });
   });
 });

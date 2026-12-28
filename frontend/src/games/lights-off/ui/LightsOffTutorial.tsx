@@ -158,6 +158,8 @@ export function LightsOffTutorial({
     progress: LightsOffTutorialProgress;
     previous: LightsOffTutorialProgress;
   } | null>(null);
+  const [lingerEndedProgress, setLingerEndedProgress] =
+    useState<LightsOffTutorialProgress | null>(null);
   // 手の結果を見せている間に押されたことを、描き直す前の関数からも見分ける。
   const lingeringProgressRef = useRef<LightsOffTutorialProgress | null>(null);
   const [idleProgress, setIdleProgress] =
@@ -179,7 +181,10 @@ export function LightsOffTutorial({
   const { boardState } = progress;
   const { step } = getTutorialSituation(lightsOffTutorial, progress);
   const playing = progress.phase === "playing";
-  const lingering = playing && finishedStep?.progress === progress;
+  const lingering =
+    playing &&
+    finishedStep?.progress === progress &&
+    lingerEndedProgress !== progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
   const hintRequestable = playing && step === null && !lingering;
   const hint =
@@ -231,10 +236,10 @@ export function LightsOffTutorial({
     }
     const timer = window.setTimeout(() => {
       lingeringProgressRef.current = null;
-      setFinishedStep(null);
+      setLingerEndedProgress(progress);
     }, NEXT_STEP_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [open, lingering]);
+  }, [open, progress, lingering]);
 
   useEffect(() => {
     if (!open || !searching) {
@@ -283,6 +288,7 @@ export function LightsOffTutorial({
   function reset(): void {
     lingeringProgressRef.current = null;
     setFinishedStep(null);
+    setLingerEndedProgress(null);
     setIdleProgress(null);
     setHintRequestedProgress(null);
     setRecall(null);
