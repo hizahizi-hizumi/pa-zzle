@@ -5,6 +5,7 @@
   --color-play-given: var(--play-given);
   --color-play-rule: var(--play-rule);
   --color-play-rule-strong: var(--play-rule-strong);
+  --color-play-dot: var(--play-dot);
   --color-play-fixed: var(--play-fixed);
   --color-play-wall: var(--play-wall);
   --color-play-recess: var(--play-recess);
@@ -23,6 +24,7 @@
   --border-width-play-mark: 1px;
   --border-width-play-line: 1.3px;
   --border-width-play-barrier: 2px;
+  --border-width-play-wrong: 3px;
   --shadow-recess-deep: inset 3px 3px 5.6px
     color-mix(
       in oklab,
@@ -45,6 +47,7 @@
     transparent 30%,
     var(--play-line-color)
   );
+  --play-dot: color-mix(in oklab, transparent 30%, var(--play-line-color));
   --play-fixed: color-mix(in oklab, var(--play-line-color) 80%, black);
   --play-wall: color-mix(
     in oklab,

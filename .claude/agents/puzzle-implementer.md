@@ -26,7 +26,7 @@ model: opus
 
 - `.claude/rules/` の `typescript*.md`・`react-hooks.md`・`component-styling.md`・`views.md`・`pages.md`・`vitest.md`・`self-documenting-code.md`
 - ゲームの置き場所・依存方向・追加時に触る場所: `.claude/rules/game-structure.md`
-- プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図を触るとき: `PUZZLE-DESIGN.md`、`frontend/styles/puzzle.css`、`frontend/src/components/play-part-styles.ts` と `Play*` の部品
+- プレイ画面とチュートリアルの背景・盤・盤の下の操作、プレイ画面の見出しの操作、遊び方の図を触るとき: `PUZZLE-DESIGN.md`、`frontend/styles/puzzle.css`、`frontend/src/components/play-part-styles.ts`・`frontend/src/components/play-figure-proportions.ts` と `Play*` の部品
 - 共通UIを触るとき: `DESIGN.md`
 - 失敗パターン: 作業カードに載ったもの。全体は失敗パターン集
 - 作り方の Skill と項目の対応: `/add-puzzle` の `references/build-order.md`。各 Skill の「`/add-puzzle` から起動されたとき」に従う

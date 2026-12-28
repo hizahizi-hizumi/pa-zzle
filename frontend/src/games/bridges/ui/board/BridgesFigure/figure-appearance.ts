@@ -18,8 +18,6 @@ export const bridgesFigureParts = {
   pressedEdge: "data-bridges-pressed-edge",
 } as const;
 
-export const GRID_DOT_RADIUS = 0.045;
-
 /**
  * 選んだ島と架けられる先を示す線の寸法。スマートフォンの画面の1pxを1とし、広い画面ではマスと一緒に太くする。
  */

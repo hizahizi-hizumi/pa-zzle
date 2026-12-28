@@ -49,6 +49,7 @@ const VEHICLE_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
 const TRUCK_BOX_CORNER_RADIUS_PX = 2;
 /** 車と見間違えないよう、車体よりひと回り小さくする。 */
 const PILLAR_INSET = 9 * PARKING_JAM_CELL_UNIT;
+/** 共通の点の大きさでは、車の間の点が目立って車を見分けにくいので、小さくする。 */
 const LOT_MARK_RADIUS_PX = 1.4;
 
 export type ParkingJamRectGeometry = {

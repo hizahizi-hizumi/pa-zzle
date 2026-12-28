@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   getShikakuCellPosition,
@@ -17,7 +18,7 @@ type ShikakuCluesProps = {
   violatingCells?: ReadonlySet<number>;
 };
 
-const FONT_SIZE = 54;
+const FONT_SIZE = playFigureProportions.clueFontSize * 100;
 
 const figureClassNames = {
   open: playPartStyles.given,

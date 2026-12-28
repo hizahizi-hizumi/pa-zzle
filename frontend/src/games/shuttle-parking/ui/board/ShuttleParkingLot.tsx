@@ -220,7 +220,7 @@ export function ShuttleParkingLot({
   return (
     <div
       className={cn(
-        "border-play-wall",
+        "border-play-line",
         SHUTTLE_PARKING_SIDES.filter(
           (side) => !lot.openSides.includes(side),
         ).map((side) => wallClassNames[side]),

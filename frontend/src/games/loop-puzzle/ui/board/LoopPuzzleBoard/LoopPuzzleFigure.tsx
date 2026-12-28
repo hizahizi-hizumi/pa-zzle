@@ -1,5 +1,6 @@
 import { type Ref, useId } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import {
   playLargeDigitClassNames,
   playPartStyles,
@@ -44,13 +45,11 @@ type LoopPuzzleFigureProps = {
 
 /** 点の間隔を 1 とした寸法。 */
 const HIGHLIGHT_WIDTH = LOOP_LINE_WIDTH * 2.6;
-const DOT_RADIUS = 0.05;
 const FOCUS_RADIUS = 0.24;
 const FOCUS_WIDTH = 0.05;
-const CROSS_REACH = 0.1;
-const CLUE_FONT_SIZE = 0.54;
+const CROSS_REACH = playFigureProportions.markReach;
+const CLUE_FONT_SIZE = playFigureProportions.clueFontSize;
 const OVER_CLUE_FONT_SIZE = CLUE_FONT_SIZE * 0.88;
-const OVER_CLUE_RADIUS = 0.29;
 /** 枝分かれの印の寸法。小さい盤でも見つけられるよう、画面の px で決めた分（`_EXTRA_PX`）を足す。 */
 const BRANCHING_MARK_RADIUS = 0.136;
 const BRANCHING_MARK_RADIUS_EXTRA_PX = 2.08;
@@ -70,7 +69,7 @@ const clueClassNames = {
   over: settledClueClassName,
 } as const satisfies Record<LoopPuzzleClueState, string>;
 
-/** 盤と一緒に大きくする。太さは点の間隔を 1 とした長さ。 */
+/** 共通の太さのままでは、大きい盤で×を付けた所を探しにくいので、盤と一緒に太くする。太さは点の間隔を 1 とした長さ。 */
 const crossClassName = cn(
   playPartStyles.mark,
   "stroke-[0.035px] [vector-effect:none]",
@@ -155,7 +154,7 @@ export function LoopPuzzleFigure({
               <circle
                 cx={x}
                 cy={y}
-                r={OVER_CLUE_RADIUS}
+                r={playFigureProportions.clueDiscRadius}
                 className={playPartStyles.wrongFace}
               />
               <text
@@ -211,8 +210,8 @@ export function LoopPuzzleFigure({
               data-unused-dot={dot}
               cx={getDotPoint(board, dot).x}
               cy={getDotPoint(board, dot).y}
-              r={DOT_RADIUS}
-              className="fill-play-rule-strong"
+              r={playFigureProportions.dotRadius}
+              className="fill-play-dot"
             />
           ),
         )}

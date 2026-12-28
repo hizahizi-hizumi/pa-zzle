@@ -11,7 +11,7 @@ model: opus
   - リポジトリのルート: レビューする版。以下のパスはここから読む
   - アプリの URL: 起動側が起動した開発サーバー。このエージェントは起動・停止しない
   - 対象ゲーム: ゲーム ID（`frontend/src/games/<game>/` の `<game>`）を1つ以上
-  - 変わったこと: どの画面の何の見え方が変わったか。新しいパズルでは、「すべて」か、作り終えた画面の名前
+  - 変わったこと: どの画面の何の見え方が変わったか。新しいパズルを見るときは「すべて」か、作り終えた画面の名前。既存のパズルの今の画面全体を見るときは「すべて」
   - driver のポート: `iphone-16`・`iphone-6`・`pc` に1つずつ
   - 出力先ディレクトリ: 画像とログを書く場所。無ければスクリプトが作る
   - 守る判断（任意）: 人間が決めたことと、前の確かめで振り分け済みの所見。それと逆のことを求めず、挙げ直さない
@@ -33,7 +33,7 @@ model: opus
    - 1枚ずつ Read で見て、線・字・境界が細かい所は `zoom` で見る
    - 盤面は画像を読んで解く
 4. 撮った画像を、`PUZZLE-DESIGN.md` の項目を上から1つずつ当てて見る
-   - 項目に反して見える所は、`frontend/src/games/<game>/ui/` と `frontend/styles/puzzle.css` を Grep して、使っている色・線・影を確かめる
+   - 項目に反して見える所は、`frontend/src/games/<game>/ui/`・`frontend/styles/puzzle.css`・`frontend/src/components/play-part-styles.ts`・`frontend/src/components/play-figure-proportions.ts` を Grep して、使っている色・線・影・寸法を確かめる
    - 決まりから外した理由が仕様・コードのコメント・守る判断のどれかにあれば、指摘にしない
 5. すべての driver を `quit` で止め、各出力先の `browser-errors.log` を Read で確かめる。ファイルが無ければエラーは0件とする
 

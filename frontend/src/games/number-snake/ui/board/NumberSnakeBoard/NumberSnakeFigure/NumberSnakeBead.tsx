@@ -2,7 +2,6 @@ import { BODY_WIDTH } from "@/games/number-snake/ui/board/board-geometry";
 import {
   BEAD_RADIUS,
   getBeadPath,
-  getBeadScale,
 } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/bead-shape";
 import { NumberSnakeEyes } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBead/NumberSnakeEyes";
 import { NumberSnakeBeadFrame } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBeadFrame";
@@ -19,8 +18,6 @@ type NumberSnakeBeadProps = {
   nearestToSelected: boolean;
   /** 1から最後の数字までつながったか。 */
   completed: boolean;
-  /** 線の太さの単位。 */
-  boardUnit: number;
 };
 
 /** 1匹になった後の大きさ。頭のほかは、胴の太さに収まるまで縮める。 */
@@ -33,8 +30,11 @@ const completedScales = {
 
 /** 最初から見えている数字は外せないので、面を残して赤い線で囲む。 */
 const separatedGivenOutlines = [
-  { color: "var(--play-wrong)", widthUnits: 4.6 },
-  { color: "var(--play-touch)", widthUnits: 1.5 },
+  {
+    color: "var(--play-wrong)",
+    reach: "(var(--border-width-play-line) + var(--border-width-play-wrong))",
+  },
+  { color: "var(--play-touch)", reach: "var(--border-width-play-line)" },
 ] as const;
 
 function getUnfinishedColor(given: boolean, separated: boolean): string {
@@ -51,7 +51,6 @@ export function NumberSnakeBead({
   separated,
   nearestToSelected,
   completed,
-  boardUnit,
 }: NumberSnakeBeadProps) {
   const shape = bead.end?.kind ?? "middle";
   const path = getBeadPath(bead, nearestToSelected);
@@ -70,18 +69,16 @@ export function NumberSnakeBead({
       >
         {given &&
           separated &&
-          separatedGivenOutlines.map(({ color, widthUnits }) => (
+          separatedGivenOutlines.map(({ color, reach }) => (
             <path
               key={color}
               d={path}
               fill={color}
               stroke={color}
-              // 大きくした数字でも、囲みの太さはそろえる。
-              strokeWidth={
-                (boardUnit * widthUnits * 2) /
-                getBeadScale(bead, nearestToSelected)
-              }
+              // 線の内側の半分は、上に重ねる丸に隠れる。
+              style={{ strokeWidth: `calc(${reach} * 2)` }}
               strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
             />
           ))}
         <path d={path} />

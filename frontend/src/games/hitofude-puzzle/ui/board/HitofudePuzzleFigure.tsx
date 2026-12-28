@@ -1,6 +1,7 @@
 import { type Ref, useId } from "react";
 
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   getHitofudePuzzleCellPosition,
@@ -35,8 +36,6 @@ type HitofudePuzzleFigureProps = {
 
 /** 影の長さを決めたときの、盤面の一辺の px。盤面の大きさが変わっても、マスに対する影の比を保つ。 */
 const REFERENCE_BOARD_SIDE_PX = 345;
-const LINE_WIDTH = 0.12;
-const SOLVED_LINE_WIDTH = 0.16;
 const START_MARK_RADIUS = 0.15;
 const HEAD_RADIUS = 0.2;
 const HEAD_OUTLINE_WIDTH = 0.05;
@@ -46,8 +45,6 @@ const DEAD_END_HEAD_RADIUS = 0.28;
 const DEAD_END_HEAD_OUTLINE_WIDTH = 0.04;
 const DEAD_END_BAR_HALF_LENGTH = 0.13;
 const DEAD_END_BAR_WIDTH = 0.1;
-// 下の道の色を残して光として読めるようにする。
-const CLEAR_TRACE_WIDTH = 0.04;
 const END_MARK_RADIUS = 0.15;
 const END_MARK_OUTLINE_WIDTH = 0.05;
 // 短い表示でも見落とさず、道と重なっても識別できるようにする。
@@ -135,7 +132,11 @@ export function HitofudePuzzleFigure({
       <path
         {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
         d={routeLinePath}
-        strokeWidth={solved ? SOLVED_LINE_WIDTH : LINE_WIDTH}
+        strokeWidth={
+          solved
+            ? playFigureProportions.solvedLineWidth
+            : playFigureProportions.drawnLineWidth
+        }
         strokeLinecap="square"
         className="fill-none stroke-play-own"
       />
@@ -144,7 +145,7 @@ export function HitofudePuzzleFigure({
           {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
           d={routeLinePath}
           pathLength={1}
-          strokeWidth={CLEAR_TRACE_WIDTH}
+          strokeWidth={playFigureProportions.solvedLightWidth}
           className="fill-none stroke-play-touch/80"
         />
       ) : null}

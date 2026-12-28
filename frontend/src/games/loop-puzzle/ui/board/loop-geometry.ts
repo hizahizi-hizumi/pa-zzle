@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
   findLoopPuzzleEdgeBetween,
@@ -11,7 +12,7 @@ import {
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 
 /** 点の間隔を 1 とした、線の太さ。 */
-export const LOOP_LINE_WIDTH = 0.1;
+export const LOOP_LINE_WIDTH = playFigureProportions.drawnLineWidth;
 
 /** 途切れない1本の `d`。`points` の隣どうしは、縦か横にそろえる。 */
 function createLinePath(points: readonly BoardPoint[]): string {

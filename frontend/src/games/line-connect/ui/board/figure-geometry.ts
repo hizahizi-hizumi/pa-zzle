@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { getBoardLineUnit } from "@/games/board-line-unit";
 import { lineConnectWidthRange } from "@/games/line-connect/problem/problem";
 import {
@@ -11,7 +12,7 @@ export type LineConnectFigurePoint = { x: number; y: number };
 /** 線の太さを決めるときに、盤の幅から除く長さ。`getLineConnectLineUnit` の倍数。 */
 const RESERVED_UNITS = 7;
 
-/** 輪や縁の太さの単位。 */
+/** 輪の太さの単位。 */
 export function getLineConnectLineUnit({
   width,
 }: Pick<LineConnectBoard, "width">): number {
@@ -24,13 +25,15 @@ export function getLineConnectLineUnit({
 
 export const LINE_CONNECT_LOOSE_THREAD_WIDTH = 0.06;
 
-export const LINE_CONNECT_TIGHT_THREAD_WIDTH = 0.12;
+export const LINE_CONNECT_TIGHT_THREAD_WIDTH =
+  playFigureProportions.drawnLineWidth;
 
 /** つながっていない線の先端に残す輪の、輪の太さの中央までの半径。 */
 export const LINE_CONNECT_TIP_RING_RADIUS = 0.1;
 
 /** 完成した線の太さ。 */
-export const LINE_CONNECT_SOLVED_THREAD_WIDTH = 0.16;
+export const LINE_CONNECT_SOLVED_THREAD_WIDTH =
+  playFigureProportions.solvedLineWidth;
 
 /** 重ねた線の太さの差が段に見えない枚数。 */
 const TIGHT_THREAD_LAYER_COUNT = 5;

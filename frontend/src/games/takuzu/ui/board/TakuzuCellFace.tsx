@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { TakuzuCell } from "@/games/takuzu/puzzle/board";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -13,7 +14,7 @@ const viewBoxes = {
 } as const satisfies Record<TakuzuCellFaceSize, string>;
 
 const CELL_CENTER = 9;
-const EMPTY_DOT_RADIUS = 0.75;
+const EMPTY_DOT_RADIUS = playFigureProportions.dotRadius * CELL_CENTER * 2;
 
 const DIGIT_HEIGHT = 11.8;
 const ZERO_STROKE_WIDTH = 2.2;
@@ -69,7 +70,7 @@ export function TakuzuCellFace({
           cx={CELL_CENTER}
           cy={CELL_CENTER}
           r={EMPTY_DOT_RADIUS}
-          className="fill-play-rule-strong"
+          className="fill-play-dot"
         />
       ) : null}
       {cell === null ? null : (

@@ -34,7 +34,7 @@ model: opus
 
 - `.claude/rules/game-structure.md` の全節
 - `.claude/rules/` の `typescript.md`・`typescript-react.md`・`react-hooks.md`・`component-styling.md`・`self-documenting-code.md`・`views.md`・`pages.md`・`vitest.md`
-- `PUZZLE-DESIGN.md` と `frontend/styles/puzzle.css`・`frontend/src/components/play-part-styles.ts`: 盤と操作の色・線・へこみ・影の指定を見るとき
+- `PUZZLE-DESIGN.md` と `frontend/styles/puzzle.css`・`frontend/src/components/play-part-styles.ts`・`frontend/src/components/play-figure-proportions.ts`: 盤と操作の色・線・大きさ・へこみ・影の指定を見るとき
 - `AGENTS.md` の「検証」
 - `APP.md`・`GAME.md`: 標準配置の責務の省略が説明できるかを確かめるときだけ
 - 契約: `frontend/src/app/game-integration/game-catalog-entry.ts` と、既存ゲームが使う共通部品（`frontend/src/components/`、`frontend/src/app/game-home/GameHomeScreen/`、`frontend/src/features/zukan/`）
@@ -49,8 +49,9 @@ model: opus
 2. 共通契約の利用
    - `game-structure.md` の問題・難易度・評価・プレイ・画面・記録・カタログ・音声の各契約を、対象ゲームの実装と参照先で照合する
    - 契約の実体が共通部品にあるものは、import・引数・戻り値を追い、同等の処理の独自実装の疑いは実際の処理を比べて判定する
-   - 盤と操作の色・線の太さ・へこみ・影が、`PUZZLE-DESIGN.md` の意味に合う `playPartStyles`・`play-*` のトークン・`Play*` の部品から来ているか
+   - 盤と操作の色・線の太さ・大きさ・へこみ・影が、`PUZZLE-DESIGN.md` の意味に合う `playPartStyles`・`playFigureProportions`・`play-*` のトークン・`Play*` の部品から来ているか
      - 直に書いた色と `partColors` の上書きは、同じ文書の「色の決め方」が許すものだけか
+     - 直に書いた線の太さと大きさは、同じ文書の「形と大きさ」に寸法の名前が挙がっている物なら、その寸法を使っているか
      - 決まりから外した所は、理由が仕様かコードにあるか
    - カタログ登録の読み出し側（ゲームのホーム・図鑑・記録）もたどり、登録値が表示・選択・記録の各用途に使えるかを確かめる
 3. 依存方向

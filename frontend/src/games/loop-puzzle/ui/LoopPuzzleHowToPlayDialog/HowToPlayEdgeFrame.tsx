@@ -24,7 +24,7 @@ export function HowToPlayEdgeFrame({
   return (
     <span
       className={cn(
-        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden rounded-lg outline-2 outline-offset-2",
+        "flex aspect-(--loop-puzzle-frame-ratio) items-start overflow-hidden outline-2 outline-offset-2",
         spacingClassNames.frame,
         current ? "outline-foreground" : "outline-transparent",
       )}

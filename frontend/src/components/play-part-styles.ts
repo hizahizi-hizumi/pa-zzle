@@ -25,6 +25,7 @@ export const playPartStyles = {
   selectedFace:
     "bg-play-selected fill-play-selected [--play-own-color:var(--play-own-on-selected)] [--play-memo:var(--play-own-on-selected)]",
   relatedFace: "bg-play-related fill-play-related",
+  wrongOutline: `border-play-wrong stroke-play-wrong stroke-(length:--border-width-play-wrong) fill-none ${figureOutline}`,
   wrongFace: "bg-play-wrong fill-play-wrong",
   onFilledFace: `${figure} font-semibold text-play-touch fill-play-touch`,
 

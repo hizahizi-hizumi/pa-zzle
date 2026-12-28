@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import {
   type BridgesBoard,
   type BridgesDirection,
@@ -10,7 +11,7 @@ import type { BridgeCount } from "@/games/bridges/puzzle/state";
 /** マス幅を1とし、左上のマスの左上の角を原点とする盤面座標。 */
 export type BoardPoint = { x: number; y: number };
 
-export const ISLAND_RADIUS = 0.36;
+export const ISLAND_RADIUS = playFigureProportions.largestDiscRadius;
 
 /** 画面端からのタッチがブラウザの戻る操作に取られないよう、外周の島を端から離す。 */
 export const BOARD_MARGIN = 0.4;

@@ -10,9 +10,7 @@ import {
   getRectangleFaceBox,
   getRectangleViewBox,
 } from "@/games/shikaku/ui/board/board-geometry";
-import { rectangleOutlineClassName } from "@/games/shikaku/ui/board/ShikakuBoard/rectangle-outline";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
-import { cn } from "@/lib/utils";
 
 type ShikakuDraftFrameProps = {
   board: ShikakuBoard;
@@ -38,7 +36,7 @@ export function ShikakuDraftFrame({
         preserveAspectRatio="none"
       >
         <rect
-          className={cn(rectangleOutlineClassName, "stroke-play-own")}
+          className="stroke-3 stroke-play-own [vector-effect:non-scaling-stroke]"
           style={{ fill: draftFaceColor }}
           {...getRectangleFaceBox(rectangle)}
         />

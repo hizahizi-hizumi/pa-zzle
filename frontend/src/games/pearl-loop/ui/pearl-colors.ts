@@ -1,12 +1,9 @@
 /**
- * 真珠・マスの点・キーボードの枠の色の表。背景・糸・×・決まりを破った所など、どのゲームにもある意味の色は `play-*` を使う。
+ * 真珠・キーボードの枠の色の表。背景・点・糸・×・決まりを破った所など、どのゲームにもある意味の色は `play-*` を使う。
  *
- * - `cell-dot`: 糸の通っていない、真珠の無いマスの真ん中を示す点
  * - `focus`: キーボードの今のマス
  */
 export const pearlColors = {
-  "cell-dot":
-    "color-mix(in oklab, var(--play-line-color) 70%, var(--play-ground-color))",
   focus: "var(--play-given)",
   "white-pearl": "#fffefb",
   "white-pearl-shine": "#c0c8de",
