@@ -45,6 +45,11 @@ export function LightsOffResultScreen({
           "個",
           "removed-mark-count",
         ),
+        createCountMetric(
+          LIGHTS_OFF_EXTRA_MARK_LABEL,
+          result.extraMarkCount,
+          "個",
+        ),
       ]}
       recordFeedback={recordFeedback}
       scoreBreakdown={[

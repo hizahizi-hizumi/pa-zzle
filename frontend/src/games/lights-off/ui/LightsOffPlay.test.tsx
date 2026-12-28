@@ -146,14 +146,16 @@ describe("LightsOffPlay", () => {
       renderPlay("result");
     });
 
-    test("スコアと時間と後から消した印を表示すること", () => {
+    test("スコアと時間と、減点になった後から消した印・余分な印の数を表示すること", () => {
       const score = screen.getByText("82点（100点満点）");
       const elapsedTime = screen.getByText("01:20");
-      const removedMarks = screen.getByText("1個");
+      const removedMarks = screen.getByText("後から消した印").parentElement;
+      const extraMarks = screen.getByText("余分な印").parentElement;
 
       expect(score).toBeTruthy();
       expect(elapsedTime).toBeTruthy();
-      expect(removedMarks).toBeTruthy();
+      expect(removedMarks?.textContent).toContain("1個");
+      expect(extraMarks?.textContent).toContain("2個");
     });
 
     test("採点内訳に、正確さ・速さと、減点になった後から消した印・余分な印の数と、最少を出すこと", () => {
