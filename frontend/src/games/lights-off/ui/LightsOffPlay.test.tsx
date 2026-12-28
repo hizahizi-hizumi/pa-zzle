@@ -156,14 +156,20 @@ describe("LightsOffPlay", () => {
       expect(removedMarks).toBeTruthy();
     });
 
-    test("採点内訳に、正確さ・速さと、印の付いたマス・最少・余分な印を出すこと", () => {
+    test("採点内訳に、正確さ・速さと、減点になった後から消した印・余分な印の数と、最少を出すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
-      const values = ["45 / 60", "37 / 40", "8マス", "6マス", "2個"].map(
-        (text) => screen.queryByText(text),
+      const values = within(screen.getByRole("dialog")).getAllByText(
+        /^(45 \/ 60|37 \/ 40|1個|2個|6マス)$/,
       );
 
-      expect(values).not.toContain(null);
+      expect(values.map(({ textContent }) => textContent)).toEqual([
+        "45 / 60",
+        "37 / 40",
+        "1個",
+        "2個",
+        "6マス",
+      ]);
     });
   });
 });

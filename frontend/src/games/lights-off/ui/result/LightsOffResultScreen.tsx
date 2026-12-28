@@ -14,7 +14,6 @@ import { LIGHTS_OFF_SCORE_MAXIMUMS } from "@/games/lights-off/score";
 import { getLightsOffScoreCriteria } from "@/games/lights-off/ui/result/LightsOffResultScreen/score-criteria";
 import {
   LIGHTS_OFF_EXTRA_MARK_LABEL,
-  LIGHTS_OFF_MARKED_CELL_LABEL,
   LIGHTS_OFF_REMOVED_MARK_LABEL,
 } from "@/games/lights-off/ui/score-vocabulary";
 import type { GamePlayResultScreenProps } from "@/games/play";
@@ -52,16 +51,16 @@ export function LightsOffResultScreen({
         ...listScoreBreakdownMetrics(result.score, LIGHTS_OFF_SCORE_MAXIMUMS),
         createSpeedFullScoreMetric(result.speedRule),
         createCountMetric(
-          LIGHTS_OFF_MARKED_CELL_LABEL,
-          result.markedCellCount,
-          "マス",
+          LIGHTS_OFF_REMOVED_MARK_LABEL,
+          result.removedMarkCount,
+          "個",
         ),
-        createCountMetric("最少", result.workload.minimumPressCount, "マス"),
         createCountMetric(
           LIGHTS_OFF_EXTRA_MARK_LABEL,
           result.extraMarkCount,
           "個",
         ),
+        createCountMetric("最少", result.workload.minimumPressCount, "マス"),
         createOperationCountMetric("restart", result.restartCount),
       ]}
       scoreCriteria={getLightsOffScoreCriteria(result)}
