@@ -18,6 +18,9 @@ type Combination = {
   presses: CellSet;
 };
 
+/** 1回の押しで変わるマスの最大の数。 */
+export const LARGEST_FOOTPRINT_CELL_COUNT = 5;
+
 /**
  * 解法器が読む盤。
  * - `footprints`: マスの番号ごとの、そのマスを押すと入れ替わるマス。穴では空。

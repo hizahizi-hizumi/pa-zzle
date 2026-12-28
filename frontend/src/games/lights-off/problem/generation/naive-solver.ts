@@ -4,7 +4,10 @@ import {
   emptyCellSet,
   listCells,
 } from "@/games/lights-off/problem/generation/cell-set";
-import type { LightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
+import {
+  LARGEST_FOOTPRINT_CELL_COUNT,
+  type LightsOffReadingBoard,
+} from "@/games/lights-off/problem/generation/reading-board";
 import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 
 /**
@@ -21,9 +24,6 @@ export type LightsOffAppearance = (typeof lightsOffAppearances)[number];
 
 /** 押すと変わるマスの数 3・4・5 の公倍数。割合を整数で比べる。 */
 const SHARE_DENOMINATOR = 60;
-
-/** 1回の押しで消せる明かりの最大の数。 */
-const MOST_LIGHTS_PER_PRESS = 5;
 
 function measureAppearance(
   { footprints }: LightsOffReadingBoard,
@@ -156,7 +156,10 @@ function tryAndUndo({
     if (lights === emptyCellSet) {
       return true;
     }
-    if (countCells(lights) > MOST_LIGHTS_PER_PRESS * remainingPressCount) {
+    if (
+      countCells(lights) >
+      LARGEST_FOOTPRINT_CELL_COUNT * remainingPressCount
+    ) {
       return false;
     }
     const usefulCells = listCells(lights).reduce(

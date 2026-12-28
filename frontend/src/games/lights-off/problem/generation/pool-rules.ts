@@ -29,8 +29,8 @@ const NEAREST_REJECTED_CLOSENESS = lightsOffCloseness.oneShifted;
 export const LIGHTS_OFF_LAYOUT_USE_LIMIT = 8;
 
 /** 並べるときに、似た問題どうしと、同じ穴の形の問題どうしの間に置く問題の数。 */
-const SIMILAR_PROBLEM_GAP = 20;
-const SAME_LAYOUT_GAP = 10;
+export const LIGHTS_OFF_SIMILAR_PROBLEM_GAP = 20;
+export const LIGHTS_OFF_SAME_LAYOUT_GAP = 10;
 
 /** 作っても、そのレベルに当たる候補がほとんど出ない組。 */
 const rareGroups: Partial<
@@ -251,12 +251,12 @@ export function arrangeLightsOffPool(
   function measureFault(candidate: LightsOffPoolCandidate): number {
     const last = arranged.at(-1);
     const isNearSimilar = arranged
-      .slice(-SIMILAR_PROBLEM_GAP)
+      .slice(-LIGHTS_OFF_SIMILAR_PROBLEM_GAP)
       .some((other) => areLightsOffProblemsSimilar(candidate, other));
     const isNearSameLayout =
       candidate.layoutKey !== null &&
       arranged
-        .slice(-SAME_LAYOUT_GAP)
+        .slice(-LIGHTS_OFF_SAME_LAYOUT_GAP)
         .some(({ layoutKey }) => layoutKey === candidate.layoutKey);
     return (
       (isNearSimilar ? 8 : 0) +

@@ -32,6 +32,8 @@ import {
   getHeavyTotalCost,
   getLightsOffGroupKey,
   LIGHTS_OFF_LAYOUT_USE_LIMIT,
+  LIGHTS_OFF_SAME_LAYOUT_GAP,
+  LIGHTS_OFF_SIMILAR_PROBLEM_GAP,
   type LightsOffPoolCandidate,
   listLightsOffPoolGroups,
   shareOutLightsOffProblems,
@@ -858,7 +860,7 @@ function verifyLevelRules(
           .length <= 2,
     ).length;
     recentlySimilarCount += similarIndices.some(
-      (otherIndex) => index - otherIndex <= 20,
+      (otherIndex) => index - otherIndex <= LIGHTS_OFF_SIMILAR_PROBLEM_GAP,
     )
       ? 1
       : 0;
@@ -872,7 +874,7 @@ function verifyLevelRules(
     recentLayoutCount +=
       candidate.layoutKey !== null &&
       candidates
-        .slice(Math.max(0, index - 10), index)
+        .slice(Math.max(0, index - LIGHTS_OFF_SAME_LAYOUT_GAP), index)
         .some(({ layoutKey }) => layoutKey === candidate.layoutKey)
         ? 1
         : 0;
@@ -895,7 +897,7 @@ function verifyLevelRules(
     longestHeavyRun = Math.max(longestHeavyRun, heavyRun);
   }
   console.log(
-    `- L${difficulty}: 押すマスの1つがどこかへ動いただけの組 ${similarCount}（同じ向き ${sameDirectionCount}）、直前の20問に似た問題がある ${recentlySimilarCount}、隣と大きさが同じで明かりの差が1以下 ${lookalikeNeighborCount}、直前の10問に同じ穴の形 ${recentLayoutCount}、重い問題の最長の連続 ${longestHeavyRun}、穴の形 ${layoutUses.length}種類（1つの形の最多 ${mostLayoutUses}問）`,
+    `- L${difficulty}: 押すマスの1つがどこかへ動いただけの組 ${similarCount}（同じ向き ${sameDirectionCount}）、直前の${LIGHTS_OFF_SIMILAR_PROBLEM_GAP}問に似た問題がある ${recentlySimilarCount}、隣と大きさが同じで明かりの差が1以下 ${lookalikeNeighborCount}、直前の${LIGHTS_OFF_SAME_LAYOUT_GAP}問に同じ穴の形 ${recentLayoutCount}、重い問題の最長の連続 ${longestHeavyRun}、穴の形 ${layoutUses.length}種類（1つの形の最多 ${mostLayoutUses}問）`,
   );
   console.log(
     `  組: ${countBy(candidates, ({ groupKey }) => groupKey)}（大きさ-穴-押す数）`,

@@ -5,10 +5,10 @@ import {
   hasCell,
   listCells,
 } from "@/games/lights-off/problem/generation/cell-set";
-import type { LightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
-
-/** 1回の押しで入れ替わるマスの最大の数。 */
-const LARGEST_FOOTPRINT_CELL_COUNT = 5;
+import {
+  LARGEST_FOOTPRINT_CELL_COUNT,
+  type LightsOffReadingBoard,
+} from "@/games/lights-off/problem/generation/reading-board";
 
 /** 人が追える読みの深さ。頭の中で続けて押すマスの数で数える。 */
 export const LIGHTS_OFF_DEEPEST_READING = 3;
