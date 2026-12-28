@@ -31,7 +31,7 @@ describe("assertLightsOffProblem", () => {
 describe("LightsOffProblemIdentity", () => {
   const identity = {
     generatorVersion: LIGHTS_OFF_GENERATOR_VERSION,
-    seed: "4002792",
+    seed: "----#-/--.#--/--##-#/-#----/-.----/------",
     conditions: { size: 6, holeCount: 2, pressCount: 6 },
   };
 

@@ -1,6 +1,7 @@
-import type {
-  LightsOffBoard,
-  LightsOffCellFlags,
+import {
+  isLightsOffHole,
+  type LightsOffBoard,
+  type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
 
 const FLAGGED = "#";
@@ -32,4 +33,18 @@ export function parseLightsOffGrid(rows: readonly string[]): LightsOffGrid {
     },
     flags: cells.map((cell) => cell === FLAGGED),
   };
+}
+
+/** `parseLightsOffGrid` で読み戻せる行。 */
+export function formatLightsOffGrid({ board, flags }: LightsOffGrid): string[] {
+  const { size } = board;
+  const notations = flags.map((flagged, cellIndex) => {
+    if (isLightsOffHole(board, cellIndex)) {
+      return HOLE;
+    }
+    return flagged ? FLAGGED : UNFLAGGED;
+  });
+  return Array.from({ length: size }, (_, row) =>
+    notations.slice(row * size, (row + 1) * size).join(""),
+  );
 }

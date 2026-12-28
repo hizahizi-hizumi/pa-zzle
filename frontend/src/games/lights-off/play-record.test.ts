@@ -23,7 +23,7 @@ const record = createLightsOffPlayRecord({
   difficulty: "4",
   problemIdentity: {
     generatorVersion: "1",
-    seed: "4002792",
+    seed: "----#-/--.#--/--##-#/-#----/-.----/------",
     conditions: { size: 6, holeCount: 2, pressCount: 6 },
   },
   startedAt: 1_000,
@@ -43,7 +43,9 @@ function withPerformance(
 test("評価値を保存せず、評価元の事実だけを保存用記録へ写すこと", () => {
   const { id, payloadVersion, payload } = record;
 
-  expect(id).toBe("lights-off:1000:81000:4002792");
+  expect(id).toBe(
+    "lights-off:1000:81000:----#-/--.#--/--##-#/-#----/-.----/------",
+  );
   expect(payloadVersion).toBe(1);
   expect(payload.performance).toEqual(performance);
 });

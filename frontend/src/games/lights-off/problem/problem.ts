@@ -35,11 +35,26 @@ export type LightsOffGenerationConditions = {
   pressCount: number;
 };
 
-/** `seed` は候補番号（レベル × 1,000,000 + そのレベルの流れの中の番号）の10進表記。 */
+/**
+ * `seed` は乱数の種ではなく、答えの押すマスを書いた盤（`formatLightsOffGrid`）。それだけで問題が決まるので、
+ * 候補の作り方を変えても、同じ identity からは同じ問題ができる。
+ */
 export type LightsOffProblemIdentity = {
   generatorVersion: typeof LIGHTS_OFF_GENERATOR_VERSION;
   seed: ProblemSeed;
   conditions: LightsOffGenerationConditions;
+};
+
+/**
+ * 読むモデルが問題を読み切るまでの量。速さの基準時間を問題ごとに決めるのに使う。
+ * - `stepCount`: 必ず押すマスを見つけて押すまでを1段としたときの、段の数。
+ * - `heaviestStepCost`: 1段のうち、押すマスの1つを決めるのに頭の中で押すマスの数の、いちばん多い段の値。
+ * - `totalCost`: その数の、全部の段の和。
+ */
+export type LightsOffReadingWorkload = {
+  stepCount: number;
+  heaviestStepCost: number;
+  totalCost: number;
 };
 
 export type LightsOffRecordedProblemIdentity = RecordedProblemIdentity;

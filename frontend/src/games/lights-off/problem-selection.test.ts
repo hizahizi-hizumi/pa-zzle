@@ -1,4 +1,8 @@
-import { listLightsOffPoolProblemIds } from "@/games/lights-off/problem/problem-pool";
+import {
+  listLightsOffPoolEntries,
+  listLightsOffPoolProblemIds,
+  toLightsOffPooledProblem,
+} from "@/games/lights-off/problem/problem-pool";
 import {
   canSelectLightsOffProblemById,
   restoreLightsOffProblem,
@@ -12,8 +16,9 @@ describe("selectLightsOffProblemById", () => {
   test("問題 ID から、その難易度の問題を引くこと", () => {
     const problem = selectLightsOffProblemById("3", problemId);
 
-    expect(problem?.problem.board.size).toBe(7);
-    expect(problem?.minimumPressCount).toBe(9);
+    expect(problem).toEqual(
+      toLightsOffPooledProblem(listLightsOffPoolEntries("3")[0]!),
+    );
   });
 });
 

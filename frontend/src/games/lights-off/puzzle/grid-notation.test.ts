@@ -1,4 +1,7 @@
-import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
+import {
+  formatLightsOffGrid,
+  parseLightsOffGrid,
+} from "@/games/lights-off/puzzle/grid-notation";
 
 describe("parseLightsOffGrid", () => {
   test("行の並びから、盤の大きさ・穴・印の付いたマスを読むこと", () => {
@@ -20,5 +23,15 @@ describe("parseLightsOffGrid", () => {
     const act = () => parseLightsOffGrid(rows);
 
     expect(act).toThrow("Invalid Lights Off grid");
+  });
+});
+
+describe("formatLightsOffGrid", () => {
+  test("読み戻すと同じになる行に書くこと", () => {
+    const rows = ["#--", "-.-", "--#"];
+
+    const formatted = formatLightsOffGrid(parseLightsOffGrid(rows));
+
+    expect(formatted).toEqual(rows);
   });
 });

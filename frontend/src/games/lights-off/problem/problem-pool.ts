@@ -7,6 +7,7 @@ import {
   type LightsOffBoardSize,
   type LightsOffIdentifiedProblem,
   type LightsOffProblemIdentity,
+  type LightsOffReadingWorkload,
 } from "@/games/lights-off/problem/problem";
 import problemPoolJson from "@/games/lights-off/problem/problem-pool.json";
 import {
@@ -14,6 +15,7 @@ import {
   listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import {
+  formatLightsOffGrid,
   type LightsOffGrid,
   parseLightsOffGrid,
 } from "@/games/lights-off/puzzle/grid-notation";
@@ -27,31 +29,41 @@ import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。始めの明かりは、消えた盤で答えのマスを押して作る。
- * - `candidateNumber`: レベル × 1,000,000 + そのレベルの流れの中の番号。identity の seed にする。
- * - `encodedSolution`: 答えの押すマス。`parseLightsOffGrid` の行を `/` でつなぐ。
- * - `minimumPressCount`: 同じ明かりを消せる押し方のうち、いちばん少ない押すマスの数。
+ * - `encodedSolution`: 答えの押すマス。`parseLightsOffGrid` の行を `/` でつなぐ。どの問題も、同じ明かりを消せる
+ *   押し方のうち、押すマスがいちばん少ないただ1つの押し方なので、押すマスの数が最少の数になる。
+ * - 続く3つの数は `LightsOffReadingWorkload` の値。
  */
 export type LightsOffProblemPoolEntry = readonly [
-  candidateNumber: number,
   encodedSolution: string,
-  minimumPressCount: number,
+  stepCount: number,
+  heaviestStepCost: number,
+  totalCost: number,
 ];
 
 export type LightsOffPooledProblem = LightsOffIdentifiedProblem & {
   minimumPressCount: number;
+  workload: LightsOffReadingWorkload;
 };
 
-type LightsOffProblemPool = {
+export type LightsOffProblemPool = {
   generatorVersion: typeof LIGHTS_OFF_GENERATOR_VERSION;
   levels: Record<LightsOffDifficulty, readonly LightsOffProblemPoolEntry[]>;
 };
 
 const { levels } = problemPoolJson as unknown as LightsOffProblemPool;
 
-function decodeSolution(encodedSolution: string): LightsOffGrid & {
+const rowSeparator = "/";
+
+export function encodeLightsOffSolution(solution: LightsOffGrid): string {
+  return formatLightsOffGrid(solution).join(rowSeparator);
+}
+
+export function decodeLightsOffSolution(
+  encodedSolution: string,
+): LightsOffGrid & {
   size: LightsOffBoardSize;
 } {
-  const grid = parseLightsOffGrid(encodedSolution.split("/"));
+  const grid = parseLightsOffGrid(encodedSolution.split(rowSeparator));
   const { size } = grid.board;
   if (!isLightsOffBoardSize(size)) {
     throw new RangeError(`Unsupported Lights Off board size: ${size}`);
@@ -60,13 +72,12 @@ function decodeSolution(encodedSolution: string): LightsOffGrid & {
 }
 
 export function toLightsOffPoolIdentity([
-  candidateNumber,
   encodedSolution,
 ]: LightsOffProblemPoolEntry): LightsOffProblemIdentity {
-  const { size, board, flags } = decodeSolution(encodedSolution);
+  const { size, board, flags } = decodeLightsOffSolution(encodedSolution);
   return {
     generatorVersion: LIGHTS_OFF_GENERATOR_VERSION,
-    seed: String(candidateNumber),
+    seed: encodedSolution,
     conditions: {
       size,
       holeCount: board.holeCellIndices.length,
@@ -78,8 +89,8 @@ export function toLightsOffPoolIdentity([
 export function toLightsOffPooledProblem(
   entry: LightsOffProblemPoolEntry,
 ): LightsOffPooledProblem {
-  const [, encodedSolution, minimumPressCount] = entry;
-  const { board, flags } = decodeSolution(encodedSolution);
+  const [encodedSolution, stepCount, heaviestStepCost, totalCost] = entry;
+  const { board, flags } = decodeLightsOffSolution(encodedSolution);
   const problem = {
     board,
     initialLights: applyLightsOffPresses(
@@ -92,7 +103,8 @@ export function toLightsOffPooledProblem(
   return {
     problem,
     identity: toLightsOffPoolIdentity(entry),
-    minimumPressCount,
+    minimumPressCount: listFlaggedLightsOffCells(flags).length,
+    workload: { stepCount, heaviestStepCost, totalCost },
   };
 }
 

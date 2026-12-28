@@ -29,6 +29,7 @@ const pooledProblem: LightsOffPooledProblem = {
     conditions: { size: 5, holeCount: 1, pressCount: 2 },
   },
   minimumPressCount: 2,
+  workload: { stepCount: 1, heaviestStepCost: 2, totalCost: 2 },
 };
 const problemId = createProblemId(pooledProblem.identity);
 const initialSession = createLightsOffSession(pooledProblem.problem, 1_000);

@@ -16,11 +16,13 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 
 describe("toLightsOffPooledProblem", () => {
   test("答えのマスを押してできる明かりを、始めの明かりにすること", () => {
-    const { problem, identity } = toLightsOffPooledProblem([
-      4002792,
-      "----#-/--.#--/--##-#/-#----/-.----/------",
-      6,
-    ]);
+    const { problem, identity, minimumPressCount, workload } =
+      toLightsOffPooledProblem([
+        "----#-/--.#--/--##-#/-#----/-.----/------",
+        4,
+        9,
+        21,
+      ]);
 
     expect(problem).toEqual({
       board: { size: 6, holeCellIndices: [8, 25] },
@@ -35,8 +37,14 @@ describe("toLightsOffPooledProblem", () => {
     });
     expect(identity).toEqual({
       generatorVersion: "1",
-      seed: "4002792",
+      seed: "----#-/--.#--/--##-#/-#----/-.----/------",
       conditions: { size: 6, holeCount: 2, pressCount: 6 },
+    });
+    expect(minimumPressCount).toBe(6);
+    expect(workload).toEqual({
+      stepCount: 4,
+      heaviestStepCost: 9,
+      totalCost: 21,
     });
   });
 
@@ -54,14 +62,18 @@ describe("toLightsOffPooledProblem", () => {
 });
 
 describe("findLightsOffPoolProblemFeatures", () => {
-  const problemId = createProblemId(
-    toLightsOffPooledProblem(listLightsOffPoolEntries("1")[0]!).identity,
+  const { problem, identity } = toLightsOffPooledProblem(
+    listLightsOffPoolEntries("1")[0]!,
   );
+  const problemId = createProblemId(identity);
 
   test("盤の大きさと、始めに点いている明かりの数を返すこと", () => {
     const features = findLightsOffPoolProblemFeatures("1", problemId);
 
-    expect(features).toEqual({ size: 5, lightCount: 8 });
+    expect(features).toEqual({
+      size: problem.board.size,
+      lightCount: problem.initialLights.filter(Boolean).length,
+    });
   });
 
   const unknownCases = [
