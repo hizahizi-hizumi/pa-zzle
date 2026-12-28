@@ -16,7 +16,7 @@ export const LIGHTS_OFF_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
-// 読み違いを1、2回直しても、評価段階が `great` にとどまる値にする。
+// 読み違いを1、2回直しても、評価段階が大きく落ちない値にする。
 export const LIGHTS_OFF_REMOVED_MARK_PENALTY = 5;
 export const LIGHTS_OFF_EXTRA_MARK_PENALTY = 5;
 

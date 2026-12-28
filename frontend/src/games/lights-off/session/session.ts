@@ -92,7 +92,6 @@ export function pressLightsOffSessionCell(
     ...session,
     puzzleState: presses,
     pressCount: session.pressCount + 1,
-    // 付けた直後の印は、押し間違いの直しか様子見なので、押し直して消しても数えない。
     removedMarkCount:
       session.removedMarkCount +
       (session.puzzleState[cellIndex] &&
