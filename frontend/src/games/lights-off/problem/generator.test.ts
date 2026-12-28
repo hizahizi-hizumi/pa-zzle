@@ -17,11 +17,14 @@ import {
   listLightsOffGenerationConditions,
 } from "@/games/lights-off/problem/generator";
 
-const conditions = { size: 6, holeCount: 4, pressCount: 7 } as const;
+const conditions = { size: 6, holeCount: 4, pressCount: 8 } as const;
+
+/** ここからの候補に、採れるものが2つ以上ある。 */
+const firstCandidateIndex = 930;
 
 function generateCandidates() {
-  return Array.from({ length: 60 }, (_, candidateIndex) =>
-    generateLightsOffCandidate("4", conditions, candidateIndex),
+  return Array.from({ length: 60 }, (_, order) =>
+    generateLightsOffCandidate("4", conditions, firstCandidateIndex + order),
   );
 }
 
@@ -64,7 +67,7 @@ describe("generateLightsOffCandidate", () => {
       };
     });
 
-    expect(summaries.length).toBeGreaterThan(0);
+    expect(summaries.length).toBeGreaterThan(1);
     expect(summaries).toEqual(
       accepted.map(() => ({ ...conditions, difficulty: "4", isPooled: true })),
     );

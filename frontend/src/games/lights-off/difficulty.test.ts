@@ -4,71 +4,26 @@ import {
   type LightsOffLevelCombination,
   lightsOffLevelCombinations,
 } from "@/games/lights-off/difficulty";
-import {
-  analyzeLightsOffDifficulty,
-  type LightsOffDifficultyFeatures,
-} from "@/games/lights-off/problem/difficulty-analysis";
-import reference from "@/games/lights-off/problem/generation/difficulty-reference.json";
-import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
-
-// 期待値は導入調査の調査コードが書き出した値（difficulty-reference.json の source）。
-const cases = reference.cases.map((entry) => {
-  const { board, flags } = decodeLightsOffSolution(entry.lights);
-  return {
-    ...entry,
-    assessment: assessLightsOffDifficulty(
-      analyzeLightsOffDifficulty({ board, initialLights: flags }),
-    ),
-  };
-});
+import type { LightsOffDifficultyFeatures } from "@/games/lights-off/problem/difficulty-analysis";
 
 const combinations: readonly LightsOffLevelCombination[] = difficultyLevels.map(
   ({ id }) => lightsOffLevelCombinations[id],
 );
 
 describe("assessLightsOffDifficulty", () => {
-  test("調査の問題の全部で、状態とレベルが一致すること", () => {
-    const levels = cases.map(({ assessment }) =>
-      assessment.status === "classified"
-        ? assessment.difficulty
-        : assessment.status,
-    );
+  const unanalyzed = [
+    ["消せない明かり", "invalid"],
+    ["人が追える深さの読みでは決まらない問題", "unsupported"],
+  ] as const;
 
-    expect(levels).toEqual(
-      cases.map(({ state, level }) => {
-        // 調査は、示した押し方より少なく消せる問題を不成立とした。明かりだけを受け取ると、最少の消し方で評価する。
-        const status = state === "invalid" ? "unsupported" : state;
-        return level === 0 ? status : String(level);
-      }),
-    );
-  });
+  test.each(unanalyzed)(
+    "%sは、どのレベルにも入れず %s のまま返すこと",
+    (_, status) => {
+      const assessment = assessLightsOffDifficulty({ status });
 
-  test("調査の問題の全部で、特徴が一致すること", () => {
-    const features = cases.flatMap(({ assessment, features: expected }) =>
-      expected && "features" in assessment ? [assessment.features] : [],
-    );
-
-    expect(features).toEqual(
-      cases.flatMap(({ features: expected }) => {
-        if (!expected) {
-          return [];
-        }
-        const { mostLightsOffChance, fullestCrossChance, ...counted } =
-          expected;
-        return [
-          {
-            ...counted,
-            overlappedFootprintCount:
-              counted.minimumPressCount - counted.clearFootprintCount,
-            straightSolveChance: expect.closeTo(
-              Math.max(mostLightsOffChance, fullestCrossChance),
-              6,
-            ),
-          },
-        ];
-      }),
-    );
-  });
+      expect(assessment).toEqual({ status });
+    },
+  );
 
   const hardest: LightsOffDifficultyFeatures = {
     size: 7,
@@ -79,11 +34,15 @@ describe("assessLightsOffDifficulty", () => {
     overlappedFootprintCount: 9,
     readingDepth: 3,
     stepCount: 4,
-    deepStepCount: 2,
+    unlitStepCount: 1,
+    stopCount: 2,
     heaviestStepCost: 24,
     totalCost: 40,
     entryCount: 0,
     hiddenPressCount: 2,
+    litOnlyReadingDepth: 4,
+    rememberingReadingDepth: 3,
+    rememberingStopCount: 2,
     firstPassDirectionCount: 0,
     memorizedProcedureDirectionCount: 0,
     straightSolveChance: 0,
@@ -97,12 +56,35 @@ describe("assessLightsOffDifficulty", () => {
       null,
     ],
     ["見た目だけで消えることがあると外す", { straightSolveChance: 0.1 }, null],
+    ["1か所目が1手先で決まると外す", { entryCount: 1 }, null],
     [
-      "3手先が要らなければ、穴の数で許すレベル4にする",
-      { readingDepth: 2, holeCount: 4 },
+      "押さないマスを覚えておけば2手先で解ける問題を外す",
+      { rememberingReadingDepth: 2 },
+      null,
+    ],
+    [
+      "2手先までで解け、1段の重さが軽ければ、穴の数で許すレベル4にする",
+      {
+        holeCount: 4,
+        readingDepth: 2,
+        rememberingReadingDepth: 2,
+        litOnlyReadingDepth: 3,
+        heaviestStepCost: 14,
+      },
       "4",
     ],
-    ["1か所目が1手先で決まると外す", { entryCount: 1 }, null],
+    [
+      "2手先の問題でも、重い段が1つしか無ければ外す",
+      {
+        holeCount: 4,
+        readingDepth: 2,
+        rememberingReadingDepth: 2,
+        litOnlyReadingDepth: 3,
+        heaviestStepCost: 14,
+        stopCount: 1,
+      },
+      null,
+    ],
   ] as const;
 
   test.each(boundaries)("%sこと", (_, change, expected) => {
@@ -121,8 +103,11 @@ describe("lightsOffLevelCombinations", () => {
   test("上のレベルほど、読みの深さ・見えない押し・止まる回数・穴の下限を下げないこと", () => {
     const keys = [
       "readingDepth",
+      "litOnlyReadingDepth",
+      "rememberingReadingDepth",
       "hiddenPressCount",
-      "deepStepCount",
+      "stopCount",
+      "rememberingStopCount",
       "holeCount",
       "size",
       "minimumPressCount",
@@ -136,7 +121,7 @@ describe("lightsOffLevelCombinations", () => {
         ),
       );
 
-    // レベル3は、固まりの数と押す数の差ではなく、読みの深さで分ける。
+    // レベル3は、固まりの数と押す数の差ではなく、消えているマスを使うかどうかで分ける。
     expect(lowered).toEqual(["hiddenPressCount"]);
   });
 

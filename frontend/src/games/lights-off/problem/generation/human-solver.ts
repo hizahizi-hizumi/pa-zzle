@@ -2,9 +2,11 @@ import {
   type CellSet,
   countCells,
   emptyCellSet,
-  hasCell,
   listCells,
 } from "@/games/lights-off/problem/generation/cell-set";
+import { measureLightsOffLeastChecks } from "@/games/lights-off/problem/generation/least-checks";
+import { createLightGroupCounter } from "@/games/lights-off/problem/generation/light-groups";
+import { followLightsOffParity } from "@/games/lights-off/problem/generation/parity";
 import type { LightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
 
 /** 1回の押しで入れ替わるマスの最大の数。 */
@@ -14,30 +16,37 @@ const LARGEST_FOOTPRINT_CELL_COUNT = 5;
 export const LIGHTS_OFF_DEEPEST_READING = 3;
 
 /**
- * 読み方の違い。既定の値が、難易度を決める読み方。ほかの値は、数え方でレベルが変わるかを調べるために使う。
+ * 読み方の違い。既定の値が、難易度を決める読み方。
+ * - `usesUnlitCells`: 消えているマスを変えられるマスは偶数か所押すことも、手がかりに使う。
+ * - `remembersRefuted`: 押さないと分かったマスを、次の段でも覚えておく。
+ * - `excludesIdlePresses`: 頭の中で押した先の形でも偶奇をたどり、残りの数が離れた明かりの組の数と同じなら、どの組も減らさない
+ *   マスは押さないと分かる。
  * - `comparesGroupsWithRemaining`: 1回の押しでは一緒に消せない明かりの組の数を、残りの数と比べる。
  * - `recognizesPairs`: 残り2のときに、2か所を押した跡の形も見分ける。
  * - `pressesOneByOne`: 1段で1か所だけ押して、読み直す。
- * - `remembersRefuted`: 押すと無理だと分かったマスを覚えておく。
  * - `pressedAtLeastOnce`: それぞれの集まりのうち、少なくとも1マスは答えに入ると知っている。
  */
 export type LightsOffReadingStyle = {
-  deepestReading?: number;
+  usesUnlitCells?: boolean;
+  remembersRefuted?: boolean;
+  excludesIdlePresses?: boolean;
   comparesGroupsWithRemaining?: boolean;
   recognizesPairs?: boolean;
   pressesOneByOne?: boolean;
-  remembersRefuted?: boolean;
   pressedAtLeastOnce?: readonly CellSet[];
 };
 
 /**
  * いちばん浅い読みで必ず押すと分かるマスを、全部押すまでの1段。
- * - `cost`: 押すマスの1つを決めるのに、頭の中で押すマスの数の最小。
+ * - `cost`: 押すマスの1つを決めるのに、頭の中で押すマスの数（`measureLightsOffLeastChecks`）。
+ * - `needsUnlitCells`: 消えているマスを手がかりに使わないと、この深さでは押すマスが決まらない。
  * - `remainingPressCount`: この段で押す前の、残りの押す数。
  */
 export type LightsOffReadingStep = {
   depth: number;
   cost: number;
+  needsUnlitCells: boolean;
+  /** 押さないマスが分かっただけの段では空。 */
   pressedCells: readonly number[];
   remainingPressCount: number;
 };
@@ -51,95 +60,45 @@ export type LightsOffReadingTrace = {
 type Position = {
   lights: CellSet;
   remainingPressCount: number;
-  pressedCells: CellSet;
+  /** まだ押すかもしれないマス。同じマスを2度押すと元に戻るので、押したマスは入らない。 */
+  availableCells: CellSet;
 };
 
 function pressCell(
   { footprints }: LightsOffReadingBoard,
-  { lights, remainingPressCount, pressedCells }: Position,
+  { lights, remainingPressCount, availableCells }: Position,
   cellIndex: number,
 ): Position {
   return {
     lights: lights ^ footprints[cellIndex]!,
     remainingPressCount: remainingPressCount - 1,
-    pressedCells: pressedCells | (1n << BigInt(cellIndex)),
+    availableCells: availableCells & ~(1n << BigInt(cellIndex)),
   };
 }
-
-/** 1回の押しでは一緒に消せないほど離れた明かりの、いちばん多い数。必要な押す数の下限になる。 */
-export function createLightGroupCounter({
-  footprints,
-}: LightsOffReadingBoard): (lights: CellSet) => number {
-  const pressedTogether = footprints.map((footprint) =>
-    listCells(footprint).reduce(
-      (cells, cellIndex) => cells | footprints[cellIndex]!,
-      emptyCellSet,
-    ),
-  );
-  const knownCounts = new Map<CellSet, number>();
-
-  function countGroups(lights: CellSet): number {
-    if (lights === emptyCellSet) {
-      return 0;
-    }
-    const known = knownCounts.get(lights);
-    if (known !== undefined) {
-      return known;
-    }
-    let candidates = emptyCellSet;
-    let candidateCount = Number.POSITIVE_INFINITY;
-    for (const cellIndex of listCells(lights)) {
-      const nearLights = pressedTogether[cellIndex]! & lights;
-      const count = countCells(nearLights);
-      if (count < candidateCount) {
-        candidates = nearLights;
-        candidateCount = count;
-      }
-    }
-    const groupCount =
-      1 +
-      Math.max(
-        ...listCells(candidates).map((cellIndex) =>
-          countGroups(lights & ~pressedTogether[cellIndex]!),
-        ),
-      );
-    knownCounts.set(lights, groupCount);
-    return groupCount;
-  }
-
-  return countGroups;
-}
-
-type Decision = {
-  /** 必ず押すと分かったマスと、それを決めるのに頭の中で押すマスの数。 */
-  costByPressedCell: ReadonlyMap<number, number>;
-  /** 押すとどうなるかを確かめたマスと、無理だと示すのに頭の中で押すマスの数。示せなければ無限大。 */
-  refutationCostByCell: ReadonlyMap<number, number>;
-};
 
 /**
  * 明かり・残りの押す数・押したマスだけを見て、必ず押すマスを決めていく。答えは見ない。
  *
- * 点いているマスを変えられるマスのうち、1か所を残して全部「押すと無理」と分かれば、残った1か所は必ず押す。
+ * 押すと無理だと分かったマスを除き、明かりの偶奇をたどって、残った1か所を必ず押すと決める。
  * 深さ1の読みは押した直後の形だけを見て、深さを1つ増すごとに、その先でもう1か所押した形まで確かめる。
  */
 export function createLightsOffReader(
   board: LightsOffReadingBoard,
   {
-    deepestReading = LIGHTS_OFF_DEEPEST_READING,
+    usesUnlitCells = true,
+    remembersRefuted = false,
+    excludesIdlePresses = false,
     comparesGroupsWithRemaining = true,
     recognizesPairs = false,
     pressesOneByOne = false,
-    remembersRefuted = false,
     pressedAtLeastOnce = [],
   }: LightsOffReadingStyle = {},
 ) {
-  const { footprints } = board;
+  const { footprints, pressableCells, cellCount } = board;
   const countLightGroups = createLightGroupCounter(board);
-  const pressableFootprints = listCells(board.pressableCells).map(
+  const pressableFootprints = listCells(pressableCells).map(
     (cellIndex) => footprints[cellIndex]!,
   );
-  const singleFootprints = new Set(pressableFootprints);
   const pairFootprints = recognizesPairs
     ? new Set(
         pressableFootprints.flatMap((left) =>
@@ -147,10 +106,59 @@ export function createLightsOffReader(
         ),
       )
     : null;
+  const parityAhead = { usesUnlitCells, pressedAtLeastOnce: [] };
+
+  /** 残りの数と、離れた明かりの組の数が同じとき、押しても組が減らないマス。 */
+  function listIdlePresses({
+    lights,
+    remainingPressCount,
+    availableCells,
+  }: Position): CellSet {
+    return countLightGroups(lights, availableCells) === remainingPressCount
+      ? listCells(availableCells)
+          .filter(
+            (cellIndex) =>
+              countLightGroups(
+                lights & ~footprints[cellIndex]!,
+                availableCells,
+              ) >= remainingPressCount,
+          )
+          .reduce(
+            (cells, cellIndex) => cells | (1n << BigInt(cellIndex)),
+            emptyCellSet,
+          )
+      : emptyCellSet;
+  }
+
+  /** 押さないマスを除いていくと、消せないと分かるか。 */
+  function runsOutOfPresses(position: Position): boolean {
+    let { availableCells } = position;
+    while (true) {
+      const idlePresses = listIdlePresses({ ...position, availableCells });
+      if (idlePresses === emptyCellSet) {
+        return false;
+      }
+      const parity = followLightsOffParity(
+        board,
+        position.lights,
+        availableCells & ~idlePresses,
+        parityAhead,
+      );
+      availableCells = parity.availableCells;
+      if (
+        parity.isContradictory ||
+        countLightGroups(position.lights, availableCells) >
+          position.remainingPressCount
+      ) {
+        return true;
+      }
+    }
+  }
 
   function isHopelessAtGlance({
     lights,
     remainingPressCount,
+    availableCells,
   }: Position): boolean {
     if (lights === emptyCellSet) {
       return remainingPressCount > 0;
@@ -159,189 +167,214 @@ export function createLightsOffReader(
       return true;
     }
     if (remainingPressCount === 1) {
-      return !singleFootprints.has(lights);
-    }
-    if (
-      remainingPressCount === 2 &&
-      pairFootprints !== null &&
-      !pairFootprints.has(lights)
-    ) {
-      return true;
+      return listCells(availableCells).every(
+        (cellIndex) => footprints[cellIndex] !== lights,
+      );
     }
     return (
       countCells(lights) > LARGEST_FOOTPRINT_CELL_COUNT * remainingPressCount ||
+      (remainingPressCount === 2 &&
+        pairFootprints !== null &&
+        !pairFootprints.has(lights)) ||
+      listCells(lights).some(
+        (litCell) => (footprints[litCell]! & availableCells) === emptyCellSet,
+      ) ||
       (comparesGroupsWithRemaining &&
-        countLightGroups(lights) > remainingPressCount)
+        countLightGroups(lights, availableCells) > remainingPressCount) ||
+      (excludesIdlePresses &&
+        runsOutOfPresses({ lights, remainingPressCount, availableCells }))
     );
+  }
+
+  /** 頭の中で押した先の形。偶奇をたどる読み方では、押さないと分かったマスも除く。 */
+  function imaginePress(
+    position: Position,
+    cellIndex: number,
+  ): Position | null {
+    const pressed = pressCell(board, position, cellIndex);
+    if (!excludesIdlePresses) {
+      return pressed;
+    }
+    const { availableCells, isContradictory } = followLightsOffParity(
+      board,
+      pressed.lights,
+      pressed.availableCells,
+      parityAhead,
+    );
+    return isContradictory ? null : { ...pressed, availableCells };
   }
 
   function trace(
     initialLights: CellSet,
     pressCount: number,
-    depthLimit = deepestReading,
+    depthLimit = LIGHTS_OFF_DEEPEST_READING,
   ): LightsOffReadingTrace {
-    // 始めの明かりが同じなら、押したマスの集まりだけで、明かりと残りの数も決まる。
     const knownCostsByDepth = Array.from(
       { length: depthLimit + 1 },
       () => new Map<CellSet, number>(),
     );
 
-    /** 無理だと示すのに頭の中で押すマスの数の最小。`depth` までの読みで示せなければ無限大。 */
-    function measureRefutation(position: Position, depth: number): number {
-      if (isHopelessAtGlance(position)) {
+    /** 押すと無理だと示すのに頭の中で押すマスの数の最小。`depth` までの読みで示せなければ無限大。 */
+    function measureRefutation(
+      before: Position,
+      cellIndex: number,
+      depth: number,
+    ): number {
+      const position = imaginePress(before, cellIndex);
+      if (position === null || isHopelessAtGlance(position)) {
         return 1;
       }
       if (depth === 1) {
         return Number.POSITIVE_INFINITY;
       }
+      const { lights, availableCells } = position;
       const knownCosts = knownCostsByDepth[depth]!;
-      const known = knownCosts.get(position.pressedCells);
+      // 始めの明かりが同じなら、残りの数は、明かりとまだ押せるマスから決まる。
+      const key = (lights << BigInt(cellCount)) | availableCells;
+      const known = knownCosts.get(key);
       if (known !== undefined) {
         return known;
       }
-      const choices = listCells(position.lights)
-        .map((litCell) =>
-          listCells(footprints[litCell]! & ~position.pressedCells),
-        )
+      const choices = listCells(lights)
+        .map((litCell) => listCells(footprints[litCell]! & availableCells))
         .sort((left, right) => left.length - right.length);
       let cost = Number.POSITIVE_INFINITY;
       for (const cellIndices of choices) {
         let total = 1;
-        for (const cellIndex of cellIndices) {
-          total += measureRefutation(
-            pressCell(board, position, cellIndex),
-            depth - 1,
-          );
+        for (const next of cellIndices) {
+          total += measureRefutation(position, next, depth - 1);
           if (total >= cost) {
             break;
           }
         }
         cost = Math.min(cost, total);
       }
-      knownCosts.set(position.pressedCells, cost);
+      knownCosts.set(key, cost);
       return cost;
-    }
-
-    function decide(
-      position: Position,
-      depth: number,
-      refutedCells: CellSet,
-    ): Decision {
-      const refutationCostByCell = new Map<number, number>();
-      const costByPressedCell = new Map<number, number>();
-
-      function measureCell(cellIndex: number): number {
-        const cost =
-          refutationCostByCell.get(cellIndex) ??
-          measureRefutation(pressCell(board, position, cellIndex), depth);
-        refutationCostByCell.set(cellIndex, cost);
-        return cost;
-      }
-
-      /** 少なくとも1つは押すと分かっている集まりから、押すマスを1つに絞る。 */
-      function narrowDown(cells: CellSet): void {
-        let onlyCell: number | null = null;
-        let total = 0;
-        for (const cellIndex of listCells(cells)) {
-          const cost = measureCell(cellIndex);
-          if (cost !== Number.POSITIVE_INFINITY) {
-            total += cost;
-          } else if (onlyCell === null) {
-            onlyCell = cellIndex;
-          } else {
-            return;
-          }
-        }
-        if (onlyCell !== null) {
-          costByPressedCell.set(
-            onlyCell,
-            Math.min(costByPressedCell.get(onlyCell) ?? total, total),
-          );
-        }
-      }
-
-      for (const litCell of listCells(position.lights)) {
-        narrowDown(
-          footprints[litCell]! & ~position.pressedCells & ~refutedCells,
-        );
-      }
-      for (const cells of pressedAtLeastOnce) {
-        if ((cells & position.pressedCells) === emptyCellSet) {
-          narrowDown(cells);
-        }
-      }
-      return { costByPressedCell, refutationCostByCell };
     }
 
     const steps: LightsOffReadingStep[] = [];
     let position: Position = {
       lights: initialLights,
       remainingPressCount: pressCount,
-      pressedCells: emptyCellSet,
+      availableCells: pressableCells,
     };
-    let refutedCells = emptyCellSet;
+    let pressedCells = emptyCellSet;
 
-    function findStep(): LightsOffReadingStep | null {
-      for (let depth = 1; depth <= depthLimit; depth += 1) {
-        const { costByPressedCell, refutationCostByCell } = decide(
-          position,
-          depth,
-          refutedCells,
-        );
-        const newlyRefuted = remembersRefuted
-          ? [...refutationCostByCell].filter(
-              ([cellIndex, cost]) =>
-                cost !== Number.POSITIVE_INFINITY &&
-                !hasCell(refutedCells, cellIndex),
-            )
-          : [];
-        if (costByPressedCell.size === 0 && newlyRefuted.length === 0) {
-          continue;
-        }
-        const step = {
-          depth,
-          remainingPressCount: position.remainingPressCount,
-        };
-        for (const [cellIndex] of newlyRefuted) {
-          refutedCells |= 1n << BigInt(cellIndex);
-        }
-        if (costByPressedCell.size === 0) {
-          return {
-            ...step,
-            cost: Math.min(
-              ...[...refutationCostByCell.values()].filter(Number.isFinite),
+    /** `depth` までの読みで決まる1段と、押さないと分かったマスを除いた後に残るマス。何も決まらなければ `null`。 */
+    function readStep(
+      depth: number,
+    ): { step: LightsOffReadingStep; remainingCells: CellSet } | null {
+      const { lights, remainingPressCount, availableCells } = position;
+      const relevantCells = usesUnlitCells
+        ? availableCells
+        : listCells(lights).reduce(
+            (cells, litCell) => cells | (footprints[litCell]! & availableCells),
+            pressedAtLeastOnce.reduce(
+              (cells, own) => cells | (own & availableCells),
+              emptyCellSet,
             ),
-            pressedCells: [],
-          };
+          );
+      const refutationCostByCell = new Map(
+        listCells(relevantCells)
+          .map(
+            (cellIndex) =>
+              [
+                cellIndex,
+                measureRefutation(position, cellIndex, depth),
+              ] as const,
+          )
+          .filter(([, cost]) => cost !== Number.POSITIVE_INFINITY),
+      );
+      const refutedCells = [...refutationCostByCell.keys()].reduce(
+        (cells, cellIndex) => cells | (1n << BigInt(cellIndex)),
+        emptyCellSet,
+      );
+      const openClues = pressedAtLeastOnce.filter(
+        (cells) => (cells & pressedCells) === emptyCellSet,
+      );
+      const parity = followLightsOffParity(
+        board,
+        lights,
+        availableCells & ~refutedCells,
+        { usesUnlitCells, pressedAtLeastOnce: openClues },
+      );
+      const remainingCells = parity.availableCells;
+      if (parity.forcedCells === emptyCellSet) {
+        return remembersRefuted && remainingCells !== availableCells
+          ? {
+              step: {
+                depth,
+                cost:
+                  refutationCostByCell.size > 0
+                    ? Math.min(...refutationCostByCell.values())
+                    : 0,
+                needsUnlitCells: false,
+                pressedCells: [],
+                remainingPressCount,
+              },
+              remainingCells,
+            }
+          : null;
+      }
+      const needsUnlitCells =
+        followLightsOffParity(board, lights, availableCells & ~refutedCells, {
+          usesUnlitCells: false,
+          pressedAtLeastOnce: openClues,
+        }).forcedCells === emptyCellSet;
+      return {
+        step: {
+          depth,
+          cost: measureLightsOffLeastChecks(board, {
+            lights,
+            availableCells,
+            refutationCostByCell,
+            remainingCells,
+            usesUnlitCells,
+            pressedAtLeastOnce: openClues,
+          }),
+          needsUnlitCells,
+          pressedCells: listCells(parity.forcedCells).slice(
+            0,
+            pressesOneByOne ? 1 : undefined,
+          ),
+          remainingPressCount,
+        },
+        remainingCells,
+      };
+    }
+
+    function findStep() {
+      for (let depth = 1; depth <= depthLimit; depth += 1) {
+        const reading = readStep(depth);
+        if (reading !== null) {
+          return reading;
         }
-        const decided = [...costByPressedCell].sort(
-          ([leftCell, leftCost], [rightCell, rightCost]) =>
-            leftCost - rightCost || leftCell - rightCell,
-        );
-        return {
-          ...step,
-          cost: decided[0]![1],
-          pressedCells: decided
-            .slice(0, pressesOneByOne ? 1 : undefined)
-            .map(([cellIndex]) => cellIndex)
-            .sort((left, right) => left - right),
-        };
       }
       return null;
     }
 
     while (position.lights !== emptyCellSet) {
-      const step = findStep();
-      if (step === null) {
+      const reading = findStep();
+      if (reading === null) {
         return { solved: false, steps };
       }
+      const { step, remainingCells } = reading;
       steps.push(step);
+      if (remembersRefuted) {
+        position = { ...position, availableCells: remainingCells };
+      }
       for (const cellIndex of step.pressedCells) {
         position = pressCell(board, position, cellIndex);
+        pressedCells |= 1n << BigInt(cellIndex);
       }
     }
     return { solved: true, steps };
   }
 
-  return { trace, countLightGroups };
+  return {
+    trace,
+    countLightGroups: (lights: CellSet) =>
+      countLightGroups(lights, pressableCells),
+  };
 }

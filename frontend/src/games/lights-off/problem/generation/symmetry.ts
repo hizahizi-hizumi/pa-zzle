@@ -43,6 +43,16 @@ function getCellMoves(size: number): readonly (readonly CellSet[])[] {
   return moves;
 }
 
+/** 盤を8通りの向きから見たときの、左上から右へ読むマスの順。 */
+export function listOrientedCellOrders(size: number): number[][] {
+  return listTransforms(size).map((transform) =>
+    Array.from({ length: size * size }, (_, order) => {
+      const [row, column] = transform(Math.floor(order / size), order % size);
+      return row * size + column;
+    }),
+  );
+}
+
 /** 回転・裏返した8通り。1つ目は `cells` のまま。 */
 export function listOrientations(size: number, cells: CellSet): CellSet[] {
   const cellIndices = listCells(cells);

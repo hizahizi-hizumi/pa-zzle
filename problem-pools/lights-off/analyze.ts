@@ -16,7 +16,10 @@ import {
   countCells,
   toCellSet,
 } from "@/games/lights-off/problem/generation/cell-set";
-import type { LightsOffReadingStyle } from "@/games/lights-off/problem/generation/human-solver";
+import {
+  createLightsOffReader,
+  type LightsOffReadingStyle,
+} from "@/games/lights-off/problem/generation/human-solver";
 import {
   lightsOffNaivePolicies,
   playLightsOffNaively,
@@ -43,7 +46,7 @@ const nearMinimumRatio = 1.5;
 
 const usage = `Usage: bun run --cwd problem-pools analyze lights-off [options]
 
-同梱の問題集で、数え方・盤の向き・読み方を変えたときにレベルが変わるか（A3・D3）と、読まずに押す解き方で消えるか（D1）を調べる。
+同梱の問題集で、数え方・盤の向き・読み方を変えたときにレベルと読む量がどう変わるか（A3・B3・D3）と、読まずに押す解き方で消えるか（D1）を調べる。
 素朴な解き方は1問に${triesPerPolicy}回ずつ当て、最少の数の${pressLimitRatio}倍まで押して打ち切る。
 
 Options:
@@ -54,9 +57,19 @@ const options = readToolOptions(usage, { values: ["per-level", "jobs"] });
 
 const readingStyles = {
   "1か所ずつ押して読み直す": { pressesOneByOne: true },
-  無理と分かったマスを覚えておく: { remembersRefuted: true },
   "残り2で、2か所の跡も見分ける": { recognizesPairs: true },
   固まりの数を残りの数と比べない: { comparesGroupsWithRemaining: false },
+} as const satisfies Record<string, LightsOffReadingStyle>;
+
+/** 手がかりの使い方が違う人。同じ問題を、深さと重さがどれだけ違う読みで解くかを比べる。 */
+const readers = {
+  点いているマスだけを使う人: { usesUnlitCells: false },
+  難易度を決める読み方の人: {},
+  押さないマスを覚えておく人: { remembersRefuted: true },
+  固まりを減らさない押しも除く人: {
+    remembersRefuted: true,
+    excludesIdlePresses: true,
+  },
 } as const satisfies Record<string, LightsOffReadingStyle>;
 
 const shortcutReader = "手順で消えない問題しか出ないと気づいた人";
@@ -75,6 +88,8 @@ type AnalyzedProblem = Job & {
   holeCount: number;
   /** 読み方ごとの、分類し直した結果。 */
   levelByStyle: Record<string, string>;
+  /** 人ごとの、段ごとの深さと重さ。読み切れなければ `null`。 */
+  stepsByReader: Record<string, { depth: number; cost: number }[] | null>;
   isSameInEveryDirection: boolean;
   shortcutTotalCost: number | null;
   plays: Play[];
@@ -137,7 +152,7 @@ function listShortcutClues(
     : procedures.map(({ skippedCells }) => skippedCells);
 }
 
-/** 読みの深さ・固まりとの差・入口・深い読みの回数で決まるレベル。 */
+/** 読みの深さ・固まりとの差・入口・段の数え方で決まるレベル。 */
 function matchesReading(
   features: LightsOffDifficultyFeatures,
   difficulty: DifficultyLevel,
@@ -148,7 +163,8 @@ function matchesReading(
       "readingDepth",
       "hiddenPressCount",
       "entryCount",
-      "deepStepCount",
+      "unlitStepCount",
+      "stopCount",
       "heaviestStepCost",
     ] as const
   ).every((key) => isInNumericRange(features[key], combination[key]));
@@ -180,6 +196,18 @@ function analyzeProblem({ difficulty, entry }: Job): AnalyzedProblem {
   const initialLights = toCellSet(
     listFlaggedLightsOffCells(problem.initialLights),
   );
+  const stepsByReader = Object.fromEntries(
+    Object.entries(readers).map(([name, style]) => {
+      const { solved, steps } = createLightsOffReader(board, style).trace(
+        initialLights,
+        minimumPressCount,
+      );
+      return [
+        name,
+        solved ? steps.map(({ depth, cost }) => ({ depth, cost })) : null,
+      ];
+    }),
+  );
   const plays = lightsOffNaivePolicies.flatMap((policy) =>
     Array.from({ length: triesPerPolicy }, (_, attempt): Play => {
       const play = playLightsOffNaively(policy, {
@@ -205,6 +233,7 @@ function analyzeProblem({ difficulty, entry }: Job): AnalyzedProblem {
     pressCount: minimumPressCount,
     holeCount: problem.board.size ** 2 - countCells(board.pressableCells),
     levelByStyle,
+    stepsByReader,
     isSameInEveryDirection: [turned, turnProblem(problem, true)].every(
       (other) => describeLevel(other) === difficulty,
     ),
@@ -250,6 +279,43 @@ function printStyleTable(problems: readonly AnalyzedProblem[]): void {
   console.log(
     `- 盤を回す・裏返すとレベルが変わる問題: ${problems.filter(({ isSameInEveryDirection }) => !isSameInEveryDirection).length}`,
   );
+}
+
+function printReaderTable(problems: readonly AnalyzedProblem[]): void {
+  console.log(
+    "\n## 手がかりの使い方が違う人の読み（A3・B3。深さは問題の数、ほかは10/50/90）",
+  );
+  console.log("| 人 | L | 深さ | 2手先以上の段の数 | 重さ | 合計 |");
+  console.log("|---|---|---|---|---|---|");
+  for (const reader of Object.keys(readers)) {
+    for (const { id } of difficultyLevels) {
+      const traces = problems
+        .filter(({ difficulty }) => difficulty === id)
+        .map(({ stepsByReader }) => stepsByReader[reader] ?? null);
+      const solved = traces.filter((steps) => steps !== null);
+      const depths = countOccurrences(
+        traces.map((steps) =>
+          steps === null
+            ? "読み切れない"
+            : `${Math.max(...steps.map(({ depth }) => depth))}手先`,
+        ),
+      )
+        .map(([depth, count]) => `${depth} ${count}`)
+        .join("、");
+      const deepStepCounts = solved.map(
+        (steps) => steps.filter(({ depth }) => depth >= 2).length,
+      );
+      const heaviestCosts = solved.map((steps) =>
+        Math.max(...steps.map(({ cost }) => cost)),
+      );
+      const totalCosts = solved.map((steps) =>
+        steps.reduce((sum, { cost }) => sum + cost, 0),
+      );
+      console.log(
+        `| ${reader} | ${id} | ${depths} | ${[deepStepCounts, heaviestCosts, totalCosts].map((values) => (values.length > 0 ? describeDistribution(values) : "-")).join(" | ")} |`,
+      );
+    }
+  }
 }
 
 function printShortcutTable(problems: readonly AnalyzedProblem[]): void {
@@ -319,6 +385,7 @@ async function analyzePool(): Promise<void> {
     options.readPositiveInteger("jobs", 4),
   );
   printStyleTable(problems);
+  printReaderTable(problems);
   printShortcutTable(problems);
   printNaiveTable(problems);
 }

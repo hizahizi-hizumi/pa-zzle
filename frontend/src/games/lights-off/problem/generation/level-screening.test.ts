@@ -1,39 +1,93 @@
-import { parseDifficultyLevel } from "@/games/difficulty";
+import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
+import {
+  assessLightsOffDifficulty,
+  type LightsOffDifficulty,
+  lightsOffLevelCombinations,
+  lightsOffPooledTotalCosts,
+} from "@/games/lights-off/difficulty";
+import { analyzeLightsOffDifficulty } from "@/games/lights-off/problem/difficulty-analysis";
 import { toCellSet } from "@/games/lights-off/problem/generation/cell-set";
 import { screenLightsOffCandidate } from "@/games/lights-off/problem/generation/level-screening";
 import { createLightsOffReadingBoard } from "@/games/lights-off/problem/generation/reading-board";
-import reference from "@/games/lights-off/problem/generation/supply-reference.json";
+import reference from "@/games/lights-off/problem/generation/reading-reference.json";
 import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
-import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
+import {
+  createEmptyLightsOffCellFlags,
+  listFlaggedLightsOffCells,
+} from "@/games/lights-off/puzzle/board";
+import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 
-// 期待値は導入調査の調査コードが書き出した値（supply-reference.json の source）。
-const screenings = reference.screenings.map(({ level, solution }) => {
+const problems = reference.cases.map(({ solution }) => {
   const { board, flags } = decodeLightsOffSolution(solution);
-  return screenLightsOffCandidate(
-    parseDifficultyLevel(String(level))!,
-    createLightsOffReadingBoard(board),
-    toCellSet(listFlaggedLightsOffCells(flags)),
-  );
+  return {
+    solution,
+    scale: {
+      size: board.size,
+      holeCount: board.holeCellIndices.length,
+      minimumPressCount: listFlaggedLightsOffCells(flags).length,
+    },
+    readingBoard: createLightsOffReadingBoard(board),
+    pressedCells: toCellSet(listFlaggedLightsOffCells(flags)),
+    assessment: assessLightsOffDifficulty(
+      analyzeLightsOffDifficulty({
+        board,
+        initialLights: applyLightsOffPresses(
+          board,
+          createEmptyLightsOffCellFlags(board),
+          flags,
+        ),
+      }),
+    ),
+  };
 });
 
-describe("screenLightsOffCandidate", () => {
-  test("調査の候補の全部で、採るかと、採らない理由と、読む量が一致すること", () => {
-    const decisions = screenings.map((screening) => {
-      if (screening.status === "rejected") {
-        return { reason: screening.reason };
-      }
-      const { stepCount, heaviestStepCost, totalCost } = screening.workload;
-      return {
-        reason: null,
-        workload: [stepCount, heaviestStepCost, totalCost],
-      };
-    });
+/** 盤の大きさ・穴の数・押す数が、レベルの範囲にある問題。 */
+function listProblemsInScale(difficulty: LightsOffDifficulty) {
+  const combination = lightsOffLevelCombinations[difficulty];
+  return problems.filter(({ scale }) =>
+    (["size", "holeCount", "minimumPressCount"] as const).every((key) =>
+      isInNumericRange(scale[key], combination[key]),
+    ),
+  );
+}
 
-    expect(decisions).toEqual(
-      reference.screenings.map(({ reason, workload }) => ({
-        reason,
-        ...(workload ? { workload } : {}),
-      })),
-    );
-  });
+describe("screenLightsOffCandidate", () => {
+  test.each(difficultyLevels)(
+    "レベル$id で採るのは、分析して分類するとそのレベルになり、合計が採る範囲に入る問題だけであること",
+    ({ id }) => {
+      const accepted = listProblemsInScale(id).flatMap(
+        ({ solution, readingBoard, pressedCells }) => {
+          const screening = screenLightsOffCandidate(
+            id,
+            readingBoard,
+            pressedCells,
+          );
+          return screening.status === "accepted"
+            ? [{ solution, workload: screening.workload }]
+            : [];
+        },
+      );
+
+      expect(accepted.length).toBeGreaterThan(0);
+      expect(accepted).toEqual(
+        problems.flatMap(({ solution, assessment }) => {
+          if (
+            assessment.status !== "classified" ||
+            assessment.difficulty !== id ||
+            !isInNumericRange(
+              assessment.features.totalCost,
+              lightsOffPooledTotalCosts[id],
+            )
+          ) {
+            return [];
+          }
+          const { stepCount, heaviestStepCost, totalCost } =
+            assessment.features;
+          return [
+            { solution, workload: { stepCount, heaviestStepCost, totalCost } },
+          ];
+        }),
+      );
+    },
+  );
 });

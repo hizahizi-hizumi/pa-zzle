@@ -7,6 +7,8 @@ import {
 } from "@/games/lights-off/problem/generation/cell-set";
 import {
   createLightsOffReader,
+  LIGHTS_OFF_DEEPEST_READING,
+  type LightsOffReadingStep,
   type LightsOffReadingStyle,
   type LightsOffReadingTrace,
 } from "@/games/lights-off/problem/generation/human-solver";
@@ -41,18 +43,36 @@ export type LightsOffShapeFeatures = {
   overlappedFootprintCount: number;
 };
 
+/** 手が止まる所とみなす、1段の重さの下限。これより軽い段は、2手先を読んでも1か所か2か所を確かめるだけで決まる。 */
+const HEAVY_STOP_COST = 6;
+
 /**
  * 読むモデルが解いた道筋。
  * - `readingDepth`: いちばん深い読み。頭の中で続けて押すマスの数。
- * - `deepStepCount`: 2手先以上を読まないと進めない段の数。
+ * - `unlitStepCount`: 消えているマスを手がかりに使わないと、その深さでは押すマスが決まらない段の数。
+ * - `stopCount`: 2手先以上を読み、`HEAVY_STOP_COST` 以上を確かめないと進めない段の数。
  * - `entryCount`: 最初に、1手先の読みで決まるマスの数。0 なら1か所目から止まる。
  * - `hiddenPressCount`: 最少の数と、始めに見えている離れた明かりの組の数との差。
  */
 export type LightsOffReadingFeatures = LightsOffReadingWorkload & {
   readingDepth: number;
-  deepStepCount: number;
+  unlitStepCount: number;
+  stopCount: number;
   entryCount: number;
   hiddenPressCount: number;
+};
+
+/**
+ * 違う読み方をする人が解いた道筋。
+ * - `litOnlyReadingDepth`: 点いているマスだけを手がかりに使う人の、いちばん深い読み。
+ *   人が追える深さで読み切れなければ、その深さより1つ大きい値。
+ * - `rememberingReadingDepth`: 押さないと分かったマスを覚えておける人の、いちばん深い読み。
+ * - `rememberingStopCount`: その人が、2手先以上を読まないと進めない段の数。
+ */
+export type LightsOffOtherReaderFeatures = {
+  litOnlyReadingDepth: number;
+  rememberingReadingDepth: number;
+  rememberingStopCount: number;
 };
 
 /**
@@ -68,11 +88,12 @@ export type LightsOffShortcutFeatures = {
 
 export type LightsOffDifficultyFeatures = LightsOffShapeFeatures &
   LightsOffReadingFeatures &
+  LightsOffOtherReaderFeatures &
   LightsOffShortcutFeatures;
 
 /**
  * - `invalid`: 消せない明かり。
- * - `unsupported`: 消せるが、読むモデルの読みでは押すマスが決まらない。最少の消し方が2通り以上ある問題を含む。
+ * - `unsupported`: 消せるが、人が追える深さの読みでは押すマスが決まらない。最少の消し方が2通り以上ある問題を含む。
  */
 export type LightsOffDifficultyAnalysis =
   | { status: "invalid" }
@@ -104,6 +125,10 @@ export function measureLightsOffShape(
   };
 }
 
+function getReadingDepth(steps: readonly LightsOffReadingStep[]): number {
+  return Math.max(...steps.map(({ depth }) => depth));
+}
+
 export function summarizeLightsOffReading(
   { steps }: LightsOffReadingTrace,
   hiddenPressCount: number,
@@ -111,15 +136,37 @@ export function summarizeLightsOffReading(
   const [firstStep] = steps;
   const costs = steps.map(({ cost }) => cost);
   return {
-    readingDepth: Math.max(...steps.map(({ depth }) => depth)),
+    readingDepth: getReadingDepth(steps),
     stepCount: steps.length,
-    deepStepCount: steps.filter(({ depth }) => depth >= 2).length,
+    unlitStepCount: steps.filter(({ needsUnlitCells }) => needsUnlitCells)
+      .length,
+    stopCount: steps.filter(
+      ({ depth, cost }) => depth >= 2 && cost >= HEAVY_STOP_COST,
+    ).length,
     heaviestStepCost: Math.max(...costs),
     totalCost: costs.reduce((sum, cost) => sum + cost, 0),
     entryCount: firstStep?.depth === 1 ? firstStep.pressedCells.length : 0,
     hiddenPressCount,
   };
 }
+
+export function summarizeRememberingReading({
+  steps,
+}: LightsOffReadingTrace): Pick<
+  LightsOffOtherReaderFeatures,
+  "rememberingReadingDepth" | "rememberingStopCount"
+> {
+  return {
+    rememberingReadingDepth: getReadingDepth(steps),
+    rememberingStopCount: steps.filter(({ depth }) => depth >= 2).length,
+  };
+}
+
+/** 難易度を決める読み方のほかに、レベルに当てはまるかを見る読み方。 */
+export const lightsOffOtherReadingStyles = {
+  litOnly: { usesUnlitCells: false },
+  remembering: { remembersRefuted: true },
+} as const satisfies Record<string, LightsOffReadingStyle>;
 
 export function measureLightsOffStraightSolveChance(
   board: LightsOffReadingBoard,
@@ -133,7 +180,7 @@ export function measureLightsOffStraightSolveChance(
   );
 }
 
-/** `style` を変えると、同じ問題を、違う読み方をする人が読んだときの特徴になる。 */
+/** `style` を渡すと、同じ問題を、その読み方をする人が読んだときの特徴になる。 */
 export function analyzeLightsOffDifficulty(
   { board, initialLights }: LightsOffProblem,
   style?: LightsOffReadingStyle,
@@ -154,7 +201,17 @@ export function analyzeLightsOffDifficulty(
   }
   const reader = createLightsOffReader(readingBoard, style);
   const trace = reader.trace(lights, minimumPressCount);
-  if (!trace.solved) {
+
+  function readAs(otherStyle: LightsOffReadingStyle): LightsOffReadingTrace {
+    return createLightsOffReader(readingBoard, {
+      ...style,
+      ...otherStyle,
+    }).trace(lights, minimumPressCount);
+  }
+
+  const rememberingTrace = readAs(lightsOffOtherReadingStyles.remembering);
+  const litOnlyTrace = readAs(lightsOffOtherReadingStyles.litOnly);
+  if (!trace.solved || !rememberingTrace.solved) {
     return { status: "unsupported" };
   }
   const procedures = listLightsOffProcedures(readingBoard);
@@ -166,6 +223,10 @@ export function analyzeLightsOffDifficulty(
         trace,
         minimumPressCount - reader.countLightGroups(lights),
       ),
+      ...summarizeRememberingReading(rememberingTrace),
+      litOnlyReadingDepth: litOnlyTrace.solved
+        ? getReadingDepth(litOnlyTrace.steps)
+        : LIGHTS_OFF_DEEPEST_READING + 1,
       firstPassDirectionCount: countDirectionsClearedInFirstPass(
         procedures,
         solutions,

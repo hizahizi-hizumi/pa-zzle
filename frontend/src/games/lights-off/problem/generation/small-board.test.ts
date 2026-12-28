@@ -1,10 +1,10 @@
 import { countCells } from "@/games/lights-off/problem/generation/cell-set";
+import reference from "@/games/lights-off/problem/generation/reading-reference.json";
 import {
   listLightsOffSmallBoardProblems,
   pickLightsOffSmallBoardProblems,
   turnLightsOffSolutionsApart,
 } from "@/games/lights-off/problem/generation/small-board";
-import reference from "@/games/lights-off/problem/generation/supply-reference.json";
 import {
   getOrientationKey,
   lightsOffCloseness,
@@ -34,10 +34,10 @@ function countByPressCount(
 }
 
 describe("listLightsOffSmallBoardProblems", () => {
-  test("調査で数え上げたレベル1の問題の数と、押す数ごとに一致すること", () => {
+  test("別に作ったモデルで数え上げたレベル1の問題の数と、押す数ごとに一致すること", () => {
     const counts = countByPressCount(problems);
 
-    expect(counts).toEqual(reference.smallBoards.L1);
+    expect(counts).toEqual(reference.levelOneCounts);
   });
 });
 

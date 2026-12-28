@@ -1,17 +1,14 @@
+import { toCellSet } from "@/games/lights-off/problem/generation/cell-set";
 import {
-  type CellSet,
-  toCellSet,
-} from "@/games/lights-off/problem/generation/cell-set";
-import reference from "@/games/lights-off/problem/generation/difficulty-reference.json";
-import {
-  createLightGroupCounter,
   createLightsOffReader,
   type LightsOffReadingStyle,
+  type LightsOffReadingTrace,
 } from "@/games/lights-off/problem/generation/human-solver";
 import {
   createLightsOffReadingBoard,
   getLightsMadeByPresses,
 } from "@/games/lights-off/problem/generation/reading-board";
+import reference from "@/games/lights-off/problem/generation/reading-reference.json";
 import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 
@@ -26,33 +23,52 @@ function readProblem(encodedSolution: string, style?: LightsOffReadingStyle) {
   return { trace, pressedCells };
 }
 
-// 期待値は導入調査の調査コードが書き出した値（difficulty-reference.json の source）。
-const representatives = [1, 2, 3, 4, 5].map(
-  (level) =>
-    reference.cases.find((entry) => entry.level === level && entry.picked)!,
-);
-
-describe("createLightsOffReader", () => {
-  test("調査の各レベルの問題で、段ごとの深さ・重さ・押すマスが一致すること", () => {
-    const steps = representatives.map(({ solution }) =>
-      readProblem(solution).trace.steps.map(({ depth, cost, pressedCells }) => [
+/** 読み切れなければ `null`。 */
+function summarizeSteps({ solved, steps }: LightsOffReadingTrace) {
+  return solved
+    ? steps.map(({ depth, cost, needsUnlitCells, pressedCells }) => [
         depth,
         cost,
+        needsUnlitCells,
         pressedCells,
-      ]),
-    );
+      ])
+    : null;
+}
 
-    expect(steps).toEqual(representatives.map((entry) => entry.steps));
-  });
+describe("createLightsOffReader", () => {
+  // 期待値は、別の書き方の小さなモデル（reading-reference.json の source）が書き出した値。
+  const readers = [
+    ["難易度を決める読み方", "default", {}],
+    ["点いているマスだけを使う読み方", "litOnly", { usesUnlitCells: false }],
+    ["押さないマスを覚える読み方", "remembering", { remembersRefuted: true }],
+  ] as const satisfies readonly (readonly [
+    string,
+    string,
+    LightsOffReadingStyle,
+  ])[];
+
+  test.each(readers)(
+    "%sで、段ごとの深さ・重さ・消えているマスが要るか・押すマスが、別に作ったモデルと一致すること",
+    (_, name, style) => {
+      const steps = reference.cases.map(({ solution }) =>
+        summarizeSteps(readProblem(solution, style).trace),
+      );
+
+      expect(steps).toEqual(reference.cases.map((entry) => entry[name]));
+    },
+  );
 
   const styles = [
     ["1か所ずつ押して読み直しても", { pressesOneByOne: true }],
-    ["無理と分かったマスを覚えておいても", { remembersRefuted: true }],
     ["2か所の跡も見分けても", { recognizesPairs: true }],
+    [
+      "減らない押しを除いても",
+      { remembersRefuted: true, excludesIdlePresses: true },
+    ],
   ] as const satisfies readonly (readonly [string, LightsOffReadingStyle])[];
 
   test.each(styles)("%s、答えのマスだけを押すと決めること", (_, style) => {
-    const read = representatives.map(({ solution }) =>
+    const read = reference.cases.map(({ solution }) =>
       readProblem(solution, style),
     );
 
@@ -65,37 +81,33 @@ describe("createLightsOffReader", () => {
     expect(decidedCells).toEqual(read.map(({ pressedCells }) => pressedCells));
   });
 
-  test("少なくとも1つは押すと知っている集まりがあると、読みが軽くなること", () => {
-    const { solution, features } = representatives.at(-1)!;
-    const { trace, pressedCells } = readProblem(solution, {
-      pressedAtLeastOnce: [
-        toCellSet(
-          listFlaggedLightsOffCells(
-            decodeLightsOffSolution(solution).flags,
-          ).slice(0, 1),
+  describe("点いているマスの候補が2つ残り、隣の消えているマスで絞れる盤の場合", () => {
+    // 左上の角は消えていて、その3つの候補のうち2つを押さないと分かれば、残りの1つも押さない。
+    const solution = "---#--/---#-#/--##--/-----#/------/#-----";
+
+    test("消えているマスを使う人は1手先で、使わない人は2手先で解くこと", () => {
+      const depths = [{}, { usesUnlitCells: false }].map((style) =>
+        Math.max(
+          ...readProblem(solution, style).trace.steps.map(({ depth }) => depth),
         ),
-      ],
+      );
+
+      expect(depths).toEqual([1, 2]);
     });
-
-    const totalCost = trace.steps.reduce((sum, { cost }) => sum + cost, 0);
-
-    expect(totalCost).toBeLessThan(features!.totalCost);
-    expect(trace.steps[0]?.pressedCells).toContain(pressedCells[0]);
   });
-});
 
-describe("createLightGroupCounter", () => {
-  const board = createLightsOffReadingBoard({ size: 5, holeCellIndices: [] });
-  const cases: readonly (readonly [string, CellSet, number])[] = [
-    ["明かりが無ければ0", 0n, 0],
-    ["1回の押しで一緒に消せる2つは1", toCellSet([0, 2]), 1],
-    ["離れた2つは2", toCellSet([0, 3]), 2],
-    ["四隅と真ん中は5", toCellSet([0, 4, 12, 20, 24]), 5],
-  ];
+  test("少なくとも1つは押すと知っている集まりがあると、読みが軽くなること", () => {
+    const { solution } = reference.cases.find(
+      (entry) => entry.default?.[0]?.[0] === 2,
+    )!;
+    const [pressedCell] = readProblem(solution).pressedCells;
 
-  test.each(cases)("%sと数えること", (_, lights, expected) => {
-    const groupCount = createLightGroupCounter(board)(lights);
+    const [plainStep, informedStep] = [[], [toCellSet([pressedCell!])]].map(
+      (pressedAtLeastOnce) =>
+        readProblem(solution, { pressedAtLeastOnce }).trace.steps[0]!,
+    );
 
-    expect(groupCount).toBe(expected);
+    expect(informedStep!.cost).toBeLessThan(plainStep!.cost);
+    expect(informedStep!.pressedCells).toContain(pressedCell);
   });
 });

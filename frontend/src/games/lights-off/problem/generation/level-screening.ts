@@ -5,15 +5,20 @@ import {
   lightsOffPooledTotalCosts,
 } from "@/games/lights-off/difficulty";
 import {
+  lightsOffOtherReadingStyles,
   measureLightsOffShape,
   measureLightsOffStraightSolveChance,
   summarizeLightsOffReading,
+  summarizeRememberingReading,
 } from "@/games/lights-off/problem/difficulty-analysis";
 import {
   type CellSet,
   countCells,
 } from "@/games/lights-off/problem/generation/cell-set";
-import { createLightsOffReader } from "@/games/lights-off/problem/generation/human-solver";
+import {
+  createLightsOffReader,
+  LIGHTS_OFF_DEEPEST_READING,
+} from "@/games/lights-off/problem/generation/human-solver";
 import {
   countDirectionsClearedByMemorizedProcedure,
   countDirectionsClearedInFirstPass,
@@ -41,6 +46,7 @@ export type LightsOffScreeningRejection =
   | "entry"
   | "too-deep"
   | "too-shallow"
+  | "step-counts"
   | "heavy-step"
   | "total-cost"
   | "straight-solvable";
@@ -141,6 +147,44 @@ export function screenLightsOffCandidate(
   ) {
     return reject("entry");
   }
+  const rememberingReader = createLightsOffReader(
+    board,
+    lightsOffOtherReadingStyles.remembering,
+  );
+  const { minimum: shallowestRemembering, maximum: deepestRemembering } =
+    combination.rememberingReadingDepth;
+  // 浅い読みほど軽いので、下のレベルの読みで解ける問題を先に除く。
+  if (
+    shallowestRemembering > 1 &&
+    rememberingReader.trace(lights, pressCount, shallowestRemembering - 1)
+      .solved
+  ) {
+    return reject("too-shallow");
+  }
+  if (
+    !isInNumericRange(
+      measureLightsOffStraightSolveChance(board, lights, pressCount),
+      combination.straightSolveChance,
+    )
+  ) {
+    return reject("straight-solvable");
+  }
+  const rememberingTrace = rememberingReader.trace(
+    lights,
+    pressCount,
+    deepestRemembering,
+  );
+  if (!rememberingTrace.solved) {
+    return reject("too-deep");
+  }
+  if (
+    !isInNumericRange(
+      summarizeRememberingReading(rememberingTrace).rememberingStopCount,
+      combination.rememberingStopCount,
+    )
+  ) {
+    return reject("step-counts");
+  }
   const trace = reader.trace(
     lights,
     pressCount,
@@ -150,11 +194,14 @@ export function screenLightsOffCandidate(
     return reject("too-deep");
   }
   const reading = summarizeLightsOffReading(trace, hiddenPressCount);
-  if (
-    !isInNumericRange(reading.readingDepth, combination.readingDepth) ||
-    !isInNumericRange(reading.deepStepCount, combination.deepStepCount)
-  ) {
+  if (!isInNumericRange(reading.readingDepth, combination.readingDepth)) {
     return reject("too-shallow");
+  }
+  if (
+    !isInNumericRange(reading.unlitStepCount, combination.unlitStepCount) ||
+    !isInNumericRange(reading.stopCount, combination.stopCount)
+  ) {
+    return reject("step-counts");
   }
   if (
     !isInNumericRange(reading.heaviestStepCost, combination.heaviestStepCost)
@@ -166,13 +213,23 @@ export function screenLightsOffCandidate(
   ) {
     return reject("total-cost");
   }
+  const { minimum: shallowestLitOnly, maximum: deepestLitOnly } =
+    combination.litOnlyReadingDepth;
+  const litOnlyReader = createLightsOffReader(
+    board,
+    lightsOffOtherReadingStyles.litOnly,
+  );
   if (
-    !isInNumericRange(
-      measureLightsOffStraightSolveChance(board, lights, pressCount),
-      combination.straightSolveChance,
-    )
+    shallowestLitOnly > 1 &&
+    litOnlyReader.trace(lights, pressCount, shallowestLitOnly - 1).solved
   ) {
-    return reject("straight-solvable");
+    return reject("too-shallow");
+  }
+  if (
+    deepestLitOnly <= LIGHTS_OFF_DEEPEST_READING &&
+    !litOnlyReader.trace(lights, pressCount, deepestLitOnly).solved
+  ) {
+    return reject("too-deep");
   }
   const { stepCount, heaviestStepCost, totalCost } = reading;
   return {

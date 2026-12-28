@@ -32,24 +32,36 @@ export const LIGHTS_OFF_LAYOUT_USE_LIMIT = 8;
 const SIMILAR_PROBLEM_GAP = 20;
 const SAME_LAYOUT_GAP = 10;
 
-/** 作っても、そのレベルに当たる候補がほとんど出ない組。 */
+/** 作っても、そのレベルに当たる候補がほとんど出ない、盤の大きさと押す数の組。 */
 const rareGroups: Partial<
-  Record<LightsOffDifficulty, { size: number; pressCounts: readonly number[] }>
+  Record<
+    LightsOffDifficulty,
+    readonly { size: number; pressCounts: readonly number[] }[]
+  >
 > = {
-  "2": { size: 5, pressCounts: [7] },
-  "3": { size: 6, pressCounts: [9] },
-  "4": { size: 6, pressCounts: [9, 10] },
-  "5": { size: 6, pressCounts: [10, 11] },
+  "2": [{ size: 5, pressCounts: [7] }],
+  "3": [{ size: 6, pressCounts: [9] }],
+  "4": [
+    { size: 6, pressCounts: [10] },
+    { size: 7, pressCounts: [7, 8] },
+  ],
+  "5": [
+    { size: 6, pressCounts: [10, 11] },
+    { size: 7, pressCounts: [7, 8] },
+  ],
 };
 
 /** 問題集を割り当てる、盤の大きさ・穴の数・押す数の組。 */
 export function listLightsOffPoolGroups(
   difficulty: LightsOffDifficulty,
 ): LightsOffGenerationConditions[] {
-  const rare = rareGroups[difficulty];
+  const rare = rareGroups[difficulty] ?? [];
   return listLightsOffGenerationConditions(difficulty).filter(
     ({ size, pressCount }) =>
-      size !== rare?.size || !rare.pressCounts.includes(pressCount),
+      !rare.some(
+        (group) =>
+          group.size === size && group.pressCounts.includes(pressCount),
+      ),
   );
 }
 

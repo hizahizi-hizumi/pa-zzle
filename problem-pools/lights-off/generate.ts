@@ -79,7 +79,7 @@ import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
 /** 1つの組で調べる候補の上限。時間で打ち切ると、機械の速さで問題集が変わるので、候補の数で止める。 */
-const candidatesPerGroup = 6000;
+const candidatesPerGroup = 24_000;
 /** 1つのワーカーに渡す候補の数。 */
 const candidatesPerBlock = 120;
 
@@ -611,7 +611,11 @@ const featureLabels = {
   heaviestStepCost: "重さ",
   totalCost: "合計",
   readingDepth: "深さ",
-  deepStepCount: "深い読み",
+  stopCount: "止まる段",
+  unlitStepCount: "消灯の段",
+  litOnlyReadingDepth: "点灯だけの深さ",
+  rememberingReadingDepth: "覚える人の深さ",
+  rememberingStopCount: "覚える人の止まる段",
   hiddenPressCount: "固まりとの差",
   entryCount: "入口",
   minimumPressCount: "押す数",
@@ -657,7 +661,7 @@ function printCorrelations(problems: readonly VerifiedProblem[]): void {
     ["heaviestStepCost", "minimumPressCount"],
     ["totalCost", "minimumPressCount"],
     ["heaviestStepCost", "hiddenPressCount"],
-    ["heaviestStepCost", "deepStepCount"],
+    ["heaviestStepCost", "stopCount"],
     ["totalCost", "lightCount"],
   ] as const;
   console.log("\n## レベルの中の順位相関（A5・B4）");
