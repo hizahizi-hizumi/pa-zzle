@@ -7,6 +7,7 @@ import {
   analyzeLightsOffDifficulty,
   type LightsOffDifficultyFeatures,
 } from "@/games/lights-off/problem/difficulty-analysis";
+import { toCellSet } from "@/games/lights-off/problem/generation/cell-set";
 import type { LightsOffReadingStep } from "@/games/lights-off/problem/generation/human-solver";
 import {
   areLightsOffProblemsTooClose,
@@ -14,15 +15,13 @@ import {
   createLightsOffPoolCandidate,
   pickLightsOffPoolCandidates,
 } from "@/games/lights-off/problem/generation/pool-rules";
-import { chaseLightsOffRows } from "@/games/lights-off/problem/generation/row-chase";
+import { listRowChaseClears } from "@/games/lights-off/problem/generation/row-chase";
 import {
   generateLightsOffCandidate,
-  listLightsOffGenerationConditions,
+  type LightsOffCandidateGroup,
+  listLightsOffCandidateGroups,
 } from "@/games/lights-off/problem/generator";
-import {
-  LIGHTS_OFF_GENERATOR_VERSION,
-  type LightsOffGenerationConditions,
-} from "@/games/lights-off/problem/problem";
+import { LIGHTS_OFF_GENERATOR_VERSION } from "@/games/lights-off/problem/problem";
 import {
   decodeLightsOffSolution,
   encodeLightsOffSolution,
@@ -33,7 +32,6 @@ import {
 } from "@/games/lights-off/problem/problem-pool";
 import { selectLightsOffProblemById } from "@/games/lights-off/problem-selection";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
-import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
 import { countOccurrences } from "../toolkit/counts";
 import { readToolOptions } from "../toolkit/options";
 import { formatPoolJson } from "../toolkit/pool-json";
@@ -45,7 +43,7 @@ import {
 import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
-const defaultCandidatesPerGroup = 60_000;
+const defaultCandidatesPerGroup = 100_000;
 /** 1つの仕事で調べる候補の数。 */
 const candidatesPerBlock = 400;
 
@@ -53,13 +51,13 @@ const usage = `Usage: bun run --cwd problem-pools generate lights-off [options]
 
 盤の大きさと押す数の組ごとに、候補を番号の順に作ってレベルを調べ、レベルごとに組から1問ずつ順に採る。
 同じレベルの問題と、回転・裏返しで重ねて、答えが同じか、押すマスが1つ多いか少ないか、1つが隣へずれただけの候補は除く。
-点いている明かりのすぐ下を上の段から1回追うだけで消える候補は、消えない向きへ回すか裏返す。どの向きでも消える候補は除く。
+端の段から1段ずつ追うだけで消える候補は除く。レベル1は、上の段から追って消える候補だけを、消えない向きへ回すか裏返す。
 
 Options:
   --per-level <n>    レベルごとの問題数の上限 (default: ${defaultPerLevel})
   --candidates <n>   1つの組で調べる候補の数 (default: ${defaultCandidatesPerGroup})
   --jobs <n>         並列ワーカー数 (default: 4)
-  --verify           生成せず、同梱の問題集の全問を、盤だけから解き直して最短の手数・レベル・読む量と、上の段から追うだけでは消えないことを確かめ、似た問題を数え直し、
+  --verify           生成せず、同梱の問題集の全問を、盤だけから解き直して最短の手数・レベル・読む量と、端の段から追うだけでは消えないことを確かめ、似た問題を数え直し、
                      分布・代表の問題・JSON の大きさ・選択時間を出す`;
 
 const options = readToolOptions(usage, {
@@ -79,7 +77,7 @@ function scanBlock({
   firstIndex,
   count,
 }: {
-  group: LightsOffGenerationConditions;
+  group: LightsOffCandidateGroup;
   firstIndex: number;
   count: number;
 }): (Hit | string)[] {
@@ -123,6 +121,10 @@ function verifyEntry({ difficulty, entry }: Hit): {
     return { failures: [`${label}: ${assessment.status}`], problem: null };
   }
   const { features, steps, solution } = analysis;
+  const clears = listRowChaseClears(
+    problem.board.size,
+    toCellSet(listFlaggedLightsOffCells(problem.initialLights)),
+  );
   const failures = [
     assessment.difficulty !== difficulty &&
       `${label}: レベルが ${assessment.difficulty}`,
@@ -134,9 +136,8 @@ function verifyEntry({ difficulty, entry }: Hit): {
       `${label}: 最短の手数が ${features.minimumPressCount}`,
     features.checkedCellCount !== checkedCellCount &&
       `${label}: 読む量が ${features.checkedCellCount}`,
-    areAllLightsOff(
-      chaseLightsOffRows(problem.board, problem.initialLights).lights,
-    ) && `${label}: 上の段から1回追うだけで消える`,
+    (difficulty === "1" ? clears.slice(0, 1) : clears).includes(true) &&
+      `${label}: 端の段から1回追うだけで消える`,
   ].filter((failure) => failure !== false);
   return { failures, problem: { difficulty, entry, features, steps } };
 }
@@ -144,10 +145,11 @@ function verifyEntry({ difficulty, entry }: Hit): {
 const workers = defineWorkers(import.meta.url, { scanBlock, verifyEntry });
 
 function getGroupKey({
+  spread,
   size,
   pressCount,
-}: LightsOffGenerationConditions): string {
-  return `${size}-${pressCount}`;
+}: LightsOffCandidateGroup): string {
+  return `${spread} ${size}-${pressCount}`;
 }
 
 async function scanGroups(): Promise<Map<string, (Hit | string)[]>> {
@@ -157,7 +159,7 @@ async function scanGroups(): Promise<Map<string, (Hit | string)[]>> {
   );
   const groups = new Map(
     difficultyLevels
-      .flatMap(({ id }) => listLightsOffGenerationConditions(id))
+      .flatMap(({ id }) => listLightsOffCandidateGroups(id))
       .map((group) => [getGroupKey(group), group]),
   );
   const jobs = [...groups].flatMap(([key, group]) =>
@@ -204,7 +206,7 @@ async function generatePool(): Promise<void> {
   function createLevel(
     difficulty: DifficultyLevel,
   ): LightsOffProblemPoolEntry[] {
-    const groups = listLightsOffGenerationConditions(difficulty).map((group) =>
+    const groups = listLightsOffCandidateGroups(difficulty).map((group) =>
       resultsByGroup
         .get(getGroupKey(group))!
         .flatMap((result) =>
