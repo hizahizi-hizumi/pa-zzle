@@ -21,8 +21,9 @@ describe("LightsOffClearAnimation", () => {
   function renderAnimation(active: boolean) {
     render(
       <LightsOffClearAnimation active={active} onComplete={onComplete}>
-        <span data-clear-glow="" data-clear-distance={0} />
-        <span data-clear-glow="" data-clear-distance={2} />
+        <span data-moonlight="" />
+        <span data-gleam-ms={200} />
+        <span data-gleam-ms={500} />
       </LightsOffClearAnimation>,
     );
   }
@@ -40,18 +41,18 @@ describe("LightsOffClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("最後に押したマスから遠いマスほど、遅れて光らせること", () => {
+  test("月明かりの帯を通し、点を、帯が通る順に光らせること", () => {
     renderAnimation(true);
 
-    const [near, far] = animate.mock.calls.map(
-      ([, timing]) => (timing as KeyframeAnimationOptions).delay as number,
+    const [sweep = 0, near = 0, far = 0] = animate.mock.calls.map(
+      ([, timing]) => Number((timing as KeyframeAnimationOptions).delay),
     );
 
-    expect(near).toBe(0);
-    expect(far).toBeGreaterThan(0);
+    expect(near - sweep).toBe(200);
+    expect(far - sweep).toBe(500);
   });
 
-  test("完成していなければ、光らせず完了も知らせないこと", () => {
+  test("完成していなければ、動かさず完了も知らせないこと", () => {
     renderAnimation(false);
 
     const animated = animate.mock.calls.length;
@@ -69,7 +70,7 @@ describe("LightsOffClearAnimation", () => {
       renderAnimation(true);
     });
 
-    test("光らせずに、全部消えた盤を見せてから完了を知らせること", () => {
+    test("動かさずに、全部消えた盤を見せてから完了を知らせること", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
       });

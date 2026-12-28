@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import {
   getLightsOffFigureLights,
@@ -15,7 +16,8 @@ type HowToPlayFigureProps = {
   figure: LightsOffFigureState;
   size: "example" | "goal";
   hintCellIndex?: number | null;
-  clearOriginCellIndex?: number | null;
+  operation?: LightsOffOperation | null;
+  completed?: boolean;
   /** 渡さなければ、押せない図として描く。 */
   onPressCell?: (cellIndex: number) => void;
 };
@@ -36,7 +38,8 @@ export function HowToPlayFigure({
   figure,
   size,
   hintCellIndex = null,
-  clearOriginCellIndex = null,
+  operation = null,
+  completed = false,
   onPressCell,
 }: HowToPlayFigureProps) {
   const scene = getPlaySceneAttributes(lightsOffGroundDesign);
@@ -67,7 +70,8 @@ export function HowToPlayFigure({
           lights={getLightsOffFigureLights(figure)}
           presses={figure.presses}
           interactionDisabled={onPressCell === undefined}
-          clearOriginCellIndex={clearOriginCellIndex}
+          operation={operation}
+          completed={completed}
           cellOverlays={overlays}
           onPressCell={onPressCell ?? ignorePress}
         />

@@ -5,5 +5,5 @@ export const LIGHTS_OFF_EXTRA_MARK_LABEL = "余分な点";
 export function describeLightsOffMinimumPressCount(
   minimumPressCount: number,
 ): string {
-  return `最少${minimumPressCount}マス`;
+  return `${minimumPressCount}マスで消える`;
 }

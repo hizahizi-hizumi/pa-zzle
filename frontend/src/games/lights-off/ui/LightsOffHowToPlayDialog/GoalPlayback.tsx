@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
 import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
 import {
   goalFigure,
@@ -26,10 +27,15 @@ function listGoalFigures(): LightsOffFigureState[] {
   return figures;
 }
 
+const goalOperations: readonly LightsOffOperation[] = goalPressedCells.map(
+  (cellIndex, index) => ({ id: index + 1, cellIndex, marked: true }),
+);
+
 export function GoalPlayback() {
   const [pressCount, setPressCount] = useState(0);
   const [settled, setSettled] = useState(false);
   const clearing = !settled && pressCount === goalPressCount;
+  const operation = settled ? null : (goalOperations[pressCount - 1] ?? null);
 
   useEffect(() => {
     if (settled || pressCount === goalPressCount) {
@@ -72,9 +78,8 @@ export function GoalPlayback() {
             <HowToPlayFigure
               figure={goalFigures[pressCount] ?? goalFigure}
               size="goal"
-              clearOriginCellIndex={
-                clearing ? (goalPressedCells.at(-1) ?? null) : null
-              }
+              operation={operation}
+              completed={pressCount === goalPressCount}
             />
           </LightsOffClearAnimation>
         </div>

@@ -28,7 +28,6 @@ export type LightsOffTutorialStep = TutorialStep<LightsOffTutorialRuleId> & {
 
 export type LightsOffTutorialBoardState = {
   presses: LightsOffCellFlags;
-  lastPressedCellIndex: number | null;
 };
 
 export type LightsOffTutorialSituation = TutorialSituation<
@@ -96,7 +95,6 @@ function performLightsOffTutorialAction(
       state.presses,
       cellIndex,
     ),
-    lastPressedCellIndex: cellIndex,
   };
   if (areAllLightsOff(getLightsOffTutorialLights(next))) {
     return { state: next, outcome: "solved" };
@@ -147,8 +145,8 @@ export const lightsOffTutorial: Tutorial<
       detail: "プレイ中の盤面と同じルールです",
     },
   },
-  start: () => ({ presses: noPresses, lastPressedCellIndex: null }),
-  goal: () => ({ presses: solution.flags, lastPressedCellIndex: null }),
+  start: () => ({ presses: noPresses }),
+  goal: () => ({ presses: solution.flags }),
   perform: performLightsOffTutorialAction,
   // どのマスを押しても決まりに反しないので、違反の一言は無い。
   describeViolation: () => freePlay,

@@ -1,0 +1,34 @@
+import { PLAY_GROUND_SPLIT_SLOPE } from "@/components/PlayGroundOverlay";
+import type { LightsOffCellPosition } from "@/games/lights-off/puzzle/board";
+
+/** 盤の幅を1として、盤の真ん中からの、帯の真ん中の始めと終わりのずれ。帯の全体が盤の外に出る。 */
+const TRAVEL_FROM = -0.85;
+const TRAVEL_TO = 0.85;
+
+export const MOONLIGHT_SWEEP_MS = 1000;
+
+export const moonlightKeyframes: Keyframe[] = [
+  { opacity: 0.5, transform: `translateX(${TRAVEL_FROM * 100}%)` },
+  { opacity: 0.5, transform: `translateX(${TRAVEL_TO * 100}%)` },
+];
+
+const angleDeg = 90 - (Math.atan(1 / PLAY_GROUND_SPLIT_SLOPE) * 180) / Math.PI;
+
+const moonlightColor =
+  "color-mix(in oklab, var(--play-ground-color) 60%, var(--play-touch))";
+
+/** 背景の斜めの境目と同じ傾きの帯。盤と同じ大きさの要素に敷く。 */
+export const MOONLIGHT_BACKGROUND = `linear-gradient(${angleDeg}deg, transparent 39%, ${moonlightColor} 44%, ${moonlightColor} 56%, transparent 61%)`;
+
+/** 帯の真ん中が、その窓の真ん中を通る時刻。 */
+export function getMoonlightArrivalMs(
+  size: number,
+  { row, column }: LightsOffCellPosition,
+): number {
+  const x = (column + 0.5) / size - 0.5;
+  const y = (row + 0.5) / size - 0.5;
+  const offset = x - y / PLAY_GROUND_SPLIT_SLOPE;
+  return (
+    ((offset - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM)) * MOONLIGHT_SWEEP_MS
+  );
+}

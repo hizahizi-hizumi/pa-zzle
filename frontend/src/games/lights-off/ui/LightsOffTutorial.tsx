@@ -14,6 +14,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
 import {
   findLightsOffTutorialHintCell,
   getLightsOffTutorialLights,
@@ -74,6 +75,9 @@ export function LightsOffTutorial({
     id: number;
   } | null>(null);
 
+  const [operation, setOperation] = useState<LightsOffOperation | null>(null);
+  // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
+  const operationIdRef = useRef(0);
   const recallIdRef = useRef(0);
 
   const { boardState } = progress;
@@ -115,6 +119,12 @@ export function LightsOffTutorial({
       }
       return;
     }
+    operationIdRef.current += 1;
+    setOperation({
+      id: operationIdRef.current,
+      cellIndex,
+      marked: next.boardState.presses[cellIndex] === true,
+    });
     if (next.stepIndex !== progress.stepIndex) {
       setFinishedStep({ progress: next, previous: progress });
     }
@@ -125,6 +135,7 @@ export function LightsOffTutorial({
     setFinishedStep(null);
     setHintRequestedProgress(null);
     setRecall(null);
+    setOperation(null);
     setProgress(startTutorial(lightsOffTutorial));
   }
 
@@ -196,10 +207,11 @@ export function LightsOffTutorial({
                   lights={getLightsOffTutorialLights(shownState)}
                   presses={shownState.presses}
                   interactionDisabled={showsGoal || !playing}
-                  clearOriginCellIndex={
-                    progress.phase === "solved"
-                      ? boardState.lastPressedCellIndex
-                      : null
+                  operation={showsGoal ? null : operation}
+                  completed={
+                    showsGoal ||
+                    progress.phase === "solved" ||
+                    progress.phase === "completed"
                   }
                   cellOverlays={showsGoal ? undefined : renderCue()}
                   onPressCell={handlePressCell}

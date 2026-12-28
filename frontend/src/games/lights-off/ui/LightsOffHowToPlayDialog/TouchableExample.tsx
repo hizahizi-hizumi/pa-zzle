@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
+import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
 import {
@@ -24,11 +25,19 @@ export function TouchableExample({
   showsVerdict = false,
 }: TouchableExampleProps) {
   const [figure, setFigure] = useState(example.figure);
+  const [operation, setOperation] = useState<LightsOffOperation | null>(null);
+  const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
   const untouched = listFlaggedLightsOffCells(figure.presses).length === 0;
 
   function handlePressCell(cellIndex: number): void {
     const next = pressLightsOffFigure(figure, cellIndex);
+    operationIdRef.current += 1;
+    setOperation({
+      id: operationIdRef.current,
+      cellIndex,
+      marked: next.presses[cellIndex] === true,
+    });
     setFigure(next);
     reportChange(listFlaggedLightsOffCells(next.presses).length > 0);
   }
@@ -39,6 +48,7 @@ export function TouchableExample({
         <HowToPlayFigure
           figure={figure}
           size="example"
+          operation={operation}
           hintCellIndex={untouched ? example.hintCellIndex : null}
           onPressCell={handlePressCell}
         />

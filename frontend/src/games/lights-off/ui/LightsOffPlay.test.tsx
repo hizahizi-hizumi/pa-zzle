@@ -82,7 +82,7 @@ describe("LightsOffPlay", () => {
     test("ゲーム名と、押したマスの数・最少の数・経過時間を見出しに出すこと", () => {
       const heading = screen.getByRole("heading", { name: "消灯パズル" });
       const markedCells = screen.getByText("押したマス").parentElement;
-      const minimum = screen.getByText("最少6マス");
+      const minimum = screen.getByText("6マスで消える");
       const elapsedTime = screen.getByText("時間").parentElement;
 
       expect(heading).toBeTruthy();

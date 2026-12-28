@@ -81,7 +81,7 @@ export function LightsOffHowToPlayDialog({
             examples={<TouchableExample example={toggleRuleExample} />}
           />
           <HowToPlayRule
-            text="へこんだ穴は/押せません。/隣を/押しても/変わりません。"
+            text="マスの/抜けた/所は/押せません。/隣を/押しても/変わりません。"
             examples={<TouchableExample example={holeRuleExample} />}
           />
           <HowToPlayRule
@@ -96,7 +96,7 @@ export function LightsOffHowToPlayDialog({
         <>
           <HowToPlaySection
             title="マスの押し方"
-            lead="押したマスには/点が/付きます。/もう一度/押すと/点が/消えて/押す前に/戻ります。"
+            lead="押したマスには/点が/付きます。/もう一度/押すと/点が/消えて/押す前に/戻ります。/画面の上の/「6マスで消える」は/いちばん/少ない数で/全部/消せる/マスの数です。"
           />
           <HowToPlaySection title="やり直し">
             <HowToPlayMenuOperations operations={menuOperations} />

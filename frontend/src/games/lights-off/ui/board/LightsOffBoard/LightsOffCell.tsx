@@ -3,15 +3,19 @@ import { type ReactNode, useCallback } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { OverlappingTapHandlers } from "@/components/touch-tap";
 import type { LightsOffCellPosition } from "@/games/lights-off/puzzle/board";
+import {
+  getMoonlightArrivalMs,
+  MOONLIGHT_BACKGROUND,
+} from "@/games/lights-off/ui/board/clear/moonlight";
 import { cn } from "@/lib/utils";
 
 type LightsOffCellProps = {
+  boardSize: number;
   cellIndex: number;
   position: LightsOffCellPosition;
   lit: boolean;
   marked: boolean;
-  /** 完成した盤で、最後に押したマスから何マス離れているか。完成していなければ `null`。 */
-  clearDistance: number | null;
+  completed: boolean;
   disabled: boolean;
   focusable: boolean;
   /** 押しをマスへ通す物にする。 */
@@ -25,11 +29,12 @@ type LightsOffCellProps = {
 };
 
 export function LightsOffCell({
+  boardSize,
   cellIndex,
   position,
   lit,
   marked,
-  clearDistance,
+  completed,
   disabled,
   focusable,
   overlay,
@@ -55,37 +60,48 @@ export function LightsOffCell({
       tabIndex={focusable ? 0 : -1}
       {...tapHandlers}
       onFocus={() => onFocus(cellIndex)}
-      className={cn(
-        "group relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none disabled:cursor-default",
-        lit && playPartStyles.touch,
-      )}
+      className="group relative min-h-0 min-w-0 touch-manipulation select-none outline-none [-webkit-touch-callout:none] disabled:cursor-default"
     >
-      {clearDistance !== null && (
+      {/* 窓と窓の間を押しても受けるよう、隙間は押す所の内側に空ける。 */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[calc(var(--spacing-play-pieces)/2)] flex items-center justify-center overflow-hidden bg-(--window-dark)"
+      >
         <span
-          aria-hidden="true"
-          data-clear-glow=""
-          data-clear-distance={clearDistance}
+          data-light=""
           className={cn(
-            "pointer-events-none absolute inset-0 opacity-0",
+            "absolute inset-0",
             playPartStyles.touch,
+            !lit && "opacity-0",
           )}
         />
-      )}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-play-line opacity-0 group-enabled:group-hover:opacity-10 group-enabled:group-active:opacity-25"
-      />
-      {marked && (
-        <span
-          aria-hidden="true"
-          data-mark=""
-          className="pointer-events-none relative size-[24%] rounded-full bg-play-own"
-        />
-      )}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 inset-ring-play-line group-focus-visible:inset-ring-4"
-      />
+        <span className="absolute inset-0 bg-play-ground opacity-0 group-enabled:group-hover:opacity-20 group-enabled:group-active:opacity-40" />
+        {completed && (
+          <span
+            data-moonlight=""
+            className="absolute size-[100cqw] opacity-0"
+            // どの窓にも盤と同じ大きさの帯を同じ位置に敷き、窓をまたいで1本の光に見せる。
+            style={{
+              left: `calc(${-position.column} * 100cqw / ${boardSize} - var(--spacing-play-pieces) / 2)`,
+              top: `calc(${-position.row} * 100cqw / ${boardSize} - var(--spacing-play-pieces) / 2)`,
+              backgroundImage: MOONLIGHT_BACKGROUND,
+            }}
+          />
+        )}
+        {marked && (
+          <span
+            data-mark=""
+            data-gleam-ms={
+              completed ? getMoonlightArrivalMs(boardSize, position) : undefined
+            }
+            className={cn(
+              "relative size-[28%] rounded-full",
+              completed ? "bg-play-touch" : "bg-(--window-mark)",
+            )}
+          />
+        )}
+        <span className="absolute inset-0 inset-ring-(--window-mark) group-focus-visible:inset-ring-4" />
+      </span>
       {overlay}
     </button>
   );

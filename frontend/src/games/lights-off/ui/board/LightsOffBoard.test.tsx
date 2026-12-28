@@ -119,4 +119,90 @@ describe("LightsOffBoard", () => {
       expect(onPressCell).not.toHaveBeenCalled();
     });
   });
+
+  describe("押した後の動き", () => {
+    let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
+    let cancel: ReturnType<typeof vi.fn<() => void>>;
+
+    beforeEach(() => {
+      cancel = vi.fn<() => void>();
+      animate = vi.fn<Element["animate"]>(
+        () => ({ cancel }) as unknown as Animation,
+      );
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+      vi.unstubAllGlobals();
+    });
+
+    function renderOperation(id: number, cellIndex: number) {
+      return (
+        <LightsOffBoard
+          board={board}
+          lights={lights}
+          presses={presses}
+          operation={{ id, cellIndex, marked: true }}
+          interactionDisabled={false}
+          onPressCell={onPressCell}
+        />
+      );
+    }
+
+    /** 動かした窓の明かりを、マスの名前と、動き出すまでの時間で返す。 */
+    function listSpreads() {
+      return animate.mock.calls.flatMap(([, timing], index) => {
+        const element = animate.mock.contexts[index] as Element;
+        return element.matches("[data-light]")
+          ? [
+              [
+                element.closest("button")?.getAttribute("aria-label"),
+                Number((timing as KeyframeAnimationOptions).delay) > 0,
+              ],
+            ]
+          : [];
+      });
+    }
+
+    test("読み込み直した直後に復元した操作では、動かさないこと", () => {
+      render(renderOperation(5, 1));
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+
+    test("押した窓をすぐ、上下左右の窓を遅れて動かし、ほかの窓と穴は動かさないこと", () => {
+      const { rerender } = render(renderOperation(1, 1));
+      rerender(renderOperation(2, 1));
+
+      const spreads = listSpreads();
+
+      expect(spreads).toEqual([
+        ["1行2列 点灯 点", false],
+        ["1行1列 点灯", true],
+        ["1行3列 消灯", true],
+      ]);
+    });
+
+    test("続けて押すと、同じ窓の前の動きを止めてから動かすこと", () => {
+      const { rerender } = render(renderOperation(1, 1));
+      rerender(renderOperation(2, 1));
+      rerender(renderOperation(3, 2));
+
+      const sharedCellCount = 2;
+
+      expect(cancel).toHaveBeenCalledTimes(sharedCellCount);
+    });
+
+    test("動きを減らす設定では、動かさないこと", () => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+      const { rerender } = render(renderOperation(1, 1));
+      rerender(renderOperation(2, 1));
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+  });
 });

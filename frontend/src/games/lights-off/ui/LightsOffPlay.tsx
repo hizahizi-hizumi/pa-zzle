@@ -109,9 +109,8 @@ export function LightsOffPlay({
                 lights={lights}
                 presses={presses}
                 interactionDisabled={progress !== "playing"}
-                clearOriginCellIndex={
-                  progress === "playing" ? null : (operation?.cellIndex ?? null)
-                }
+                operation={operation}
+                completed={progress !== "playing"}
                 onPressCell={onPressCell}
               />
             </LightsOffClearAnimation>
