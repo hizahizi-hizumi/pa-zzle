@@ -197,6 +197,67 @@ describe("useBrowserSurface", () => {
     });
   });
 
+  describe("操作に合わせて色の変わる画面が開いている場合", () => {
+    let wall: HTMLElement;
+    let edge: HTMLElement;
+
+    function changeWallColor() {
+      act(() => {
+        wall.style.backgroundColor = "rgb(228, 238, 216)";
+        wall.dataset.browserSurfaceVaries = "second";
+      });
+    }
+
+    beforeEach(async () => {
+      edge = document.createElement("div");
+      edge.dataset.browserEdge = "top";
+      wall = document.createElement("div");
+      wall.dataset.browserSurface = "self";
+      wall.dataset.browserSurfaceVaries = "first";
+      wall.style.backgroundColor = "rgb(238, 229, 250)";
+      header.remove();
+      act(() => document.body.append(edge, wall));
+      await waitFor(() => {
+        expect(meta.content).toBe("rgb(238, 229, 250)");
+      });
+    });
+
+    afterEach(() => {
+      edge.remove();
+      wall.remove();
+    });
+
+    test("画面全体の計算をやり直させずに、端の帯とテーマ色を変えること", async () => {
+      changeWallColor();
+
+      await waitFor(() => {
+        expect(edge.style.backgroundColor).toBe("rgb(228, 238, 216)");
+      });
+
+      expect(meta.content).toBe("rgb(228, 238, 216)");
+      expect(
+        document.documentElement.style.getPropertyValue("--browser-surface"),
+      ).toBe("rgb(238, 229, 250)");
+    });
+
+    describe("色が変わった後の場合", () => {
+      beforeEach(async () => {
+        changeWallColor();
+        await waitFor(() => {
+          expect(edge.style.backgroundColor).toBe("rgb(228, 238, 216)");
+        });
+      });
+
+      test("別の画面へ移ったら、端の帯に残した色を消すこと", async () => {
+        act(() => wall.replaceWith(header));
+
+        await waitFor(() => {
+          expect(edge.style.backgroundColor).toBe("");
+        });
+      });
+    });
+  });
+
   test("表示モードの変更後の色をbodyへ反映すること", async () => {
     act(() => {
       header.style.backgroundColor = "rgb(28, 41, 45)";

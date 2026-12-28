@@ -41,7 +41,7 @@ function GameSelectionSlideContent({
         // 新しいタブなどで開く押し方では、この画面は移らない。
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
           return;
-        // 画面を移る前に、どの背表紙を運ぶかを見分けられるようにする。
+        // 画面を移る前に、どのゲームを登場させるかを見分けられるようにする。
         flushSync(() => setIsOpening(true));
       }}
     >

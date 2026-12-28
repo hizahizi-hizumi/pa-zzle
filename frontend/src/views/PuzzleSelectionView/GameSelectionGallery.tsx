@@ -11,6 +11,7 @@ import type { Path } from "@/router";
 import { GameSearchForm } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSearchForm";
 import { GameSearchResults } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSearchResults";
 import { GameSelectionCarousel } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionCarousel";
+import { GameSelectionWall } from "@/views/PuzzleSelectionView/GameSelectionGallery/GameSelectionWall";
 import { searchGames } from "@/views/PuzzleSelectionView/game-search";
 import "@/views/PuzzleSelectionView/GameSelectionGallery.css";
 
@@ -35,6 +36,7 @@ export function GameSelectionGallery({
   onSelect,
 }: GameSelectionGalleryProps) {
   const [searchText, setSearchText] = useState<string | null>(null);
+  const [passingIndex, setPassingIndex] = useState<number | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const searchEntryRef = useRef<HTMLButtonElement>(null);
 
@@ -54,17 +56,16 @@ export function GameSelectionGallery({
     onSelect(index);
   }
 
-  if (games.length === 0) return null;
+  const centeredGame = games[passingIndex ?? selectedIndex] ?? games[0];
+  if (centeredGame === undefined) return null;
 
   const foundGames =
     searchText === null ? null : searchGames(games, searchText);
 
   return (
     <section className="game-selection">
-      <div
-        aria-hidden="true"
-        data-browser-surface="self"
-        className="pointer-events-none fixed inset-0 -z-10 bg-brand-subtle"
+      <GameSelectionWall
+        lineColor={centeredGame.pictogram.groundDesign.lineColor}
       />
       <h1 className="sr-only">パズル選択</h1>
       {/* 読み上げソフトは、先に置いてある要素の中身が変わったときに読むので、探す前から置く。 */}
@@ -88,6 +89,7 @@ export function GameSelectionGallery({
           games={games}
           selectedIndex={selectedIndex}
           onSelect={selectGame}
+          onPassingIndexChange={setPassingIndex}
         />
       ) : (
         <GameSearchResults games={foundGames} />
@@ -97,13 +99,11 @@ export function GameSelectionGallery({
           <Button
             ref={searchEntryRef}
             type="button"
-            variant="bare"
+            variant="bare-prominent"
             size="icon"
             touchTarget="expanded"
             aria-label="パズルを探す"
             title="パズルを探す"
-            // 並ぶ3つのうち、この画面で遊ぶゲームを選ぶのに使うのは検索だけなので、ほかの2つより濃くする。
-            className="text-foreground"
             onClick={openSearch}
           >
             <SearchIcon className="size-4.5" aria-hidden="true" />

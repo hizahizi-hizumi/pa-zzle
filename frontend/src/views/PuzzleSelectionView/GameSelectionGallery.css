@@ -124,3 +124,11 @@
   color: var(--selection-muted-ink);
   font-size: var(--text-supporting);
 }
+
+.game-selection__wall {
+  position: fixed;
+  z-index: -10;
+  inset: 0;
+  pointer-events: none;
+  background: oklch(from var(--game-color) 0.935 0.03 h);
+}

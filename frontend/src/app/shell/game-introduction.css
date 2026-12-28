@@ -1,0 +1,74 @@
+/* 影絵を黒、名前を白の反転で重ねてから、黒だけをゲームの色に替える。重なった所で、名前と地の色が入れ替わる。 */
+.game-introduction {
+  --game-introduction-open-duration: 240ms;
+  --game-introduction-open-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --game-introduction-arrive-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --game-spine-face: #fff;
+  position: fixed;
+  z-index: var(--layer-overlay);
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #fff;
+  pointer-events: none;
+  animation: game-introduction-open var(--game-introduction-open-duration)
+    var(--game-introduction-open-ease) both;
+}
+.game-introduction__silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 85%;
+  aspect-ratio: 51 / 92;
+  color: #000;
+  translate: -50% 0;
+  animation: game-introduction-rise var(--game-introduction-shown-duration)
+    var(--game-introduction-arrive-ease) both;
+}
+.game-introduction__silhouette > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.game-introduction__name {
+  /* 5文字までの名前が、縦の短い画面でも全部入る大きさ。最後の1文字だけが少し欠けると、はみ出したように見える。 */
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: calc(50% + 6.5dvh);
+  color: #fff;
+  font-size: min(34vw, 19.5dvh);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  mix-blend-mode: difference;
+  text-orientation: upright;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  animation: game-introduction-drop var(--game-introduction-shown-duration)
+    var(--game-introduction-arrive-ease) both;
+}
+.game-introduction__color {
+  position: absolute;
+  inset: 0;
+  background: var(--game-color);
+  mix-blend-mode: screen;
+}
+@keyframes game-introduction-open {
+  from {
+    clip-path: inset(var(--game-introduction-from));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes game-introduction-rise {
+  from {
+    transform: translateY(14%);
+  }
+}
+@keyframes game-introduction-drop {
+  from {
+    transform: translateY(-14%);
+  }
+}
