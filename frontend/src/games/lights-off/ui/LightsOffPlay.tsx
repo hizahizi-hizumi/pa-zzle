@@ -16,6 +16,7 @@ import {
   describeLightsOffMinimumPressCount,
   LIGHTS_OFF_MARKED_CELL_LABEL,
 } from "@/games/lights-off/ui/score-vocabulary";
+import { useLightsOffSoundEffects } from "@/games/lights-off/ui/use-lights-off-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -59,6 +60,8 @@ export function LightsOffPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LightsOffPlayProps) {
+  useLightsOffSoundEffects(operation, progress);
+
   return (
     <GamePlayFrame
       progress={progress}

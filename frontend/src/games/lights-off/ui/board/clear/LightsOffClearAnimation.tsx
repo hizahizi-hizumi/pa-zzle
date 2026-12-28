@@ -15,7 +15,7 @@ type LightsOffClearAnimationProps = {
 
 /** 最後の明かりが消え、全部の窓が暗くなったのを見せてから、月明かりを通す。 */
 const DARKNESS_HOLD_MS = 280;
-const MOONLIGHT_START_MS = LIGHT_SPREAD_TOTAL_MS + DARKNESS_HOLD_MS;
+export const MOONLIGHT_START_MS = LIGHT_SPREAD_TOTAL_MS + DARKNESS_HOLD_MS;
 const MARK_GLEAM_MS = 320;
 const CLEAR_HOLD_MS = 650;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;

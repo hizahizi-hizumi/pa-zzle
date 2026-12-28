@@ -29,6 +29,8 @@ import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/Light
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import { LightsOffHowToPlayDialog } from "@/games/lights-off/ui/LightsOffHowToPlayDialog";
 import { lightsOffGameIdentity } from "@/games/lights-off/ui/lights-off-game-identity";
+import { useLightsOffSoundEffects } from "@/games/lights-off/ui/use-lights-off-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -36,6 +38,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -53,6 +56,13 @@ type LightsOffTutorialProps = {
 
 /** 押したマスの周りの明かりが変わったのを見届けてから、次の一言と印へ替える。 */
 const NEXT_STEP_DELAY_MS = 900;
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = lightsOffTutorial.goal();
 
@@ -85,6 +95,8 @@ export function LightsOffTutorial({
   // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
   const operationIdRef = useRef(0);
   const recallIdRef = useRef(0);
+
+  useLightsOffSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   const { boardState } = progress;
   const { step } = getTutorialSituation(lightsOffTutorial, progress);

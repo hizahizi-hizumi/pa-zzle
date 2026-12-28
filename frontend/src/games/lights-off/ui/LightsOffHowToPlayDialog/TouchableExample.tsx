@@ -12,6 +12,7 @@ import {
   pressLightsOffFigure,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/HowToPlayFigure";
+import { useLightsOffSoundEffects } from "@/games/lights-off/ui/use-lights-off-sound-effects";
 
 type TouchableExampleProps = {
   example: LightsOffHowToPlayExample;
@@ -30,6 +31,8 @@ export function TouchableExample({
   // 前の指を離す前に触れたマスは、前のマスを押す前の描画の関数で知らされるので、描いた図ではなく最新の図から進める。
   const latestFigureRef = useRef(figure);
   const reportChange = useReportHowToPlayExampleChange();
+  // 例は解き終える問題ではないので、全部消えてもクリア音を鳴らさない。
+  useLightsOffSoundEffects(operation, "playing");
   const untouched = listFlaggedLightsOffCells(figure.presses).length === 0;
 
   function handlePressCell(cellIndex: number): void {
