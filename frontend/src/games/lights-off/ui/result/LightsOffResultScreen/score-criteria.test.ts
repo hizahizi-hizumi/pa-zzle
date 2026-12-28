@@ -20,7 +20,7 @@ describe("getLightsOffScoreCriteria", () => {
       "60点から、後から消した印1個につき5点、余分な印1個につき5点を減らす。",
     );
     expect(accuracy?.description).toContain(
-      "付けてすぐ、同じマスを押して消した印は数えない。",
+      "ほかのマスを押す前に消した印は数えない。",
     );
     expect(accuracy?.description).toContain(
       "「盤面を戻す」では、付いていた印を全部数える。",
