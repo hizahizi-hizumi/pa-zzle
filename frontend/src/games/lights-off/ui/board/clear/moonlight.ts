@@ -17,10 +17,21 @@ const angleDeg = 90 - (Math.atan(1 / PLAY_GROUND_SPLIT_SLOPE) * 180) / Math.PI;
 const moonlightColor =
   "color-mix(in oklab, var(--play-ground-color) 60%, var(--play-touch))";
 
-/** 背景の斜めの境目と同じ傾きの帯。盤と同じ大きさの要素に敷く。 */
-export const MOONLIGHT_BACKGROUND = `linear-gradient(${angleDeg}deg, transparent 39%, ${moonlightColor} 44%, ${moonlightColor} 56%, transparent 61%)`;
+/** 帯の真ん中から、明るい所の端と、薄れて消える端まで。グラデーションの長さに対する割合。 */
+const BRIGHT_HALF_WIDTH = 0.06;
+const FADED_HALF_WIDTH = 0.11;
 
-/** 帯の真ん中が、その窓の真ん中を通る時刻。 */
+function formatStop(ratio: number): string {
+  return `${ratio * 100}%`;
+}
+
+/** 背景の斜めの境目と同じ傾きの帯。盤と同じ大きさの要素に敷く。 */
+export const MOONLIGHT_BACKGROUND = `linear-gradient(${angleDeg}deg, transparent ${formatStop(0.5 - FADED_HALF_WIDTH)}, ${moonlightColor} ${formatStop(0.5 - BRIGHT_HALF_WIDTH)}, ${moonlightColor} ${formatStop(0.5 + BRIGHT_HALF_WIDTH)}, transparent ${formatStop(0.5 + FADED_HALF_WIDTH)})`;
+
+/** 帯の先から真ん中までの、横の長さ。盤の幅を1とする。 */
+const FADED_HALF_SPAN = FADED_HALF_WIDTH * (1 + 1 / PLAY_GROUND_SPLIT_SLOPE);
+
+/** 帯の先が、その窓の真ん中に届く時刻。 */
 export function getMoonlightArrivalMs(
   size: number,
   { row, column }: LightsOffCellPosition,
@@ -29,6 +40,7 @@ export function getMoonlightArrivalMs(
   const y = (row + 0.5) / size - 0.5;
   const offset = x - y / PLAY_GROUND_SPLIT_SLOPE;
   return (
-    ((offset - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM)) * MOONLIGHT_SWEEP_MS
+    ((offset - FADED_HALF_SPAN - TRAVEL_FROM) / (TRAVEL_TO - TRAVEL_FROM)) *
+    MOONLIGHT_SWEEP_MS
   );
 }

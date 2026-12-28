@@ -22,6 +22,8 @@ const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
 
 const markGleamKeyframes: Keyframe[] = [
   { backgroundColor: "var(--window-mark)", transform: "scale(1)" },
+  // 印は帯と近い明るさなので、帯の明るい所が重なる前に白くしないと、消えたように見える。
+  { backgroundColor: "var(--play-touch)", offset: 0.1 },
   {
     backgroundColor: "var(--play-touch)",
     transform: "scale(1.6)",
