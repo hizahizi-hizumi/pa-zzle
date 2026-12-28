@@ -95,7 +95,8 @@ export function LightsOffCell({
               completed ? getMoonlightArrivalMs(boardSize, position) : undefined
             }
             className={cn(
-              "relative size-[28%] rounded-full",
+              // 角丸の面は端が画素にそろえられ、縦と横の長さがずれる。円で切り抜くと、どの位置でも正円になる。
+              "relative size-[calc(28%+2px)] [clip-path:circle(calc(50%-1px))]",
               completed ? "bg-play-touch" : "bg-(--window-mark)",
             )}
           />
