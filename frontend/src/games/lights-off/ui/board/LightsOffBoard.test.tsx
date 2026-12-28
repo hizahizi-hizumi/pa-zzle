@@ -165,44 +165,57 @@ describe("LightsOffBoard", () => {
       });
     }
 
-    test("読み込み直した直後に復元した操作では、動かさないこと", () => {
-      render(renderOperation(5, 1));
+    describe("動かす設定の場合", () => {
+      let rerender: ReturnType<typeof render>["rerender"];
 
-      expect(animate).not.toHaveBeenCalled();
+      beforeEach(() => {
+        ({ rerender } = render(renderOperation(1, 1)));
+      });
+
+      test("読み込み直した直後に復元した操作では、動かさないこと", () => {
+        const spreads = listSpreads();
+
+        expect(spreads).toEqual([]);
+      });
+
+      test("押した窓をすぐ、上下左右の窓を遅れて動かし、ほかの窓と穴は動かさないこと", () => {
+        rerender(renderOperation(2, 1));
+
+        const spreads = listSpreads();
+
+        expect(spreads).toEqual([
+          ["1行2列 点灯 印", false],
+          ["1行1列 点灯", true],
+          ["1行3列 消灯", true],
+        ]);
+      });
+
+      test("続けて押すと、同じ窓の前の動きを止めてから動かすこと", () => {
+        rerender(renderOperation(2, 1));
+        rerender(renderOperation(3, 2));
+
+        const sharedCellCount = 2;
+
+        expect(cancel).toHaveBeenCalledTimes(sharedCellCount);
+      });
     });
 
-    test("押した窓をすぐ、上下左右の窓を遅れて動かし、ほかの窓と穴は動かさないこと", () => {
-      const { rerender } = render(renderOperation(1, 1));
-      rerender(renderOperation(2, 1));
+    describe("動きを減らす設定の場合", () => {
+      let rerender: ReturnType<typeof render>["rerender"];
 
-      const spreads = listSpreads();
+      beforeEach(() => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+        ({ rerender } = render(renderOperation(1, 1)));
+      });
 
-      expect(spreads).toEqual([
-        ["1行2列 点灯 印", false],
-        ["1行1列 点灯", true],
-        ["1行3列 消灯", true],
-      ]);
-    });
+      test("押しても動かさないこと", () => {
+        rerender(renderOperation(2, 1));
 
-    test("続けて押すと、同じ窓の前の動きを止めてから動かすこと", () => {
-      const { rerender } = render(renderOperation(1, 1));
-      rerender(renderOperation(2, 1));
-      rerender(renderOperation(3, 2));
-
-      const sharedCellCount = 2;
-
-      expect(cancel).toHaveBeenCalledTimes(sharedCellCount);
-    });
-
-    test("動きを減らす設定では、動かさないこと", () => {
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: true }) as MediaQueryList),
-      );
-      const { rerender } = render(renderOperation(1, 1));
-      rerender(renderOperation(2, 1));
-
-      expect(animate).not.toHaveBeenCalled();
+        expect(animate).not.toHaveBeenCalled();
+      });
     });
   });
 });

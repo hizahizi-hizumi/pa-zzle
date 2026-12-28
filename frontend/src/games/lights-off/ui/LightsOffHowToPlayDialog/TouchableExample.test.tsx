@@ -40,29 +40,39 @@ function renderExample(example: LightsOffHowToPlayExample) {
 }
 
 describe("TouchableExample", () => {
-  test("前の指を離す前に次のマスへ触れても、2つとも押したことにすること", () => {
-    renderExample(toggleRuleExample);
-    const touch = { pointerType: "touch", clientX: 0, clientY: 0 };
-    const first = getCell("1行1列");
-    const second = getCell("3行3列");
-    fireEvent.pointerDown(first, { ...touch, pointerId: 1 });
-    fireEvent.pointerDown(second, { ...touch, pointerId: 2 });
-    fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
-    fireEvent.pointerUp(second, { ...touch, pointerId: 2 });
+  describe("明かりの入れ替わりの例の場合", () => {
+    beforeEach(() => {
+      renderExample(toggleRuleExample);
+    });
 
-    const markedCells = listMarkedCells();
+    test("前の指を離す前に次のマスへ触れても、2つとも押したことにすること", () => {
+      const touch = { pointerType: "touch", clientX: 0, clientY: 0 };
+      const first = getCell("1行1列");
+      const second = getCell("3行3列");
+      fireEvent.pointerDown(first, { ...touch, pointerId: 1 });
+      fireEvent.pointerDown(second, { ...touch, pointerId: 2 });
+      fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
+      fireEvent.pointerUp(second, { ...touch, pointerId: 2 });
 
-    expect(markedCells).toEqual(["1行1列", "3行3列"]);
+      const markedCells = listMarkedCells();
+
+      expect(markedCells).toEqual(["1行1列", "3行3列"]);
+    });
   });
 
-  test("例の明かりが全部消えても、押した音だけを鳴らし、クリア音を鳴らさないこと", () => {
-    renderExample(solvedRuleExample);
-    fireEvent.click(getCell("2行1列"));
+  describe("1回押すと完成する例の場合", () => {
+    beforeEach(() => {
+      renderExample(solvedRuleExample);
+    });
 
-    const sounds = vi
-      .mocked(playSound)
-      .mock.calls.map(([sound]) => sound.url.match(/([\w-]+)\.flac/)?.[1]);
+    test("明かりが全部消えても、押した音だけを鳴らし、クリア音を鳴らさないこと", () => {
+      fireEvent.click(getCell("2行1列"));
 
-    expect(sounds).toEqual(["mark-placed"]);
+      const sounds = vi
+        .mocked(playSound)
+        .mock.calls.map(([sound]) => sound.url.match(/([\w-]+)\.flac/)?.[1]);
+
+      expect(sounds).toEqual(["mark-placed"]);
+    });
   });
 });
