@@ -11,6 +11,14 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/GoalPlayback";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 const { GOAL_START_HOLD_MS, GOAL_PRESS_INTERVAL_MS, goalFigures } = _private;
 
@@ -20,8 +28,40 @@ function countCells(state: string): number {
     .filter((cell) => cell.getAttribute("aria-label")?.includes(state)).length;
 }
 
+let finishAnimations: () => void = () => {};
+const animate = vi.fn(function createPendingAnimation(): Animation {
+  let resolve: () => void = () => {};
+  const finished = new Promise<void>((done) => {
+    resolve = done;
+  });
+  const previous = finishAnimations;
+  finishAnimations = () => {
+    previous();
+    resolve();
+  };
+  return { finished, cancel: vi.fn() } as unknown as Animation;
+});
+
+function countMoonlightSweeps(): number {
+  return animate.mock.contexts.filter((element) =>
+    (element as Element).hasAttribute("data-moonlight"),
+  ).length;
+}
+
+async function finishClearAnimation(): Promise<void> {
+  await act(async () => {
+    finishAnimations();
+    await Promise.resolve();
+  });
+  await act(async () => {
+    await vi.runOnlyPendingTimersAsync();
+  });
+}
+
 afterEach(() => {
   cleanup();
+  Reflect.deleteProperty(Element.prototype, "animate");
+  vi.mocked(playSound).mockClear();
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -29,6 +69,9 @@ afterEach(() => {
 describe("GoalPlayback", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    animate.mockClear();
+    finishAnimations = () => {};
+    Element.prototype.animate = animate as unknown as Element["animate"];
   });
 
   describe("動かす設定の場合", () => {
@@ -36,7 +79,7 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("始めの盤から、間を置いて1マスずつ押し、最後に明かりを全部消すこと", () => {
+    test("最初の盤面から、間を置いて1マスずつ押し、最後に明かりを全部消すこと", () => {
       const markCounts = [countCells("灯 印")];
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
@@ -55,7 +98,32 @@ describe("GoalPlayback", () => {
       expect(litCount).toBe(0);
     });
 
-    test("途中で盤面を押すと、全部消えた盤面へ飛ばし、見せ直すボタンで始めの盤面に戻ること", () => {
+    test("全部消えたら、音を鳴らさずに月明かりの演出を流し、終わったら飛ばす面を外して見せ直すボタンを出すこと", async () => {
+      act(() => {
+        vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+      });
+      for (let pressed = 2; pressed < goalFigures.length; pressed += 1) {
+        act(() => {
+          vi.advanceTimersByTime(GOAL_PRESS_INTERVAL_MS);
+        });
+      }
+      const sweepCount = countMoonlightSweeps();
+      const skippableBefore = screen.queryByLabelText("全部消えた姿まで飛ばす");
+      await finishClearAnimation();
+
+      const skippable = screen.queryByLabelText("全部消えた姿まで飛ばす");
+      const replay = screen.queryByRole("button", {
+        name: "始まりの盤面から見せ直す",
+      });
+
+      expect(sweepCount).toBe(25);
+      expect(skippableBefore).not.toBeNull();
+      expect(skippable).toBeNull();
+      expect(replay).not.toBeNull();
+      expect(playSound).not.toHaveBeenCalled();
+    });
+
+    test("途中で盤面を押すと、全部消えた盤面へ飛ばし、見せ直すボタンで最初の盤面に戻ること", () => {
       act(() => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
