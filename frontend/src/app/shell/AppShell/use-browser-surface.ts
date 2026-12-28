@@ -5,6 +5,7 @@ import {
   afterScreenTransition,
   isScreenTransitionRunning,
 } from "@/lib/screen-transition";
+import "@/app/shell/AppShell/use-browser-surface.css";
 
 /** CSS の色を、theme-color として Safari でも扱える sRGB にする（背景のトークンには OKLCH もある）。 */
 function toSrgb(color: string): string | null {
@@ -47,6 +48,22 @@ function setRootProperty(name: string, value: string): void {
   if (style.getPropertyValue(name) !== value) style.setProperty(name, value);
 }
 
+const VARIES_ATTRIBUTE = "data-browser-surface-varies";
+// 色を替えた後の body に付け、端の帯と背景をじわっと替える。
+const REPAINTED_ATTRIBUTE = "data-browser-surface-repainted";
+
+function listBrowserEdges(): HTMLElement[] {
+  return Array.from(
+    document.querySelectorAll<HTMLElement>("[data-browser-edge]"),
+  );
+}
+
+function clearRepaint() {
+  document.body.removeAttribute(REPAINTED_ATTRIBUTE);
+  for (const edge of listBrowserEdges())
+    edge.style.removeProperty("background-color");
+}
+
 export function useBrowserSurface() {
   useEffect(() => {
     const root = document.documentElement;
@@ -66,6 +83,7 @@ export function useBrowserSurface() {
       document.head.append(meta);
     }
     let settledColors: { top: string; bottom: string } | null = null;
+    let paintedSurface: HTMLElement | null = null;
     let followingFrame: number | null = null;
     let cancelSettling: (() => void) | null = null;
 
@@ -85,6 +103,25 @@ export function useBrowserSurface() {
       });
     }
 
+    function paintGround(color: string) {
+      if (root.style.backgroundColor !== color)
+        root.style.backgroundColor = color;
+      if (document.body.style.backgroundColor !== color)
+        document.body.style.backgroundColor = color;
+    }
+
+    // 操作に合わせて色の変わる画面では、変わるたびにルートの変数を書くと画面全体の計算が重なって操作が止まるので、変数は書かず、背景と端の帯とテーマ色を直接書く。
+    function repaintSameSurface(color: string) {
+      if (isScreenTransitionRunning() || color === settledColors?.bottom)
+        return;
+      // 画面に着いたときから付けると、行き来の間に端の帯の色を替える動きを打ち消す。
+      document.body.setAttribute(REPAINTED_ATTRIBUTE, "");
+      settledColors = { top: color, bottom: color };
+      if (meta.content !== color) meta.content = color;
+      paintGround(color);
+      for (const edge of listBrowserEdges()) edge.style.backgroundColor = color;
+    }
+
     function update() {
       const surfaces = document.querySelectorAll<HTMLElement>(
         "[data-browser-surface]",
@@ -100,6 +137,18 @@ export function useBrowserSurface() {
           : surface;
       const color = toSrgb(getComputedStyle(paint).backgroundColor);
       if (!color) return;
+      if (
+        surface === paintedSurface &&
+        !isCovering &&
+        surface.hasAttribute(VARIES_ATTRIBUTE)
+      ) {
+        repaintSameSurface(color);
+        return;
+      }
+      if (surface !== paintedSurface) {
+        paintedSurface = surface;
+        clearRepaint();
+      }
       const topColor = readTopColor(surface, color);
       if (!isScreenTransitionRunning() || settledColors === null) {
         settledColors = { top: topColor, bottom: color };
@@ -115,10 +164,7 @@ export function useBrowserSurface() {
         });
         followTopEdge();
       }
-      if (root.style.backgroundColor !== color)
-        root.style.backgroundColor = color;
-      if (document.body.style.backgroundColor !== color)
-        document.body.style.backgroundColor = color;
+      paintGround(color);
       setRootProperty("--browser-surface", topColor);
       if (isCovering) setRootProperty("--browser-surface-cover", color);
       setRootProperty("--browser-surface-bottom", color);
@@ -130,7 +176,13 @@ export function useBrowserSurface() {
     }
 
     const observer = new MutationObserver(update);
-    observer.observe(document.body, { childList: true, subtree: true });
+    // 色の変わる画面は、要素を入れ替えると画面全体の計算がやり直されるので、属性の値で色の変化を知らせる。
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: [VARIES_ATTRIBUTE],
+    });
     observer.observe(root, {
       attributes: true,
       attributeFilter: ["class", "data-screen-transition"],
@@ -140,6 +192,7 @@ export function useBrowserSurface() {
       observer.disconnect();
       cancelSettling?.();
       stopFollowing();
+      clearRepaint();
       root.style.removeProperty("--browser-surface-cover");
       root.style.removeProperty("--browser-surface-previous");
       root.style.removeProperty("--browser-surface-bottom-previous");

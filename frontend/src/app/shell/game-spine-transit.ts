@@ -1,19 +1,19 @@
+import {
+  type GameIntroduction,
+  introduceGame,
+  toViewportInset,
+} from "@/app/shell/game-introduction";
 import type { ScreenTransitionCarrier } from "@/lib/screen-transition";
 
 const SPINE_SELECTOR = '[data-screen-shared="spine"]';
 const PAGE_SELECTOR = '[data-screen-shared="page"]';
 const SHARED_PARTS = ["spine", "silhouette"] as const;
-const OPENING_SLIDE_SELECTOR = "[data-shelf-slide][data-opening]";
+const OPENING_SPINE_SELECTOR = "[data-shelf-slide][data-opening] .game-spine";
 const SHELF_SPINE_SELECTOR = "[data-shelf-slide] .game-spine";
 
 function readRect(selector: string): DOMRect | null {
   return document.querySelector(selector)?.getBoundingClientRect() ?? null;
 }
-
-const PART_CLASS_NAMES = {
-  spine: "game-spine",
-  silhouette: "game-spine__silhouette",
-} satisfies Record<(typeof SHARED_PARTS)[number], string>;
 
 function clearCarried() {
   for (const part of SHARED_PARTS) {
@@ -22,19 +22,6 @@ function clearCarried() {
     )) {
       delete carried.dataset.screenShared;
     }
-  }
-}
-
-/** 棚の中央の背表紙に付いている運ぶ印を、押された背表紙へ移す。 */
-function carryOpeningSpine() {
-  const opening = document.querySelector(OPENING_SLIDE_SELECTOR);
-  if (opening === null) return;
-  clearCarried();
-  for (const part of SHARED_PARTS) {
-    const element = opening.querySelector<HTMLElement>(
-      `.${PART_CLASS_NAMES[part]}`,
-    );
-    if (element !== null) element.dataset.screenShared = part;
   }
 }
 
@@ -47,8 +34,6 @@ function markShelfNeighbours(carried: DOMRect | null) {
     (spine) => ({ spine, rect: spine.getBoundingClientRect() }),
   );
   for (const [index, { spine, rect }] of spines.entries()) {
-    // 前の行き来で付けた印が残ると、いま運ぶ背表紙と名前が重なり、動きが始まらない。
-    delete spine.dataset.shelfSide;
     const isInView = rect.right > 0 && rect.left < window.innerWidth;
     if (!isInView || spine.matches(SPINE_SELECTOR)) continue;
     spine.dataset.shelfSide = rect.left < carried.left ? "before" : "after";
@@ -92,16 +77,27 @@ function handDistances(shelved: DOMRect | null, opened: OpenedBook | null) {
   }
 }
 
-let shelvedBefore: DOMRect | null = null;
+let introduction: GameIntroduction | null = null;
 
 export const gameSpineEnterCarrier: ScreenTransitionCarrier = {
   before() {
-    carryOpeningSpine();
-    shelvedBefore = readRect(SPINE_SELECTOR);
-    markShelfNeighbours(shelvedBefore);
+    const spine = document.querySelector<HTMLElement>(OPENING_SPINE_SELECTOR);
+    introduction = spine === null ? null : introduceGame(spine);
+    return introduction?.shown;
   },
   after() {
-    handDistances(shelvedBefore, readOpenedBook());
+    const { style } = document.documentElement;
+    const spine = readOpenedBook()?.spine ?? null;
+    if (introduction === null || spine === null) {
+      style.removeProperty("--screen-introduction-to");
+    } else {
+      style.setProperty("--screen-introduction-to", toViewportInset(spine));
+    }
+    introduction?.remove();
+    introduction = null;
+  },
+  skip() {
+    introduction?.skip();
   },
 };
 

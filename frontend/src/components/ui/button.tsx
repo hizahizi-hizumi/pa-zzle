@@ -21,6 +21,9 @@ const buttonVariants = cva(
         quiet:
           "text-muted-foreground font-normal hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         bare: "text-muted-foreground hover:text-foreground",
+        // bare-prominent: bare と並べたときに、先に目に入れる操作。
+        "bare-prominent":
+          "text-foreground hover:text-foreground/70 active:text-foreground/70",
         "title-entry":
           "text-muted-foreground animate-in fade-in duration-(--duration-slow) ease-enter motion-reduce:animate-none",
         "result-action": "result-action transition-none",
@@ -28,9 +31,6 @@ const buttonVariants = cva(
         // game-color: ゲームの色（`--game-color`）で塗る、そのゲームを始める操作。
         "game-color":
           "rounded-none bg-(--game-color) text-white hover:bg-(--game-color)/90",
-        // field: 押すと入力欄が開く、入力欄の姿をした入口。
-        field:
-          "justify-start rounded-none border-b border-current text-muted-foreground font-normal hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -43,8 +43,6 @@ const buttonVariants = cva(
         lg: "h-10 rounded-md px-6 has-[>svg]:px-4",
         "game-ground":
           "h-18 w-full text-lg font-semibold tracking-[0.08em]",
-        field:
-          "h-12 w-full gap-3 px-1 text-body [&_svg:not([class*='size-'])]:size-5",
         // level-mosaic: 縮図の下に、レベルの名前と数を縦に並べる選択肢。
         "level-mosaic":
           "group/button grid w-full justify-stretch justify-items-start gap-1 rounded-sm [&_svg:not([class*='size-'])]:size-auto",

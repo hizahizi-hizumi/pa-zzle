@@ -42,7 +42,7 @@ const games = [
   {
     name: "マインスイーパー",
     pictogram: {
-      ...samplePictogram,
+      groundDesign: { ...samplePictogram.groundDesign, lineColor: "#3e4f1e" },
       svg: '<svg viewBox="0 0 120 120" data-game="minesweeper" />',
     },
     silhouette: sampleSilhouette,
@@ -392,6 +392,38 @@ describe("矢印・Home・End キー", () => {
       expect(selected.getAttribute("aria-label")).toBe(
         "マインスイーパーを開く",
       );
+    });
+  });
+});
+
+describe("壁の色", () => {
+  function readWallColor(): string | undefined {
+    return document
+      .querySelector<HTMLElement>("[data-browser-surface]")
+      ?.style.getPropertyValue("--game-color");
+  }
+
+  beforeEach(() => {
+    renderGallery(1);
+  });
+
+  test("送り終える前から、中央に来たゲームの色にすること", () => {
+    fireEvent.keyDown(getCarousel(), { key: "ArrowRight" });
+    const wallColor = readWallColor();
+
+    expect(wallColor).toBe("#3e4f1e");
+  });
+
+  describe("送り終える前の場合", () => {
+    beforeEach(() => {
+      fireEvent.keyDown(getCarousel(), { key: "ArrowRight" });
+    });
+
+    test("画面の大きさが変わると、元のゲームの色へ戻すこと", () => {
+      fireEvent(window, new Event("resize"));
+      const wallColor = readWallColor();
+
+      expect(wallColor).toBe(samplePictogram.groundDesign.lineColor);
     });
   });
 });

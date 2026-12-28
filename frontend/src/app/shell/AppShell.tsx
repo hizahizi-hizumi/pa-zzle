@@ -9,6 +9,7 @@ import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
 type AppShellProps = {
   children: ReactNode;
   contentLayout?: "contained" | "fill" | "viewport";
+  screenShowsBrand?: boolean;
 };
 
 const mainClassNames = {
@@ -22,6 +23,7 @@ const mainClassNames = {
 export function AppShell({
   children,
   contentLayout = "contained",
+  screenShowsBrand = false,
 }: AppShellProps) {
   usePrepareAppDecisionSounds();
   useAppBackgroundMusic();
@@ -37,7 +39,7 @@ export function AppShell({
     >
       <BrowserTopSurface />
       {hasContentGround ? (
-        <BrandIdentityHeader linkToHome />
+        <BrandIdentityHeader linkToHome showsBrand={!screenShowsBrand} />
       ) : (
         <BrandIdentityHeader linkToHome size="regular" />
       )}

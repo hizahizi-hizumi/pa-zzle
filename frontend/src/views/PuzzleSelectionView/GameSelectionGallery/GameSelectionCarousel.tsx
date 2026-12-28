@@ -22,6 +22,8 @@ type GameSelectionCarouselProps = {
   }[];
   selectedIndex: number;
   onSelect: (index: number) => void;
+  /** 送っている途中で中央にあるゲーム。選んでいるゲームへ置き直したら null。 */
+  onPassingIndexChange: (index: number | null) => void;
 };
 
 const MOUSE_DRAG_SLOP_PX = 6;
@@ -109,6 +111,7 @@ export function GameSelectionCarousel({
   games,
   selectedIndex,
   onSelect,
+  onPassingIndexChange,
 }: GameSelectionCarouselProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const mouseGesture = useRef<MouseGesture | null>(null);
@@ -157,6 +160,7 @@ export function GameSelectionCarousel({
         scrollerRef.current?.contains(document.activeElement) ?? false;
       setPreviousActiveSlide(previous);
       setActiveSlide(index);
+      onPassingIndexChange(index % count);
       if (audible && previous % count !== index % count) {
         const now = performance.now();
         if (now - lastMoveSoundAt.current >= 175) {
@@ -165,7 +169,7 @@ export function GameSelectionCarousel({
         }
       }
     },
-    [count],
+    [count, onPassingIndexChange],
   );
 
   // 中央の背表紙が替わってもフォーカスが元の背表紙に残ると、続けて押した Enter で元の背表紙へ戻ってしまう。
@@ -213,6 +217,7 @@ export function GameSelectionCarousel({
       const initial = middleLapSlide(selectedIndex, count);
       focusedSlide.current = initial;
       setActiveSlide(initial);
+      onPassingIndexChange(null);
       scrollToSlide(initial, "instant");
       return;
     }
@@ -221,7 +226,14 @@ export function GameSelectionCarousel({
       focusSlide(nearest);
       scrollToSlide(nearest, "smooth");
     }
-  }, [selectedIndex, count, orderKey, scrollToSlide, focusSlide]);
+  }, [
+    selectedIndex,
+    count,
+    orderKey,
+    scrollToSlide,
+    focusSlide,
+    onPassingIndexChange,
+  ]);
 
   // iOS は指を離して端から戻ったときにスクロールの終わりを知らせないので、動きが止んだことでも止まったとみなす。
   function settleAfterScroll(scroller: HTMLDivElement) {
@@ -247,13 +259,12 @@ export function GameSelectionCarousel({
         count,
       );
       scrollToSlide(index, "instant");
-      focusedSlide.current = index;
-      setActiveSlide(index);
+      focusSlide(index);
       setFurnishedDistance(readFurnishedDistance());
     }
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [count, scrollToSlide]);
+  }, [count, scrollToSlide, focusSlide]);
 
   function handleMouseDown(event: PointerEvent<HTMLDivElement>) {
     mouseGesture.current = null;

@@ -1,0 +1,11 @@
+/* `:has()` で見分けると、要素が増減するたびに画面全体の計算がやり直されるので、body に付けた属性で見分ける。 */
+body[data-browser-surface-repainted],
+body[data-browser-surface-repainted] [data-browser-edge] {
+  transition: background-color var(--duration-slow) var(--ease-standard);
+}
+@media (prefers-reduced-motion: reduce) {
+  body[data-browser-surface-repainted],
+  body[data-browser-surface-repainted] [data-browser-edge] {
+    transition: none;
+  }
+}

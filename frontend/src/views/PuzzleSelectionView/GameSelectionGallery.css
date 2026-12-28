@@ -1,13 +1,22 @@
 .game-selection {
-  --selection-header-height: 32px;
+  /* 棚を上下の真ん中に置いたときの、棚の上の壁の高さ。 */
+  --shelf-top: calc(
+    (
+      100dvh -
+      env(safe-area-inset-top) -
+      env(safe-area-inset-bottom) -
+      var(--game-spine-height)
+    ) /
+    2
+  );
   --selection-ink: var(--brand-foreground);
   --selection-muted-ink: var(--brand-muted-foreground);
   display: flex;
   min-height: 0;
   flex: 1;
   flex-direction: column;
-  /* 操作を、ロゴと同じ行へ上げる。 */
-  margin-top: -30px;
+  /* 上端の帯も壁に見えるので、帯の分を引き上げて、画面の上端から並べる。 */
+  margin-top: -28px;
   --foreground: var(--selection-ink);
   --muted-foreground: var(--selection-muted-ink);
   color: var(--selection-ink);
@@ -17,41 +26,27 @@
 .game-selection__carousel-region {
   pointer-events: auto;
 }
-.game-selection__header {
-  position: relative;
-  z-index: 1;
+.game-selection__upper-wall {
   display: flex;
-  height: var(--selection-header-height);
+  height: var(--shelf-top);
   flex: none;
   align-items: center;
-  justify-content: flex-end;
-  padding: 0 8px;
+  justify-content: center;
 }
+/* 下の壁の真ん中に置く。下端の帯も壁に見えるので、合わせて真ん中を取る。 */
 .game-selection__actions {
   display: flex;
-  height: 100%;
+  min-height: 0;
+  flex: 1;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 24px;
+  margin-bottom: -12px;
+  padding-bottom: env(safe-area-inset-bottom);
 }
-.game-selection__records {
-  display: flex;
-  position: relative;
-  height: 100%;
-  align-items: center;
-  padding: 0 10px;
-  color: var(--selection-muted-ink);
-  font-size: 13px;
-  font-weight: 600;
-}
-.game-selection__records:hover {
-  color: var(--selection-ink);
-}
-
 .game-selection__carousel-region {
   position: relative;
   flex: none;
-  /* 操作の行の下端は、画面の上端から30px。背表紙の上端を、問題選択の背表紙と同じ高さに置く。 */
-  margin-top: calc(var(--game-spine-top) - 30px);
 }
 .game-selection__carousel {
   position: relative;
@@ -85,58 +80,17 @@
 .game-selection__slide:focus-visible {
   outline: none;
 }
-/* 操作の上端は画面の上端より2px外にあるので、枠の上辺が見える所まで内側へ寄せる。 */
-.game-selection__header :focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: -4px;
-}
 @media (pointer: fine) {
   .game-selection__carousel {
     cursor: grab;
   }
 }
-@media (min-width: 1024px) {
-  /* 問題選択の操作と同じ幅にそろえる。 */
-  .game-selection__header {
-    width: 100%;
-    max-width: 64rem;
-    margin-inline: auto;
-  }
-}
 
-/* 残りの壁の真ん中に置く。下端の帯も壁に見えるので、合わせて真ん中を取る。 */
-.game-selection__search-region {
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: -12px;
-  padding: 0 24px env(safe-area-inset-bottom);
-}
-.game-selection__search-region > * {
-  max-width: 400px;
-  pointer-events: auto;
-}
-/* キーボードが出ても見えるよう、検索している間は、ロゴと操作の行に替えて画面の上端に置く。 */
+/* キーボードが出ても見えるよう、検索している間は、ロゴに替えて棚の上に置く。 */
 .game-selection__search {
-  position: relative;
-  z-index: 1;
   width: calc(100% - 48px);
   max-width: 400px;
-  flex: none;
-  margin-inline: auto;
   pointer-events: auto;
-}
-.game-selection__search::before {
-  position: fixed;
-  z-index: -1;
-  top: 0;
-  right: 0;
-  left: 0;
-  height: calc(var(--game-spine-top) + env(safe-area-inset-top));
-  background: var(--brand-subtle);
-  content: "";
 }
 .game-selection__search-form {
   display: flex;
@@ -169,4 +123,12 @@
   align-self: center;
   color: var(--selection-muted-ink);
   font-size: var(--text-supporting);
+}
+
+.game-selection__wall {
+  position: fixed;
+  z-index: -10;
+  inset: 0;
+  pointer-events: none;
+  background: oklch(from var(--game-color) 0.935 0.03 h);
 }

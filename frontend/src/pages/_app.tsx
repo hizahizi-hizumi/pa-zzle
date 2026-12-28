@@ -34,15 +34,19 @@ export default function AppPage() {
   const matches = useMatches();
   const match = matches.at(-1);
   const showsNotFound = isPagelessMatch(match) || isUnavailableGameMatch(match);
+  const isPuzzleSelection = location.pathname === "/";
   const contentLayout =
     isNotFoundMatch(match) || showsNotFound
       ? "fill"
-      : isViewportRoute(match) || location.pathname === "/"
+      : isViewportRoute(match) || isPuzzleSelection
         ? "viewport"
         : "contained";
 
   return (
-    <AppShell contentLayout={contentLayout}>
+    <AppShell
+      contentLayout={contentLayout}
+      screenShowsBrand={isPuzzleSelection}
+    >
       {showsNotFound ? <NotFoundView /> : <Outlet />}
     </AppShell>
   );
