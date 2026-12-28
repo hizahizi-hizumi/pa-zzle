@@ -32,7 +32,7 @@ const figureClassNames = {
   // 狭い画面では3マスの盤面を2つ横に並べて面に収める。
   example: "[--lights-off-figure-cell:44px] lg:[--lights-off-figure-cell:64px]",
   // 2マスの盤面の3つの姿と2つの矢印を1行に収める。135px は、6マスを除いた、矢印とその間の幅。
-  flow: "[--lights-off-figure-cell:min(40px,calc((100cqw-135px)/6))]",
+  flow: "[--lights-off-figure-cell:min(40px,calc((100cqw-135px)/6))] lg:[--lights-off-figure-cell:min(56px,calc((100cqw-135px)/6))]",
   // 広い画面では、マスを例のマスと同じ物に見える大きさまでにとどめる。
   goal: "box-content lg:[--lights-off-goal-cell-max:80px]",
 } as const satisfies Record<HowToPlayFigureSize, string>;
@@ -75,7 +75,7 @@ function createOverlays(
         aria-hidden="true"
         className={cn(
           "pointer-events-none absolute inset-[8%] border-2",
-          lights[outlinedCellIndex] ? "border-black/75" : "border-white",
+          lights[outlinedCellIndex] ? "border-play-line" : "border-play-touch",
         )}
       />,
     );
