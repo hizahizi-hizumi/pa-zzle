@@ -161,6 +161,20 @@ describe("LightsOffTutorial", () => {
       expect(markedCells).toEqual(["2行2列", "3行5列"]);
     });
 
+    test("手の結果を見せている間に次の手順に無いマスを押しても、受けずに次の一言へ進むこと", () => {
+      fireEvent.click(getCell(7));
+      fireEvent.click(getCell(7));
+      fireEvent.click(getCell(0));
+      act(() => {
+        vi.advanceTimersByTime(nextStepDelayMs);
+      });
+
+      const headline = queryShownText(steps[1]?.message.headline);
+
+      expect(headline).not.toBeNull();
+      expect(listMarkedCells()).toEqual(["2行2列"]);
+    });
+
     test("ほかのマスを押しても盤面を変えず、指しているマスの印を濃くし直すこと", () => {
       fireEvent.click(getCell(0));
 
@@ -216,7 +230,7 @@ describe("LightsOffTutorial", () => {
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
       const hintHeadline = queryShownText(
-        "この形も隣り合う2マスを押した跡です",
+        "下の輪も隣り合う2マスを押すとできます",
       );
       const hintedCues = getCuedCells();
       fireEvent.click(getCell(31));

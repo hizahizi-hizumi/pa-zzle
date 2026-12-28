@@ -46,6 +46,8 @@ export type LightsOffTutorialSituation = TutorialSituation<
 
 export type LightsOffTutorialHint = {
   cellIndices: readonly number[];
+  /** 押すマスを決める明かりの形。 */
+  shapeCellIndices: readonly number[];
   message: TutorialMessage;
 };
 
@@ -86,7 +88,7 @@ const steps: readonly LightsOffTutorialStep[] = [
   {
     message: {
       headline: "明かりの十字の真ん中を押します",
-      detail: "押したマスと上下左右の明かりが入れ替わります",
+      detail: "押したマスと上下左右の明かりが変わります",
     },
     introducedRuleId: "toggle",
     cellIndices: [crossCenter],
@@ -96,14 +98,14 @@ const steps: readonly LightsOffTutorialStep[] = [
   },
   {
     message: {
-      headline: "この形は隣り合う2マスを押した跡です",
-      detail: "2マスは2回変わって元に戻っています\nどちらかを押します",
+      headline: "この輪は隣り合う2マスを押すとできます",
+      detail: "輪の中の2マスは2回変わって消えています\nそのどちらかを押します",
     },
     introducedRuleId: "overlap",
     cellIndices: adjacentPair,
     pointed: false,
     shapeCellIndices: listChangedCells(adjacentPair),
-    strayDetail: "戻したら隣り合う2マスのどちらかを押します",
+    strayDetail: "戻したら輪の中の2マスのどちらかを押します",
   },
   {
     message: {
@@ -114,7 +116,7 @@ const steps: readonly LightsOffTutorialStep[] = [
     cellIndices: adjacentPair,
     pointed: false,
     shapeCellIndices: listChangedCells(adjacentPair),
-    strayDetail: "戻したら十字の真ん中を押します",
+    strayDetail: "戻したら残った十字の真ん中を押します",
   },
 ];
 
@@ -209,9 +211,10 @@ export function findLightsOffTutorialHint({
   if (extraMark !== -1) {
     return {
       cellIndices: [extraMark],
+      shapeCellIndices: listChangedCells([extraMark]),
       message: {
-        headline: "この印のマスはもう一度押して戻します",
-        detail: null,
+        headline: "このマスは押さなくても全部消せます",
+        detail: "もう一度押すと明かりが元に戻って印も消えます",
       },
     };
   }
@@ -221,7 +224,11 @@ export function findLightsOffTutorialHint({
   if (guidedCell !== undefined) {
     return {
       cellIndices: [guidedCell],
-      message: { headline: "ここをもう一度押します", detail: null },
+      shapeCellIndices: listChangedCells([guidedCell]),
+      message: {
+        headline: "印を消したのでまた明かりが点いています",
+        detail: "もう一度押して印を付けます",
+      },
     };
   }
   const [cellIndex, otherCellIndex] = edgePair.filter(
@@ -233,23 +240,26 @@ export function findLightsOffTutorialHint({
   return otherCellIndex === undefined
     ? {
         cellIndices: [cellIndex],
+        shapeCellIndices: listChangedCells([cellIndex]),
         message: {
           headline: "残った十字の真ん中を押します",
-          detail: "十字の下は盤面の外に出ています",
+          detail: "盤面の端なので十字の下が切れています",
         },
       }
     : {
         cellIndices: [cellIndex, otherCellIndex],
+        shapeCellIndices: listChangedCells(edgePair),
         message: {
-          headline: "この形も隣り合う2マスを押した跡です",
-          detail: "どちらかを押します",
+          headline: "下の輪も隣り合う2マスを押すとできます",
+          detail:
+            "盤面の端なので輪の下が切れています\n2マスのどちらかを押します",
         },
       };
 }
 
 export const LIGHTS_OFF_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-const howToPlayGuide = "迷ったときは「遊び方」で確かめられます";
+const howToPlayGuide = "迷ったら「遊び方」の解き方のコツを見ます";
 
 export const lightsOffTutorial: Tutorial<
   LightsOffTutorialRuleId,
@@ -262,22 +272,22 @@ export const lightsOffTutorial: Tutorial<
     goalCaption: "押したマスには印が付きます",
   },
   rules: [
-    { id: "toggle", label: "押したマスと上下左右の明かりが入れ替わります" },
+    { id: "toggle", label: "押したマスと上下左右の明かりが変わります" },
     { id: "overlap", label: "2回変わった明かりは元に戻ります" },
   ],
   steps,
   freePlay: {
     headline: "残りの明かりも全部消します",
-    detail: "盤面の端では明かりの形が途中で切れます",
+    detail: "盤面の端では十字や輪が途中で切れます",
   },
   completion: {
     home: {
-      headline: "全部消えて完成です",
-      detail: `本番も明かりの形から押すマスを探します\n${howToPlayGuide}`,
+      headline: "明かりが全部消えて完成です",
+      detail: `本番では十字に見えても違うことがあります\n${howToPlayGuide}`,
     },
     play: {
-      headline: "全部消えて完成です",
-      detail: `プレイ中の盤面も明かりの形から考えます\n${howToPlayGuide}`,
+      headline: "明かりが全部消えて完成です",
+      detail: `プレイ中の盤面は十字に見えても違うことがあります\n${howToPlayGuide}`,
     },
   },
   start: () => ({ presses: noPresses, strayCellIndex: null }),

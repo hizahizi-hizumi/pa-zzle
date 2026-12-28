@@ -114,7 +114,8 @@ function createCellOverlays(
                 kind="pointer"
                 placement="center"
                 recallId={recallId}
-                ground={lights[cellIndex] ? "light" : "dark"}
+                // 指は隣のマスにも重なるので、消えた窓の上でも輪郭が読める色にする。
+                ground="light"
               />
             ) : (
               <TutorialCue
@@ -126,11 +127,13 @@ function createCellOverlays(
           </span>
         )}
         {cellIndex === acknowledgedCellIndex && (
-          <TutorialCue
-            kind="acknowledgement"
-            id={acknowledgedCellIndex}
-            ground={lights[cellIndex] ? "light" : "dark"}
-          />
+          <span className="absolute inset-[8%]">
+            <TutorialCue
+              kind="acknowledgement"
+              id={acknowledgedCellIndex}
+              ground={lights[cellIndex] ? "light" : "dark"}
+            />
+          </span>
         )}
       </span>,
     ]),
@@ -155,6 +158,8 @@ export function LightsOffTutorial({
     progress: LightsOffTutorialProgress;
     previous: LightsOffTutorialProgress;
   } | null>(null);
+  // 手の結果を見せている間に押されたことを、描き直す前の関数からも見分ける。
+  const lingeringProgressRef = useRef<LightsOffTutorialProgress | null>(null);
   const [idleProgress, setIdleProgress] =
     useState<LightsOffTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
@@ -194,7 +199,7 @@ export function LightsOffTutorial({
     acknowledgedCellIndex: lingering ? (operation?.cellIndex ?? null) : null,
     spotlitCellIndices:
       shownStep === null
-        ? []
+        ? (hint?.shapeCellIndices ?? [])
         : [
             ...shownStep.shapeCellIndices,
             ...(strayCellIndex === null
@@ -224,10 +229,10 @@ export function LightsOffTutorial({
     if (!open || !lingering) {
       return;
     }
-    const timer = window.setTimeout(
-      () => setFinishedStep(null),
-      NEXT_STEP_DELAY_MS,
-    );
+    const timer = window.setTimeout(() => {
+      lingeringProgressRef.current = null;
+      setFinishedStep(null);
+    }, NEXT_STEP_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [open, lingering]);
 
@@ -258,6 +263,10 @@ export function LightsOffTutorial({
       }
       return;
     }
+    // 次の一言をまだ見せていない間の、次の手順に無い手は、伝えていない読みの間違いになるので受けない。
+    if (next.violated && lingeringProgressRef.current === current) {
+      return;
+    }
     operationIdRef.current += 1;
     setOperation({
       id: operationIdRef.current,
@@ -265,12 +274,14 @@ export function LightsOffTutorial({
       marked: next.boardState.presses[cellIndex] === true,
     });
     if (next.stepIndex !== current.stepIndex) {
+      lingeringProgressRef.current = next;
       setFinishedStep({ progress: next, previous: current });
     }
     setProgress(next);
   }
 
   function reset(): void {
+    lingeringProgressRef.current = null;
     setFinishedStep(null);
     setIdleProgress(null);
     setHintRequestedProgress(null);
