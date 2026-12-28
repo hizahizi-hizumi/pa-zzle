@@ -13,7 +13,7 @@ import { useLightsOffSoundEffects } from "@/games/lights-off/ui/use-lights-off-s
 
 export type LightsOffExampleState = {
   figure: LightsOffFigureState;
-  /** 始めの図から今の図までに押したマス。始めの図に戻ったら空にする。 */
+  /** 例を開いてから押したマス。同じマスを2回押したら、2つとも入る。 */
   pressedCells: readonly number[];
 };
 
@@ -23,29 +23,35 @@ type TouchableExampleProps = {
 };
 
 function pressExample(
-  example: LightsOffHowToPlayExample,
   { figure, pressedCells }: LightsOffExampleState,
   cellIndex: number,
 ): LightsOffExampleState {
-  const next = pressLightsOffFigure(figure, cellIndex);
-  const returned = next.presses.every(
-    (pressed, index) => pressed === example.figure.presses[index],
-  );
   return {
-    figure: next,
-    pressedCells: returned ? [] : [...pressedCells, cellIndex],
+    figure: pressLightsOffFigure(figure, cellIndex),
+    pressedCells: [...pressedCells, cellIndex],
   };
 }
 
-/** 手がかりのとおりに押している間だけ、次のマスを指す。 */
+function hasSameMarks(
+  left: LightsOffFigureState,
+  right: LightsOffFigureState,
+): boolean {
+  return left.presses.every((marked, index) => marked === right.presses[index]);
+}
+
+/** 今の図が、手がかりのとおりに押していく途中の図と同じ間だけ、次のマスを指す。 */
 function findHintCell(
-  { hintCellIndices }: LightsOffHowToPlayExample,
-  { pressedCells }: LightsOffExampleState,
+  { figure: initialFigure, hintCellIndices }: LightsOffHowToPlayExample,
+  figure: LightsOffFigureState,
 ): number | null {
-  const followed = pressedCells.every(
-    (cellIndex, order) => cellIndex === hintCellIndices[order],
-  );
-  return followed ? (hintCellIndices[pressedCells.length] ?? null) : null;
+  let followed = initialFigure;
+  for (const hintCellIndex of hintCellIndices) {
+    if (hasSameMarks(figure, followed)) {
+      return hintCellIndex;
+    }
+    followed = pressLightsOffFigure(followed, hintCellIndex);
+  }
+  return null;
 }
 
 export function TouchableExample({
@@ -65,7 +71,7 @@ export function TouchableExample({
   useLightsOffSoundEffects(operation, "playing");
 
   function handlePressCell(cellIndex: number): void {
-    const next = pressExample(example, latestStateRef.current, cellIndex);
+    const next = pressExample(latestStateRef.current, cellIndex);
     latestStateRef.current = next;
     operationIdRef.current += 1;
     setOperation({
@@ -74,7 +80,10 @@ export function TouchableExample({
       marked: next.figure.presses[cellIndex] === true,
     });
     setState(next);
-    reportChange(next.pressedCells.length > 0);
+    // 例の下の言葉は押した跡を数えるので、盤面が始めに戻っても、元に戻すまでは変わったままになる。
+    reportChange(
+      renderCaption !== undefined || !hasSameMarks(next.figure, example.figure),
+    );
   }
 
   return (
@@ -84,7 +93,7 @@ export function TouchableExample({
           figure={state.figure}
           size="example"
           operation={operation}
-          hintCellIndex={findHintCell(example, state)}
+          hintCellIndex={findHintCell(example, state.figure)}
           onPressCell={handlePressCell}
         />
       }

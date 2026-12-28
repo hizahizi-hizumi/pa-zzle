@@ -76,7 +76,7 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの/別の問題に/変えます。",
+    text: "同じレベルの別の問題に/変えます。",
   },
 ];
 
@@ -127,7 +127,7 @@ const reading = (
       <HowToPlayRule
         headingLevel={4}
         text="押して/変わる十字が/2つ/重なると/重なった所は/2回/変わって/元に/戻ります。"
-        note="隣り合う2マスだけでなく/斜めの2マスや/間を1マス空けた2マスを/押しても/重なります。"
+        note="隣り合う2マスを/押すと/その2マスが/消えた/輪の形に/なります。/斜めの2マスや/間を1マス空けた2マスでも/重なります。"
         arrangement="stacked"
         examples={
           <TouchableExample
@@ -143,16 +143,21 @@ const reading = (
       <HowToPlayRule
         headingLevel={4}
         text="明かりが/十字に/見えても/その真ん中を/押すとは/限りません。"
-        note="残りの明かりが/うまく/消えないときは/印を/消して/別の形から/試します。"
+        note="真ん中を/押す前に/角や端の明かりから/確かめます。"
         arrangement="stacked"
-        examples={renderCountedExample(misleadingCrossExample)}
+        examples={
+          <TouchableExample
+            example={misleadingCrossExample}
+            renderCaption={renderSolvedVerdict}
+          />
+        }
       />
     </li>
     <li>
       <HowToPlayRule
         headingLevel={4}
         text="押すマスは/角から/考えると/決めやすく/なります。"
-        note="角の明かりは/角と/その隣の2マスの/どれかを/押したときだけ/変わります。/角が/消えていれば/この3マスのうち/0マスか2マスを/押します。/点いていれば/1マスか3マスを/押します。"
+        note="角の明かりは/角のマスか/隣の2マスを/押したときだけ/変わります。/最初の盤面で/角が/消えていれば/3マスのどれも/押さないか/2マスだけ/押します。/点いていれば/1マスだけか/3マス全部を/押します。"
         arrangement="stacked"
         examples={
           <TouchableExample
@@ -173,7 +178,7 @@ const scoreItems = Object.entries(LIGHTS_OFF_SCORE_MAXIMUMS) as [
 ][];
 
 const scoreLeads = {
-  accuracy: `${LIGHTS_OFF_REMOVED_MARK_LABEL}と/${LIGHTS_OFF_EXTRA_MARK_LABEL}が/あると/${LIGHTS_OFF_SCORE_MAXIMUMS.accuracy}点から/下がります。/0点より/低くは/なりません。`,
+  accuracy: `${LIGHTS_OFF_REMOVED_MARK_LABEL}や/${LIGHTS_OFF_EXTRA_MARK_LABEL}が/あると/${LIGHTS_OFF_SCORE_MAXIMUMS.accuracy}点から/下がります。/0点より/低くは/なりません。`,
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof LIGHTS_OFF_SCORE_MAXIMUMS, string>;
 
@@ -189,11 +194,11 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure={LIGHTS_OFF_EXTRA_MARK_LABEL}
         deduction={`1個 −${LIGHTS_OFF_EXTRA_MARK_PENALTY}点`}
-        text="全部/消えたときに/「〇マスで消える」の数より/多く/付いている印を/数えます。"
+        text="全部/消えたときの/印が/「〇マスで消える」の数より/多ければ/多い分だけ/数えます。"
       />
       <HowToPlayScoreRow
         measure={`「${restart}」`}
-        text={`付いていた印を/全部/${LIGHTS_OFF_REMOVED_MARK_LABEL}に/数えます。/戻した回数では/点は/下がりません。`}
+        text={`最後に/付けた印も/含めて/付いていた印を/全部/${LIGHTS_OFF_REMOVED_MARK_LABEL}に/数えます。/それ以外に/点は/下がりません。`}
       />
     </>
   ),
@@ -222,12 +227,12 @@ export function LightsOffHowToPlayDialog({
         <>
           <HowToPlayRule
             text="マスを/押すと/そのマスと/上下左右の明かりが/変わります。"
-            note="点いている明かりは/消えます。/消えている明かりは/点きます。/押したマスには/印が/付きます。"
+            note="点いている明かりは/消えます。/消えている明かりは/点きます。"
             examples={renderChangeExamples(toggleRuleExamples)}
           />
           <HowToPlayRule
             text="明かりが/全部/消えたら/完成です。"
-            note="どの順番で/何マス/押しても/かまいません。"
+            note="押す順番も/押す数も/決まっていません。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -237,7 +242,7 @@ export function LightsOffHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="押したマスの/上下左右に/マスの無い所が/あるときは/マスのある所だけが/変わります。"
+            text="上下左右に/マスの無い所が/あっても/押したマスと/残りのマスの明かりは/変わります。"
             note="マスの無い所は/押しても/何も/起きません。/難しいレベルの盤面に/出てきます。"
             examples={renderChangeExamples(holeRuleExamples)}
           />
@@ -264,7 +269,7 @@ export function LightsOffHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text={`「${headerCount}」と/出ている問題は/うまく/押せば/${headerCountExample.minimumPressCount}マスだけで/全部/消せます。`}
-                note="この数は/始めの盤面で/数えるので/押しても/減りません。/この数より/多く/押しても/完成できます。"
+                note={`「${headerCount}」の数は/最初の盤面で/決まるので/押しても/減りません。/この数より/多く/押しても/完成できます。`}
                 arrangement="stacked"
                 examples={renderCountedExample(headerCountExample)}
               />

@@ -2,7 +2,6 @@ import {
   createEmptyLightsOffCellFlags,
   type LightsOffBoard,
   type LightsOffCellFlags,
-  listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import { parseLightsOffGrid } from "@/games/lights-off/puzzle/grid-notation";
 import {
@@ -49,22 +48,24 @@ export function getLightsOffFigureLights({
   return applyLightsOffPresses(board, initialLights, presses);
 }
 
-/** 印のマスを1回ずつ押したときに、`cellIndex` のマスが変わった回数。 */
-export function countLightsOffFigureChanges(
-  { board, presses }: LightsOffFigureState,
+/** `pressedCells` のマスを順に押したときに、`cellIndex` のマスが変わる回数。 */
+export function countLightsOffChanges(
+  board: LightsOffBoard,
+  pressedCells: readonly number[],
   cellIndex: number,
 ): number {
-  return listFlaggedLightsOffCells(presses).filter((pressedCellIndex) =>
+  return pressedCells.filter((pressedCellIndex) =>
     listLightsOffAffectedCells(board, pressedCellIndex).includes(cellIndex),
   ).length;
 }
 
-/** 2回以上の偶数回変わって元に戻ったマスの数。 */
-export function countLightsOffFigureReturnedLights(
-  figure: LightsOffFigureState,
+/** `pressedCells` のマスを順に押したときに、2回以上の偶数回変わって元に戻るマスの数。 */
+export function countLightsOffReturnedLights(
+  board: LightsOffBoard,
+  pressedCells: readonly number[],
 ): number {
-  return figure.presses.filter((_, cellIndex) => {
-    const changeCount = countLightsOffFigureChanges(figure, cellIndex);
+  return createEmptyLightsOffCellFlags(board).filter((_, cellIndex) => {
+    const changeCount = countLightsOffChanges(board, pressedCells, cellIndex);
     return changeCount > 0 && changeCount % 2 === 0;
   }).length;
 }
@@ -121,8 +122,9 @@ export const misleadingCrossExample = {
   figure: createLightsOffFigure(["###-", "----", "----", "-#--"]),
   crossCenterCellIndex: 5,
   hintCellIndices: [13, 0, 1, 2],
-  minimumPressCount: 4,
-} as const satisfies LightsOffCountedExample & { crossCenterCellIndex: number };
+} as const satisfies LightsOffHowToPlayExample & {
+  crossCenterCellIndex: number;
+};
 
 /** 全部消えた盤面から、左上の角の隣の2マスを押す例。 */
 export const cornerReadingExample = {

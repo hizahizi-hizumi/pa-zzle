@@ -44,16 +44,18 @@ describe("LightsOffHowToPlayDialog", () => {
     expect(headings).toEqual([
       "マスを押すとそのマスと上下左右の明かりが変わります。",
       "明かりが全部消えたら完成です。",
-      "押したマスの上下左右にマスの無い所があるときはマスのある所だけが変わります。",
+      "上下左右にマスの無い所があっても押したマスと残りのマスの明かりは変わります。",
       "解き方のコツ",
     ]);
   });
 
   test("完成のルールの例を押すと、判定が途中から完成に替わること", () => {
     const panel = openTab("ルール");
-    const example = within(panel).getByRole("figure", { name: "途中" });
+    const [example] = within(panel).getAllByRole("figure", { name: "途中" });
     fireEvent.click(
-      within(example).getByRole("button", { name: "2行2列 点灯" }),
+      within(example as HTMLElement).getByRole("button", {
+        name: "2行2列 点灯",
+      }),
     );
 
     const solved = within(panel).queryAllByRole("figure", { name: "完成" });
@@ -76,9 +78,21 @@ describe("LightsOffHowToPlayDialog", () => {
       ],
       [
         "ルール",
-        "印のマス 04マスで消える",
-        ["4行2列", "1行1列"],
-        "印のマス 24マスで消える",
+        "2マスが元に戻る",
+        ["2行2列", "4行4列", "4行4列"],
+        "3マスが元に戻った",
+      ],
+      [
+        "ルール",
+        "左上の角は0回変わった",
+        ["1行2列", "2行1列", "1行2列"],
+        "左上の角は3回変わった",
+      ],
+      [
+        "ルール",
+        "左上の角は0回変わった",
+        ["1行2列", "1行2列"],
+        "左上の角は2回変わった",
       ],
       ["ルール", "左上の角は0回変わった", ["1行2列"], "左上の角は1回変わった"],
       [

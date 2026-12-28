@@ -103,7 +103,8 @@ describe("TouchableExample", () => {
       expect(hints).toEqual([["2行2列"], ["2行3列"], []]);
     });
 
-    test("手がかりに無いマスを押すと消え、そのマスを押し直して始めの盤面に戻すと、また指すこと", () => {
+    test("手がかりに無いマスを押すと消え、そのマスを押し直して途中の盤面に戻すと、続きのマスを指すこと", () => {
+      fireEvent.click(getCell("2行2列"));
       fireEvent.click(getCell("4行4列"));
       const strayedHints = listHintedCells();
       fireEvent.click(getCell("4行4列"));
@@ -111,7 +112,7 @@ describe("TouchableExample", () => {
       const returnedHints = listHintedCells();
 
       expect(strayedHints).toEqual([]);
-      expect(returnedHints).toEqual(["2行2列"]);
+      expect(returnedHints).toEqual(["2行3列"]);
     });
 
     test("触った後だけ元に戻すボタンを使え、押すと印を消して手がかりを出し直すこと", () => {

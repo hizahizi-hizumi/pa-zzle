@@ -8,12 +8,11 @@ import {
   listLightsOffAffectedCells,
 } from "@/games/lights-off/puzzle/rules";
 import {
-  countLightsOffFigureChanges,
-  countLightsOffFigureReturnedLights,
+  countLightsOffChanges,
+  countLightsOffReturnedLights,
   getLightsOffFigureLights,
   type LightsOffCountedExample,
   type LightsOffHowToPlayExample,
-  pressLightsOffFigure,
 } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/figure-boards";
 import type { LightsOffExampleState } from "@/games/lights-off/ui/LightsOffHowToPlayDialog/TouchableExample";
 import {
@@ -42,10 +41,12 @@ export function renderReturnedLights(
   { figure, pressedCells }: LightsOffExampleState,
 ): ReactNode {
   if (pressedCells.length === 0) {
-    const finished = hintCellIndices.reduce(pressLightsOffFigure, figure);
-    return `${countLightsOffFigureReturnedLights(finished)}マスが元に戻る`;
+    return `${countLightsOffReturnedLights(figure.board, hintCellIndices)}マスが元に戻る`;
   }
-  const returnedCount = countLightsOffFigureReturnedLights(figure);
+  const returnedCount = countLightsOffReturnedLights(
+    figure.board,
+    pressedCells,
+  );
   return returnedCount === 0
     ? "元に戻ったマスはない"
     : `${returnedCount}マスが元に戻った`;
@@ -53,9 +54,9 @@ export function renderReturnedLights(
 
 export function renderCornerChanges(
   cornerCellIndex: number,
-  { figure }: LightsOffExampleState,
+  { figure, pressedCells }: LightsOffExampleState,
 ): ReactNode {
-  return `左上の角は${countLightsOffFigureChanges(figure, cornerCellIndex)}回変わった`;
+  return `左上の角は${countLightsOffChanges(figure.board, pressedCells, cornerCellIndex)}回変わった`;
 }
 
 export function renderSolvedVerdict({

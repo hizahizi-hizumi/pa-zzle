@@ -6,9 +6,8 @@ import {
 } from "@/games/lights-off/puzzle/rules";
 import {
   cornerReadingExample,
-  countLightsOffFigureChanges,
-  countLightsOffFigureReturnedLights,
-  createLightsOffFigure,
+  countLightsOffChanges,
+  countLightsOffReturnedLights,
   getLightsOffFigureLights,
   goalFigure,
   goalPressedCells,
@@ -71,14 +70,18 @@ test("十字に見える例で、真ん中とその上下左右が全部点い�
   expect(solutions.flat()).not.toContain(crossCenterCellIndex);
 });
 
+test("十字に見える例で、手がかりのとおりに押すと、いちばん少ない押し方で全部消えること", () => {
+  const [solution = []] = listMinimumSolutions(misleadingCrossExample.figure);
+
+  expect(isDark(followHints(misleadingCrossExample))).toBe(true);
+  expect(solution).toHaveLength(misleadingCrossExample.hintCellIndices.length);
+});
+
 test("角の例で、角が変わるのが、角と隣の2マスを押したときだけであること", () => {
   const { figure, cornerCellIndex } = cornerReadingExample;
 
   const changingCells = figure.presses.flatMap((_, cellIndex) =>
-    countLightsOffFigureChanges(
-      pressLightsOffFigure(figure, cellIndex),
-      cornerCellIndex,
-    ) > 0
+    countLightsOffChanges(figure.board, [cellIndex], cornerCellIndex) > 0
       ? [cellIndex]
       : [],
   );
@@ -108,10 +111,7 @@ test("同じマスを2回押す例で、始めの明かりと印に戻ること"
 });
 
 describe("最少の数を添える例", () => {
-  const cases = [
-    ["十字に見える例", misleadingCrossExample],
-    ["画面の上の数の例", headerCountExample],
-  ] as const;
+  const cases = [["画面の上の数の例", headerCountExample]] as const;
 
   test.each(cases)(
     "%sの最少の数が解法器の答えと合い、手がかりのとおりに押すと全部消えること",
@@ -124,27 +124,23 @@ describe("最少の数を添える例", () => {
   );
 });
 
-describe("countLightsOffFigureReturnedLights", () => {
+describe("countLightsOffReturnedLights", () => {
   const cases = [
-    ["1マスだけ押した図では0", [5], 0],
-    ["隣り合う2マスを押した図では2", [5, 6], 2],
-    ["斜めの2マスを押した図では2", [5, 10], 2],
-    ["離れた2マスを押した図では0", [0, 15], 0],
-    ["どのマスも奇数回だけ変わった図では0", [5, 6, 9, 10], 0],
-    [
-      "3回変わった明かりを含む図では、偶数回変わった明かりだけの数",
-      [4, 5, 6],
-      2,
-    ],
+    ["1マスだけ押すと0", [5], 0],
+    ["隣り合う2マスを押すと2", [5, 6], 2],
+    ["斜めの2マスを押すと2", [5, 10], 2],
+    ["間を1マス空けた2マスを押すと1", [4, 6], 1],
+    ["同じマスを2回押すと、そのマスと上下左右の5", [5, 5], 5],
+    ["離れた2マスを押すと0", [0, 15], 0],
+    ["どのマスも奇数回だけ変わるなら0", [5, 6, 9, 10], 0],
+    ["3回変わる明かりを含むなら、偶数回変わる明かりだけの数", [4, 5, 6], 2],
   ] as const;
 
   test.each(cases)("%sを返すこと", (_, pressedCells, expected) => {
-    const figure = createLightsOffFigure(
-      ["----", "----", "----", "----"],
+    const count = countLightsOffReturnedLights(
+      { size: 4, holeCellIndices: [] },
       pressedCells,
     );
-
-    const count = countLightsOffFigureReturnedLights(figure);
 
     expect(count).toBe(expected);
   });
