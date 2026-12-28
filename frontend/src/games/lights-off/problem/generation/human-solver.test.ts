@@ -65,21 +65,21 @@ describe("createLightsOffReader", () => {
     expect(decidedCells).toEqual(read.map(({ pressedCells }) => pressedCells));
   });
 
+  const hardest = representatives.at(-1)!;
+  const knownCells = toCellSet(
+    listFlaggedLightsOffCells(
+      decodeLightsOffSolution(hardest.solution).flags,
+    ).slice(0, 1),
+  );
+
   test("少なくとも1つは押すと知っている集まりがあると、読みが軽くなること", () => {
-    const { solution, features } = representatives.at(-1)!;
-    const { trace, pressedCells } = readProblem(solution, {
-      pressedAtLeastOnce: [
-        toCellSet(
-          listFlaggedLightsOffCells(
-            decodeLightsOffSolution(solution).flags,
-          ).slice(0, 1),
-        ),
-      ],
+    const { trace, pressedCells } = readProblem(hardest.solution, {
+      pressedAtLeastOnce: [knownCells],
     });
 
     const totalCost = trace.steps.reduce((sum, { cost }) => sum + cost, 0);
 
-    expect(totalCost).toBeLessThan(features!.totalCost);
+    expect(totalCost).toBeLessThan(hardest.features!.totalCost);
     expect(trace.steps[0]?.pressedCells).toContain(pressedCells[0]);
   });
 });

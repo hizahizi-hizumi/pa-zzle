@@ -63,20 +63,26 @@ describe("listLightsOffMinimumSolutions", () => {
     ["同じ明かりを16通りに消せる4×4の盤", ["----", "----", "----", "----"]],
     ["穴のある4×4の盤", ["----", "-.--", "--.-", "----"]],
   ] as const;
-
-  test.each(boards)(
-    "%sで、押し方を全部試したときの最少の数と通り数に一致し、消せない明かりでは空を返すこと",
-    (_, rows) => {
-      const { board } = parseLightsOffGrid(rows);
-      const cellCount = board.size * board.size;
-      const minimums = mapEveryMinimum(board);
-      const holes = toKey(board.holeCellIndices);
-      const random = createProblemSeededRandom("lights-off-minimum");
-      const lightKeys = Array.from(
+  const problems = boards.map(([name, rows]) => {
+    const { board } = parseLightsOffGrid(rows);
+    const cellCount = board.size * board.size;
+    const holes = toKey(board.holeCellIndices);
+    const random = createProblemSeededRandom("lights-off-minimum");
+    return {
+      name,
+      board,
+      cellCount,
+      minimums: mapEveryMinimum(board),
+      lightKeys: Array.from(
         { length: 60 },
         () => Math.floor(random() * 2 ** cellCount) & ~holes,
-      );
+      ),
+    };
+  });
 
+  test.each(problems)(
+    "$nameで、押し方を全部試したときの最少の数と通り数に一致し、消せない明かりでは空を返すこと",
+    ({ board, cellCount, minimums, lightKeys }) => {
       const found = lightKeys.map((key) => {
         const lights = toFlags(key, cellCount);
         const solutions = listLightsOffMinimumSolutions(board, lights);

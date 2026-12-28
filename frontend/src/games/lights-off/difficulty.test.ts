@@ -118,10 +118,9 @@ describe("assessLightsOffDifficulty", () => {
 });
 
 describe("lightsOffLevelCombinations", () => {
-  test("上のレベルほど、読みの深さ・見えない押し・止まる回数・穴の下限を下げないこと", () => {
+  test("上のレベルほど、読みの深さ・止まる回数・穴・盤の大きさ・押す数の下限を下げないこと", () => {
     const keys = [
       "readingDepth",
-      "hiddenPressCount",
       "deepStepCount",
       "holeCount",
       "size",
@@ -136,8 +135,7 @@ describe("lightsOffLevelCombinations", () => {
         ),
       );
 
-    // レベル3は、固まりの数と押す数の差ではなく、読みの深さで分ける。
-    expect(lowered).toEqual(["hiddenPressCount"]);
+    expect(lowered).toEqual([]);
   });
 
   test("どの2つのレベルにも、両方に当たる問題が無いこと", () => {

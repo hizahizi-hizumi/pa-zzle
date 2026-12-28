@@ -111,8 +111,9 @@ describe("pressLightsOffSessionCell", () => {
 describe("restartLightsOffSession", () => {
   test("始めの盤に戻し、時刻と押した回数を残し、付いていた印を全部、後から消した印に数えること", () => {
     const restarted = restartLightsOffSession(pressCells(initial, [1, 2, 3]));
+    const lights = getLightsOffSessionLights(restarted);
 
-    expect(getLightsOffSessionLights(restarted)).toEqual(initialLights);
+    expect(lights).toEqual(initialLights);
     expect(restarted.puzzleState).toEqual(initial.puzzleState);
     expect(restarted).toMatchObject({
       startedAt: 1_000,
