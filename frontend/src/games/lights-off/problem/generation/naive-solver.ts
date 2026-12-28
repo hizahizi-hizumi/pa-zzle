@@ -109,7 +109,8 @@ export type LightsOffNaivePolicy = (typeof lightsOffNaivePolicies)[number];
 
 export type LightsOffNaivePlay = {
   solved: boolean;
-  pressCount: number;
+  /** 押した順のマス。戻すために押したマスも入る。 */
+  pressedCells: readonly number[];
   undoCount: number;
 };
 
@@ -127,13 +128,13 @@ function keepPressing(
 ): LightsOffNaivePlay {
   let lights = initialLights;
   let lastCell: number | null = null;
-  let pressCount = 0;
-  while (lights !== emptyCellSet && pressCount < pressLimit) {
+  const pressedCells: number[] = [];
+  while (lights !== emptyCellSet && pressedCells.length < pressLimit) {
     lastCell = chooseCell(lights, lastCell);
     lights ^= board.footprints[lastCell]!;
-    pressCount += 1;
+    pressedCells.push(lastCell);
   }
-  return { solved: lights === emptyCellSet, pressCount, undoCount: 0 };
+  return { solved: lights === emptyCellSet, pressedCells, undoCount: 0 };
 }
 
 function tryAndUndo({
@@ -144,13 +145,13 @@ function tryAndUndo({
   pressLimit,
 }: NaivePlayInput): LightsOffNaivePlay {
   const tieBreakers = board.footprints.map(() => random());
-  let pressCount = 0;
+  const pressedCells: number[] = [];
   let undoCount = 0;
 
   function visit(
     lights: CellSet,
     remainingPressCount: number,
-    pressedCells: CellSet,
+    markedCells: CellSet,
   ): boolean {
     if (lights === emptyCellSet) {
       return true;
@@ -162,7 +163,7 @@ function tryAndUndo({
       (cells, litCell) => cells | board.footprints[litCell]!,
       emptyCellSet,
     );
-    const choices = listCells(usefulCells & ~pressedCells)
+    const choices = listCells(usefulCells & ~markedCells)
       .map((cellIndex) => ({
         cellIndex,
         gain: measureAppearance(board, lights, cellIndex, "most-lights-off"),
@@ -173,30 +174,30 @@ function tryAndUndo({
           tieBreakers[left.cellIndex]! - tieBreakers[right.cellIndex]!,
       );
     for (const { cellIndex } of choices) {
-      if (pressCount >= pressLimit) {
+      if (pressedCells.length >= pressLimit) {
         return false;
       }
-      pressCount += 1;
+      pressedCells.push(cellIndex);
       if (
         visit(
           lights ^ board.footprints[cellIndex]!,
           remainingPressCount - 1,
-          pressedCells | (1n << BigInt(cellIndex)),
+          markedCells | (1n << BigInt(cellIndex)),
         )
       ) {
         return true;
       }
-      if (pressCount >= pressLimit) {
+      if (pressedCells.length >= pressLimit) {
         return false;
       }
-      pressCount += 1;
+      pressedCells.push(cellIndex);
       undoCount += 1;
     }
     return false;
   }
 
   const solved = visit(initialLights, minimumPressCount, emptyCellSet);
-  return { solved, pressCount, undoCount };
+  return { solved, pressedCells, undoCount };
 }
 
 /** 画面に見えるもの（明かり・印・残りの数）だけを使い、読まずに押す。戻す手も1回の押しに数え、`pressLimit` 回で打ち切る。 */

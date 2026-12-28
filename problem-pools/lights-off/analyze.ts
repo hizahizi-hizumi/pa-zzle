@@ -194,7 +194,7 @@ function analyzeProblem({ difficulty, entry }: Job): AnalyzedProblem {
       return {
         policy,
         solved: play.solved,
-        pressRatio: play.pressCount / minimumPressCount,
+        pressRatio: play.pressedCells.length / minimumPressCount,
         undoCount: play.undoCount,
       };
     }),

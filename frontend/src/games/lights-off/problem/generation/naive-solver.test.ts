@@ -58,12 +58,12 @@ describe("playLightsOffNaively", () => {
   test.each(lightsOffNaivePolicies)(
     "%s で、上限の回数を超えて押さないこと",
     (policy) => {
-      const { pressCount } = playLightsOffNaively(
+      const { pressedCells } = playLightsOffNaively(
         policy,
         createInput(crossesWithoutHint, listCells(crossesWithoutHint).length),
       );
 
-      expect(pressCount).toBeLessThanOrEqual(12);
+      expect(pressedCells.length).toBeLessThanOrEqual(12);
     },
   );
 
@@ -78,7 +78,7 @@ describe("playLightsOffNaively", () => {
     (policy) => {
       const play = playLightsOffNaively(policy, createInput(singleCross, 1));
 
-      expect(play).toEqual({ solved: true, pressCount: 1, undoCount: 0 });
+      expect(play).toEqual({ solved: true, pressedCells: [13], undoCount: 0 });
     },
   );
 });
