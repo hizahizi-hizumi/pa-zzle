@@ -160,7 +160,7 @@ export function LightsOffBoard({
         return isLightsOffHole(board, cellIndex) ? (
           // 穴は窓の無い壁なので、へこんだ底（`play-recess`）にせず背景のまま見せる。へこんだ面を足すと、点いた窓・消えた
           // 窓に次ぐ3つ目の明るさに見え、明かりの状態の1つと読み違える。
-          <span key={key} aria-hidden="true" data-hole="" />
+          <span key={key} aria-hidden="true" />
         ) : (
           <LightsOffCell
             key={key}
