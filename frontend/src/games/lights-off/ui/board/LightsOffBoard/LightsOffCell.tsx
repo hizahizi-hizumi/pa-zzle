@@ -83,7 +83,6 @@ export function LightsOffCell({
             !lit && "opacity-0",
           )}
         />
-        <span className="absolute inset-0 bg-play-ground opacity-0 group-enabled:group-hover:opacity-20 group-enabled:group-active:opacity-40" />
         {completed && (
           <span
             data-moonlight=""
@@ -110,6 +109,9 @@ export function LightsOffCell({
             )}
           />
         )}
+        {/* 面に色を重ねると、点いた窓と消えた窓のほかの明るさに見え、印も読みにくくなるので、線だけで示す。キーボードで選んだ
+            マスの太い枠と並ばないよう、キーボードで動かしている間は出さない。 */}
+        <span className="absolute inset-1 inset-ring-(--window-mark) group-has-focus-visible/board:hidden group-enabled:group-hover:inset-ring-2 group-enabled:group-active:inset-ring-2" />
         <span className="absolute inset-0 inset-ring-(--window-mark) group-focus-visible:inset-ring-4" />
       </span>
       {overlay && (

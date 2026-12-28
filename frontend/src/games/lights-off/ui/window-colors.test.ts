@@ -12,8 +12,18 @@ describe("windowColors", () => {
     ["点いた窓と暗い窓", lit, windowColors.dark, 7],
     ["点いた窓と壁", lit, wall, 1.27],
     ["暗い窓と壁", windowColors.dark, wall, 3],
-    ["点いた窓の上の印", windowColors.mark, lit, 3],
-    ["暗い窓の上の印", windowColors.mark, windowColors.dark, 3],
+    [
+      "点いた窓の上の印と、マウスを載せた線・キーボードの枠",
+      windowColors.mark,
+      lit,
+      3,
+    ],
+    [
+      "暗い窓の上の印と、マウスを載せた線・キーボードの枠",
+      windowColors.mark,
+      windowColors.dark,
+      3,
+    ],
     ["完成した窓の上の印", lit, windowColors.dark, 7],
     [
       "暗い窓を横切る月明かり",

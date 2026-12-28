@@ -146,7 +146,7 @@ export function LightsOffBoard({
       {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${LIGHTS_OFF_DISPLAY_NAME}盤面`}
-      className="relative grid aspect-square [container-type:inline-size]"
+      className="group/board relative grid aspect-square [container-type:inline-size]"
       style={{
         ...windowColorStyle,
         // マスの一辺か盤の左端が半端な px だと、画素に丸めたときに、窓の間の幅と、窓の中の動く物の位置がそろわない。
