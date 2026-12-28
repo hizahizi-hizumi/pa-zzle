@@ -1,4 +1,11 @@
-import { act, cleanup, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 
 import {
   _private,
@@ -46,6 +53,22 @@ describe("GoalPlayback", () => {
 
       expect(markCounts).toEqual([0, 1, 2, 3]);
       expect(litCount).toBe(0);
+    });
+
+    test("途中で盤面を押すと、全部消えた盤面へ飛ばし、見せ直すボタンで始めの盤面に戻ること", () => {
+      act(() => {
+        vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+      });
+      fireEvent.click(screen.getByLabelText("全部消えた姿まで飛ばす"));
+      const skippedLitCount = countCells("点灯");
+      fireEvent.click(
+        screen.getByRole("button", { name: "始まりの盤面から見せ直す" }),
+      );
+
+      const markCount = countCells("灯 印");
+
+      expect(skippedLitCount).toBe(0);
+      expect(markCount).toBe(0);
     });
   });
 
