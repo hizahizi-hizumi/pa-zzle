@@ -44,7 +44,7 @@ describe("GoalPlayback", () => {
 
       const litCount = countCells("点灯");
 
-      expect(markCounts.slice(1)).toEqual([1, 2, 3]);
+      expect(markCounts).toEqual([0, 1, 2, 3]);
       expect(litCount).toBe(0);
     });
   });
