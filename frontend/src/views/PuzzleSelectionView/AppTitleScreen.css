@@ -30,12 +30,6 @@
   /* 選ばせない列の数に足し引きする、どの画面よりも大きい長さ。 */
   --rejected: 100000px;
   /* 列の数ごとの、横にも縦にも収まる絵の大きさ。最後の段が1つだけになる列の数は選ばせない。 */
-  --fit-4: calc(
-    min(var(--wide) / 4, var(--tall) / round(up, var(--game-count) / 4, 1)) -
-    var(--tile-gap) -
-    max(0, 1 - mod(var(--game-count) - 1, 4)) *
-    var(--rejected)
-  );
   --fit-5: calc(
     min(var(--wide) / 5, var(--tall) / round(up, var(--game-count) / 5, 1)) -
     var(--tile-gap) -
@@ -84,23 +78,28 @@
     max(0, 1 - mod(var(--game-count) - 1, 15)) *
     var(--rejected)
   );
+  /* 4列は縦に長くなりすぎるので、5列以上で選べる並びが無いときだけ使う。 */
+  --fit-wide: max(
+    var(--fit-5),
+    var(--fit-6),
+    var(--fit-7),
+    var(--fit-8),
+    var(--fit-9),
+    var(--fit-10),
+    var(--fit-12),
+    var(--fit-15)
+  );
+  --fit-4: calc(
+    min(var(--wide) / 4, var(--tall) / round(up, var(--game-count) / 4, 1)) -
+    var(--tile-gap) -
+    max(0, 1 - mod(var(--game-count) - 1, 4)) *
+    var(--rejected) -
+    max(0px, var(--fit-wide) - var(--tile-min) + 1px) *
+    100000
+  );
   --tile-size: round(
     down,
-    clamp(
-      var(--tile-min),
-      max(
-        var(--fit-4),
-        var(--fit-5),
-        var(--fit-6),
-        var(--fit-7),
-        var(--fit-8),
-        var(--fit-9),
-        var(--fit-10),
-        var(--fit-12),
-        var(--fit-15)
-      ),
-      var(--tile-max)
-    ),
+    clamp(var(--tile-min), max(var(--fit-4), var(--fit-wide)), var(--tile-max)),
     1px
   );
   --tile-step: calc(var(--tile-size) + var(--tile-gap));
