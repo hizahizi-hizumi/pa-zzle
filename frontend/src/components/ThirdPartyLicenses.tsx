@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -58,7 +58,8 @@ export function ThirdPartyLicenses() {
   }, [load]);
 
   const { status } = loading;
-  useEffect(() => {
+  // 読み込めなかったと出してから通信の復帰を待ち始めるまでに間があると、その間の復帰を逃す。
+  useLayoutEffect(() => {
     if (status !== "failed") return;
     window.addEventListener("online", load);
     return () => window.removeEventListener("online", load);
