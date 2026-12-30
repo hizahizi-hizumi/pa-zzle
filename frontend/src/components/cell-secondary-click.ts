@@ -24,7 +24,7 @@ export function useCellSecondaryClick(): CellSecondaryClick {
     onSecondaryClick: () => void,
   ): void {
     event.preventDefault();
-    // タッチの長押しでも contextmenu が届く環境があるため、逆巡回させない。
+    // タッチの長押しでも contextmenu が届く環境があるため、右クリックとみなさない。
     if (lastPointerTypeRef.current !== "touch") {
       onSecondaryClick();
     }

@@ -15,13 +15,13 @@ import {
 } from "@/games/light-up/puzzle/rules";
 import {
   getNextLightUpPlacement,
-  type LightUpCycleDirection,
   placeLightUpPlacement,
 } from "@/games/light-up/puzzle/transitions";
 import {
   createLightUpCellViews,
   type LightUpCellView,
 } from "@/games/light-up/session/session";
+import type { PressButton } from "@/games/press-button";
 import type {
   Tutorial,
   TutorialMessage,
@@ -33,7 +33,7 @@ import type {
 export type LightUpTutorialRuleId = "cover" | "light" | "conflict" | "clue";
 
 export type LightUpTutorialAction =
-  | { type: "cycle"; cellIndex: number; direction: LightUpCycleDirection }
+  | { type: "press"; cellIndex: number; button: PressButton }
   | { type: "place"; cellIndex: number; placement: LightUpPlacement };
 
 export type LightUpTutorialStep = TutorialStep<LightUpTutorialRuleId> & {
@@ -198,8 +198,8 @@ function getPlacedPlacement(
   current: LightUpPlacement,
   action: LightUpTutorialAction,
 ): LightUpPlacement {
-  return action.type === "cycle"
-    ? getNextLightUpPlacement(current, action.direction)
+  return action.type === "press"
+    ? getNextLightUpPlacement(current, action.button)
     : action.placement;
 }
 
@@ -531,8 +531,8 @@ function describeFix(
     return null;
   }
   return fixCellIndex === lastCellIndex
-    ? "もう一度押すと置かない印に変わります"
-    : "このカメラを押すと置かない印に変わります";
+    ? "もう一度押すと消えます"
+    : "このカメラを押すと消えます";
 }
 
 /** 直前に置いたカメラが当たっている違反を先に言う。古い違反が残っていても、今の手の結果を返すため。 */
@@ -634,7 +634,7 @@ export function findLightUpTutorialHint(
       reasonCellIndices: [],
       message: {
         headline: "このカメラは答えにありません",
-        detail: "このカメラを押すと置かない印に変わります",
+        detail: "このカメラを押すと消えます",
       },
     };
   }
@@ -650,10 +650,10 @@ export function findLightUpTutorialHint(
       deduction.cellIndex,
       reading,
     ),
-    // 置かない印の床は、1回押すと空白に戻るだけなので、カメラになるまでの押し方を言う。
+    // 置かない印の床は、1回押すと印が消えるだけなので、カメラを置けるまでの押し方を言う。
     message:
       placements[deduction.cellIndex] === "mark"
-        ? { ...message, detail: "この床を2回押すとカメラに変わります" }
+        ? { ...message, detail: "この床を2回押すとカメラを置けます" }
         : message,
   };
 }

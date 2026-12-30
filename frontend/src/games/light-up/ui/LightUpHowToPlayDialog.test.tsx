@@ -105,7 +105,7 @@ describe("LightUpHowToPlayDialog", () => {
       expect(text).toContain(`${LIGHT_UP_SCORE_MAXIMUMS.speed}点`);
       expect(text).toContain(`1台 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`);
       expect(text).toContain(
-        "カメラを置いてほかの床か「盤面を戻す」を押した後にそのカメラが消えると1台と数えます。ほかの床を押す前に続けて押すか「待った」でカメラに戻せば数えません。",
+        "カメラを置いてほかの床か「盤面を戻す」を押した後にそのカメラが消えると1台と数えます。置いてすぐ同じ床を押すか「待った」で消したカメラは数えません。消してもほかの床を押す前にカメラに戻せば数えません。",
       );
       expect(text).toContain("使った回数では点は下がりません。");
       expect(
@@ -113,9 +113,9 @@ describe("LightUpHowToPlayDialog", () => {
           .getAllByRole("figure")
           .map((figure) => figure.querySelector("figcaption")?.textContent),
       ).toEqual([
-        "同じ床を続けて押す → 外したカメラ 0台",
-        "ほかの床を押してから戻って押す → 外したカメラ 1台",
-        "戻って押してから続けて押してカメラに戻す → 外したカメラ 0台",
+        "置いてすぐ同じ床を押して消す → 外したカメラ 0台",
+        "ほかの床を押してから戻って押して消す → 外したカメラ 1台",
+        "戻って押して消してから続けて押してカメラに戻す → 外したカメラ 0台",
         "ほかの床を押してから「待った」で消す → 外したカメラ 1台",
         "置いてすぐ「待った」 → 外したカメラ 0台",
         "置いてすぐ「盤面を戻す」 → 外したカメラ 1台",

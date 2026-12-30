@@ -6,18 +6,24 @@ import {
 
 describe("getNextLightUpPlacement", () => {
   const cases = [
-    [null, "forward", "bulb"],
-    ["bulb", "forward", "mark"],
-    ["mark", "forward", null],
-    [null, "backward", "mark"],
-    ["mark", "backward", "bulb"],
-    ["bulb", "backward", null],
+    ["bulb", "primary", null, "bulb"],
+    ["bulb", "primary", "bulb", null],
+    ["bulb", "primary", "mark", null],
+    ["bulb", "secondary", null, "mark"],
+    ["bulb", "secondary", "bulb", null],
+    ["bulb", "secondary", "mark", null],
+    ["mark", "primary", null, "mark"],
+    ["mark", "primary", "bulb", "mark"],
+    ["mark", "primary", "mark", null],
+    ["mark", "secondary", null, "mark"],
+    ["mark", "secondary", "bulb", "mark"],
+    ["mark", "secondary", "mark", null],
   ] as const;
 
   test.each(cases)(
-    "%s から %s で %s へ巡回すること",
-    (placement, direction, expected) => {
-      const result = getNextLightUpPlacement(placement, direction);
+    "%s のモードで %s で押すと、%s を %s にすること",
+    (inputMode, button, placement, expected) => {
+      const result = getNextLightUpPlacement(placement, button, inputMode);
 
       expect(result).toBe(expected);
     },

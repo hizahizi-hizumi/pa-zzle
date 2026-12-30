@@ -1,11 +1,10 @@
 import { type CSSProperties, type ReactNode, useMemo } from "react";
-
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import { pressButtonGestures } from "@/components/how-to-play-press-button";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
-import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import {
   createLightUpCellViews,
   type LightUpCellView,
@@ -13,6 +12,7 @@ import {
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import type { LightUpFigureState } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
+import type { PressButton } from "@/games/press-button";
 import { cn } from "@/lib/utils";
 
 /** `inherited` のマスの大きさは、図を置く所が `--light-up-figure-cell` で決める。 */
@@ -26,9 +26,9 @@ type HowToPlayFigureProps = {
   operation?: LightUpOperation | null;
   completed?: boolean;
   hintCell?: number | null;
-  hintDirection?: LightUpCycleDirection;
+  hintButton?: PressButton;
   outlinedCell?: number;
-  onCycleCell?: (cellIndex: number, direction: LightUpCycleDirection) => void;
+  onPressCell?: (cellIndex: number, button: PressButton) => void;
   onPlaceCell?: (cellIndex: number, placement: LightUpPlacement) => void;
 };
 
@@ -61,19 +61,14 @@ function getGoalBoardWidth(size: number): string {
 
 const goalCellMaxClassName = "lg:[--light-up-goal-cell-max:64px]";
 
-const pressGestures = {
-  forward: "press",
-  backward: "secondary-press",
-} as const;
-
-function renderHint(view: LightUpCellView, direction: LightUpCycleDirection) {
+function renderHint(view: LightUpCellView, button: PressButton) {
   // カメラや印のある床では、中身を隠さないよう指を右下の角に半分外へ出して置く。
   return (
     <HowToPlayPressHint
       frame="inside"
       outline="square"
       pointer={view.placement === null ? "center" : "outside-corner"}
-      gesture={pressGestures[direction]}
+      gesture={pressButtonGestures[button]}
     />
   );
 }
@@ -96,9 +91,9 @@ export function HowToPlayFigure({
   operation = null,
   completed = false,
   hintCell = null,
-  hintDirection = "forward",
+  hintButton = "primary",
   outlinedCell,
-  onCycleCell = ignorePress,
+  onPressCell = ignorePress,
   onPlaceCell = ignorePress,
 }: HowToPlayFigureProps) {
   // 盤面は見え方が変わるたびに直前の操作の動きを流すので、同じ姿で描き直したときに流し直さないよう、見え方を保つ。
@@ -110,7 +105,7 @@ export function HowToPlayFigure({
   const overlays = new Map<number, ReactNode>();
   const hintView = hintCell === null ? undefined : cells[hintCell];
   if (hintCell !== null && hintView !== undefined) {
-    overlays.set(hintCell, renderHint(hintView, hintDirection));
+    overlays.set(hintCell, renderHint(hintView, hintButton));
   }
   if (outlinedCell !== undefined) {
     overlays.set(outlinedCell, renderOutline());
@@ -131,7 +126,7 @@ export function HowToPlayFigure({
       completed={completed}
       interactionDisabled={label !== undefined}
       cellOverlays={overlays}
-      onCycleCell={onCycleCell}
+      onPressCell={onPressCell}
       onPlaceCell={onPlaceCell}
     />
   );

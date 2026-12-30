@@ -15,7 +15,6 @@ import {
   getLightUpCellPosition,
   type LightUpPlacement,
 } from "@/games/light-up/puzzle/board";
-import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 import { blueprintColorStyle } from "@/games/light-up/ui/blueprint-colors";
 import { getLightUpBoardProportions } from "@/games/light-up/ui/board/board-proportions";
@@ -34,6 +33,7 @@ import {
 } from "@/games/light-up/ui/board/keyboard-input";
 import { LightUpCell } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell";
 import { LightUpGridLines } from "@/games/light-up/ui/board/LightUpBoard/LightUpGridLines";
+import type { PressButton } from "@/games/press-button";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type LightUpBoardProps = {
@@ -46,7 +46,7 @@ type LightUpBoardProps = {
   /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
   completed?: boolean;
-  onCycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
+  onPressCell: (cellIndex: number, button: PressButton) => void;
   onPlaceCell: (cellIndex: number, placement: LightUpPlacement) => void;
 };
 
@@ -79,7 +79,7 @@ export function LightUpBoard({
   cellOverlays,
   spotlightArea = false,
   completed = false,
-  onCycleCell,
+  onPressCell,
   onPlaceCell,
 }: LightUpBoardProps) {
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
@@ -146,9 +146,9 @@ export function LightUpBoard({
     [],
   );
 
-  const cycleBackward = useCallback(
-    (cellIndex: number) => onCycleCell(cellIndex, "backward"),
-    [onCycleCell],
+  const pressSecondary = useCallback(
+    (cellIndex: number) => onPressCell(cellIndex, "secondary"),
+    [onPressCell],
   );
 
   function moveFocus(
@@ -217,10 +217,10 @@ export function LightUpBoard({
             focusable={cellIndex === focusableCellIndex}
             overlay={cellOverlays?.get(cellIndex)}
             tapHandlers={getTapHandlers(() =>
-              onCycleCell(cellIndex, "forward"),
+              onPressCell(cellIndex, "primary"),
             )}
             onElementChange={handleCellElementChange}
-            onCycleBackward={cycleBackward}
+            onSecondaryPress={pressSecondary}
             onFocus={setFocusableCellIndex}
           />
         );

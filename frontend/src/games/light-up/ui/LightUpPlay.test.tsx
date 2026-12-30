@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 
 import type { LightUpResult } from "@/games/light-up/play/use-light-up-play";
+import type { LightUpInputMode } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 import { LightUpPlay } from "@/games/light-up/ui/LightUpPlay";
 import type { GameProgress } from "@/games/play";
@@ -62,7 +63,8 @@ function isBoardCompleted(): boolean {
 
 describe("LightUpPlay", () => {
   const callbacks = {
-    onCycleCell: vi.fn(),
+    onToggleMarkInput: vi.fn(),
+    onPressCell: vi.fn(),
     onPlaceCell: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
@@ -77,7 +79,13 @@ describe("LightUpPlay", () => {
 
   function renderPlay(
     progress: GameProgress,
-    playResult: LightUpResult | null = null,
+    {
+      playResult = null,
+      inputMode = "bulb",
+    }: {
+      playResult?: LightUpResult | null;
+      inputMode?: LightUpInputMode;
+    } = {},
   ) {
     render(
       <LightUpPlay
@@ -87,6 +95,7 @@ describe("LightUpPlay", () => {
         progress={progress}
         removedBulbCount={3}
         operation={null}
+        inputMode={inputMode}
         canUndo
         canRestart
         elapsedMs={65_000}
@@ -129,16 +138,24 @@ describe("LightUpPlay", () => {
       expect(completed).toBe(false);
     });
 
-    test("盤面の床のタップを巡回として通知すること", () => {
+    test("盤面の床のタップを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
 
-      expect(callbacks.onCycleCell).toHaveBeenCalledWith(0, "forward");
+      expect(callbacks.onPressCell).toHaveBeenCalledWith(0, "primary");
     });
 
     test("待ったボタンで待ったを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
+    });
+
+    test("置かない印を付ける切り替えをオフで見せ、押すと切り替えを通知すること", () => {
+      const toggle = screen.getByRole("button", { name: "置かない印を付ける" });
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(callbacks.onToggleMarkInput).toHaveBeenCalledOnce();
     });
 
     test("戻るボタンでゲームのホームへの移動を通知すること", () => {
@@ -173,9 +190,29 @@ describe("LightUpPlay", () => {
     });
   });
 
+  describe("置かない印を付ける切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", { inputMode: "mark" });
+    });
+
+    test("オンの姿で見せること", () => {
+      const toggle = screen.getByRole("button", { name: "置かない印を付ける" });
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+
   describe("完成演出の間の場合", () => {
     beforeEach(() => {
-      renderPlay("clearing", result);
+      renderPlay("clearing", { playResult: result });
+    });
+
+    test("置かない印を付ける切り替えを押せなくすること", () => {
+      const toggle = screen.getByRole<HTMLButtonElement>("button", {
+        name: "置かない印を付ける",
+      });
+
+      expect(toggle.disabled).toBe(true);
     });
 
     test("盤面を完成した姿にすること", () => {
@@ -187,13 +224,13 @@ describe("LightUpPlay", () => {
     test("盤面のタップを通知しないこと", () => {
       fireEvent.click(screen.getByRole("button", { name: /^1行1列/ }));
 
-      expect(callbacks.onCycleCell).not.toHaveBeenCalled();
+      expect(callbacks.onPressCell).not.toHaveBeenCalled();
     });
   });
 
   describe("結果の場合", () => {
     beforeEach(() => {
-      renderPlay("result", result);
+      renderPlay("result", { playResult: result });
     });
 
     test("結果画面で外したカメラを主な成績に示すこと", () => {

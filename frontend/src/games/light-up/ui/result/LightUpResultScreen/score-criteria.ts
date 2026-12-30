@@ -75,7 +75,7 @@ export function getLightUpScoreCriteria(
           },
         ],
         [
-          `${LIGHT_UP_REMOVED_BULB_LABEL}は、カメラを置いてほかの床か${formatOperationName("restart")}を押した後に消えたカメラの数。ほかの床を押す前に続けて押すか${formatOperationName("undo")}でカメラに戻せば数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
+          `${LIGHT_UP_REMOVED_BULB_LABEL}は、カメラを置いてほかの床か${formatOperationName("restart")}を押した後に消えたカメラの数。置いてすぐ同じ床を押すか${formatOperationName("undo")}で消したカメラと、消した後ほかの床を押す前にカメラに戻した分は数えない。${formatOperationName("undo")}と${formatOperationName("restart")}の回数そのものは減点しない。`,
         ],
       ),
     ),

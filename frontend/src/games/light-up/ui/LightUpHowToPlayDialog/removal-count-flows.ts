@@ -1,8 +1,9 @@
 import {
   createLightUpSession,
-  cycleLightUpSessionCell,
   getLightUpSessionRemovedBulbCount,
   type LightUpSession,
+  placeLightUpSessionCell,
+  pressLightUpSessionCell,
   restartLightUpSession,
   undoLightUpSession,
 } from "@/games/light-up/session/session";
@@ -30,7 +31,16 @@ export type LightUpRemovalCountFigure = {
   removedBulbCount: number;
 };
 
-const pressWord = "押す";
+function openFlow(): LightUpSession {
+  const { markedCell, bulbCell } = removalCountOpening;
+  const marked = placeLightUpSessionCell(
+    createLightUpSession(parseLightUpFigure(removalCountRows), 0),
+    markedCell,
+    "mark",
+    0,
+  );
+  return pressLightUpSessionCell(marked, bulbCell, "primary", 0);
+}
 
 function applyMove(
   session: LightUpSession,
@@ -38,11 +48,7 @@ function applyMove(
 ): LightUpSession {
   switch (move.type) {
     case "press":
-      return Array.from({ length: move.count ?? 1 }).reduce<LightUpSession>(
-        (current) =>
-          cycleLightUpSessionCell(current, move.cellIndex, "forward", 0),
-        session,
-      );
+      return pressLightUpSessionCell(session, move.cellIndex, "primary", 0);
     case "undo":
       return Array.from({ length: move.count }).reduce<LightUpSession>(
         (current) => undoLightUpSession(current),
@@ -56,9 +62,7 @@ function applyMove(
 function describeMove(move: LightUpRemovalCountMove): string {
   switch (move.type) {
     case "press":
-      return move.count === undefined || move.count === 1
-        ? pressWord
-        : `${pressWord}/${move.count}回`;
+      return "押す";
     case "undo":
       return move.count === 1
         ? PLAY_OPERATION_PHRASES.undo
@@ -82,12 +86,8 @@ export function createLightUpRemovalCountFigure({
   moves,
   returnMove,
 }: LightUpRemovalCountFlow): LightUpRemovalCountFigure {
-  const opened = removalCountOpening.reduce(
-    applyMove,
-    createLightUpSession(parseLightUpFigure(removalCountRows), 0),
-  );
-  const frames = [toFrame(opened)];
-  let session = opened;
+  let session = openFlow();
+  const frames = [toFrame(session)];
   for (const move of moves) {
     session = applyMove(session, move);
     frames.push(toFrame(session, move));

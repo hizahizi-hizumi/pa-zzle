@@ -30,7 +30,7 @@ describe("getLightUpScoreCriteria", () => {
       "カメラを置いてほかの床か「盤面を戻す」を押した後に消えたカメラの数",
     );
     expect(accuracy?.description).toContain(
-      "ほかの床を押す前に続けて押すか「待った」でカメラに戻せば数えない",
+      "置いてすぐ同じ床を押すか「待った」で消したカメラと、消した後ほかの床を押す前にカメラに戻した分は数えない",
     );
     expect(accuracy?.description).toContain(
       "「待った」と「盤面を戻す」の回数そのものは減点しない",

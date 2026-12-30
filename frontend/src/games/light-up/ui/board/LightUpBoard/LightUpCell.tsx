@@ -36,7 +36,7 @@ type LightUpCellProps = {
     cellIndex: number,
     element: HTMLButtonElement | null,
   ) => void;
-  onCycleBackward: (cellIndex: number) => void;
+  onSecondaryPress: (cellIndex: number) => void;
   onFocus: (cellIndex: number) => void;
 };
 
@@ -79,7 +79,7 @@ export function LightUpCell({
   overlay,
   tapHandlers,
   onElementChange,
-  onCycleBackward,
+  onSecondaryPress,
   onFocus,
 }: LightUpCellProps) {
   const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
@@ -107,7 +107,7 @@ export function LightUpCell({
       onContextMenu={(event) =>
         handleContextMenu(event, () => {
           if (!disabled && !black) {
-            onCycleBackward(cellIndex);
+            onSecondaryPress(cellIndex);
           }
         })
       }

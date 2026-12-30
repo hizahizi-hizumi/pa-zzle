@@ -73,7 +73,9 @@ export function PlayableLightUp({
         removedBulbCount={play.removedBulbCount}
         operation={play.operation}
         canUndo={play.canUndo}
-        onCycleCell={play.cycleCell}
+        inputMode={play.inputMode}
+        onToggleMarkInput={play.toggleMarkInput}
+        onPressCell={play.pressCell}
         onPlaceCell={play.placeCell}
         onUndo={play.undo}
         canRestart={play.canRestart}

@@ -9,7 +9,7 @@ import {
 } from "@/games/light-up/puzzle/rules";
 import {
   getNextLightUpPlacement,
-  type LightUpCycleDirection,
+  type LightUpInputMode,
   placeLightUpPlacement,
 } from "@/games/light-up/puzzle/transitions";
 import {
@@ -21,6 +21,7 @@ import {
   type LightUpHowToPlayBoard,
   parseLightUpFigure,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
+import type { PressButton } from "@/games/press-button";
 
 export type LightUpExampleBoard = LightUpFigureState;
 
@@ -62,15 +63,20 @@ export function placeLightUpExampleCell(
   };
 }
 
-export function tapLightUpExampleCell(
+export function pressLightUpExampleCell(
   example: LightUpExampleBoard,
   cellIndex: number,
-  direction: LightUpCycleDirection,
+  button: PressButton,
+  inputMode: LightUpInputMode,
 ): LightUpExampleChange {
   return placeLightUpExampleCell(
     example,
     cellIndex,
-    getNextLightUpPlacement(example.placements[cellIndex] ?? null, direction),
+    getNextLightUpPlacement(
+      example.placements[cellIndex] ?? null,
+      button,
+      inputMode,
+    ),
   );
 }
 
@@ -174,8 +180,4 @@ export function findLightUpExampleHintCell(
     return null;
   }
   return figure.pressedCell;
-}
-
-export function parseCycleStep(rows: readonly string[]): LightUpPlacement {
-  return parseLightUpFigure(rows).placements[0] ?? null;
 }

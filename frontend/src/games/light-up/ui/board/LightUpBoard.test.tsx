@@ -5,15 +5,14 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
-import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import {
   createLightUpCellViews,
   type LightUpCellView,
 } from "@/games/light-up/session/session";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
+import type { PressButton } from "@/games/press-button";
 
 const cells: LightUpCellView[] = [
   {
@@ -51,8 +50,8 @@ afterEach(() => {
 });
 
 describe("LightUpBoard", () => {
-  let onCycleCell: ReturnType<
-    typeof vi.fn<(cellIndex: number, direction: LightUpCycleDirection) => void>
+  let onPressCell: ReturnType<
+    typeof vi.fn<(cellIndex: number, button: PressButton) => void>
   >;
   let onPlaceCell: ReturnType<
     typeof vi.fn<(cellIndex: number, placement: LightUpPlacement) => void>
@@ -60,8 +59,7 @@ describe("LightUpBoard", () => {
   let board: HTMLElement;
 
   beforeEach(() => {
-    onCycleCell =
-      vi.fn<(cellIndex: number, direction: LightUpCycleDirection) => void>();
+    onPressCell = vi.fn<(cellIndex: number, button: PressButton) => void>();
     onPlaceCell =
       vi.fn<(cellIndex: number, placement: LightUpPlacement) => void>();
   });
@@ -73,7 +71,7 @@ describe("LightUpBoard", () => {
           size={2}
           cells={cells}
           interactionDisabled={false}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
         />,
       );
@@ -117,36 +115,36 @@ describe("LightUpBoard", () => {
       expect(result).toEqual([true, false, false, false]);
     });
 
-    test("床のタップで順方向の巡回を通知すること", () => {
+    test("床のタップを通知すること", () => {
       fireEvent.click(within(board).getByRole("button", { name: /^2行1列/ }));
 
-      expect(onCycleCell).toHaveBeenCalledWith(2, "forward");
+      expect(onPressCell).toHaveBeenCalledWith(2, "primary");
     });
 
     test("壁のタップを通知しないこと", () => {
       fireEvent.click(within(board).getByRole("button", { name: /^1行2列/ }));
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
-    test("右クリックで逆方向の巡回を通知すること", () => {
+    test("右クリックを、右ボタンで押したこととして通知すること", () => {
       fireEvent.contextMenu(
         within(board).getByRole("button", { name: /^1行1列/ }),
       );
 
-      expect(onCycleCell).toHaveBeenCalledWith(0, "backward");
+      expect(onPressCell).toHaveBeenCalledWith(0, "secondary");
     });
 
-    test("タッチの長押しでは逆方向の巡回を通知しないこと", () => {
+    test("タッチの長押しを通知しないこと", () => {
       const cell = within(board).getByRole("button", { name: /^1行1列/ });
 
       fireEvent.pointerDown(cell, { pointerType: "touch" });
       fireEvent.contextMenu(cell);
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
-    test("タッチで指を離したマスで巡回を通知し、続いて届く click を捨てること", () => {
+    test("タッチで指を離したマスを通知し、続いて届く click を捨てること", () => {
       const cell = within(board).getByRole("button", { name: /^2行1列/ });
 
       fireEvent.pointerUp(cell, {
@@ -157,7 +155,7 @@ describe("LightUpBoard", () => {
       });
       fireEvent.click(cell, { detail: 1 });
 
-      expect(onCycleCell).toHaveBeenCalledTimes(1);
+      expect(onPressCell).toHaveBeenCalledTimes(1);
     });
 
     test("矢印キーで動かしたマスを Delete で空白にすること", () => {
@@ -177,7 +175,7 @@ describe("LightUpBoard", () => {
           size={2}
           cells={cells}
           interactionDisabled
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
         />,
       );
@@ -190,7 +188,7 @@ describe("LightUpBoard", () => {
       fireEvent.click(cell);
       fireEvent.contextMenu(cell);
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
   });
 
@@ -202,7 +200,7 @@ describe("LightUpBoard", () => {
           cells={cells}
           interactionDisabled={false}
           cellOverlays={new Map([[2, <span key="hint" data-overlay="" />]])}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
         />,
       );
@@ -244,7 +242,7 @@ describe("LightUpBoard", () => {
           cells={boardCells}
           operation={{ id: operationId, type: "bulb-lit", cellIndex: 0 }}
           interactionDisabled={false}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
         />
       );
@@ -286,7 +284,7 @@ describe("LightUpBoard", () => {
           cells={createLightUpCellViews(board, placements)}
           operation={{ id: operationId, type: operation, cellIndex }}
           interactionDisabled={false}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
         />
       );
@@ -338,7 +336,7 @@ describe("LightUpBoard", () => {
       });
 
       test("カメラを外しても、何も動かさないこと", () => {
-        rerender(renderPlaced(2, placeAt(0), "mark-placed", 4));
+        rerender(renderPlaced(2, placeAt(0), "emptied", 4));
 
         const animated = animate.mock.calls.length;
 
