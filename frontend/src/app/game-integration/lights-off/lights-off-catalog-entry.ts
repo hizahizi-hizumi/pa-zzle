@@ -21,7 +21,7 @@ import {
 export const lightsOffCatalogEntry = createGameCatalogEntry({
   identity: lightsOffGameIdentity,
   silhouette,
-  searchWords: ["しょうとうパズル", "明かり", "あかり"],
+  searchWords: ["消灯", "しょうとう", "明かり", "あかり"],
   homePath: "/puzzles/lights-off",
   playRecordDisplay: lightsOffPlayRecordDisplay,
   isPlayRecord: isLightsOffPlayRecord,

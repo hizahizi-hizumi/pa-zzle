@@ -1,4 +1,4 @@
-"""消灯パズル 導入調査（音）の計測。
+"""ライツアウト 導入調査（音）の計測。
 
 1. 同梱している効果音（frontend/src/**/*.flac）の本数・大きさ・長さ・形式を、ゲームごとと役割ごとにまとめる。
    アプリはタイトルでこれらすべてを読み込んでから入る（frontend/src/lib/app-launch.ts、上限 4000ms）。
@@ -16,7 +16,7 @@
 
 盤の大きさと k は計測の条件で、仕様ではない。乱数は random.Random(seed) だけ。5. のほかは標準ライブラリだけで動く。
 
-    python3 docs/パズル/導入調査/消灯パズル/調査コード/lights_off_sound.py [--levels] [--boards 200]
+    python3 docs/パズル/導入調査/ライツアウト/調査コード/lights_off_sound.py [--levels] [--boards 200]
 """
 
 from __future__ import annotations

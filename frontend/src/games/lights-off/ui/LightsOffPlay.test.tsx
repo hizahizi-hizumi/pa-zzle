@@ -74,10 +74,10 @@ describe("LightsOffPlay", () => {
 
     test("ゲーム名と経過時間だけを見出しに出すこと", () => {
       const summary = screen.getByRole("heading", {
-        name: "消灯パズル",
+        name: "ライツアウト",
       }).parentElement;
 
-      expect(summary?.textContent).toBe("消灯パズル時間01:05");
+      expect(summary?.textContent).toBe("ライツアウト時間01:05");
     });
 
     test("押したマスを知らせること", () => {
@@ -119,7 +119,7 @@ describe("LightsOffPlay", () => {
 
     test("消えた盤を見せたまま、マスを押せなくし、結果をまだ出さないこと", () => {
       const cells = within(
-        screen.getByRole("group", { name: "消灯パズル盤面" }),
+        screen.getByRole("group", { name: "ライツアウト盤面" }),
       ).getAllByRole<HTMLButtonElement>("button");
       const resultHeading = screen.queryByRole("heading", {
         name: "プレイ結果",

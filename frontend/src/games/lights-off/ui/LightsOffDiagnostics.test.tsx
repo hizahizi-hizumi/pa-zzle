@@ -22,7 +22,7 @@ describe("LightsOffDiagnostics", () => {
     render(<LightsOffDiagnostics snapshot={snapshot} onClose={vi.fn()} />);
   });
 
-  test("消灯パズル固有の診断値を共通ダイアログへ表示すること", () => {
+  test("ライツアウト固有の診断値を共通ダイアログへ表示すること", () => {
     const difficulty = screen.getByText("レベル 4");
     const seed = screen.getByText("----#-/---#--/--##-#/-#----/------/------");
     const conditions = screen.getByText("盤面 6×6 / 押すマス 6");

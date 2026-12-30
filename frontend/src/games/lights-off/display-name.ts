@@ -1,1 +1,1 @@
-export const LIGHTS_OFF_DISPLAY_NAME = "消灯パズル";
+export const LIGHTS_OFF_DISPLAY_NAME = "ライツアウト";

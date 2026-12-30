@@ -15,7 +15,7 @@ import { LightsOffHowToPlayDialog } from "@/games/lights-off/ui/LightsOffHowToPl
 afterEach(cleanup);
 
 function getDialog(): HTMLElement {
-  return screen.getByRole("dialog", { name: "消灯パズルの遊び方" });
+  return screen.getByRole("dialog", { name: "ライツアウトの遊び方" });
 }
 
 function openTab(name: string): HTMLElement {

@@ -18,7 +18,7 @@ describe("LightsOffBoard", () => {
 
   function getCell(name: string): HTMLElement {
     return within(
-      screen.getByRole("group", { name: "消灯パズル盤面" }),
+      screen.getByRole("group", { name: "ライツアウト盤面" }),
     ).getByRole("button", { name });
   }
 

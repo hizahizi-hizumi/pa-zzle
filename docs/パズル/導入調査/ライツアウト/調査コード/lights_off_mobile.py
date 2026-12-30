@@ -1,4 +1,4 @@
-"""消灯パズル（lights-off）スマホ操作の調査。標準ライブラリだけ、seed 固定。
+"""ライツアウト（lights-off）スマホ操作の調査。標準ライブラリだけ、seed 固定。
 
     python3 <このファイル> layout    # マスの大きさと、一画面に収まる盤の範囲（クラスからの計算）
     python3 <このファイル> taps      # 押し間違い・同じマスを2回押す・隣のマスを続けて押す
@@ -356,7 +356,7 @@ main{flex:1;min-height:0;padding:0 12px;display:flex;align-items:center;justify-
 #b{display:grid;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #b button{position:relative;outline:.67px solid #3d4a6b88;background:#8e9bbd}#b button.on{background:#fffefb}#b button.dot::after{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#2b56c0}
 footer{height:97px;flex:none;padding-top:22px;text-align:center}#r{width:48px;height:48px;border-radius:50%;background:#fffefb}#z{height:12px;flex:none}
-</style><div id="f"><div id="a"></div><div id="h"><button></button><div id="c"><div id="t">消灯パズル</div><div id="m"><span>押した 12</span><span>最少 12か所</span><span>時間 10:23</span></div></div><button></button></div><main><div id="b"></div></main><footer><button id="r">↺</button></footer><div id="z"></div></div>
+</style><div id="f"><div id="a"></div><div id="h"><button></button><div id="c"><div id="t">ライツアウト</div><div id="m"><span>押した 12</span><span>最少 12か所</span><span>時間 10:23</span></div></div><button></button></div><main><div id="b"></div></main><footer><button id="r">↺</button></footer><div id="z"></div></div>
 <script>
 const q=new URLSearchParams(location.search),C=+q.get('c'),R=+q.get('r'),mode=q.get('mode')||'touch',b=document.getElementById('b');
 const cell=Math.min(Math.min(innerWidth-24,672)/C,(innerHeight-209)/R);b.style.gridTemplateColumns=`repeat(${C},${cell}px)`;b.style.gridTemplateRows=`repeat(${R},${cell}px)`;

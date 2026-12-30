@@ -48,7 +48,7 @@ const completedProgress = completeTutorial(
 );
 
 function getScreen(): HTMLElement {
-  return screen.getByRole("dialog", { name: "消灯パズル" });
+  return screen.getByRole("dialog", { name: "ライツアウト" });
 }
 
 /** 一言は改行で折り返して見せるので、画面の文字としては空白に読む。 */
@@ -59,7 +59,7 @@ function queryShownText(text = ""): HTMLElement | null {
 function getCell(cellIndex: number): HTMLElement {
   const position = `${Math.floor(cellIndex / boardSize) + 1}行${(cellIndex % boardSize) + 1}列`;
   return within(
-    within(getScreen()).getByRole("group", { name: "消灯パズル盤面" }),
+    within(getScreen()).getByRole("group", { name: "ライツアウト盤面" }),
   ).getByRole("button", { name: new RegExp(`^${position} `) });
 }
 

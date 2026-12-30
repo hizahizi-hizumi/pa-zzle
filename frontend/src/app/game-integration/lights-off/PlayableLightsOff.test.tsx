@@ -46,7 +46,7 @@ describe("PlayableLightsOff", () => {
 
     test("盤の全部のマスを表示すること", () => {
       const cells = within(
-        screen.getByRole("group", { name: "消灯パズル盤面" }),
+        screen.getByRole("group", { name: "ライツアウト盤面" }),
       ).getAllByRole("button");
 
       expect(cells).toHaveLength(size * size);

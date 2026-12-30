@@ -80,7 +80,7 @@ test("難易度を自己ベストの比較単位にし、最少の数と比べ�
 });
 
 describe("isLightsOffPlayRecord", () => {
-  test("保存用記録を消灯パズルの記録として認めること", () => {
+  test("保存用記録をライツアウトの記録として認めること", () => {
     const recognized = isLightsOffPlayRecord(record);
 
     expect(recognized).toBe(true);
