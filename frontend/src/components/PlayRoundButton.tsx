@@ -35,7 +35,7 @@ export function PlayRoundButton({
         "after:absolute after:-inset-2 after:rounded-full",
         // オンとオフは、押した瞬間に切り替える。
         active === undefined && "transition-colors",
-        active
+        active && !disabled
           ? "bg-play-line text-play-touch"
           : "bg-(--play-touch,var(--background)) text-(--play-given,var(--foreground)) hover:bg-[color-mix(in_oklab,var(--play-touch,var(--background))_85%,var(--play-ground-color,var(--accent)))] disabled:bg-transparent",
       )}
