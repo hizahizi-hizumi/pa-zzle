@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
 import {
   isTsumeShogiProblemPoolLoaded,
@@ -31,7 +31,8 @@ export function useTsumeShogiProblemPool(): TsumeShogiProblemPoolLoading {
     if (!isTsumeShogiProblemPoolLoaded()) void load();
   }, [load]);
 
-  useEffect(() => {
+  // 読み込めなかったと出してから通信の復帰を待ち始めるまでに間があると、その間の復帰を逃す。
+  useLayoutEffect(() => {
     if (status !== "failed") return;
     window.addEventListener("online", load);
     return () => window.removeEventListener("online", load);
