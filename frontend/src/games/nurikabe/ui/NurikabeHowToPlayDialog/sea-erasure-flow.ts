@@ -3,18 +3,14 @@ import {
   createNurikabeCellViews,
   endNurikabeSessionStroke,
   getNurikabeSessionSeaErasureCount,
-  NURIKABE_CONSECUTIVE_PRESS_MS,
   type NurikabeCellView,
+  type NurikabeSession,
   startNurikabeSessionStroke,
   undoNurikabeSession,
 } from "@/games/nurikabe/session/session";
 import { createNurikabeExampleSession } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
 
-export type NurikabeSeaErasureStep =
-  | { kind: "press" }
-  | { kind: "pressSoon" }
-  | { kind: "pressLater" }
-  | { kind: "undo" };
+export type NurikabeSeaErasureStep = "pressOther" | "pressAgain" | "undoTwice";
 
 type NurikabeSeaErasureFrame = {
   board: NurikabeBoard;
@@ -28,22 +24,30 @@ export type NurikabeSeaErasureFlow = {
   seaErasureCount: number;
 };
 
-const FLOW_PRESSED_CELL = 0;
+// ほかのマスを塗っても解けて流れが止まらないよう、残る庭を数字より広くする。
+const flowExample = { rows: [".1", ".."] };
 
-const flowExample = { rows: [".2", ".."] };
+const PAINTED_CELL = 0;
 
-const stepIntervalsMs = {
-  press: 0,
-  pressSoon: NURIKABE_CONSECUTIVE_PRESS_MS,
-  pressLater: NURIKABE_CONSECUTIVE_PRESS_MS + 1,
-  undo: NURIKABE_CONSECUTIVE_PRESS_MS + 1,
-} as const satisfies Record<NurikabeSeaErasureStep["kind"], number>;
+const pressedCells = {
+  pressOther: 2,
+  pressAgain: PAINTED_CELL,
+} as const satisfies Record<
+  Exclude<NurikabeSeaErasureStep, "undoTwice">,
+  number
+>;
+
+function press(session: NurikabeSession, cellIndex: number): NurikabeSession {
+  return endNurikabeSessionStroke(
+    startNurikabeSessionStroke(session, cellIndex, "primary", 0),
+    0,
+  );
+}
 
 function createSeaErasureFlow(
   steps: readonly NurikabeSeaErasureStep[],
 ): NurikabeSeaErasureFlow {
-  let session = createNurikabeExampleSession(flowExample);
-  let now = 0;
+  let session = press(createNurikabeExampleSession(flowExample), PAINTED_CELL);
   function createFrame(pressedCell: number | null): NurikabeSeaErasureFrame {
     return {
       board: session.puzzleState,
@@ -51,22 +55,16 @@ function createSeaErasureFlow(
       pressedCell,
     };
   }
-  const frames = [createFrame(null)];
-  for (const { kind } of steps) {
-    now += stepIntervalsMs[kind];
-    session =
-      kind === "undo"
-        ? undoNurikabeSession(session)
-        : endNurikabeSessionStroke(
-            startNurikabeSessionStroke(
-              session,
-              FLOW_PRESSED_CELL,
-              "primary",
-              now,
-            ),
-            now,
-          );
-    frames.push(createFrame(kind === "undo" ? null : FLOW_PRESSED_CELL));
+  const frames = [createFrame(PAINTED_CELL)];
+  for (const step of steps) {
+    if (step === "undoTwice") {
+      session = undoNurikabeSession(undoNurikabeSession(session));
+      frames.push(createFrame(null));
+      continue;
+    }
+    const cellIndex = pressedCells[step];
+    session = press(session, cellIndex);
+    frames.push(createFrame(cellIndex));
   }
   return {
     steps,
@@ -76,7 +74,7 @@ function createSeaErasureFlow(
 }
 
 export const seaErasureFlows = {
-  pressSoon: createSeaErasureFlow([{ kind: "press" }, { kind: "pressSoon" }]),
-  pressLater: createSeaErasureFlow([{ kind: "press" }, { kind: "pressLater" }]),
-  undo: createSeaErasureFlow([{ kind: "press" }, { kind: "undo" }]),
+  beforeOther: createSeaErasureFlow(["pressAgain"]),
+  afterOther: createSeaErasureFlow(["pressOther", "pressAgain"]),
+  undoAfterOther: createSeaErasureFlow(["pressOther", "undoTwice"]),
 } as const;

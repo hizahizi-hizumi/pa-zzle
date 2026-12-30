@@ -9,7 +9,7 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
+import { NURIKABE_NOTICE_DELAY_MS } from "@/games/nurikabe/session/session";
 import {
   clueCellRuleExample,
   islandSizeRuleExamples,
@@ -230,11 +230,11 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("本番と同じく、続けて押す間合いが明けてから、違反の印と、例が教えるルールと別の反したルールのわけを添えた判定を、同時に出すこと", () => {
+    test("本番と同じく、知らせを控える時間が過ぎてから、違反の印と、例が教えるルールと別の反したルールのわけを添えた判定を、同時に出すこと", () => {
       const held = [listCellNames()[4], readVerdict()];
 
       act(() => {
-        vi.advanceTimersByTime(NURIKABE_CONSECUTIVE_PRESS_MS);
+        vi.advanceTimersByTime(NURIKABE_NOTICE_DELAY_MS);
       });
 
       expect(held).toEqual(["壁", "途中"]);

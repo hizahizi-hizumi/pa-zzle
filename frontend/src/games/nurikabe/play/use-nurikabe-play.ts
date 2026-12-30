@@ -117,15 +117,41 @@ function createPlayState(
   };
 }
 
-// 切り替えを持たない保存も、盤面を捨てずに、壁を塗る側から続ける。
+/** 続けて押したマスを、`lastTouchedCell` ではなく `editingCell` に持つ保存も、盤面と消した壁の数を保って続ける。 */
+function convertSavedSession(
+  saved: Record<string, unknown>,
+): Record<string, unknown> {
+  const { editingCell, ...session } = saved;
+  // 開き直したときは、押していた指が離れている。
+  const released = { ...session, stroke: null };
+  if (session.lastTouchedCell !== undefined) {
+    return released;
+  }
+  const stepCount = Array.isArray(session.history) ? session.history.length : 0;
+  return isRecordObject(editingCell)
+    ? {
+        ...released,
+        lastTouchedCell: {
+          cellIndex: editingCell.cellIndex,
+          cellBeforeTouched: editingCell.cellBeforeEditing,
+          noticeHeldUntil: null,
+          undoable: editingCell.undoable,
+        },
+        settledStepCount: stepCount - (editingCell.undoable === true ? 1 : 0),
+      }
+    : { ...released, lastTouchedCell: null, settledStepCount: stepCount };
+}
+
 const playStateCodec: PlayStateCodec<NurikabePlayState> = {
   serialize: (state) => state,
   deserialize(value) {
-    return isRecordObject(value)
+    return isRecordObject(value) && isRecordObject(value.session)
       ? ({
           ...value,
+          session: convertSavedSession(value.session),
+          // 切り替えを持たない保存も、盤面を捨てずに、壁を塗る側から続ける。
           inputMode: value.inputMode === "island" ? "island" : "sea",
-        } as NurikabePlayState)
+        } as unknown as NurikabePlayState)
       : null;
   },
 };

@@ -174,3 +174,10 @@ export function listNurikabeBlockCells(
 ): [number, number, number, number] {
   return [corner, corner + 1, corner + width, corner + width + 1];
 }
+
+export function isSameNurikabeBoard(
+  one: NurikabeBoard,
+  other: NurikabeBoard,
+): boolean {
+  return one.cells.every((cell, cellIndex) => cell === other.cells[cellIndex]);
+}

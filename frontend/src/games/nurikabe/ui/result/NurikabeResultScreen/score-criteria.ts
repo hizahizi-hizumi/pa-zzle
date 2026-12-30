@@ -15,7 +15,6 @@ import {
   NURIKABE_SPEED_PER_ROUND_MS,
   NURIKABE_SPEED_PER_SEA_CELL_MS,
 } from "@/games/nurikabe/score";
-import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
 import {
   NURIKABE_SEA_ERASURE_LABEL,
   NURIKABE_WORKLOAD_VOCABULARY,
@@ -66,7 +65,7 @@ export function getNurikabeScoreCriteria(
           },
         ],
         [
-          `${NURIKABE_SEA_ERASURE_LABEL}は、塗った壁を庭の印か空白に変えたマスの数。${formatOperationName("undo")}と${formatOperationName("restart")}で消えた壁も数える。${NURIKABE_CONSECUTIVE_PRESS_MS / 1_000}秒以内にもう一度押して消したマスと、${formatOperationName("undo")}で壁に戻したマスは数えない。`,
+          `${NURIKABE_SEA_ERASURE_LABEL}は、壁を塗ってほかのマスを触った後に、その壁を庭の印か空白に変えたマスの数。${formatOperationName("undo")}で消えた壁も同じ。${formatOperationName("restart")}では、触る前の壁も数える。消した後ほかのマスを触る前に塗り直したマスと、${formatOperationName("undo")}で壁に戻したマスは数えない。`,
         ],
       ),
     ),

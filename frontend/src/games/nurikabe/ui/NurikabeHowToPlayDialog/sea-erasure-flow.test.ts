@@ -9,9 +9,14 @@ function listPressedCellStates({ frames }: NurikabeSeaErasureFlow): string[] {
 
 describe("seaErasureFlows", () => {
   const cases = [
-    ["pressSoon", seaErasureFlows.pressSoon, ["blank", "sea", "blank"], 0],
-    ["pressLater", seaErasureFlows.pressLater, ["blank", "sea", "blank"], 1],
-    ["undo", seaErasureFlows.undo, ["blank", "sea", "blank"], 1],
+    ["beforeOther", seaErasureFlows.beforeOther, ["sea", "blank"], 0],
+    ["afterOther", seaErasureFlows.afterOther, ["sea", "sea", "blank"], 1],
+    [
+      "undoAfterOther",
+      seaErasureFlows.undoAfterOther,
+      ["sea", "sea", "blank"],
+      1,
+    ],
   ] as const;
 
   test.each(cases)(

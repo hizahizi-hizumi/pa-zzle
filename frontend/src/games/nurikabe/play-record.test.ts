@@ -39,6 +39,8 @@ const record = createNurikabePlayRecord({
   result: performance,
 });
 
+const previousVersionRecord = { ...record, payloadVersion: 1 };
+
 function withPayload(overrides: Record<string, unknown>) {
   return { ...record, payload: { ...record.payload, ...overrides } };
 }
@@ -81,6 +83,7 @@ describe("getNurikabePlayRecordTimeDelta", () => {
 describe("isNurikabePlayRecord", () => {
   const validCases = [
     ["作成した記録", record],
+    ["消した壁の数え方が前の版の記録", previousVersionRecord],
     [
       "生成器の版が今と違う記録",
       withPayload({
@@ -95,7 +98,7 @@ describe("isNurikabePlayRecord", () => {
 
   const invalidCases = [
     ["別のゲームの記録", { ...record, gameId: "takuzu" }],
-    ["未知の payload の版", { ...record, payloadVersion: 2 }],
+    ["未知の payload の版", { ...record, payloadVersion: 3 }],
     ["未知の難易度", withPayload({ difficulty: "6" })],
     [
       "生成器の版が無い identity",
@@ -173,6 +176,18 @@ describe("nurikabePlayRecordDefinition", () => {
 
     expect(values).toEqual([88, 10_000, 2]);
   });
+
+  test("消した壁の数え方が前の版の記録は、自己ベストに使わないこと", () => {
+    const values = metricIds.map((metricId) =>
+      getPlayRecordMetricValue(
+        previousVersionRecord,
+        nurikabePlayRecordDefinition,
+        metricId,
+      ),
+    );
+
+    expect(values).toEqual([null, null, null]);
+  });
 });
 
 describe("restoreNurikabeRecordedResult", () => {
@@ -190,6 +205,14 @@ describe("restoreNurikabeRecordedResult", () => {
           score: { total: 88 },
         },
       });
+    });
+  });
+
+  describe("消した壁の数え方が前の版の記録の場合", () => {
+    test("null を返すこと", () => {
+      const recorded = restoreNurikabeRecordedResult(previousVersionRecord);
+
+      expect(recorded).toBeNull();
     });
   });
 

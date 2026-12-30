@@ -8,6 +8,7 @@ import {
 } from "@/games/nurikabe/play/stroke-operation";
 import { useNurikabeNoticeClock } from "@/games/nurikabe/play/use-nurikabe-notice-clock";
 import type { NurikabeBoard } from "@/games/nurikabe/puzzle/board";
+import { isSameNurikabeBoard } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeInputMode } from "@/games/nurikabe/puzzle/transitions";
 import {
   cancelNurikabeSessionStroke,
@@ -18,7 +19,6 @@ import {
 } from "@/games/nurikabe/session/session";
 import {
   createNurikabeExampleSession,
-  isSameNurikabeExampleBoard,
   keepNurikabeExamplePlaying,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
 import type { NurikabeHowToPlayExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-boards";
@@ -70,7 +70,7 @@ export function useTouchableExample(
     reportChange(
       inputMode !== "sea" ||
         operated.operation.type === "rejected" ||
-        !isSameNurikabeExampleBoard(next.puzzleState, initial.puzzleState),
+        !isSameNurikabeBoard(next.puzzleState, initial.puzzleState),
     );
   }
 
@@ -81,10 +81,7 @@ export function useTouchableExample(
 
   return {
     session,
-    changed: !isSameNurikabeExampleBoard(
-      session.puzzleState,
-      initial.puzzleState,
-    ),
+    changed: !isSameNurikabeBoard(session.puzzleState, initial.puzzleState),
     noticedBoard: getNurikabeSessionNoticedBoard(session, noticeClock),
     cells: getNurikabeSessionCellViews(session, noticeClock),
     operation,
@@ -101,7 +98,7 @@ export function useTouchableExample(
       setInputMode(nextMode);
       reportChange(
         nextMode !== "sea" ||
-          !isSameNurikabeExampleBoard(stopped.puzzleState, initial.puzzleState),
+          !isSameNurikabeBoard(stopped.puzzleState, initial.puzzleState),
       );
     },
     startStroke(cellIndex, button) {
