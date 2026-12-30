@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="silver" x="19.3" y="11.3" width="61.4" height="77.4" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M33.5 24H66.5V48H33.5Z"/>
+  <path data-tone="accent" d="M33.5 52H66.5V76H33.5Z"/>
+  <path data-tone="plate" d="M47.7 29.5H52.3V42.5H47.7Z"/>
+  <circle data-tone="plate" cx="50" cy="64" r="8"/>
+  <circle data-tone="accent" cx="50" cy="64" r="3.4"/>
+</svg>
