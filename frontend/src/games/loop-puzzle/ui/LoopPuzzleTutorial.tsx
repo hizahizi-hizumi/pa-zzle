@@ -99,7 +99,7 @@ export function LoopPuzzleTutorial({
   );
   // 1回の指の動きで続けて届く操作を、描き直しを待たずに順に当てるため、今の進み具合を同時に持つ。
   const progressRef = useRef(progress);
-  // × へ進む途中で通る線が、数字より多くなったり枝分かれしたりしても、一言を替えない。
+  // 押し間違えてすぐに消す線が、数字より多くなったり枝分かれしたりしても、一言を替えない。
   const [settledEdgeStates, setSettledEdgeStates] =
     useState<LoopPuzzleEdgeStates | null>(null);
   const [hintedEdgeStates, setHintedEdgeStates] =
@@ -385,8 +385,8 @@ export function LoopPuzzleTutorial({
                 dotOverlays={
                   playing && scene === null ? renderDotCues() : undefined
                 }
-                onCycleEdge={(edge, direction) =>
-                  perform({ type: "cycle", edge, direction })
+                onPressEdge={(edge, button) =>
+                  perform({ type: "press-edge", edge, button })
                 }
                 onBeginStroke={(dot) => perform({ type: "begin-stroke", dot })}
                 onMoveStroke={(dot) => perform({ type: "move-stroke", dot })}

@@ -7,11 +7,11 @@ import {
   canUndoLoopPuzzleSession,
   createLoopPuzzleSession,
   createLoopPuzzleSessionFromEdgeStates,
-  cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   getLoopPuzzleSessionResult,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
+  pressLoopPuzzleSessionEdge,
   restartLoopPuzzleSession,
   undoLoopPuzzleSession,
 } from "@/games/loop-puzzle/session/session";
@@ -47,11 +47,11 @@ function trace(
 }
 
 function tap(session: LoopPuzzleSession, edge: number): LoopPuzzleSession {
-  return cycleLoopPuzzleSessionEdge(session, edge, "forward", operatedAt);
+  return pressLoopPuzzleSessionEdge(session, edge, "primary", operatedAt);
 }
 
-describe("cycleLoopPuzzleSessionEdge", () => {
-  test("辺を1つ進め、1回の操作として数えること", () => {
+describe("pressLoopPuzzleSessionEdge", () => {
+  test("空白の辺に線を引き、1回の操作として数えること", () => {
     const session = tap(initial, 1);
 
     expect(session.puzzleState).toEqual(empty.with(1, "line"));
@@ -59,11 +59,11 @@ describe("cycleLoopPuzzleSessionEdge", () => {
     expect(session.status).toBe("playing");
   });
 
-  test("backward で空白から×にすること", () => {
-    const session = cycleLoopPuzzleSessionEdge(
+  test("secondary で空白に×を付けること", () => {
+    const session = pressLoopPuzzleSessionEdge(
       initial,
       1,
-      "backward",
+      "secondary",
       operatedAt,
     );
 
@@ -86,10 +86,10 @@ describe("cycleLoopPuzzleSessionEdge", () => {
     );
 
     test("× を付ける間に余計な線を押すと、×に変えてクリアにすること", () => {
-      const session = cycleLoopPuzzleSessionEdge(
+      const session = pressLoopPuzzleSessionEdge(
         extraLine,
         9,
-        "forward",
+        "primary",
         operatedAt,
         "cross",
       );
@@ -222,7 +222,7 @@ describe("なぞりの途中の場合", () => {
     expect(moved).toBe(undone);
   });
 
-  test("辺を押すと、なぞりをそこまでで1回の操作にしてから、押した辺を進めること", () => {
+  test("辺を押すと、なぞりをそこまでで1回の操作にしてから、押した辺を変えること", () => {
     const session = tap(tracing, 5);
 
     expect(session.puzzleState).toEqual(tracedStates.with(5, "line"));
@@ -291,10 +291,10 @@ describe("解けてもクリアにしない操作の場合", () => {
   });
 
   test("押して解けても、続けて押せること", () => {
-    const pressed = cycleLoopPuzzleSessionEdge(closed, 6, "forward", null);
-    const drawnAgain = cycleLoopPuzzleSessionEdge(pressed, 6, "backward", null);
+    const pressed = pressLoopPuzzleSessionEdge(closed, 6, "primary", null);
+    const drawnAgain = pressLoopPuzzleSessionEdge(pressed, 6, "primary", null);
 
-    expect(pressed.puzzleState[6]).toBe("cross");
+    expect(pressed.puzzleState[6]).toBeNull();
     expect(drawnAgain.puzzleState).toEqual(closed.puzzleState);
     expect(drawnAgain.status).toBe("playing");
   });

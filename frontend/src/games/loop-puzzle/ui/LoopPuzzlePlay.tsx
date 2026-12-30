@@ -9,10 +9,7 @@ import {
   type LoopPuzzleEdgeStates,
 } from "@/games/loop-puzzle/puzzle/edge-state";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
-import type {
-  LoopPuzzleCycleDirection,
-  LoopPuzzleInputMode,
-} from "@/games/loop-puzzle/puzzle/transitions";
+import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
 import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
 import {
   getBoardAspectRatio,
@@ -29,6 +26,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 
 type LoopPuzzlePlayProps = GamePlayScreenProps<
   LoopPuzzleDifficulty,
@@ -42,7 +40,7 @@ type LoopPuzzlePlayProps = GamePlayScreenProps<
     operations: readonly LoopPuzzleOperation[];
     inputMode: LoopPuzzleInputMode;
     onToggleCrossInput: () => void;
-    onCycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
+    onPressEdge: (edge: number, button: PressButton) => void;
     onBeginStroke: (dot: number) => void;
     onMoveStroke: (dot: number) => void;
     onEndStroke: () => void;
@@ -66,7 +64,7 @@ export function LoopPuzzlePlay({
   canUndo,
   canRestart,
   onToggleCrossInput,
-  onCycleEdge,
+  onPressEdge,
   onBeginStroke,
   onMoveStroke,
   onEndStroke,
@@ -138,7 +136,7 @@ export function LoopPuzzlePlay({
               clearing={progress === "clearing"}
               interactionDisabled={progress !== "playing"}
               lastChangedEdge={operations.at(-1)?.edge}
-              onCycleEdge={onCycleEdge}
+              onPressEdge={onPressEdge}
               onBeginStroke={onBeginStroke}
               onMoveStroke={onMoveStroke}
               onEndStroke={onEndStroke}

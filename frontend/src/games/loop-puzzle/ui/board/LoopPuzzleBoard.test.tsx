@@ -22,7 +22,7 @@ const empty = createEmptyLoopPuzzleEdgeStates(board);
 const SPACING_PX = 40;
 
 const callbacks = {
-  onCycleEdge: vi.fn(),
+  onPressEdge: vi.fn(),
   onBeginStroke: vi.fn(),
   onMoveStroke: vi.fn(),
   onEndStroke: vi.fn(),
@@ -135,7 +135,7 @@ describe("LoopPuzzleBoard", () => {
       renderBoard();
     });
 
-    test("指で押して離すと、いちばん近い辺を1回だけ進めること", () => {
+    test("指で押して離すと、いちばん近い辺を1回だけ押したと伝えること", () => {
       fireEvent.pointerDown(getInput(), {
         ...at(1.5, 0.9),
         pointerType: "touch",
@@ -145,9 +145,9 @@ describe("LoopPuzzleBoard", () => {
         pointerType: "touch",
       });
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         4,
-        "forward",
+        "primary",
       );
     });
 
@@ -155,23 +155,23 @@ describe("LoopPuzzleBoard", () => {
       fireEvent.pointerDown(getInput(), at(1.5, 0.5));
       fireEvent.pointerUp(getInput(), at(1.5, 0.5));
 
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
-    test("右クリックで辺を逆に回すこと", () => {
+    test("右クリックした辺を、secondary で押したと伝えること", () => {
       fireEvent.pointerDown(getInput(), {
         ...at(2, 0.5),
         pointerType: "mouse",
         button: 2,
       });
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         11,
-        "backward",
+        "secondary",
       );
     });
 
-    test("点から点へなぞると、通った点を順に伝え、押した辺は進めないこと", () => {
+    test("点から点へなぞると、通った点を順に伝え、辺を押したとは伝えないこと", () => {
       fireEvent.pointerDown(getInput(), at(0, 0));
       fireEvent.pointerMove(getInput(), at(2, 0));
       fireEvent.pointerMove(getInput(), at(2, 0.5));
@@ -180,7 +180,7 @@ describe("LoopPuzzleBoard", () => {
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
       expect(callbacks.onMoveStroke.mock.calls).toEqual([[1], [2], [6]]);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test.each([
@@ -199,11 +199,11 @@ describe("LoopPuzzleBoard", () => {
         expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(5);
         expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(6);
         expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-        expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+        expect(callbacks.onPressEdge).not.toHaveBeenCalled();
       },
     );
 
-    test("辺の中ほどを押した指が直角に滑っても、隣の辺ではなく、押した辺を進めること", () => {
+    test("辺の中ほどを押した指が直角に滑っても、隣の辺ではなく、押した辺を伝えること", () => {
       fireEvent.pointerDown(getInput(), at(1.5, 1));
       fireEvent.pointerMove(getInput(), at(1.55, 1.5));
       const highlightedEdge = getHighlightedEdge();
@@ -211,9 +211,9 @@ describe("LoopPuzzleBoard", () => {
 
       expect(highlightedEdge).toBe("4");
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         4,
-        "forward",
+        "primary",
       );
     });
 
@@ -222,16 +222,16 @@ describe("LoopPuzzleBoard", () => {
       fireEvent.pointerUp(getInput(), at(1.45, 1.4));
 
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
-    test("押している間に指が少しずれても、押した辺を進めること", () => {
+    test("押している間に指が少しずれても、押した辺を伝えること", () => {
       fireEvent.pointerDown(getInput(), at(1.5, 1));
       fireEvent.pointerUp(getInput(), at(1.9, 1.2));
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         4,
-        "forward",
+        "primary",
       );
     });
 
@@ -250,7 +250,7 @@ describe("LoopPuzzleBoard", () => {
       fireEvent.pointerCancel(getInput(), at(1, 0));
 
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test("マウスを乗せた辺を示し、離れたら消すこと", () => {
@@ -265,6 +265,27 @@ describe("LoopPuzzleBoard", () => {
       expect(hovered).toBe("4");
       expect(left).toBeNull();
     });
+
+    test.each([
+      ["左ボタン", { button: 0 }],
+      ["右ボタン", { button: 2 }],
+    ])(
+      "マウスの%sで押した辺は、マウスが一度離れるまで示さないこと",
+      (_, init) => {
+        const mouse = { pointerType: "mouse", ...init };
+        fireEvent.pointerMove(getInput(), { ...at(1.5, 0.9), ...mouse });
+        fireEvent.pointerDown(getInput(), { ...at(1.5, 0.9), ...mouse });
+        fireEvent.pointerUp(getInput(), { ...at(1.5, 0.9), ...mouse });
+        fireEvent.pointerMove(getInput(), { ...at(1.6, 0.9), ...mouse });
+        const pressed = getHighlightedEdge();
+        fireEvent.pointerMove(getInput(), { ...at(0.5, 0.9), ...mouse });
+        const moved = getHighlightedEdge();
+        fireEvent.pointerMove(getInput(), { ...at(1.5, 0.9), ...mouse });
+        const returned = getHighlightedEdge();
+
+        expect([pressed, moved, returned]).toEqual([null, "3", "4"]);
+      },
+    );
 
     test("指で押している間だけ、離すと変わる辺を示すこと", () => {
       fireEvent.pointerDown(getInput(), {
@@ -282,7 +303,7 @@ describe("LoopPuzzleBoard", () => {
       expect(released).toBeNull();
     });
 
-    test("矢印キーで今の点を移し、Shift と矢印でその向きの辺を回すこと", () => {
+    test("矢印キーで今の点を移し、Shift と矢印でその向きの辺を押したと伝えること", () => {
       act(() => getDotButton("1行1列の点").focus());
       fireEvent.keyDown(getDotButton("1行1列の点"), { key: "ArrowRight" });
       const focusedDot = getFocusedDot();
@@ -294,9 +315,9 @@ describe("LoopPuzzleBoard", () => {
 
       expect(focusedDot).toBe("1");
       expect(focusedElement).toBe(getDotButton("1行2列の点"));
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         10,
-        "forward",
+        "primary",
       );
     });
 
@@ -310,7 +331,7 @@ describe("LoopPuzzleBoard", () => {
       const focusedDot = getFocusedDot();
 
       expect(focusedDot).toBe("0");
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test("2本目の指を受けないこと", () => {
@@ -325,7 +346,7 @@ describe("LoopPuzzleBoard", () => {
         isPrimary: false,
       });
 
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
   });
 
@@ -474,11 +495,11 @@ describe("LoopPuzzleBoard", () => {
       expect(callbacks.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
 
-    test("押しても辺を進めないこと", () => {
+    test("押しても辺を押したと伝えないこと", () => {
       fireEvent.pointerDown(getInput(), at(0.5, 0));
       fireEvent.pointerUp(getInput(), at(0.5, 0));
 
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
   });
 });

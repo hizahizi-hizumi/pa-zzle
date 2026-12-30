@@ -28,15 +28,17 @@ function getToggle(): HTMLButtonElement {
   return screen.getByRole<HTMLButtonElement>("button", { name: "×を付ける" });
 }
 
-/** 左の上の辺を押す。 */
+/** 0 の下の辺を押す。 */
 function pressHintedEdge() {
-  const dot = screen.getByRole("button", { name: /^1行1列の点/ });
+  const dot = screen.getByRole("button", { name: /^2行1列の点/ });
   fireEvent.focus(dot);
   fireEvent.keyDown(dot, { key: "ArrowRight", shiftKey: true });
 }
 
-function countCrosses(): number {
-  return document.querySelectorAll("[data-cross]").length;
+function readClueState(): string | null | undefined {
+  return document
+    .querySelector("[data-clue-state]")
+    ?.getAttribute("data-clue-state");
 }
 
 describe("TouchableCrossInputExample", () => {
@@ -73,10 +75,10 @@ describe("TouchableCrossInputExample", () => {
       expect(resetDisabled).toBe(false);
     });
 
-    test("押すと、本番の×の音を鳴らして×を付け、手がかりを消すこと", () => {
+    test("押すと、本番の×の音を鳴らして×を付け、0を合った数字にして手がかりを消すこと", () => {
       pressHintedEdge();
 
-      const crosses = countCrosses();
+      const clueState = readClueState();
       const hints = countHints();
       const sounds = vi
         .mocked(playSound)
@@ -84,7 +86,7 @@ describe("TouchableCrossInputExample", () => {
           ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
         );
 
-      expect(crosses).toBe(1);
+      expect(clueState).toBe("settled");
       expect(hints).toBe(0);
       expect(sounds).toEqual(["cross-marked"]);
     });

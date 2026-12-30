@@ -124,7 +124,7 @@ describe("LoopPuzzleTutorial", () => {
       );
     });
 
-    test("引く所を×にすると、もう一度押せるよう印を残すこと", () => {
+    test("引く所に引いた線をもう一度押して消すと、また押せるよう印を残すこと", () => {
       pressEdge(/^2行3列の点/, "ArrowDown");
       pressEdge(/^2行3列の点/, "ArrowDown");
 
@@ -192,7 +192,7 @@ describe("LoopPuzzleTutorial", () => {
           initialProgress={performTutorialAction(
             loopPuzzleTutorial,
             atLastStep,
-            { type: "cycle", edge: 37, direction: "forward" },
+            { type: "press-edge", edge: 37, button: "primary" },
           )}
           onClose={vi.fn()}
         />,

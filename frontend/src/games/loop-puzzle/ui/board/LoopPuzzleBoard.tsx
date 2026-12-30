@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
 import {
@@ -20,7 +19,6 @@ import {
   type LoopPuzzleDirection,
 } from "@/games/loop-puzzle/puzzle/grid";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
-import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   BOARD_MARGIN,
   type BoardPoint,
@@ -49,6 +47,7 @@ import {
   type LoopClearPlayback,
   playLoopClear,
 } from "@/games/loop-puzzle/ui/board/play-loop-clear";
+import type { PressButton } from "@/games/press-button";
 import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
 import { cn } from "@/lib/utils";
 
@@ -67,7 +66,7 @@ type LoopPuzzleBoardProps = {
   dotOverlays?: ReadonlyMap<number, ReactNode>;
   /** 渡すと、盤面の全体ではなく、この点のまわりから触れたときだけ、指で画面を送るのを止める。 */
   touchLockDots?: readonly number[];
-  onCycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
+  onPressEdge: (edge: number, button: PressButton) => void;
   onBeginStroke: (dot: number) => void;
   onMoveStroke: (dot: number) => void;
   onEndStroke: () => void;
@@ -116,7 +115,7 @@ export function LoopPuzzleBoard({
   edgeOverlays,
   dotOverlays,
   touchLockDots,
-  onCycleEdge,
+  onPressEdge,
   onBeginStroke,
   onMoveStroke,
   onEndStroke,
@@ -125,6 +124,7 @@ export function LoopPuzzleBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const pressRef = useRef<Press | null>(null);
   const previousTapRef = useRef<EdgeTap | null>(null);
+  const justPressedEdgeRef = useRef<number | null>(null);
   const clearPlaybackRef = useRef<LoopClearPlayback | null>(null);
   const [highlightedEdge, setHighlightedEdge] = useState<number | null>(null);
   const [focusedDot, setFocusedDot] = useState(0);
@@ -158,6 +158,22 @@ export function LoopPuzzleBoard({
     );
   }
 
+  function showHover(edge: number | null) {
+    if (edge !== null && edge === justPressedEdgeRef.current) {
+      return;
+    }
+    justPressedEdgeRef.current = null;
+    setHighlightedEdge(edge);
+  }
+
+  function pressEdge(edge: number | null, button: PressButton) {
+    justPressedEdgeRef.current = edge;
+    setHighlightedEdge(null);
+    if (edge !== null) {
+      onPressEdge(edge, button);
+    }
+  }
+
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     clearPlaybackRef.current?.skip();
     if (interactionDisabled || !event.isPrimary || pressRef.current !== null) {
@@ -169,10 +185,7 @@ export function LoopPuzzleBoard({
       mouse &&
       (event.button === 2 || (event.button === 0 && event.ctrlKey))
     ) {
-      const edge = findPressedEdge(board, point);
-      if (edge !== null) {
-        onCycleEdge(edge, "backward");
-      }
+      pressEdge(findPressedEdge(board, point), "secondary");
       return;
     }
     if (mouse && event.button !== 0) {
@@ -240,7 +253,7 @@ export function LoopPuzzleBoard({
     const press = pressRef.current;
     if (press === null) {
       if (event.pointerType === "mouse" && !interactionDisabled) {
-        setHighlightedEdge(findPressedEdge(board, readPoint(event)));
+        showHover(findPressedEdge(board, readPoint(event)));
       }
       return;
     }
@@ -307,8 +320,8 @@ export function LoopPuzzleBoard({
     }
     if (hasSwiped(press, event)) {
       finishSwipe(press, readPoint(event));
-    } else if (press.tappedEdge !== null) {
-      onCycleEdge(press.tappedEdge, "forward");
+    } else {
+      pressEdge(press.tappedEdge, "primary");
     }
   }
 
@@ -326,7 +339,7 @@ export function LoopPuzzleBoard({
 
   function handlePointerLeave() {
     if (pressRef.current === null) {
-      setHighlightedEdge(null);
+      showHover(null);
     }
   }
 
@@ -354,7 +367,7 @@ export function LoopPuzzleBoard({
     }
     const edge = findLoopPuzzleEdgeBetween(board, focusedDot, neighbor);
     if (!interactionDisabled && edge !== null) {
-      onCycleEdge(edge, "forward");
+      onPressEdge(edge, "primary");
     }
   }
 

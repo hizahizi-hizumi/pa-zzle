@@ -181,10 +181,13 @@ describe("TouchableRuleExample", () => {
     });
   });
 
-  describe("輪が2つの例で線を×に変えた場合", () => {
+  describe("輪が2つの例で、2つの輪が向き合う線が×になっている場合", () => {
     beforeEach(() => {
-      renderExample("loop", loopExamples[1]);
-      pressEdge(/^2行1列の点/, "ArrowRight");
+      const [, example] = loopExamples;
+      renderExample("loop", {
+        ...example,
+        edgeStates: example.edgeStates.with(2, "cross"),
+      });
     });
 
     test("×が何の印かを添えること", () => {

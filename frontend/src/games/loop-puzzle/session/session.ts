@@ -8,13 +8,13 @@ import {
 } from "@/games/loop-puzzle/puzzle/edge-state";
 import { isLoopPuzzleSolved } from "@/games/loop-puzzle/puzzle/rules";
 import {
-  cycleLoopPuzzleEdge,
-  type LoopPuzzleCycleDirection,
   type LoopPuzzleInputMode,
   type LoopPuzzleStroke,
   moveLoopPuzzleStroke,
+  pressLoopPuzzleEdge,
   startLoopPuzzleStroke,
 } from "@/games/loop-puzzle/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 type LoopPuzzleActiveStroke = {
@@ -90,10 +90,10 @@ function clearIfSolved(
     : session;
 }
 
-export function cycleLoopPuzzleSessionEdge(
+export function pressLoopPuzzleSessionEdge(
   session: LoopPuzzleSession,
   edge: number,
-  direction: LoopPuzzleCycleDirection,
+  button: PressButton,
   operatedAt: LoopPuzzleOperatedAt,
   inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleSession {
@@ -102,10 +102,10 @@ export function cycleLoopPuzzleSessionEdge(
   }
 
   const settled = endLoopPuzzleSessionStroke(session);
-  const puzzleState = cycleLoopPuzzleEdge(
+  const puzzleState = pressLoopPuzzleEdge(
     settled.puzzleState,
     edge,
-    direction,
+    button,
     inputMode,
   );
   return puzzleState === settled.puzzleState

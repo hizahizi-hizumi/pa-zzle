@@ -5,11 +5,11 @@ import {
 } from "@/games/loop-puzzle/puzzle/rules";
 import { getNextLoopPuzzleEdgeState } from "@/games/loop-puzzle/puzzle/transitions";
 import {
-  backwardCycleFigure,
-  createCycleFrame,
+  alternationFigure,
+  createAlternationFrame,
   createGoalFigure,
-  cycleFigure,
   goalLineCount,
+  secondaryAlternationFigure,
   splitFigure,
   traceDots,
   traceExample,
@@ -33,24 +33,27 @@ describe("createGoalFigure", () => {
   });
 });
 
-describe("押すたびに変わる順の図", () => {
+describe("押すたびに入れ替わる2つの姿の図", () => {
   test.each([
-    ["押したとき", cycleFigure],
-    ["右クリックしたとき", backwardCycleFigure],
-  ])("%s の順が、本番の変わり方と一致すること", (_, { direction, states }) => {
-    const nextStates = states.map((state) =>
-      getNextLoopPuzzleEdgeState(state, direction),
-    );
+    ["押したとき", alternationFigure],
+    ["右クリックしたとき", secondaryAlternationFigure],
+  ])(
+    "%s の2つの姿が、本番の変わり方と一致すること",
+    (_, { button, states }) => {
+      const nextStates = states.map((state) =>
+        getNextLoopPuzzleEdgeState(state, button),
+      );
 
-    expect(nextStates).toEqual([...states.slice(1), states[0]]);
-  });
+      expect(nextStates).toEqual([...states.slice(1), states[0]]);
+    },
+  );
 });
 
-describe("createCycleFrame", () => {
-  test.each(cycleFigure.states)(
+describe("createAlternationFrame", () => {
+  test.each(alternationFigure.states)(
     "上の辺だけを、渡した姿 %s にすること",
     (state) => {
-      const { edgeStates } = createCycleFrame(state);
+      const { edgeStates } = createAlternationFrame(state);
 
       expect(edgeStates).toEqual([state, null, null, null]);
     },

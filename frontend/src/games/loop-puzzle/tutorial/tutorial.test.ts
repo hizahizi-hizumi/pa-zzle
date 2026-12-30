@@ -34,7 +34,11 @@ const { solution, readingKinds } = _private;
 const { steps } = loopPuzzleTutorial;
 
 function press(edge: number): LoopPuzzleTutorialAction {
-  return { type: "cycle", edge, direction: "forward" };
+  return { type: "press-edge", edge, button: "primary" };
+}
+
+function mark(edge: number): LoopPuzzleTutorialAction {
+  return { type: "press-edge", edge, button: "secondary" };
 }
 
 function trace(...dots: readonly number[]): LoopPuzzleTutorialAction[] {
@@ -266,7 +270,7 @@ describe("手順の進み方", () => {
     ["1つの輪", "1", atLoopStep, 31],
     ["行き止まり", "1", atLastStep, 13],
   ])(
-    "%s の手順で、線の足りている%sのまわりに引くと、その数字を言い、×に変えると手順を続けられること",
+    "%s の手順で、線の足りている%sのまわりに引くと、その数字を言い、もう一度押して消すと手順を続けられること",
     (_, clue, progress, edge) => {
       const mistaken = performAll([press(edge)], progress);
       const fixed = performAll([press(edge)], mistaken);
@@ -346,7 +350,7 @@ describe("手順の進み方", () => {
   );
 
   test("引く所を×にすると、選ばせる所に残し、×の消し方を言うこと", () => {
-    const progress = performAll([press(27), press(27)], atClueStep);
+    const progress = performAll([mark(27)], atClueStep);
     const { step } = getTutorialSituation(loopPuzzleTutorial, progress);
 
     const selectableEdges = step
@@ -445,7 +449,7 @@ describe("findLoopPuzzleTutorialStepHint", () => {
 
   test.each([
     ["空白", [], "ここに線を引きます"],
-    ["×", [press(27), press(27)], "この×の所を点から点へなぞって線に変えます"],
+    ["×", [mark(27)], "この×の所を点から点へなぞって線に変えます"],
   ])(
     "引く所が%sなら、その1つを示し、線の引き方を言うこと",
     (_, actions, expected) => {
@@ -508,13 +512,13 @@ describe("findLoopPuzzleTutorialHint", () => {
       edge: 16,
       message: {
         headline: "この線は答えにありません",
-        detail: "この線を押すと線を引かない印の×に変わります",
+        detail: "この線を押すと消えます",
       },
     });
   });
 
   test("次に決まる所が×なら、線に変えるよう言うこと", () => {
-    const { boardState } = performAll([press(11), press(11)], handedOver);
+    const { boardState } = performAll([mark(11)], handedOver);
 
     const hint = findLoopPuzzleTutorialHint(boardState);
 

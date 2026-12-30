@@ -1,6 +1,6 @@
 import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
-import { cycleLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
+import { pressLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   beginLoopPuzzleSessionStroke,
   createLoopPuzzleSessionFromEdgeStates,
@@ -38,7 +38,7 @@ function followHints(
     if (edge === null) {
       return passed;
     }
-    passed.push(cycleLoopPuzzleEdge(current, edge, "forward"));
+    passed.push(pressLoopPuzzleEdge(current, edge, "primary"));
   }
 }
 
@@ -104,13 +104,18 @@ describe("ルールの例", () => {
     expect(judgement).toEqual({ verdict: "incomplete", deadEnd: true });
   });
 
-  test("×の例は、手がかりの線を×に変えると、赤い0が合った数字になること", () => {
-    const clueStates = followHints(crossExample).map(
-      (edgeStates) =>
-        inspectLoopPuzzleBoard(crossExample.board, edgeStates).clueStates[0],
-    );
+  describe("×の例の場合", () => {
+    const [hintEdge = 0] = crossExample.hintEdges;
+    const crossed = crossExample.edgeStates.with(hintEdge, "cross");
 
-    expect(clueStates).toEqual(["over", "settled"]);
+    test("手がかりの所に×を付けると、0が合った数字になること", () => {
+      const clueStates = [crossExample.edgeStates, crossed].map(
+        (edgeStates) =>
+          inspectLoopPuzzleBoard(crossExample.board, edgeStates).clueStates[0],
+      );
+
+      expect(clueStates).toEqual(["open", "settled"]);
+    });
   });
 
   test("手がかりから外れた姿では、手がかりを出さないこと", () => {

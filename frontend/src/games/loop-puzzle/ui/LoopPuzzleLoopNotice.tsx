@@ -13,7 +13,7 @@ export function LoopPuzzleLoopNotice({
   const [settled, setSettled] = useState(false);
 
   // 見える文と読み上げの文を同じ要素で出すので、CSS で遅らせず、盤面が落ち着いてから文そのものを変える。
-  // × へ進む途中で線を通ると輪が一瞬だけ崩れるので、消すときも同じだけ待つ。
+  // 線を押し間違えてすぐに消すと、その間だけ条件から外れるので、文を消すときも同じだけ待つ。
   useEffect(() => {
     const timer = window.setTimeout(
       () => setSettled(splitIntoLoops),

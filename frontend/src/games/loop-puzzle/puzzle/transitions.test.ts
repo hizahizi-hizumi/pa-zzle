@@ -4,10 +4,10 @@ import {
   type LoopPuzzleEdgeStates,
 } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
-  cycleLoopPuzzleEdge,
   getNextLoopPuzzleEdgeState,
   type LoopPuzzleInputMode,
   moveLoopPuzzleStroke,
+  pressLoopPuzzleEdge,
   startLoopPuzzleStroke,
 } from "@/games/loop-puzzle/puzzle/transitions";
 
@@ -32,46 +32,43 @@ function trace(
 
 describe("getNextLoopPuzzleEdgeState", () => {
   test.each([
-    ["forward", null, "line"],
-    ["forward", "line", "cross"],
-    ["forward", "cross", null],
-    ["backward", null, "cross"],
-    ["backward", "cross", "line"],
-    ["backward", "line", null],
-  ] as const)("%s で %s の次を %s にすること", (direction, state, expected) => {
-    const next = getNextLoopPuzzleEdgeState(state, direction);
+    ["primary", null, "line"],
+    ["primary", "line", null],
+    ["primary", "cross", null],
+    ["secondary", null, "cross"],
+    ["secondary", "cross", null],
+    ["secondary", "line", null],
+  ] as const)("%s で %s の次を %s にすること", (button, state, expected) => {
+    const next = getNextLoopPuzzleEdgeState(state, button);
 
     expect(next).toBe(expected);
   });
 
   describe("× を付ける間の場合", () => {
     test.each([
-      ["forward", null, "cross"],
-      ["forward", "line", "cross"],
-      ["forward", "cross", null],
-      ["backward", null, "cross"],
-      ["backward", "line", "cross"],
-      ["backward", "cross", null],
-    ] as const)(
-      "%s で %s の次を %s にすること",
-      (direction, state, expected) => {
-        const next = getNextLoopPuzzleEdgeState(state, direction, "cross");
+      ["primary", null, "cross"],
+      ["primary", "line", "cross"],
+      ["primary", "cross", null],
+      ["secondary", null, "cross"],
+      ["secondary", "line", "cross"],
+      ["secondary", "cross", null],
+    ] as const)("%s で %s の次を %s にすること", (button, state, expected) => {
+      const next = getNextLoopPuzzleEdgeState(state, button, "cross");
 
-        expect(next).toBe(expected);
-      },
-    );
+      expect(next).toBe(expected);
+    });
   });
 });
 
-describe("cycleLoopPuzzleEdge", () => {
+describe("pressLoopPuzzleEdge", () => {
   test("選んだ辺だけを変えること", () => {
-    const next = cycleLoopPuzzleEdge(empty, 5, "forward");
+    const next = pressLoopPuzzleEdge(empty, 5, "primary");
 
     expect(next).toEqual(empty.with(5, "line"));
   });
 
   test("盤に無い辺では盤面をそのまま返すこと", () => {
-    const next = cycleLoopPuzzleEdge(empty, 7, "forward");
+    const next = pressLoopPuzzleEdge(empty, 7, "primary");
 
     expect(next).toBe(empty);
   });

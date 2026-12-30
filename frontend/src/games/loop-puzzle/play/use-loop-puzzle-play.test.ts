@@ -10,8 +10,8 @@ import { parseLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/board";
 import { calculateLoopPuzzleSpeedScoreRule } from "@/games/loop-puzzle/score";
 import {
   createLoopPuzzleSession,
-  cycleLoopPuzzleSessionEdge,
   type LoopPuzzleSession,
+  pressLoopPuzzleSessionEdge,
 } from "@/games/loop-puzzle/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
 
@@ -36,7 +36,7 @@ const lastLineSession = solvingEdges
   .slice(0, -1)
   .reduce(
     (session, edge) =>
-      cycleLoopPuzzleSessionEdge(session, edge, "forward", 2_000),
+      pressLoopPuzzleSessionEdge(session, edge, "primary", 2_000),
     initialSession,
   );
 
@@ -80,19 +80,19 @@ describe("useLoopPuzzlePlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(
-        cycleLoopPuzzleSessionEdge(initialSession, 0, "forward", 2_000),
+        pressLoopPuzzleSessionEdge(initialSession, 0, "primary", 2_000),
       );
     });
 
-    test("同じ辺を押すと、×にしたことを知らせること", () => {
-      act(() => result.current.cycleEdge(0, "forward"));
+    test("同じ辺を押すと、空白に戻したことを知らせること", () => {
+      act(() => result.current.pressEdge(0, "primary"));
       const { operations } = result.current;
 
-      expect(operations).toEqual([{ type: "cross-marked", edge: 0 }]);
+      expect(operations).toEqual([{ type: "emptied", edge: 0 }]);
     });
 
     test("右クリックで空白に戻したことを知らせること", () => {
-      act(() => result.current.cycleEdge(0, "backward"));
+      act(() => result.current.pressEdge(0, "secondary"));
       const { operations } = result.current;
 
       expect(operations).toEqual([{ type: "emptied", edge: 0 }]);
@@ -117,7 +117,7 @@ describe("useLoopPuzzlePlay", () => {
 
     test("盤面に無い辺の操作では、何も変えず描き直さないこと", () => {
       const before = result.current;
-      act(() => result.current.cycleEdge(99, "forward"));
+      act(() => result.current.pressEdge(99, "primary"));
 
       const after = result.current;
 
@@ -147,13 +147,13 @@ describe("useLoopPuzzlePlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(
-        cycleLoopPuzzleSessionEdge(initialSession, 0, "forward", 2_000),
+        pressLoopPuzzleSessionEdge(initialSession, 0, "primary", 2_000),
       );
       act(() => result.current.toggleCrossInput());
     });
 
     test("空白の辺を押すと、×にしたことを知らせること", () => {
-      act(() => result.current.cycleEdge(1, "forward"));
+      act(() => result.current.pressEdge(1, "primary"));
       const { operations } = result.current;
 
       expect(operations).toEqual([{ type: "cross-marked", edge: 1 }]);
@@ -177,13 +177,11 @@ describe("useLoopPuzzlePlay", () => {
       expect(session.history).toHaveLength(2);
     });
 
-    test("もう一度切り替えると、押した所に線を引く動きへ戻すこと", () => {
+    test("もう一度切り替えると、オフに戻すこと", () => {
       act(() => result.current.toggleCrossInput());
-      act(() => result.current.cycleEdge(1, "forward"));
-      const { inputMode, edgeStates } = result.current;
+      const { inputMode } = result.current;
 
       expect(inputMode).toBe("line");
-      expect(edgeStates[1]).toBe("line");
     });
 
     test("待ったではオンのままにすること", () => {
@@ -270,7 +268,7 @@ describe("useLoopPuzzlePlay", () => {
     });
 
     test("最後の線を引くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
-      act(() => result.current.cycleEdge(lastSolvingEdge, "forward"));
+      act(() => result.current.pressEdge(lastSolvingEdge, "primary"));
       const { progress, status, result: playResult } = result.current;
 
       expect(status).toBe("cleared");
@@ -287,11 +285,11 @@ describe("useLoopPuzzlePlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(lastLineSession);
-      act(() => result.current.cycleEdge(lastSolvingEdge, "forward"));
+      act(() => result.current.pressEdge(lastSolvingEdge, "primary"));
     });
 
     test("盤面の操作を受け付けないこと", () => {
-      act(() => result.current.cycleEdge(4, "forward"));
+      act(() => result.current.pressEdge(4, "primary"));
       const { edgeStates } = result.current;
 
       expect(edgeStates[4]).toBeNull();
