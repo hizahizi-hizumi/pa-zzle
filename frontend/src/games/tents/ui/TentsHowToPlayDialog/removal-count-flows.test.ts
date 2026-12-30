@@ -46,15 +46,15 @@ describe("createTentsRemovalCountFigure", () => {
 
     expect(written).toEqual([
       {
-        caption: "ほかのマスを/押す前に/外す",
-        frames: ["Tx/.x"],
+        caption: "張って/すぐ/同じマスを/押して/外す",
+        frames: ["T./.x"],
         pressedCells: [[1]],
         steps: ["押す"],
         removedTentCount: 0,
       },
       {
         caption: "ほかのマスを/押した後に/外して/また/ほかのマスを/押す",
-        frames: ["TA/..", "Tx/A."],
+        frames: ["TA/..", "T./A."],
         pressedCells: [[3], [1, 2]],
         steps: ["押す", "2マス/押す"],
         removedTentCount: 1,

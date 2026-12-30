@@ -1,8 +1,9 @@
 import { PLAY_OPERATION_PHRASES } from "@/games/play-vocabulary";
 import {
   createTentsSession,
-  cycleTentsSessionCell,
   getTentsSessionRemovedTentCount,
+  placeTentsSessionCell,
+  pressTentsSessionCell,
   restartTentsSession,
   type TentsSession,
   undoTentsSession,
@@ -40,7 +41,7 @@ function applyMove(
     case "press":
       return move.cellIndices.reduce(
         (current, cellIndex) =>
-          cycleTentsSessionCell(current, cellIndex, "forward", 0),
+          pressTentsSessionCell(current, cellIndex, "primary", 0),
         session,
       );
     case "undo":
@@ -80,9 +81,17 @@ export function createTentsRemovalCountFigure({
   moves,
 }: TentsRemovalCountFlow): TentsRemovalCountFigure {
   const { board } = parseTentsFigure(removalCountAnswerRows);
-  const opened = removalCountOpening.reduce(
-    applyMove,
-    createTentsSession({ board }, 0),
+  const { grassCellIndex, tentCellIndex } = removalCountOpening;
+  const opened = placeTentsSessionCell(
+    placeTentsSessionCell(
+      createTentsSession({ board }, 0),
+      grassCellIndex,
+      "grass",
+      0,
+    ),
+    tentCellIndex,
+    "tent",
+    0,
   );
   const frames = [toFrame(opened)];
   let session = opened;

@@ -165,7 +165,7 @@ export function TentsTutorial({
     TENTS_TUTORIAL_TENT_COUNT,
   );
 
-  // 張らない印にする途中で通るテントの違反では、一言を替えない。
+  // 押し間違えてすぐに外すテントの違反では、一言を替えない。
   useEffect(() => {
     if (!open || !violated) {
       return;
@@ -306,7 +306,7 @@ export function TentsTutorial({
     if (hint !== null) {
       return hint.message;
     }
-    // 赤くなるのを待つ間は、張らない印へ進む途中かもしれないので、一言を替えない。
+    // 赤くなるのを待つ間は、押し間違えてすぐに外すかもしれないので、一言を替えない。
     if (playing && !lingering && situation.step === null && !violationSettled) {
       return describeTentsTutorialFreePlay(situation, boardState);
     }
@@ -426,8 +426,8 @@ export function TentsTutorial({
                 interactionDisabled={!playing}
                 spotlight={showsGoal ? null : spotlight}
                 cellOverlays={scene === null ? cellOverlays : undefined}
-                onCycleCell={(cellIndex, direction) =>
-                  perform({ type: "cycle", cellIndex, direction })
+                onPressCell={(cellIndex, button) =>
+                  perform({ type: "press", cellIndex, button })
                 }
                 onPlaceCell={(cellIndex, placement) =>
                   perform({ type: "place", cellIndex, placement })

@@ -9,22 +9,41 @@ const { board } = parseTentsSolvedLayout(["TA.", "...", "AT."]);
 
 describe("getNextTentsPlacement", () => {
   const cases = [
-    [null, "forward", "tent"],
-    ["tent", "forward", "grass"],
-    ["grass", "forward", null],
-    [null, "backward", "grass"],
-    ["grass", "backward", "tent"],
-    ["tent", "backward", null],
+    [null, "primary", "tent"],
+    ["tent", "primary", null],
+    ["grass", "primary", null],
+    [null, "secondary", "grass"],
+    ["tent", "secondary", null],
+    ["grass", "secondary", null],
   ] as const;
 
   test.each(cases)(
-    "%s から %s で %s へ巡回すること",
-    (placement, direction, expected) => {
-      const result = getNextTentsPlacement(placement, direction);
+    "%s のマスを %s で押すと %s に変えること",
+    (placement, button, expected) => {
+      const result = getNextTentsPlacement(placement, button);
 
       expect(result).toBe(expected);
     },
   );
+
+  describe("張らない印だけを付け外しする場合", () => {
+    const grassCases = [
+      [null, "grass"],
+      ["tent", "grass"],
+      ["grass", null],
+    ] as const;
+
+    test.each(grassCases)(
+      "%s のマスを、どちらのボタンで押しても %s に変えること",
+      (placement, expected) => {
+        const results = (["primary", "secondary"] as const).map((button) =>
+          getNextTentsPlacement(placement, button, "grass"),
+        );
+
+        expect(results).toEqual([expected, expected]);
+      },
+    );
+  });
 });
 
 describe("placeTentsPlacement", () => {

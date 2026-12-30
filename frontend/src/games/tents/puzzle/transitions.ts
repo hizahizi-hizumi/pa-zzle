@@ -1,3 +1,4 @@
+import type { PressButton } from "@/games/press-button";
 import {
   isTentsGroundCell,
   type TentsBoard,
@@ -5,22 +6,20 @@ import {
   type TentsPlacements,
 } from "@/games/tents/puzzle/board";
 
-export type TentsCycleDirection = "forward" | "backward";
-
-const cycleOrder = [
-  null,
-  "tent",
-  "grass",
-] as const satisfies readonly TentsPlacement[];
+export type TentsInputMode = "tent" | "grass";
 
 export function getNextTentsPlacement(
   placement: TentsPlacement,
-  direction: TentsCycleDirection,
+  button: PressButton,
+  inputMode: TentsInputMode = "tent",
 ): TentsPlacement {
-  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
-  const nextPosition =
-    (cycleOrder.indexOf(placement) + step) % cycleOrder.length;
-  return cycleOrder[nextPosition] ?? null;
+  if (inputMode === "grass") {
+    return placement === "grass" ? null : "grass";
+  }
+  if (placement !== null) {
+    return null;
+  }
+  return button === "primary" ? "tent" : "grass";
 }
 
 export function placeTentsPlacement(

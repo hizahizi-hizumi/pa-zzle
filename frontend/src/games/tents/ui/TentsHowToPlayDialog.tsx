@@ -29,16 +29,17 @@ import {
   tentsArrowKeys,
   tentsPlacementKeys,
 } from "@/games/tents/ui/board/keyboard-input";
+import { TENTS_GRASS_INPUT_LABEL } from "@/games/tents/ui/input-labels";
 import {
   TENTS_ALREADY_PITCHED_REMOVED_TENT_PHRASES,
   TENTS_REMOVED_TENT_LABEL,
 } from "@/games/tents/ui/score-vocabulary";
 import {
-  backwardCycleFigure,
   blockedTreeExample,
   countExamples,
-  forwardCycleFigure,
   pairExamples,
+  primaryAlternationFigure,
+  secondaryAlternationFigure,
   sharedTentExamples,
   spacingExamples,
   type TentsRuleExample,
@@ -46,7 +47,8 @@ import {
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/tents/ui/TentsHowToPlayDialog/GoalPlayback";
 import { RemovalCountFlows } from "@/games/tents/ui/TentsHowToPlayDialog/RemovalCountFlows";
-import { TouchableCycleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableCycleExample";
+import { TouchableAlternationExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableAlternationExample";
+import { TouchableGrassInputExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableGrassInputExample";
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
 import { TouchableSweepExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableSweepExample";
 import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
@@ -99,8 +101,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description:
-      "押すたびに/選んだマスが/テント・張らない印・空き地の順に/変わります。",
+    description: `選んだマスに/テントを/張れます。/もう一度/押すと/外れます。/「${TENTS_GRASS_INPUT_LABEL}」が/オンの間は/張らない印を/付け外しします。`,
   },
   {
     keys: tentsPlacementKeys
@@ -199,26 +200,40 @@ export function TentsHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空き地を/押すと/テントを/張れます。/同じマスを/続けて/押すと/張らない印・空き地の順に/変わります。"
-                note="テントを/張らないマスには/張らない印を/付けます。"
-                examples={<TouchableCycleExample figure={forwardCycleFigure} />}
-              />
-            </li>
-            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
-              <HowToPlayRule
-                headingLevel={4}
-                text="空き地を/右クリックするたびに/張らない印・テント・空き地の順に/変わります。"
+                text="空き地を/押すと/テントを/張れます。/もう一度/押すと/外れます。"
                 examples={
-                  <TouchableCycleExample figure={backwardCycleFigure} />
+                  <TouchableAlternationExample
+                    figure={primaryAlternationFigure}
+                  />
                 }
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
+                text={`テントを/張らないマスには/張らない印を/付けておけます。/盤面の下の/点の/ボタンで/「${TENTS_GRASS_INPUT_LABEL}」を/オンにして/空き地を/押します。`}
+                note="付けた印は/オンの間も/オフの間も/押すと/消えます。/オンの間に/テントを/押すと/張らない印に/変わります。/張らない印を/付けなくても/完成できます。"
+                examples={<TouchableGrassInputExample />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
                 text="マスを/なぞると/通った空き地に/張らない印が/付きます。"
-                note="途中で/曲がっても/印は/最初の向きに/まっすぐ/付きます。/なぞったまま/来た方へ/戻ると/戻った分の印は/消えます。"
+                note={`「${TENTS_GRASS_INPUT_LABEL}」が/オフの間も/付きます。/途中で/曲がっても/印は/最初の向きに/まっすぐ/付きます。/なぞったまま/来た方へ/戻ると/戻った分の印は/消えます。`}
                 examples={<TouchableSweepExample />}
+              />
+            </li>
+            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
+              <HowToPlayRule
+                headingLevel={4}
+                text="空き地を/右クリックすると/張らない印を/付けられます。/テントや/張らない印を/右クリックすると/空き地に/戻ります。"
+                note={`「${TENTS_GRASS_INPUT_LABEL}」が/オンの間は/右クリックでも/張らない印を/付け外しします。`}
+                examples={
+                  <TouchableAlternationExample
+                    figure={secondaryAlternationFigure}
+                  />
+                }
               />
             </li>
           </HowToPlaySection>

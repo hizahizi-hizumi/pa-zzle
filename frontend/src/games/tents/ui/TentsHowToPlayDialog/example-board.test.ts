@@ -48,7 +48,7 @@ function playHints(example: TentsRuleExample, count: number): TentsFigureState {
     }
     const placement = getNextTentsPlacement(
       state.placements[hint.cellIndex] ?? null,
-      "forward",
+      "primary",
     );
     return placeTentsExampleCell(state, hint.cellIndex, placement);
   }, createTentsExampleState(example));

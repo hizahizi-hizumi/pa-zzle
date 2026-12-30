@@ -171,8 +171,7 @@ describe("TouchableRuleExample", () => {
       expect(getResetButton().disabled).toBe(true);
     });
 
-    test("押し続けて最初の姿に戻すと、手がかりも戻り、元に戻すボタンを押せなくなること", () => {
-      press(/^2行1列/);
+    test("張ったテントを押して外すと、手がかりも戻り、元に戻すボタンを押せなくなること", () => {
       press(/^2行1列/);
       press(/^2行1列/);
 

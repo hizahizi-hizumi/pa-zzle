@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
-
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import type { GameProgress } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 import {
   createTentsOperation,
   type TentsOperation,
@@ -9,7 +9,7 @@ import {
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import {
   getNextTentsPlacement,
-  type TentsCycleDirection,
+  type TentsInputMode,
 } from "@/games/tents/puzzle/transitions";
 import {
   isSameTentsExampleState,
@@ -23,9 +23,11 @@ export type TentsTouchableExample = {
   state: TentsFigureState;
   operation: TentsOperation | null;
   progress: GameProgress;
+  inputMode: TentsInputMode;
+  toggleGrassInput: () => void;
   clearTentCount: number;
   completeClearAnimation: () => void;
-  cycle: (cellIndex: number, direction: TentsCycleDirection) => void;
+  press: (cellIndex: number, button: PressButton) => void;
   place: (cellIndex: number, placement: TentsPlacement) => void;
   sweep: (sweptCellIndices: readonly number[]) => void;
   endSweep: () => void;
@@ -43,6 +45,7 @@ export function useTouchableExample(
   const [initial] = useState(createInitialState);
   const [state, setState] = useState(initial);
   const [operation, setOperation] = useState<TentsOperation | null>(null);
+  const [inputMode, setInputMode] = useState<TentsInputMode>("tent");
   const operationIdRef = useRef(0);
   const sweepBaseRef = useRef<TentsFigureState | null>(null);
   const reportChange = useReportHowToPlayExampleChange();
@@ -73,7 +76,9 @@ export function useTouchableExample(
     if (isSolved(next)) {
       setProgress("clearing");
     }
-    reportChange(!isSameTentsExampleState(initial, next));
+    reportChange(
+      inputMode !== "tent" || !isSameTentsExampleState(initial, next),
+    );
   }
 
   function place(cellIndex: number, placement: TentsPlacement): void {
@@ -86,10 +91,20 @@ export function useTouchableExample(
     progress,
     clearTentCount,
     completeClearAnimation,
-    cycle(cellIndex, direction) {
+    inputMode,
+    toggleGrassInput() {
+      const next = inputMode === "grass" ? "tent" : "grass";
+      setInputMode(next);
+      reportChange(next !== "tent" || !isSameTentsExampleState(initial, state));
+    },
+    press(cellIndex, button) {
       place(
         cellIndex,
-        getNextTentsPlacement(state.placements[cellIndex] ?? null, direction),
+        getNextTentsPlacement(
+          state.placements[cellIndex] ?? null,
+          button,
+          inputMode,
+        ),
       );
     },
     place,
@@ -107,7 +122,9 @@ export function useTouchableExample(
       if (base !== null) {
         setState(base);
         setOperation(null);
-        reportChange(!isSameTentsExampleState(initial, base));
+        reportChange(
+          inputMode !== "tent" || !isSameTentsExampleState(initial, base),
+        );
       }
     },
   };

@@ -13,8 +13,8 @@ import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
 import { calculateTentsSpeedScoreRule } from "@/games/tents/score";
 import {
   createTentsSession,
-  cycleTentsSessionCell,
   placeTentsSessionCell,
+  pressTentsSessionCell,
   type TentsSession,
 } from "@/games/tents/session/session";
 
@@ -122,7 +122,7 @@ describe("useTentsPlay", () => {
     });
 
     test("空き地を押すと、テントを張ったことを知らせること", () => {
-      act(() => result.current.cycleCell(groundCell, "forward"));
+      act(() => result.current.pressCell(groundCell, "primary"));
       const { operation, board } = result.current;
 
       expect(operation).toMatchObject({
@@ -143,7 +143,7 @@ describe("useTentsPlay", () => {
     });
 
     test("木を押しても盤面を変えず、知らせもしないこと", () => {
-      act(() => result.current.cycleCell(treeCell, "forward"));
+      act(() => result.current.pressCell(treeCell, "primary"));
       const { operation, canUndo } = result.current;
 
       expect(operation).toBeNull();
@@ -255,10 +255,10 @@ describe("useTentsPlay", () => {
   });
 
   describe("テントを1つ張った盤面を開き直した場合", () => {
-    const pitchedSession = cycleTentsSessionCell(
+    const pitchedSession = pressTentsSessionCell(
       createTentsSession(initial.problem, startedAt),
       groundCell,
-      "forward",
+      "primary",
       2_000,
     );
     const pitched: TentsOperation = {
@@ -272,11 +272,11 @@ describe("useTentsPlay", () => {
       result = renderRestoredPlay(initial, pitchedSession, pitched);
     });
 
-    test("同じマスを押すと、張らない印が付いたことを、開き直す前の知らせと別の id で知らせること", () => {
-      act(() => result.current.cycleCell(groundCell, "forward"));
+    test("同じマスを押すと、空き地に戻ったことを、開き直す前の知らせと別の id で知らせること", () => {
+      act(() => result.current.pressCell(groundCell, "primary"));
       const { operation } = result.current;
 
-      expect(operation).toMatchObject({ type: "grass-grown" });
+      expect(operation).toMatchObject({ type: "emptied" });
       expect(operation?.id).not.toBe(pitched.id);
     });
 
@@ -290,10 +290,120 @@ describe("useTentsPlay", () => {
     });
   });
 
+  describe("張らない印を付ける切り替えをオンにした場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        initial,
+        pressTentsSessionCell(
+          createTentsSession(initial.problem, startedAt),
+          groundCell,
+          "primary",
+          2_000,
+        ),
+      );
+      act(() => result.current.toggleGrassInput());
+    });
+
+    test("空き地を押すと、張らない印を付けたことを知らせること", () => {
+      act(() => result.current.pressCell(otherGroundCell, "primary"));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "grass-grown",
+        cellIndices: [otherGroundCell],
+      });
+    });
+
+    test("もう一度切り替えると、オフに戻すこと", () => {
+      act(() => result.current.toggleGrassInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("tent");
+    });
+
+    test("待ったではオンのままにすること", () => {
+      act(() => result.current.undo());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("grass");
+    });
+
+    test.each(["restart", "replay"] as const)(
+      "%s でオフに戻すこと",
+      (operation) => {
+        act(() => result.current[operation]());
+        const { inputMode } = result.current;
+
+        expect(inputMode).toBe("tent");
+      },
+    );
+
+    test("開き直しても、オンのまま続けること", () => {
+      const { result: reopened } = renderHook(() =>
+        useTentsPlay(difficulty, initial, createProblemId(initial.identity)),
+      );
+      const { inputMode } = reopened.current;
+
+      expect(inputMode).toBe("grass");
+    });
+  });
+
+  describe("なぞりの途中で張らない印を付ける切り替えを押した場合", () => {
+    let result: HookResult;
+
+    function listMarkedCells() {
+      return result.current.board.cells.flatMap(({ placement }, cellIndex) =>
+        placement === "grass" ? [cellIndex] : [],
+      );
+    }
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        initial,
+        createTentsSession(initial.problem, startedAt),
+      );
+      act(() => result.current.sweepGrass([0, 1, 2]));
+    });
+
+    test("なぞりで付けた印を残すこと", () => {
+      const before = listMarkedCells();
+      act(() => result.current.toggleGrassInput());
+      const after = listMarkedCells();
+
+      expect(before).not.toEqual([]);
+      expect(after).toEqual(before);
+    });
+  });
+
+  describe("張らない印を付ける切り替えを持たない保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const problemId = createProblemId(initial.identity);
+      const { inputMode: _inputMode, ...saved } = createPlayState(
+        initial,
+        startedAt,
+      );
+      savePlayState("tents", problemId, { ...saved, session: lastTentSession });
+      ({ result } = renderHook(() =>
+        useTentsPlay(difficulty, initial, problemId),
+      ));
+    });
+
+    test("盤面を捨てずに、オフから続けること", () => {
+      const { session, inputMode } = result.current;
+
+      expect(session.puzzleState).toEqual(lastTentSession.puzzleState);
+      expect(inputMode).toBe("tent");
+    });
+  });
+
   describe("ほかのマスへ移ってから戻ってテントを外した盤面を開き直した場合", () => {
     const removingSession = [groundCell, otherGroundCell, groundCell].reduce(
       (session, cellIndex) =>
-        cycleTentsSessionCell(session, cellIndex, "forward", 2_000),
+        pressTentsSessionCell(session, cellIndex, "primary", 2_000),
       createTentsSession(initial.problem, startedAt),
     );
     let result: HookResult;
@@ -303,7 +413,7 @@ describe("useTentsPlay", () => {
     });
 
     test("また別のマスへ移ると、外したテントを数えること", () => {
-      act(() => result.current.cycleCell(otherGroundCell, "forward"));
+      act(() => result.current.pressCell(otherGroundCell, "primary"));
       const { removedTentCount } = result.current;
 
       expect(removedTentCount).toBe(1);
@@ -326,7 +436,7 @@ describe("useTentsPlay", () => {
     });
 
     test("最後のテントを張ると完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
-      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+      act(() => result.current.pressCell(lastSolvingCell, "primary"));
       const { progress, status, result: playResult } = result.current;
 
       expect(status).toBe("cleared");
@@ -343,14 +453,21 @@ describe("useTentsPlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(initial, lastTentSession);
-      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+      act(() => result.current.pressCell(lastSolvingCell, "primary"));
     });
 
     test("盤面の操作を受け付けないこと", () => {
-      act(() => result.current.cycleCell(groundCell, "forward"));
+      act(() => result.current.pressCell(groundCell, "primary"));
       const { board } = result.current;
 
       expect(board.cells[groundCell]?.placement).toBeNull();
+    });
+
+    test("張らない印を付ける切り替えを受け付けないこと", () => {
+      act(() => result.current.toggleGrassInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("tent");
     });
 
     test("完成演出を終えると結果へ進むこと", () => {

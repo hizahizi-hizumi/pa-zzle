@@ -1,11 +1,10 @@
 import { type CSSProperties, type ReactNode, useMemo } from "react";
-
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { PressButton } from "@/games/press-button";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsPair } from "@/games/tents/puzzle/rules";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import {
   createTentsBoardView,
   type TentsBoardView,
@@ -38,7 +37,7 @@ type HowToPlayFigureProps = {
   interactionDisabled?: boolean;
   /** 盤面に重ねる物。盤面と同じ大きさの箱の中に描く。 */
   overlay?: ReactNode;
-  onCycleCell?: (cellIndex: number, direction: TentsCycleDirection) => void;
+  onPressCell?: (cellIndex: number, button: PressButton) => void;
   onPlaceCell?: (cellIndex: number, placement: TentsPlacement) => void;
   onSweepGrass?: (sweptCellIndices: readonly number[]) => void;
   onSweepEnd?: () => void;
@@ -86,7 +85,7 @@ export function HowToPlayFigure({
   sweepable = false,
   interactionDisabled = false,
   overlay,
-  onCycleCell = ignoreInput,
+  onPressCell = ignoreInput,
   onPlaceCell = ignoreInput,
   onSweepGrass = ignoreInput,
   onSweepEnd = ignoreInput,
@@ -127,7 +126,7 @@ export function HowToPlayFigure({
       lineNumbers={lineNumbers}
       sweepable={sweepable}
       interactionDisabled={interactionDisabled || label !== undefined}
-      onCycleCell={onCycleCell}
+      onPressCell={onPressCell}
       onPressTree={playTreeRustleSound}
       onPlaceCell={onPlaceCell}
       onSweepGrass={onSweepGrass}

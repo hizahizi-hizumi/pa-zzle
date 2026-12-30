@@ -1,4 +1,5 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import { useCallback, useMemo, useRef, useState } from "react";
 import {
   applyPlaySession,
@@ -9,6 +10,7 @@ import {
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
+import type { PressButton } from "@/games/press-button";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { TentsDifficulty } from "@/games/tents/difficulty";
 import type {
@@ -20,7 +22,7 @@ import type {
   TentsPlacement,
   TentsPlacements,
 } from "@/games/tents/puzzle/board";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
+import type { TentsInputMode } from "@/games/tents/puzzle/transitions";
 import {
   calculateTentsPlayScore,
   calculateTentsSpeedScoreRule,
@@ -30,11 +32,11 @@ import {
   canRestartTentsSession,
   canUndoTentsSession,
   createTentsSession,
-  cycleTentsSessionCell,
   getTentsSessionBoardView,
   getTentsSessionRemovedTentCount,
   getTentsSessionResult,
   placeTentsSessionCell,
+  pressTentsSessionCell,
   restartTentsSession,
   sweepTentsSessionGrass,
   type TentsBoardView,
@@ -90,7 +92,9 @@ export type TentsPlay = GamePlay<
     board: TentsBoardView;
     removedTentCount: number;
     operation: TentsOperation | null;
-    cycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
+    inputMode: TentsInputMode;
+    toggleGrassInput: () => void;
+    pressCell: (cellIndex: number, button: PressButton) => void;
     placeCell: (cellIndex: number, placement: TentsPlacement) => void;
     /** なぞりの間、始めのマスから今の指の位置までのマスを渡し直す。 */
     sweepGrass: (sweptCellIndices: readonly number[]) => void;
@@ -106,6 +110,7 @@ type TentsPlayState = {
   operation: TentsOperation | null;
   /** なぞっている間の、なぞり始める前の状態。指を戻すと印も戻るよう、いつもここから付け直す。 */
   sweepBase: TentsSession | null;
+  inputMode: TentsInputMode;
 };
 
 /** 1回の操作の前後の置き方の違いから、起きたことを知らせる。 */
@@ -143,29 +148,36 @@ function createPlayState(
     progress: "playing",
     operation: null,
     sweepBase: null,
+    inputMode: "tent",
   };
 }
 
-// なぞりの途中で開き直したら、その後のなぞりが前の張らない印を消さないよう、付いた所までで終わったことにする。
 const tentsPlayStateCodec: PlayStateCodec<TentsPlayState> = {
   serialize(state) {
+    // なぞりの途中で開き直したら、その後のなぞりが前の張らない印を消さないよう、付いた所までで終わったことにする。
     return { ...state, sweepBase: null };
   },
   deserialize(value) {
-    return value as TentsPlayState;
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          // 切り替えを持たない保存も、盤面を捨てずに、テントを張る側から続ける。
+          inputMode: value.inputMode === "grass" ? "grass" : "tent",
+        } as TentsPlayState)
+      : null;
   },
 };
 
 function applyBoardOperation(
   state: TentsPlayState,
   operationId: number,
-  operate: (session: TentsSession) => TentsSession,
+  operate: (session: TentsSession, inputMode: TentsInputMode) => TentsSession,
 ): TentsPlayState {
   if (state.progress !== "playing") {
     return state;
   }
 
-  const next = applyPlaySession(state, operate(state.session));
+  const next = applyPlaySession(state, operate(state.session, state.inputMode));
   return next === state
     ? state
     : {
@@ -210,6 +222,12 @@ function cancelSweepState(state: TentsPlayState): TentsPlayState {
       };
 }
 
+function toggleGrassInputInPlay(state: TentsPlayState): TentsPlayState {
+  return state.progress === "playing"
+    ? { ...state, inputMode: state.inputMode === "grass" ? "tent" : "grass" }
+    : state;
+}
+
 function clearOperationIfChanged(
   current: TentsPlayState,
   next: TentsPlayState,
@@ -227,6 +245,7 @@ const tentsPlayDefinition = defineGamePlay({
   replay: createReplay<TentsPlayState>(createTentsSession, {
     operation: null,
     sweepBase: null,
+    inputMode: "tent",
   }),
   getSessionResult: getTentsSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -250,18 +269,21 @@ export function useTentsPlay(
   const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const cycleCell = useCallback(
-    (cellIndex: number, direction: TentsCycleDirection) => {
-      const operatedAt = Date.now();
-      const operationId = nextOperationId.current++;
-      setPlay((current) =>
-        applyBoardOperation(current, operationId, (session) =>
-          cycleTentsSessionCell(session, cellIndex, direction, operatedAt),
+  const pressCell = useCallback((cellIndex: number, button: PressButton) => {
+    const operatedAt = Date.now();
+    const operationId = nextOperationId.current++;
+    setPlay((current) =>
+      applyBoardOperation(current, operationId, (session, inputMode) =>
+        pressTentsSessionCell(
+          session,
+          cellIndex,
+          button,
+          operatedAt,
+          inputMode,
         ),
-      );
-    },
-    [],
-  );
+      ),
+    );
+  }, []);
 
   const placeCell = useCallback(
     (cellIndex: number, placement: TentsPlacement) => {
@@ -285,6 +307,11 @@ export function useTentsPlay(
 
   const cancelSweep = useCallback(() => setPlay(cancelSweepState), []);
 
+  const toggleGrassInput = useCallback(
+    () => setPlay(toggleGrassInputInPlay),
+    [],
+  );
+
   const undo = useCallback(() => {
     setPlay((current) =>
       clearOperationIfChanged(
@@ -295,12 +322,13 @@ export function useTentsPlay(
   }, []);
 
   const restart = useCallback(() => {
-    setPlay((current) =>
-      clearOperationIfChanged(
+    setPlay((current) => {
+      const next = clearOperationIfChanged(
         current,
         applyPlaySession(current, restartTentsSession(current.session)),
-      ),
-    );
+      );
+      return next === current ? current : { ...next, inputMode: "tent" };
+    });
   }, []);
 
   const board = useMemo(() => getTentsSessionBoardView(session), [session]);
@@ -310,9 +338,11 @@ export function useTentsPlay(
     board,
     removedTentCount: getTentsSessionRemovedTentCount(session),
     operation: play.operation,
+    inputMode: play.inputMode,
     canUndo: canUndoTentsSession(session),
     canRestart: canRestartTentsSession(session),
-    cycleCell,
+    toggleGrassInput,
+    pressCell,
     placeCell,
     sweepGrass,
     endSweep,
