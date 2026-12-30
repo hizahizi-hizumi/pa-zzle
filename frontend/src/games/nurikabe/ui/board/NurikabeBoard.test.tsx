@@ -5,11 +5,10 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
+import type { PressButton } from "@/games/press-button";
 
 const cells: NurikabeCellView[] = [
   { cell: "island", clue: 2, violating: false, closesIsland: false },
@@ -44,7 +43,7 @@ afterEach(() => {
 
 describe("NurikabeBoard", () => {
   let onStartStroke: ReturnType<
-    typeof vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>
+    typeof vi.fn<(cellIndex: number, button: PressButton) => void>
   >;
   let onExtendStroke: ReturnType<
     typeof vi.fn<(cellIndices: readonly number[]) => void>
@@ -74,8 +73,7 @@ describe("NurikabeBoard", () => {
   }
 
   beforeEach(() => {
-    onStartStroke =
-      vi.fn<(cellIndex: number, direction: NurikabeCycleDirection) => void>();
+    onStartStroke = vi.fn<(cellIndex: number, button: PressButton) => void>();
     onExtendStroke = vi.fn<(cellIndices: readonly number[]) => void>();
     onEndStroke = vi.fn<() => void>();
     onCancelStroke = vi.fn<() => void>();
@@ -122,20 +120,20 @@ describe("NurikabeBoard", () => {
       expect(className).toContain("[-webkit-touch-callout:none]");
     });
 
-    test("指を置くと、そのマスで順の巡りのなぞりを始めること", () => {
+    test("指を置くと、そのマスで主ボタンのなぞりを始めること", () => {
       fireEvent.pointerDown(getBoardGroup(), { ...touch, ...getCellCenter(4) });
 
-      expect(onStartStroke.mock.calls).toEqual([[4, "forward"]]);
+      expect(onStartStroke.mock.calls).toEqual([[4, "primary"]]);
     });
 
     const mouseButtonCases = [
-      ["主ボタン", 0, [[4, "forward"]]],
-      ["右ボタン", 2, [[4, "backward"]]],
+      ["主ボタン", 0, [[4, "primary"]]],
+      ["右ボタン", 2, [[4, "secondary"]]],
       ["中ボタン", 1, []],
     ] as const;
 
     test.each(mouseButtonCases)(
-      "マウスの%sで始めるなぞりの巡りの向きを、ボタンで決めること",
+      "マウスの%sで、押したボタンに応じたなぞりを始めること",
       (_, button, expected) => {
         fireEvent.pointerDown(getBoardGroup(), {
           pointerId: 2,
@@ -165,7 +163,7 @@ describe("NurikabeBoard", () => {
       expect(shown).toBe(false);
     });
 
-    test("指の長押しで右クリックのイベントが届いても、逆の巡りのなぞりを始めないこと", () => {
+    test("指の長押しで右クリックのイベントが届いても、右ボタンのなぞりを始めないこと", () => {
       fireEvent.pointerDown(getBoardGroup(), { ...touch, ...getCellCenter(4) });
 
       fireEvent.contextMenu(getBoardGroup(), {
@@ -173,7 +171,7 @@ describe("NurikabeBoard", () => {
         button: 0,
       });
 
-      expect(onStartStroke.mock.calls).toEqual([[4, "forward"]]);
+      expect(onStartStroke.mock.calls).toEqual([[4, "primary"]]);
     });
 
     describe("なぞっている場合", () => {
@@ -241,7 +239,7 @@ describe("NurikabeBoard", () => {
         { detail: 0 },
       );
 
-      expect(onStartStroke.mock.calls).toEqual([[4, "forward"]]);
+      expect(onStartStroke.mock.calls).toEqual([[4, "primary"]]);
       expect(onEndStroke).toHaveBeenCalledOnce();
     });
 
@@ -322,7 +320,7 @@ describe("NurikabeBoard", () => {
     });
 
     const releaseCases = [
-      ["同じマスで離す", 4, [[4, "forward"]]],
+      ["同じマスで離す", 4, [[4, "primary"]]],
       ["ほかのマスで離す", 5, []],
     ] as const;
 

@@ -3,8 +3,9 @@ import type {
   NurikabeCell,
   NurikabeClueGrid,
 } from "@/games/nurikabe/puzzle/board";
+import type { PressButton } from "@/games/press-button";
 
-export type NurikabeCycleDirection = "forward" | "backward";
+export type NurikabeInputMode = "sea" | "island";
 
 export type NurikabeStroke = {
   cellIndex: number;
@@ -16,19 +17,20 @@ export type NurikabeStroke = {
 
 type StrokedBoard = { board: NurikabeBoard; stroke: NurikabeStroke };
 
-const cycleOrder = [
-  "blank",
-  "sea",
-  "island",
-] as const satisfies readonly NurikabeCell[];
+function getNurikabeStrokePaint(
+  button: PressButton,
+  inputMode: NurikabeInputMode,
+): NurikabeCell {
+  return inputMode === "sea" && button === "primary" ? "sea" : "island";
+}
 
 export function getNextNurikabeCell(
   cell: NurikabeCell,
-  direction: NurikabeCycleDirection,
+  button: PressButton,
+  inputMode: NurikabeInputMode = "sea",
 ): NurikabeCell {
-  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
-  const nextPosition = (cycleOrder.indexOf(cell) + step) % cycleOrder.length;
-  return cycleOrder[nextPosition] ?? "blank";
+  const erases = inputMode === "island" ? cell === "island" : cell !== "blank";
+  return erases ? "blank" : getNurikabeStrokePaint(button, inputMode);
 }
 
 export function isNurikabeClueCell(
@@ -62,19 +64,27 @@ export function startNurikabeStroke(
   clueGrid: NurikabeClueGrid,
   board: NurikabeBoard,
   cellIndex: number,
-  direction: NurikabeCycleDirection,
+  button: PressButton,
+  inputMode: NurikabeInputMode,
 ): StrokedBoard | null {
   const cell = board.cells[cellIndex];
   if (cell === undefined || isNurikabeClueCell(clueGrid, cellIndex)) {
     return null;
   }
-  const nextCell = getNextNurikabeCell(cell, direction);
+  const paint = getNurikabeStrokePaint(button, inputMode);
   return cell === "blank"
     ? {
-        board: paintNurikabeCell(clueGrid, board, cellIndex, nextCell),
-        stroke: { cellIndex, paint: nextCell, pendingPress: null },
+        board: paintNurikabeCell(clueGrid, board, cellIndex, paint),
+        stroke: { cellIndex, paint, pendingPress: null },
       }
-    : { board, stroke: { cellIndex, paint: cell, pendingPress: nextCell } };
+    : {
+        board,
+        stroke: {
+          cellIndex,
+          paint,
+          pendingPress: getNextNurikabeCell(cell, button, inputMode),
+        },
+      };
 }
 
 export function extendNurikabeStroke(

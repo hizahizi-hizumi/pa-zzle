@@ -46,7 +46,7 @@ function createSessionAt(rows: readonly string[]): NurikabeSession {
 
 function tap(session: NurikabeSession, cellIndex: number, operatedAt: number) {
   return endNurikabeSessionStroke(
-    startNurikabeSessionStroke(session, cellIndex, "forward", operatedAt),
+    startNurikabeSessionStroke(session, cellIndex, "primary", operatedAt),
     operatedAt,
   );
 }
@@ -93,7 +93,7 @@ describe("useNurikabePlay", () => {
     });
 
     test("空白を押すと壁を塗り、塗ったマスを知らせること", () => {
-      act(() => result.current.startStroke(blankCellIndex, "forward"));
+      act(() => result.current.startStroke(blankCellIndex, "primary"));
       const { cells, operation } = result.current;
 
       expect(cells[blankCellIndex]?.cell).toBe("sea");
@@ -107,7 +107,7 @@ describe("useNurikabePlay", () => {
 
     describe("空白を押してなぞり始めた場合", () => {
       beforeEach(() => {
-        act(() => result.current.startStroke(3, "forward"));
+        act(() => result.current.startStroke(3, "primary"));
       });
 
       test("続けて入った空白に壁を塗って知らせること", () => {
@@ -150,27 +150,27 @@ describe("useNurikabePlay", () => {
     });
 
     test("次の操作を、読み戻した知らせと別の番号で知らせること", () => {
-      act(() => result.current.startStroke(2, "forward"));
+      act(() => result.current.startStroke(2, "primary"));
       const { operation } = result.current;
 
       expect(operation).toMatchObject({ type: "painted", lastCellIndex: 2 });
       expect(operation?.id).not.toBe(painted.id);
     });
 
-    test("壁を押すと、離したときに印に変えて知らせること", () => {
-      act(() => result.current.startStroke(blankCellIndex, "forward"));
+    test("壁を押すと、離したときに空白へ戻して知らせること", () => {
+      act(() => result.current.startStroke(blankCellIndex, "primary"));
       const pressed = result.current;
       act(() => result.current.endStroke());
       const { cells, operation } = result.current;
 
       expect(pressed.cells[blankCellIndex]?.cell).toBe("sea");
       expect(pressed.operation).toEqual(painted);
-      expect(cells[blankCellIndex]?.cell).toBe("island");
-      expect(operation).toMatchObject({ type: "painted", cell: "island" });
+      expect(cells[blankCellIndex]?.cell).toBe("blank");
+      expect(operation).toMatchObject({ type: "painted", cell: "blank" });
     });
 
     test("壁を押している間に指を取られると、壁のまま残すこと", () => {
-      act(() => result.current.startStroke(blankCellIndex, "forward"));
+      act(() => result.current.startStroke(blankCellIndex, "primary"));
       act(() => result.current.cancelStroke());
       const { cells, operation } = result.current;
 
@@ -205,6 +205,106 @@ describe("useNurikabePlay", () => {
       expect(seaErasureCount).toBe(0);
       expect(canUndo).toBe(false);
       expect(problemIdentity).toEqual(pooled.identity);
+    });
+  });
+
+  describe("庭の印を付ける切り替えをオンにした場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        tap(initialSession, blankCellIndex, startedAt),
+      );
+      act(() => result.current.toggleIslandInput());
+    });
+
+    test("空白を押すと、庭の印を付けたことを知らせること", () => {
+      act(() => result.current.startStroke(3, "primary"));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "painted",
+        cell: "island",
+        lastCellIndex: 3,
+      });
+    });
+
+    test("もう一度切り替えると、オフに戻すこと", () => {
+      act(() => result.current.toggleIslandInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("sea");
+    });
+
+    test("待ったではオンのままにすること", () => {
+      act(() => result.current.undo());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("island");
+    });
+
+    test.each(["restart", "replay"] as const)(
+      "%s でオフに戻すこと",
+      (operation) => {
+        act(() => result.current[operation]());
+        const { inputMode } = result.current;
+
+        expect(inputMode).toBe("sea");
+      },
+    );
+
+    test("開き直しても、オンのまま続けること", () => {
+      const { result: reopened } = renderHook(() =>
+        useNurikabePlay(difficulty, pooled, problemId),
+      );
+      const { inputMode } = reopened.current;
+
+      expect(inputMode).toBe("island");
+    });
+  });
+
+  describe("なぞりの途中で庭の印を付ける切り替えを押した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(initialSession);
+      act(() => result.current.startStroke(3, "primary"));
+    });
+
+    test("なぞりをそこまでで終え、続く指の動きで盤面を変えないこと", () => {
+      act(() => {
+        result.current.toggleIslandInput();
+        result.current.extendStroke([4]);
+        result.current.endStroke();
+      });
+      const { cells } = result.current;
+
+      expect([cells[3]?.cell, cells[4]?.cell]).toEqual(["sea", "blank"]);
+    });
+  });
+
+  describe("庭の印を付ける切り替えを持たない保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const { inputMode: _inputMode, ...saved } = createPlayState(
+        pooled,
+        startedAt,
+      );
+      savePlayState("nurikabe", problemId, {
+        ...saved,
+        session: tap(initialSession, blankCellIndex, startedAt),
+      });
+      ({ result } = renderHook(() =>
+        useNurikabePlay(difficulty, pooled, problemId),
+      ));
+    });
+
+    test("盤面を捨てずに、オフから続けること", () => {
+      const { cells, inputMode } = result.current;
+
+      expect(cells[blankCellIndex]?.cell).toBe("sea");
+      expect(inputMode).toBe("sea");
     });
   });
 
@@ -248,7 +348,7 @@ describe("useNurikabePlay", () => {
     });
 
     test("最後の壁を塗ると完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
-      act(() => result.current.startStroke(5, "forward"));
+      act(() => result.current.startStroke(5, "primary"));
       const { progress, completedAt, result: playResult } = result.current;
 
       expect(progress).toBe("clearing");
@@ -262,7 +362,14 @@ describe("useNurikabePlay", () => {
 
     describe("完成演出中の場合", () => {
       beforeEach(() => {
-        act(() => result.current.startStroke(5, "forward"));
+        act(() => result.current.startStroke(5, "primary"));
+      });
+
+      test("庭の印を付ける切り替えを受け付けないこと", () => {
+        act(() => result.current.toggleIslandInput());
+        const { inputMode } = result.current;
+
+        expect(inputMode).toBe("sea");
       });
 
       test("完成演出を終えると結果へ進むこと", () => {

@@ -1,4 +1,5 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import {
@@ -13,7 +14,7 @@ import type {
   NurikabeSolveWorkload,
 } from "@/games/nurikabe/problem/problem";
 import type { NurikabePooledProblem } from "@/games/nurikabe/problem/problem-pool";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import type { NurikabeInputMode } from "@/games/nurikabe/puzzle/transitions";
 import {
   calculateNurikabePlayScore,
   calculateNurikabeSpeedScoreRule,
@@ -41,6 +42,8 @@ import {
   type UndoableGamePlay,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
+import type { PressButton } from "@/games/press-button";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -83,7 +86,9 @@ export type NurikabePlay = GamePlay<
     cells: NurikabeCellView[];
     seaErasureCount: number;
     operation: NurikabeOperation | null;
-    startStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
+    inputMode: NurikabeInputMode;
+    toggleIslandInput: () => void;
+    startStroke: (cellIndex: number, button: PressButton) => void;
     extendStroke: (enteredCellIndices: readonly number[]) => void;
     endStroke: () => void;
     cancelStroke: () => void;
@@ -95,6 +100,7 @@ type NurikabePlayState = {
   session: NurikabeSession;
   progress: GameProgress;
   operation: NurikabeOperation | null;
+  inputMode: NurikabeInputMode;
 };
 
 function createPlayState(
@@ -107,8 +113,22 @@ function createPlayState(
     session: createNurikabeSession(problem, startedAt),
     progress: "playing",
     operation: null,
+    inputMode: "sea",
   };
 }
+
+// 切り替えを持たない保存も、盤面を捨てずに、壁を塗る側から続ける。
+const playStateCodec: PlayStateCodec<NurikabePlayState> = {
+  serialize: (state) => state,
+  deserialize(value) {
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          inputMode: value.inputMode === "island" ? "island" : "sea",
+        } as NurikabePlayState)
+      : null;
+  },
+};
 
 function applyOperation(
   state: NurikabePlayState,
@@ -119,6 +139,17 @@ function applyOperation(
 ): NurikabePlayState {
   const next = applyPlaySession(state, session);
   return operation === null ? next : { ...next, operation };
+}
+
+function toggleIslandInputInPlay(state: NurikabePlayState): NurikabePlayState {
+  return state.progress === "playing"
+    ? {
+        ...state,
+        // 1回のなぞりに壁と庭の印が混ざらないよう、なぞりの途中ならそこまでで終える。
+        session: cancelNurikabeSessionStroke(state.session),
+        inputMode: state.inputMode === "island" ? "sea" : "island",
+      }
+    : state;
 }
 
 function clearOperationIfChanged(
@@ -134,9 +165,11 @@ function clearOperationIfChanged(
 const nurikabePlayDefinition = defineGamePlay({
   gameId: "nurikabe",
   createState: createPlayState,
+  codec: playStateCodec,
   createHistoryEntry: (session) => session.puzzleState,
   replay: createReplay<NurikabePlayState>(createNurikabeSession, {
     operation: null,
+    inputMode: "sea",
   }),
   getSessionResult: getNurikabeSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -160,28 +193,26 @@ export function useNurikabePlay(
   const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const startStroke = useCallback(
-    (cellIndex: number, direction: NurikabeCycleDirection) => {
-      const operatedAt = Date.now();
-      const operationId = nextOperationId.current++;
-      setPlay((current) => {
-        if (current.progress !== "playing") {
-          return current;
-        }
-        return applyOperation(
-          current,
-          operateNurikabeStrokeStart(
-            current.session,
-            cellIndex,
-            direction,
-            operatedAt,
-            operationId,
-          ),
-        );
-      });
-    },
-    [],
-  );
+  const startStroke = useCallback((cellIndex: number, button: PressButton) => {
+    const operatedAt = Date.now();
+    const operationId = nextOperationId.current++;
+    setPlay((current) => {
+      if (current.progress !== "playing") {
+        return current;
+      }
+      return applyOperation(
+        current,
+        operateNurikabeStrokeStart(
+          current.session,
+          cellIndex,
+          button,
+          operatedAt,
+          operationId,
+          current.inputMode,
+        ),
+      );
+    });
+  }, []);
 
   const extendStroke = useCallback((enteredCellIndices: readonly number[]) => {
     const operatedAt = Date.now();
@@ -220,6 +251,10 @@ export function useNurikabePlay(
     );
   }, []);
 
+  const toggleIslandInput = useCallback(() => {
+    setPlay(toggleIslandInputInPlay);
+  }, []);
+
   const undo = useCallback(() => {
     setPlay((current) =>
       clearOperationIfChanged(
@@ -230,12 +265,13 @@ export function useNurikabePlay(
   }, []);
 
   const restart = useCallback(() => {
-    setPlay((current) =>
-      clearOperationIfChanged(
+    setPlay((current) => {
+      const next = clearOperationIfChanged(
         current,
         applyPlaySession(current, restartNurikabeSession(current.session)),
-      ),
-    );
+      );
+      return next === current ? current : { ...next, inputMode: "sea" };
+    });
   }, []);
 
   const noticeClock = useNurikabeNoticeClock(session);
@@ -251,8 +287,10 @@ export function useNurikabePlay(
     cells,
     seaErasureCount: getNurikabeSessionSeaErasureCount(session),
     operation: play.operation,
+    inputMode: play.inputMode,
     canUndo: canUndoNurikabeSession(session),
     canRestart: canRestartNurikabeSession(session),
+    toggleIslandInput,
     startStroke,
     extendStroke,
     endStroke,

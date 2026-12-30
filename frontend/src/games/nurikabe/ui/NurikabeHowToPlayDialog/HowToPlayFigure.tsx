@@ -1,11 +1,10 @@
 import type { CSSProperties } from "react";
-
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
+import { pressButtonGestures } from "@/components/how-to-play-press-button";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import {
   NurikabeBoard,
@@ -18,11 +17,12 @@ import {
   nurikabeFigureCellClassNames,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-size";
 import { nurikabeGroundDesign } from "@/games/nurikabe/ui/nurikabe-ground-design";
+import type { PressButton } from "@/games/press-button";
 import { cn } from "@/lib/utils";
 
 export type HowToPlayFigureInput = {
   touchScrollLock: NurikabeTouchScrollLock;
-  onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
+  onStartStroke: (cellIndex: number, button: PressButton) => void;
   onExtendStroke: (enteredCellIndices: readonly number[]) => void;
   onEndStroke: () => void;
   onCancelStroke: () => void;
@@ -42,11 +42,6 @@ type HowToPlayFigureProps = {
 };
 
 const playSceneAttributes = getPlaySceneAttributes(nurikabeGroundDesign);
-
-const pressGestures = {
-  forward: "press",
-  backward: "secondary-press",
-} as const satisfies Record<NurikabeCycleDirection, string>;
 
 const inertInput: HowToPlayFigureInput = {
   touchScrollLock: "none",
@@ -115,7 +110,7 @@ export function HowToPlayFigure({
           pointer={
             view?.cell === "island" ? "inside-corner" : "fingertip-on-center"
           }
-          gesture={pressGestures[shown.direction]}
+          gesture={pressButtonGestures[shown.button]}
         />
       </span>
     );

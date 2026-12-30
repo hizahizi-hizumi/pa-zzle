@@ -1,7 +1,7 @@
 import type { NurikabeCell } from "@/games/nurikabe/puzzle/board";
 import {
   isNurikabeClueCell,
-  type NurikabeCycleDirection,
+  type NurikabeInputMode,
 } from "@/games/nurikabe/puzzle/transitions";
 import {
   endNurikabeSessionStroke,
@@ -9,6 +9,7 @@ import {
   type NurikabeSession,
   startNurikabeSessionStroke,
 } from "@/games/nurikabe/session/session";
+import type { PressButton } from "@/games/press-button";
 
 export type NurikabeOperation =
   | {
@@ -67,9 +68,10 @@ function paintCells(
 export function operateNurikabeStrokeStart(
   session: NurikabeSession,
   cellIndex: number,
-  direction: NurikabeCycleDirection,
+  button: PressButton,
   operatedAt: number,
   operationId: number,
+  inputMode: NurikabeInputMode,
 ): OperatedSession {
   if (isNurikabeClueCell(session.problem, cellIndex)) {
     return {
@@ -78,7 +80,7 @@ export function operateNurikabeStrokeStart(
     };
   }
   return paintCells(session, [cellIndex], operationId, (current, cell) =>
-    startNurikabeSessionStroke(current, cell, direction, operatedAt),
+    startNurikabeSessionStroke(current, cell, button, operatedAt, inputMode),
   );
 }
 

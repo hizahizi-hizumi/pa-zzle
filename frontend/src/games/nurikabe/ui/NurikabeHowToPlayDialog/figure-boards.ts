@@ -1,10 +1,10 @@
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 
 export type NurikabeHowToPlayHint =
   | {
       kind: "press";
       cells: readonly number[];
-      direction: NurikabeCycleDirection;
+      button: PressButton;
     }
   | { kind: "trace"; cells: readonly number[] };
 
@@ -19,8 +19,8 @@ export type NurikabeHowToPlayExamplePair = readonly [
   NurikabeHowToPlayExample,
 ];
 
-function pressOnce(cell: number): NurikabeHowToPlayHint {
-  return { kind: "press", cells: [cell], direction: "forward" };
+function pressInOrder(...cells: readonly number[]): NurikabeHowToPlayHint {
+  return { kind: "press", cells, button: "primary" };
 }
 
 export const goalRows = [
@@ -32,53 +32,55 @@ export const goalRows = [
   "#####2",
 ] as const;
 
+// 切り替えの無いルールの例では、押しても庭の印を付けられず、合う形を1つのルールだけに反する形へは変えられないので、合わない形のほうに、合う形へ直す手がかりを付ける。
 export const islandSizeRuleExamples: NurikabeHowToPlayExamplePair = [
-  { rows: ["2+#", "###"], hint: pressOnce(2) },
-  { rows: ["3+#", "###"] },
+  { rows: ["2+#", "###"] },
+  { rows: ["3+#", "###"], hint: pressInOrder(2) },
 ];
 
 export const singleClueRuleExamples: NurikabeHowToPlayExamplePair = [
-  { rows: ["1#1", "###"], hint: pressOnce(1) },
-  { rows: ["1+1", "###"] },
+  { rows: ["1#1", "###"] },
+  { rows: ["1+1", "###"], hint: pressInOrder(1, 1) },
 ];
 
 export const numberlessIslandRuleExamples: NurikabeHowToPlayExamplePair = [
-  { rows: ["###", "#1#", "###"], hint: pressOnce(0) },
-  { rows: ["+##", "#1#", "###"] },
+  { rows: ["###", "#1#", "###"] },
+  { rows: ["+##", "#1#", "###"], hint: pressInOrder(0, 0) },
 ];
 
 export const connectedSeaRuleExamples: NurikabeHowToPlayExamplePair = [
-  { rows: ["##2", "1#.", "###"], hint: pressOnce(1) },
-  { rows: ["#+2", "1#.", "###"] },
+  { rows: ["##2", "1#.", "###"] },
+  { rows: ["#+2", "1#.", "###"], hint: pressInOrder(1, 1) },
 ];
 
-// 庭のマスを1つ壁にするだけでは庭も狭くなるので、壁を1つ庭の印に変えてから塗らせて、2×2の四角だけを作る。
 export const seaBlockRuleExamples: NurikabeHowToPlayExamplePair = [
-  {
-    rows: ["3.#", "#.#", "###"],
-    hint: { kind: "press", cells: [3, 4], direction: "forward" },
-  },
-  { rows: ["3.#", ".##", "###"] },
+  { rows: ["3.#", "#.#", "###"] },
+  { rows: ["3.#", ".##", "###"], hint: pressInOrder(4, 3) },
 ];
 
 export const undecidedMistakeExamples: NurikabeHowToPlayExamplePair = [
-  { rows: ["3.#", "..#"], hint: pressOnce(4) },
+  { rows: ["3.#", "..#"], hint: pressInOrder(4) },
   { rows: ["3+#", "++#"] },
 ];
 
 export const clueCellRuleExample: NurikabeHowToPlayExample = {
   rows: [".2."],
-  hint: pressOnce(1),
+  hint: pressInOrder(1),
 };
 
-export const cycleOperationExample: NurikabeHowToPlayExample = {
+export const alternationOperationExample: NurikabeHowToPlayExample = {
   rows: ["...2"],
-  hint: { kind: "press", cells: [0, 0, 0], direction: "forward" },
+  hint: { kind: "press", cells: [0, 0], button: "primary" },
 };
 
-export const backwardCycleOperationExample: NurikabeHowToPlayExample = {
+export const secondaryAlternationOperationExample: NurikabeHowToPlayExample = {
   rows: ["...2"],
-  hint: { kind: "press", cells: [0, 0, 0], direction: "backward" },
+  hint: { kind: "press", cells: [0, 0], button: "secondary" },
+};
+
+export const islandInputOperationExample: NurikabeHowToPlayExample = {
+  rows: ["3..#"],
+  hint: pressInOrder(1),
 };
 
 export const traceOperationExample: NurikabeHowToPlayExample = {

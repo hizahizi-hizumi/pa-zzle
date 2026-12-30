@@ -20,6 +20,7 @@ import {
   NURIKABE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/nurikabe/score";
 import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
+import { NURIKABE_ISLAND_INPUT_LABEL } from "@/games/nurikabe/ui/input-labels";
 import type { NurikabeExampleRule } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
 import {
   clueCellRuleExample,
@@ -35,8 +36,9 @@ import {
 import { GoalPlayback } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/GoalPlayback";
 import { SeaErasureExamples } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/SeaErasureExamples";
 import { seaErasureFlows } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/sea-erasure-flow";
-import { TouchableCycleExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableCycleExample";
+import { TouchableAlternationExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableAlternationExample";
 import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
+import { TouchableIslandInputExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableIslandInputExample";
 import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
 import {
@@ -102,7 +104,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["↑", "↓", "←", "→"], description: "マスを/選びます。" },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/壁・庭の印・空白の順に/変えます。",
+    description: `選んだマスに/壁を/塗ります。/もう一度/押すと/消えます。/「${NURIKABE_ISLAND_INPUT_LABEL}」が/オンの間は/庭の印を/付け外しします。`,
   },
 ];
 
@@ -134,17 +136,17 @@ function renderScoreRows(item: keyof typeof NURIKABE_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={NURIKABE_SEA_ERASURE_LABEL}
         deduction={`1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`}
-        text={`塗った壁を/庭の印か/空白に/変えると/数えます。/${consecutivePressSeconds}秒以内に/続けて押して/庭の印に/したマスと/「${undo}」で/壁に/戻したマスは/数えません。`}
+        text={`塗った壁を/庭の印か/空白に/変えると/数えます。/押して/塗った壁を/${consecutivePressSeconds}秒以内に/もう一度/押して/消したマスと/「${undo}」で/壁に/戻したマスは/数えません。`}
         figure={
           <SeaErasureExamples
             examples={[
               {
                 flow: seaErasureFlows.pressSoon,
-                caption: `${consecutivePressSeconds}秒以内に/続けて押す`,
+                caption: `${consecutivePressSeconds}秒以内に/もう一度/押して/消す`,
               },
               {
                 flow: seaErasureFlows.pressLater,
-                caption: `${consecutivePressSeconds}秒を/過ぎてから/押す`,
+                caption: `${consecutivePressSeconds}秒を/過ぎてから/押して/消す`,
               },
               {
                 flow: seaErasureFlows.undo,
@@ -234,27 +236,36 @@ export function NurikabeHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/押すたびに/壁・庭の印・空白の順に/変わります。"
-                note="壁を/塗らないマスに/庭の印を/付けておくと/目印に/なります。/付けなくても/完成できます。"
+                text="マスを/押すと/壁を/塗れます。/もう一度/押すと/消えます。"
                 arrangement="stacked"
-                examples={<TouchableCycleExample direction="forward" />}
-              />
-            </li>
-            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
-              <HowToPlayRule
-                headingLevel={4}
-                text="マスを/右クリックすると/庭の印・壁・空白の順に/変わります。"
-                arrangement="stacked"
-                examples={<TouchableCycleExample direction="backward" />}
+                examples={<TouchableAlternationExample button="primary" />}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="空白を/押したまま/なぞると/通った空白に/まとめて/壁を塗れます。"
-                note="壁から/なぞると/壁が/伸びます。/庭の印から/なぞると/庭の印が/続けて/付きます。/途中の壁と/庭の印は/そのまま/残ります。"
+                text={`壁を/塗らないマスには/庭の印を/付けておけます。/盤面の下の/点の/ボタンで/「${NURIKABE_ISLAND_INPUT_LABEL}」を/オンにして/マスを/押します。`}
+                note="付けた印は/オンでも/オフでも/押すと/消えます。/オンの間は/なぞると/通った空白に/続けて/庭の印を/付けられます。/壁を/押すと/庭の印に/変わります。/庭の印を/付けなくても/完成できます。"
+                arrangement="stacked"
+                examples={<TouchableIslandInputExample />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="マスを/押したまま/なぞると/通った空白に/まとめて/壁を塗れます。"
+                note="壁や/庭の印から/なぞっても/通った空白に/壁を塗れます。/通った壁と/庭の印は/そのまま/残ります。"
                 arrangement="stacked"
                 examples={<TouchableExample example={traceOperationExample} />}
+              />
+            </li>
+            <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
+              <HowToPlayRule
+                headingLevel={4}
+                text="マスを/右クリックすると/庭の印を/付けられます。/庭の印や/壁のマスでは/消えます。"
+                note={`右ボタンを/押したまま/なぞると/通った空白に/続けて/庭の印を/付けられます。/「${NURIKABE_ISLAND_INPUT_LABEL}」が/オンの間は/右クリックでも/庭の印を/付け外しします。`}
+                arrangement="stacked"
+                examples={<TouchableAlternationExample button="secondary" />}
               />
             </li>
           </HowToPlaySection>
@@ -268,7 +279,7 @@ export function NurikabeHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/最後に/変えたマスが/元に戻ります。/なぞって/変えたマスと/${consecutivePressSeconds}秒以内に/続けて押した分は/まとめて/戻ります。`}
+              text={`「${undo}」を/押すと/最後に/変えたマスが/元に戻ります。/なぞって/変えたマスは/まとめて/戻ります。`}
               note={`時間は/そのままです。/塗った壁を/取り消すと/${seaErasure}が/増えます。/庭の印や/空白を/壁に/戻すと/${seaErasure}が/減ります。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />

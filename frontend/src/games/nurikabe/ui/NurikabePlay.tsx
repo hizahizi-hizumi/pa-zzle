@@ -1,12 +1,14 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
+import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type { NurikabeDifficulty } from "@/games/nurikabe/difficulty";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeResult } from "@/games/nurikabe/play/use-nurikabe-play";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import type { NurikabeInputMode } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
+import { NurikabeIslandInputToggle } from "@/games/nurikabe/ui/NurikabeIslandInputToggle";
 import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { NurikabeResultScreen } from "@/games/nurikabe/ui/result/NurikabeResultScreen";
 import { NURIKABE_SEA_ERASURE_LABEL } from "@/games/nurikabe/ui/score-vocabulary";
@@ -16,6 +18,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 
 type NurikabePlayProps = GamePlayScreenProps<
   NurikabeDifficulty,
@@ -28,14 +31,19 @@ type NurikabePlayProps = GamePlayScreenProps<
     cells: readonly NurikabeCellView[];
     seaErasureCount: number;
     operation: NurikabeOperation | null;
-    onStartStroke: (
-      cellIndex: number,
-      direction: NurikabeCycleDirection,
-    ) => void;
+    inputMode: NurikabeInputMode;
+    onToggleIslandInput: () => void;
+    onStartStroke: (cellIndex: number, button: PressButton) => void;
     onExtendStroke: (enteredCellIndices: readonly number[]) => void;
     onEndStroke: () => void;
     onCancelStroke: () => void;
   };
+
+const BOARD_LIMITS = {
+  maxWidth: "42rem",
+  // 盤と同じ箱に入れる操作の並びの高さと、盤の上下の余白。
+  blockSpace: "(1rem + 1.375rem + 3rem + var(--spacing-play-controls))",
+} as const;
 
 export function NurikabePlay({
   difficulty,
@@ -48,7 +56,9 @@ export function NurikabePlay({
   cells,
   seaErasureCount,
   operation,
+  inputMode,
   canUndo,
+  onToggleIslandInput,
   onStartStroke,
   onExtendStroke,
   onEndStroke,
@@ -65,6 +75,7 @@ export function NurikabePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: NurikabePlayProps) {
+  const boardStyle = getFittedBoardStyle({ width, height }, BOARD_LIMITS);
   useNurikabeSoundEffects(
     operation,
     progress,
@@ -109,37 +120,42 @@ export function NurikabePlay({
         />
       )}
     >
+      {/* 操作の左右の端を盤にそろえるため、どちらも盤の幅を測れる1つの箱に入れる。 */}
       {/* 外周のマスからなぞり始めるので、画面の端の戻る操作に指が届かないよう左右に余白を取る。 */}
-      <main className="flex min-h-0 flex-1 items-center justify-center px-4 py-2 [container-type:size]">
-        <div
-          className="relative"
-          style={{
-            width: `min(100cqw, calc(100cqh * ${width} / ${height}), 42rem)`,
-            aspectRatio: `${width} / ${height}`,
-          }}
+      <div className="flex min-h-0 flex-1 flex-col items-center px-4 [container-type:size]">
+        <main className="flex min-h-0 flex-1 items-center">
+          <div className="relative" style={boardStyle}>
+            <NurikabeClearAnimation
+              active={progress === "clearing"}
+              onComplete={onClearAnimationComplete}
+            >
+              <NurikabeBoard
+                width={width}
+                height={height}
+                cells={cells}
+                operation={operation}
+                solved={progress !== "playing"}
+                interactionDisabled={progress !== "playing"}
+                onStartStroke={onStartStroke}
+                onExtendStroke={onExtendStroke}
+                onEndStroke={onEndStroke}
+                onCancelStroke={onCancelStroke}
+              />
+            </NurikabeClearAnimation>
+          </div>
+        </main>
+        <footer
+          className="mt-5.5 mb-play-controls flex h-12 shrink-0 items-center justify-between"
+          style={{ width: boardStyle.width }}
         >
-          <NurikabeClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
-            <NurikabeBoard
-              width={width}
-              height={height}
-              cells={cells}
-              operation={operation}
-              solved={progress !== "playing"}
-              interactionDisabled={progress !== "playing"}
-              onStartStroke={onStartStroke}
-              onExtendStroke={onExtendStroke}
-              onEndStroke={onEndStroke}
-              onCancelStroke={onCancelStroke}
-            />
-          </NurikabeClearAnimation>
-        </div>
-      </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
-        <UndoButton disabled={!canUndo} onUndo={onUndo} />
-      </footer>
+          <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          <NurikabeIslandInputToggle
+            inputMode={inputMode}
+            disabled={progress !== "playing"}
+            onToggle={onToggleIslandInput}
+          />
+        </footer>
+      </div>
     </GamePlayFrame>
   );
 }

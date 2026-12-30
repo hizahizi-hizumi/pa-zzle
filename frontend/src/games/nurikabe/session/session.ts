@@ -16,16 +16,17 @@ import {
 import {
   endNurikabeStroke,
   extendNurikabeStroke,
-  type NurikabeCycleDirection,
+  type NurikabeInputMode,
   type NurikabeStroke,
   startNurikabeStroke,
 } from "@/games/nurikabe/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 /** Windows のダブルクリックの間合いの既定値にそろえる。 */
 export const NURIKABE_CONSECUTIVE_PRESS_MS = 500;
 
-/** 空白から印へ巡る途中で通る壁を、消した壁にも状態の知らせにも数えないよう、続けて押し始める前の状態を残す。 */
+/** 押し間違えてすぐに押し直した壁を、消した壁にも状態の知らせにも数えないよう、続けて押し始める前の状態を残す。 */
 type NurikabeEditingCell = {
   cellIndex: number;
   cellBeforeEditing: NurikabeCell;
@@ -190,8 +191,9 @@ export function createNurikabeSession(
 export function startNurikabeSessionStroke(
   session: NurikabeSession,
   cellIndex: number,
-  direction: NurikabeCycleDirection,
+  button: PressButton,
   operatedAt: number,
+  inputMode: NurikabeInputMode = "sea",
 ): NurikabeSession {
   if (session.status !== "playing") {
     return session;
@@ -200,7 +202,8 @@ export function startNurikabeSessionStroke(
     session.problem,
     session.puzzleState,
     cellIndex,
-    direction,
+    button,
+    inputMode,
   );
   if (started === null) {
     return session;
@@ -428,7 +431,7 @@ export function getNurikabeSessionNoticedBoard(
   if (heldUntil === null || now >= heldUntil || editingCell === null) {
     return board;
   }
-  // 続けて押して印にするかもしれない壁で知らせがちらつかないよう、空白とみなして知らせを求める。
+  // 押し間違えてすぐ消すかもしれない壁で知らせがちらつかないよう、空白とみなして知らせを求める。
   const cells = [...board.cells];
   cells[editingCell.cellIndex] = "blank";
   return { ...board, cells };

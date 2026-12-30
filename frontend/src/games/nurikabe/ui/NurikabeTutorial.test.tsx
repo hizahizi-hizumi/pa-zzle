@@ -57,34 +57,43 @@ const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
 function tapActions(cellIndex: number): NurikabeTutorialAction[] {
   return [
-    { type: "start", cellIndex, direction: "forward", operatedAt: 0 },
+    { type: "start", cellIndex, button: "primary", operatedAt: 0 },
     { type: "end", operatedAt: 0 },
   ];
 }
 
-function tapAll(progress: Progress, cellIndices: readonly number[]): Progress {
-  return cellIndices
-    .flatMap(tapActions)
-    .reduce(
-      (current, action) =>
-        performTutorialAction(nurikabeTutorial, current, action),
-      progress,
-    );
+function performAll(
+  progress: Progress,
+  actions: readonly NurikabeTutorialAction[],
+): Progress {
+  return actions.reduce(
+    (current, action) =>
+      performTutorialAction(nurikabeTutorial, current, action),
+    progress,
+  );
 }
+
+function tapAll(progress: Progress, cellIndices: readonly number[]): Progress {
+  return performAll(progress, cellIndices.flatMap(tapActions));
+}
+
+const toggle: NurikabeTutorialAction = { type: "toggle-island-input" };
 
 const firstStepProgress = finishTutorialIntro(startTutorial(nurikabeTutorial));
 
 function progressAfterSteps(count: number): Progress {
-  return tapAll(
-    firstStepProgress,
-    steps
-      .slice(0, count)
-      .flatMap(({ targets, targetCell }) =>
-        targetCell === "sea"
-          ? targets
-          : targets.flatMap((cell) => [cell, cell]),
-      ),
-  );
+  return steps
+    .slice(0, count)
+    .reduce(
+      (progress, { targets, targetCell }) =>
+        tapAll(
+          progress.boardState.inputMode === targetCell
+            ? progress
+            : performAll(progress, [toggle]),
+          targets,
+        ),
+      firstStepProgress,
+    );
 }
 
 const freePlayProgress = progressAfterSteps(steps.length);
@@ -177,6 +186,16 @@ function trace(cells: readonly (readonly [number, number])[]): void {
   fireEvent.pointerUp(board, points.at(-1));
 }
 
+function getToggle(): HTMLButtonElement {
+  return within(getScreen()).getByRole<HTMLButtonElement>("button", {
+    name: "庭の印を付ける",
+  });
+}
+
+function isToggleCued(): boolean {
+  return getToggle().querySelector("[data-island-input-cue]") !== null;
+}
+
 function getCellPositions(selector: string): string[] {
   return within(getBoard())
     .getAllByRole("button")
@@ -186,6 +205,10 @@ function getCellPositions(selector: string): string[] {
 
 function getMarkedCells(): string[] {
   return getCellPositions('[data-cell-cue="pointed"]');
+}
+
+function getOutlinedCells(): string[] {
+  return getCellPositions('[data-cell-cue="marked"]');
 }
 
 function getPointedCells(): string[] {
@@ -377,58 +400,122 @@ describe("NurikabeTutorial", () => {
     });
   });
 
-  describe("庭を広げる手順の場合", () => {
+  describe("庭の印を付ける前の手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(progressAfterSteps(3));
+    });
+
+    test("切り替えを見せずに、場所だけを取っておくこと", () => {
+      const place = getToggle().parentElement;
+
+      expect(place?.className).toContain("invisible");
+    });
+  });
+
+  describe("庭の印の付け方を教える手順の場合", () => {
     beforeEach(() => {
       renderTutorial(progressAfterSteps(4));
     });
 
-    test("庭の印を付けると、結果と一言を残して見せてから、次の一言と指すマスに替えること", () => {
-      pressCell(3, 3);
-      pressCell(3, 3);
-      const headlineRightAfter = queryMessage(steps[4]?.message);
-      const markedRightAfter = getMarkedCells();
-      advanceTime(nextStepCueDelayMs);
+    test("切り替えを見せて指で指し、印を付けるマスは輪郭だけで示すこと", () => {
+      const placeClassName = getToggle().parentElement?.className;
 
-      const headline = queryMessage(steps[5]?.message);
-
-      expect(headlineRightAfter).not.toBeNull();
-      expect(markedRightAfter).toEqual([]);
-      expect(headline).not.toBeNull();
-      expect(getPointedCells()).toEqual(["6行3列"]);
+      expect(placeClassName).not.toContain("invisible");
+      expect(isToggleCued()).toBe(true);
+      expect(getOutlinedCells()).toEqual(["3行3列"]);
+      expect(getPointedCells()).toEqual([]);
     });
 
-    test("結果を見せている間に同じマスをもう一度押しても、次の手順の一言を隠さないこと", () => {
+    test("オフのままマスを押すと、盤面を変えずに、一言を残して切り替えの印を濃くすること", () => {
       pressCell(3, 3);
-      pressCell(3, 3);
-      pressCell(3, 3);
-      advanceTime(nextStepCueDelayMs);
 
-      const headline = queryMessage(steps[5]?.message);
+      const recalled = getToggle().querySelector(
+        '[data-tutorial-cue="recall"]',
+      );
 
-      expect(headline).not.toBeNull();
+      expect(getCellState(3, 3)).toBe("空白");
+      expect(queryMessage(steps[4]?.message)).not.toBeNull();
+      expect(recalled).not.toBeNull();
+    });
+
+    describe("切り替えをオンにした場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getToggle());
+      });
+
+      test("切り替えの指を、印を付けるマスへ移すこと", () => {
+        const pressed = getToggle().getAttribute("aria-pressed");
+
+        expect(pressed).toBe("true");
+        expect(isToggleCued()).toBe(false);
+        expect(getPointedCells()).toEqual(["3行3列"]);
+      });
+
+      test("マスを押すと、庭の印と一言を残して見せてから、オフに戻す一言と切り替えの指に替えること", () => {
+        pressCell(3, 3);
+        const headlineRightAfter = queryMessage(steps[4]?.message);
+        const cuedRightAfter = isToggleCued();
+        advanceTime(nextStepCueDelayMs);
+
+        const headline = queryMessage(steps[5]?.message);
+
+        expect(getCellState(3, 3)).toBe("庭の印");
+        expect(headlineRightAfter).not.toBeNull();
+        expect(cuedRightAfter).toBe(false);
+        expect(headline).not.toBeNull();
+        expect(isToggleCued()).toBe(true);
+        expect(getOutlinedCells()).toEqual(["3行2列"]);
+      });
     });
   });
 
-  describe("塗ると四角になるマスに庭の印を付ける手順の場合", () => {
+  describe("壁を塗る切り替えに戻す手順の場合", () => {
     beforeEach(() => {
       renderTutorial(progressAfterSteps(5));
     });
 
-    test("1回だけ押して止まると、本番と同じ違反を見せ、続けて押す間を待ってから、直し方の一言に替えること", () => {
+    test("オフに戻すと、壁を塗るマスを指すこと", () => {
+      fireEvent.click(getToggle());
+
+      expect(isToggleCued()).toBe(false);
+      expect(getPointedCells()).toEqual(["3行2列"]);
+    });
+  });
+
+  describe("壁か庭の印かを選ばせる手順の場合", () => {
+    beforeEach(() => {
+      renderTutorial(progressAfterSteps(6));
+    });
+
+    test("マスを輪郭だけで示し、切り替えにもマスにも指を出さないこと", () => {
+      const headline = queryMessage(steps[6]?.message);
+
+      expect(headline).not.toBeNull();
+      expect(getOutlinedCells()).toEqual(["6行3列"]);
+      expect(getPointedCells()).toEqual([]);
+      expect(isToggleCued()).toBe(false);
+    });
+
+    test("手が止まると、庭として残すわけの一言に替えて、切り替えを指すこと", () => {
+      advanceTime(idleHintDelayMs);
+
+      const headline = queryMessage(steps[6]?.idleMessage);
+
+      expect(headline).not.toBeNull();
+      expect(isToggleCued()).toBe(true);
+    });
+
+    test("壁を塗って止まると、本番と同じ違反を見せ、すぐ消す間を待ってから、直し方の一言に替えること", () => {
       pressCell(6, 3);
       advanceTime(violationMessageDelayMs - 1);
-      const messageBeforeSettled = queryShownText(
-        "壁が2×2の四角になっています",
-      );
+      const headlineBeforeSettled = queryMessage(steps[6]?.message);
       const stateBeforeSettled = getCellState(6, 3);
       advanceTime(1);
 
       const message = queryShownText("壁が2×2の四角になっています");
-      const detail = queryShownText(
-        "もう1回押すと庭の印が付きます\n次からは続けて2回押します",
-      );
+      const detail = queryShownText("このマスを押すと\n壁が消えます");
 
-      expect(messageBeforeSettled).toBeNull();
+      expect(headlineBeforeSettled).not.toBeNull();
       expect(stateBeforeSettled).toBe("壁");
       expect(message).not.toBeNull();
       expect(detail).not.toBeNull();
@@ -437,14 +524,67 @@ describe("NurikabeTutorial", () => {
     });
   });
 
+  describe("壁か印かを自分で決める手順で、塗った壁を消した場合", () => {
+    beforeEach(() => {
+      renderTutorial(tapAll(progressAfterSteps(6), [32, 32]));
+    });
+
+    test("手が止まるのを待たずに、庭として残すわけの一言と切り替えの指を出すこと", () => {
+      const headline = queryMessage(steps[6]?.idleMessage);
+
+      expect(getCellState(6, 3)).toBe("空白");
+      expect(headline).not.toBeNull();
+      expect(isToggleCued()).toBe(true);
+      expect(getOutlinedCells()).toEqual(["6行3列"]);
+    });
+  });
+
+  describe("最後の手順を、庭の印を付ける切り替えのまま始めた場合", () => {
+    beforeEach(() => {
+      renderTutorial(progressAfterSteps(7));
+    });
+
+    test("切り替えだけを指し、塗るマスは示さないこと", () => {
+      const cued = isToggleCued();
+
+      expect(cued).toBe(true);
+      expect(getOutlinedCells()).toEqual([]);
+      expect(getPointedCells()).toEqual([]);
+    });
+
+    test("オフに戻してから手が止まるまでを測り、塗るマスを指すこと", () => {
+      advanceTime(idleHintDelayMs);
+      fireEvent.click(getToggle());
+      advanceTime(idleHintDelayMs - 1);
+      const pointedBeforeIdle = getPointedCells();
+      advanceTime(1);
+
+      expect(pointedBeforeIdle).toEqual([]);
+      expect(getPointedCells()).toEqual(["2行2列"]);
+    });
+
+    describe("マスを押して、オフに戻すよう促された場合", () => {
+      beforeEach(() => pressCell(2, 2));
+
+      test("オフに戻すと、手順の一言に戻すこと", () => {
+        const prompted = queryMessage(steps[7]?.message);
+        fireEvent.click(getToggle());
+        const returned = queryMessage(steps[7]?.message);
+
+        expect(prompted).toBeNull();
+        expect(returned).not.toBeNull();
+      });
+    });
+  });
+
   describe("最後の手順で、届くマスを押して外した場合", () => {
     beforeEach(() => {
-      renderTutorial(progressAfterSteps(6));
+      renderTutorial(performAll(progressAfterSteps(7), [toggle]));
       pressCell(2, 1);
     });
 
     test("押したマスに届く庭の数字を返すこと", () => {
-      const headline = queryMessage(steps[6]?.missMessage);
+      const headline = queryMessage(steps[7]?.missMessage);
       const detail = queryShownText(
         "今押したマスには\n2の庭を広げると届きます",
       );
@@ -457,7 +597,7 @@ describe("NurikabeTutorial", () => {
     test("手が止まると、外したマスの一言を消して、指すマスを決める読みの一言に替えること", () => {
       advanceTime(idleHintDelayMs);
 
-      const headline = queryMessage(steps[6]?.idleMessage);
+      const headline = queryMessage(steps[7]?.idleMessage);
       const missDetail = queryShownText(
         "今押したマスには\n2の庭を広げると届きます",
       );
@@ -507,6 +647,19 @@ describe("NurikabeTutorial", () => {
       const states = [getCellState(2, 5), getCellState(2, 6)];
 
       expect(states).toEqual(["壁", "壁"]);
+    });
+
+    describe("庭の印を付ける切り替えにしている場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getToggle());
+      });
+
+      test("ヒントを押すと、壁を塗るマスを輪郭で示し、切り替えを指すこと", () => {
+        pressButton("ヒント");
+
+        expect(isToggleCued()).toBe(true);
+        expect(getOutlinedCells()).toEqual(["5行6列"]);
+      });
     });
 
     describe("ヒントを出している場合", () => {
@@ -579,6 +732,23 @@ describe("NurikabeTutorial", () => {
       expect(headline).not.toBeNull();
       expect(getCellState(1, 1)).toBe("空白");
       expect(getMarkedCells()).toEqual(["5行2列"]);
+    });
+  });
+
+  describe("庭の印を付ける切り替えをオンにしたまま解き終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial({
+        ...completedProgress,
+        boardState: { ...completedProgress.boardState, inputMode: "island" },
+      });
+    });
+
+    test("もう一度を押すと、切り替えをオフに戻して始めること", () => {
+      pressButton("もう一度");
+
+      const pressed = getToggle().getAttribute("aria-pressed");
+
+      expect(pressed).toBe("false");
     });
   });
 

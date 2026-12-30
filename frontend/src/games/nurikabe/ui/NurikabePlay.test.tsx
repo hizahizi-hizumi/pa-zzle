@@ -9,6 +9,7 @@ import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
 
 import type { NurikabeResult } from "@/games/nurikabe/play/use-nurikabe-play";
+import type { NurikabeInputMode } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { NurikabePlay } from "@/games/nurikabe/ui/NurikabePlay";
 import type { GameProgress } from "@/games/play";
@@ -43,6 +44,7 @@ afterEach(() => {
 
 describe("NurikabePlay", () => {
   const callbacks = {
+    onToggleIslandInput: vi.fn(),
     onStartStroke: vi.fn(),
     onExtendStroke: vi.fn(),
     onEndStroke: vi.fn(),
@@ -63,10 +65,12 @@ describe("NurikabePlay", () => {
     {
       playResult = null,
       canUndo = true,
+      inputMode = "sea",
       onOpenDiagnostics,
     }: {
       playResult?: NurikabeResult | null;
       canUndo?: boolean;
+      inputMode?: NurikabeInputMode;
       onOpenDiagnostics?: () => void;
     } = {},
   ) {
@@ -79,6 +83,7 @@ describe("NurikabePlay", () => {
         seaErasureCount={3}
         progress={progress}
         operation={null}
+        inputMode={inputMode}
         canUndo={canUndo}
         canRestart
         elapsedMs={65_000}
@@ -119,6 +124,14 @@ describe("NurikabePlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
+    });
+
+    test("庭の印を付ける切り替えをオフで見せ、押すと切り替えを通知すること", () => {
+      const toggle = screen.getByRole("button", { name: "庭の印を付ける" });
+      fireEvent.click(toggle);
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      expect(callbacks.onToggleIslandInput).toHaveBeenCalledOnce();
     });
 
     test("戻るボタンでゲームのホームへの移動を通知すること", () => {
@@ -176,6 +189,18 @@ describe("NurikabePlay", () => {
     });
   });
 
+  describe("庭の印を付ける切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", { inputMode: "island" });
+    });
+
+    test("オンの姿で見せること", () => {
+      const toggle = screen.getByRole("button", { name: "庭の印を付ける" });
+
+      expect(toggle.getAttribute("aria-pressed")).toBe("true");
+    });
+  });
+
   describe("待ったで戻せる操作がない場合", () => {
     beforeEach(() => {
       renderPlay("playing", { canUndo: false });
@@ -201,6 +226,14 @@ describe("NurikabePlay", () => {
         .every((cell) => (cell as HTMLButtonElement).disabled);
 
       expect(disabled).toBe(true);
+    });
+
+    test("庭の印を付ける切り替えを押せなくすること", () => {
+      const toggle = screen.getByRole<HTMLButtonElement>("button", {
+        name: "庭の印を付ける",
+      });
+
+      expect(toggle.disabled).toBe(true);
     });
 
     test("結果画面をまだ出さないこと", () => {

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
@@ -38,6 +40,24 @@ function describeCell(
     ...(inClosedIsland ? ["囲んだ庭"] : []),
     ...(violating ? ["ルールに合わない"] : []),
   ].join(" ");
+}
+
+function renderCue(cue: NurikabeCellCue): ReactNode {
+  switch (cue.kind) {
+    case "fitted":
+      return <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />;
+    case "marked":
+      return <TutorialCue kind="mark" recallId={cue.recallId} ground="light" />;
+    case "pointed":
+      return (
+        <TutorialCue
+          kind="pointer"
+          placement="center"
+          recallId={cue.recallId}
+          ground="light"
+        />
+      );
+  }
 }
 
 export function NurikabeCell({
@@ -115,16 +135,7 @@ export function NurikabeCell({
           data-cell-cue={cue.kind}
           className="pointer-events-none absolute inset-1 z-10"
         >
-          {cue.kind === "fitted" ? (
-            <TutorialCue kind="acknowledgement" id={cue.id} ground="light" />
-          ) : (
-            <TutorialCue
-              kind="pointer"
-              placement="center"
-              recallId={cue.recallId}
-              ground="light"
-            />
-          )}
+          {renderCue(cue)}
         </span>
       )}
     </button>
