@@ -1,0 +1,87 @@
+import type { LightsOffSessionResult } from "@/games/lights-off/session/session";
+import {
+  calculateSpeedScore,
+  calculateTimeDeltaMs,
+  createSpeedScoreRule,
+  type PlayScore,
+  type ScoreMaximums,
+  type SpeedScoreRule,
+  subtractWithFloor,
+  sumPlayScore,
+} from "@/games/score";
+
+export const LIGHTS_OFF_SCORE_MAXIMUMS = {
+  accuracy: 60,
+  speed: 40,
+} as const satisfies ScoreMaximums<"accuracy" | "speed">;
+
+// 押したマスを後で戻すと2手増える。読み違いを1、2回直しても、評価段階が大きく落ちない値にする。
+export const LIGHTS_OFF_EXTRA_MOVE_PENALTY = 3;
+
+export const LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS = 10_000;
+export const LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS = 2_000;
+export const LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS = 6_000;
+export const LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO = 3;
+
+export type LightsOffPlayScore = PlayScore<
+  keyof typeof LIGHTS_OFF_SCORE_MAXIMUMS
+>;
+
+/** 基準時間を決める問題の量。`checkedCellCount` は、読み切るまでに押すかどうかを確かめるマスの数。 */
+export type LightsOffScoredWorkload = {
+  minimumPressCount: number;
+  checkedCellCount: number;
+};
+
+type LightsOffPlayScoreInput = LightsOffSessionResult & {
+  workload: LightsOffScoredWorkload;
+};
+
+export function calculateLightsOffSpeedScoreRule({
+  minimumPressCount,
+  checkedCellCount,
+}: LightsOffScoredWorkload): SpeedScoreRule {
+  return createSpeedScoreRule(
+    LIGHTS_OFF_SPEED_INITIAL_RECOGNITION_MS +
+      minimumPressCount * LIGHTS_OFF_SPEED_PER_MINIMUM_PRESS_MS +
+      checkedCellCount * LIGHTS_OFF_SPEED_PER_CHECKED_CELL_MS,
+    LIGHTS_OFF_SPEED_ZERO_SCORE_RATIO,
+  );
+}
+
+export function calculateLightsOffTimeDeltaMs({
+  elapsedMs,
+  workload,
+}: Pick<LightsOffPlayScoreInput, "elapsedMs" | "workload">): number {
+  return calculateTimeDeltaMs(
+    elapsedMs,
+    calculateLightsOffSpeedScoreRule(workload),
+  );
+}
+
+/** 最短の手数より多く押した手数。 */
+export function countLightsOffExtraMoves({
+  moveCount,
+  workload,
+}: Pick<LightsOffPlayScoreInput, "moveCount" | "workload">): number {
+  return moveCount - workload.minimumPressCount;
+}
+
+export function calculateLightsOffPlayScore({
+  elapsedMs,
+  moveCount,
+  workload,
+}: LightsOffPlayScoreInput): LightsOffPlayScore {
+  return sumPlayScore({
+    accuracy: subtractWithFloor(
+      LIGHTS_OFF_SCORE_MAXIMUMS.accuracy,
+      countLightsOffExtraMoves({ moveCount, workload }) *
+        LIGHTS_OFF_EXTRA_MOVE_PENALTY,
+    ),
+    speed: calculateSpeedScore(
+      LIGHTS_OFF_SCORE_MAXIMUMS.speed,
+      elapsedMs,
+      calculateLightsOffSpeedScoreRule(workload),
+    ),
+  });
+}
