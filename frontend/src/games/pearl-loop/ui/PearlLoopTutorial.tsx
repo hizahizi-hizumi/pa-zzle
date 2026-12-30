@@ -326,8 +326,8 @@ export function PearlLoopTutorial({
                 }
                 spotlightArea={guiding && spotlitCells.length > 0}
                 onPressCell={() => perform({ type: "press-cell" })}
-                onCycleEdge={(edge, direction) =>
-                  perform({ type: "cycle", edge, direction })
+                onPressEdge={(edge, button) =>
+                  perform({ type: "press-edge", edge, button })
                 }
                 onBeginStroke={(cell) =>
                   perform({ type: "begin-stroke", cell })

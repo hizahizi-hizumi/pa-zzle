@@ -70,6 +70,14 @@ function press(x: number, y: number): void {
   fireEvent.pointerUp(getInput(), at(x, y));
 }
 
+function pressSecondary(x: number, y: number): void {
+  fireEvent.pointerDown(getInput(), {
+    ...at(x, y),
+    pointerType: "mouse",
+    button: 2,
+  });
+}
+
 function trace(...points: readonly (readonly [number, number])[]): void {
   const [start, ...others] = points;
   fireEvent.pointerDown(getInput(), at(...start!));
@@ -177,7 +185,7 @@ describe("TouchableExample", () => {
   describe("できない例の場合", () => {
     beforeEach(() => renderExample(blackRuleExamples[1]!, "pearl"));
 
-    test("手がかりの糸を押して×にすると、判定が途中に替わること", () => {
+    test("手がかりの糸を押して消すと、判定が途中に替わること", () => {
       press(1.5, 1);
 
       const verdict = getVerdict();
@@ -229,9 +237,8 @@ describe("TouchableExample", () => {
       expect(hasPart("[data-branching]")).toBe(true);
     });
 
-    test("糸の無い境目を2回押すと、完成の姿にせず×を付けること", () => {
-      press(1, 1.5);
-      press(1, 1.5);
+    test("糸の無い境目に×を付けても、完成の姿にしないこと", () => {
+      pressSecondary(1, 1.5);
 
       expect(hasPart("[data-cross]")).toBe(true);
       expect(hasPart("[data-completed]")).toBe(false);
@@ -279,8 +286,7 @@ describe("TouchableExample", () => {
   describe("×を付けた後の場合", () => {
     beforeEach(() => {
       renderExample(cycleOperationExample);
-      press(2, 1.5);
-      press(2, 1.5);
+      pressSecondary(2, 1.5);
     });
 
     test("×の上をなぞると、×を糸に替えること", () => {
@@ -313,7 +319,7 @@ describe("TouchableExample", () => {
     },
   );
 
-  describe("余った糸を押して×にした場合", () => {
+  describe("余った糸を押して消した場合", () => {
     beforeEach(() => {
       vi.stubGlobal(
         "matchMedia",
@@ -335,7 +341,7 @@ describe("TouchableExample", () => {
 
       expect(finished).toBe(true);
       expect(getVerdict()).toBe("できる");
-      expect(listPlayedNames()).toEqual(["cross-marked"]);
+      expect(listPlayedNames()).toEqual(["emptied"]);
     });
   });
 

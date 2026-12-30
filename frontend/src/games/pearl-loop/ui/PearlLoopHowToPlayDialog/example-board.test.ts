@@ -1,10 +1,10 @@
 import { findPearlLoopEdgeBetween } from "@/games/pearl-loop/puzzle/grid";
 import {
   beginPearlLoopSessionStroke,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
+  pressPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
 import {
   createPearlLoopExampleBoard,
@@ -47,7 +47,7 @@ function followHint(
 ): PearlLoopExampleBoard {
   if (hint.kind === "press") {
     return operatePearlLoopExample(example, (session) =>
-      cyclePearlLoopSessionEdge(session, hint.edge, "forward", 0),
+      pressPearlLoopSessionEdge(session, hint.edge, "primary", 0),
     );
   }
   const { from, to } = hint;
@@ -166,11 +166,11 @@ describe("judgePearlLoopExample", () => {
     expect(judgement).toEqual(expected);
   });
 
-  test("輪の糸を押して×にすると、途中に戻すこと", () => {
+  test("輪の糸を押して消すと、途中に戻すこと", () => {
     const edge = findPearlLoopEdgeBetween(loopAllowed!.board, 3, 6)!;
     const cut = operatePearlLoopExample(
       createPearlLoopExampleBoard(loopAllowed!),
-      (session) => cyclePearlLoopSessionEdge(session, edge, "forward", 0),
+      (session) => pressPearlLoopSessionEdge(session, edge, "primary", 0),
     );
 
     const judgement = judgePearlLoopExample(cut, "loop");
@@ -223,7 +223,7 @@ describe("操作の例", () => {
   test.each([
     ["引く", drawOperationExample, [0, 2]],
     ["延ばす", extendOperationExample, [2, 3]],
-    ["押すたびに変える", cycleOperationExample, [0, 1, 0, 0]],
+    ["押すたびに変える", cycleOperationExample, [0, 1, 0]],
   ])(
     "%s 例が、手がかりどおりに触ると糸の数を変えること",
     (_, definition, expected) => {
@@ -236,18 +236,12 @@ describe("操作の例", () => {
     },
   );
 
-  test("押すたびに変える例が、×を付けて消した後に、手がかりを最初に戻すこと", () => {
+  test("押すたびに変える例が、糸を引いて消した後に、手がかりを最初に戻すこと", () => {
     const boards = followHints(cycleOperationExample);
 
-    const crossCounts = boards.map(
-      ({ session }) =>
-        session.puzzleState.filter((state) => state === "cross").length,
-    );
+    const hint = findPearlLoopExampleHint(boards.at(-1)!);
 
-    expect(crossCounts).toEqual([0, 0, 1, 0]);
-    expect(findPearlLoopExampleHint(boards.at(-1)!)).toEqual(
-      cycleOperationExample.hints[0]?.hint,
-    );
+    expect(hint).toEqual(cycleOperationExample.hints[0]?.hint);
   });
 });
 
@@ -267,10 +261,10 @@ describe("findPearlLoopExampleHint", () => {
   test("手がかりと違う手の後は出さず、元の形に戻すとまた出すこと", () => {
     const edge = findPearlLoopEdgeBetween(drawOperationExample.board, 0, 1)!;
     function press(session: PearlLoopSession) {
-      return cyclePearlLoopSessionEdge(session, edge, "forward", 0);
+      return pressPearlLoopSessionEdge(session, edge, "primary", 0);
     }
     const away = operatePearlLoopExample(start, press);
-    const returned = [press, press].reduce(operatePearlLoopExample, away);
+    const returned = operatePearlLoopExample(away, press);
 
     const hints = [away, returned].map(findPearlLoopExampleHint);
 
@@ -309,7 +303,7 @@ describe("operatePearlLoopExample", () => {
 
   test("余った糸を消すと、本番と同じにクリアになること", () => {
     const cleared = operatePearlLoopExample(start, (session) =>
-      cyclePearlLoopSessionEdge(session, leftoverEdge, "forward", 0),
+      pressPearlLoopSessionEdge(session, leftoverEdge, "primary", 0),
     );
 
     expect(cleared.session.status).toBe("cleared");

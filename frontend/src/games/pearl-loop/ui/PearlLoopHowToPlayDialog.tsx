@@ -105,11 +105,11 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["↑", "↓", "←", "→"], description: "隣のマスに/移ります。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description: `矢印の向きの/隣のマスとの間が/押すたびに/糸・×・空白の順に/変わります。/${crossInputKeyNote}`,
+    description: `矢印の向きの/隣のマスとの間に/糸を/引けます。/もう一度/押すと/消えます。/${crossInputKeyNote}`,
   },
   {
     keys: ["右クリック"],
-    description: `マスとマスの間が/押すたびに/×・糸・空白の順に/変わります。/${crossInputKeyNote}`,
+    description: `マスとマスの間に/×を/付けられます。/×や糸の所では/消えます。/${crossInputKeyNote}`,
   },
 ];
 
@@ -174,14 +174,14 @@ export function PearlLoopHowToPlayDialog({
               "引いた糸の上を/なぞっても/糸は/消えません。",
             )}
             {renderOperation(
-              "マスとマスの間を/押すと/糸を/引けます。/押すたびに/糸・×・空白の順に/変わります。",
+              "マスとマスの間を/押すと/糸を/引けます。/もう一度/押すと/消えます。",
               <TouchableExample example={cycleOperationExample} />,
-              "糸を通さない所に/×を付けて/目印にできます。/×の所も/なぞると/糸に/変わります。/×を/付けなくても/クリアできます。/マスの真ん中を/押しても/何も/変わりません。",
+              "マスの真ん中を/押しても/何も/変わりません。",
             )}
             {renderOperation(
-              `盤面の下の/×の/ボタンで/「${PEARL_LOOP_CROSS_INPUT_LABEL}」を/オンにして/マスとマスの間を/押すと/×を/付けられます。/同じ所を/もう一度/押すと/消えます。`,
+              `糸を/通さない所には/×を/付けておけます。/盤面の下の/×の/ボタンで/「${PEARL_LOOP_CROSS_INPUT_LABEL}」を/オンにして/マスとマスの間を/押します。`,
               <TouchableCrossInputExample />,
-              "オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/糸は/なぞっても/そのままで/押すと/×に/変わります。",
+              "同じ所を/もう一度/押すと/消えます。/オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/糸は/なぞっても/変わりません。/糸を/押すと/×に/変わります。/オフに戻して/×を/押すと/消えます。/×の所を/なぞると/糸に/変わります。/×を/付けなくても/クリアできます。",
             )}
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">

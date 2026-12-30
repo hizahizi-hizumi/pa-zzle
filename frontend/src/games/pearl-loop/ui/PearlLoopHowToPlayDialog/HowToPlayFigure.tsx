@@ -45,7 +45,7 @@ export function HowToPlayFigure({
           status={inspectPearlLoopBoard(board, edgeStates)}
           stage={stage}
           interactionDisabled
-          onCycleEdge={ignoreFigureOperation}
+          onPressEdge={ignoreFigureOperation}
           onBeginStroke={ignoreFigureOperation}
           onMoveStroke={ignoreFigureOperation}
           onEndStroke={ignoreFigureOperation}

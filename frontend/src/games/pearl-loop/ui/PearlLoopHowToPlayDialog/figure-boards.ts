@@ -40,10 +40,7 @@ const blackBoard = parsePearlLoopBoard(["B..", "...", "..."]);
 const blackSatisfied = parsePearlLoopThreads(["┌─╴", "│・・", "╵・・"]);
 const blackBroken = parsePearlLoopThreads(["┌┐・", "│╵・", "╵・・"]);
 const blackBrokenEdge = findEdge(blackBoard, 1, 4);
-const blackCrossed = parsePearlLoopThreads(["┌╴・", "│・・", "╵・・"]).with(
-  blackBrokenEdge,
-  "cross",
-);
+const blackErased = parsePearlLoopThreads(["┌╴・", "│・・", "╵・・"]);
 
 export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   {
@@ -61,7 +58,7 @@ export const blackRuleExamples: readonly PearlLoopHowToPlayExample[] = [
         edgeStates: blackBroken,
         hint: { kind: "press", edge: blackBrokenEdge },
       },
-      { edgeStates: blackCrossed, hint: { kind: "trace", from: 1, to: 2 } },
+      { edgeStates: blackErased, hint: { kind: "trace", from: 1, to: 2 } },
     ],
   },
 ];
@@ -82,13 +79,13 @@ const whiteBroken = parsePearlLoopThreads([
   "╵・・",
 ]);
 const whiteBrokenEdge = findEdge(whiteBoard, 0, 3);
-const whiteCrossed = parsePearlLoopThreads([
+const whiteErased = parsePearlLoopThreads([
   "・・・",
   "╷・・",
   "│・・",
   "│・・",
   "╵・・",
-]).with(whiteBrokenEdge, "cross");
+]);
 
 export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
   {
@@ -106,7 +103,7 @@ export const whiteRuleExamples: readonly PearlLoopHowToPlayExample[] = [
         edgeStates: whiteBroken,
         hint: { kind: "press", edge: whiteBrokenEdge },
       },
-      { edgeStates: whiteCrossed, hint: { kind: "trace", from: 3, to: 4 } },
+      { edgeStates: whiteErased, hint: { kind: "trace", from: 3, to: 4 } },
     ],
   },
 ];
@@ -180,7 +177,7 @@ export const cycleOperationExample: PearlLoopHowToPlayExample = {
   id: "cycle",
   board: operationBoard,
   edgeStates: blankOperation,
-  hints: ([null, "thread", "cross"] as const).map((state) => ({
+  hints: ([null, "thread"] as const).map((state) => ({
     edgeStates: blankOperation.with(middleEdge, state),
     hint: { kind: "press", edge: middleEdge },
   })),

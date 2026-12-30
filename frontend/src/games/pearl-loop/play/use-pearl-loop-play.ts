@@ -13,10 +13,7 @@ import {
   inspectPearlLoopBoard,
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
-import type {
-  PearlLoopCycleDirection,
-  PearlLoopInputMode,
-} from "@/games/pearl-loop/puzzle/transitions";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import {
   calculatePearlLoopPlayScore,
   calculatePearlLoopSpeedScoreRule,
@@ -27,12 +24,12 @@ import {
   canRestartPearlLoopSession,
   canUndoPearlLoopSession,
   createPearlLoopSession,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
   type PearlLoopSessionResult,
+  pressPearlLoopSessionEdge,
   restartPearlLoopSession,
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
@@ -44,6 +41,7 @@ import {
   type UndoableGamePlay,
 } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
+import type { PressButton } from "@/games/press-button";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -97,7 +95,7 @@ export type PearlLoopPlay = GamePlay<
     boardStatus: PearlLoopBoardStatus;
     inputMode: PearlLoopInputMode;
     toggleCrossInput: () => void;
-    cycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
+    pressEdge: (edge: number, button: PressButton) => void;
     beginStroke: (cell: number) => void;
     moveStroke: (cell: number) => void;
     endStroke: () => void;
@@ -211,16 +209,10 @@ export function usePearlLoopPlay(
     [],
   );
 
-  const cycleEdge = useCallback(
-    (edge: number, direction: PearlLoopCycleDirection) =>
+  const pressEdge = useCallback(
+    (edge: number, button: PressButton) =>
       operate((current, operatedAt, inputMode) =>
-        cyclePearlLoopSessionEdge(
-          current,
-          edge,
-          direction,
-          operatedAt,
-          inputMode,
-        ),
+        pressPearlLoopSessionEdge(current, edge, button, operatedAt, inputMode),
       ),
     [operate],
   );
@@ -280,7 +272,7 @@ export function usePearlLoopPlay(
     canUndo: canUndoPearlLoopSession(session),
     canRestart: canRestartPearlLoopSession(session),
     toggleCrossInput,
-    cycleEdge,
+    pressEdge,
     beginStroke,
     moveStroke,
     endStroke,

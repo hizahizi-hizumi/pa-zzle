@@ -2,9 +2,9 @@ import { createEmptyPearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-s
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import {
   applyPearlLoopStroke,
-  cyclePearlLoopEdge,
   getNextPearlLoopEdgeState,
   movePearlLoopStroke,
+  pressPearlLoopEdge,
 } from "@/games/pearl-loop/puzzle/transitions";
 
 const grid = { columns: 6, rows: 2 };
@@ -12,49 +12,46 @@ const empty = createEmptyPearlLoopEdgeStates(grid);
 
 describe("getNextPearlLoopEdgeState", () => {
   test.each([
-    ["forward", null, "thread"],
-    ["forward", "thread", "cross"],
-    ["forward", "cross", null],
-    ["backward", null, "cross"],
-    ["backward", "cross", "thread"],
-    ["backward", "thread", null],
-  ] as const)("%s で %s の次を %s にすること", (direction, state, expected) => {
-    const next = getNextPearlLoopEdgeState(state, direction, "thread");
+    ["primary", null, "thread"],
+    ["primary", "thread", null],
+    ["primary", "cross", null],
+    ["secondary", null, "cross"],
+    ["secondary", "cross", null],
+    ["secondary", "thread", null],
+  ] as const)("%s で %s の次を %s にすること", (button, state, expected) => {
+    const next = getNextPearlLoopEdgeState(state, button, "thread");
 
     expect(next).toBe(expected);
   });
 
   describe("× を付ける間の場合", () => {
     test.each([
-      ["forward", null, "cross"],
-      ["forward", "thread", "cross"],
-      ["forward", "cross", null],
-      ["backward", null, "cross"],
-      ["backward", "thread", "cross"],
-      ["backward", "cross", null],
-    ] as const)(
-      "%s で %s の次を %s にすること",
-      (direction, state, expected) => {
-        const next = getNextPearlLoopEdgeState(state, direction, "cross");
+      ["primary", null, "cross"],
+      ["primary", "thread", "cross"],
+      ["primary", "cross", null],
+      ["secondary", null, "cross"],
+      ["secondary", "thread", "cross"],
+      ["secondary", "cross", null],
+    ] as const)("%s で %s の次を %s にすること", (button, state, expected) => {
+      const next = getNextPearlLoopEdgeState(state, button, "cross");
 
-        expect(next).toBe(expected);
-      },
-    );
+      expect(next).toBe(expected);
+    });
   });
 });
 
-describe("cyclePearlLoopEdge", () => {
+describe("pressPearlLoopEdge", () => {
   test("押した境目だけを次の状態にすること", () => {
-    const edgeStates = cyclePearlLoopEdge(empty, 3, "forward", "thread");
+    const edgeStates = pressPearlLoopEdge(empty, 3, "primary", "thread");
 
     expect(edgeStates).toEqual(empty.with(3, "thread"));
   });
 
   test("盤に無い境目では盤面をそのまま返すこと", () => {
-    const edgeStates = cyclePearlLoopEdge(
+    const edgeStates = pressPearlLoopEdge(
       empty,
       empty.length,
-      "forward",
+      "primary",
       "thread",
     );
 

@@ -10,12 +10,12 @@ import {
 import { isPearlLoopSolved } from "@/games/pearl-loop/puzzle/rules";
 import {
   applyPearlLoopStroke,
-  cyclePearlLoopEdge,
   movePearlLoopStroke,
-  type PearlLoopCycleDirection,
   type PearlLoopInputMode,
   type PearlLoopStrokeCells,
+  pressPearlLoopEdge,
 } from "@/games/pearl-loop/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 type PearlLoopActiveStroke = {
@@ -74,10 +74,10 @@ function clearIfSolved(
     : session;
 }
 
-export function cyclePearlLoopSessionEdge(
+export function pressPearlLoopSessionEdge(
   session: PearlLoopSession,
   edge: number,
-  direction: PearlLoopCycleDirection,
+  button: PressButton,
   operatedAt: number,
   inputMode: PearlLoopInputMode = "thread",
 ): PearlLoopSession {
@@ -86,10 +86,10 @@ export function cyclePearlLoopSessionEdge(
   }
 
   const settled = endPearlLoopSessionStroke(session);
-  const puzzleState = cyclePearlLoopEdge(
+  const puzzleState = pressPearlLoopEdge(
     settled.puzzleState,
     edge,
-    direction,
+    button,
     inputMode,
   );
   return puzzleState === settled.puzzleState
