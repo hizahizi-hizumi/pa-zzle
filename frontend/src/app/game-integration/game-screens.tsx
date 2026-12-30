@@ -8,6 +8,7 @@ import { PlayableHitofudePuzzle } from "@/app/game-integration/hitofude-puzzle/P
 import { PlayableIceFloorMaze } from "@/app/game-integration/ice-floor-maze/PlayableIceFloorMaze";
 import { PlayableKotobaAte } from "@/app/game-integration/kotoba-ate/PlayableKotobaAte";
 import { PlayableLightUp } from "@/app/game-integration/light-up/PlayableLightUp";
+import { PlayableLightsOff } from "@/app/game-integration/lights-off/PlayableLightsOff";
 import { PlayableLineConnect } from "@/app/game-integration/line-connect/PlayableLineConnect";
 import { PlayableLoopPuzzle } from "@/app/game-integration/loop-puzzle/PlayableLoopPuzzle";
 import { PlayableMagicSquare } from "@/app/game-integration/magic-square/PlayableMagicSquare";
@@ -49,6 +50,8 @@ import { KotobaAteHowToPlayDialog } from "@/games/kotoba-ate/ui/KotobaAteHowToPl
 import { KotobaAteTutorial } from "@/games/kotoba-ate/ui/KotobaAteTutorial";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { LightUpTutorial } from "@/games/light-up/ui/LightUpTutorial";
+import { LightsOffHowToPlayDialog } from "@/games/lights-off/ui/LightsOffHowToPlayDialog";
+import { LightsOffTutorial } from "@/games/lights-off/ui/LightsOffTutorial";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
 import { LineConnectTutorial } from "@/games/line-connect/ui/LineConnectTutorial";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
@@ -143,6 +146,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableLightUp,
     HowToPlay: LightUpHowToPlayDialog,
     Tutorial: LightUpTutorial,
+  },
+  "lights-off": {
+    Play: PlayableLightsOff,
+    HowToPlay: LightsOffHowToPlayDialog,
+    Tutorial: LightsOffTutorial,
   },
   "line-connect": {
     Play: PlayableLineConnect,

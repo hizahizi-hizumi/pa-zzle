@@ -28,6 +28,7 @@ const releasedFeatures = {
   "/puzzles/pearl-loop": true,
   "/puzzles/kotoba-ate": true,
   "/puzzles/fleet-puzzle": true,
+  "/puzzles/lights-off": true,
 } satisfies Record<string, boolean>;
 
 export type FeatureFlag = keyof typeof releasedFeatures;
