@@ -1,11 +1,13 @@
 import { ChevronRight } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { UnseenDot } from "@/components/UnseenDot";
 import {
   randomProblemSettings,
   randomProblemStatuses,
 } from "@/features/random-play/random-problem-settings";
 import { useGameCatalog } from "@/features/settings/GameCatalogContext";
 import { gameSelectionOrderSetting } from "@/features/settings/game-selection-order-setting";
+import { homeScreenGuide } from "@/features/settings/home-screen-guide";
 import { SettingsBoard } from "@/features/settings/SettingsBoard";
 import {
   type SettingsPanel,
@@ -45,6 +47,10 @@ export function SettingsMenu({ placement, onOpenPanel }: SettingsMenuProps) {
     randomProblemSettings.getSnapshot,
     randomProblemSettings.getSnapshot,
   );
+  const isHomeScreenGuideUnseen = useSyncExternalStore(
+    homeScreenGuide.subscribe,
+    homeScreenGuide.isUnseen,
+  );
   const defaultGameIds = gameCatalog.map(({ id }) => id);
   const currentOrder = gameSelectionOrderSetting.sortGameIds(
     defaultGameIds,
@@ -72,6 +78,9 @@ export function SettingsMenu({ placement, onOpenPanel }: SettingsMenuProps) {
       panel: "sound",
       summary: `効果音 ${soundEffectsVolume === 0 ? "オフ" : soundEffectsVolume} · BGM ${backgroundMusicVolume === 0 ? "オフ" : backgroundMusicVolume}`,
     },
+    ...(homeScreenGuide.getPlatform() === null
+      ? []
+      : [{ panel: "home-screen", summary: null } as const]),
     { panel: "about", summary: null },
   ] as const;
 
@@ -95,6 +104,9 @@ export function SettingsMenu({ placement, onOpenPanel }: SettingsMenuProps) {
                 </span>
               )}
             </span>
+            {panel === "home-screen" &&
+              placement === "wall" &&
+              isHomeScreenGuideUnseen && <UnseenDot />}
             <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
           </button>
         ))}

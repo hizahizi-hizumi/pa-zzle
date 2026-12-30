@@ -550,12 +550,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
@@ -755,12 +757,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
@@ -958,12 +962,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
@@ -1151,12 +1157,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
@@ -1344,12 +1352,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"
@@ -2079,12 +2089,14 @@
                       "@/features/settings/**",
                       "!@/features/settings/GameCatalogContext",
                       "!@/features/settings/GameSelectionOrderPanel",
+                      "!@/features/settings/HomeScreenGuidePanel",
                       "!@/features/settings/RandomProblemSettingsPanel",
                       "!@/features/settings/RecordSyncProblemNotice",
                       "!@/features/settings/SettingsDialog",
                       "!@/features/settings/SettingsMenu",
                       "!@/features/settings/SoundSettingsPanel",
                       "!@/features/settings/game-selection-order-setting",
+                      "!@/features/settings/home-screen-guide",
                       "!@/features/settings/settings-panel"
                     ],
                     "message": "[dependency/public-feature-settings] settings は公開契約から利用する。"

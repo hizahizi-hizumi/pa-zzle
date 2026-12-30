@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dialog";
 import { useRecordOwnerId } from "@/features/records/hooks/use-record-owner-id";
 import { GameSelectionOrderPanel } from "@/features/settings/GameSelectionOrderPanel";
+import { HomeScreenGuidePanel } from "@/features/settings/HomeScreenGuidePanel";
+import { homeScreenGuide } from "@/features/settings/home-screen-guide";
 import { RandomProblemSettingsPanel } from "@/features/settings/RandomProblemSettingsPanel";
 import { RecordSyncProblemNotice } from "@/features/settings/RecordSyncProblemNotice";
 import { SettingsMenu } from "@/features/settings/SettingsMenu";
@@ -46,6 +48,7 @@ export function SettingsDialog({
   const [panel, setPanel] = useState<SettingsDialogPanel>("settings");
   const parentPanel = panel === "licenses" ? "about" : "settings";
   const recordOwnerId = useRecordOwnerId();
+  const homeScreenGuidePlatform = homeScreenGuide.getPlatform();
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) setPanel("settings");
@@ -86,7 +89,7 @@ export function SettingsDialog({
             </DialogClose>
           </div>
           <DialogDescription className="sr-only">
-            パズルの並び順、ランダム出題、サウンドの設定と、このアプリの情報です。
+            アプリの設定と、このアプリの情報です。
           </DialogDescription>
         </DialogHeader>
         <div
@@ -112,6 +115,9 @@ export function SettingsDialog({
             />
           )}
           {panel === "sound" && <SoundSettingsPanel />}
+          {panel === "home-screen" && homeScreenGuidePlatform !== null && (
+            <HomeScreenGuidePanel platform={homeScreenGuidePlatform} />
+          )}
           {panel === "about" && (
             <AboutApp
               recordOwnerId={recordOwnerId}
