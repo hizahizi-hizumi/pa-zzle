@@ -434,7 +434,7 @@ describe("followHitofudePuzzleExampleBlockedMove", () => {
     expect(blockedMove).toEqual({ id: 2, direction: "up", cell: 4 });
   });
 
-  test("道を変えた手では、前に阻まれた手を同じまま渡し続け、×と揺れを消さず動き直させないこと", () => {
+  test("道を変えた手では、前に阻まれた手を同じまま渡し続け、×と寄せる動きを消さず動き直させないこと", () => {
     const blockedMove = followHitofudePuzzleExampleBlockedMove(
       shown,
       extended.lastMove,

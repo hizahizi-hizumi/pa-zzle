@@ -8,6 +8,7 @@ import {
   useState,
 } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { HITOFUDE_PUZZLE_DISPLAY_NAME } from "@/games/hitofude-puzzle/display-name";
@@ -26,14 +27,12 @@ import {
   findCellAt,
   listFingerSteps,
 } from "@/games/hitofude-puzzle/ui/board/finger-trace";
-import { animateDeadEnd } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/animate-dead-end";
 import {
   findCellButton,
   HitofudePuzzleCell,
   type HitofudePuzzleCellState,
 } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard/HitofudePuzzleCell";
 import { HitofudePuzzleFigure } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleFigure";
-import { playClearTrace } from "@/games/hitofude-puzzle/ui/board/play-clear-trace";
 import { cn } from "@/lib/utils";
 
 type HitofudePuzzleBoardProps = {
@@ -116,7 +115,6 @@ export function HitofudePuzzleBoard({
   const holes = new Set(board.holes);
   const visited = new Set(path);
   const head = path.at(-1) ?? board.start;
-  const pathLength = path.length;
   const boardRef = useRef<HTMLDivElement>(null);
   const [keyboardFocus, setKeyboardFocus] = useState<KeyboardFocus>({
     head,
@@ -137,27 +135,6 @@ export function HitofudePuzzleBoard({
       animateBlockedMove(figureRef.current, blockedMove);
     }
   }, [blockedMove]);
-
-  // 最初から行き止まりの遊び方の例は、触る前に動かさない。
-  const wasDeadEndRef = useRef(isDeadEnd);
-  useLayoutEffect(() => {
-    const becameDeadEnd = isDeadEnd && !wasDeadEndRef.current;
-    wasDeadEndRef.current = isDeadEnd;
-    if (becameDeadEnd) {
-      animateDeadEnd(figureRef.current);
-    }
-  }, [isDeadEnd]);
-
-  useEffect(() => {
-    if (!clearing) {
-      return;
-    }
-    return playClearTrace(
-      figureRef.current,
-      pathLength,
-      onClearAnimationComplete,
-    );
-  }, [clearing, onClearAnimationComplete, pathLength]);
 
   function isCellShown(cell: number): boolean {
     return getHitofudePuzzleCellPosition(size, cell).column < visibleColumns;
@@ -311,17 +288,22 @@ export function HitofudePuzzleBoard({
       onContextMenu={(event) => event.preventDefault()}
       onKeyDown={handleKeyDown}
     >
-      <HitofudePuzzleFigure
-        ref={figureRef}
-        board={board}
-        path={path}
-        isDeadEnd={isDeadEnd}
-        solved={solved}
-        headHeld={fingerCell === head}
-        blockedCell={blockedMove?.cell ?? null}
-        outlined={spotlitCells !== null}
-        visibleColumns={visibleColumns}
-      />
+      <BoardClearAnimation
+        active={clearing}
+        onComplete={onClearAnimationComplete}
+      >
+        <HitofudePuzzleFigure
+          ref={figureRef}
+          board={board}
+          path={path}
+          isDeadEnd={isDeadEnd}
+          solved={solved}
+          headHeld={!solved && fingerCell === head}
+          blockedCell={blockedMove?.cell ?? null}
+          outlined={spotlitCells !== null}
+          visibleColumns={visibleColumns}
+        />
+      </BoardClearAnimation>
       <div
         className="relative grid size-full"
         style={{

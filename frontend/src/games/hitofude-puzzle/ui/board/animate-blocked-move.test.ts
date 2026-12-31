@@ -16,10 +16,8 @@ type Offset = { x: number; y: number };
 type AnimateCall = { element: Element; offsets: Offset[] };
 
 function readOffsets(keyframes: Keyframe[]): Offset[] {
-  return keyframes.flatMap(({ transform }) => {
-    const match = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(
-      String(transform),
-    );
+  return keyframes.flatMap(({ translate }) => {
+    const match = /^(-?[\d.]+)px (-?[\d.]+)px$/.exec(String(translate));
     return match ? [{ x: Number(match[1]), y: Number(match[2]) }] : [];
   });
 }
@@ -66,7 +64,7 @@ describe("animateBlockedMove", () => {
       cell: 5,
     };
 
-    test("先端を進もうとした向きへだけ揺らして戻し、×を点けること", () => {
+    test("先端を進もうとした向きへだけ寄せて戻し、×を点けること", () => {
       animateBlockedMove(figure, blockedMove);
 
       const [head] = findCalls(hitofudePuzzleFigureParts.head);
@@ -85,12 +83,12 @@ describe("animateBlockedMove", () => {
       cell: 0,
     };
 
-    test("先端を左右に揺らして元の位置へ戻すこと", () => {
+    test("先端を横へ1回だけ寄せて元の位置へ戻すこと", () => {
       animateBlockedMove(figure, blockedMove);
 
       const [head] = findCalls(hitofudePuzzleFigureParts.head);
-      expect(head!.offsets.some(({ x }) => x < 0)).toBe(true);
-      expect(head!.offsets.some(({ x }) => x > 0)).toBe(true);
+      expect(head!.offsets).toHaveLength(3);
+      expect(head!.offsets[1]!.x).toBeGreaterThan(0);
       expect(head!.offsets.every(({ y }) => y === 0)).toBe(true);
       expect(head!.offsets.at(-1)).toEqual({ x: 0, y: 0 });
     });
@@ -103,7 +101,7 @@ describe("animateBlockedMove", () => {
       cell: null,
     };
 
-    test("×は点けず、先端だけを揺らすこと", () => {
+    test("×は点けず、先端だけを寄せること", () => {
       animateBlockedMove(figure, blockedMove);
 
       const heads = findCalls(hitofudePuzzleFigureParts.head);
@@ -127,7 +125,7 @@ describe("animateBlockedMove", () => {
       );
     });
 
-    test("先端は揺らさず、×だけを返すこと", () => {
+    test("先端は寄せず、×だけを返すこと", () => {
       animateBlockedMove(figure, blockedMove);
 
       const heads = findCalls(hitofudePuzzleFigureParts.head);

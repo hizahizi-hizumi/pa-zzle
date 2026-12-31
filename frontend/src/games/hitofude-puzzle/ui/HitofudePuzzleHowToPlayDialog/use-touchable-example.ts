@@ -11,7 +11,6 @@ import {
   createHitofudePuzzleExampleBoard,
   findHitofudePuzzleExampleBlockedMarkCell,
   followHitofudePuzzleExampleBlockedMove,
-  getHitofudePuzzleExamplePath,
   getHitofudePuzzleExampleStatus,
   type HitofudePuzzleExampleBoard,
   isHitofudePuzzleExampleChanged,
@@ -73,11 +72,7 @@ export function useTouchableExample(
       ? "clearing"
       : "result";
 
-  useHitofudePuzzleSoundEffects(
-    toPathNotice(example, moveId),
-    progress,
-    getHitofudePuzzleExamplePath(example).length,
-  );
+  useHitofudePuzzleSoundEffects(toPathNotice(example, moveId), progress);
 
   function apply(next: HitofudePuzzleExampleBoard): void {
     const move = next.lastMove;

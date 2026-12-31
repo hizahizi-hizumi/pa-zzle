@@ -19,16 +19,12 @@ import {
   rewindOperationExample,
 } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog/TouchableExample";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -48,7 +44,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
@@ -107,7 +102,7 @@ function listAnimatedParts(): string[] {
   return animate.mock.contexts.flatMap((element) =>
     Array.from((element as Element).attributes)
       .map(({ name }) => name)
-      .filter((name) => name.startsWith("data-")),
+      .filter((name) => name.startsWith("data-") && name !== "data-clear"),
   );
 }
 
@@ -214,7 +209,6 @@ describe("TouchableExample", () => {
       expect(listPlayedSoundUrls()).toEqual([
         expect.stringContaining("path-extended"),
       ]);
-      expect(listAnimatedParts()).toEqual([]);
       expect(listCandidateMarks()).toEqual(expected.extendedMarks);
       expect(readVerdict()).toBe(expected.extendedVerdict);
       expect(isResetShown()).toBe(true);
@@ -287,7 +281,9 @@ describe("TouchableExample", () => {
       const verdict = readVerdict();
       const candidateMarks = listCandidateMarks();
       const remainingMarks = listRemainingMarks();
-      const animatedParts = listAnimatedParts();
+      const clearChanges = animate.mock.contexts.map((element) =>
+        (element as Element).getAttribute("data-clear"),
+      );
       const allDisabled = within(getFigure())
         .getAllByRole("button")
         .every((button) => (button as HTMLButtonElement).disabled);
@@ -295,8 +291,12 @@ describe("TouchableExample", () => {
       expect(verdict).toBe("完成");
       expect(candidateMarks).toEqual([]);
       expect(remainingMarks).toEqual([]);
-      expect(animatedParts).toEqual(["data-clear-trace", "data-end-mark"]);
-      expect(playLayeredSound).toHaveBeenCalledTimes(1);
+      // マス目と先端を消し、道の白い線と終点の印を現す。
+      expect(clearChanges).toEqual(["vanish", "vanish", "appear", "appear"]);
+      expect(listPlayedSoundUrls()).toEqual([
+        expect.stringContaining("path-extended"),
+        expect.stringContaining("cleared-end"),
+      ]);
       expect(allDisabled).toBe(true);
     });
   });
@@ -313,14 +313,12 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("マスを残して行き止まりになると、本番と同じく先端を膨らませ、行き止まりと残りのマスの数を言い、手ごとの印を消して残ったマスに印を付けること", () => {
+    test("マスを残して行き止まりになると、行き止まりと残りのマスの数を言い、手ごとの印を消して残ったマスに印を付けること", () => {
       pressCell(3);
-      const animatedParts = listAnimatedParts();
       const verdict = readVerdict();
       const candidateMarks = listCandidateMarks();
       const remainingMarks = listRemainingMarks();
 
-      expect(animatedParts).toEqual(["data-head"]);
       expect(verdict).toBe("行き止まり・1マス残る");
       expect(candidateMarks).toEqual([]);
       expect(remainingMarks).toEqual(["2"]);
@@ -342,7 +340,7 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("穴を押すと、本番と同じく先端を上へ揺らして×を点け、阻まれた音を鳴らし、通れないと穴を言い、×が点いている間だけ穴の印を消し、道は変わらないので元に戻すボタンを出さないこと", () => {
+    test("穴を押すと、本番と同じく先端を上へ寄せて×を点け、阻まれた音を鳴らし、通れないと穴を言い、×が点いている間だけ穴の印を消し、道は変わらないので元に戻すボタンを出さないこと", () => {
       pressCell(4);
 
       expect(listAnimatedParts()).toEqual(["data-head", "data-blocked-mark"]);
@@ -369,7 +367,7 @@ describe("TouchableExample", () => {
       expect(hintedCell).toBeNull();
     });
 
-    test("先端から穴へなぞると、本番のなぞりと同じく、穴で弾いて先端を揺らして×を点け、阻まれた音を鳴らすこと", () => {
+    test("先端から穴へなぞると、本番のなぞりと同じく、穴で弾いて先端を寄せて×を点け、阻まれた音を鳴らすこと", () => {
       drag(7, 4);
 
       expect(listAnimatedParts()).toEqual(["data-head", "data-blocked-mark"]);
@@ -411,7 +409,7 @@ describe("TouchableExample", () => {
 
       expect(endMark).not.toBeNull();
       expect(animate).not.toHaveBeenCalled();
-      expect(playLayeredSound).not.toHaveBeenCalled();
+      expect(playSound).not.toHaveBeenCalled();
       expect(readVerdict()).toBe("完成");
       expect(
         within(getFigure())
@@ -431,7 +429,7 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("本番と同じ行き止まりの先端で、膨らませずに静止させ、行き止まりと残りのマスの数を言うこと", () => {
+    test("本番と同じ行き止まりの先端を見せ、行き止まりと残りのマスの数を言うこと", () => {
       const head = within(getFigure()).getByRole("button", {
         name: "1行2列 先端 行き止まり",
       });

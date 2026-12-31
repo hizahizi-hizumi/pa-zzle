@@ -65,7 +65,6 @@ export const hitofudePuzzleFigureParts = {
   stroke: "data-stroke",
   visitedCells: "data-visited-cells",
   head: "data-head",
-  clearTrace: "data-clear-trace",
   endMark: "data-end-mark",
   blockedMark: "data-blocked-mark",
 } as const;
@@ -116,12 +115,14 @@ export function HitofudePuzzleFigure({
         d={getCellSquaresPath(size, path)}
         className={hitofudePuzzleVisitedClassName}
       />
-      <path d={getGridPath(board)} className={playPartStyles.rule} />
-      <rect
-        width={visibleColumns}
-        height={size}
-        className={playPartStyles.rule}
-      />
+      <g data-clear="vanish" opacity={solved ? 0 : 1}>
+        <path d={getGridPath(board)} className={playPartStyles.rule} />
+        <rect
+          width={visibleColumns}
+          height={size}
+          className={playPartStyles.rule}
+        />
+      </g>
       {outlined && (
         <path
           d={getOutlinePath(board)}
@@ -132,22 +133,24 @@ export function HitofudePuzzleFigure({
       <path
         {...{ [hitofudePuzzleFigureParts.stroke]: path.length }}
         d={routeLinePath}
-        strokeWidth={
-          solved
-            ? playFigureProportions.solvedLineWidth
-            : playFigureProportions.drawnLineWidth
-        }
+        strokeWidth={playFigureProportions.drawnLineWidth}
         strokeLinecap="square"
         className="fill-none stroke-play-own"
       />
       {solved ? (
-        <path
-          {...{ [hitofudePuzzleFigureParts.clearTrace]: "" }}
-          d={routeLinePath}
-          pathLength={1}
-          strokeWidth={playFigureProportions.solvedLightWidth}
-          className="fill-none stroke-play-touch/80"
-        />
+        <g data-clear="appear">
+          <path
+            d={routeLinePath}
+            strokeWidth={playFigureProportions.solvedLineWidth}
+            strokeLinecap="square"
+            className="fill-none stroke-play-own"
+          />
+          <path
+            d={routeLinePath}
+            strokeWidth={playFigureProportions.solvedLightWidth}
+            className="fill-none stroke-play-touch/80"
+          />
+        </g>
       ) : null}
       <circle
         cx={start.x}
@@ -156,66 +159,68 @@ export function HitofudePuzzleFigure({
         className="fill-play-own"
       />
       <g transform={`translate(${head.x} ${head.y})`}>
-        {solved ? (
+        {/* 動きは CSS の translate で付けるので、位置の transform 属性とは別の要素に置く。 */}
+        <g
+          {...{
+            [hitofudePuzzleFigureParts.head]: headHeld ? "held" : "resting",
+          }}
+          data-clear="vanish"
+          opacity={solved ? 0 : 1}
+        >
+          {headHeld && (
+            <filter
+              id={heldHeadFilterId}
+              x="-100%"
+              y="-100%"
+              width="300%"
+              height="300%"
+            >
+              <feDropShadow
+                dx={0}
+                dy={HELD_HEAD_PX.shadowOffset * unitsPerPixel}
+                stdDeviation={HELD_HEAD_PX.shadowBlur * unitsPerPixel}
+                floodOpacity={0.35}
+                className="[flood-color:var(--play-own-color)]"
+              />
+            </filter>
+          )}
+          <g
+            transform={
+              headHeld
+                ? `translate(0 ${-HELD_HEAD_PX.lift * unitsPerPixel})`
+                : undefined
+            }
+          >
+            <circle
+              r={isDeadEnd ? DEAD_END_HEAD_RADIUS : HEAD_RADIUS}
+              strokeWidth={
+                isDeadEnd ? DEAD_END_HEAD_OUTLINE_WIDTH : HEAD_OUTLINE_WIDTH
+              }
+              filter={headHeld ? `url(#${heldHeadFilterId})` : undefined}
+              className={
+                isDeadEnd
+                  ? "fill-play-given stroke-play-touch"
+                  : "fill-play-touch stroke-play-own"
+              }
+            />
+            {isDeadEnd && (
+              <path
+                d={`M${-DEAD_END_BAR_HALF_LENGTH} 0H${DEAD_END_BAR_HALF_LENGTH}`}
+                strokeWidth={DEAD_END_BAR_WIDTH}
+                strokeLinecap="round"
+                className="stroke-play-touch"
+              />
+            )}
+          </g>
+        </g>
+        {solved && (
           <circle
             {...{ [hitofudePuzzleFigureParts.endMark]: "" }}
+            data-clear="appear"
             r={END_MARK_RADIUS}
             strokeWidth={END_MARK_OUTLINE_WIDTH}
             className="fill-play-own stroke-play-touch"
           />
-        ) : (
-          // 揺れは CSS の transform で動かすので、位置の transform 属性とは別の要素に置く。
-          <g
-            {...{
-              [hitofudePuzzleFigureParts.head]: headHeld ? "held" : "resting",
-            }}
-          >
-            {headHeld && (
-              <filter
-                id={heldHeadFilterId}
-                x="-100%"
-                y="-100%"
-                width="300%"
-                height="300%"
-              >
-                <feDropShadow
-                  dx={0}
-                  dy={HELD_HEAD_PX.shadowOffset * unitsPerPixel}
-                  stdDeviation={HELD_HEAD_PX.shadowBlur * unitsPerPixel}
-                  floodOpacity={0.35}
-                  className="[flood-color:var(--play-own-color)]"
-                />
-              </filter>
-            )}
-            <g
-              transform={
-                headHeld
-                  ? `translate(0 ${-HELD_HEAD_PX.lift * unitsPerPixel})`
-                  : undefined
-              }
-            >
-              <circle
-                r={isDeadEnd ? DEAD_END_HEAD_RADIUS : HEAD_RADIUS}
-                strokeWidth={
-                  isDeadEnd ? DEAD_END_HEAD_OUTLINE_WIDTH : HEAD_OUTLINE_WIDTH
-                }
-                filter={headHeld ? `url(#${heldHeadFilterId})` : undefined}
-                className={
-                  isDeadEnd
-                    ? "fill-play-given stroke-play-touch"
-                    : "fill-play-touch stroke-play-own"
-                }
-              />
-              {isDeadEnd && (
-                <path
-                  d={`M${-DEAD_END_BAR_HALF_LENGTH} 0H${DEAD_END_BAR_HALF_LENGTH}`}
-                  strokeWidth={DEAD_END_BAR_WIDTH}
-                  strokeLinecap="round"
-                  className="stroke-play-touch"
-                />
-              )}
-            </g>
-          </g>
         )}
       </g>
       {blockedMarkCenter === null ? null : (

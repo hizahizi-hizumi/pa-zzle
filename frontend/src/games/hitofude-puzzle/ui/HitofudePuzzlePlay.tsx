@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import type { HitofudePuzzleDifficulty } from "@/games/hitofude-puzzle/difficulty";
@@ -24,6 +25,7 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
+import { cn } from "@/lib/utils";
 
 type HitofudePuzzlePlayProps = GamePlayScreenProps<
   HitofudePuzzleDifficulty,
@@ -76,7 +78,7 @@ export function HitofudePuzzlePlay({
 }: HitofudePuzzlePlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const [boardFocused, setBoardFocused] = useState(false);
-  useHitofudePuzzleSoundEffects(pathNotice, progress, path.length);
+  useHitofudePuzzleSoundEffects(pathNotice, progress);
 
   useEffect(() => {
     if (progress !== "playing") {
@@ -116,6 +118,7 @@ export function HitofudePuzzlePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={hitofudePuzzleGameIdentity}
       metrics={[
         { type: "count", label: "引き直し", count: backtrackCount },
@@ -176,7 +179,12 @@ export function HitofudePuzzlePlay({
           boardFocused={boardFocused}
         />
       </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
+      <footer
+        className={cn(
+          "flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls",
+          progress === "clearing" && playClearAwayClassName,
+        )}
+      >
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

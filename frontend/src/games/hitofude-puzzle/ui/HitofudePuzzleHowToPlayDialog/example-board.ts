@@ -242,7 +242,7 @@ export function followHitofudePuzzleExampleBlockedMove(
   move: HitofudePuzzleExampleMove | null,
   moveId: number,
 ): HitofudePuzzleBlockedMove | null {
-  // ×と揺れを途中で消したり再始動させない。例のリセットは面が作り直す。
+  // ×と寄せる動きを途中で消したり再始動させない。例のリセットは面が作り直す。
   return move?.change === "blocked"
     ? { id: moveId, direction: move.direction, cell: move.cell }
     : currentBlockedMove;

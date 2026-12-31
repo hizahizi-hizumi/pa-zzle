@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -38,7 +39,6 @@ import {
 import type { HitofudePuzzleCellCue } from "@/games/hitofude-puzzle/ui/board/cell-cue";
 import { HitofudePuzzleBoard } from "@/games/hitofude-puzzle/ui/board/HitofudePuzzleBoard";
 import { HitofudePuzzleHowToPlayDialog } from "@/games/hitofude-puzzle/ui/HitofudePuzzleHowToPlayDialog";
-import { HitofudePuzzleTutorialRewind } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
 import { hitofudePuzzleGameIdentity } from "@/games/hitofude-puzzle/ui/hitofude-puzzle-game-identity";
 import { useHitofudePuzzleSoundEffects } from "@/games/hitofude-puzzle/ui/use-hitofude-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
@@ -228,7 +228,6 @@ export function HitofudePuzzleTutorial({
   useHitofudePuzzleSoundEffects(
     toPathNotice(reaction),
     soundProgressByPhase[progress.phase],
-    boardState.path.length,
   );
 
   useEffect(() => {
@@ -448,7 +447,7 @@ export function HitofudePuzzleTutorial({
 
   function renderBoard({
     scene,
-    playing: scenePlaying,
+    playing: introPlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     const solved =
@@ -459,26 +458,21 @@ export function HitofudePuzzleTutorial({
         ref={boardAreaRef}
         className="relative aspect-square w-[min(100cqw,100cqh-0.75rem,28rem)]"
       >
-        <HitofudePuzzleTutorialRewind
-          path={goalPath}
-          active={scene === "start" && scenePlaying}
-          onComplete={onSceneEnd}
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={introPlaying}
+          onSceneEnd={onSceneEnd}
         >
-          {(rewindingPath) => (
+          {(showsGoal) => (
             <HitofudePuzzleBoard
               board={hitofudePuzzleTutorialBoard}
-              path={
-                rewindingPath ?? (scene === "goal" ? goalPath : boardState.path)
-              }
+              path={showsGoal ? goalPath : boardState.path}
               isDeadEnd={
                 scene === null && isHitofudePuzzleTutorialDeadEnd(boardState)
               }
               blockedMove={scene === null ? toBlockedMove(reaction) : null}
-              solved={rewindingPath === null && (scene === "goal" || solved)}
-              clearing={
-                (scene === "goal" && scenePlaying) ||
-                progress.phase === "solved"
-              }
+              solved={showsGoal || solved}
+              clearing={progress.phase === "solved"}
               interactionDisabled={!playing}
               cues={
                 onBoard
@@ -489,12 +483,10 @@ export function HitofudePuzzleTutorial({
               onBeginStroke={handleBeginStroke}
               onTraceStroke={handleTraceStroke}
               onEndStroke={handleEndStroke}
-              onClearAnimationComplete={
-                scene === "goal" ? onSceneEnd : handleClearAnimationComplete
-              }
+              onClearAnimationComplete={handleClearAnimationComplete}
             />
           )}
-        </HitofudePuzzleTutorialRewind>
+        </TutorialCrossFadeIntroScene>
       </div>
     );
   }
@@ -518,6 +510,7 @@ export function HitofudePuzzleTutorial({
       progressStepCount={HITOFUDE_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

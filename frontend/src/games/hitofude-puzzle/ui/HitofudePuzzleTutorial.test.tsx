@@ -17,7 +17,6 @@ import {
   hitofudePuzzleTutorial,
 } from "@/games/hitofude-puzzle/tutorial/tutorial";
 import { HitofudePuzzleTutorial } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial";
-import { _private as rewindPrivate } from "@/games/hitofude-puzzle/ui/HitofudePuzzleTutorial/HitofudePuzzleTutorialRewind";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -25,12 +24,11 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 type Progress = TutorialProgress<
@@ -39,8 +37,6 @@ type Progress = TutorialProgress<
 >;
 
 const { intro, steps, freePlay, completion } = hitofudePuzzleTutorial;
-
-const { getRewindDurationMs } = rewindPrivate;
 
 const BOARD_SIZE = 5;
 
@@ -51,10 +47,6 @@ const remainingCells = [18, 23, 24, 19, 14, 13, 8, 3, 4] as const;
 const nextStepCueDelayMs = 700;
 
 const violationMessageDelayMs = 500;
-
-const introRewindMs = getRewindDurationMs(
-  hitofudePuzzleTutorial.goal().path.length,
-);
 
 function pressAll(progress: Progress, cells: readonly number[]): Progress {
   return cells.reduce(
@@ -91,7 +83,6 @@ const completedProgress = completeTutorial(
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -241,18 +232,14 @@ describe("HitofudePuzzleTutorial", () => {
       expect(getProgressValue()).toBe("0");
     });
 
-    test("はじめるを押すと、ゴールの道を始点まで巻き戻してから、最初の手順の一言と印を出すこと", () => {
+    test("はじめるを押すと、始まりの盤面へ替えて、最初の手順の一言と印を出すこと", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "はじめる" }),
       );
-      const markedWhileRewinding = getCuedCells("mark");
-      advanceTime(introRewindMs);
-
       const headline = queryShownText(steps[0]!.message.headline);
       const visited = getVisitedCells();
       const marked = getCuedCells("mark");
 
-      expect(markedWhileRewinding).toEqual([]);
       expect(headline).not.toBeNull();
       expect(visited).toEqual([0]);
       expect(marked).toEqual([1]);
@@ -598,7 +585,7 @@ describe("HitofudePuzzleTutorial", () => {
         .getAllByRole("listitem")
         .map((item) => item.textContent);
 
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(getPlayedSoundNames().at(-1)).toContain("cleared-end");
       expect(detail).not.toBeNull();
       expect(recap).toEqual(HITOFUDE_PUZZLE_TUTORIAL_RECAP);
       expect(getProgressValue()).toBe("100");
