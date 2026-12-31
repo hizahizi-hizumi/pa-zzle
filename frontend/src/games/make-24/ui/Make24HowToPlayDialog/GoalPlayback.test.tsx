@@ -70,20 +70,20 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("開いた直後は、何も書いていない式を見せ、見せ直すボタンを出さないこと", () => {
+    test("開いた直後は、途中まで書いた式を見せ、見せ直すボタンを出さないこと", () => {
       const formula = readFormula();
       const replayDisabled = getReplayButton().disabled;
 
-      expect(formula).toBe("");
+      expect(formula).toBe("(7−1)×(");
       expect(replayDisabled).toBe(true);
     });
 
     test("始まりを見せた後、1つずつ書くこと", () => {
-      advancePresses(3);
+      advancePresses(2);
 
       const formula = readFormula();
 
-      expect(formula).toBe("(7−");
+      expect(formula).toBe("(7−1)×(12−");
     });
 
     test("書き終えたら、閉じかっこの入った24の姿を見せ、見せ直すボタンを出して飛ばす面を外すこと", () => {
@@ -109,13 +109,13 @@ describe("GoalPlayback", () => {
       expect(formula).toBe("(7−1)×(12−8");
     });
 
-    test("見せ直すと、何も書いていない式から見せること", () => {
+    test("見せ直すと、途中まで書いた式から見せること", () => {
       fireEvent.click(querySkipTarget()!);
       fireEvent.click(getReplayButton());
 
       const formula = readFormula();
 
-      expect(formula).toBe("");
+      expect(formula).toBe("(7−1)×(");
     });
 
     test("盤面のボタンを、画面の操作として受けないこと", () => {

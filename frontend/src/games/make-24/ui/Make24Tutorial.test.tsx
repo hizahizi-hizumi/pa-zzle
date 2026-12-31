@@ -17,6 +17,7 @@ import {
   make24TutorialNumbers,
 } from "@/games/make-24/tutorial/tutorial";
 import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
+import { REDUCED_MOTION_CLEAR_HOLD_MS } from "@/games/play-motion";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -69,6 +70,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(Element.prototype, "animate");
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -367,8 +369,12 @@ describe("Make24Tutorial", () => {
     });
   });
 
-  describe("24になる式を書いた場合", () => {
+  describe("動きを減らす設定で、24になる式を書いた場合", () => {
     beforeEach(() => {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
       renderTutorial(write(freed, "(10−2)×(4−"));
       press("1");
     });
@@ -376,7 +382,7 @@ describe("Make24Tutorial", () => {
     test("完成の一言を出し、式を読む間を置いてから、覚えたルールを見せること", () => {
       const message = screen.queryByText("24ができました");
       const heldRecap = screen.queryByRole("list", { name: "覚えたルール" });
-      wait(1200);
+      wait(REDUCED_MOTION_CLEAR_HOLD_MS);
 
       const recap = screen.queryByRole("list", { name: "覚えたルール" });
 

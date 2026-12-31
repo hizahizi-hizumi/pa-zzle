@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { Make24Difficulty } from "@/games/make-24/difficulty";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
@@ -6,6 +7,7 @@ import type { Make24FormulaInput } from "@/games/make-24/play/formula-writing";
 import type { Make24Result } from "@/games/make-24/play/use-make-24-play";
 import type { Make24Formula } from "@/games/make-24/puzzle/formula";
 import type { Make24FormulaEvaluation } from "@/games/make-24/puzzle/formula-reading";
+import { animateFormulaClear } from "@/games/make-24/ui/board/clear-animation";
 import { FormulaKeypad } from "@/games/make-24/ui/board/FormulaKeypad";
 import { FormulaPanel } from "@/games/make-24/ui/board/FormulaPanel";
 import { FormulaStatusAnnouncement } from "@/games/make-24/ui/board/FormulaStatusAnnouncement";
@@ -15,7 +17,6 @@ import {
   getFormulaBoardWidth,
 } from "@/games/make-24/ui/board/formula-board-size";
 import { formulaPanelGeometry } from "@/games/make-24/ui/board/formula-layout";
-import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaKeyboard } from "@/games/make-24/ui/board/use-formula-keyboard";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import { make24GameIdentity } from "@/games/make-24/ui/make-24-game-identity";
@@ -76,7 +77,6 @@ export function Make24Play({
   const playAreaRef = useRef<HTMLElement>(null);
   const interactionDisabled = progress !== "playing";
   useFormulaSoundEffects(operation, progress);
-  useFormulaClearHold(progress === "clearing", onClearAnimationComplete);
   useFormulaKeyboard({
     areaRef: playAreaRef,
     formula,
@@ -89,6 +89,7 @@ export function Make24Play({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={make24GameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -117,30 +118,36 @@ export function Make24Play({
           className="mx-auto flex min-h-full flex-col justify-center"
           style={boardStyle}
         >
-          <main className="max-sm:my-auto">
-            <FormulaPanel
-              numbers={numbers}
-              formula={formula}
-              pendingDigits={pendingDigits}
-              evaluation={evaluation}
-              operation={operation}
-              cleared={progress !== "playing"}
-              interactionDisabled={interactionDisabled}
-              clearedShift={clearedShift}
-              onInput={onInput}
-            />
-          </main>
-          <footer className="mt-(--formula-panel-gap)">
-            <FormulaKeypad
-              numbers={numbers}
-              formula={formula}
-              pendingDigits={pendingDigits}
-              operation={operation}
-              cleared={progress !== "playing"}
-              interactionDisabled={interactionDisabled}
-              onInput={onInput}
-            />
-          </footer>
+          <BoardClearAnimation
+            active={progress === "clearing"}
+            cleared={progress !== "playing"}
+            onComplete={onClearAnimationComplete}
+            animate={animateFormulaClear}
+          >
+            <main className="max-sm:my-auto">
+              <FormulaPanel
+                numbers={numbers}
+                formula={formula}
+                pendingDigits={pendingDigits}
+                evaluation={evaluation}
+                operation={operation}
+                cleared={progress !== "playing"}
+                clearedShift={clearedShift}
+                interactionDisabled={interactionDisabled}
+                onInput={onInput}
+              />
+            </main>
+            <footer className="mt-(--formula-panel-gap)">
+              <FormulaKeypad
+                numbers={numbers}
+                formula={formula}
+                pendingDigits={pendingDigits}
+                cleared={progress !== "playing"}
+                interactionDisabled={interactionDisabled}
+                onInput={onInput}
+              />
+            </footer>
+          </BoardClearAnimation>
         </div>
       </div>
       <FormulaStatusAnnouncement

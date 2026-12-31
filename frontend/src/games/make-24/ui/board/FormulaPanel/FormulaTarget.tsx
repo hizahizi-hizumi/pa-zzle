@@ -14,6 +14,7 @@ type FormulaTargetProps = {
 
 /** 式の下に置く、目標の「= 24」。どの状態でも、「24」の位置を変えない。 */
 export function FormulaTarget({ status, value }: FormulaTargetProps) {
+  const reached = status === "reached";
   return (
     <div
       className={cn(
@@ -29,15 +30,8 @@ export function FormulaTarget({ status, value }: FormulaTargetProps) {
         <span
           aria-hidden="true"
           data-formula-target={status}
-          className={cn(
-            "flex gap-[0.2em] transition-colors duration-450 ease-celebrate",
-            // 式を真ん中へ動かし始めてから、できた印の色にする。
-            status === "reached" &&
-              "text-play-own delay-(--duration-fast) motion-reduce:delay-0",
-          )}
-          style={
-            status === "reached" ? undefined : { color: UNREACHED_TARGET_COLOR }
-          }
+          className={cn("flex gap-[0.2em]", reached && "text-play-own")}
+          style={reached ? undefined : { color: UNREACHED_TARGET_COLOR }}
         >
           <span
             className={cn("relative", status === "missed" && "text-play-given")}

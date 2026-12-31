@@ -5,7 +5,6 @@ import type { OverlappingTapHandlers } from "@/components/touch-tap";
 import { cn } from "@/lib/utils";
 
 type FormulaKeyProps = {
-  keyId: string;
   label: string;
   kind: "number" | "operator" | "parenthesis" | "delete";
   /** 今の式では使えないことを、見た目でも示す。 */
@@ -21,7 +20,6 @@ type FormulaKeyProps = {
 };
 
 export function FormulaKey({
-  keyId,
   label,
   kind,
   unavailable = false,
@@ -34,7 +32,6 @@ export function FormulaKey({
   return (
     <button
       type="button"
-      data-formula-key={keyId}
       aria-label={label}
       aria-disabled={unavailable || interactionDisabled}
       // 2本の指で続けて打つと、ブラウザが拡大の操作として打ち切ることがあるので、既定の操作を受けない。

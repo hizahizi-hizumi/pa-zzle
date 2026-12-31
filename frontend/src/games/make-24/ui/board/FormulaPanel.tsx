@@ -37,7 +37,6 @@ import {
 import { describeFormula } from "@/games/make-24/ui/board/formula-names";
 import { showFormulaRefusal } from "@/games/make-24/ui/board/formula-refusal";
 import { PROVISIONAL_INK_COLOR } from "@/games/make-24/ui/make-24-tone";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FormulaPanelProps = {
@@ -47,38 +46,21 @@ type FormulaPanelProps = {
   evaluation: Make24FormulaEvaluation;
   operation: Make24FormulaOperation | null;
   cleared: boolean;
-  interactionDisabled: boolean;
-  /** 24ができて、ボタンが消えた後に、式を下へ動かす長さ。 */
+  /** 24ができて、ボタンの消えた空きの真ん中へ寄せるために、式を下へ動かす長さ。 */
   clearedShift: string;
+  interactionDisabled: boolean;
   /** 遊び方の例で、指の縦のスクロールを式の上からも始められるようにする。 */
   allowsScroll?: boolean;
-  /** 縦の線を点滅させるか。遊び方の例は、触る前は静止させる。 */
-  caretBlinks?: boolean;
   cue?: FormulaCue | null;
   /** 式の字に重ねる、チュートリアルの合図。 */
   highlight?: FormulaHighlight | null;
   onInput: (input: Make24FormulaInput) => void;
 };
 
-const WRITTEN_GLYPH_APPEAR_MS = 120;
-
 /** 式の字より小さくして、式を主役にする。 */
 const TARGET_FONT_SIZE = 34;
 /** 入力位置の線の高さ。式の字の真ん中から上下に等しく伸ばす。 */
 const FORMULA_FIELD_HEIGHT_EM = 1.24;
-
-/** 書いたばかりの字を短く現す。 */
-function showWrittenGlyph(element: Element | null | undefined): void {
-  element?.animate?.(
-    prefersReducedMotion()
-      ? [{ opacity: 0.2 }, { opacity: 1 }]
-      : [
-          { opacity: 0.2, transform: "scale(0.7)" },
-          { opacity: 1, transform: "scale(1)" },
-        ],
-    { duration: WRITTEN_GLYPH_APPEAR_MS, easing: MOTION_EASING.enter },
-  );
-}
 
 function getGlyphRangeStyle(
   glyphs: readonly FormulaGlyph[],
@@ -112,10 +94,9 @@ export function FormulaPanel({
   evaluation,
   operation,
   cleared,
-  interactionDisabled,
   clearedShift,
+  interactionDisabled,
   allowsScroll = false,
-  caretBlinks = true,
   cue = null,
   highlight = null,
   onInput,
@@ -140,17 +121,10 @@ export function FormulaPanel({
     if (operation && shownOperationIdRef.current !== operation.id) {
       shownOperationIdRef.current = operation.id;
       if (operation.type === "refused") {
-        showFormulaRefusal(fieldRef.current, "formula");
-      } else if (
-        operation.type === "inserted" ||
-        operation.type === "replaced"
-      ) {
-        showWrittenGlyph(
-          fieldRef.current?.querySelectorAll("[data-written-text]")[caret - 1],
-        );
+        showFormulaRefusal(fieldRef.current);
       }
     }
-  }, [operation, caret]);
+  }, [operation]);
 
   const caretCue = cue?.edit.type === "move-caret" ? cue.edit.caret : null;
 
@@ -177,18 +151,18 @@ export function FormulaPanel({
   return (
     <section
       aria-label="式"
+      data-cleared-shift
       className={cn(
         "relative w-full select-none [container-type:inline-size]",
         // 式の先頭を指す印と指が式の面の左右へ出るので、その外側まで押せるようにする。
         "before:absolute before:-inset-x-4 before:inset-y-0",
         // 遊び方の指が、下のボタンに隠れないように、ボタンより前に出す。
-        "z-10 transition-[translate] duration-(--duration-slow) motion-reduce:transition-none",
-        cleared && "delay-(--duration-fast) motion-reduce:delay-0",
+        "z-10",
         allowsScroll ? "touch-pan-y" : "touch-none",
       )}
       style={{
+        translate: cleared ? `0 calc(${clearedShift})` : undefined,
         aspectRatio: `${FORMULA_PANEL_WIDTH} / ${formulaPanelGeometry.height}`,
-        translate: cleared ? `0 calc(${clearedShift})` : "0 0",
       }}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0 || mayStartScroll(event)) {
@@ -233,85 +207,71 @@ export function FormulaPanel({
           style={{ height: `${FORMULA_FIELD_HEIGHT_EM}em` }}
         >
           {glyphs.map(
-            ({ text, tone, tokenIndex, widthEm, gapBeforeEm }, index) => (
-              <span
-                // 同じ字が何度も並ぶので、並びの中の場所でしか区別できない。
-                // biome-ignore lint/suspicious/noArrayIndexKey: 並びの中の場所が字の同一性になる。
-                key={index}
-                data-flawed={
-                  tokenIndex !== null && flawedIndexes.includes(tokenIndex)
-                    ? ""
-                    : undefined
-                }
-                data-written-token={tone === "written" ? "" : undefined}
-                className={cn(
-                  "relative flex h-full shrink-0 items-center justify-center",
-                  breaksRule &&
-                    tokenIndex !== null &&
-                    flawedIndexes.includes(tokenIndex) &&
-                    "text-play-wrong",
-                )}
-                style={{
-                  width: `${widthEm}em`,
-                  marginLeft: `${gapBeforeEm}em`,
-                  color:
-                    tone === "written" || cleared
-                      ? undefined
-                      : PROVISIONAL_INK_COLOR,
-                }}
-              >
-                {tokenIndex === caret && pendingDigits === null && !cleared && (
-                  <FormulaCaret
-                    side="left"
-                    offsetEm={getFormulaCaretOffsetEm(gapBeforeEm)}
-                    blinks={caretBlinks}
-                  />
-                )}
-                {tokenIndex === caretCue && (
-                  <FormulaCaretCue
-                    side="left"
-                    offsetEm={getFormulaCaretOffsetEm(gapBeforeEm)}
-                  >
-                    {cue?.content}
-                  </FormulaCaretCue>
-                )}
+            ({ text, tone, tokenIndex, widthEm, gapBeforeEm }, index) => {
+              const flawed =
+                tokenIndex !== null && flawedIndexes.includes(tokenIndex);
+              return (
                 <span
-                  data-written-text={tone === "written" ? "" : undefined}
-                  className="inline-block"
+                  // 同じ字が何度も並ぶので、並びの中の場所でしか区別できない。
+                  // biome-ignore lint/suspicious/noArrayIndexKey: 並びの中の場所が字の同一性になる。
+                  key={index}
+                  data-flawed={flawed ? "" : undefined}
+                  data-supplied-close={tone === "supplied" ? "" : undefined}
+                  data-written-token={tone === "written" ? "" : undefined}
+                  className={cn(
+                    "relative flex h-full shrink-0 items-center justify-center",
+                    breaksRule && flawed && "text-play-wrong",
+                  )}
+                  style={{
+                    width: `${widthEm}em`,
+                    marginLeft: `${gapBeforeEm}em`,
+                    color:
+                      tone === "written" || cleared
+                        ? undefined
+                        : PROVISIONAL_INK_COLOR,
+                  }}
                 >
-                  {text}
-                </span>
-                {index === tokens.length - 1 &&
-                  index === glyphs.length - 1 &&
-                  caretCue === tokens.length && (
+                  {tokenIndex === caret && pendingDigits === null && (
+                    <FormulaCaret
+                      side="left"
+                      offsetEm={getFormulaCaretOffsetEm(gapBeforeEm)}
+                    />
+                  )}
+                  {tokenIndex === caretCue && (
                     <FormulaCaretCue
-                      side="right"
-                      offsetEm={getFormulaCaretOffsetEm(0)}
+                      side="left"
+                      offsetEm={getFormulaCaretOffsetEm(gapBeforeEm)}
                     >
                       {cue?.content}
                     </FormulaCaretCue>
                   )}
-                {(tone === "pending" ||
-                  (index === glyphs.length - 1 &&
-                    caret === tokens.length &&
-                    tone === "written")) &&
-                  !cleared && (
+                  {text}
+                  {index === tokens.length - 1 &&
+                    index === glyphs.length - 1 &&
+                    caretCue === tokens.length && (
+                      <FormulaCaretCue
+                        side="right"
+                        offsetEm={getFormulaCaretOffsetEm(0)}
+                      >
+                        {cue?.content}
+                      </FormulaCaretCue>
+                    )}
+                  {(tone === "pending" ||
+                    (index === glyphs.length - 1 &&
+                      caret === tokens.length &&
+                      tone === "written")) && (
                     <FormulaCaret
                       side="right"
                       offsetEm={getFormulaCaretOffsetEm(0)}
-                      blinks={caretBlinks}
                     />
                   )}
-              </span>
-            ),
+                </span>
+              );
+            },
           )}
           {glyphs.length === 0 && (
             <span className="relative h-full">
-              <FormulaCaret
-                side="left"
-                offsetEm={getFormulaCaretOffsetEm(0)}
-                blinks={caretBlinks}
-              />
+              <FormulaCaret side="left" offsetEm={getFormulaCaretOffsetEm(0)} />
             </span>
           )}
           {listFlawedGlyphRanges(glyphs, flawedIndexes).map((range) => (

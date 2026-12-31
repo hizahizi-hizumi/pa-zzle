@@ -3,9 +3,11 @@ import { renderHook } from "@testing-library/react";
 import type { Make24FormulaOperation } from "@/games/make-24/play/formula-operation";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -54,14 +56,13 @@ describe("useFormulaSoundEffects", () => {
       renderSoundEffects(false);
     });
 
-    test("クリアすると、「= 24」の拡大に合わせて上がる音を鳴らし、和音へつなぐこと", () => {
+    test("クリアすると、盤が変わり始めるのに合わせて、和音を1回鳴らすこと", () => {
       rerender({ operation: insertedNumber, progress: "clearing" });
 
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual([
-        { name: "cleared-rise", delayMs: 100 },
-        { name: "cleared-chord", delayMs: 300 },
+        { name: "cleared-chord", delayMs: CLEAR_LEAD_MS },
       ]);
     });
 

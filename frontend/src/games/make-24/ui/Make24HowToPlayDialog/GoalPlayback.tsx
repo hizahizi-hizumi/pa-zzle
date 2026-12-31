@@ -14,7 +14,8 @@ import {
 import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 900;
-const GOAL_PRESS_INTERVAL_MS = 420;
+/** 1つ書くたびに、書けた式を読める間を空ける。 */
+const GOAL_PRESS_INTERVAL_MS = 900;
 
 const lastFrameIndex = goalFrames.length - 1;
 
@@ -49,8 +50,8 @@ export function GoalPlayback() {
               numbers={goalNumbers}
               formula={goalFrames[frameIndex] ?? emptyMake24Formula}
               cleared={settled}
+              clearing={settled}
               interactionDisabled
-              caretBlinks={false}
               onInput={ignoreFigurePress}
             />
           </div>

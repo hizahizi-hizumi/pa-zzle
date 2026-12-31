@@ -30,7 +30,6 @@ import type {
   FormulaCue,
   FormulaHighlight,
 } from "@/games/make-24/ui/board/formula-cue";
-import { useFormulaClearHold } from "@/games/make-24/ui/board/use-formula-clear-hold";
 import { useFormulaSoundEffects } from "@/games/make-24/ui/board/use-formula-sound-effects";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
 import { TutorialBoard } from "@/games/make-24/ui/Make24Tutorial/TutorialBoard";
@@ -176,11 +175,10 @@ export function Make24Tutorial({
   }, [open, searching, progress]);
 
   useFormulaSoundEffects(operation, soundProgressByPhase[phase]);
-  const handleClearHoldEnd = useCallback(
+  const handleClearAnimationComplete = useCallback(
     () => setProgress(completeTutorial),
     [],
   );
-  useFormulaClearHold(open && phase === "solved", handleClearHoldEnd);
 
   function acceptFormula(next: Make24Formula): boolean {
     const moved = performTutorialAction(make24Tutorial, progress, {
@@ -337,12 +335,15 @@ export function Make24Tutorial({
           pendingDigits={pendingDigits}
           operation={operation}
           cleared={solved}
+          clearing={phase === "solved"}
           interactionDisabled={!open || !playing}
           cue={getCue()}
           highlight={getHighlight()}
           onInput={handleInput}
+          onClearAnimationComplete={handleClearAnimationComplete}
         />
       )}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       onRequestHint={

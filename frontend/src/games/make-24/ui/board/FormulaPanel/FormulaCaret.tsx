@@ -5,17 +5,15 @@ type FormulaCaretProps = {
   side: "left" | "right";
   /** その端からの隔たり。 */
   offsetEm: number;
-  blinks: boolean;
 };
 
-export function FormulaCaret({ side, offsetEm, blinks }: FormulaCaretProps) {
+export function FormulaCaret({ side, offsetEm }: FormulaCaretProps) {
   return (
     <span
       aria-hidden="true"
-      data-formula-caret
+      data-clear="vanish"
       className={cn(
-        "absolute inset-y-0 w-0.5 bg-play-given",
-        blinks && "animate-pulse motion-reduce:animate-none",
+        "absolute inset-y-0 w-0.5 bg-play-given group-data-cleared/clear:opacity-0",
         side === "left" ? "-translate-x-1/2" : "translate-x-1/2",
       )}
       style={{ [side]: `${-offsetEm}em` }}

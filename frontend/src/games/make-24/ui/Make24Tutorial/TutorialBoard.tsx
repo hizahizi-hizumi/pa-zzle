@@ -29,10 +29,12 @@ type TutorialBoardProps = {
   pendingDigits: string | null;
   operation: Make24FormulaOperation | null;
   cleared: boolean;
+  clearing: boolean;
   interactionDisabled: boolean;
   cue: FormulaCue | null;
   highlight: FormulaHighlight | null;
   onInput: (input: Make24FormulaInput) => void;
+  onClearAnimationComplete: () => void;
 };
 
 const boardSizeStyle = getFormulaBoardSizeStyle(formulaBoardSizes.tutorial);
@@ -46,10 +48,12 @@ export function TutorialBoard({
   pendingDigits,
   operation,
   cleared,
+  clearing,
   interactionDisabled,
   cue,
   highlight,
   onInput,
+  onClearAnimationComplete,
 }: TutorialBoardProps) {
   const keyboardAreaRef = useRef<HTMLElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
@@ -125,10 +129,12 @@ export function TutorialBoard({
                 pendingDigits={showsGoal ? null : pendingDigits}
                 operation={showsGoal ? null : operation}
                 cleared={showsGoal || cleared}
+                clearing={!showsGoal && clearing}
                 interactionDisabled={inputDisabled}
                 cue={showsGoal ? null : cue}
                 highlight={showsGoal ? null : highlight}
                 onInput={onInput}
+                onClearAnimationComplete={onClearAnimationComplete}
               />
             )}
           </TutorialCrossFadeIntroScene>

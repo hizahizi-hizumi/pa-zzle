@@ -100,10 +100,6 @@ function readFlaggedText(): string {
   ).join("");
 }
 
-function isCaretBlinking(): boolean {
-  return document.querySelector("[data-formula-caret].animate-pulse") !== null;
-}
-
 function readCaption(): string {
   return Array.from(
     document.querySelectorAll(
@@ -135,7 +131,6 @@ describe("TouchableExample", () => {
           numbers={targetExample.numbers}
           formula={targetExample.formula}
           pendingDigits={null}
-          operation={null}
           cleared={false}
           interactionDisabled={false}
           onInput={vi.fn()}
@@ -283,12 +278,10 @@ describe("TouchableExample", () => {
       renderExample(replaceExample);
     });
 
-    test("動かす所に手がかりを付け、触るまでは縦の線を点滅させないこと", () => {
+    test("動かす所に手がかりを付けること", () => {
       const hintedCaret = readHintedCaret();
-      const blinking = isCaretBlinking();
 
       expect(hintedCaret).toBe("2");
-      expect(blinking).toBe(false);
     });
   });
 
@@ -297,14 +290,12 @@ describe("TouchableExample", () => {
       renderExample(startFrom(replaceExample, "5×6+2|×3"));
     });
 
-    test("記号の隣へ動かすと、手がかりを押す記号へ移し、縦の線を点滅させること", () => {
+    test("記号の隣へ動かすと、手がかりを押す記号へ移すこと", () => {
       pressExampleKey("ArrowLeft");
 
       const hinted = readHinted();
-      const blinking = isCaretBlinking();
 
       expect(hinted).toBe("引く");
-      expect(blinking).toBe(true);
     });
   });
 

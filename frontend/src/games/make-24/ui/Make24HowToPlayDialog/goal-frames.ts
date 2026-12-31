@@ -5,12 +5,13 @@ import { make24GuideExampleProblems } from "@/games/make-24/tutorial/guide-examp
 export const goalNumbers = make24GuideExampleProblems.goal.numbers;
 
 const goalTokens = parseMake24FormulaText("(7−1)×(12−8", goalNumbers);
+const startTokens = parseMake24FormulaText("(7−1)×(", goalNumbers);
 
-/** 何も書いていない所から、1つずつ押して24になるまでの式。 */
-export const goalFrames: readonly Make24Formula[] = [
-  ...goalTokens.map((_, caret) => ({
-    tokens: goalTokens.slice(0, caret),
-    caret,
-  })),
-  { tokens: goalTokens, caret: goalTokens.length },
-];
+/** 途中まで書いてある所から、残りを1つずつ押して24になるまでの式。 */
+export const goalFrames: readonly Make24Formula[] = Array.from(
+  { length: goalTokens.length - startTokens.length + 1 },
+  (_, pressCount) => {
+    const caret = startTokens.length + pressCount;
+    return { tokens: goalTokens.slice(0, caret), caret };
+  },
+);

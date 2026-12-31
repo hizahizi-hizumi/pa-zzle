@@ -82,9 +82,9 @@ export function TouchableExample({ example }: TouchableExampleProps) {
             pendingDigits={pendingDigits}
             operation={operation}
             cleared={solved}
+            clearing={solved}
             interactionDisabled={solved}
             allowsScroll
-            caretBlinks={operation !== null}
             cue={
               hint && {
                 edit: hint,
