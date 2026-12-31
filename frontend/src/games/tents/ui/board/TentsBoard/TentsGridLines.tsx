@@ -18,24 +18,17 @@ function createGridPath(size: number): string {
     .join("");
 }
 
-/** 張れないと決まったマスを濃い面にし、まだ決めていない空き地を明るいひと続きの面で残す。完成したら、張らなかった空き地もすべて決まったマスになる。 */
-function isClosed({ square, placement }: TentsCellView, completed: boolean) {
-  return (
-    square === "tree" ||
-    placement === "grass" ||
-    (completed && placement === null)
-  );
-}
-
+/** 張れないと決まったマスを濃い面にし、まだ決めていない空き地を明るいひと続きの面で残す。 */
 function createClosedCellsPath(
   size: number,
   cells: readonly TentsCellView[],
-  completed: boolean,
 ): string {
   return cells
-    .map((cell, cellIndex) => {
+    .map(({ square, placement }, cellIndex) => {
       const { row, column } = getTentsCellPosition(size, cellIndex);
-      return isClosed(cell, completed) ? `M${column} ${row}h1v1h-1z` : "";
+      return square === "tree" || placement === "grass"
+        ? `M${column} ${row}h1v1h-1z`
+        : "";
     })
     .join("");
 }
@@ -57,12 +50,14 @@ export function TentsGridLines({
         gridColumn: "2 / -2",
       }}
     >
-      <path
-        d={createClosedCellsPath(size, cells, completed)}
-        shapeRendering="crispEdges"
-        className={playPartStyles.relatedFace}
-      />
-      <path d={createGridPath(size)} className={playPartStyles.rule} />
+      <g data-clear="vanish" className={completed ? "opacity-0" : undefined}>
+        <path
+          d={createClosedCellsPath(size, cells)}
+          shapeRendering="crispEdges"
+          className={playPartStyles.relatedFace}
+        />
+        <path d={createGridPath(size)} className={playPartStyles.rule} />
+      </g>
     </svg>
   );
 }

@@ -1,9 +1,9 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
-import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { ExampleHint } from "@/games/tents/ui/TentsHowToPlayDialog/ExampleHint";
 import {
   createTentsExampleState,
@@ -57,18 +57,11 @@ const partnerNames = {
 
 export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   const { rule } = example;
-  const {
-    state,
-    operation,
-    progress,
-    clearTentCount,
-    completeClearAnimation,
-    cycle,
-    place,
-  } = useTouchableExample(
-    () => createTentsExampleState(example),
-    (current) => isTentsExampleSolved(example, current),
-  );
+  const { state, operation, progress, completeClearAnimation, cycle, place } =
+    useTouchableExample(
+      () => createTentsExampleState(example),
+      (current) => isTentsExampleSolved(example, current),
+    );
   const completed = progress !== "playing";
   const shown = useShownState(example, state);
   const hint = findTentsExampleHint(example, state);
@@ -99,9 +92,8 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   return (
     <HowToPlayExample
       figure={
-        <TentsClearAnimation
+        <BoardClearAnimation
           active={progress === "clearing"}
-          tentCount={clearTentCount}
           onComplete={completeClearAnimation}
         >
           <HowToPlayFigure
@@ -124,7 +116,7 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
             onCycleCell={cycle}
             onPlaceCell={place}
           />
-        </TentsClearAnimation>
+        </BoardClearAnimation>
       }
       caption={
         <HowToPlayVerdict

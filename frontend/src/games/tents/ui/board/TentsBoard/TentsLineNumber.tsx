@@ -8,7 +8,6 @@ import {
   getTentsRowNumberLeft,
 } from "@/games/tents/ui/board/board-geometry";
 import {
-  completedLineStateClassName,
   lineStateTimingClassName,
   violationMarkTimingClassName,
 } from "@/games/tents/ui/board/state-mark-timing";
@@ -61,8 +60,7 @@ export function TentsLineNumber({
   // 0 は最初からちょうどなので、解いている間に薄くするのは 1 以上の数字だけ。
   // 注目させる所があるときは、注目しない数字だけを薄くする。そろった薄さも残すと、どちらの薄さか見分けられない。
   const exact =
-    view.state === "exact" &&
-    (completed || (view.tentCount > 0 && attention === "none"));
+    view.state === "exact" && view.tentCount > 0 && attention === "none";
 
   return (
     <span
@@ -71,11 +69,13 @@ export function TentsLineNumber({
       data-violated={view.state === "over" || undefined}
       data-exact={exact || undefined}
       data-dimmed={attention === "dimmed" || undefined}
+      data-clear="vanish"
       className={cn(
         "group relative isolate flex select-none items-center justify-center leading-none",
         playPartStyles.given,
-        completed ? completedLineStateClassName : lineStateTimingClassName,
+        lineStateTimingClassName,
         attention === "dimmed" && "opacity-40",
+        completed && "opacity-0",
       )}
       style={{
         ...getPositionStyle({ size, axis, line }),

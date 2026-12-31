@@ -210,20 +210,9 @@ export const removalCountFlows: readonly TentsRemovalCountFlow[] = [
 /** 出題で見る前に答えを見せないよう、問題集のどの盤面（一辺6マス以上）とも重ならない一辺5マスにする。 */
 const goalRows = ["TA.AT", ".....", "AT..T", "..ATA", "....."] as const;
 
-/** 上の行から順に張る。 */
-const goalTentIndices = Array.from(goalRows.join("")).flatMap(
-  (notation, cellIndex) => (notation === "A" ? [cellIndex] : []),
-);
+export const goalFigure = parseTentsFigure(goalRows);
 
-export const goalTentCount = goalTentIndices.length;
-
-export function createGoalFigure(pitchedCount: number): TentsFigureState {
-  const pitchedTents = goalTentIndices.slice(0, pitchedCount);
-  const { board } = parseTentsFigure(goalRows);
-  return {
-    board,
-    placements: board.squares.map((_, cellIndex) =>
-      pitchedTents.includes(cellIndex) ? "tent" : null,
-    ),
-  };
-}
+export const goalStartFigure: TentsFigureState = {
+  board: goalFigure.board,
+  placements: goalFigure.placements.map(() => null),
+};

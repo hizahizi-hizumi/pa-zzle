@@ -23,7 +23,6 @@ export type TentsTouchableExample = {
   state: TentsFigureState;
   operation: TentsOperation | null;
   progress: GameProgress;
-  clearTentCount: number;
   completeClearAnimation: () => void;
   cycle: (cellIndex: number, direction: TentsCycleDirection) => void;
   place: (cellIndex: number, placement: TentsPlacement) => void;
@@ -48,12 +47,9 @@ export function useTouchableExample(
   const reportChange = useReportHowToPlayExampleChange();
 
   const [progress, setProgress] = useState<GameProgress>("playing");
-  const clearTentCount = state.board.squares.filter(
-    (square) => square === "tree",
-  ).length;
 
   // 例の目的の手を終えても、クリアの音は鳴らさない（GAME-007）。
-  useTentsSoundEffects(operation, "playing", 0);
+  useTentsSoundEffects(operation, "playing");
 
   const completeClearAnimation = useCallback(() => setProgress("result"), []);
 
@@ -84,7 +80,6 @@ export function useTouchableExample(
     state,
     operation,
     progress,
-    clearTentCount,
     completeClearAnimation,
     cycle(cellIndex, direction) {
       place(

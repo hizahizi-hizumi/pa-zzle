@@ -1,7 +1,6 @@
 import { isTentsSolved } from "@/games/tents/puzzle/rules";
 import {
-  createGoalFigure,
-  goalTentCount,
+  goalFigure,
   parseTentsFigure,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 
@@ -21,23 +20,10 @@ describe("parseTentsFigure", () => {
   });
 });
 
-describe("createGoalFigure", () => {
-  test("渡した数だけ、上の行から張ること", () => {
-    const { placements } = createGoalFigure(2);
+describe("goalFigure", () => {
+  test("本番の判定で解けた盤面であること", () => {
+    const solved = isTentsSolved(goalFigure.board, goalFigure.placements);
 
-    const tentCells = placements.flatMap((placement, cellIndex) =>
-      placement === "tent" ? [cellIndex] : [],
-    );
-
-    expect(tentCells).toEqual([1, 3]);
-  });
-
-  test("最後の1つを張ったときに、初めて解けること", () => {
-    const solved = Array.from({ length: goalTentCount + 1 }, (_, count) => {
-      const { board, placements } = createGoalFigure(count);
-      return isTentsSolved(board, placements);
-    });
-
-    expect(solved.indexOf(true)).toBe(goalTentCount);
+    expect(solved).toBe(true);
   });
 });

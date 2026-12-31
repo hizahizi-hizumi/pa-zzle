@@ -12,8 +12,6 @@ type TentsCellProps = {
   column: number;
   cellIndex: number;
   view: TentsCellView;
-  /** 完成したときに、組の木とテントを一緒に動かすまでの時間。 */
-  clearDelayMs?: number;
   completed: boolean;
   disabled: boolean;
   focusable: boolean;
@@ -33,7 +31,6 @@ export function TentsCell({
   column,
   cellIndex,
   view,
-  clearDelayMs,
   completed,
   disabled,
   focusable,
@@ -70,11 +67,7 @@ export function TentsCell({
       // 盤面の外の数字の列と行の分だけ、1つずらして置く。
       style={{ gridRow: row + 2, gridColumn: column + 2 }}
     >
-      <TentsCellFace
-        view={view}
-        clearDelayMs={clearDelayMs}
-        completed={completed}
-      />
+      <TentsCellFace view={view} completed={completed} />
       <span
         aria-hidden="true"
         data-press-mark=""

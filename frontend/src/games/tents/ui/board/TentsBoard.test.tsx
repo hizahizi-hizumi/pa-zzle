@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
-import { createTentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   parseTentsSolvedLayout,
   type TentsPlacement,
@@ -94,7 +93,7 @@ describe("TentsBoard", () => {
     });
 
     const answerCases = [
-      ["動きを減らさない設定では、枝を揺らす", false, "[data-tree-standing]"],
+      ["動きを減らさない設定では、木を寄せる", false, "[data-tree-standing]"],
       ["動きを減らす設定では、マスの色を変える", true, "[data-press-mark]"],
     ] as const;
 
@@ -117,50 +116,6 @@ describe("TentsBoard", () => {
         expect(onPressTree).toHaveBeenCalledOnce();
       },
     );
-  });
-
-  describe("置いた物を片付けた場合", () => {
-    const animate = vi.fn();
-
-    beforeEach(() => {
-      Element.prototype.animate = animate as unknown as Element["animate"];
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "animate");
-    });
-
-    /** 2行1列だけに置いた盤面。 */
-    function createPlacements(placement: TentsPlacement): TentsPlacement[] {
-      return solution.map((_, index) => (index === 3 ? placement : null));
-    }
-
-    const clearedCases = [
-      ["テントを外したときは、たたんで見せる", "tent", "grass", 1],
-      ["張らない印を消したときは、何もたたまない", "grass", null, 0],
-    ] as const;
-
-    test.each(clearedCases)("%s こと", (_, before, after, foldedCount) => {
-      const { rerender } = renderBoard({
-        board: createTentsBoardView(puzzleBoard, createPlacements(before)),
-      });
-
-      rerender(
-        createBoardElement({
-          board: createTentsBoardView(puzzleBoard, createPlacements(after)),
-          operation: createTentsOperation(
-            1,
-            createPlacements(before),
-            createPlacements(after),
-          ),
-        }),
-      );
-
-      const folded = animate.mock.contexts.filter((element) =>
-        (element as Element).matches("[data-folded]"),
-      );
-      expect(folded).toHaveLength(foldedCount);
-    });
   });
 
   test("外の数字を出さない盤面では、マスだけを描くこと", () => {
@@ -210,10 +165,7 @@ describe("TentsBoard", () => {
   });
 
   test("赤と数字の薄さを、操作の無い間は済んだ姿として、操作の後は待って出すこと", () => {
-    const settled = [
-      null,
-      { id: 1, type: "emptied", cellIndices: [] },
-    ] as const;
+    const settled = [null, { id: 1, type: "emptied" }] as const;
 
     const marks = settled.map((operation) => {
       renderBoard({ operation });
@@ -310,10 +262,10 @@ describe("TentsBoard", () => {
       expect(overlaid).toEqual([4]);
     });
 
-    test("木とテントの組を動かす目印を付けないこと", () => {
-      const pairedCells = getBoard().querySelectorAll("[data-clear-delay]");
+    test("組の面を敷かないこと", () => {
+      const panels = getBoard().querySelectorAll("[data-pair]");
 
-      expect(pairedCells).toHaveLength(0);
+      expect(panels).toHaveLength(0);
     });
   });
 
@@ -469,29 +421,24 @@ describe("TentsBoard", () => {
       );
     });
 
-    test("外の数字を、0 も含めて全部薄くする印を付けること", () => {
-      const exact = within(getBoard())
-        .getAllByRole("img")
-        .map((line) => line.hasAttribute("data-exact"));
+    test("どの組の木とテントの下にも、完成の演出で現れる面を敷くこと", () => {
+      const panels = Array.from(
+        getBoard().querySelectorAll<HTMLElement>("[data-pair]"),
+        ({ dataset }) => [dataset.pair, dataset.clear],
+      );
 
-      expect(exact).toEqual(Array(6).fill(true));
+      expect(panels).toEqual([
+        ["0-1", "appear"],
+        ["7-6", "appear"],
+      ]);
     });
 
-    test("木とテントの組ごとに、一緒に動かす目印を付けること", () => {
-      const delays = within(getBoard())
-        .getAllByRole("button")
-        .map((cell) =>
-          cell
-            .querySelector("[data-clear-delay]")
-            ?.getAttribute("data-clear-delay"),
-        );
+    test("外の数字を、完成の演出で消える物にすること", () => {
+      const clears = within(getBoard())
+        .getAllByRole("img")
+        .map((line) => line.dataset.clear);
 
-      const [firstTree, firstTent] = delays;
-      const [secondTent, secondTree] = delays.slice(6);
-      expect(firstTree).toBe(firstTent);
-      expect(secondTent).toBe(secondTree);
-      expect(firstTent).not.toBe(secondTent);
-      expect(delays.filter((delay) => delay !== undefined)).toHaveLength(4);
+      expect(clears).toEqual(Array(6).fill("vanish"));
     });
   });
 });

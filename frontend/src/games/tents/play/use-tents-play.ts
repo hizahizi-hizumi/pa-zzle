@@ -50,12 +50,10 @@ import {
   useGamePlay,
 } from "@/games/use-game-play";
 
-/** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
+/** 効果音を操作ごとに鳴らすため、`id` は操作ごとに増やす。 */
 export type TentsOperation = {
   id: number;
   type: "tent-pitched" | "grass-grown" | "emptied";
-  /** なぞりでは、1回の知らせで2つ以上のマスが変わることがある。 */
-  cellIndices: readonly number[];
 };
 
 export type TentsResult = TentsSessionResult & {
@@ -114,22 +112,16 @@ export function createTentsOperation(
   before: TentsPlacements,
   after: TentsPlacements,
 ): TentsOperation {
-  const changedCellIndices = after.flatMap((placement, cellIndex) =>
-    placement === before[cellIndex] ? [] : [cellIndex],
+  const changedPlacements = after.filter(
+    (placement, cellIndex) => placement !== before[cellIndex],
   );
-  function listChangedTo(placement: TentsPlacement) {
-    return changedCellIndices.filter(
-      (cellIndex) => after[cellIndex] === placement,
-    );
+  if (changedPlacements.includes("tent")) {
+    return { id, type: "tent-pitched" };
   }
-  const pitched = listChangedTo("tent");
-  if (pitched.length > 0) {
-    return { id, type: "tent-pitched", cellIndices: pitched };
-  }
-  const grown = listChangedTo("grass");
-  return grown.length > 0
-    ? { id, type: "grass-grown", cellIndices: grown }
-    : { id, type: "emptied", cellIndices: changedCellIndices };
+  return {
+    id,
+    type: changedPlacements.includes("grass") ? "grass-grown" : "emptied",
+  };
 }
 
 function createPlayState(

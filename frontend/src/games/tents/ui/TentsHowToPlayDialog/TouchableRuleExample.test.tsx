@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import {
   blockedTreeExample,
   countExamples,
@@ -18,9 +17,11 @@ import {
   unpairedTreeExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { TouchableRuleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableRuleExample";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),

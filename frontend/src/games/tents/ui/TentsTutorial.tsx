@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -37,8 +38,6 @@ import {
   tentsTutorialBoard,
 } from "@/games/tents/tutorial/tutorial";
 import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
-import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
-import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { tentsGameIdentity } from "@/games/tents/ui/tents-game-identity";
@@ -57,6 +56,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 type TentsTutorialProgress = TutorialProgress<
   TentsTutorialRuleId,
@@ -159,11 +159,7 @@ export function TentsTutorial({
     [earnedRuleIds, boardState],
   );
 
-  const stopClearSound = useTentsSoundEffects(
-    operation,
-    soundProgressByPhase[phase],
-    TENTS_TUTORIAL_TENT_COUNT,
-  );
+  useTentsSoundEffects(operation, soundProgressByPhase[phase]);
 
   // 張らない印にする途中で通るテントの違反では、一言を替えない。
   useEffect(() => {
@@ -407,10 +403,8 @@ export function TentsTutorial({
           blockSpace: "0.5rem",
         })}
       >
-        <TentsClearAnimation
+        <BoardClearAnimation
           active={phase === "solved"}
-          tentCount={TENTS_TUTORIAL_TENT_COUNT}
-          onSkip={stopClearSound}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -442,7 +436,7 @@ export function TentsTutorial({
               />
             )}
           </TutorialCrossFadeIntroScene>
-        </TentsClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -462,6 +456,7 @@ export function TentsTutorial({
       progressStepCount={TENTS_TUTORIAL_TENT_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       onRequestHint={

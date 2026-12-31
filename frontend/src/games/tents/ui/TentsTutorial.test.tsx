@@ -13,7 +13,6 @@ import {
   type TentsTutorialRuleId,
   tentsTutorial,
 } from "@/games/tents/tutorial/tutorial";
-import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import { TentsTutorial } from "@/games/tents/ui/TentsTutorial";
 import {
   completeTutorial,
@@ -22,9 +21,11 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
@@ -378,13 +379,7 @@ describe("TentsTutorial", () => {
 
       const finish = screen.queryByRole("button", { name: "レベル 3を遊ぶ" });
 
-      expect(listPlayedSounds()).toEqual([
-        "tent-pitched",
-        "clear-step",
-        "clear-step",
-        "clear-step",
-        "clear-chord",
-      ]);
+      expect(listPlayedSounds()).toEqual(["tent-pitched", "clear-chord"]);
       expect(hasText(completion.home.headline)).toBe(true);
       expect(finish).not.toBeNull();
     });

@@ -127,7 +127,6 @@ describe("useTentsPlay", () => {
 
       expect(operation).toMatchObject({
         type: "tent-pitched",
-        cellIndices: [groundCell],
       });
       expect(board.cells[groundCell]?.placement).toBe("tent");
     });
@@ -138,7 +137,6 @@ describe("useTentsPlay", () => {
 
       expect(operation).toMatchObject({
         type: "grass-grown",
-        cellIndices: [groundCell],
       });
     });
 
@@ -178,7 +176,6 @@ describe("useTentsPlay", () => {
       expect(listTopRow()).toEqual(grownRow);
       expect(operation).toMatchObject({
         type: "grass-grown",
-        cellIndices: [4],
       });
     });
 
@@ -189,7 +186,6 @@ describe("useTentsPlay", () => {
       expect(listTopRow()).toEqual(["grass", ...emptyRow.slice(1)]);
       expect(operation).toMatchObject({
         type: "emptied",
-        cellIndices: [2],
       });
     });
 
@@ -264,7 +260,6 @@ describe("useTentsPlay", () => {
     const pitched: TentsOperation = {
       id: 0,
       type: "tent-pitched",
-      cellIndices: [groundCell],
     };
     let result: HookResult;
 

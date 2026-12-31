@@ -1,9 +1,8 @@
 /**
  * テントと木の効果音（frontend/src/games/tents/assets/sounds/*.flac）を合成して書き出す。
  *
- * 素材は、布のテントと木の枝葉。テントは、布がぱっと張る音に、幕を広げ終える所の低い音を続ける。張らない印は葉が擦れる音、
- * 空き地に戻す音は布をたたむこもった擦れ、押しても何も置けない木は枝葉が揺れる音にする。クリアは、テントと組の木がふくらむときの、灯るような音（1本を高さを変えて鳴らす）と、
- * 弦をつま弾くド・ミ・ソの和音。
+ * 素材は、布のテントと木の枝葉。テントは、布がぱっと張る音に、張り切ったときの低い音を続ける。張らない印は葉が擦れる音、
+ * 空き地に戻す音は布をたたむこもった擦れ、押しても何も置けない木は枝葉が揺れる音にする。クリアは、弦をつま弾くド・ミ・ソの和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -43,7 +42,7 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
   {
     name: "tent-pitched",
     durationMs: 250,
-    // 幕を広げ終える所の低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
+    // 張り切ったときの低い音はスマートフォンのスピーカーではほとんど鳴らない。200Hz より上だけでも、空き地に戻す音より大きくする。
     loudnessDbfs: -34.2,
     layers: [
       {
@@ -60,7 +59,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
       {
         kind: "tone",
         frequencyHz: 164.81,
-        // 画面で幕を広げ終える時刻（`ui/board/animate-operation.ts` の `CLOTH_SPREAD_MS`）に合わせる。
         atMs: 165,
         attackMs: 2,
         decayMs: 18,
@@ -129,37 +127,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
       gain: 0.5 - order * 0.12,
       filters: [{ type: "bandpass", frequencyHz: 2300 + order * 300, q: 0.7 }],
     })),
-  },
-  {
-    name: "clear-step",
-    durationMs: 280,
-    loudnessDbfs: -35,
-    layers: [
-      {
-        kind: "noise",
-        seed: 41,
-        atMs: 0,
-        decayMs: 16,
-        gain: 0.12,
-        filters: [{ type: "bandpass", frequencyHz: 1300, q: 0.8 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 523.25,
-        atMs: 6,
-        attackMs: 14,
-        decayMs: 75,
-        gain: 0.4,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1046.5,
-        atMs: 6,
-        attackMs: 14,
-        decayMs: 40,
-        gain: 0.1,
-      },
-    ],
   },
   {
     name: "clear-chord",

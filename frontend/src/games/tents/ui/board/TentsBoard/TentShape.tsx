@@ -10,7 +10,7 @@ const DOOR_PATH = "M0 1L-6.8 16.5H6.8z";
 /** マスの中心を原点に、一辺 `CAMP_ICON_CELL_SPAN` のマスに描くテント。 */
 export function TentShape({ tone }: TentShapeProps) {
   return (
-    <g data-tent-cloth="" style={{ transformOrigin: "0px 16.5px" }}>
+    <>
       <path
         d="M-3.6-18.4L0-12.2L3.6-18.4"
         strokeWidth={2.4}
@@ -38,6 +38,6 @@ export function TentShape({ tone }: TentShapeProps) {
           className="fill-play-touch"
         />
       )}
-    </g>
+    </>
   );
 }

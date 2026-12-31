@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import { getFittedBoardStyle } from "@/games/fitted-board-style";
@@ -15,7 +16,6 @@ import type { TentsPlacement } from "@/games/tents/puzzle/board";
 import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
 import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
-import { TentsClearAnimation } from "@/games/tents/ui/board/clear/TentsClearAnimation";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
 import { TentsResultScreen } from "@/games/tents/ui/result/TentsResultScreen";
 import { TENTS_REMOVED_TENT_LABEL } from "@/games/tents/ui/score-vocabulary";
@@ -24,6 +24,7 @@ import {
   playTreeRustleSound,
   useTentsSoundEffects,
 } from "@/games/tents/ui/use-tents-sound-effects";
+import { cn } from "@/lib/utils";
 
 type TentsPlayProps = GamePlayScreenProps<TentsDifficulty, TentsResult> &
   RestartableGamePlayScreenProps &
@@ -65,16 +66,14 @@ export function TentsPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TentsPlayProps) {
-  const tentCount = board.cells.filter(
-    ({ square }) => square === "tree",
-  ).length;
   const cleared = progress !== "playing";
-  const stopClearSound = useTentsSoundEffects(operation, progress, tentCount);
+  useTentsSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={tentsGameIdentity}
       metrics={[
         {
@@ -105,18 +104,16 @@ export function TentsPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <div
-          style={getFittedBoardStyle(getTentsBoardLayout(board.size), {
-            maxWidth: "42rem",
-            blockSpace: "1.5rem",
-          })}
-        >
-          <TentsClearAnimation
-            active={progress === "clearing"}
-            tentCount={tentCount}
-            onSkip={stopClearSound}
-            onComplete={onClearAnimationComplete}
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
+          <div
+            style={getFittedBoardStyle(getTentsBoardLayout(board.size), {
+              maxWidth: "42rem",
+              blockSpace: "1.5rem",
+            })}
           >
             <TentsBoard
               board={board}
@@ -130,12 +127,23 @@ export function TentsPlay({
               onSweepEnd={onSweepEnd}
               onSweepCancel={onSweepCancel}
             />
-          </TentsClearAnimation>
-        </div>
-      </main>
-      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
-        <UndoButton disabled={!canUndo} onUndo={onUndo} />
-      </footer>
+          </div>
+        </main>
+        <footer
+          data-clear="vanish"
+          inert={cleared}
+          className={cn(
+            "flex shrink-0 justify-center pt-5.5 pb-play-controls",
+            cleared && "opacity-0",
+          )}
+        >
+          <UndoButton
+            // 消える途中で、押せないときの見た目へ替えない。
+            disabled={!canUndo && !cleared}
+            onUndo={onUndo}
+          />
+        </footer>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }

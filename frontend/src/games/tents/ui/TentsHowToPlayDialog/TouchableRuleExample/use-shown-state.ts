@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-
-import { STATE_MARK_DELAY_MS } from "@/games/tents/ui/board/state-mark-timing";
 import {
   hasTentsExampleDelayedMarkAppeared,
   isTentsExampleSolved,
@@ -9,6 +7,7 @@ import type {
   TentsFigureState,
   TentsHowToPlayExample,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /**
  * 盤面は赤と数字の薄さを出すときだけ `STATE_MARK_DELAY_MS` 待つので、
