@@ -3,10 +3,7 @@ import {
   type SolitaireCard,
 } from "@/games/solitaire/puzzle/card";
 import { formatSolitaireRank } from "@/games/solitaire/puzzle/card-text";
-import {
-  SOLITAIRE_BAND_MARK_ATTRIBUTE,
-  SOLITAIRE_CORNER_MARK_ATTRIBUTE,
-} from "@/games/solitaire/ui/board/board-attributes";
+import { SOLITAIRE_CORNER_MARK_ATTRIBUTE } from "@/games/solitaire/ui/board/board-attributes";
 import { SOLITAIRE_CARD_ASPECT_RATIO } from "@/games/solitaire/ui/board/board-geometry";
 import {
   getSolitaireCardLayout,
@@ -62,7 +59,7 @@ export function SolitaireCardFace({
           {rank}
         </span>
         {layout.bandMarkSize === null ? null : (
-          <span className="flex" {...{ [SOLITAIRE_BAND_MARK_ATTRIBUTE]: "" }}>
+          <span className="flex">
             <SolitaireSuitMark suit={suit} size={layout.bandMarkSize} />
           </span>
         )}

@@ -1,13 +1,15 @@
 import { renderHook } from "@testing-library/react";
-
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import type { SolitaireOperation } from "@/games/solitaire/play/use-solitaire-play";
 import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
-import { emptySolitaireFoundations } from "@/games/solitaire/puzzle/state";
+
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+import { REFUSAL_NUDGE_PEAK_MS } from "@/lib/motion";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -19,18 +21,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const stateBefore = {
-  columns: [],
-  stock: [],
-  waste: [],
-  foundations: emptySolitaireFoundations,
-};
-
 function moved(
   id: number,
   move: Extract<SolitaireOperation, { type: "moved" }>["move"],
 ): SolitaireOperation {
-  return { id, type: "moved", move, stateBefore, isClearingMove: false };
+  return { id, type: "moved", move };
 }
 
 function column(columnIndex: number) {
@@ -46,12 +41,10 @@ type SoundProps = {
 function listPlayedSounds(): {
   name: string | undefined;
   delayMs: number | undefined;
-  playbackRate: number | undefined;
 }[] {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
     delayMs: options?.delayMs,
-    playbackRate: options?.playbackRate,
   }));
 }
 
@@ -83,17 +76,22 @@ describe("useSolitaireSoundEffects", () => {
 
     const arrivals = [
       [
-        "1枚を列へ置くと、札が着いた所で置く音",
+        "1枚を列へ置くと、置く音",
         moved(1, {
           kind: "transfer",
           source: { pile: "waste" },
           destination: column(0),
           cardCount: 1,
         }),
-        [{ name: "card-placed", delayMs: 200, playbackRate: undefined }],
+        [
+          {
+            name: "card-placed",
+            delayMs: undefined,
+          },
+        ],
       ],
       [
-        "2枚以上を列へ動かすと、動き始めに擦れる層を重ねて、着いた所で置く音",
+        "2枚以上を列へ動かすと、置く音",
         moved(1, {
           kind: "transfer",
           source: column(0),
@@ -101,19 +99,26 @@ describe("useSolitaireSoundEffects", () => {
           cardCount: 3,
         }),
         [
-          { name: "cards-slid", delayMs: undefined, playbackRate: undefined },
-          { name: "card-placed", delayMs: 200, playbackRate: undefined },
+          {
+            name: "card-placed",
+            delayMs: undefined,
+          },
         ],
       ],
       [
-        "山札をめくると、めくり始めにめくる音",
+        "山札をめくると、めくる音",
         moved(1, { kind: "draw" }),
-        [{ name: "card-drawn", delayMs: undefined, playbackRate: undefined }],
+        [{ name: "card-drawn", delayMs: undefined }],
       ],
       [
-        "捨て札を山札へ戻すと、束が着いた所で戻す音",
+        "捨て札を山札へ戻すと、戻す音",
         moved(1, { kind: "recycle" }),
-        [{ name: "stock-recycled", delayMs: 200, playbackRate: undefined }],
+        [
+          {
+            name: "stock-recycled",
+            delayMs: undefined,
+          },
+        ],
       ],
     ] as const;
 
@@ -167,19 +172,21 @@ describe("useSolitaireSoundEffects", () => {
       });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "placement-rejected", delayMs: 128, playbackRate: undefined },
+        {
+          name: "placement-rejected",
+          delayMs: REFUSAL_NUDGE_PEAK_MS,
+        },
       ]);
     });
 
-    test("クリアすると、組札が照るたびに高さを上げて4回鳴らし、照らし終えた所で仕上げの音を鳴らすこと", () => {
+    test("クリアすると、盤が変わり始めるときに仕上げの音を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing", selectedSource: null });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "clear-chime", delayMs: 260, playbackRate: 1 },
-        { name: "clear-chime", delayMs: 400, playbackRate: 2 ** (2 / 12) },
-        { name: "clear-chime", delayMs: 540, playbackRate: 2 ** (4 / 12) },
-        { name: "clear-chime", delayMs: 680, playbackRate: 2 ** (6 / 12) },
-        { name: "clear-finish", delayMs: 980, playbackRate: undefined },
+        {
+          name: "clear-finish",
+          delayMs: CLEAR_LEAD_MS,
+        },
       ]);
     });
   });
@@ -189,7 +196,7 @@ describe("useSolitaireSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("札を置く音を、着くのを待たずに鳴らすこと", () => {
+    test("札を置く音を鳴らすこと", () => {
       rerender({
         operation: moved(1, {
           kind: "transfer",
@@ -202,7 +209,7 @@ describe("useSolitaireSoundEffects", () => {
       });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "card-placed", delayMs: 0, playbackRate: undefined },
+        { name: "card-placed", delayMs: undefined },
       ]);
     });
 
@@ -214,7 +221,7 @@ describe("useSolitaireSoundEffects", () => {
       });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "placement-rejected", delayMs: 0, playbackRate: undefined },
+        { name: "placement-rejected", delayMs: 0 },
       ]);
     });
 
@@ -222,7 +229,7 @@ describe("useSolitaireSoundEffects", () => {
       rerender({ operation: null, progress: "clearing", selectedSource: null });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "clear-finish", delayMs: undefined, playbackRate: undefined },
+        { name: "clear-finish", delayMs: undefined },
       ]);
     });
   });

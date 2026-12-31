@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -21,6 +22,7 @@ import { SolitaireUndoBar } from "@/games/solitaire/ui/SolitaireUndoBar";
 import { SOLITAIRE_RETRACTED_MOVE_LABEL } from "@/games/solitaire/ui/score-vocabulary";
 import { solitaireGameIdentity } from "@/games/solitaire/ui/solitaire-game-identity";
 import { useSolitaireSoundEffects } from "@/games/solitaire/ui/use-solitaire-sound-effects";
+import { cn } from "@/lib/utils";
 
 type SolitairePlayProps = GamePlayScreenProps<
   SolitaireDifficulty,
@@ -33,7 +35,6 @@ type SolitairePlayProps = GamePlayScreenProps<
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
     isStuck: boolean;
-    becameStuckByLastMove: boolean;
     onSelectPile: (pile: SolitairePile) => void;
   };
 
@@ -48,7 +49,6 @@ export function SolitairePlay({
   selectedSource,
   operation,
   isStuck,
-  becameStuckByLastMove,
   onSelectPile,
   canUndo,
   onUndo,
@@ -63,14 +63,13 @@ export function SolitairePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: SolitairePlayProps) {
-  const [cardsMoving, setCardsMoving] = useState(false);
   const [stockPreviewVisible, setStockPreviewVisible] = useState(false);
   useSolitaireSoundEffects(operation, progress, selectedSource);
-  const showStuckNotice = isStuck && !(cardsMoving && becameStuckByLastMove);
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={solitaireGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
@@ -103,28 +102,37 @@ export function SolitairePlay({
         />
       )}
     >
-      {/* 盤面は寸法を自分で測って札の大きさを決めるので、余白は盤面の側で取る。 */}
-      {/* 低い画面では、札の大きさと、長い列で札をずらす幅が高さで決まるので、上下の余白を詰める。持ち上げた札の影が切れないよう、下の余白は操作の段に重ねる。 */}
-      <main className="flex min-h-0 flex-1 flex-col -mb-4 overflow-hidden pt-2 pb-4 [@media(max-aspect-ratio:1/2)]:mb-0 [@media(max-aspect-ratio:1/2)]:pt-3.5">
-        <SolitaireBoard
-          state={state}
-          selectedSource={selectedSource}
-          operation={operation}
-          interactionDisabled={progress !== "playing"}
-          onSelectPile={onSelectPile}
-          stockPreview={{
-            visible: stockPreviewVisible,
-            onToggle: () => setStockPreviewVisible((visible) => !visible),
-          }}
-          onCardMotionActivityChange={setCardsMoving}
-          onClearAnimationComplete={onClearAnimationComplete}
-        />
-      </main>
-      <footer className="shrink-0 px-2 pb-3 max-sm:pb-play-controls">
-        <SolitaireUndoBar notice={showStuckNotice && <SolitaireStuckNotice />}>
-          <UndoButton disabled={!canUndo} onUndo={onUndo} />
-        </SolitaireUndoBar>
-      </footer>
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        {/* 盤面は寸法を自分で測って札の大きさを決めるので、余白は盤面の側で取る。 */}
+        {/* 低い画面では、札の大きさと、長い列で札をずらす幅が高さで決まるので、上下の余白を詰める。持ち上げた札の影が切れないよう、下の余白は操作の段に重ねる。 */}
+        <main className="flex min-h-0 flex-1 flex-col -mb-4 overflow-hidden pt-2 pb-4 [@media(max-aspect-ratio:1/2)]:mb-0 [@media(max-aspect-ratio:1/2)]:pt-3.5">
+          <SolitaireBoard
+            state={state}
+            selectedSource={selectedSource}
+            operation={operation}
+            interactionDisabled={progress !== "playing"}
+            onSelectPile={onSelectPile}
+            stockPreview={{
+              visible: stockPreviewVisible,
+              onToggle: () => setStockPreviewVisible((visible) => !visible),
+            }}
+          />
+        </main>
+        <footer
+          data-clear="vanish"
+          className={cn(
+            "shrink-0 px-2 pb-3 max-sm:pb-play-controls",
+            progress !== "playing" && "opacity-0",
+          )}
+        >
+          <SolitaireUndoBar notice={isStuck && <SolitaireStuckNotice />}>
+            <UndoButton disabled={!canUndo} onUndo={onUndo} />
+          </SolitaireUndoBar>
+        </footer>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }

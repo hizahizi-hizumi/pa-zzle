@@ -74,23 +74,17 @@ export type SolitaireOperation =
       id: number;
       type: "moved";
       move: SolitaireMove;
-      stateBefore: SolitaireState;
-      isClearingMove: boolean;
     };
 
 export function createSolitaireOperation(
   id: number,
   selection: SolitairePileSelection,
-  stateBefore: SolitaireState,
-  isClearingMove: boolean,
 ): SolitaireOperation {
   return selection.type === "move"
     ? {
         id,
         type: "moved",
         move: selection.move,
-        stateBefore,
-        isClearingMove,
       }
     : { id, ...selection };
 }
@@ -134,7 +128,6 @@ export type SolitairePlay = GamePlay<
     selectedSource: SolitaireSource | null;
     operation: SolitaireOperation | null;
     isStuck: boolean;
-    becameStuckByLastMove: boolean;
     selectPile: (pile: SolitairePile) => void;
   };
 
@@ -221,12 +214,7 @@ function selectPileInPlay(
       current.selectedSource,
       selection,
     ),
-    operation: createSolitaireOperation(
-      operationId,
-      selection,
-      session.puzzleState,
-      nextSession.status === "cleared",
-    ),
+    operation: createSolitaireOperation(operationId, selection),
   };
 }
 
@@ -322,11 +310,6 @@ export function useSolitairePlay(
   const { puzzleState } = session;
   const isStuck =
     session.status === "playing" && findProgress(puzzleState) === "unreachable";
-  const { operation } = play;
-  const becameStuckByLastMove =
-    isStuck &&
-    operation?.type === "moved" &&
-    findProgress(operation.stateBefore) !== "unreachable";
 
   return {
     ...gamePlay,
@@ -334,9 +317,8 @@ export function useSolitairePlay(
     moveCount: session.moveCount,
     retractedMoveCount: session.retractedMoveCount,
     selectedSource: play.selectedSource,
-    operation,
+    operation: play.operation,
     isStuck,
-    becameStuckByLastMove,
     canUndo: canUndoSolitaireSession(session),
     canRestart: canRestartSolitaireSession(session),
     selectPile,

@@ -14,7 +14,6 @@ import {
   listSolitairePoolEntries,
   restoreSolitairePoolEntry,
 } from "@/games/solitaire/problem/problem-pool";
-import { applySolitaireMove } from "@/games/solitaire/puzzle/rules";
 import { createSolitaireInitialState } from "@/games/solitaire/puzzle/state";
 import { SolitairePlay } from "@/games/solitaire/ui/SolitairePlay";
 
@@ -68,7 +67,6 @@ function createProps(overrides: Partial<SolitairePlayProps> = {}) {
     selectedSource: null,
     operation: null,
     isStuck: false,
-    becameStuckByLastMove: false,
     onSelectPile: vi.fn(),
     canUndo: true,
     onUndo: vi.fn(),
@@ -194,93 +192,6 @@ describe("SolitairePlay", () => {
     });
   });
 
-  describe("山札をめくる札が動いている間に、どの手順でも組札を増やせなくなった場合", () => {
-    const before = createSolitaireInitialState(problem.columns, problem.stock);
-    const draw = { kind: "draw" } as const;
-    const moved = {
-      state: applySolitaireMove(before, draw)!,
-      operation: {
-        id: 1,
-        type: "moved",
-        move: draw,
-        stateBefore: before,
-        isClearingMove: false,
-      },
-      isStuck: true,
-    } as const;
-
-    beforeEach(() => {
-      window.ResizeObserver = vi.fn(function ResizeObserver(
-        callback: ResizeObserverCallback,
-      ) {
-        return {
-          observe() {
-            callback(
-              [
-                {
-                  contentRect: { width: 320, height: 900 },
-                } as ResizeObserverEntry,
-              ],
-              this as unknown as ResizeObserver,
-            );
-          },
-          unobserve() {},
-          disconnect() {},
-        };
-      }) as unknown as typeof ResizeObserver;
-      Object.defineProperty(HTMLElement.prototype, "animate", {
-        configurable: true,
-        value() {
-          return {
-            finished: new Promise<void>(() => undefined),
-            finish() {},
-            cancel() {},
-          } as unknown as Animation;
-        },
-      });
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: false })),
-      );
-    });
-
-    function renderMove(becameStuckByLastMove: boolean) {
-      const props = createProps({ progress: "playing", result: null });
-      const { rerender } = render(<SolitairePlay {...props} />);
-      rerender(
-        <SolitairePlay
-          {...props}
-          {...moved}
-          becameStuckByLastMove={becameStuckByLastMove}
-        />,
-      );
-    }
-
-    describe("その手で知らせ始める場合", () => {
-      beforeEach(() => {
-        renderMove(true);
-      });
-
-      test("札が着くまで知らせを出さないこと", () => {
-        const notice = screen.queryByRole("status");
-
-        expect(notice).toBeNull();
-      });
-    });
-
-    describe("前の手から知らせている場合", () => {
-      beforeEach(() => {
-        renderMove(false);
-      });
-
-      test("知らせを出したままにすること", () => {
-        const notice = screen.getByRole("status");
-
-        expect(notice.textContent).toBe("組札へ運べない");
-      });
-    });
-  });
-
   describe("完成演出中の場合", () => {
     let props: SolitairePlayProps;
 
@@ -295,6 +206,10 @@ describe("SolitairePlay", () => {
 
       expect(columns).toHaveLength(7);
       expect(resultScreen).toBeNull();
+    });
+
+    test("完成した姿を見せ終えると、演出の完了を知らせること", () => {
+      expect(props.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
 
     test("盤面の山を押しても知らせないこと", () => {

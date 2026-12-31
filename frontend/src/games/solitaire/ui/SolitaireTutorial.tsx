@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -50,7 +51,6 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { prefersReducedMotion } from "@/lib/motion";
 
 type SolitaireTutorialProps = {
   open: boolean;
@@ -73,13 +73,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<SolitaireTutorialProgress["phase"], GameProgress>;
 
-function canAnimateCards(): boolean {
-  return (
-    typeof HTMLElement.prototype.animate === "function" &&
-    !prefersReducedMotion()
-  );
-}
-
 function createOperation(
   next: SolitaireTutorialProgress,
   id: number,
@@ -87,12 +80,7 @@ function createOperation(
   const { lastPress } = next.boardState;
   return lastPress === null
     ? null
-    : createSolitaireOperation(
-        id,
-        lastPress.selection,
-        lastPress.stateBefore,
-        next.phase === "solved",
-      );
+    : createSolitaireOperation(id, lastPress.selection);
 }
 
 function getMarkBox(
@@ -184,11 +172,6 @@ export function SolitaireTutorial({
   const [operation, setOperation] = useState<SolitaireOperation | null>(null);
   const [cardsMoving, setCardsMoving] = useState(false);
   const [stockPreviewVisible, setStockPreviewVisible] = useState(false);
-  const [progressBeforeMove, setProgressBeforeMove] =
-    useState<SolitaireTutorialProgress | null>(null);
-  // 手を打ってから、その手の札が動き始めるまでの間か。盤面は、前の操作の動き（移した札や、当てて戻した札）の後始末でも
-  // 動き終えたと知らせるので、打った手の札が動き始める前に届いた知らせでは、留めた一言と進み具合を戻さない。
-  const awaitingCardMotionRef = useRef(false);
   const [hint, setHint] = useState<{
     move: SolitaireMove;
     requestedProgress: SolitaireTutorialProgress;
@@ -211,10 +194,6 @@ export function SolitaireTutorial({
   const recallId = recall?.progress === progress ? recall.id : null;
   const offStepPile =
     guiding && offStep?.progress === progress ? offStep.pile : null;
-  const shownProgress = progressBeforeMove ?? progress;
-  const guidedMoveShowing =
-    progressBeforeMove !== null &&
-    getTutorialSituation(solitaireTutorial, progressBeforeMove).step !== null;
   const mark =
     !solving || cardsMoving
       ? null
@@ -244,15 +223,6 @@ export function SolitaireTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  const handleCardMotionActivityChange = useCallback((active: boolean) => {
-    setCardsMoving(active);
-    if (active) {
-      awaitingCardMotionRef.current = false;
-    } else if (!awaitingCardMotionRef.current) {
-      setProgressBeforeMove(null);
-    }
-  }, []);
-
   function handleIntroEnd(): void {
     setProgress(finishTutorialIntro);
   }
@@ -276,21 +246,13 @@ export function SolitaireTutorial({
     ) {
       setHint(null);
     }
-    const moved = next.boardState.lastPress?.selection.type === "move";
-    if (moved && canAnimateCards()) {
-      // 成立した手の移動中に、前の違反と矛盾する表示を残さない。
-      setProgressBeforeMove((held) => held ?? { ...progress, violated: false });
-      awaitingCardMotionRef.current = true;
-    }
     setOperation(createOperation(next, nextOperationIdRef.current++));
   }
 
   function reset(): void {
-    awaitingCardMotionRef.current = false;
     setStockPreviewVisible(false);
     setHint(null);
     setOffStep(null);
-    setProgressBeforeMove(null);
     setRecall(null);
     setOperation(null);
     setProgress(startTutorial(solitaireTutorial));
@@ -341,9 +303,6 @@ export function SolitaireTutorial({
   }
 
   function getMessage(): TutorialMessage {
-    if (progressBeforeMove !== null) {
-      return describeProgress(progressBeforeMove, false);
-    }
     if (offStepPile !== null && situation.step !== null) {
       return describeSolitaireTutorialOffStep(
         situation.step,
@@ -355,11 +314,11 @@ export function SolitaireTutorial({
   }
 
   const progressRatio =
-    shownProgress.phase === "solved" || shownProgress.phase === "completed"
+    progress.phase === "solved" || progress.phase === "completed"
       ? 1
       : getSolitaireTutorialProgressRatio(
-          shownProgress.stepIndex,
-          shownProgress.boardState,
+          progress.stepIndex,
+          progress.boardState,
         );
 
   function renderBoard({
@@ -368,43 +327,45 @@ export function SolitaireTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <TutorialCrossFadeIntroScene
-        scene={scene}
-        playing={playing}
-        onSceneEnd={onSceneEnd}
+      <BoardClearAnimation
+        active={progress.phase === "solved"}
+        onComplete={handleClearAnimationComplete}
       >
-        {(showsGoal) => (
-          <div className="size-full pt-2">
-            <SolitaireBoard
-              state={showsGoal ? goalState : boardState.state}
-              selectedSource={showsGoal ? null : boardState.selectedSource}
-              operation={showsGoal ? null : operation}
-              interactionDisabled={showsGoal || !solving || guidedMoveShowing}
-              onSelectPile={handleSelectPile}
-              stockPreview={
-                solving
-                  ? {
-                      visible: stockPreviewVisible,
-                      onToggle: () =>
-                        setStockPreviewVisible((visible) => !visible),
-                    }
-                  : undefined
-              }
-              onCardMotionActivityChange={
-                showsGoal ? undefined : handleCardMotionActivityChange
-              }
-              onClearAnimationComplete={
-                showsGoal ? undefined : handleClearAnimationComplete
-              }
-              renderOverlay={(geometry) =>
-                showsGoal || mark === null
-                  ? null
-                  : renderMark(geometry, boardState.state, mark, recallId)
-              }
-            />
-          </div>
-        )}
-      </TutorialCrossFadeIntroScene>
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={playing}
+          onSceneEnd={onSceneEnd}
+        >
+          {(showsGoal) => (
+            <div className="size-full pt-2">
+              <SolitaireBoard
+                state={showsGoal ? goalState : boardState.state}
+                selectedSource={showsGoal ? null : boardState.selectedSource}
+                operation={showsGoal ? null : operation}
+                interactionDisabled={showsGoal || !solving}
+                onSelectPile={handleSelectPile}
+                stockPreview={
+                  solving
+                    ? {
+                        visible: stockPreviewVisible,
+                        onToggle: () =>
+                          setStockPreviewVisible((visible) => !visible),
+                      }
+                    : undefined
+                }
+                onCardMotionActivityChange={
+                  showsGoal ? undefined : setCardsMoving
+                }
+                renderOverlay={(geometry) =>
+                  showsGoal || mark === null
+                    ? null
+                    : renderMark(geometry, boardState.state, mark, recallId)
+                }
+              />
+            </div>
+          )}
+        </TutorialCrossFadeIntroScene>
+      </BoardClearAnimation>
     );
   }
 
@@ -415,11 +376,12 @@ export function SolitaireTutorial({
       intro={solitaireTutorial.intro}
       recap={solitaireTutorial.rules.map((rule) => rule.label)}
       message={getMessage()}
-      phase={shownProgress.phase}
+      phase={progress.phase}
       progress={progressRatio}
       progressStepCount={SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
@@ -427,9 +389,7 @@ export function SolitaireTutorial({
       )}
       renderPhrase={(phrase) => <SolitaireCardText text={phrase} />}
       onRequestHint={
-        solving && !guiding && !guidedMoveShowing && !hintShown
-          ? handleRequestHint
-          : null
+        solving && !guiding && !hintShown ? handleRequestHint : null
       }
       onClose={handleClose}
     />

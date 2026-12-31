@@ -39,7 +39,6 @@ type HowToPlayBoardProps = {
   landingPreview?: SolitaireLandingPreview | null;
   groundPadding?: "regular" | "compact";
   groundWidth?: number | null;
-  onClearAnimationComplete?: () => void;
 };
 
 export type SolitaireLandingPreview = {
@@ -235,7 +234,6 @@ export function HowToPlayBoard({
   landingPreview = null,
   groundPadding = "regular",
   groundWidth = null,
-  onClearAnimationComplete,
 }: HowToPlayBoardProps) {
   return (
     <div
@@ -262,7 +260,6 @@ export function HowToPlayBoard({
         interactionDisabled={onSelectPile === undefined}
         onSelectPile={onSelectPile ?? ignorePileSelection}
         stockPreview={stockPreview}
-        onClearAnimationComplete={onClearAnimationComplete}
         fixedSize={{
           layout,
           cardWidth,

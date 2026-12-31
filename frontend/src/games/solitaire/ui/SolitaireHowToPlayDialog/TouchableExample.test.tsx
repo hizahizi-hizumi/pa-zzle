@@ -31,6 +31,7 @@ import {
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -218,7 +219,6 @@ describe("列に重ねる例の場合", () => {
 
     expect(getPile(/^列3、/).getAttribute("aria-label")).toBe("列3、♦Q ♠8 ♥7");
     expect(screen.getByText("列3: 置けた")).toBeTruthy();
-    expect(animated.length).toBeGreaterThan(0);
     expect(listPlayedSounds()).toEqual(["card-placed"]);
     expect(readHintedPiles()).toEqual([]);
     expect(isResetEnabled()).toBe(true);
@@ -262,14 +262,14 @@ describe("空いた列の対の場合", () => {
     expect(hinted).toEqual(["column"]);
   });
 
-  test("置ける例の空いた列を押すと、並びを動かして置けたと言い、並びの音を重ね、手がかりを消すこと", () => {
+  test("置ける例の空いた列を押すと、並びを動かして置けたと言い、手がかりを消すこと", () => {
     fireEvent.click(getPairPile(/^列2、空/, 0));
 
     expect(getPairPile(/^列2、/, 0).getAttribute("aria-label")).toBe(
       "列2、♥K ♠Q",
     );
     expect(readShownCaptions()).toEqual(["置けた", "置けない"]);
-    expect(listPlayedSounds()).toEqual(["cards-slid", "card-placed"]);
+    expect(listPlayedSounds()).toEqual(["card-placed"]);
     expect(readHintedPiles()).toEqual([]);
   });
 
@@ -300,7 +300,7 @@ describe("何も選ばずに空いた列を押す例の場合", () => {
     );
   });
 
-  test("空いた列を押すと、本番と同じく列を揺らし、置けない音を鳴らすこと", () => {
+  test("空いた列を押すと、本番と同じく列を寄せ、置けない音を鳴らすこと", () => {
     fireEvent.click(getPile(/^列2、空/));
     const emptyColumn = getPile(/^列2、空/);
     const sounds = listPlayedSounds();

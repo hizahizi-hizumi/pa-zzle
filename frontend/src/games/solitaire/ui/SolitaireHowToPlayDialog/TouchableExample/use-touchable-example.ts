@@ -45,7 +45,7 @@ export function useTouchableExample(
     );
     operationIdRef.current += 1;
     const id = operationIdRef.current;
-    setOperation(createSolitaireOperation(id, selection, board.state, false));
+    setOperation(createSolitaireOperation(id, selection));
     setBoard(next);
     reportChange(stockPreviewVisible || hasExampleBoardChanged(next, example));
   }

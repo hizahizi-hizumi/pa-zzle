@@ -170,7 +170,7 @@ export function getSolitairePileSlotIndex(
       );
 }
 
-export type SolitaireCardPosition = { left: number; top: number };
+type SolitaireCardPosition = { left: number; top: number };
 
 export function getSolitaireColumnCardPosition(
   geometry: SolitaireBoardGeometry,

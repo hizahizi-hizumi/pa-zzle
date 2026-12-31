@@ -20,6 +20,7 @@ import {
 import type { SolitaireSource } from "@/games/solitaire/puzzle/rules";
 import {
   getSolitaireFoundationTop,
+  isSolitaireCleared,
   type SolitaireState,
 } from "@/games/solitaire/puzzle/state";
 import { SOLITAIRE_UNDERLAY_ATTRIBUTE } from "@/games/solitaire/ui/board/board-attributes";
@@ -75,7 +76,6 @@ type SolitaireBoardProps = {
   onSelectPile: (pile: SolitairePile) => void;
   stockPreview?: SolitaireStockPreviewControl;
   onCardMotionActivityChange?: (active: boolean) => void;
-  onClearAnimationComplete?: () => void;
   fixedSize?: SolitaireFixedBoardSize;
   renderOverlay?: (geometry: SolitaireBoardGeometry) => ReactNode;
   edgelessPile?: SolitairePile | null;
@@ -149,7 +149,6 @@ export function SolitaireBoard({
   onSelectPile,
   stockPreview,
   onCardMotionActivityChange,
-  onClearAnimationComplete,
   fixedSize,
   renderOverlay,
   edgelessPile = null,
@@ -163,28 +162,23 @@ export function SolitaireBoard({
   const heldCardsUnderlayRef = useRef<HTMLSpanElement>(null);
   const { getTapHandlers } = useTouchTap();
 
-  function isStockPreviewShown(target: SolitaireState): boolean {
-    return stockPreview?.visible === true && hasStockCards(target);
-  }
-  const stockPreviewShown = isStockPreviewShown(state);
+  const stockPreviewShown =
+    stockPreview?.visible === true && hasStockCards(state);
   const stockPreviewLayout = getSolitaireStockPreviewLayout(
     getSolitaireBoardGeometry({ ...size, columnLengths: [] }).contentWidth,
   );
-
-  function getGeometry(target: SolitaireState) {
-    return fixedSize === undefined
+  const geometry =
+    fixedSize === undefined
       ? getSolitaireBoardGeometry({
           ...size,
-          columnLengths: target.columns.map((column) => column.length),
+          columnLengths: state.columns.map((column) => column.length),
           reservedBottomHeight:
             SOLITAIRE_GROUP_GAP_PX +
-            (isStockPreviewShown(target)
+            (stockPreviewShown
               ? stockPreviewLayout.height + SOLITAIRE_GROUP_GAP_PX
               : 0),
         })
       : getSolitaireFixedBoardGeometry(fixedSize);
-  }
-  const geometry = getGeometry(state);
   const { cardWidth, cardHeight } = geometry;
   const contentLeft =
     fixedSize === undefined
@@ -196,14 +190,14 @@ export function SolitaireBoard({
     selectedSource,
     operation,
     geometry,
-    getGeometry,
     getCardElement: (key) => cardElements.current.get(key),
     getPileElement: (pile) => pileRefs.current.get(getPileKey(pile)),
     getHeldCardsUnderlayElement: () =>
       heldCardsUnderlayRef.current ?? undefined,
     onCardMotionActivityChange,
-    onClearAnimationComplete,
   });
+
+  const cleared = isSolitaireCleared(state);
 
   function registerCard(key: SolitaireCardMotionKey) {
     return (element: HTMLElement | null) => {
@@ -235,8 +229,11 @@ export function SolitaireBoard({
       "aria-label": label,
       "aria-pressed": pile.pile === "stock" ? undefined : selected,
       disabled: interactionDisabled,
-      className:
+      "data-clear": pile.pile === "foundation" ? undefined : "vanish",
+      className: cn(
         "absolute cursor-pointer touch-manipulation select-none outline-none disabled:cursor-default focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        cleared && pile.pile !== "foundation" && "opacity-0",
+      ),
       ...getTapHandlers(() => onSelectPile(pile)),
     };
   }
@@ -478,7 +475,11 @@ export function SolitaireBoard({
       >
         {stockPreview && (
           <div
-            className="absolute top-0 flex items-center justify-center"
+            data-clear="vanish"
+            className={cn(
+              "absolute top-0 flex items-center justify-center",
+              cleared && "opacity-0",
+            )}
             style={{
               left: getSolitaireSlotLeft(
                 geometry,

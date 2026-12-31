@@ -214,7 +214,6 @@ describe("useSolitairePlay", () => {
       expect(moveCount).toBe(2);
       expect(operation).toMatchObject({
         type: "moved",
-        isClearingMove: false,
       });
     });
   });
@@ -270,20 +269,13 @@ describe("useSolitairePlay", () => {
 
     test("組札へ置くとクリアして完成演出の段へ進み、問題集の作業の量で取り消した手の無い結果を作ること", () => {
       act(() => result.current.selectPile(anyFoundation));
-      const {
-        status,
-        progress,
-        isStuck,
-        operation,
-        result: playResult,
-      } = result.current;
+      const { status, progress, isStuck, result: playResult } = result.current;
 
       expect({ status, progress, isStuck }).toEqual({
         status: "cleared",
         progress: "clearing",
         isStuck: false,
       });
-      expect(operation).toMatchObject({ isClearingMove: true });
       expect(playResult).toMatchObject({
         retractedMoveCount: 0,
         workload: pooled.workload,
@@ -402,16 +394,6 @@ describe("useSolitairePlay", () => {
 
       expect(isStuck).toBe(true);
     });
-
-    test("続けて手を打つと、知らせを出したまま、直前の手で知らせ始めたとは返さないこと", () => {
-      act(() => result.current.selectPile({ pile: "stock" }));
-      const { isStuck, becameStuckByLastMove } = result.current;
-
-      expect({ isStuck, becameStuckByLastMove }).toEqual({
-        isStuck: true,
-        becameStuckByLastMove: false,
-      });
-    });
   });
 
   describe("組札を増やせなくなる手の置き元を選んだ盤面の場合", () => {
@@ -424,14 +406,11 @@ describe("useSolitairePlay", () => {
       progressOverride.value = "unreachable";
     });
 
-    test("手を打つと知らせを出し、直前の手で知らせ始めたと返すこと", () => {
+    test("手を打つと知らせを出すこと", () => {
       act(() => result.current.selectPile(anyFoundation));
-      const { isStuck, becameStuckByLastMove } = result.current;
+      const { isStuck } = result.current;
 
-      expect({ isStuck, becameStuckByLastMove }).toEqual({
-        isStuck: true,
-        becameStuckByLastMove: true,
-      });
+      expect(isStuck).toBe(true);
     });
   });
 });

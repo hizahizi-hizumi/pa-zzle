@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { REDUCED_MOTION_CLEAR_HOLD_MS } from "@/games/play-motion";
 import type { SolitaireSuit } from "@/games/solitaire/puzzle/card";
 import { solitaireSuitSymbols } from "@/games/solitaire/puzzle/card-text";
 import type { SolitairePile } from "@/games/solitaire/puzzle/pile-selection";
@@ -21,7 +22,6 @@ import {
   type SolitaireTutorialRuleId,
   solitaireTutorial,
 } from "@/games/solitaire/tutorial/tutorial";
-import { SOLITAIRE_CLEAR_HOLD_MS } from "@/games/solitaire/ui/board/board-motion-timing";
 import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import {
   completeTutorial,
@@ -33,6 +33,7 @@ import {
 } from "@/games/tutorial";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -518,7 +519,7 @@ describe("SolitaireTutorial", () => {
     test("最後の1手を打つと、完成の演出を終えてから、完成を伝えること", () => {
       fireEvent.click(getPile(getPileNamePattern(lastPress.pile)));
       act(() => {
-        vi.advanceTimersByTime(SOLITAIRE_CLEAR_HOLD_MS);
+        vi.advanceTimersByTime(REDUCED_MOTION_CLEAR_HOLD_MS);
       });
 
       const headline = queryShownText(completion.home.headline);
@@ -587,136 +588,6 @@ describe("SolitaireTutorial", () => {
       );
 
       expect(onClose).toHaveBeenCalledOnce();
-    });
-  });
-
-  describe("札を動かして見せる環境の場合", () => {
-    let unfinished: (() => void)[];
-
-    async function finishCardMotions(): Promise<void> {
-      await act(async () => {
-        for (const finish of unfinished.splice(0)) {
-          finish();
-        }
-        for (let turn = 0; turn < 5; turn += 1) {
-          await Promise.resolve();
-        }
-      });
-    }
-
-    function getHeadline(): string {
-      return getScreen().querySelector("[aria-live]")?.textContent ?? "";
-    }
-
-    beforeEach(() => {
-      unfinished = [];
-      window.ResizeObserver = vi.fn(function ResizeObserver(
-        callback: ResizeObserverCallback,
-      ) {
-        return {
-          observe() {
-            callback(
-              [
-                {
-                  contentRect: { width: 390, height: 560 },
-                } as ResizeObserverEntry,
-              ],
-              this as unknown as ResizeObserver,
-            );
-          },
-          unobserve() {},
-          disconnect() {},
-        };
-      }) as unknown as typeof ResizeObserver;
-      Object.defineProperty(HTMLElement.prototype, "animate", {
-        configurable: true,
-        value() {
-          const { promise: finished, resolve: finish } =
-            Promise.withResolvers<void>();
-          unfinished.push(finish);
-          return { finished, finish, cancel() {} } as unknown as Animation;
-        },
-      });
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(HTMLElement.prototype, "animate");
-      Reflect.deleteProperty(window, "ResizeObserver");
-    });
-
-    describe("山札を戻す手順の場合", () => {
-      const returnStockProgress = progressAfterMarkedSteps(6);
-      let progressBefore: string | null;
-
-      beforeEach(() => {
-        renderTutorial(returnStockProgress);
-        progressBefore = getProgressValue();
-      });
-
-      test("山札を押すと、札が動いている間は、山札を戻す手順の一言と進み具合を留めること", () => {
-        fireEvent.click(getPile(/^山札、/));
-
-        const headline = getHeadline();
-
-        expect(headline).toContain(steps[6]!.message.headline);
-        expect(getProgressValue()).toBe(progressBefore);
-      });
-
-      test("山札を押すと、札が動き終えたら、次の手順の一言にすること", async () => {
-        fireEvent.click(getPile(/^山札、/));
-        await finishCardMotions();
-
-        const headline = getHeadline();
-
-        expect(headline).toContain(steps[7]!.message.headline);
-      });
-    });
-
-    describe("読みの手順で、列3 の Q♦ を選んだ場合", () => {
-      beforeEach(() => {
-        renderTutorial(readingSelectedProgress);
-      });
-
-      test("組札へ運ぶと、札が動いている間は、読みの手順の一言を留め、ヒントを出さないこと", () => {
-        fireEvent.click(getPile(/^♦の組札、/));
-
-        const hint = queryHintButton();
-
-        expect(getHeadline()).toContain(steps.at(-1)!.message.headline);
-        expect(hint).toBeNull();
-      });
-
-      test("組札へ運ぶと、札が動き終えたら、残りを運ぶ一言にし、ヒントを出すこと", async () => {
-        fireEvent.click(getPile(/^♦の組札、/));
-        await finishCardMotions();
-
-        const hint = queryHintButton();
-
-        expect(getHeadline()).toContain(freePlay.headline);
-        expect(hint).not.toBeNull();
-      });
-    });
-
-    describe("列に重ねる手順で、印の札を選び、重ねられない列に当てて戻した場合", () => {
-      const stackStepProgress = progressAfterMarkedSteps(1);
-      const sourceSelectedProgress = tap(
-        stackStepProgress,
-        getStepMarkPile(stackStepProgress),
-      );
-
-      beforeEach(async () => {
-        renderTutorial(sourceSelectedProgress);
-        fireEvent.click(getColumn(2));
-        await finishCardMotions();
-      });
-
-      test("印の列を押すと、札が動いている間は、列に重ねる手順の一言を留めること", () => {
-        tapMark();
-
-        const headline = getHeadline();
-
-        expect(headline).toContain(steps[1]!.message.headline);
-      });
     });
   });
 });
