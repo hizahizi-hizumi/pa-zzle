@@ -16,6 +16,7 @@ import {
   startNurikabeSessionStroke,
   undoNurikabeSession,
 } from "@/games/nurikabe/session/session";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 // 答えは「2 + #」「# # #」「1 # 1」の3行。
 const problem = parseNurikabeClueRows(["2..", "...", "1.1"]);
@@ -546,13 +547,19 @@ describe("getNurikabeSessionCellViews", () => {
     ]);
 
     test("続けて押す間合いが明けるまで、そのマスによる知らせを控えること", () => {
-      const views = getNurikabeSessionCellViews(session, 3_000 + quickly - 1);
+      const views = getNurikabeSessionCellViews(
+        session,
+        3_000 + STATE_MARK_DELAY_MS - 1,
+      );
 
       expect(listViolatingCells(views)).toEqual([]);
     });
 
     test("間合いが明けたら知らせを出すこと", () => {
-      const views = getNurikabeSessionCellViews(session, 3_000 + quickly);
+      const views = getNurikabeSessionCellViews(
+        session,
+        3_000 + STATE_MARK_DELAY_MS,
+      );
 
       expect(listViolatingCells(views)).toEqual([0]);
     });
@@ -561,10 +568,14 @@ describe("getNurikabeSessionCellViews", () => {
 
 describe("getNurikabeSessionNoticeHeldUntil", () => {
   const cases = [
-    ["空白を押して壁にした", 3_000 + quickly, tap(initial, 1, 3_000)],
+    [
+      "空白を押して壁にした",
+      3_000 + STATE_MARK_DELAY_MS,
+      tap(initial, 1, 3_000),
+    ],
     [
       "空白を壁にしたマスを、続けて押している",
-      3_000 + quickly * 2,
+      3_000 + quickly + STATE_MARK_DELAY_MS,
       startNurikabeSessionStroke(
         tap(initial, 1, 3_000),
         1,

@@ -48,9 +48,8 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
   const noticeClock = useNurikabeNoticeClock(session);
-  const { width, height, cells } = session.puzzleState;
 
-  useNurikabeSoundEffects(operation, "playing", width, height, cells);
+  useNurikabeSoundEffects(operation, "playing");
 
   function apply(operated: {
     session: NurikabeSession;

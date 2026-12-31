@@ -9,7 +9,6 @@ import {
 import type { ReactElement } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
 import {
   clueCellRuleExample,
   islandSizeRuleExamples,
@@ -17,9 +16,11 @@ import {
   undecidedMistakeExamples,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/TouchableExample";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -246,7 +247,7 @@ describe("TouchableExample", () => {
       const held = [listCellNames()[4], readVerdict()];
 
       act(() => {
-        vi.advanceTimersByTime(NURIKABE_CONSECUTIVE_PRESS_MS);
+        vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
       });
 
       expect(held).toEqual(["壁", "途中"]);
@@ -275,7 +276,7 @@ describe("TouchableExample", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("数字のマスを押すと、盤面を変えずに数字の揺れと弾く音を返し、手がかりを消すこと", () => {
+    test("数字のマスを押すと、盤面を変えずに数字の動きと弾く音を返し、手がかりを消すこと", () => {
       pressCell(1);
 
       expect(listCellNames()).toEqual(["空白", "数字2", "空白"]);

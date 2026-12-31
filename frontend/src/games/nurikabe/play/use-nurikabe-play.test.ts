@@ -17,11 +17,11 @@ import {
 import {
   createNurikabeSession,
   endNurikabeSessionStroke,
-  NURIKABE_CONSECUTIVE_PRESS_MS,
   type NurikabeSession,
   startNurikabeSessionStroke,
 } from "@/games/nurikabe/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 type HookResult = { current: ReturnType<typeof useNurikabePlay> };
 
@@ -92,7 +92,7 @@ describe("useNurikabePlay", () => {
       expect(problemIdentity).toEqual(pooled.identity);
     });
 
-    test("空白を押すと壁を塗り、塗ったマスを知らせること", () => {
+    test("空白を押すと壁を塗り、塗ったことを知らせること", () => {
       act(() => result.current.startStroke(blankCellIndex, "forward"));
       const { cells, operation } = result.current;
 
@@ -100,7 +100,6 @@ describe("useNurikabePlay", () => {
       expect(operation).toMatchObject({
         type: "painted",
         cell: "sea",
-        lastCellIndex: blankCellIndex,
         cellCount: 1,
       });
     });
@@ -119,7 +118,7 @@ describe("useNurikabePlay", () => {
           "sea",
           "sea",
         ]);
-        expect(operation).toMatchObject({ type: "painted", lastCellIndex: 5 });
+        expect(operation).toMatchObject({ type: "painted" });
       });
 
       test("なぞりを終えた後は、入ったマスを塗らないこと", () => {
@@ -137,7 +136,6 @@ describe("useNurikabePlay", () => {
       id: 0,
       type: "painted",
       cell: "sea",
-      lastCellIndex: blankCellIndex,
       cellCount: 1,
     };
     let result: HookResult;
@@ -153,7 +151,7 @@ describe("useNurikabePlay", () => {
       act(() => result.current.startStroke(2, "forward"));
       const { operation } = result.current;
 
-      expect(operation).toMatchObject({ type: "painted", lastCellIndex: 2 });
+      expect(operation).toMatchObject({ type: "painted" });
       expect(operation?.id).not.toBe(painted.id);
     });
 
@@ -230,7 +228,7 @@ describe("useNurikabePlay", () => {
       const violatingBefore = result.current.cells.map(
         ({ violating }) => violating,
       );
-      act(() => vi.advanceTimersByTime(NURIKABE_CONSECUTIVE_PRESS_MS));
+      act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
       const violatingAfter = result.current.cells.map(
         ({ violating }) => violating,
       );

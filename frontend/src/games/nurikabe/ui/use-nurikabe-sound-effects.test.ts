@@ -4,9 +4,11 @@ import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import type { NurikabeCell } from "@/games/nurikabe/puzzle/board";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -18,10 +20,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// 左端の壁から光が広がると、最も遠い壁は6段目になる。
-const ROW_WIDTH = 7;
-const seaRow: NurikabeCell[] = Array.from({ length: ROW_WIDTH }, () => "sea");
-
 type SoundProps = {
   operation: NurikabeOperation | null;
   progress: GameProgress;
@@ -32,7 +30,7 @@ function painted(
   cell: NurikabeCell,
   cellCount = 1,
 ): NurikabeOperation {
-  return { id, type: "painted", cell, lastCellIndex: 0, cellCount };
+  return { id, type: "painted", cell, cellCount };
 }
 
 function listPlayedSounds(): {
@@ -55,7 +53,7 @@ describe("useNurikabeSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useNurikabeSoundEffects(operation, progress, ROW_WIDTH, 1, seaRow),
+        useNurikabeSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -110,7 +108,7 @@ describe("useNurikabeSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("数字を押すと、数字が揺れ始めるのに合わせて押せない音を鳴らすこと", () => {
+    test("数字を押すと、数字が寄り始めるのに合わせて押せない音を鳴らすこと", () => {
       rerender({
         operation: { id: 1, type: "rejected", cellIndex: 0 },
         progress: "playing",
@@ -121,34 +119,12 @@ describe("useNurikabeSoundEffects", () => {
       ]);
     });
 
-    test("クリアすると、光が広がる段で段の音を高くしながら5回鳴らし、最も遠い壁が光った所で仕上げの音を鳴らすこと", () => {
+    test("クリアすると、盤が変わり始める時刻に、完成の音を1回だけ鳴らすこと", () => {
       rerender({ operation: painted(1, "sea"), progress: "clearing" });
 
-      const clearSoundCalls = vi
-        .mocked(playSound)
-        .mock.calls.filter(([sound]) =>
-          (sound as SoundEffect).url.includes("cleared"),
-        );
-      // 6段の波は1段 70ms で進み、各マスは変わり始めて 189ms で最も明るく光る。
       expect(
-        clearSoundCalls.map(([sound, options]) => ({
-          name: (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
-          delayMs: options?.delayMs,
-        })),
-      ).toEqual([
-        { name: "cleared-step", delayMs: 189 },
-        { name: "cleared-step", delayMs: 259 },
-        { name: "cleared-step", delayMs: 329 },
-        { name: "cleared-step", delayMs: 469 },
-        { name: "cleared-step", delayMs: 539 },
-        { name: "cleared-finish", delayMs: 609 },
-      ]);
-      const playbackRates = clearSoundCalls
-        .slice(0, 5)
-        .map(([, options]) => options?.playbackRate ?? 0);
-      for (const [index, rate] of playbackRates.entries()) {
-        expect(rate).toBeCloseTo(2 ** ((index * 2) / 12));
-      }
+        listPlayedSounds().filter(({ name }) => name?.startsWith("cleared")),
+      ).toEqual([{ name: "cleared-finish", delayMs: CLEAR_LEAD_MS }]);
     });
   });
 
@@ -157,7 +133,7 @@ describe("useNurikabeSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("数字を押しても、数字が揺れないので鳴らさないこと", () => {
+    test("数字を押しても、数字が動かないので鳴らさないこと", () => {
       rerender({
         operation: { id: 1, type: "rejected", cellIndex: 0 },
         progress: "playing",
@@ -166,7 +142,7 @@ describe("useNurikabeSoundEffects", () => {
       expect(listPlayedSounds()).toEqual([]);
     });
 
-    test("クリアすると、仕上げの音だけをすぐに鳴らすこと", () => {
+    test("クリアすると、完成の音をすぐに鳴らすこと", () => {
       rerender({ operation: painted(1, "sea"), progress: "clearing" });
 
       expect(

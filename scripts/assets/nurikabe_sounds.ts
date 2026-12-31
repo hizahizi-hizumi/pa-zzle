@@ -169,39 +169,6 @@ const recipes: readonly Recipe<Layer>[] = [
     ],
   },
   {
-    // 石を軽く打つ、澄んだ「きん」。段ごとに高さを上げて鳴らすので、基の高さは低めに置く。
-    name: "cleared-step",
-    durationMs: 300,
-    loudnessDbfs: -36,
-    layers: [
-      {
-        kind: "tone",
-        frequencyHz: 392,
-        atMs: 0,
-        attackMs: 2,
-        decayMs: 85,
-        gain: 0.6,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1080,
-        atMs: 0,
-        attackMs: 1.5,
-        decayMs: 38,
-        gain: 0.16,
-      },
-      {
-        kind: "noise",
-        seed: 89,
-        atMs: 0,
-        attackMs: 1,
-        decayMs: 5,
-        gain: 0.1,
-        filters: [{ type: "bandpass", frequencyHz: 2400, q: 1 }],
-      },
-    ],
-  },
-  {
     // 竹を打つ「こん」に、静かな響き（ハ長調の三和音）を重ねる。
     name: "cleared-finish",
     durationMs: 1000,

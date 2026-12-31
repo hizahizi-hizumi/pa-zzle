@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { playPartStyles } from "@/components/play-part-styles";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
@@ -9,9 +11,21 @@ type NurikabeGardenProps = {
   height: number;
   cells: readonly NurikabeCellView[];
   closedIslandCells: ReadonlySet<number>;
-  /** 完成したときに、囲み終えた庭の面を消して背景の色へ戻す段。`cells` と同じ並び。完成していなければ `null`。 */
-  gardenWaveSteps: readonly (number | null)[] | null;
+  solved: boolean;
 };
+
+/** 完成する直前に、囲み終えた面を見せていたマス。最後に囲んだ庭の面を、完成と同時に出してすぐ消すことを避ける。 */
+function useClosedCellsBeforeSolved(
+  closedIslandCells: ReadonlySet<number>,
+  solved: boolean,
+): ReadonlySet<number> {
+  const closedKey = solved ? null : [...closedIslandCells].join(" ");
+  const [shownKey, setShownKey] = useState(closedKey ?? "");
+  if (closedKey !== null && closedKey !== shownKey) {
+    setShownKey(closedKey);
+  }
+  return new Set(shownKey === "" ? [] : shownKey.split(" ").map(Number));
+}
 
 /** 庭と壁と違反の赤。マスごとに塗ると隣り合うマスの間に下の色が透けるので、盤面に1枚で描く。 */
 export function NurikabeGarden({
@@ -19,9 +33,12 @@ export function NurikabeGarden({
   height,
   cells,
   closedIslandCells,
-  gardenWaveSteps,
+  solved,
 }: NurikabeGardenProps) {
-  const solved = gardenWaveSteps !== null;
+  const closedCellsBeforeSolved = useClosedCellsBeforeSolved(
+    closedIslandCells,
+    solved,
+  );
 
   function createCellsPath(includes: (cellIndex: number) => boolean): string {
     return cells
@@ -57,32 +74,23 @@ export function NurikabeGarden({
         playPartStyles.boardEdge,
       )}
     >
-      {solved ? (
-        [...new Set(gardenWaveSteps)].map((step) =>
-          step === null ? null : (
-            <path
-              key={step}
-              data-clear-garden-step={step}
-              d={createCellsPath((cell) => gardenWaveSteps[cell] === step)}
-              className="opacity-0"
-              style={{ fill: closedGardenColor }}
-            />
-          ),
-        )
-      ) : (
-        <path
-          data-closed-garden=""
-          d={createCellsPath((cell) => closedIslandCells.has(cell))}
-          style={{ fill: closedGardenColor }}
-        />
-      )}
+      <path
+        data-closed-garden=""
+        data-clear="vanish"
+        d={createCellsPath((cell) =>
+          (solved ? closedCellsBeforeSolved : closedIslandCells).has(cell),
+        )}
+        className={solved ? "opacity-0" : undefined}
+        style={{ fill: closedGardenColor }}
+      />
       <path
         d={createCellsPath(isViolatingGarden)}
         className="fill-play-wrong"
       />
       <path
+        data-clear="vanish"
         d={createSeamPath(width, height, () => true)}
-        className={playPartStyles.rule}
+        className={cn(playPartStyles.rule, solved && "opacity-0")}
       />
       <path
         d={createSeamPath(
@@ -94,7 +102,8 @@ export function NurikabeGarden({
         className={cn(playPartStyles.rule, "stroke-play-touch/60")}
       />
       <path
-        d={createCellsPath((cell) => isWall(cell) && !isViolating(cell))}
+        d={createCellsPath(isWall)}
+        shapeRendering="crispEdges"
         className="fill-play-own"
       />
       <path d={createCellsPath(isViolatingWall)} className="fill-play-wrong" />

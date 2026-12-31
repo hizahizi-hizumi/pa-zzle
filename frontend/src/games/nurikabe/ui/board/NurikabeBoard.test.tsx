@@ -365,7 +365,7 @@ describe("NurikabeBoard", () => {
         .animate;
     });
 
-    test("数字のマスを押して通らないと、そのマスの数字だけを揺らすこと", () => {
+    test("数字のマスを押して通らないと、そのマスの数字だけを寄せること", () => {
       rerender(renderBoard({ id: 1, type: "rejected", cellIndex: 6 }));
       const clueCell = within(getBoardGroup()).getByRole("button", {
         name: "3行1列 数字3 ルールに合わない",
@@ -430,127 +430,6 @@ describe("NurikabeBoard", () => {
     });
   });
 
-  describe("動かせる環境で盤面が変わった場合", () => {
-    const openCells: NurikabeCellView[] = cells.map((view) => ({
-      ...view,
-      cell: view.clue === null ? "blank" : view.cell,
-      violating: false,
-      closesIsland: false,
-    }));
-    const seaPainted = openCells.with(4, { ...openCells[4]!, cell: "sea" });
-    const animatedElements: Element[] = [];
-    const cancel = vi.fn();
-    let rerender: ReturnType<typeof render>["rerender"];
-
-    function renderCells(nextCells: NurikabeCellView[], solved = false) {
-      return (
-        <NurikabeBoard
-          width={3}
-          height={3}
-          cells={nextCells}
-          operation={null}
-          solved={solved}
-          interactionDisabled={false}
-          onStartStroke={onStartStroke}
-          onExtendStroke={onExtendStroke}
-          onEndStroke={onEndStroke}
-          onCancelStroke={onCancelStroke}
-        />
-      );
-    }
-
-    beforeEach(() => {
-      animatedElements.length = 0;
-      cancel.mockClear();
-      Element.prototype.animate = function recordAnimation(this: Element) {
-        animatedElements.push(this);
-        return { playState: "running", cancel } as unknown as Animation;
-      };
-      ({ rerender } = render(renderCells(openCells)));
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "animate");
-      vi.unstubAllGlobals();
-    });
-
-    test("塗ったマスだけに、壁を塗る動きを見せること", () => {
-      rerender(renderCells(seaPainted));
-
-      expect(
-        animatedElements.map((element) =>
-          element.closest("[data-cell]")?.getAttribute("data-cell"),
-        ),
-      ).toEqual(["4"]);
-    });
-
-    describe("塗ってある壁から左へなぞり始めた場合", () => {
-      const seaAtRight = openCells.with(5, { ...openCells[5]!, cell: "sea" });
-
-      beforeEach(() => {
-        rerender(renderCells(seaAtRight));
-        vi.spyOn(getBoardGroup(), "getBoundingClientRect").mockReturnValue(
-          boardRect,
-        );
-        animatedElements.length = 0;
-        fireEvent.pointerDown(getBoardGroup(), {
-          ...touch,
-          ...getCellCenter(5),
-        });
-      });
-
-      test("一度に何マスも塗れたら、なぞって最後に入ったマスにだけ塗る動きを見せること", () => {
-        rerender(
-          renderCells(
-            seaAtRight.map((view, index) =>
-              index === 3 || index === 4 ? { ...view, cell: "sea" } : view,
-            ),
-          ),
-        );
-
-        expect(
-          animatedElements
-            .filter((element) => element.matches("[data-unpainted-cover]"))
-            .map((element) =>
-              element.closest("[data-cell]")?.getAttribute("data-cell"),
-            ),
-        ).toEqual(["3"]);
-      });
-    });
-
-    describe("塗った動きの途中の場合", () => {
-      let startedCount: number;
-
-      beforeEach(() => {
-        rerender(renderCells(seaPainted));
-        startedCount = animatedElements.length;
-        animatedElements.length = 0;
-      });
-
-      test("完成した盤面に変わると、途中の動きを止め、新しく動かさないこと", () => {
-        rerender(renderCells(cells, true));
-
-        expect(cancel).toHaveBeenCalledTimes(startedCount);
-        expect(animatedElements).toEqual([]);
-      });
-    });
-
-    describe("動きを減らす設定の場合", () => {
-      beforeEach(() => {
-        vi.stubGlobal(
-          "matchMedia",
-          vi.fn(() => ({ matches: true }) as MediaQueryList),
-        );
-      });
-
-      test("変わったマスを動かさないこと", () => {
-        rerender(renderCells(seaPainted));
-
-        expect(animatedElements).toEqual([]);
-      });
-    });
-  });
-
   describe("解き終えた場合", () => {
     beforeEach(() => {
       render(
@@ -559,7 +438,6 @@ describe("NurikabeBoard", () => {
             id: 1,
             type: "painted",
             cell: "sea",
-            lastCellIndex: 2,
             cellCount: 1,
           },
           true,
@@ -568,13 +446,14 @@ describe("NurikabeBoard", () => {
       );
     });
 
-    test("最後に塗った壁のマスを、クリアの光の起点にすること", () => {
-      const steps = Array.from(
-        getBoardGroup().querySelectorAll<HTMLElement>("[data-clear-wave-step]"),
-        (sea) => sea.dataset.clearWaveStep,
+    test("マスの線を、消えた姿で描くこと", () => {
+      const vanished = Array.from(
+        document.querySelectorAll('[data-clear="vanish"]'),
+        (element) => element.classList.contains("opacity-0"),
       );
 
-      expect(steps).toEqual(["0"]);
+      expect(vanished.length).toBeGreaterThan(0);
+      expect(vanished).not.toContain(false);
     });
   });
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -31,7 +32,6 @@ import {
   nurikabeTutorial,
 } from "@/games/nurikabe/tutorial/tutorial";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
-import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
 import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
@@ -48,6 +48,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 type NurikabeTutorialProgress = TutorialProgress<
   NurikabeTutorialRuleId,
@@ -60,8 +61,6 @@ type NurikabeTutorialProps = {
   initialProgress?: NurikabeTutorialProgress;
   onClose: () => void;
 };
-
-const VIOLATION_MESSAGE_DELAY_MS = 500;
 
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
@@ -98,7 +97,6 @@ function toPaintedOperation(
         id,
         type: "painted",
         cell: cells[lastMove.cellIndex] ?? "blank",
-        lastCellIndex: lastMove.cellIndex,
         cellCount,
       };
 }
@@ -194,13 +192,7 @@ export function NurikabeTutorial({
     return hint?.cellIndex ?? null;
   }
 
-  useNurikabeSoundEffects(
-    operation,
-    soundProgressByPhase[phase],
-    clueGrid.width,
-    clueGrid.height,
-    session.puzzleState.cells,
-  );
+  useNurikabeSoundEffects(operation, soundProgressByPhase[phase]);
 
   useEffect(() => {
     if (!open || !violated) {
@@ -209,7 +201,7 @@ export function NurikabeTutorial({
     const timer = window.setTimeout(
       // 庭の印にするために続けて押す途中の壁で、違反の一言がちらつかないようにする。
       () => setSettledViolation({ moveCount }),
-      VIOLATION_MESSAGE_DELAY_MS,
+      STATE_MARK_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
   }, [open, violated, moveCount]);
@@ -467,7 +459,7 @@ export function NurikabeTutorial({
           onSceneEnd={onSceneEnd}
         >
           {(showsGoal) => (
-            <NurikabeClearAnimation
+            <BoardClearAnimation
               active={phase === "solved"}
               onComplete={handleClearAnimationComplete}
             >
@@ -487,7 +479,7 @@ export function NurikabeTutorial({
                 onEndStroke={handleEndStroke}
                 onCancelStroke={handleCancelStroke}
               />
-            </NurikabeClearAnimation>
+            </BoardClearAnimation>
           )}
         </TutorialCrossFadeIntroScene>
       </div>
@@ -511,6 +503,7 @@ export function NurikabeTutorial({
       progressStepCount={NURIKABE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

@@ -22,7 +22,7 @@ const { session: stroking } = operateNurikabeStrokeStart(
 );
 
 describe("operateNurikabeStrokeStart", () => {
-  test("空白を押すと、壁を塗ったマスを知らせること", () => {
+  test("空白を押すと、壁を塗ったことを知らせること", () => {
     const { session, operation } = operateNurikabeStrokeStart(
       initial,
       1,
@@ -36,7 +36,6 @@ describe("operateNurikabeStrokeStart", () => {
       id: operationId,
       type: "painted",
       cell: "sea",
-      lastCellIndex: 1,
       cellCount: 1,
     } satisfies NurikabeOperation);
   });
@@ -60,7 +59,7 @@ describe("operateNurikabeStrokeStart", () => {
 });
 
 describe("operateNurikabeStrokeExtension", () => {
-  test("まとめて入ったマスを塗ると、変わったマスの数と最後に塗ったマスを1回で知らせること", () => {
+  test("まとめて入ったマスを塗ると、変わったマスの数を1回で知らせること", () => {
     const { operation } = operateNurikabeStrokeExtension(
       stroking,
       [4, 5, clueCell],
@@ -72,7 +71,6 @@ describe("operateNurikabeStrokeExtension", () => {
       id: operationId,
       type: "painted",
       cell: "sea",
-      lastCellIndex: 5,
       cellCount: 2,
     } satisfies NurikabeOperation);
   });
@@ -114,7 +112,7 @@ describe("operateNurikabeStrokeEnd", () => {
       operationId,
     );
 
-    test("離すと、庭の印に変えたマスを知らせること", () => {
+    test("離すと、庭の印に変えたことを知らせること", () => {
       const { operation } = operateNurikabeStrokeEnd(
         pressing,
         1_300,
@@ -125,7 +123,6 @@ describe("operateNurikabeStrokeEnd", () => {
         id: operationId,
         type: "painted",
         cell: "island",
-        lastCellIndex: 3,
         cellCount: 1,
       } satisfies NurikabeOperation);
     });

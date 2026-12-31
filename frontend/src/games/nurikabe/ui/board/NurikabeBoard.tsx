@@ -11,12 +11,7 @@ import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
-import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
-import {
-  listGardenWaveSteps,
-  listSeaWaveSteps,
-} from "@/games/nurikabe/ui/board/clear/sea-wave";
 import { findClosedIslandCells } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CELL_ATTRIBUTE,
@@ -24,12 +19,12 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import { NurikabeCell } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell";
 import { NurikabeGarden } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeGarden";
-import { useGardenMotion } from "@/games/nurikabe/ui/board/NurikabeBoard/use-garden-motion";
 import {
   type BoardPoint,
   findCellAt,
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
+import { playRefusalNudge } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type NurikabeTouchScrollLock = "board" | "none";
@@ -96,22 +91,13 @@ export function NurikabeBoard({
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
   const closedIslandCells = findClosedIslandCells(width, height, cells);
-  const seaWaveSteps = solved
-    ? listSeaWaveSteps(
-        width,
-        height,
-        cells.map(({ cell }) => cell),
-        operation?.type === "painted" ? operation.lastCellIndex : null,
-      )
-    : [];
 
-  const { noteStrokeStart } = useGardenMotion(gardenRef, width, cells, solved);
   useLayoutEffect(() => {
     if (operation?.type === "rejected") {
-      animateClueRejection(
+      playRefusalNudge(
         boardRef.current?.querySelector(
           `[${CELL_ATTRIBUTE}="${operation.cellIndex}"] [${CLUE_ATTRIBUTE}]`,
-        ) ?? null,
+        ),
       );
     }
   }, [operation]);
@@ -152,7 +138,6 @@ export function NurikabeBoard({
       point,
       currentCell: cell,
     };
-    noteStrokeStart(cell);
     onStartStroke(cell, direction);
   }
 
@@ -203,7 +188,6 @@ export function NurikabeBoard({
   }
 
   function pressCell(cellIndex: number) {
-    noteStrokeStart(cellIndex);
     onStartStroke(cellIndex, "forward");
     onEndStroke();
   }
@@ -241,9 +225,7 @@ export function NurikabeBoard({
         height={height}
         cells={cells}
         closedIslandCells={closedIslandCells}
-        gardenWaveSteps={
-          solved ? listGardenWaveSteps(width, height, seaWaveSteps) : null
-        }
+        solved={solved}
       />
       <div
         ref={boardRef}
@@ -277,7 +259,6 @@ export function NurikabeBoard({
               view={view}
               inClosedIsland={closedIslandCells.has(cellIndex)}
               solved={solved}
-              clearWaveStep={seaWaveSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
               cue={cues.find((cue) => cue.cellIndex === cellIndex)}
               spotlit={spotlitCells?.includes(cellIndex) ?? false}

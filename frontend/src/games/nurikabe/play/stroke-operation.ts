@@ -15,7 +15,6 @@ export type NurikabeOperation =
       id: number;
       type: "painted";
       cell: NurikabeCell;
-      lastCellIndex: number;
       cellCount: number;
     }
   | { id: number; type: "rejected"; cellIndex: number };
@@ -58,7 +57,6 @@ function paintCells(
       id: operationId,
       type: "painted",
       cell: session.puzzleState.cells[lastPaintedCell] ?? "blank",
-      lastCellIndex: lastPaintedCell,
       cellCount: countChangedCells(before, session),
     },
   };

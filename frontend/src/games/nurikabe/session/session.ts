@@ -21,6 +21,7 @@ import {
   startNurikabeStroke,
 } from "@/games/nurikabe/puzzle/transitions";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /** Windows のダブルクリックの間合いの既定値にそろえる。 */
 export const NURIKABE_CONSECUTIVE_PRESS_MS = 500;
@@ -416,7 +417,7 @@ export function getNurikabeSessionNoticeHeldUntil(
   ) {
     return null;
   }
-  return editingCell.lastPressedAt + NURIKABE_CONSECUTIVE_PRESS_MS;
+  return editingCell.lastPressedAt + STATE_MARK_DELAY_MS;
 }
 
 export function getNurikabeSessionNoticedBoard(

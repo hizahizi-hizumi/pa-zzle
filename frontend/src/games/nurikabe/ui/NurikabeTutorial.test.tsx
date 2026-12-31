@@ -25,9 +25,11 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -40,8 +42,6 @@ type Progress = TutorialProgress<
 >;
 
 const { intro, rules, steps, freePlay, completion } = nurikabeTutorial;
-
-const violationMessageDelayMs = 500;
 
 const nextStepCueDelayMs = 900;
 
@@ -416,7 +416,7 @@ describe("NurikabeTutorial", () => {
 
     test("1回だけ押して止まると、本番と同じ違反を見せ、続けて押す間を待ってから、直し方の一言に替えること", () => {
       pressCell(6, 3);
-      advanceTime(violationMessageDelayMs - 1);
+      advanceTime(STATE_MARK_DELAY_MS - 1);
       const messageBeforeSettled = queryShownText(
         "壁が2×2の四角になっています",
       );
