@@ -142,12 +142,6 @@ const recipes: readonly Recipe<Layer>[] = [
     ],
   },
   {
-    name: "clear-pluck",
-    durationMs: 300,
-    loudnessDbfs: -35,
-    layers: createPluck(440, { atMs: 0, gain: 0.6, decayMs: 75 }),
-  },
-  {
     name: "clear-finish",
     durationMs: 900,
     loudnessDbfs: -28,

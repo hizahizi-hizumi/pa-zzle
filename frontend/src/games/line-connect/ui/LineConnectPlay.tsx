@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type { BoardTraceStep } from "@/games/board-finger-trace";
 import type { LineConnectDifficulty } from "@/games/line-connect/difficulty";
@@ -26,6 +27,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type LineConnectPlayProps = GamePlayScreenProps<
   LineConnectDifficulty,
@@ -84,11 +86,7 @@ export function LineConnectPlay({
     onMoveSelection,
   });
 
-  const { skipClearSound } = useLineConnectSoundEffects(
-    notice,
-    progress,
-    board.pairs.length,
-  );
+  useLineConnectSoundEffects(notice, progress);
 
   const leftoverCellCount = listLineConnectLeftoverCells(
     board,
@@ -105,6 +103,7 @@ export function LineConnectPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={lineConnectGameIdentity}
       metrics={[
         {
@@ -155,12 +154,10 @@ export function LineConnectPlay({
             onEndStroke={onEndStroke}
             onCancelStroke={onCancelStroke}
             onReleaseSelection={onReleaseSelection}
-            onClearSkip={skipClearSound}
             onClearAnimationComplete={onClearAnimationComplete}
           />
           <LineConnectLeftoverNotice
             hasLeftover={!drawing.stroke?.moved && leftoverCellCount > 0}
-            notice={notice}
           />
         </div>
         <LineConnectStatusAnnouncement
@@ -170,7 +167,12 @@ export function LineConnectPlay({
           solved={!playing}
         />
       </main>
-      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
+      <footer
+        className={cn(
+          "flex shrink-0 justify-center pt-5.5 pb-play-controls",
+          progress === "clearing" && playClearAwayClassName,
+        )}
+      >
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

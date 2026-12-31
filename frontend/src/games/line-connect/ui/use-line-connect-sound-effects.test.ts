@@ -1,12 +1,13 @@
 import { renderHook } from "@testing-library/react";
 
 import type { LineConnectPlayNotice } from "@/games/line-connect/play/use-line-connect-play";
-import { getClearFinishMs } from "@/games/line-connect/ui/board/clear/clear-timeline";
 import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -18,8 +19,6 @@ type SoundProps = {
   progress: GameProgress;
 };
 
-const LINE_COUNT = 4;
-
 function listPlayedSounds() {
   return vi
     .mocked(playSound)
@@ -30,17 +29,14 @@ function listPlayedSounds() {
 
 describe("useLineConnectSoundEffects", () => {
   let rerender: (props: SoundProps) => void;
-  let skipClearSound: () => void;
 
   function renderSoundEffects(reduced: boolean) {
     vi.stubGlobal("matchMedia", () => ({ matches: reduced }));
-    const rendered = renderHook(
+    ({ rerender } = renderHook(
       ({ notice, progress }: SoundProps) =>
-        useLineConnectSoundEffects(notice, progress, LINE_COUNT),
+        useLineConnectSoundEffects(notice, progress),
       { initialProps: { notice: null, progress: "playing" } as SoundProps },
-    );
-    rerender = rendered.rerender;
-    skipClearSound = rendered.result.current.skipClearSound;
+    ));
   }
 
   afterEach(() => {
@@ -64,11 +60,7 @@ describe("useLineConnectSoundEffects", () => {
         { id: 1, change: "shortened", line: 0, head: 1 },
         ["thread-pulled"],
       ],
-      [
-        "切った",
-        { id: 1, change: "cut", cuts: [], line: 0, head: 1 },
-        ["thread-cut"],
-      ],
+      ["切った", { id: 1, change: "cut", line: 0, head: 1 }, ["thread-cut"]],
       ["つながった", { id: 1, change: "connected", line: 0 }, ["thread-tied"]],
       [
         "進めない",
@@ -87,51 +79,14 @@ describe("useLineConnectSoundEffects", () => {
       },
     );
 
-    describe("クリアした場合", () => {
-      beforeEach(() => {
-        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-        rerender({ notice: null, progress: "clearing" });
-      });
+    test("クリアで、盤が変わり始める時刻に和音を1回だけ鳴らすこと", () => {
+      rerender({ notice: null, progress: "clearing" });
+      const delays = vi
+        .mocked(playSound)
+        .mock.calls.map(([, options]) => options?.delayMs);
 
-      afterEach(() => {
-        vi.useRealTimers();
-      });
-
-      test("はじく音を順に鳴らし、丸がそろって弾む時刻に和音で終えること", () => {
-        vi.advanceTimersByTime(getClearFinishMs(LINE_COUNT) - 1);
-        const beforeFinish = listPlayedSounds();
-        vi.advanceTimersByTime(1);
-
-        expect(beforeFinish).toEqual(
-          Array.from({ length: 5 }, () => "clear-pluck"),
-        );
-        expect(listPlayedSounds()).toEqual([...beforeFinish, "clear-finish"]);
-      });
-
-      test("演出を飛ばすと、残りのはじく音を鳴らさず、すぐ和音で終えること", () => {
-        skipClearSound();
-        const atSkip = listPlayedSounds();
-        vi.runAllTimers();
-
-        expect(atSkip).toEqual(["clear-finish"]);
-        expect(listPlayedSounds()).toEqual(atSkip);
-      });
-
-      describe("和音まで鳴り終えている場合", () => {
-        let playedSounds: ReturnType<typeof listPlayedSounds>;
-
-        beforeEach(() => {
-          vi.runAllTimers();
-          playedSounds = listPlayedSounds();
-        });
-
-        test("演出を飛ばしても、もう一度鳴らさないこと", () => {
-          skipClearSound();
-          const afterSkip = listPlayedSounds();
-
-          expect(afterSkip).toEqual(playedSounds);
-        });
-      });
+      expect(listPlayedSounds()).toEqual(["clear-finish"]);
+      expect(delays).toEqual([CLEAR_LEAD_MS]);
     });
   });
 
@@ -141,7 +96,7 @@ describe("useLineConnectSoundEffects", () => {
     });
 
     const blockedCases = [
-      ["先端が揺れるだけの知らせでは鳴らさない", "outside-board", null, []],
+      ["先端が寄るだけの知らせでは鳴らさない", "outside-board", null, []],
       ["印の出る知らせでは鳴らす", "other-terminal", 3, ["blocked"]],
     ] as const;
 

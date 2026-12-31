@@ -2,11 +2,11 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
   type BoardPoint,
@@ -35,13 +35,8 @@ import {
 import { animateLineConnectNotice } from "@/games/line-connect/ui/board/animate-notice";
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { getLineConnectCellName } from "@/games/line-connect/ui/board/cell-name";
-import {
-  type LineConnectClearPlayback,
-  playLineConnectClear,
-} from "@/games/line-connect/ui/board/clear/play-line-clear";
 import { LineConnectCell } from "@/games/line-connect/ui/board/LineConnectBoard/LineConnectCell";
 import { useFocusFollowsLine } from "@/games/line-connect/ui/board/LineConnectBoard/use-focus-follows-line";
-import { useRecentCuts } from "@/games/line-connect/ui/board/LineConnectBoard/use-recent-cuts";
 import { LineConnectFigure } from "@/games/line-connect/ui/board/LineConnectFigure";
 import {
   findLineConnectPressedCell,
@@ -67,8 +62,6 @@ type LineConnectBoardProps = {
   onEndStroke: () => void;
   onCancelStroke: () => void;
   onReleaseSelection: () => void;
-  /** 完成の演出を、仕上がった姿まで飛ばした。 */
-  onClearSkip?: () => void;
   onClearAnimationComplete: () => void;
 };
 
@@ -124,7 +117,6 @@ export function LineConnectBoard({
   onEndStroke,
   onCancelStroke,
   onReleaseSelection,
-  onClearSkip,
   onClearAnimationComplete,
 }: LineConnectBoardProps) {
   const { width, height } = board;
@@ -132,7 +124,6 @@ export function LineConnectBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const dragRef = useRef<FingerDrag | null>(null);
   const pendingTouchPressRef = useRef<PendingTouchPress | null>(null);
-  const clearPlaybackRef = useRef<LineConnectClearPlayback | null>(null);
   const lines = getLineConnectShownLines(board, drawing);
   const bastings = getLineConnectShownBastings(board, drawing);
   const heldHead = findLineConnectHeldHead(board, drawing);
@@ -157,24 +148,9 @@ export function LineConnectBoard({
     return () => boardElement.removeEventListener("touchstart", preventDefault);
   }, [touchScrollLock]);
 
-  const recentCuts = useRecentCuts(notice);
-  useNoticeAnimation(figureRef, notice, animateLineConnectNotice);
-
-  // 仕上がった姿を1コマ先に見せないよう、描かれる前に動かし始める。
-  useLayoutEffect(() => {
-    if (!clearing) {
-      return;
-    }
-    const playback = playLineConnectClear(
-      figureRef.current,
-      onClearAnimationComplete,
-    );
-    clearPlaybackRef.current = playback;
-    return () => {
-      clearPlaybackRef.current = null;
-      playback.cancel();
-    };
-  }, [clearing, onClearAnimationComplete]);
+  useNoticeAnimation(figureRef, notice, (figure, latest) =>
+    animateLineConnectNotice(figure, board, latest),
+  );
 
   function toBoardPoint(
     event: ReactPointerEvent<HTMLElement>,
@@ -188,9 +164,6 @@ export function LineConnectBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    if (clearPlaybackRef.current?.skip()) {
-      onClearSkip?.();
-    }
     const isMainButton = event.pointerType !== "mouse" || event.button === 0;
     if (
       interactionDisabled ||
@@ -332,27 +305,31 @@ export function LineConnectBoard({
       onLostPointerCapture={handlePointerCancel}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <LineConnectFigure
-        ref={figureRef}
-        board={board}
-        lines={lines}
-        bastings={bastings}
-        suspendedLines={drawing.lines.map((path, line) =>
-          path === lines[line] ? [[], []] : path,
-        )}
-        recentCuts={recentCuts}
-        heldHead={interactionDisabled ? null : heldHead}
-        leftoverCells={
-          leftoverCells ??
-          // 仮につながった姿では、まだ全部つないでいない。
-          (drawing.stroke?.moved
-            ? []
-            : listLineConnectLeftoverCells(board, lines))
-        }
-        blockedStep={notice?.change === "blocked" ? notice : null}
-        // 指を離す前の仮の姿では、まだ完成していない。
-        solved={!drawing.stroke?.moved && isLineConnectSolved(board, lines)}
-      />
+      <BoardClearAnimation
+        active={clearing}
+        onComplete={onClearAnimationComplete}
+      >
+        <LineConnectFigure
+          ref={figureRef}
+          board={board}
+          lines={lines}
+          bastings={bastings}
+          suspendedLines={drawing.lines.map((path, line) =>
+            path === lines[line] ? [[], []] : path,
+          )}
+          heldHead={interactionDisabled ? null : heldHead}
+          leftoverCells={
+            leftoverCells ??
+            // 仮につながった姿では、まだ全部つないでいない。
+            (drawing.stroke?.moved
+              ? []
+              : listLineConnectLeftoverCells(board, lines))
+          }
+          blockedStep={notice?.change === "blocked" ? notice : null}
+          // 指を離す前の仮の姿では、まだ完成していない。
+          solved={!drawing.stroke?.moved && isLineConnectSolved(board, lines)}
+        />
+      </BoardClearAnimation>
       <div
         className="pointer-events-none relative grid size-full"
         style={{

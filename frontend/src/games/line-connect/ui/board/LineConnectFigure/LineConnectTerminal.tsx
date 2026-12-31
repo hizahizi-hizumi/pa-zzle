@@ -1,10 +1,7 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import type { LineConnectBoard } from "@/games/line-connect/puzzle/board";
 import { getLineConnectCellCenter } from "@/games/line-connect/ui/board/figure-geometry";
-import {
-  lineConnectFigureParts,
-  lineConnectPartOriginStyle,
-} from "@/games/line-connect/ui/board/figure-parts";
+import { lineConnectFigureParts } from "@/games/line-connect/ui/board/figure-parts";
 
 type LineConnectTerminalProps = {
   board: LineConnectBoard;
@@ -45,13 +42,7 @@ export function LineConnectTerminal({
   }
 
   return (
-    <g
-      {...{
-        [lineConnectFigureParts.terminal]: cell,
-        [lineConnectFigureParts.terminalLine]: line,
-      }}
-      style={lineConnectPartOriginStyle}
-    >
+    <g {...{ [lineConnectFigureParts.terminal]: cell }}>
       {connected
         ? renderDisc("fill-play-own", playPartStyles.onFilledFace)
         : renderDisc(playPartStyles.touch, playPartStyles.given)}

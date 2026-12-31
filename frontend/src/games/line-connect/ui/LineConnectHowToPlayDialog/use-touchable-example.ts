@@ -25,7 +25,7 @@ import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-con
 export type LineConnectTouchableExample = {
   example: LineConnectExampleBoard;
   notice: LineConnectPlayNotice | null;
-  /** 弾いて赤く見せている丸。 */
+  /** 進めずに赤く見せている丸。 */
   blockedMarkCell: number | null;
   solved: boolean;
   clearing: boolean;
@@ -56,7 +56,7 @@ export function useTouchableExample(
   const solved = example.session.status === "cleared";
 
   // 例は解き終える問題ではないので、クリア音は鳴らさない。
-  useLineConnectSoundEffects(notice, "playing", definition.board.pairs.length);
+  useLineConnectSoundEffects(notice, "playing");
 
   function operate(operation: LineConnectExampleOperation): void {
     const current = exampleRef.current;

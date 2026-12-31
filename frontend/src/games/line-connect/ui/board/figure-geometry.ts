@@ -35,19 +35,6 @@ export const LINE_CONNECT_TIP_RING_RADIUS = 0.1;
 export const LINE_CONNECT_SOLVED_THREAD_WIDTH =
   playFigureProportions.solvedLineWidth;
 
-/** 重ねた線の太さの差が段に見えない枚数。 */
-const TIGHT_THREAD_LAYER_COUNT = 5;
-
-/** つながった線を、細い方から順に重ねて描く太さ。先端を先細りにして、太さの変わり目を段に見せずに伸び縮みさせる。 */
-export const lineConnectTightThreadLayerWidths: readonly number[] = Array.from(
-  { length: TIGHT_THREAD_LAYER_COUNT },
-  (_, layer) =>
-    LINE_CONNECT_LOOSE_THREAD_WIDTH +
-    ((LINE_CONNECT_TIGHT_THREAD_WIDTH - LINE_CONNECT_LOOSE_THREAD_WIDTH) *
-      (layer + 1)) /
-      TIGHT_THREAD_LAYER_COUNT,
-);
-
 export function getLineConnectCellCenter(
   { width }: Pick<LineConnectBoard, "width">,
   cell: number,

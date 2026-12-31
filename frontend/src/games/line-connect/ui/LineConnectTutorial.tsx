@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -16,7 +17,6 @@ import type {
   LineConnectBoard as LineConnectBoardState,
   LineConnectDirection,
 } from "@/games/line-connect/puzzle/board";
-import type { LineConnectDrawing } from "@/games/line-connect/puzzle/drawing";
 import {
   haveSameLineConnectCells,
   type LineConnectLines,
@@ -41,7 +41,6 @@ import {
 import type { LineConnectCellCue } from "@/games/line-connect/ui/board/cell-cue";
 import { LineConnectBoard } from "@/games/line-connect/ui/board/LineConnectBoard";
 import { LineConnectHowToPlayDialog } from "@/games/line-connect/ui/LineConnectHowToPlayDialog";
-import { LineConnectTutorialRewind } from "@/games/line-connect/ui/LineConnectTutorial/LineConnectTutorialRewind";
 import { lineConnectGameIdentity } from "@/games/line-connect/ui/line-connect-game-identity";
 import { useLineConnectArrowKeys } from "@/games/line-connect/ui/use-line-connect-arrow-keys";
 import { useLineConnectSoundEffects } from "@/games/line-connect/ui/use-line-connect-sound-effects";
@@ -277,10 +276,9 @@ export function LineConnectTutorial({
     onMoveSelection: handleMoveSelection,
   });
 
-  const { skipClearSound } = useLineConnectSoundEffects(
+  useLineConnectSoundEffects(
     boardState.notice,
     soundProgressByPhase[progress.phase],
-    lineCount,
   );
 
   const handleClearAnimationComplete = useCallback(() => {
@@ -317,16 +315,6 @@ export function LineConnectTutorial({
         onStartPlay: handleStartPlay,
       }
     : { entry: "play", onReturnToPlay: handleClose };
-
-  function getShownDrawing(
-    scene: TutorialStageBoardIntro["scene"],
-    rewindingLines: LineConnectDrawing["lines"] | null,
-  ): LineConnectDrawing {
-    if (rewindingLines !== null) {
-      return { ...goalDrawing, lines: rewindingLines };
-    }
-    return scene === "goal" ? goalDrawing : boardState.drawing;
-  }
 
   function getCues(): LineConnectCellCue[] {
     if (!playing) {
@@ -388,7 +376,7 @@ export function LineConnectTutorial({
 
   function renderBoard({
     scene,
-    playing: scenePlaying,
+    playing: introPlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
@@ -397,20 +385,17 @@ export function LineConnectTutorial({
         className="relative shrink-0"
         style={boardAreaStyle}
       >
-        <LineConnectTutorialRewind
-          lines={goalDrawing.lines}
-          active={scene === "start" && scenePlaying}
-          onComplete={onSceneEnd}
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={introPlaying}
+          onSceneEnd={onSceneEnd}
         >
-          {(rewindingLines) => (
+          {(showsGoal) => (
             <LineConnectBoard
               board={lineConnectTutorialBoard}
-              drawing={getShownDrawing(scene, rewindingLines)}
+              drawing={showsGoal ? goalDrawing : boardState.drawing}
               notice={scene === null ? boardState.notice : null}
-              clearing={
-                (scene === "goal" && scenePlaying) ||
-                progress.phase === "solved"
-              }
+              clearing={progress.phase === "solved"}
               interactionDisabled={!playing}
               cues={scene === null ? getCues() : []}
               leftoverCells={
@@ -426,13 +411,10 @@ export function LineConnectTutorial({
               onEndStroke={handleEndStroke}
               onCancelStroke={handleCancelStroke}
               onReleaseSelection={() => perform({ type: "release" })}
-              onClearSkip={skipClearSound}
-              onClearAnimationComplete={
-                scene === "goal" ? onSceneEnd : handleClearAnimationComplete
-              }
+              onClearAnimationComplete={handleClearAnimationComplete}
             />
           )}
-        </LineConnectTutorialRewind>
+        </TutorialCrossFadeIntroScene>
       </div>
     );
   }
@@ -452,6 +434,7 @@ export function LineConnectTutorial({
       progressStepCount={lineCount}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() =>
         changeProgress(finishTutorialIntro(progressRef.current))
       }

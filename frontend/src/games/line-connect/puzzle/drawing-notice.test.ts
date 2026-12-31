@@ -58,13 +58,13 @@ describe("findLineConnectDrawingNotice", () => {
       "ほかの線を切って延びた線",
       [[[0, 1, 2, 6], []], [[4, 5], []], none],
       6,
-      { change: "cut", cuts: [], line: 0, head: 6 },
+      { change: "cut", line: 0, head: 6 },
     ],
     [
       "つながった線",
       [createConnectedLineConnectLine([0, 1, 2, 3]), [[4, 5, 6], []], none],
       null,
-      { change: "connected", line: 0, from: 2 },
+      { change: "connected", line: 0 },
     ],
     ["選んだだけの線", before.lines, 5, null],
   ] as const;
@@ -187,7 +187,7 @@ describe("findLineConnectDrawingNotice", () => {
         "ほかの線を通ったら、切ったこと",
         before,
         crossing,
-        { change: "cut", cuts: [], line: 0, head: 6 },
+        { change: "cut", line: 0, head: 6 },
       ],
       [
         "同じ線をさらに通ったら、延びたことだけ",
@@ -205,30 +205,25 @@ describe("findLineConnectDrawingNotice", () => {
         "ほかの線を1度に通り抜けたら、抜けた先でも、切ったこと",
         besideLine,
         crossingThrough,
-        { change: "cut", cuts: [], line: 0, head: 9 },
+        { change: "cut", line: 0, head: 9 },
       ],
       [
-        "つながった線を丸の隣で横切ったら、切れる前の道筋と、丸を除いた切れたマス",
+        "つながった線を丸の隣で横切ったら、切ったこと",
         besideConnected,
         crossingConnected,
-        {
-          change: "cut",
-          cuts: [{ line: 0, route: [0, 1, 2, 3], brokenCells: [1] }],
-          line: 1,
-          head: 1,
-        },
+        { change: "cut", line: 1, head: 1 },
       ],
       [
-        "同じ組の線に触れたら、つながった姿を見せ始めた所",
+        "同じ組の線に触れたら、延びたこと",
         besideTip,
         onTip,
-        { change: "extended", line: 0, head: 3, previewedFrom: 2 },
+        { change: "extended", line: 0, head: 3 },
       ],
       [
-        "同じ組の線に触れて離したら、見せていた姿でつながったこと",
+        "同じ組の線に触れて離したら、つながったこと",
         onTip.drawing,
         endLineConnectStroke(board, onTip.drawing),
-        { change: "connected", line: 0, from: 2, previewed: true },
+        { change: "connected", line: 0 },
       ],
     ] as const;
 

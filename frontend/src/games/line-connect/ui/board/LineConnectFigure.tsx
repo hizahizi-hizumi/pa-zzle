@@ -30,9 +30,7 @@ import { LineConnectHeldMark } from "@/games/line-connect/ui/board/LineConnectFi
 import { LineConnectLeftoverMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLeftoverMark";
 import { LineConnectLooseLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectLooseLine";
 import { LineConnectTerminal } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectTerminal";
-import { LineConnectUnravelingLine } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnravelingLine";
 import { LineConnectUnreachedMark } from "@/games/line-connect/ui/board/LineConnectFigure/LineConnectUnreachedMark";
-import type { LineConnectRecentCut } from "@/games/line-connect/ui/board/recent-cut";
 
 type LineConnectFigureProps = {
   board: LineConnectBoard;
@@ -40,8 +38,6 @@ type LineConnectFigureProps = {
   bastings?: LineConnectBastings;
   /** なぞっている間の切断を確定するまで、元の道筋を点線で残して見せる線。 */
   suspendedLines?: LineConnectLines;
-  /** 引いていく動きを見せる切れ方。動きのときだけ見える。 */
-  recentCuts?: readonly LineConnectRecentCut[];
   heldHead?: LineConnectHeldHead | null;
   leftoverCells?: readonly number[];
   /** 進めなかったマス。動きのときだけ見える印を、このマスに置く。 */
@@ -58,7 +54,6 @@ export function LineConnectFigure({
   lines,
   bastings = [],
   suspendedLines = [],
-  recentCuts = [],
   heldHead = null,
   leftoverCells = [],
   blockedStep = null,
@@ -102,7 +97,7 @@ export function LineConnectFigure({
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      <LineConnectGrid width={width} height={height} />
+      <LineConnectGrid width={width} height={height} hidden={solved} />
       {leftoverCells.map((cell) => (
         <LineConnectLeftoverMark key={cell} board={board} cell={cell} />
       ))}
@@ -157,16 +152,6 @@ export function LineConnectFigure({
               held={path === heldLinePath}
             />
           ))}
-          {recentCuts
-            // 来た道を戻るか引き直すかしてつながった線には、切れた姿を重ねない。
-            .filter(({ line }) => routes[line] === null)
-            .map((cut) => (
-              <LineConnectUnravelingLine
-                key={`${cut.noticeId}-${cut.line}`}
-                board={board}
-                cut={cut}
-              />
-            ))}
           {routes.map((route, line) =>
             route === null ? null : (
               <LineConnectFinishedLine

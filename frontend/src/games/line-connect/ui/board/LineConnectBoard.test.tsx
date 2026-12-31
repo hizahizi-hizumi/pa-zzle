@@ -88,42 +88,6 @@ describe("LineConnectBoard", () => {
     vi.clearAllMocks();
   });
 
-  describe("完成の演出の途中の場合", () => {
-    const finish = vi.fn();
-    const onClearSkip = vi.fn();
-    let element: HTMLElement;
-
-    beforeEach(() => {
-      Object.defineProperty(Element.prototype, "animate", {
-        configurable: true,
-        value: () => ({
-          currentTime: 600,
-          finished: new Promise(() => {}),
-          finish,
-          cancel: vi.fn(),
-        }),
-      });
-      element = renderBoard({
-        clearing: true,
-        interactionDisabled: true,
-        onClearSkip,
-      });
-    });
-
-    afterEach(() => {
-      cleanup();
-      Reflect.deleteProperty(Element.prototype, "animate");
-    });
-
-    test("盤面を押すと、線を引かずに演出を飛ばし、飛ばしたことを伝えること", () => {
-      fireEvent.pointerDown(element, atCell(0));
-
-      expect(finish).toHaveBeenCalled();
-      expect(onClearSkip).toHaveBeenCalledOnce();
-      expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
-    });
-  });
-
   describe("触る所を案内している場合", () => {
     const heldName = "2行2列 線2 選択中";
     const goalName = "3行3列 空きマス";
