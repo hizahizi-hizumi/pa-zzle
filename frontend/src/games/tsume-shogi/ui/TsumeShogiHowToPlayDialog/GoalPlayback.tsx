@@ -1,5 +1,6 @@
 import { type CSSProperties, useCallback, useEffect, useState } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
@@ -13,7 +14,6 @@ import {
   tapTsumeShogiSessionHand,
   tapTsumeShogiSessionSquare,
 } from "@/games/tsume-shogi/session/session";
-import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import { TsumeShogiHand } from "@/games/tsume-shogi/ui/TsumeShogiHand";
 import { goalFigure } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import { tsumeShogiFigureSceneAttributes } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-scene";
@@ -154,11 +154,12 @@ export function GoalPlayback() {
             aria-label="ゴールの盤面"
             className="p-(--tsume-shogi-goal-padding)"
           >
-            <div inert className="inline-flex flex-col gap-1">
-              <TsumeShogiClearAnimation
-                active={mated && !settled}
-                onClearAnimationComplete={finishClearing}
-              >
+            <BoardClearAnimation
+              active={mated && !settled}
+              cleared={mated}
+              onComplete={finishClearing}
+            >
+              <div inert className="inline-flex flex-col gap-1">
                 <HowToPlayBoard
                   // 見せ直すたびに盤面を作り直し、指した駒の動きを始まりから見せる。
                   key={playCount}
@@ -172,24 +173,25 @@ export function GoalPlayback() {
                   rejection={null}
                   mated={mated}
                 />
-              </TsumeShogiClearAnimation>
-              <div
-                className="h-(--komadai-height)"
-                style={{ paddingRight: tsumeShogiFigureFrameWidths.labeled }}
-              >
-                <TsumeShogiHand
-                  hand={view.attackerHand}
-                  selectedPieceType={
-                    session.selection?.type === "hand"
-                      ? session.selection.pieceType
-                      : null
-                  }
-                  availability="available"
-                  rejection={null}
-                  onSelectHandPiece={ignoreHandPiece}
-                />
+                <div
+                  data-clear="vanish"
+                  className="h-(--komadai-height) group-data-cleared/clear:opacity-0"
+                  style={{ paddingRight: tsumeShogiFigureFrameWidths.labeled }}
+                >
+                  <TsumeShogiHand
+                    hand={view.attackerHand}
+                    selectedPieceType={
+                      session.selection?.type === "hand"
+                        ? session.selection.pieceType
+                        : null
+                    }
+                    availability="available"
+                    rejection={null}
+                    onSelectHandPiece={ignoreHandPiece}
+                  />
+                </div>
               </div>
-            </div>
+            </BoardClearAnimation>
           </div>
         }
         skippable={!settled}

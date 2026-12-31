@@ -114,7 +114,7 @@ describe("TsumeShogiBoard", () => {
       rerender(renderBoard({ rejection }));
     });
 
-    test("選んでいる駒を揺らすこと", () => {
+    test("選んでいる駒を寄せること", () => {
       const shaken = animate.mock.contexts[0] as Element | undefined;
 
       expect(animate).toHaveBeenCalledOnce();
@@ -133,7 +133,7 @@ describe("TsumeShogiBoard", () => {
       rerender(renderBoard({ rejection }));
     });
 
-    test("揺らさずに、選んでいる駒の升の地を短く変えること", () => {
+    test("寄せずに、選んでいる駒の升の地を短く変えること", () => {
       const flashed = getSelectedSquare().className.includes(
         tsumeShogiToneClassNames.squareRejected,
       );
@@ -153,6 +153,44 @@ describe("TsumeShogiBoard", () => {
       );
 
       expect(flashed).toBe(false);
+    });
+  });
+
+  describe("手を指した場合", () => {
+    const reply: TsumeShogiPlayedMove = {
+      ...lastMove,
+      side: "defender",
+      move: {
+        kind: "board",
+        from: { file: 5, rank: 2 },
+        to: { file: 5, rank: 1 },
+        promote: false,
+      },
+      pieceType: "king",
+    };
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    beforeEach(() => {
+      ({ rerender } = render(renderBoard()));
+      animate.mockClear();
+    });
+
+    test("攻方の手では、駒を動かして見せないこと", () => {
+      rerender(renderBoard({ shownMoves: [lastMove] }));
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+
+    test("玉方の応手だけを1回動かし、同じ手のまま描き直しても動かし直さないこと", () => {
+      const shownMoves = [lastMove, reply];
+
+      rerender(renderBoard({ shownMoves }));
+      rerender(renderBoard({ shownMoves }));
+
+      const moved = animate.mock.contexts.map((element) =>
+        (element as Element).closest("button")?.getAttribute("aria-label"),
+      );
+      expect(moved).toEqual(["5一 玉方の玉"]);
     });
   });
 

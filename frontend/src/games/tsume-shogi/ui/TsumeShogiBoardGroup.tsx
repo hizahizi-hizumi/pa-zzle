@@ -79,13 +79,24 @@ export function TsumeShogiBoardGroup({
       style={context === "tutorial" ? tutorialSizeStyle : playSizeStyle}
     >
       <div className={cn(context === "play" && "max-sm:my-auto")}>
-        <div className="h-(--piece-box-height) px-(--board-frame)">
+        <div
+          data-clear="vanish"
+          className="h-(--piece-box-height) px-(--board-frame) group-data-cleared/clear:opacity-0"
+        >
           <TsumeShogiPieceBox />
         </div>
         <div className="relative h-(--board-height)">{board}</div>
       </div>
-      <div className="h-(--komadai-height) px-(--board-frame)">{hand}</div>
-      <div className="h-(--below-komadai-height) px-(--board-frame) pt-1">
+      <div
+        data-clear="vanish"
+        className="h-(--komadai-height) px-(--board-frame) group-data-cleared/clear:opacity-0"
+      >
+        {hand}
+      </div>
+      <div
+        data-clear="vanish"
+        className="h-(--below-komadai-height) px-(--board-frame) pt-1 group-data-cleared/clear:opacity-0"
+      >
         {statusBelowKomadai}
       </div>
     </div>

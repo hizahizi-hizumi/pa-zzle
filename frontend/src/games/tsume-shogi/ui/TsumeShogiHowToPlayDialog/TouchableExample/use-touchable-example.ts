@@ -1,14 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
-import type { GameProgress } from "@/games/play";
 import type {
   TsumeShogiOperation,
   TsumeShogiOperationType,
 } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import { TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
-import { findTsumeShogiDefenderKing } from "@/games/tsume-shogi/puzzle/position";
+import { findTsumeShogiLastMove } from "@/games/tsume-shogi/ui/board/piece-move-timing";
 import {
   createTsumeShogiExampleBoard,
   hasTsumeShogiExampleChanged,
@@ -22,10 +21,7 @@ import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shog
 
 type TsumeShogiTouchableExample = {
   board: TsumeShogiExampleBoard;
-
-  progress: GameProgress;
   perform: (action: TsumeShogiExampleAction) => void;
-  completeClearAnimation: () => void;
 };
 
 /** 例は初期描画で作り、親が初期状態に戻すときは再マウントする。 */
@@ -36,23 +32,16 @@ export function useTouchableExample(
     createTsumeShogiExampleBoard(example),
   );
   const [operation, setOperation] = useState<TsumeShogiOperation | null>(null);
-  const [clearSettled, setClearSettled] = useState(false);
   const operationIdRef = useRef(0);
   const boardRef = useRef(board);
   boardRef.current = board;
   const reportChange = useReportHowToPlayExampleChange();
   const { session } = board;
-  const progress: GameProgress =
-    session.status !== "cleared"
-      ? "playing"
-      : clearSettled
-        ? "result"
-        : "clearing";
 
   useTsumeShogiSoundEffects(
     operation,
-    progress,
-    findTsumeShogiDefenderKing(session.puzzleState),
+    session.status === "cleared" ? "clearing" : "playing",
+    findTsumeShogiLastMove(session),
   );
 
   function announce(type: TsumeShogiOperationType | null) {
@@ -96,8 +85,5 @@ export function useTouchableExample(
     () => perform({ type: "cancel" }),
   );
 
-  // 詰みの演出は、受け取る関数が替わると始め直すので、同じ関数を渡し続ける。
-  const completeClearAnimation = useCallback(() => setClearSettled(true), []);
-
-  return { board, progress, perform, completeClearAnimation };
+  return { board, perform };
 }

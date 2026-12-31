@@ -1,3 +1,5 @@
+import { useMemo } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCue } from "@/components/TutorialCue";
 import { UndoButton } from "@/components/UndoButton";
 import { listTsumeShogiShownMoves } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
@@ -15,7 +17,6 @@ import type {
   TsumeShogiTutorialBoardState,
   TsumeShogiTutorialMark,
 } from "@/games/tsume-shogi/tutorial/tutorial";
-import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import { TsumeShogiBoard } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
 import {
   TSUME_SHOGI_TUTORIAL_RANK_COUNT,
@@ -64,27 +65,33 @@ export function TsumeShogiTutorialBoard({
   const lastTurn = state.turns.at(-1);
   const positionBeforeLastTurn =
     state.turns.at(-2)?.positionAfterDefense ?? state.problem.initialPosition;
-  const shownMoves = listTsumeShogiShownMoves(
-    lastTurn,
-    positionBeforeLastTurn,
-    state.defenderReplyPending,
+  // 参照が替わると応手の駒を動かし直すので、同じ手の間は保つ。
+  const shownMoves = useMemo(
+    () =>
+      listTsumeShogiShownMoves(
+        lastTurn,
+        positionBeforeLastTurn,
+        state.defenderReplyPending,
+      ),
+    [lastTurn, positionBeforeLastTurn, state.defenderReplyPending],
   );
   const handAvailability: TsumeShogiHandAvailability = acceptsInput
     ? "available"
-    : waitingForReply || goalShown
+    : waitingForReply || mated
       ? "waiting"
       : "unavailable";
   const selectedHandPieceType =
     state.selection?.type === "hand" ? state.selection.pieceType : null;
 
   return (
-    <TsumeShogiBoardGroup
-      context="tutorial"
-      board={
-        <TsumeShogiClearAnimation
-          active={clearing}
-          onClearAnimationComplete={onClearAnimationComplete}
-        >
+    <BoardClearAnimation
+      active={clearing}
+      cleared={mated && !goalShown}
+      onComplete={onClearAnimationComplete}
+    >
+      <TsumeShogiBoardGroup
+        context="tutorial"
+        board={
           <TsumeShogiBoard
             boardPieces={listTsumeShogiBoardPieces(state.puzzleState)}
             selection={state.selection}
@@ -106,45 +113,45 @@ export function TsumeShogiTutorialBoard({
               onAction({ type: "promotion", promote })
             }
           />
-        </TsumeShogiClearAnimation>
-      }
-      hand={
-        <TsumeShogiHand
-          hand={getTsumeShogiHand(state.puzzleState, "attacker")}
-          selectedPieceType={selectedHandPieceType}
-          availability={handAvailability}
-          rejection={state.rejection}
-          leadingAction={
-            !goalShown && (
-              <span className="relative flex rounded-full">
-                <UndoButton
-                  disabled={!solving || !canUndo}
-                  onUndo={() => onAction({ type: "undo" })}
-                />
-                {mark?.type === "undo" && (
-                  <TutorialCue kind="mark" recallId={recallId} />
-                )}
-              </span>
-            )
-          }
-          tutorialMark={
-            mark?.type === "hand"
-              ? { pieceType: mark.pieceType, recallId }
-              : null
-          }
-          onSelectHandPiece={(pieceType) =>
-            onAction({ type: "hand", pieceType })
-          }
-        />
-      }
-      statusBelowKomadai={
-        <TsumeShogiPlayStatus
-          layout="row"
-          phase={goalShown ? "cleared" : sessionPhase}
-          shownMoves={goalShown ? [] : shownMoves}
-          precedingMoveTo={state.turns.at(-2)?.defenderMove?.to ?? null}
-        />
-      }
-    />
+        }
+        hand={
+          <TsumeShogiHand
+            hand={getTsumeShogiHand(state.puzzleState, "attacker")}
+            selectedPieceType={selectedHandPieceType}
+            availability={handAvailability}
+            rejection={state.rejection}
+            leadingAction={
+              !goalShown && (
+                <span className="relative flex rounded-full">
+                  <UndoButton
+                    disabled={!solving || !canUndo}
+                    onUndo={() => onAction({ type: "undo" })}
+                  />
+                  {mark?.type === "undo" && (
+                    <TutorialCue kind="mark" recallId={recallId} />
+                  )}
+                </span>
+              )
+            }
+            tutorialMark={
+              mark?.type === "hand"
+                ? { pieceType: mark.pieceType, recallId }
+                : null
+            }
+            onSelectHandPiece={(pieceType) =>
+              onAction({ type: "hand", pieceType })
+            }
+          />
+        }
+        statusBelowKomadai={
+          <TsumeShogiPlayStatus
+            layout="row"
+            phase={goalShown ? "cleared" : sessionPhase}
+            shownMoves={goalShown ? [] : shownMoves}
+            precedingMoveTo={state.turns.at(-2)?.defenderMove?.to ?? null}
+          />
+        }
+      />
+    </BoardClearAnimation>
   );
 }

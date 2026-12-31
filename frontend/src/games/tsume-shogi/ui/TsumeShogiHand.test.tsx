@@ -131,7 +131,7 @@ describe("TsumeShogiHand", () => {
       rerender(renderHand("available", rejection));
     });
 
-    test("選んでいる持駒を揺らすこと", () => {
+    test("選んでいる持駒を寄せること", () => {
       const shaken = animate.mock.contexts[0] as Element | undefined;
 
       expect(animate).toHaveBeenCalledOnce();
@@ -150,7 +150,7 @@ describe("TsumeShogiHand", () => {
       rerender(renderHand("available", rejection));
     });
 
-    test("揺らさずに、選んでいる持駒の地を短く変えること", () => {
+    test("寄せずに、選んでいる持駒の地を短く変えること", () => {
       const flashed = getHandPiece("金 1枚").className.includes(
         tsumeShogiToneClassNames.handRejected,
       );

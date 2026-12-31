@@ -152,8 +152,9 @@ export function TsumeShogiBoard({
     <div className="grid size-full grid-cols-[var(--board-frame)_minmax(0,1fr)_var(--board-frame)] grid-rows-[var(--board-frame)_minmax(0,1fr)_var(--board-bottom)]">
       <div
         aria-hidden="true"
+        data-clear="vanish"
         className={cn(
-          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-medium text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none",
+          "relative col-start-2 row-start-1 grid grid-cols-9 items-center text-center font-medium text-[max(0.5625rem,calc(var(--board-width)*0.0261))] leading-none group-data-cleared/clear:opacity-0",
           tsumeShogiToneClassNames.boardLettering,
         )}
       >
@@ -163,7 +164,6 @@ export function TsumeShogiBoard({
       </div>
       <div
         ref={squaresRef}
-        data-board-squares=""
         role="group"
         aria-label="盤"
         {...(spotlitSquares !== null && {
@@ -186,12 +186,12 @@ export function TsumeShogiBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
                   highlightSource,
                   square,
                 )}
+                mated={mated}
                 tutorialMarkRecallId={
                   tutorialMark &&
                   isSameTsumeShogiSquare(tutorialMark.square, square)
@@ -258,8 +258,9 @@ export function TsumeShogiBoard({
       </div>
       <div
         aria-hidden="true"
+        data-clear="vanish"
         className={cn(
-          "relative col-start-3 row-start-2 grid font-medium text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none",
+          "relative col-start-3 row-start-2 grid font-medium text-[max(0.53125rem,calc(var(--board-width)*0.0246))] leading-none group-data-cleared/clear:opacity-0",
           tsumeShogiToneClassNames.boardLettering,
         )}
         style={rankRowsStyle}

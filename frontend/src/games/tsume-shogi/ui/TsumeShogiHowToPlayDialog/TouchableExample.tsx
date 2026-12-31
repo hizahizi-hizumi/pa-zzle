@@ -1,7 +1,6 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getTsumeShogiHand } from "@/games/tsume-shogi/puzzle/position";
-import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import {
   TsumeShogiHand,
   type TsumeShogiHandAvailability,
@@ -33,11 +32,10 @@ type TouchableExampleProps = {
 };
 
 export function TouchableExample({ example }: TouchableExampleProps) {
-  const { board, progress, perform, completeClearAnimation } =
-    useTouchableExample(example);
+  const { board, perform } = useTouchableExample(example);
   const { session } = board;
   const view = useTsumeShogiExampleView(session);
-  const playing = progress === "playing";
+  const playing = session.status !== "cleared";
   const acceptsInput = playing && view.phase === "attacker";
   const handAvailability: TsumeShogiHandAvailability = acceptsInput
     ? "available"
@@ -80,38 +78,33 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               <TsumeShogiPieceBox />
             </div>
           ) : null}
-          <TsumeShogiClearAnimation
-            active={progress === "clearing"}
-            onClearAnimationComplete={completeClearAnimation}
-          >
-            <HowToPlayBoard
-              crop={example.crop}
-              coordinates
-              boardPieces={view.boardPieces}
-              selection={session.selection}
-              shownMoves={view.shownMoves}
-              // 例の最初の姿に指してある手は、開いたときと元に戻したときに動かして見せない。
-              shownMovesRestored={session.turns.length <= example.preludeTurns}
-              promotionChoice={session.promotionChoice}
-              rejection={session.rejection}
-              mated={!playing}
-              interactionDisabled={!acceptsInput}
-              onSelectSquare={(square) => perform({ type: "square", square })}
-              onChoosePromotion={(promote) =>
-                perform({ type: "promotion", promote })
-              }
-              hint={hint}
-              candidateMarks={
-                example.caption.kind === "candidates"
-                  ? listTsumeShogiCandidateMarks(
-                      board,
-                      example.caption.judge,
-                      example.crop,
-                    )
-                  : []
-              }
-            />
-          </TsumeShogiClearAnimation>
+          <HowToPlayBoard
+            crop={example.crop}
+            coordinates
+            boardPieces={view.boardPieces}
+            selection={session.selection}
+            shownMoves={view.shownMoves}
+            // 例の最初の姿に指してある手は、開いたときと元に戻したときに動かして見せない。
+            shownMovesRestored={session.turns.length <= example.preludeTurns}
+            promotionChoice={session.promotionChoice}
+            rejection={session.rejection}
+            mated={!playing}
+            interactionDisabled={!acceptsInput}
+            onSelectSquare={(square) => perform({ type: "square", square })}
+            onChoosePromotion={(promote) =>
+              perform({ type: "promotion", promote })
+            }
+            hint={hint}
+            candidateMarks={
+              example.caption.kind === "candidates"
+                ? listTsumeShogiCandidateMarks(
+                    board,
+                    example.caption.judge,
+                    example.crop,
+                  )
+                : []
+            }
+          />
           {showsHand ? (
             <div
               className="h-(--komadai-height)"

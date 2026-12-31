@@ -36,6 +36,20 @@ export const glyphSizeClassNames = {
 export const pieceMotionAttribute = "data-piece-motion";
 export const pieceMotionSelector = `[${pieceMotionAttribute}]`;
 
+const LIFT_HEIGHT = 30;
+const LIFT_SCALE = 1.14;
+
+/** 升に置いた姿と、選んで持ち上げた姿。`offset` は、今の升からのずれ。 */
+export function getPiecePose({
+  lifted,
+  offset = { x: 0, y: 0 },
+}: {
+  lifted: boolean;
+  offset?: { x: number; y: number };
+}): string {
+  return `translate(${offset.x}px, ${offset.y - (lifted ? LIFT_HEIGHT : 0)}px) scale(${lifted ? LIFT_SCALE : 1})`;
+}
+
 export type TsumeShogiPieceGlyphSize = keyof typeof glyphSizeClassNames;
 
 export function getPieceGlyphLayout(

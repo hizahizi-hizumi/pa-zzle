@@ -17,12 +17,12 @@ import {
   type TsumeShogiHowToPlayExample,
 } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -31,7 +31,6 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
 });
 
 function renderExampleElement(example: TsumeShogiHowToPlayExample) {
@@ -166,7 +165,9 @@ describe("TouchableExample", () => {
     test("詰む升に金を打つと、本番と同じ詰みの音を鳴らし、詰んだと言うこと", () => {
       fireEvent.click(getSquare("3二"));
 
-      expect(vi.mocked(playLayeredSound)).toHaveBeenCalledTimes(1);
+      expect(
+        readPlayedSounds().filter((url) => url.includes("cleared-")),
+      ).toHaveLength(1);
       expect(screen.getByRole("figure", { name: "詰んだ" })).toBeTruthy();
     });
   });

@@ -21,7 +21,4 @@ export const tsumeShogiToneClassNames = {
   focusRing:
     "focus-visible:outline-[#1a1410] focus-visible:shadow-[0_0_0_2px_rgb(255_248_232)]",
   promotionOption: playPartStyles.outlinedTouch,
-  clearGlow:
-    "bg-[radial-gradient(circle_at_45%_40%,rgb(255_246_214/0.75),rgb(255_236_180/0)_80%)]",
-  matedPieceTilt: "-rotate-[9deg]",
 } as const;

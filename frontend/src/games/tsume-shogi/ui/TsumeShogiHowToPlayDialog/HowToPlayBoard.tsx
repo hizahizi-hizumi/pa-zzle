@@ -152,8 +152,9 @@ export function HowToPlayBoard({
         <>
           <div
             aria-hidden="true"
+            data-clear="vanish"
             className={cn(
-              "relative col-start-2 row-start-1 grid items-center text-center font-semibold text-[0.75rem] leading-none",
+              "relative col-start-2 row-start-1 grid items-center text-center font-semibold text-[0.75rem] leading-none group-data-cleared/clear:opacity-0",
               tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
@@ -166,8 +167,9 @@ export function HowToPlayBoard({
           </div>
           <div
             aria-hidden="true"
+            data-clear="vanish"
             className={cn(
-              "relative col-start-3 row-start-2 grid font-semibold text-[0.6875rem] leading-none",
+              "relative col-start-3 row-start-2 grid font-semibold text-[0.6875rem] leading-none group-data-cleared/clear:opacity-0",
               tsumeShogiToneClassNames.boardLettering,
             )}
             style={{
@@ -184,8 +186,6 @@ export function HowToPlayBoard({
       ) : null}
       <div
         ref={squaresRef}
-        // 詰み演出は本番と同じくこの要素の中の升ボタンを探す。
-        data-board-squares=""
         role="group"
         aria-label="盤"
         className="relative col-start-2 row-start-2 grid"
@@ -208,12 +208,12 @@ export function HowToPlayBoard({
                 key={`${file}-${rank}`}
                 square={square}
                 piece={findTsumeShogiBoardPiece(boardPieces, square)}
-                clearGlow={mated}
                 arrivedMove={arrivedMove}
                 highlight={getTsumeShogiSquareHighlight(
                   highlightSource,
                   square,
                 )}
+                mated={mated}
                 tutorialMarkRecallId={undefined}
                 spotlit={false}
                 disabled={!interactive || interactionDisabled}

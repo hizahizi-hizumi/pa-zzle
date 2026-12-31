@@ -7,18 +7,22 @@ import type {
   TsumeShogiPiece,
   TsumeShogiSquare,
 } from "@/games/tsume-shogi/puzzle/position";
+import { getTsumeShogiMoveMs } from "@/games/tsume-shogi/ui/board/piece-move-timing";
 import {
   TSUME_SHOGI_SQUARE_HEIGHT,
   TSUME_SHOGI_SQUARE_WIDTH,
 } from "@/games/tsume-shogi/ui/board/piece-shape";
 import { TsumeShogiPieceGlyph } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph";
-import { pieceMotionSelector } from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame";
+import {
+  getPiecePose,
+  pieceMotionSelector,
+} from "@/games/tsume-shogi/ui/board/TsumeShogiPieceGlyph/piece-glyph-frame";
 import {
   formatTsumeShogiSquare,
   tsumeShogiPieceNames,
 } from "@/games/tsume-shogi/ui/piece-label";
 import { tsumeShogiToneClassNames } from "@/games/tsume-shogi/ui/tsume-shogi-tone";
-import { prefersReducedMotion } from "@/lib/motion";
+import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type TsumeShogiSquareHighlight =
@@ -38,15 +42,12 @@ const highlightClassNames = {
   mated: "",
 } as const satisfies Record<TsumeShogiSquareHighlight, string>;
 
-const arrivalDurationMs = { attacker: 140, defender: 220 } as const;
-const ARRIVAL_EASING = "cubic-bezier(0.2, 0.8, 0.2, 1)";
-
 type TsumeShogiSquareButtonProps = {
   square: TsumeShogiSquare;
   piece: TsumeShogiPiece | null;
-  clearGlow: boolean;
   arrivedMove: TsumeShogiPlayedMove | null;
   highlight: TsumeShogiSquareHighlight | null;
+  mated: boolean;
   tutorialMarkRecallId: number | null | undefined;
   spotlit: boolean;
   disabled: boolean;
@@ -59,8 +60,10 @@ function useArrivalAnimation(arrivedMove: TsumeShogiPlayedMove | null) {
 
   useLayoutEffect(() => {
     const element = pieceRef.current?.querySelector(pieceMotionSelector);
+    // 自分の駒は、押した升へ瞬時に移す。どの駒が動いたかを目で追う要があるのは、玉方の応手だけ。
     if (
-      !arrivedMove ||
+      arrivedMove?.side !== "defender" ||
+      arrivedMove.move.kind === "drop" ||
       !element ||
       typeof element.animate !== "function" ||
       prefersReducedMotion()
@@ -68,24 +71,22 @@ function useArrivalAnimation(arrivedMove: TsumeShogiPlayedMove | null) {
       return;
     }
 
-    const { move, side } = arrivedMove;
+    const { move } = arrivedMove;
     // 盤は左が9筋なので、筋が大きいほど左にある。
-    const keyframes: Keyframe[] =
-      move.kind === "board"
-        ? [
-            {
-              transform: `translate(${(move.to.file - move.from.file) * TSUME_SHOGI_SQUARE_WIDTH}px, ${(move.from.rank - move.to.rank) * TSUME_SHOGI_SQUARE_HEIGHT}px)`,
-            },
-            { transform: "translate(0px, 0px)" },
-          ]
-        : [
-            { opacity: 0, transform: "scale(0.8)" },
-            { opacity: 1, transform: "scale(1)" },
-          ];
-    const animation = element.animate(keyframes, {
-      duration: arrivalDurationMs[side],
-      easing: ARRIVAL_EASING,
-    });
+    const offset = {
+      x: (move.to.file - move.from.file) * TSUME_SHOGI_SQUARE_WIDTH,
+      y: (move.from.rank - move.to.rank) * TSUME_SHOGI_SQUARE_HEIGHT,
+    };
+    const animation = element.animate(
+      [
+        { transform: getPiecePose({ lifted: false, offset }) },
+        { transform: getPiecePose({ lifted: false }) },
+      ],
+      {
+        duration: getTsumeShogiMoveMs(move),
+        easing: MOTION_EASING.settle,
+      },
+    );
     return () => animation.cancel();
   }, [arrivedMove]);
 
@@ -95,9 +96,9 @@ function useArrivalAnimation(arrivedMove: TsumeShogiPlayedMove | null) {
 export function TsumeShogiSquareButton({
   square,
   piece,
-  clearGlow,
   arrivedMove,
   highlight,
+  mated,
   tutorialMarkRecallId,
   spotlit,
   disabled,
@@ -109,6 +110,8 @@ export function TsumeShogiSquareButton({
     ? ` ${piece.side === "attacker" ? "攻方" : "玉方"}の${tsumeShogiPieceNames[piece.type]}`
     : "";
   const selectable = piece?.side === "attacker";
+  // 詰んだら盤と駒だけを残すので、色は升の地と分けて描き、消せるようにする。
+  const clearedAwayHighlight = mated && highlight === "last-move";
   const selected = highlight === "selected" || highlight === "rejected";
 
   return (
@@ -120,21 +123,21 @@ export function TsumeShogiSquareButton({
       aria-disabled={disabled || undefined}
       data-file={square.file}
       data-rank={square.rank}
-      data-mated-king={highlight === "mated" ? "" : undefined}
       onPointerUp={tapHandlers.onPointerUp}
       onClick={tapHandlers.onClick}
       className={cn(
-        "relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 aria-disabled:cursor-default",
+        "relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 aria-disabled:cursor-default",
         tsumeShogiToneClassNames.focusRing,
-        highlight && highlightClassNames[highlight],
+        highlight && !clearedAwayHighlight && highlightClassNames[highlight],
       )}
     >
-      {clearGlow && (
+      {clearedAwayHighlight && (
         <span
-          data-clear-glow=""
+          data-clear="vanish"
           className={cn(
-            "pointer-events-none absolute inset-0 opacity-0",
-            tsumeShogiToneClassNames.clearGlow,
+            "absolute inset-0",
+            highlightClassNames["last-move"],
+            "group-data-cleared/clear:opacity-0",
           )}
         />
       )}
@@ -147,10 +150,9 @@ export function TsumeShogiSquareButton({
           data-selected-piece={selected ? "" : undefined}
           className={cn(
             // 升の線は升の地の上に重ねて描くので、駒はその線より前に出す。
-            "absolute inset-0 z-1 flex items-center justify-center transition-transform duration-(--duration-fast)",
+            "absolute inset-0 z-1 flex items-center justify-center",
             // 持ち上げた駒と影は隣の升へはみ出すので、隣の駒より前に出す。
             selected && "z-2",
-            highlight === "mated" && tsumeShogiToneClassNames.matedPieceTilt,
           )}
         >
           <TsumeShogiPieceGlyph

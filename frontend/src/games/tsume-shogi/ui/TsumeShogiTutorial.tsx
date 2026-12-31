@@ -18,10 +18,7 @@ import {
   type TsumeShogiOperation,
 } from "@/games/tsume-shogi/play/tsume-shogi-operation";
 import { TSUME_SHOGI_DEFENDER_REPLY_DELAY_MS } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
-import {
-  findTsumeShogiDefenderKing,
-  type TsumeShogiSquare,
-} from "@/games/tsume-shogi/puzzle/position";
+import type { TsumeShogiSquare } from "@/games/tsume-shogi/puzzle/position";
 import {
   canUndoTsumeShogiSession,
   getTsumeShogiSessionPhase,
@@ -42,10 +39,12 @@ import {
   type TsumeShogiTutorialTarget,
   tsumeShogiTutorial,
 } from "@/games/tsume-shogi/tutorial/tutorial";
+import { findTsumeShogiLastMove } from "@/games/tsume-shogi/ui/board/piece-move-timing";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorialBoard } from "@/games/tsume-shogi/ui/TsumeShogiTutorial/TsumeShogiTutorialBoard";
 import { tsumeShogiGameIdentity } from "@/games/tsume-shogi/ui/tsume-shogi-game-identity";
 import { useTsumeShogiSoundEffects } from "@/games/tsume-shogi/ui/use-tsume-shogi-sound-effects";
+
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -173,7 +172,6 @@ export function TsumeShogiTutorial({
     step?.keySquares ??
     (hintShown ? getTsumeShogiTutorialHintKeySquares(session) : []);
   const spotlitSquares = getSpotlitSquares(session, keySquares, target, mark);
-  const kingSquare = findTsumeShogiDefenderKing(session.puzzleState);
   const hintRequestable =
     playing &&
     !guiding &&
@@ -184,7 +182,7 @@ export function TsumeShogiTutorial({
   useTsumeShogiSoundEffects(
     operation,
     soundProgressByPhase[progress.phase],
-    kingSquare,
+    findTsumeShogiLastMove(session),
   );
 
   useEffect(() => {
@@ -406,6 +404,7 @@ export function TsumeShogiTutorial({
       progressStepCount={TSUME_SHOGI_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -24,7 +25,6 @@ import type {
   TsumeShogiSelection,
   TsumeShogiSessionPhase,
 } from "@/games/tsume-shogi/session/session";
-import { TsumeShogiClearAnimation } from "@/games/tsume-shogi/ui/board/clear/TsumeShogiClearAnimation";
 import { TsumeShogiBoard } from "@/games/tsume-shogi/ui/board/TsumeShogiBoard";
 import { TsumeShogiResultScreen } from "@/games/tsume-shogi/ui/result/TsumeShogiResultScreen";
 import { TsumeShogiBoardGroup } from "@/games/tsume-shogi/ui/TsumeShogiBoardGroup";
@@ -113,15 +113,16 @@ export function TsumeShogiPlay({
   renderSettingsDialog,
 }: TsumeShogiPlayProps) {
   const playing = progress === "playing";
-  const kingSquare =
-    boardPieces.find(
-      ({ piece }) => piece.side === "defender" && piece.type === "king",
-    )?.square ?? null;
-  useTsumeShogiSoundEffects(operation, progress, kingSquare);
+  useTsumeShogiSoundEffects(
+    operation,
+    progress,
+    shownMoves.at(-1)?.move ?? null,
+  );
   const acceptsInput = playing && phase === "attacker";
   const handAvailability: TsumeShogiHandAvailability = acceptsInput
     ? "available"
-    : playing && phase === "defender"
+    : // 詰んだ後は、消えるまで濃さを変えない。
+      !playing || phase === "defender"
       ? "waiting"
       : "unavailable";
   const playAreaRef = useRef<HTMLElement>(null);
@@ -159,6 +160,7 @@ export function TsumeShogiPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={tsumeShogiGameIdentity}
       entryAnimation={false}
       metrics={[
@@ -188,12 +190,13 @@ export function TsumeShogiPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center py-1 max-sm:pt-2 max-sm:pb-[calc(var(--spacing-play-controls)-0.625rem)] [container-type:size]">
-        <TsumeShogiBoardGroup
-          board={
-            <TsumeShogiClearAnimation
-              active={progress === "clearing"}
-              onClearAnimationComplete={onClearAnimationComplete}
-            >
+        <BoardClearAnimation
+          active={progress === "clearing"}
+          cleared={!playing}
+          onComplete={onClearAnimationComplete}
+        >
+          <TsumeShogiBoardGroup
+            board={
               <TsumeShogiBoard
                 boardPieces={boardPieces}
                 selection={selection}
@@ -206,29 +209,31 @@ export function TsumeShogiPlay({
                 onSelectSquare={onSelectSquare}
                 onChoosePromotion={onChoosePromotion}
               />
-            </TsumeShogiClearAnimation>
-          }
-          hand={
-            <TsumeShogiHand
-              hand={attackerHand}
-              selectedPieceType={
-                selection?.type === "hand" ? selection.pieceType : null
-              }
-              availability={handAvailability}
-              rejection={rejection}
-              leadingAction={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
-              status={
-                <TsumeShogiPlayStatus
-                  plies={plies}
-                  phase={phase}
-                  shownMoves={shownMoves}
-                  precedingMoveTo={precedingMoveTo}
-                />
-              }
-              onSelectHandPiece={onSelectHandPiece}
-            />
-          }
-        />
+            }
+            hand={
+              <TsumeShogiHand
+                hand={attackerHand}
+                selectedPieceType={
+                  selection?.type === "hand" ? selection.pieceType : null
+                }
+                availability={handAvailability}
+                rejection={rejection}
+                leadingAction={
+                  <UndoButton disabled={!canUndo} onUndo={onUndo} />
+                }
+                status={
+                  <TsumeShogiPlayStatus
+                    plies={plies}
+                    phase={phase}
+                    shownMoves={shownMoves}
+                    precedingMoveTo={precedingMoveTo}
+                  />
+                }
+                onSelectHandPiece={onSelectHandPiece}
+              />
+            }
+          />
+        </BoardClearAnimation>
         <p aria-live="polite" className="sr-only">
           {rejection && (
             <span key={getRejectionAnnouncementKey(rejection)}>指せません</span>

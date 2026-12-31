@@ -24,12 +24,11 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 type Progress = TutorialProgress<
@@ -130,7 +129,6 @@ const completedProgress = completeTutorial(
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.useRealTimers();
 });
 
@@ -227,6 +225,39 @@ describe("TsumeShogiTutorial", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     onClose = vi.fn<() => void>();
     playStart = { difficulty: "1", onStart: vi.fn<() => void>() };
+  });
+
+  describe("玉方の応手を動かして見せる場合", () => {
+    const animate = vi.fn(() => ({ cancel: vi.fn() }));
+
+    function countPieceMoves(): number {
+      return animate.mock.contexts.filter((element) =>
+        (element as unknown as Element).matches("[data-piece-motion]"),
+      ).length;
+    }
+
+    beforeEach(() => {
+      animate.mockClear();
+      Object.defineProperty(Element.prototype, "animate", {
+        configurable: true,
+        value: animate,
+      });
+      renderTutorial(replyPendingHandStepProgress);
+    });
+
+    afterEach(() => {
+      cleanup();
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("次に押す所でない升を押して印を描き直しても、同じ応手を動かし直さないこと", () => {
+      advanceTime(defenderReplyDelayMs);
+      const movesAtReply = countPieceMoves();
+
+      tapSquare("9一");
+
+      expect([movesAtReply, countPieceMoves()]).toEqual([1, 1]);
+    });
   });
 
   describe("入口を見せる場合", () => {
@@ -552,7 +583,9 @@ describe("TsumeShogiTutorial", () => {
       const finish = screen.queryByRole("button", { name: "レベル 1を遊ぶ" });
 
       expect(message).toContain("詰みです");
-      expect(playLayeredSound).toHaveBeenCalled();
+      expect(
+        getPlayedSoundNames().filter((name) => name.startsWith("cleared-")),
+      ).toHaveLength(1);
       expect(finish).not.toBeNull();
     });
   });

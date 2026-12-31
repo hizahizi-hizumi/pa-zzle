@@ -1,4 +1,5 @@
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
+import { LIFT_MS } from "@/games/play-motion";
 import type {
   TsumeShogiPieceType,
   TsumeShogiSide,
@@ -8,6 +9,7 @@ import { tsumeShogiPieceShapes } from "@/games/tsume-shogi/ui/board/piece-shape"
 import {
   centeredSquareViewBox,
   getPieceGlyphLayout,
+  getPiecePose,
   glyphSizeClassNames,
   pieceMotionAttribute,
   promotedTypes,
@@ -22,10 +24,8 @@ const outlineWidths = {
   defender: 4.5,
 } as const satisfies Record<TsumeShogiSide, number>;
 
-const liftedPose = "translate(0px, -30px) scale(1.14)";
-const restingPose = "translate(0px, 0px) scale(1)";
-const liftTransition =
-  "duration-(--duration-normal) ease-(--ease-standard) motion-reduce:transition-none";
+const liftTransition = "ease-settle motion-reduce:transition-none";
+const liftDuration = { transitionDuration: `${LIFT_MS}ms` };
 
 type TsumeShogiPieceGlyphProps = {
   type: TsumeShogiPieceType;
@@ -54,12 +54,18 @@ export function TsumeShogiPieceGlyph({
         liftTransition,
         glyphSizeClassNames[size],
       )}
-      style={{ filter: lifted ? PLAY_LIFTED_SHADOW : undefined }}
+      style={{
+        ...liftDuration,
+        filter: lifted ? PLAY_LIFTED_SHADOW : undefined,
+      }}
     >
       <g {...{ [pieceMotionAttribute]: "" }}>
         <g
           className={cn("transition-transform", liftTransition)}
-          style={{ transform: lifted ? liftedPose : restingPose }}
+          style={{
+            ...liftDuration,
+            transform: getPiecePose({ lifted }),
+          }}
         >
           <g transform={bodyTransform}>
             <path
