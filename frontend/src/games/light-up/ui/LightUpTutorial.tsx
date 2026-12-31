@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -36,8 +37,6 @@ import {
   lightUpTutorial,
   listLightUpTutorialViolatingCellIndices,
 } from "@/games/light-up/tutorial/tutorial";
-import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
-import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
 import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
@@ -173,15 +172,7 @@ export function LightUpTutorial({
       ? rejection.id
       : null;
 
-  const clearStepCount = listLightUpClearSteps(
-    LIGHT_UP_TUTORIAL_BOARD_SIZE,
-    cellViews,
-  ).stepCount;
-  useLightUpSoundEffects(
-    operation,
-    soundProgressByPhase[progress.phase],
-    clearStepCount,
-  );
+  useLightUpSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -238,7 +229,6 @@ export function LightUpTutorial({
     setOperation({
       id: operationIdRef.current,
       type: getLightUpOperationType(placement),
-      cellIndex: action.cellIndex,
     });
     if (next.stepIndex !== progress.stepIndex) {
       setFinishedStep({ progress: next, previous: progress });
@@ -370,7 +360,7 @@ export function LightUpTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
-        <LightUpClearAnimation
+        <BoardClearAnimation
           active={progress.phase === "solved"}
           onComplete={handleClearAnimationComplete}
         >
@@ -383,7 +373,6 @@ export function LightUpTutorial({
               <LightUpBoard
                 size={LIGHT_UP_TUTORIAL_BOARD_SIZE}
                 cells={showsGoal ? goalCellViews : cellViews}
-                operation={showsGoal ? null : operation}
                 completed={
                   showsGoal ||
                   progress.phase === "solved" ||
@@ -402,7 +391,7 @@ export function LightUpTutorial({
               />
             )}
           </TutorialCrossFadeIntroScene>
-        </LightUpClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -449,6 +438,7 @@ export function LightUpTutorial({
       progressStepCount={LIGHT_UP_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

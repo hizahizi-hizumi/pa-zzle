@@ -1,7 +1,3 @@
-import {
-  getLightUpCellPosition,
-  listLightUpSightIndices,
-} from "@/games/light-up/puzzle/board";
 import type { LightUpCellView } from "@/games/light-up/session/session";
 
 export const sightAxes = ["horizontal", "vertical"] as const;
@@ -80,51 +76,3 @@ export function listSightBands(
   }
   return sights;
 }
-
-export type SightDirection = "up" | "down" | "left" | "right";
-
-export type SightCell = {
-  cellIndex: number;
-  axis: SightAxis;
-  direction: SightDirection;
-  distance: number;
-};
-
-/** 10マスの通路の端まで 300ms ほどで届く。 */
-export const SIGHT_STEP_MS = 32;
-
-export function listCameraSightCells(
-  size: number,
-  cells: readonly LightUpCellView[],
-  cameraIndex: number,
-): SightCell[] {
-  const board = { size, squares: cells.map(({ square }) => square) };
-  const origin = getLightUpCellPosition(size, cameraIndex);
-  return listLightUpSightIndices(board, cameraIndex).map(
-    function locate(cellIndex): SightCell {
-      const target = getLightUpCellPosition(size, cellIndex);
-      const rows = target.row - origin.row;
-      const columns = target.column - origin.column;
-      return rows === 0
-        ? {
-            cellIndex,
-            axis: "horizontal",
-            direction: columns > 0 ? "right" : "left",
-            distance: Math.abs(columns),
-          }
-        : {
-            cellIndex,
-            axis: "vertical",
-            direction: rows > 0 ? "down" : "up",
-            distance: Math.abs(rows),
-          };
-    },
-  );
-}
-
-export const sightClipKeyframes = {
-  right: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-  left: [{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }],
-  down: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }],
-  up: [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-} as const satisfies Record<SightDirection, Keyframe[]>;

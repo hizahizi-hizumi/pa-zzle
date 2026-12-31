@@ -37,7 +37,7 @@ export function TouchableRuleExample({
   figure,
   rule,
 }: TouchableRuleExampleProps) {
-  const { example, operation, cycle, place } = useTouchableExample(figure);
+  const { example, cycle, place } = useTouchableExample(figure);
   const shown = useShownExample(example);
   // 赤くなる違反が2つ重なっても、わけは1行に収まるよう、映り合うカメラを先に1つだけ言う。
   const otherViolation = listLightUpExampleOtherViolations(shown, rule)[0];
@@ -52,7 +52,6 @@ export function TouchableRuleExample({
         <HowToPlayFigure
           figure={example}
           size="example"
-          operation={operation}
           hintCell={findLightUpExampleHintCell(figure, example)}
           onCycleCell={cycle}
           onPlaceCell={place}

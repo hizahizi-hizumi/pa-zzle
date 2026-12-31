@@ -1,17 +1,15 @@
-/** 同じマスを続けて押す間隔（120〜200ms）より長く、手を止めればすぐ見える長さ。 */
-export const VIOLATION_MARK_DELAY_MS = 240;
+import {
+  exactMarkDelayClassNames,
+  violationMarkDelayClassNames,
+} from "@/games/violation-mark-timing";
 
-// Tailwind がクラス名を静的に読めるよう、`VIOLATION_MARK_DELAY_MS` をクラス名に直に書く。
-// 状態の切り替わりなので、色の途中を見せない。
-export const cameraStateTimingClassName =
-  // 置いた瞬間に作られるカメラでも待つよう、作られた時点の姿を `starting` で決める。
-  "transition-[fill] duration-0 group-data-violated:fill-play-touch group-data-violated:delay-[240ms] starting:group-data-violated:fill-play-own";
+const timing = violationMarkDelayClassNames.group;
 
-export const cameraLensStateTimingClassName =
-  "transition-[fill] duration-0 group-data-violated:fill-play-wrong group-data-violated:delay-[240ms] starting:group-data-violated:fill-(--blueprint-covered-floor)";
+// 置いた瞬間に作られるカメラでも待つよう、作られた時点の姿を `starting` で決める。
+export const cameraStateTimingClassName = `transition-[fill] group-data-violated:fill-play-touch starting:group-data-violated:fill-play-own ${timing}`;
 
-export const violatedFaceTimingClassName =
-  "opacity-0 transition-opacity duration-0 group-data-violated:opacity-100 group-data-violated:delay-[240ms] starting:group-data-violated:opacity-0";
+export const cameraLensStateTimingClassName = `transition-[fill] group-data-violated:fill-play-wrong starting:group-data-violated:fill-(--blueprint-covered-floor) ${timing}`;
 
-export const clueStateTimingClassName =
-  "transition-[color] duration-0 group-data-violated:delay-[240ms] group-data-exact:text-(--blueprint-exact-clue) group-data-exact:delay-[240ms]";
+export const violatedFaceTimingClassName = `opacity-0 transition-opacity group-data-violated:opacity-100 starting:group-data-violated:opacity-0 ${timing}`;
+
+export const clueStateTimingClassName = `transition-[color] group-data-exact:text-(--blueprint-exact-clue) ${exactMarkDelayClassNames.group} ${timing}`;

@@ -88,7 +88,6 @@ describe("useLightUpPlay", () => {
 
       expect(operation).toMatchObject({
         type: "bulb-lit",
-        cellIndex: unlitWhiteCell,
       });
       expect(cells[unlitWhiteCell]?.lit).toBe(true);
     });
@@ -99,7 +98,6 @@ describe("useLightUpPlay", () => {
 
       expect(operation).toMatchObject({
         type: "mark-placed",
-        cellIndex: unlitWhiteCell,
       });
     });
 
@@ -122,7 +120,6 @@ describe("useLightUpPlay", () => {
     const placed: LightUpOperation = {
       id: 0,
       type: "bulb-lit",
-      cellIndex: unlitWhiteCell,
     };
     let result: HookResult;
 

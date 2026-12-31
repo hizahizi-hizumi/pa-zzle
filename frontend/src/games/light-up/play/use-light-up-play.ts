@@ -45,11 +45,10 @@ import {
   useGamePlay,
 } from "@/games/use-game-play";
 
-/** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
+/** 効果音を操作ごとに鳴らすため、`id` は操作ごとに増やす。 */
 export type LightUpOperation = {
   id: number;
   type: "bulb-lit" | "mark-placed" | "emptied";
-  cellIndex: number;
 };
 
 export type LightUpResult = LightUpSessionResult & {
@@ -144,7 +143,6 @@ function applyCellOperation(
     operation: {
       id: operationId,
       type: getLightUpOperationType(placement),
-      cellIndex,
     },
   };
 }

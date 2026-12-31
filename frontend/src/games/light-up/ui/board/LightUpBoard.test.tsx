@@ -6,13 +6,9 @@ import {
   within,
 } from "@testing-library/react";
 
-import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
-import {
-  createLightUpCellViews,
-  type LightUpCellView,
-} from "@/games/light-up/session/session";
+import type { LightUpCellView } from "@/games/light-up/session/session";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 
 const cells: LightUpCellView[] = [
@@ -215,135 +211,6 @@ describe("LightUpBoard", () => {
         .map((cell) => cell.querySelector("[data-overlay]") !== null);
 
       expect(result).toEqual([false, false, true, false]);
-    });
-  });
-
-  describe("カメラを置く動き", () => {
-    let animate: ReturnType<typeof vi.fn>;
-
-    beforeEach(() => {
-      animate = vi.fn();
-      Element.prototype.animate = animate as unknown as Element["animate"];
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "animate");
-    });
-
-    function countBulbAnimations(): number {
-      return animate.mock.contexts.filter(
-        (element) =>
-          element instanceof Element && element.hasAttribute("data-bulb"),
-      ).length;
-    }
-
-    function renderBoard(operationId: number, boardCells: LightUpCellView[]) {
-      return (
-        <LightUpBoard
-          size={2}
-          cells={boardCells}
-          operation={{ id: operationId, type: "bulb-lit", cellIndex: 0 }}
-          interactionDisabled={false}
-          onCycleCell={onCycleCell}
-          onPlaceCell={onPlaceCell}
-        />
-      );
-    }
-
-    test("読み込み直した直後に復元した操作では、動きを流さないこと", () => {
-      render(renderBoard(5, cells));
-
-      const count = countBulbAnimations();
-
-      expect(count).toBe(0);
-    });
-
-    test("新しい操作のときだけ動きを流し、同じ操作のまま描き直しても流し直さないこと", () => {
-      const { rerender } = render(renderBoard(1, cells));
-      rerender(renderBoard(2, cells));
-      const afterOperation = countBulbAnimations();
-      rerender(renderBoard(2, [...cells]));
-
-      const afterRedraw = countBulbAnimations();
-
-      expect(afterOperation).toBe(1);
-      expect(afterRedraw).toBe(1);
-    });
-
-    function renderPlaced(
-      operationId: number,
-      placements: readonly LightUpPlacement[],
-      operation: LightUpOperation["type"],
-      cellIndex: number,
-    ) {
-      const board = {
-        size: 3,
-        squares: Array.from({ length: 9 }, () => ({ kind: "white" }) as const),
-      };
-      return (
-        <LightUpBoard
-          size={3}
-          cells={createLightUpCellViews(board, placements)}
-          operation={{ id: operationId, type: operation, cellIndex }}
-          interactionDisabled={false}
-          onCycleCell={onCycleCell}
-          onPlaceCell={onPlaceCell}
-        />
-      );
-    }
-
-    function placeAt(...bulbIndices: number[]): LightUpPlacement[] {
-      return Array.from({ length: 9 }, (_, index) =>
-        bulbIndices.includes(index) ? "bulb" : null,
-      );
-    }
-
-    function countAnimated(selector: string): number {
-      return animate.mock.contexts.filter(
-        (element) => element instanceof Element && element.matches(selector),
-      ).length;
-    }
-
-    describe("1台を置いた盤面の場合", () => {
-      let rerender: ReturnType<typeof render>["rerender"];
-
-      beforeEach(() => {
-        ({ rerender } = render(renderPlaced(1, placeAt(0), "bulb-lit", 0)));
-      });
-
-      test("新しく映った床と、新しく通った視界の帯だけを広げること", () => {
-        rerender(renderPlaced(2, placeAt(0, 4), "bulb-lit", 4));
-
-        const floors = countAnimated("[data-lit-layer]");
-        const bands = countAnimated("[data-sight]");
-
-        // 上と左の床は1台目が映していて、帯だけが新しい。
-        expect([floors, bands]).toEqual([2, 4]);
-      });
-
-      test("同じ行に2台目を置いても、通っていた視界の帯を広げ直さないこと", () => {
-        rerender(renderPlaced(2, placeAt(0, 2), "bulb-lit", 2));
-
-        const horizontalBands = countAnimated('[data-sight="horizontal"]');
-
-        expect(horizontalBands).toBe(0);
-      });
-    });
-
-    describe("2台を置いた盤面の場合", () => {
-      let rerender: ReturnType<typeof render>["rerender"];
-
-      beforeEach(() => {
-        ({ rerender } = render(renderPlaced(1, placeAt(0, 4), "bulb-lit", 4)));
-      });
-
-      test("カメラを外しても、何も動かさないこと", () => {
-        rerender(renderPlaced(2, placeAt(0), "mark-placed", 4));
-
-        const animated = animate.mock.calls.length;
-
-        expect(animated).toBe(0);
-      });
     });
   });
 });

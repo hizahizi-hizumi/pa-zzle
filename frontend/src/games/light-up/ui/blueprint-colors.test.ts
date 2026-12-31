@@ -37,7 +37,6 @@ describe("blueprintColors", () => {
       4.5,
     ],
     ["カメラと映っている床", "camera", "covered-floor", 4.5],
-    ["完成した床と、映っている床", "completed-floor", "covered-floor", 1.15],
     ["死角の印と死角", "mark", "blind-floor-cut", 3],
     ["映っている床の印と映っている床", "mark", "covered-floor", 4.5],
     ["押した死角と死角", "press", "blind-floor", 1.27],

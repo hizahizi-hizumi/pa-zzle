@@ -3,7 +3,7 @@
  *
  * 素材は、机に広げた展示室の図面。カメラを置く音は紙越しに机へ当たる小さな駒の音に、レンズの合う短い響きを添える。
  * 印は鉛筆で × を2画で書く擦れ、空白に戻す音は駒を紙から持ち上げるこもった音にする。
- * クリアは、カメラのランプが段ごとに点く澄んだ合図（1本を高さを変えて鳴らす）と、全部の床が映ったことを返す和音。
+ * クリアは、全部の床が映ったことを返す和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -101,37 +101,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
         attackMs: 4,
         decayMs: 16,
         gain: 0.2,
-      },
-    ],
-  },
-  {
-    name: "clear-step",
-    durationMs: 280,
-    loudnessDbfs: -35,
-    layers: [
-      {
-        kind: "noise",
-        seed: 41,
-        atMs: 0,
-        decayMs: 1.8,
-        gain: 0.25,
-        filters: [{ type: "bandpass", frequencyHz: 3600, q: 1.4 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1046.5,
-        atMs: 4,
-        attackMs: 6,
-        decayMs: 70,
-        gain: 0.4,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1567.98,
-        atMs: 4,
-        attackMs: 6,
-        decayMs: 45,
-        gain: 0.14,
       },
     ],
   },

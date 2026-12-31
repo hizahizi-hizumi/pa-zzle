@@ -17,6 +17,7 @@ import {
   clueStateTimingClassName,
   violatedFaceTimingClassName,
 } from "@/games/light-up/ui/board/violation-mark-timing";
+import { clearChangeTransitionStyle } from "@/games/play-motion";
 import { cn } from "@/lib/utils";
 
 type LightUpCellProps = {
@@ -25,8 +26,7 @@ type LightUpCellProps = {
   cellIndex: number;
   view: LightUpCellView;
   sights: CellSightBands;
-  bulbClearStep: number | null;
-  floorClearStep: number | null;
+  completed: boolean;
   disabled: boolean;
   focusable: boolean;
   /** 押しをマスへ通す物にする。 */
@@ -72,8 +72,7 @@ export function LightUpCell({
   cellIndex,
   view,
   sights,
-  bulbClearStep,
-  floorClearStep,
+  completed,
   disabled,
   focusable,
   overlay,
@@ -127,31 +126,29 @@ export function LightUpCell({
           data-lit-layer=""
           className="pointer-events-none absolute inset-0"
         >
+          <span className="absolute inset-0 bg-(--blueprint-covered-floor)" />
           <span
-            data-clear-part="floor"
-            data-clear-step={floorClearStep ?? undefined}
-            className="absolute inset-0 bg-(--blueprint-covered-floor) in-data-completed:bg-(--blueprint-completed-floor)"
-          />
-          {sightAxes.map(function renderSight(axis) {
-            const band = sights[axis];
-            const classNames = sightBandClassNames[axis];
-            return (
-              band && (
-                <span
-                  key={axis}
-                  data-sight={axis}
-                  data-clear-part="sight"
-                  data-clear-step={floorClearStep ?? undefined}
-                  className={cn(
-                    "absolute bg-(--blueprint-sight) in-data-completed:opacity-0",
-                    classNames.base,
-                    classNames.start[band.start],
-                    classNames.end[band.end],
-                  )}
-                />
-              )
-            );
-          })}
+            data-clear="vanish"
+            className="absolute inset-0 in-data-completed:opacity-0"
+          >
+            {sightAxes.map(function renderSight(axis) {
+              const band = sights[axis];
+              const classNames = sightBandClassNames[axis];
+              return (
+                band && (
+                  <span
+                    key={axis}
+                    className={cn(
+                      "absolute bg-(--blueprint-sight)",
+                      classNames.base,
+                      classNames.start[band.start],
+                      classNames.end[band.end],
+                    )}
+                  />
+                )
+              );
+            })}
+          </span>
         </span>
       )}
       {marked && <NoCameraMark />}
@@ -177,18 +174,16 @@ export function LightUpCell({
             playPartStyles.onFilledFace,
             "relative text-(length:--light-up-clue-size) leading-none",
             clueStateTimingClassName,
+            completed &&
+              "text-(--blueprint-exact-clue) motion-reduce:transition-none",
           )}
+          style={completed ? clearChangeTransitionStyle : undefined}
         >
           {clue}
         </span>
       )}
       {view.placement === "bulb" && (
-        <span
-          data-bulb=""
-          data-clear-part="camera"
-          data-clear-step={bulbClearStep ?? undefined}
-          className="relative size-full will-change-transform"
-        >
+        <span className="relative size-full">
           <LightUpCamera />
         </span>
       )}

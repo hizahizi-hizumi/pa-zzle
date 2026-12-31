@@ -8,7 +8,8 @@ export function NoCameraMark() {
     <svg
       viewBox="0 0 100 100"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full"
+      data-clear="vanish"
+      className="pointer-events-none absolute inset-0 size-full in-data-completed:opacity-0"
     >
       <path
         d={CROSS_PATH}

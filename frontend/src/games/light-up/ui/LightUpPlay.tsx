@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
@@ -8,8 +9,6 @@ import type {
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
-import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
-import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { LightUpResultScreen } from "@/games/light-up/ui/result/LightUpResultScreen";
@@ -20,6 +19,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type LightUpPlayProps = GamePlayScreenProps<LightUpDifficulty, LightUpResult> &
   RestartableGamePlayScreenProps &
@@ -57,13 +57,14 @@ export function LightUpPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LightUpPlayProps) {
-  const clearStepCount = listLightUpClearSteps(size, cells).stepCount;
-  useLightUpSoundEffects(operation, progress, clearStepCount);
+  const cleared = progress !== "playing";
+  useLightUpSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={lightUpGameIdentity}
       metrics={[
         {
@@ -94,27 +95,37 @@ export function LightUpPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
-        <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
-          <LightUpClearAnimation
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 [container-type:size]">
+          <div className="aspect-square w-[min(100cqw,100cqh,42rem)]">
             <LightUpBoard
               size={size}
               cells={cells}
-              operation={operation}
-              completed={progress !== "playing"}
-              interactionDisabled={progress !== "playing"}
+              completed={cleared}
+              interactionDisabled={cleared}
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}
             />
-          </LightUpClearAnimation>
-        </div>
-      </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
-        <UndoButton disabled={!canUndo} onUndo={onUndo} />
-      </footer>
+          </div>
+        </main>
+        <footer
+          data-clear="vanish"
+          inert={cleared}
+          className={cn(
+            "flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls",
+            cleared && "opacity-0",
+          )}
+        >
+          <UndoButton
+            // 消える途中で、押せないときの見た目へ替えない。
+            disabled={!canUndo && !cleared}
+            onUndo={onUndo}
+          />
+        </footer>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }

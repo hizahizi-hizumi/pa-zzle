@@ -1,16 +1,12 @@
 import { renderHook } from "@testing-library/react";
-
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
-import {
-  CLEAR_STEP_PEAK_MS,
-  getClearChordOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -31,7 +27,6 @@ function listPlayedSounds() {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
     delayMs: options?.delayMs,
-    playbackRate: options?.playbackRate,
     varied: options?.variation !== undefined,
   }));
 }
@@ -46,7 +41,7 @@ describe("useLightUpSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useLightUpSoundEffects(operation, progress, 3),
+        useLightUpSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -66,7 +61,7 @@ describe("useLightUpSoundEffects", () => {
       "%s の知らせで、行き先の状態の音 %s を高さを散らして鳴らすこと",
       (type, expected) => {
         rerender({
-          operation: { id: 1, type, cellIndex: 0 },
+          operation: { id: 1, type },
           progress: "playing",
         });
 
@@ -74,7 +69,6 @@ describe("useLightUpSoundEffects", () => {
           {
             name: expected,
             delayMs: undefined,
-            playbackRate: undefined,
             varied: true,
           },
         ]);
@@ -85,7 +79,6 @@ describe("useLightUpSoundEffects", () => {
       const operation: LightUpOperation = {
         id: 1,
         type: "bulb-lit",
-        cellIndex: 0,
       };
       rerender({ operation, progress: "playing" });
       rerender({ operation, progress: "playing" });
@@ -93,22 +86,11 @@ describe("useLightUpSoundEffects", () => {
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、段ごとに高くなるランプの音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、盤が変わり始める時刻に、完成の音を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        ...[0, 2, 4].map((semitones, step) => ({
-          name: "clear-step",
-          delayMs: getClearStepOffsetMs(step) + CLEAR_STEP_PEAK_MS,
-          playbackRate: 2 ** (semitones / 12),
-          varied: false,
-        })),
-        {
-          name: "clear-chord",
-          delayMs: getClearChordOffsetMs(3),
-          playbackRate: undefined,
-          varied: false,
-        },
+        { name: "clear-chord", delayMs: CLEAR_LEAD_MS, varied: false },
       ]);
     });
   });
@@ -118,14 +100,13 @@ describe("useLightUpSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("クリアで、映し終えた盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、待たずに完成の音を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
         {
           name: "clear-chord",
-          delayMs: 0,
-          playbackRate: undefined,
+          delayMs: undefined,
           varied: false,
         },
       ]);

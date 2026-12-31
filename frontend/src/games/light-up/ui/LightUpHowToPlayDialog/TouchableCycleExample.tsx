@@ -38,12 +38,7 @@ export function TouchableCycleExample({
   cycle,
   figure,
 }: TouchableCycleExampleProps) {
-  const {
-    example,
-    operation,
-    cycle: press,
-    place,
-  } = useTouchableExample(figure);
+  const { example, cycle: press, place } = useTouchableExample(figure);
   const placement = example.placements[0] ?? null;
   // 最後の姿は最初の姿に戻ったところなので、今の姿には最初の姿を選ぶ。
   const currentFrame = cycle.steps.findIndex(
@@ -76,7 +71,6 @@ export function TouchableCycleExample({
         <HowToPlayFigure
           figure={example}
           size="example"
-          operation={operation}
           // 押すたびに次の姿へ進む手が続くので、手がかりは床に置いたままにする。
           hintCell={figure.pressedCell}
           hintDirection={figure.pressDirection}

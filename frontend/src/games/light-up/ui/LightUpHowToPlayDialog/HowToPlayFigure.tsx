@@ -1,9 +1,8 @@
-import { type CSSProperties, type ReactNode, useMemo } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import {
@@ -23,7 +22,6 @@ type HowToPlayFigureProps = {
   size: HowToPlayFigureSize;
   /** 渡すと、押せない図として描き、読み上げではこの名前の1枚の絵として伝える。 */
   label?: string;
-  operation?: LightUpOperation | null;
   completed?: boolean;
   hintCell?: number | null;
   hintDirection?: LightUpCycleDirection;
@@ -93,7 +91,6 @@ export function HowToPlayFigure({
   figure,
   size,
   label,
-  operation = null,
   completed = false,
   hintCell = null,
   hintDirection = "forward",
@@ -101,11 +98,7 @@ export function HowToPlayFigure({
   onCycleCell = ignorePress,
   onPlaceCell = ignorePress,
 }: HowToPlayFigureProps) {
-  // 盤面は見え方が変わるたびに直前の操作の動きを流すので、同じ姿で描き直したときに流し直さないよう、見え方を保つ。
-  const cells = useMemo(
-    () => createLightUpCellViews(figure.board, figure.placements),
-    [figure.board, figure.placements],
-  );
+  const cells = createLightUpCellViews(figure.board, figure.placements);
   const boardSize = figure.board.size;
   const overlays = new Map<number, ReactNode>();
   const hintView = hintCell === null ? undefined : cells[hintCell];
@@ -127,7 +120,6 @@ export function HowToPlayFigure({
     <LightUpBoard
       size={boardSize}
       cells={cells}
-      operation={operation}
       completed={completed}
       interactionDisabled={label !== undefined}
       cellOverlays={overlays}

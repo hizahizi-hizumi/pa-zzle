@@ -7,16 +7,17 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { VIOLATION_MARK_DELAY_MS } from "@/games/light-up/ui/board/violation-mark-timing";
 import {
   clueExamples,
   conflictExamples,
   lightingExample,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
@@ -119,7 +120,7 @@ describe("TouchableRuleExample", () => {
       press(/^3行1列/);
       const beforeDelay = readVerdict(conflictLabels);
       act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+        vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
       });
 
       const afterDelay = readVerdict(conflictLabels);
@@ -181,7 +182,7 @@ describe("TouchableRuleExample", () => {
       press(/^1行2列/);
       const beforeDelay = readVerdict(clueLabels);
       act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+        vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
       });
 
       const afterDelay = readVerdict(clueLabels);
@@ -204,7 +205,7 @@ describe("TouchableRuleExample", () => {
     test("カメラどうしが映り合うと、判定の下にそのわけを添えること", () => {
       press(/^1行1列/);
       act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+        vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
       });
 
       const reason = screen.queryByText("映り合うカメラ");
@@ -235,7 +236,7 @@ describe("TouchableRuleExample", () => {
       const before = screen.queryByRole("figure", { name: "映り合うカメラ" });
       press(/^3行1列/);
       act(() => {
-        vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+        vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
       });
 
       const after = screen.queryByRole("figure", { name: "映り合うカメラ" });

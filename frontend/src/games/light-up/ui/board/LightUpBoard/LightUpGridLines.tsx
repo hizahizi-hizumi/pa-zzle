@@ -46,7 +46,8 @@ export function LightUpGridLines({ size, cells }: LightUpGridLinesProps) {
     <svg
       viewBox={`0 0 ${extent} ${extent}`}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      data-clear="vanish"
+      className="pointer-events-none absolute inset-0 size-full overflow-visible in-data-completed:opacity-0"
     >
       <path
         d={betweenWalls}

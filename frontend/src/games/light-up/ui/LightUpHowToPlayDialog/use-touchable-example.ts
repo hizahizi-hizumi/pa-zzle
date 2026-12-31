@@ -20,7 +20,6 @@ import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-e
 
 export type LightUpTouchableExample = {
   example: LightUpExampleBoard;
-  operation: LightUpOperation | null;
   cycle: (cellIndex: number, direction: LightUpCycleDirection) => void;
   place: (cellIndex: number, placement: LightUpPlacement) => void;
 };
@@ -35,9 +34,9 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
-  useLightUpSoundEffects(operation, "playing", 0);
+  useLightUpSoundEffects(operation, "playing");
 
-  function apply(cellIndex: number, change: LightUpExampleChange): void {
+  function apply(change: LightUpExampleChange): void {
     if (!change.changed) {
       return;
     }
@@ -45,7 +44,6 @@ export function useTouchableExample(
     setOperation({
       id: operationIdRef.current,
       type: getLightUpOperationType(change.placement),
-      cellIndex,
     });
     setExample(change.example);
     reportChange(differsFromInitialLightUpExample(figure, change.example));
@@ -53,12 +51,11 @@ export function useTouchableExample(
 
   return {
     example,
-    operation,
     cycle(cellIndex, direction) {
-      apply(cellIndex, tapLightUpExampleCell(example, cellIndex, direction));
+      apply(tapLightUpExampleCell(example, cellIndex, direction));
     },
     place(cellIndex, placement) {
-      apply(cellIndex, placeLightUpExampleCell(example, cellIndex, placement));
+      apply(placeLightUpExampleCell(example, cellIndex, placement));
     },
   };
 }

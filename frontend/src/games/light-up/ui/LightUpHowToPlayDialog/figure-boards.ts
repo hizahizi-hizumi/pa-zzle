@@ -55,23 +55,14 @@ export function createLightUpFigureCells(
 }
 
 /** 出題で見る前に答えを見せないよう、問題集のどの盤面（一辺6マス以上）とも重ならない一辺5マスにする。 */
-export const goalRows = ["...*.", "*2*..", "#021*", "*2*..", "...*."] as const;
+const goalRows = ["...*.", "*2*..", "#021*", "*2*..", "...*."] as const;
 
-export const goalBulbCells = goalRows
-  .join("")
-  .split("")
-  .flatMap((notation, cellIndex) => (notation === "*" ? [cellIndex] : []));
+export const goalFigure = parseLightUpFigure(goalRows);
 
-export function createGoalFigure(count: number): LightUpFigureState {
-  const placed = new Set(goalBulbCells.slice(0, count));
-  const { board } = parseLightUpFigure(goalRows);
-  return {
-    board,
-    placements: board.squares.map((_, cellIndex) =>
-      placed.has(cellIndex) ? "bulb" : null,
-    ),
-  };
-}
+export const goalStartFigure: LightUpFigureState = {
+  board: goalFigure.board,
+  placements: goalFigure.placements.map(() => null),
+};
 
 export const lightingExample: LightUpHowToPlayBoard = {
   rows: [".#..", "....", ".*.#", "...."],

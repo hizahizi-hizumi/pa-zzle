@@ -4,40 +4,26 @@ import { createLightUpCellViews } from "@/games/light-up/session/session";
 import { parseCycleStep } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
   backwardCycleFigure,
-  createGoalFigure,
   cycleFigure,
-  goalBulbCells,
-  goalRows,
-  parseLightUpFigure,
+  goalFigure,
+  goalStartFigure,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
-describe("createGoalFigure", () => {
-  test("答えのカメラを全部置くと、本番の判定で解けた盤面になること", () => {
-    const { board, placements } = createGoalFigure(goalBulbCells.length);
+describe("ゴールの盤面", () => {
+  test("完成した盤面が、本番の判定で解けた盤面であること", () => {
+    const solved = isLightUpSolved(goalFigure.board, goalFigure.placements);
 
-    expect(isLightUpSolved(board, placements)).toBe(true);
+    expect(solved).toBe(true);
   });
 
-  test("答えのカメラを全部置いた姿が、ゴールの盤面の記法と同じになること", () => {
-    const goal = createGoalFigure(goalBulbCells.length);
-
-    expect(goal).toEqual(parseLightUpFigure(goalRows));
-  });
-
-  test("カメラを置く前は、どの床も映っていないこと", () => {
-    const { board, placements } = createGoalFigure(0);
+  test("始まりの盤面では、どの床も映っていないこと", () => {
+    const { board, placements } = goalStartFigure;
 
     const lit = createLightUpCellViews(board, placements).some(
       (view) => view.lit,
     );
 
     expect(lit).toBe(false);
-  });
-
-  test("最後のカメラの1つ前までは、解けていないこと", () => {
-    const { board, placements } = createGoalFigure(goalBulbCells.length - 1);
-
-    expect(isLightUpSolved(board, placements)).toBe(false);
   });
 });
 

@@ -26,6 +26,7 @@ import {
 } from "@/games/tutorial";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
@@ -224,25 +225,10 @@ describe("LightUpTutorial", () => {
   });
 
   describe("操作を教える手順を終えた直後の場合", () => {
-    let animate: ReturnType<typeof vi.fn>;
-
     beforeEach(() => {
-      animate = vi.fn(() => ({ finished: Promise.resolve(), cancel: vi.fn() }));
-      Element.prototype.animate = animate as unknown as Element["animate"];
       renderTutorial(firstStepProgress);
       tapCell(2, 2);
     });
-
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "animate");
-    });
-
-    function countBulbAnimations(): number {
-      return animate.mock.contexts.filter(
-        (element) =>
-          element instanceof Element && element.hasAttribute("data-bulb"),
-      ).length;
-    }
 
     test("置いたカメラを見せ終えると、映り合わないことの一言と2つの候補の印に替えること", () => {
       advanceTime(nextStepCueDelayMs);
@@ -251,16 +237,6 @@ describe("LightUpTutorial", () => {
 
       expect(message).not.toBeNull();
       expect(listCuedCells()).toEqual(["1行5列", "2行5列"]);
-    });
-
-    test("次の一言に替えて描き直しても、カメラを置く動きを流し直さないこと", () => {
-      const placed = countBulbAnimations();
-      advanceTime(nextStepCueDelayMs);
-
-      const redrawn = countBulbAnimations();
-
-      expect(placed).toBe(1);
-      expect(redrawn).toBe(1);
     });
   });
 
