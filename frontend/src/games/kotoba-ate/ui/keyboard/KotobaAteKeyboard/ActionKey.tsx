@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { KeyPressHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
-import { cn } from "@/lib/utils";
 
 /** `waiting` は押せば理由を知らせ、`unavailable` は押しても何も起きない。 */
 type ActionKeyState = "available" | "ready" | "waiting" | "unavailable";
@@ -30,13 +29,7 @@ export function ActionKey({
   return (
     // 触れた時・押し続けている間・離した時を分け、見える面のまわりの余白でも受けるので、操作はボタンの外側で受ける。
     <div
-      className={cn(
-        "-mx-1.5 -my-2.5 min-w-0 touch-manipulation select-none px-1.5 py-2.5",
-        "[&>button]:h-(--action-height) [&>button]:text-[length:calc(var(--key-text)*0.9375)] [&_svg]:shrink-0",
-        !disabled &&
-          state !== "unavailable" &&
-          "[&:active>button]:brightness-90",
-      )}
+      className="-mx-1.5 -my-2.5 min-w-0 touch-manipulation select-none px-1.5 py-2.5 [&>button]:h-(--action-height) [&>button]:text-[length:calc(var(--key-text)*0.9375)] [&_svg]:shrink-0"
       {...(disabled ? {} : handlers)}
     >
       <PlayToolButton

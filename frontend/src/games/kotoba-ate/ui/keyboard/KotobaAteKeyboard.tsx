@@ -114,7 +114,7 @@ export function KotobaAteKeyboard({
   erasable,
   guessesLeft,
   complete,
-  interactionDisabled,
+  interactionDisabled: interactionDisabledProp,
   ended,
   cleared,
   onPressKana,
@@ -125,6 +125,8 @@ export function KotobaAteKeyboard({
   onStartNewProblem,
   figure,
 }: KotobaAteKeyboardProps) {
+  // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+  const interactionDisabled = interactionDisabledProp && !cleared;
   const pressTiming = figure?.pressTiming ?? "touch";
   const submitHandlers = useReleaseHandlers(onSubmit);
   const wide = useWideScreen();
@@ -190,8 +192,7 @@ export function KotobaAteKeyboard({
               </span>
               <span
                 className={cn(
-                  // 面の色と同じ速さで替えて、替わる途中で字が面に沈まないようにする。
-                  "font-medium text-[0.8125em] transition-colors",
+                  "font-medium text-[0.8125em]",
                   !complete && "text-play-given",
                 )}
               >
@@ -208,6 +209,7 @@ export function KotobaAteKeyboard({
       role="group"
       aria-label="文字のキー"
       {...markClearPart("surroundings")}
+      inert={cleared}
       style={
         figure?.size === undefined
           ? undefined

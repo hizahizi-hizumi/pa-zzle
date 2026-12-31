@@ -9,7 +9,7 @@ import {
 } from "@/games/kotoba-ate/puzzle/rules";
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
-import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
+import { REPLY_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { useWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import {
   createExampleState,
@@ -29,25 +29,15 @@ type GoalSceneProps = {
 };
 
 const GOAL_START_HOLD_MS = 1_000;
-const GOAL_KANA_INTERVAL_MS = 170;
-const GOAL_SUBMIT_PAUSE_MS = 300;
+/** 入れた言葉を読んでから決定するまでの間。 */
+const GOAL_SUBMIT_PAUSE_MS = 900;
 /** 返事を見終えてから、次の言葉に移るまでの間。 */
-const GOAL_READ_REPLY_MS = 700;
+const GOAL_READ_REPLY_MS = 1_400;
 
 type GoalStep = { key: KotobaAteKey; intervalMs: number };
 
 const { problem, guesses, answerSpelling } = goalFigure;
 const openedKana = listKotobaAteOpenedKana(problem);
-
-/** 初めから数えて `guessCount` 語目までを決定した盤面で、最後の言葉への返事に掛かる時間。 */
-function getReplyMs(guessCount: number): number {
-  return planKotobaAteReply(
-    listKotobaAteMarkedWords(problem, {
-      guesses: guesses.slice(0, guessCount),
-    }),
-    openedKana,
-  ).settledMs;
-}
 
 /** 場所まで分かっている文字を除いた、入れる文字。 */
 function listTypedKana(wordIndex: number): KotobaAteKana[] {
@@ -63,11 +53,12 @@ const goalSteps: readonly GoalStep[] = guesses.flatMap((_, wordIndex) => [
   ...listTypedKana(wordIndex).map((kana, order) => ({
     key: { type: "kana", kana } as const,
     intervalMs:
+      // 1つの言葉の文字は、一度に入れる。
       order > 0
-        ? GOAL_KANA_INTERVAL_MS
+        ? 0
         : wordIndex === 0
           ? GOAL_START_HOLD_MS
-          : getReplyMs(wordIndex) + GOAL_READ_REPLY_MS,
+          : REPLY_SETTLE_MS + GOAL_READ_REPLY_MS,
   })),
   { key: { type: "submit" } as const, intervalMs: GOAL_SUBMIT_PAUSE_MS },
 ]);
@@ -104,8 +95,6 @@ export function GoalScene({
   const { puzzleState } = session;
   const markedWords = listKotobaAteMarkedWords(problem, puzzleState);
   const { reveal } = useWordReveal({
-    openedKana,
-    markedWords,
     submissionId: startsAtGoal ? null : latestSubmissionId,
     onSettled() {
       if (session.status === "cleared") {

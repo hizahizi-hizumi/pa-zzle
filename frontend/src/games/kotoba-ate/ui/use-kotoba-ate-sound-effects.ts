@@ -9,8 +9,8 @@ import revealedElsewhereSoundUrl from "@/games/kotoba-ate/assets/sounds/revealed
 import revealedExactSoundUrl from "@/games/kotoba-ate/assets/sounds/revealed-exact.flac";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { CLEAR_SPELLING_START_MS } from "@/games/kotoba-ate/ui/board/clear/clear-timing";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -55,9 +55,9 @@ const marksFromSurest = [
   "absent",
 ] as const satisfies readonly KotobaAteMark[];
 
-// 動かさずに見せるときは、文字ごとの返事が一度に出るので、いちばん確かな返事の音だけで返す。当たりはクリアの音に任せる。
-function playStillReplySound({ marks, exhausts }: SubmittedOperation): void {
-  if (!prefersReducedMotion() || marks.every((mark) => mark === "exact")) {
+// 文字ごとの返事は一度に出るので、いちばん確かな返事の音だけで返す。当たりはクリアの音に任せる。
+function playReplySound({ marks, exhausts }: SubmittedOperation): void {
+  if (marks.every((mark) => mark === "exact")) {
     return;
   }
   const surestMark = marksFromSurest.find((mark) => marks.includes(mark));
@@ -65,23 +65,6 @@ function playStillReplySound({ marks, exhausts }: SubmittedOperation): void {
     playSound(exhaustedSound);
   } else if (surestMark !== undefined) {
     playSound(revealedSounds[surestMark]);
-  }
-}
-
-export function playRevealedKanaSound(mark: KotobaAteMark): void {
-  playSound(revealedSounds[mark]);
-}
-
-/** 返事を1文字ずつ見せ終えた時の音。 */
-export function playReplySettledSound(
-  operation: KotobaAteOperation | null,
-): void {
-  if (
-    operation?.type === "submitted" &&
-    operation.exhausts &&
-    !prefersReducedMotion()
-  ) {
-    playSound(exhaustedSound);
   }
 }
 
@@ -101,12 +84,12 @@ function playOperationSound(operation: KotobaAteOperation): void {
       }
       return;
     case "submitted":
-      playStillReplySound(operation);
+      playReplySound(operation);
   }
 }
 
 function playClearSound(): void {
-  playSound(clearedChordSound, { delayMs: CLEAR_SPELLING_START_MS });
+  playSound(clearedChordSound, { delayMs: CLEAR_LEAD_MS });
 }
 
 export function useKotobaAteSoundEffects(

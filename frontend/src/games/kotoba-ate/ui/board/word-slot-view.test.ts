@@ -4,7 +4,6 @@ import {
   placeKanaInKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
 import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
-import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import { listKotobaAteWordSlotViews } from "@/games/kotoba-ate/ui/board/word-slot-view";
 
 const answer = "きんにく";
@@ -15,7 +14,6 @@ const markedWords = ["にんめい", "はんいん"].map((word) => ({
 const settled = {
   openedKana: [null, null, null, null],
   markedWords,
-  reveal: revealedKotobaAteWord,
   draft: createKotobaAteDraft(4, "き"),
   pendingRomaji: "",
   acceptsInput: true,
@@ -103,37 +101,5 @@ describe("listKotobaAteWordSlotViews", () => {
       content: { type: "pending", romaji: "k" },
       receivesNextKana: false,
     });
-  });
-
-  test("別の文字を置いた場所の返事では、消えた跡に戻る分かった文字を持つこと", () => {
-    const [, covered] = listKotobaAteWordSlotViews({
-      ...settled,
-      markedWords: ["にんめい", "はかいん"].map((word) => ({
-        word,
-        marks: markKotobaAteWord(word, answer),
-      })),
-      reveal: { revealedKanaCount: 2, settled: false },
-    });
-
-    expect(covered?.content).toEqual({
-      type: "replied",
-      kana: "か",
-      mark: "absent",
-      coveredKana: "ん",
-    });
-  });
-
-  test("返事の途中は決定した言葉を見せ、前から分かっていた文字を分かったままにすること", () => {
-    const views = listKotobaAteWordSlotViews({
-      ...settled,
-      reveal: { revealedKanaCount: 1, settled: false },
-    });
-
-    expect(views.map(({ content }) => content)).toEqual([
-      { type: "replied", kana: "は", mark: "absent", coveredKana: null },
-      { type: "waiting", kana: "ん", known: true, coveredKana: null },
-      { type: "waiting", kana: "い", known: false, coveredKana: null },
-      { type: "waiting", kana: "ん", known: false, coveredKana: null },
-    ]);
   });
 });

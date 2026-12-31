@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -12,7 +11,6 @@ import {
   listKotobaAteMarkedWords,
   listKotobaAteOpenedKana,
 } from "@/games/kotoba-ate/puzzle/rules";
-import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
 import { KotobaAtePlay } from "@/games/kotoba-ate/ui/KotobaAtePlay";
 
 type PlayProps = ComponentProps<typeof KotobaAtePlay>;
@@ -169,10 +167,6 @@ describe("KotobaAtePlay", () => {
 
   describe("外れた言葉を決定した直後の場合", () => {
     const guesses = ["かいだん"];
-    const { settledMs } = planKotobaAteReply(
-      listKotobaAteMarkedWords(problem, { guesses }),
-      listKotobaAteOpenedKana(problem),
-    );
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -183,12 +177,10 @@ describe("KotobaAtePlay", () => {
       vi.useRealTimers();
     });
 
-    test("文字の返事が出るまで、その結果をキーに出さないこと", () => {
-      const nameBefore = readKeyName("い");
-      act(() => vi.advanceTimersByTime(settledMs));
-      const nameAfter = readKeyName("い");
+    test("すべての文字の結果を、一度にキーに出すこと", () => {
+      const names = ["い", "う"].map(readKeyName);
 
-      expect([nameBefore, nameAfter]).toEqual(["い", "い、場所も合っている"]);
+      expect(names).toEqual(["い、場所も合っている", "う"]);
     });
 
     test.each([
@@ -205,7 +197,7 @@ describe("KotobaAtePlay", () => {
         "言葉を押す",
         () => fireEvent.click(screen.getByRole("button", { name: /^1文字目/ })),
       ],
-    ])("%sと、残りの返事をすぐに見せること", (_, interrupt) => {
+    ])("%sと、返事をすぐに終わらせること", (_, interrupt) => {
       interrupt();
       const name = readKeyName("い");
 
@@ -213,39 +205,6 @@ describe("KotobaAtePlay", () => {
       expect(onReplyShown).toHaveBeenCalledOnce();
       expect(onSubmitDraft).not.toHaveBeenCalled();
       expect(onChooseSlot).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("最後の1回を決定した直後の場合", () => {
-    const missed = ["しんぶん", "てんねん", "おんせん", "けんきゅ", "せんせん"];
-
-    let answeredArea: HTMLElement;
-    let missedArea: HTMLElement;
-
-    beforeEach(() => {
-      answeredArea = renderPlay([...missed, problem.answer], {
-        latestSubmissionId: 1,
-      });
-      missedArea = renderPlay([...missed, "ふんすん"], {
-        latestSubmissionId: 1,
-        exhausted: true,
-      });
-    });
-
-    function readClues(area: HTMLElement): (string | null | boolean)[] {
-      return [
-        within(area).getByRole("status", { name: "お知らせ" }).textContent,
-        ...within(area)
-          .getAllByRole<HTMLButtonElement>("button")
-          .flatMap((button) => [button.disabled, button.className]),
-      ];
-    }
-
-    test("当たりでも外れでも、返事の前の見え方が同じであること", () => {
-      const cluesOfAnswer = readClues(answeredArea);
-      const cluesOfMiss = readClues(missedArea);
-
-      expect(cluesOfAnswer).toEqual(cluesOfMiss);
     });
   });
 

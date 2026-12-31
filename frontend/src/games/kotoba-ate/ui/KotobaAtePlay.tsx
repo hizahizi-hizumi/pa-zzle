@@ -92,10 +92,9 @@ export function KotobaAtePlay({
     openedKana,
     markedWords,
     submissionId: latestSubmissionId,
-    operation,
     onShown: onReplyShown,
   });
-  // 最後の1回で外れたことを、返事より先に、止まった入力で知らせない。
+  // 最後の1回の返事を見せてから、入力を止めた姿に替える。
   const ended = exhausted && reveal.settled;
   const interactionDisabled = progress !== "playing" || ended;
   const cleared = progress !== "playing";
@@ -140,6 +139,7 @@ export function KotobaAtePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={kotobaAteGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       onReplay={handleReplay}
@@ -196,7 +196,7 @@ export function KotobaAtePlay({
               }}
               erasable={input.erasable}
               guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
-              // 当たりだと返事より先に分からないよう、返事の間は「決定」の見え方を変えない。
+              // 当てた言葉も文字がそろっているので、返事の間に「決定」を押せる見た目へ替えない。
               complete={
                 input.complete && reveal.settled && !interactionDisabled
               }

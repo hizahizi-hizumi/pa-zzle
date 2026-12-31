@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
-import { kanaAppearClassName } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
@@ -31,7 +30,6 @@ export function UnlocatedKanaButton({
       className={cn(
         // 見える丸より広く押せるようにする。
         "grid size-[calc(var(--unit)*52)] touch-manipulation select-none place-items-center rounded-full text-[length:calc(var(--unit)*23)] leading-none",
-        kanaAppearClassName,
         keyFocusClassName,
       )}
       {...pressHandlers}

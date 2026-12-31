@@ -21,14 +21,10 @@ import { ClearedWord } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/ClearedW
 import { CurrentWord } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord";
 import { PreviousWords } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/PreviousWords";
 import { UnlocatedKanaList } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/UnlocatedKanaList";
-import { kanaChangeStyle } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { listUnlocatedKanaViews } from "@/games/kotoba-ate/ui/board/list-unlocated-kana-views";
-import {
-  type KotobaAteWordReveal,
-  listRevealedKotobaAteWords,
-} from "@/games/kotoba-ate/ui/board/use-word-reveal";
+import type { KotobaAteWordReveal } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import { listKotobaAteWordSlotViews } from "@/games/kotoba-ate/ui/board/word-slot-view";
-import { MOTION_EASING, playRejectionShake } from "@/lib/motion";
+import { playRefusalNudge } from "@/lib/motion";
 
 export type KotobaAteBoardFigure = {
   /** 前の言葉を、この数まで縮めずに並べられる高さを取る。 */
@@ -79,14 +75,6 @@ const BOARD_BASE_HEIGHT =
 const MIN_NOTE_HEIGHT = 36;
 const MAX_NOTE_HEIGHT = 42;
 
-const REJECTION_SHAKE_MS = 240;
-const rejectionShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-4px)", offset: 0.25 },
-  { transform: "translateX(4px)", offset: 0.75 },
-  { transform: "translateX(0)" },
-];
-
 function getBoardStyle(
   wordLength: number,
   rowCount: number,
@@ -95,8 +83,6 @@ function getBoardStyle(
   statusUnseen: boolean,
 ): CSSProperties {
   return {
-    ...kanaChangeStyle,
-
     "--word-length": wordLength,
     "--unit": `min(100cqw / ${BOARD_WIDTH}, 100cqh / ${BOARD_BASE_HEIGHT + MIN_NOTE_HEIGHT * rowCapacity})`,
     "--cleared-size": "min(23cqw, 26cqh)",
@@ -131,19 +117,20 @@ export function KotobaAteBoard({
   figure,
 }: KotobaAteBoardProps) {
   const cleared = clearedAnswerSpelling !== null;
+  // 当てた言葉は、今の言葉がそのまま答えになるので、前の言葉の並びへは移さない。
+  const movesLatestWord =
+    (reveal.settled && !cleared) ||
+    markedWords.at(-1)?.marks.some((mark) => mark !== "exact");
   const wordRef = useRef<HTMLDivElement>(null);
   const rejectedId = operation?.type === "rejected" ? operation.id : null;
-  // 開き直したプレイから戻した知らせでは、言葉を揺らし直さない。
-  const shakenIdRef = useRef(rejectedId);
+  // 開き直したプレイから戻した知らせでは、言葉を寄せ直さない。
+  const nudgedIdRef = useRef(rejectedId);
 
   useLayoutEffect(() => {
-    if (rejectedId !== null && shakenIdRef.current !== rejectedId) {
-      playRejectionShake(wordRef.current, rejectionShakeKeyframes, {
-        durationMs: REJECTION_SHAKE_MS,
-        easing: MOTION_EASING.standard,
-      });
+    if (rejectedId !== null && nudgedIdRef.current !== rejectedId) {
+      playRefusalNudge(wordRef.current);
     }
-    shakenIdRef.current = rejectedId;
+    nudgedIdRef.current = rejectedId;
   }, [rejectedId]);
 
   return (
@@ -165,8 +152,7 @@ export function KotobaAteBoard({
       {/* 下の余りと分け合い、言葉のまとまりを上下のまん中に置く。 */}
       <div className="flex-1" />
       <PreviousWords
-        markedWords={markedWords}
-        reveal={reveal}
+        markedWords={movesLatestWord ? markedWords : markedWords.slice(0, -1)}
         cleared={cleared}
         renderKanaOverlay={figure?.renderKanaOverlay}
       />
@@ -181,10 +167,9 @@ export function KotobaAteBoard({
           slotViews={listKotobaAteWordSlotViews({
             openedKana,
             markedWords,
-            reveal,
             draft,
             pendingRomaji,
-            acceptsInput: !interactionDisabled,
+            acceptsInput: !interactionDisabled && reveal.settled,
           })}
           disabled={interactionDisabled}
           operation={operation}
@@ -196,13 +181,11 @@ export function KotobaAteBoard({
       )}
       <UnlocatedKanaList
         kanaViews={listUnlocatedKanaViews(
-          listKotobaAteUnlocatedKana(
-            listRevealedKotobaAteWords(markedWords, reveal),
-            openedKana,
-          ),
+          listKotobaAteUnlocatedKana(markedWords, openedKana),
           draft.placed,
         )}
-        disabled={interactionDisabled}
+        // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+        disabled={interactionDisabled && !cleared}
         cleared={cleared}
         onPress={onPressUnlocatedKana}
         renderKanaOverlay={figure?.renderUnlocatedKanaOverlay}

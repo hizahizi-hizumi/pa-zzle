@@ -121,7 +121,7 @@ describe("TouchableExample", () => {
       expect(getResetButton().disabled).toBe(true);
     });
 
-    test("「決定」を押すと、本番の判定で文字ごとに印と音を返し、手がかりを消すこと", () => {
+    test("「決定」を押すと、本番の判定で文字ごとの印と1回の音を返し、手がかりを消すこと", () => {
       submitAndWait();
 
       const word = readSubmittedWord();
@@ -134,12 +134,7 @@ describe("TouchableExample", () => {
       ]);
       expect(
         vi.mocked(playSound).mock.calls.map(([sound]) => readSoundName(sound)),
-      ).toEqual([
-        "revealed-absent",
-        "revealed-exact",
-        "revealed-elsewhere",
-        "revealed-absent",
-      ]);
+      ).toEqual(["revealed-exact"]);
       expect(readHintTarget()).toBeNull();
       expect(getResetButton().disabled).toBe(false);
     });

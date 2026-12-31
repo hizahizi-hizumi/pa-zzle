@@ -1,26 +1,25 @@
 import type { KotobaAteClearPart } from "@/games/kotoba-ate/ui/board/clear/clear-parts";
 
-type ClearPartMotion = {
-  delayMs: number;
-  durationMs: number;
-  keyframes: Keyframe[];
-};
+/** 前の物が消えきってから後の物が現れ始める、入れ替わりの真ん中。 */
+const SWAP_OFFSET = 0.5;
 
-const leaving: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
-const appearing: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
+const leaving: Keyframe[] = [
+  { opacity: 1, easing: "ease-in-out" },
+  { opacity: 0, offset: SWAP_OFFSET },
+  { opacity: 0 },
+];
+const appearing: Keyframe[] = [
+  { opacity: 0 },
+  { opacity: 0, offset: SWAP_OFFSET, easing: "ease-in-out" },
+  { opacity: 1 },
+];
 
-export const CLEAR_SPELLING_START_MS = 550;
-
-export const clearPartMotions = {
-  surroundings: { delayMs: 0, durationMs: 400, keyframes: leaving },
-  kana: { delayMs: 450, durationMs: 350, keyframes: leaving },
-  spelling: {
-    delayMs: CLEAR_SPELLING_START_MS,
-    durationMs: 450,
-    keyframes: appearing,
-  },
-  reading: { delayMs: 800, durationMs: 450, keyframes: appearing },
-} as const satisfies Record<KotobaAteClearPart, ClearPartMotion>;
+export const clearPartKeyframes = {
+  surroundings: leaving,
+  kana: leaving,
+  spelling: appearing,
+  reading: appearing,
+} as const satisfies Record<KotobaAteClearPart, Keyframe[]>;
 
 /** 漢字と読みが出そろってから、読み終えるまでの時間。 */
 export const CLEAR_READ_MS = 1_350;

@@ -1,14 +1,12 @@
 import { cleanup, renderHook } from "@testing-library/react";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
-import { CLEAR_SPELLING_START_MS } from "@/games/kotoba-ate/ui/board/clear/clear-timing";
-import {
-  playReplySettledSound,
-  useKotobaAteSoundEffects,
-} from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
+import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -94,6 +92,12 @@ describe("useKotobaAteSoundEffects", () => {
         { id: 1, type: "changed", passedIndexes: [] },
         "kana-changed",
       ],
+      ["外れた言葉を決定した", submitted, "revealed-exact"],
+      [
+        "外れた言葉で回数を使い切った",
+        { ...submitted, exhausts: true },
+        "exhausted",
+      ],
       ["決定を断った", rejected, "rejected"],
       ["同じ理由でまた断った", rejectedAgain, "rejected"],
     ])("%s知らせを受けると、その音を鳴らすこと", (_, operation, expected) => {
@@ -103,19 +107,22 @@ describe("useKotobaAteSoundEffects", () => {
       expect(names).toEqual([expected]);
     });
 
-    test("決定しただけでは鳴らさず、返事の音に任せること", () => {
-      rerender({ operation: submitted, progress: "playing" });
+    test("答えを決定すると、返事の音を鳴らさず、クリアの音に任せること", () => {
+      rerender({
+        operation: { ...submitted, marks: ["exact", "exact", "exact"] },
+        progress: "playing",
+      });
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual([]);
     });
 
-    test("クリアすると、ふだん書く形が現れるのに合わせて鳴らすこと", () => {
+    test("クリアすると、盤が変わり始めるのに合わせて、和音を1回鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual([
-        { name: "cleared-chord", delayMs: CLEAR_SPELLING_START_MS },
+        { name: "cleared-chord", delayMs: CLEAR_LEAD_MS },
       ]);
     });
   });
@@ -151,30 +158,5 @@ describe("useKotobaAteSoundEffects", () => {
 
       expect(sounds).toEqual([{ name: "cleared-chord", delayMs: 0 }]);
     });
-  });
-});
-
-describe("playReplySettledSound", () => {
-  beforeEach(() => {
-    vi.mocked(playSound).mockClear();
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-  });
-
-  test.each([
-    ["使い切った返事", false, true, ["exhausted"]],
-    ["まだ続く返事", false, false, []],
-    ["動かさずに見せた、使い切った返事", true, true, []],
-  ])("%sの終わりに合う音だけを鳴らすこと", (_, reduced, exhausts, expected) => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ matches: reduced }) as MediaQueryList),
-    );
-    playReplySettledSound({ ...submitted, exhausts });
-    const names = listPlayedSounds().map(({ name }) => name);
-
-    expect(names).toEqual(expected);
   });
 });

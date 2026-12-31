@@ -1,22 +1,10 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-import { markKotobaAteWord } from "@/games/kotoba-ate/puzzle/rules";
-import { planKotobaAteReply } from "@/games/kotoba-ate/ui/board/reply-timing";
+import { REPLY_SETTLE_MS } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import {
   type KotobaAteWordRevealControl,
-  listRevealedKotobaAteWords,
-  revealedKotobaAteWord,
   useWordReveal,
 } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 
-const answer = "きんにく";
-const openedKana = [null, null, null, null];
-const markedWords = ["にんめい", "はんいん"].map((word) => ({
-  word,
-  marks: markKotobaAteWord(word, answer),
-}));
-const { revealAtMs, settledMs } = planKotobaAteReply(markedWords, openedKana);
-const allRevealed = revealedKotobaAteWord;
-const onRevealKana = vi.fn();
 const onSettled = vi.fn();
 
 function stubReducedMotion(reduced: boolean): void {
@@ -27,25 +15,11 @@ function stubReducedMotion(reduced: boolean): void {
 }
 
 function renderReveal(submissionId: number | null) {
-  return renderHook(() =>
-    useWordReveal({
-      openedKana,
-      markedWords,
-      submissionId,
-      onRevealKana,
-      onSettled,
-    }),
-  ).result;
-}
-
-function pickReveal({ reveal }: KotobaAteWordRevealControl) {
-  const { revealedKanaCount, settled } = reveal;
-  return { revealedKanaCount, settled };
+  return renderHook(() => useWordReveal({ submissionId, onSettled })).result;
 }
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  onRevealKana.mockClear();
   onSettled.mockClear();
 });
 
@@ -65,44 +39,25 @@ describe("useWordReveal", () => {
     });
 
     test.each([
-      ["決定した直後", 0, { revealedKanaCount: 0, settled: false }, 0],
-      [
-        "2文字目の返事の後",
-        revealAtMs[1]!,
-        { revealedKanaCount: 2, settled: false },
-        0,
-      ],
-      ["返事が出そろった後", settledMs, allRevealed, 1],
+      ["返事が出終わる前", REPLY_SETTLE_MS - 1, false, 0],
+      ["返事が出終わった後", REPLY_SETTLE_MS, true, 1],
     ])(
-      "%sまでに見えた文字を数え、終わりを知らせること",
+      "%sかどうかを返し、終わりを1回だけ知らせること",
       (_, elapsedMs, expected, settledCount) => {
         act(() => vi.advanceTimersByTime(elapsedMs));
-        const reveal = pickReveal(result.current);
+        const { settled } = result.current.reveal;
 
-        expect(reveal).toEqual(expected);
+        expect(settled).toBe(expected);
         expect(onSettled).toHaveBeenCalledTimes(settledCount);
       },
     );
 
-    test("文字の返事を、出した順に知らせること", () => {
-      act(() => vi.advanceTimersByTime(settledMs));
-
-      expect(onRevealKana.mock.calls).toEqual([
-        ["absent"],
-        ["exact"],
-        ["absent"],
-        ["absent"],
-      ]);
-    });
-
-    test("途中で終わらせると、残りをすぐに見せ、残りの知らせを出さないこと", () => {
-      act(() => vi.advanceTimersByTime(revealAtMs[0]!));
+    test("途中で終わらせると、すぐに出し終え、終わりを1回だけ知らせること", () => {
       act(() => result.current.finishReveal());
-      const reveal = pickReveal(result.current);
-      act(() => vi.advanceTimersByTime(settledMs));
+      const { settled } = result.current.reveal;
+      act(() => vi.advanceTimersByTime(REPLY_SETTLE_MS));
 
-      expect(reveal).toEqual(allRevealed);
-      expect(onRevealKana).toHaveBeenCalledOnce();
+      expect(settled).toBe(true);
       expect(onSettled).toHaveBeenCalledOnce();
     });
   });
@@ -115,25 +70,11 @@ describe("useWordReveal", () => {
       stubReducedMotion(reduced);
     });
 
-    test("初めから全部見せること", () => {
+    test("初めから出し終えていること", () => {
       const result = renderReveal(submissionId);
 
-      expect(pickReveal(result.current)).toEqual(allRevealed);
+      expect(result.current.reveal.settled).toBe(true);
       expect(onSettled).toHaveBeenCalledTimes(settledCount);
     });
-  });
-});
-
-describe("listRevealedKotobaAteWords", () => {
-  test("いちばん新しい言葉だけを、返事の出た文字までにすること", () => {
-    const words = listRevealedKotobaAteWords(markedWords, {
-      revealedKanaCount: 2,
-      settled: false,
-    });
-
-    expect(words).toEqual([
-      markedWords[0],
-      { word: "はん", marks: ["absent", "exact"] },
-    ]);
   });
 });

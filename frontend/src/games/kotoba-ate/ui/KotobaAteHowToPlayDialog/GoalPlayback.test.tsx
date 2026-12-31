@@ -35,6 +35,9 @@ const replyMs = 3_000;
 const firstReplyMs = 2_000;
 const clearAnimationMs = 10_000;
 
+/** 当てた言葉は、前の言葉の並びへ移さず、書く形に替えて見せる。 */
+const missedWordCount = goalFigure.guesses.length - 1;
+
 function countMarkedWords(): number {
   return within(
     screen.getByRole("img", { name: "ゴールの盤面" }),
@@ -89,7 +92,6 @@ describe("GoalPlayback", () => {
 
     test("1語ずつ入れて返事を見せていくこと", () => {
       advance(firstWordMs);
-      advance(replyMs);
 
       const count = countMarkedWords();
 
@@ -104,7 +106,7 @@ describe("GoalPlayback", () => {
       const spelling = screen.queryByText(goalFigure.answerSpelling);
 
       expect(spelling).not.toBeNull();
-      expect(countMarkedWords()).toBe(goalFigure.guesses.length);
+      expect(countMarkedWords()).toBe(missedWordCount);
       expect(getReplayButton().disabled).toBe(false);
       expect(playSound).not.toHaveBeenCalled();
     });
@@ -127,23 +129,20 @@ describe("GoalPlayback", () => {
       const spelling = screen.queryByText(goalFigure.answerSpelling);
       const count = countMarkedWords();
 
-      expect(count).toBe(goalFigure.guesses.length);
+      expect(count).toBe(missedWordCount);
       expect(spelling).not.toBeNull();
       expect(getReplayButton().disabled).toBe(false);
     });
 
-    test("見せ直すと、1文字だけ開いた盤面から、返事をまた1文字ずつ見せること", () => {
+    test("見せ直すと、1文字だけ開いた盤面から、返事をまた見せること", () => {
       fireEvent.click(getReplayButton());
       const countAtStart = countMarkedWords();
       advance(firstWordMs);
-      const countJustSubmitted = countMarkedWords();
-      advance(replyMs);
 
-      const countAfterReply = countMarkedWords();
+      const countAfterSubmit = countMarkedWords();
 
       expect(countAtStart).toBe(0);
-      expect(countJustSubmitted).toBe(0);
-      expect(countAfterReply).toBe(1);
+      expect(countAfterSubmit).toBe(1);
     });
   });
 
@@ -158,7 +157,7 @@ describe("GoalPlayback", () => {
 
       const count = countMarkedWords();
 
-      expect(count).toBe(goalFigure.guesses.length);
+      expect(count).toBe(missedWordCount);
     });
   });
 });

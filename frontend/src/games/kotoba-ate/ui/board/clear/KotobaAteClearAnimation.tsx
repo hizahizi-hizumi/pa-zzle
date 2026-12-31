@@ -6,9 +6,10 @@ import {
 import {
   CLEAR_READ_MS,
   CLEAR_STILL_READ_MS,
-  clearPartMotions,
+  clearPartKeyframes,
 } from "@/games/kotoba-ate/ui/board/clear/clear-timing";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import { CLEAR_CHANGE_MS, CLEAR_LEAD_MS } from "@/games/play-motion";
+import { playAnimations } from "@/lib/motion";
 
 type KotobaAteClearAnimationProps = {
   active: boolean;
@@ -16,7 +17,7 @@ type KotobaAteClearAnimationProps = {
   children: ReactNode;
 };
 
-const clearParts = Object.keys(clearPartMotions) as KotobaAteClearPart[];
+const clearParts = Object.keys(clearPartKeyframes) as KotobaAteClearPart[];
 
 export function KotobaAteClearAnimation({
   active,
@@ -33,16 +34,14 @@ export function KotobaAteClearAnimation({
     return playAnimations({
       animate: () =>
         clearParts.flatMap((part) => {
-          const { keyframes, delayMs, durationMs } = clearPartMotions[part];
           const elements =
             containerRef.current?.querySelectorAll<HTMLElement>(
               `[${CLEAR_PART_ATTRIBUTE}="${part}"]`,
             ) ?? [];
           return Array.from(elements, (element) =>
-            element.animate?.(keyframes, {
-              duration: durationMs,
-              delay: delayMs,
-              easing: MOTION_EASING.standard,
+            element.animate?.(clearPartKeyframes[part], {
+              duration: CLEAR_CHANGE_MS,
+              delay: CLEAR_LEAD_MS,
               fill: "backwards",
             }),
           ).filter((animation) => animation !== undefined);

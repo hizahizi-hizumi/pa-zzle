@@ -2,7 +2,6 @@ import {
   clearedSurroundingsClassName,
   markClearPart,
 } from "@/games/kotoba-ate/ui/board/clear/clear-parts";
-import { kanaAppearClassName } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { cn } from "@/lib/utils";
 
 type BoardStatusProps = {
@@ -36,11 +35,8 @@ export function BoardStatus({
     >
       <span
         key={noticeId}
-        className={cn(
-          notice !== null && kanaAppearClassName,
-          // 残りの回数は「決定」の中に見せるので、ここでは読み上げだけにする。
-          notice === null && !showsGuessesLeft && "sr-only",
-        )}
+        // 残りの回数は「決定」の中に見せるので、ここでは読み上げだけにする。
+        className={notice === null && !showsGuessesLeft ? "sr-only" : undefined}
       >
         {notice ?? `あと${guessesLeft}回`}
       </span>

@@ -95,7 +95,6 @@ export function TouchableExample({
     openedKana,
     markedWords,
     submissionId: latestSubmissionId,
-    operation,
     onShown: input.completeReply,
   });
   // 例は解き終える問題ではないので、答えを入れてもクリアの音は鳴らさない。
@@ -172,7 +171,7 @@ export function TouchableExample({
                 rowSelection={rowSelection}
                 erasable={canEraseKotobaAteDraft(draft)}
                 guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
-                // 当たりだと返事より先に分からないよう、返事の間は「決定」の見え方を変えない。
+                // 当てた言葉も文字がそろっているので、返事の間に「決定」を押せる見た目へ替えない。
                 complete={
                   readKotobaAteDraftWord(problem, puzzleState) !== null &&
                   reveal.settled &&

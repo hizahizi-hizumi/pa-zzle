@@ -206,7 +206,6 @@ export function KotobaAteTutorial({
   const [latestSubmissionId, setLatestSubmissionId] = useState<number | null>(
     null,
   );
-  const [returnCount, setReturnCount] = useState(0);
   // `id` は、もう一度始めても本番の効果音が同じ知らせとみなさないよう、開いている間ずっと増やす。
   const nextOperationIdRef = useRef(1);
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
@@ -253,7 +252,6 @@ export function KotobaAteTutorial({
     openedKana,
     markedWords,
     submissionId: latestSubmissionId,
-    operation,
   });
   // 当たりの演出は、返事を見せ終えてから始める。
   const clearing = progress.phase === "solved" && reveal.settled;
@@ -321,7 +319,6 @@ export function KotobaAteTutorial({
       returnToHandOff();
       setOperation(null);
       setLatestSubmissionId(null);
-      setReturnCount((current) => current + 1);
     }, EXHAUSTED_READ_MS);
     return () => window.clearTimeout(timer);
   }, [open, exhausted, holding]);
@@ -582,8 +579,6 @@ export function KotobaAteTutorial({
                   )}
                 >
                   <KotobaAteBoard
-                    // 手を離した所へ戻すときは、入っていた言葉が消えていく動きを流さない。
-                    key={returnCount}
                     openedKana={listKotobaAteOpenedKana(shownState.problem)}
                     markedWords={listKotobaAteTutorialMarkedWords(shownState)}
                     reveal={showsGoal ? revealedKotobaAteWord : reveal}
@@ -632,7 +627,10 @@ export function KotobaAteTutorial({
                       erasable={input.erasable}
                       guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}
                       complete={input.complete && reveal.settled}
-                      interactionDisabled={interactionDisabled}
+                      // 当てた言葉への返事の間も、押せたときの見た目のままにする。
+                      interactionDisabled={
+                        interactionDisabled && progress.phase !== "solved"
+                      }
                       ended={false}
                       cleared={clearing}
                       onPressKana={input.pressKana}
@@ -682,6 +680,7 @@ export function KotobaAteTutorial({
       progressStepCount={KOTOBA_ATE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={finishIntro}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
