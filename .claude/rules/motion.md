@@ -18,8 +18,12 @@ paths:
 - 行き来した先の画面が開いたときに始める演出は、`@/lib/screen-transition` の `afterScreenTransition` で始める。
 - 動きを減らす設定は `@/lib/motion` の `prefersReducedMotion` で判定し、TS から動かす演出はその設定で動かさない。
 - 描いている間に設定が変わったら見た目を切り替える画面は、`subscribePrefersReducedMotion` で設定の変化に追従する。
-- 操作が通らなかったことを返す揺れは `@/lib/motion` の `playRejectionShake` で再生する。
-  - 揺れ方・長さ・イージングはゲームが渡す。
+- 操作が通らなかったことを返す動きは `@/lib/motion` の `playRefusalNudge` で再生する。
+- 盤の上の物を持ち上げる・移す時間と、完成の演出の時間は `@/games/play-motion` から取る。
+  - 氷の上を滑る・液を注ぐのような、そのゲームだけの動きは除く。
+- 完成の演出は `@/components/BoardClearAnimation` で付ける。
+  - 盤の外の物も一緒に変えるときと、最後の1手の動きに時刻を合わせるときは、`@/games/play-motion` の `animateClearChange` を直接使う。
+  - 盤の全体を一度に替えられない完成は、`@/games/play-motion` の時刻に合わせてゲームで作る。
 
 ## 適用除外
 

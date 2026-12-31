@@ -17,7 +17,7 @@
 //   key <キー>                  キーを押す（Playwright のキー名: ArrowLeft、Escape、z など）
 //   trace <ミリ秒> <セレクタ> then <操作> [引数...]  セレクタに合う要素（最大20。セレクタの受け方は rect と同じ）の
 //                               位置と大きさを毎フレーム記録しながら操作を行い、ミリ秒が過ぎてから撮る
-//   frames <枚数> <間隔ミリ秒> <操作> [引数...]  操作の直後から、間隔ごとに枚数だけ撮る（拒否の揺れなど途中の動きを見る）。
+//   frames <枚数> <間隔ミリ秒> <操作> [引数...]  操作の直後から、間隔ごとに枚数だけ撮る（通らない操作の寄せなど途中の動きを見る）。
 //                               最後にいつもどおり撮る
 //   scroll <dy>                 マウスホイールでページを縦にスクロールする
 //   wait <ミリ秒>               待ってから撮る
@@ -220,7 +220,7 @@ async function serve(args) {
       .join("\n");
   }
 
-  // 操作の直後から、間隔ごとに撮る。settle を待つ前の動き（拒否の揺れ・すべりの途中）を見るため。
+  // 操作の直後から、間隔ごとに撮る。settle を待つ前の動き（通らない操作の寄せ・すべりの途中）を見るため。
   async function framesAfter(count, interval, name, ...operands) {
     const [shots, gap] = [count, interval].map(Number);
     if (!(Number.isInteger(shots) && shots >= 1 && shots <= 20) || !(gap >= 0)) {
