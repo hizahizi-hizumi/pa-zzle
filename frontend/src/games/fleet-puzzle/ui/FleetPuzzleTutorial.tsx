@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -46,10 +47,7 @@ import {
   listFleetPuzzleTutorialStepCells,
   showsFleetPuzzleTutorialMarkToggle,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
-import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
-import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleHowToPlayDialog } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
@@ -83,14 +81,6 @@ type FleetPuzzleTutorialProps = {
 /** 終えた手の結果を見せてから、次の一言と印へ替えるまでの時間。 */
 const NEXT_STEP_CUE_DELAY_MS = 900;
 
-/**
- * 完成で振り返りが出ると、見出しは先に上がり、盤面と船の一覧は後から縮む。
- * 一覧が見出しに重ならないよう、見出しより上へ収まるまで一覧を隠しておく時間。
- */
-const FLEET_LIST_RETURN_DELAY_MS = 250;
-
-const clearStepCount = getClearStepCount(fleetPuzzleTutorialBoard.fleet.length);
-
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -98,14 +88,9 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-/** 解き終えた見本の盤面。動かさずに見せる。 */
-const goalCompletion = { blankCellIndices: [], originCellIndex: 0 } as const;
-
-const goalMarks = fillFleetPuzzleBlanks(fleetPuzzleTutorial.goal());
-
 const goalView = createFleetPuzzleBoardView(
   fleetPuzzleTutorialBoard,
-  goalMarks,
+  fillFleetPuzzleBlanks(fleetPuzzleTutorial.goal()),
 );
 
 /** `fix-pointer` は、決まりに反した船を、縁を隠さずに下から指す。 */
@@ -191,11 +176,7 @@ export function FleetPuzzleTutorial({
   const pointed = fix ?? hint;
   const recallId = recall?.progress === progress ? recall.id : null;
 
-  useFleetPuzzleSoundEffects(
-    operation,
-    soundProgressByPhase[phase],
-    clearStepCount,
-  );
+  useFleetPuzzleSoundEffects(operation, soundProgressByPhase[phase]);
 
   useEffect(() => {
     if (!lingering) {
@@ -386,20 +367,15 @@ export function FleetPuzzleTutorial({
   }
 
   const completed = phase === "solved" || phase === "completed";
-  const completion = completed
-    ? createFleetPuzzleCompletion({
-        size: fleetPuzzleTutorialBoard.size,
-        marks,
-        operation,
-      })
-    : null;
   const shownMarks =
-    stroke === null
+    stroke === null || completed
       ? marks
       : previewFleetPuzzleStroke(fleetPuzzleTutorialBoard, marks, stroke);
-  const view = completed
-    ? goalView
-    : createFleetPuzzleBoardView(fleetPuzzleTutorialBoard, shownMarks, marks);
+  const view = createFleetPuzzleBoardView(
+    fleetPuzzleTutorialBoard,
+    shownMarks,
+    marks,
+  );
   const { step: shownStep } = getTutorialSituation(
     fleetPuzzleTutorial,
     shownProgress,
@@ -442,9 +418,8 @@ export function FleetPuzzleTutorial({
               "w-[min(100cqw,100cqh-7.5rem,28rem)] [--fleet-puzzle-board-margin:--spacing(1)]"
         }
       >
-        <FleetPuzzleClearAnimation
+        <BoardClearAnimation
           active={phase === "solved"}
-          stepCount={clearStepCount}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -458,7 +433,8 @@ export function FleetPuzzleTutorial({
                   <FleetPuzzleBoard
                     view={showsGoal ? goalView : shownView}
                     operation={showsGoal ? null : operation}
-                    completion={showsGoal ? goalCompletion : completion}
+                    completed={showsGoal || completed}
+                    cluesKept={showsGoal}
                     selectedMark={selectedMark}
                     interactionDisabled={!playing}
                     cellOverlays={showsGoal ? undefined : cellOverlays}
@@ -477,21 +453,17 @@ export function FleetPuzzleTutorial({
                     onPressClue={handlePressLine}
                   />
                 </div>
-                <div
-                  className={cn(
-                    "w-full",
-                    phase === "completed" &&
-                      "animate-in fade-in-0 fill-mode-backwards duration-(--duration-slow) motion-reduce:animate-none",
-                  )}
-                  style={{ animationDelay: `${FLEET_LIST_RETURN_DELAY_MS}ms` }}
-                >
+                <div className="w-full">
                   <FleetPuzzleFleetList
                     fleet={(showsGoal ? goalView : shownView).fleet}
+                    completed={!showsGoal && completed}
                   />
                 </div>
                 {phase !== "completed" && (
                   // 解き終えて盤面が縮むときは、押す物が無いので外す。見せる前も場所を取り、現れたときに盤面と一覧を動かさない。
                   <div
+                    data-clear="vanish"
+                    inert={completed}
                     className={cn(
                       // 切り替えを指す指が、下の一言に重ならないだけ空ける。
                       "-mt-1 w-[min(18rem,100cqw)] pb-2",
@@ -501,11 +473,13 @@ export function FleetPuzzleTutorial({
                         )
                         ? "animate-in fade-in-0 duration-(--duration-slow) motion-reduce:animate-none"
                         : "invisible",
+                      completed && "opacity-0",
                     )}
                   >
                     <FleetPuzzleMarkToggle
                       selectedMark={selectedMark}
-                      disabled={!playing}
+                      // 消える途中で、押せないときの見た目へ替えない。
+                      disabled={!playing && !completed}
                       onSelect={setSelectedMark}
                       cue={
                         toggleCue === null
@@ -533,7 +507,7 @@ export function FleetPuzzleTutorial({
               </div>
             )}
           </TutorialCrossFadeIntroScene>
-        </FleetPuzzleClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -568,6 +542,7 @@ export function FleetPuzzleTutorial({
       progressStepCount={FLEET_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

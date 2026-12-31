@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { FleetPuzzleLineView } from "@/games/fleet-puzzle/puzzle/board-view";
 import { boardFocusClassName } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/board-focus";
+import { cn } from "@/lib/utils";
 
 type FleetPuzzleClueProps = {
   view: FleetPuzzleLineView;
@@ -69,7 +70,10 @@ export function FleetPuzzleClue({
     >
       <span
         data-clue={`${line.axis}:${line.index}`}
-        className={`flex size-[1.44em] items-center justify-center rounded-full text-[length:min(var(--fleet-puzzle-cell-size)*0.48,max(1.375rem,6.38cqw))] leading-none transition-colors duration-(--duration-normal) motion-reduce:transition-none ${appearanceClassNames[appearance]}`}
+        className={cn(
+          "flex size-[1.44em] items-center justify-center rounded-full text-[length:min(var(--fleet-puzzle-cell-size)*0.48,max(1.375rem,6.38cqw))] leading-none",
+          appearanceClassNames[appearance],
+        )}
       >
         {clue}
       </span>

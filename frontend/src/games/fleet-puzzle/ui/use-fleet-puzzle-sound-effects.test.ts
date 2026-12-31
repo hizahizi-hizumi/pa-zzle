@@ -1,16 +1,12 @@
 import { renderHook } from "@testing-library/react";
-
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import {
-  getClearFinishOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
-import { CLEAR_STEP_PEAK_MS } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { useFleetPuzzleSoundEffects } from "@/games/fleet-puzzle/ui/use-fleet-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -42,7 +38,7 @@ describe("useFleetPuzzleSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useFleetPuzzleSoundEffects(operation, progress, 3),
+        useFleetPuzzleSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -129,16 +125,11 @@ describe("useFleetPuzzleSoundEffects", () => {
       },
     );
 
-    test("クリアで、段ごとに高くなる船の音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、盤が変わり始める時刻に、完成の音を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        ...[0, 2, 4].map((semitones, step) => ({
-          name: "clear-step",
-          delayMs: getClearStepOffsetMs(step) + CLEAR_STEP_PEAK_MS,
-          playbackRate: 2 ** (semitones / 12),
-        })),
-        { name: "clear-chord", delayMs: getClearFinishOffsetMs(3) },
+        { name: "clear-chord", delayMs: CLEAR_LEAD_MS },
       ]);
     });
   });
@@ -197,10 +188,10 @@ describe("useFleetPuzzleSoundEffects", () => {
       },
     );
 
-    test("クリアで、空白の無くなった盤面に和音だけを鳴らすこと", () => {
+    test("クリアで、待たずに完成の音を鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
-      expect(listPlayedSounds()).toEqual([{ name: "clear-chord", delayMs: 0 }]);
+      expect(listPlayedSounds()).toEqual([{ name: "clear-chord" }]);
     });
   });
 });

@@ -2,68 +2,45 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import {
-  BLANK_CLEARING_DURATION_MS,
-  BLANK_CLEARING_INTERVAL_MS,
-} from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/blank-clearing";
-import {
-  MOTION_EASING,
-  playRejectionShake,
+  measureSvgUnitsPerScreenPx,
+  playRefusalNudge,
   prefersReducedMotion,
 } from "@/lib/motion";
 
-const RIPPLE_DURATION_MS = 360;
-const LINE_OUTLINE_DURATION_MS = 420;
-const GIVEN_LOCK_DURATION_MS = 700;
+const STILL_LINE_OUTLINE_MS = 420;
+const STILL_GIVEN_LOCK_MS = 700;
 
-const rippleKeyframes: Keyframe[] = [
-  { opacity: 0.9, transform: "scale(0.7)" },
-  { opacity: 0, transform: "scale(1.25)" },
-];
-const blankClearingKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-const lineOutlineKeyframes: Keyframe[] = [
-  { opacity: 0 },
-  { opacity: 0.8, offset: 0.2 },
-  { opacity: 0.8, offset: 0.6 },
-  { opacity: 0 },
-];
-/** 動きを減らす設定では、濃さも移り変わらせずに、押した行・列の枠か、動かせないマスの錠だけを示す。 */
+/** 動きを減らす設定では、寄せる代わりに、押した行・列の枠か、動かせないマスの錠を、動かさずに示す。 */
 const stillLineOutlineKeyframes: Keyframe[] = [
   { opacity: 0.8 },
   { opacity: 0.8 },
 ];
-const givenLockKeyframes: Keyframe[] = [
-  { opacity: 0, transform: "scale(0.7)" },
-  { opacity: 1, transform: "scale(1)", offset: 0.15 },
-  { opacity: 1, transform: "scale(1)", offset: 0.7 },
-  { opacity: 0, transform: "scale(1)" },
-];
 const stillGivenLockKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
-const clueShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-14%)" },
-  { transform: "translateX(12%)" },
-  { transform: "translateX(-7%)" },
-  { transform: "translateX(0)" },
-];
 
-function animateAll(
+function showStillRefusal(
   container: HTMLElement,
-  selector: string,
-  keyframes: Keyframe[],
-  options: KeyframeAnimationOptions,
+  operation: FleetPuzzleOperation,
 ): void {
-  for (const element of container.querySelectorAll(selector)) {
-    const order = Number(element.getAttribute("data-motion-order") ?? 0);
-    element.animate?.(keyframes, {
-      ...options,
-      delay: order * BLANK_CLEARING_INTERVAL_MS,
-      fill: "backwards",
-    });
+  if (operation.type === "line-rejected") {
+    container
+      .querySelector('[data-motion="line-outline"]')
+      ?.animate?.(stillLineOutlineKeyframes, STILL_LINE_OUTLINE_MS);
+  }
+  if (operation.type === "given-pressed") {
+    container
+      .querySelector('[data-motion="given-lock"]')
+      ?.animate?.(stillGivenLockKeyframes, STILL_GIVEN_LOCK_MS);
   }
 }
 
-/** 船を置くと波紋が広がり、数字を押すと空白が数字の側から海に変わり、合っていない数字を押すと数字とその行・列が揺れて光る。
- * 最初から見えているマスを押すと、動かせないと分かる錠が浮かぶ。 */
+function findPlacedMark(
+  container: HTMLElement,
+  cellIndex: number,
+): Element | null {
+  return container.querySelector(`[data-placed-mark="${cellIndex}"]`);
+}
+
+/** 変えられない所を押すと、押した数字か、押した船や点が寄る。 */
 export function useBoardMotion(
   containerRef: RefObject<HTMLElement | null>,
   operation: FleetPuzzleOperation | null,
@@ -82,65 +59,26 @@ export function useBoardMotion(
     }
     animatedOperationIdRef.current = operation.id;
     if (prefersReducedMotion()) {
-      if (operation.type === "line-rejected") {
-        animateAll(
-          container,
-          '[data-motion="line-outline"]',
-          stillLineOutlineKeyframes,
-          { duration: LINE_OUTLINE_DURATION_MS },
-        );
-      }
-      if (operation.type === "given-pressed") {
-        animateAll(
-          container,
-          '[data-motion="given-lock"]',
-          stillGivenLockKeyframes,
-          { duration: GIVEN_LOCK_DURATION_MS },
-        );
-      }
+      showStillRefusal(container, operation);
       return;
     }
     switch (operation.type) {
-      case "ship-placed":
-        animateAll(container, '[data-motion="ripple"]', rippleKeyframes, {
-          duration: RIPPLE_DURATION_MS,
-          easing: MOTION_EASING.enter,
-        });
-        break;
-      case "line-filled":
-        animateAll(
-          container,
-          '[data-motion="blank-clearing"]',
-          blankClearingKeyframes,
-          {
-            duration: BLANK_CLEARING_DURATION_MS,
-            easing: MOTION_EASING.standard,
-          },
-        );
-        break;
       case "line-rejected":
-        animateAll(
-          container,
-          '[data-motion="line-outline"]',
-          lineOutlineKeyframes,
-          { duration: LINE_OUTLINE_DURATION_MS },
-        );
-        playRejectionShake(
+        playRefusalNudge(
           container.querySelector(
             `[data-clue="${operation.line.axis}:${operation.line.index}"]`,
           ),
-          clueShakeKeyframes,
-          { durationMs: LINE_OUTLINE_DURATION_MS, easing: "linear" },
         );
         break;
-      case "given-pressed":
-        animateAll(
-          container,
-          '[data-motion="given-lock"]',
-          givenLockKeyframes,
-          { duration: GIVEN_LOCK_DURATION_MS },
-        );
+      case "given-pressed": {
+        const mark = findPlacedMark(container, operation.cellIndex);
+        // 船は、続いたマスが1つの形なので、全体を寄せる。
+        const fixture = mark?.closest("[data-ship]") ?? mark;
+        playRefusalNudge(fixture, {
+          unitsPerScreenPx: measureSvgUnitsPerScreenPx(fixture),
+        });
         break;
+      }
     }
   }, [containerRef, operation]);
 }

@@ -3,7 +3,6 @@ import type {
   FleetPuzzleShipCellView,
 } from "@/games/fleet-puzzle/puzzle/board-view";
 import { getCellCenter } from "@/games/fleet-puzzle/ui/board/board-geometry";
-import { violationAppearClassName } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/violation-appear";
 import { FleetPuzzleShipPieceShape } from "@/games/fleet-puzzle/ui/board/FleetPuzzleShipPieceShape";
 import { getShipPiece } from "@/games/fleet-puzzle/ui/board/ship-piece";
 
@@ -22,7 +21,7 @@ const redEdgeWidths = {
   number
 >;
 
-/** 決まりに反している船の縁。濃い船に赤が沈まないよう、間に白い線を挟む。船の下に敷き、船が伸びても出直さないよう、マスごとに描く。 */
+/** 決まりに反している船の縁。濃い船に赤が沈まないよう、間に白い線を挟む。*/
 export function FleetPuzzleViolationOutlines({
   view: { size, cells },
 }: FleetPuzzleViolationOutlinesProps) {
@@ -49,9 +48,7 @@ export function FleetPuzzleViolationOutlines({
           className="stroke-play-wrong"
           strokeWidth={redEdgeWidths[violation]}
         >
-          <g className={violationAppearClassName}>
-            <FleetPuzzleShipPieceShape piece={piece} part="edge" />
-          </g>
+          <FleetPuzzleShipPieceShape piece={piece} part="edge" />
         </g>
       ))}
       {violatedShips.map(({ cellIndex, piece, center }) => (
@@ -61,9 +58,7 @@ export function FleetPuzzleViolationOutlines({
           className="stroke-play-touch"
           strokeWidth={WHITE_EDGE_WIDTH}
         >
-          <g className={violationAppearClassName}>
-            <FleetPuzzleShipPieceShape piece={piece} part="edge" />
-          </g>
+          <FleetPuzzleShipPieceShape piece={piece} part="edge" />
         </g>
       ))}
     </g>

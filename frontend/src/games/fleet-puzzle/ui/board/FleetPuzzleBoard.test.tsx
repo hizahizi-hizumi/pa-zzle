@@ -320,6 +320,38 @@ describe("FleetPuzzleBoard", () => {
     });
   });
 
+  describe("動きを減らさない設定で操作の知らせを受けた場合", () => {
+    const animate = vi.fn();
+    const connectedMarks = initialMarks.with(1, "ship");
+
+    beforeEach(() => {
+      animate.mockClear();
+      Element.prototype.animate = animate as unknown as Element["animate"];
+    });
+
+    const noticeCases = [
+      [
+        "合っていない数字だけを寄せる",
+        { id: 1, type: "line-rejected", line: { axis: "row", index: 0 } },
+        '[data-clue="row:0"]',
+      ],
+      [
+        "動かせないマスを押すと、続いた船の全体だけを寄せる",
+        { id: 1, type: "given-pressed", cellIndex: 0 },
+        '[data-ship]:has([data-placed-mark="0"])',
+      ],
+    ] as const;
+
+    test.each(noticeCases)("%s こと", (_, operation, selector) => {
+      const { rerender } = renderBoard(connectedMarks);
+
+      rerender(createBoardElement(connectedMarks, { operation }));
+
+      const animated = animate.mock.contexts;
+      expect(animated).toEqual([getBoard().querySelector(selector)]);
+    });
+  });
+
   describe("動きを減らす設定の場合", () => {
     test.each([
       [

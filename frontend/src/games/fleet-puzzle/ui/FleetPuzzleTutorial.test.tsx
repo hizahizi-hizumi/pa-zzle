@@ -16,7 +16,6 @@ import {
   type FleetPuzzleTutorialRuleId,
   fleetPuzzleTutorial,
 } from "@/games/fleet-puzzle/tutorial/tutorial";
-import { getBlankClearOffsetMs } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
 import {
   _private,
   FleetPuzzleTutorial,
@@ -70,8 +69,6 @@ const completedProgress: Progress = {
   boardState: fleetPuzzleTutorial.goal(),
   phase: "completed",
 };
-
-const solvedMarks = fleetPuzzleTutorial.goal();
 
 describe("FleetPuzzleTutorial", () => {
   function renderTutorial(initialProgress?: Progress, fromHome = true) {
@@ -347,18 +344,11 @@ describe("FleetPuzzleTutorial", () => {
       expect(lock).toBeNull();
     });
 
-    test("次の指を離しても、最後に船を置いたマスから空白を海に変えること", () => {
+    test("次の指を離しても、盤面の全体をひと続きの海で覆うこと", () => {
       fireEvent.pointerUp(getBoard(), touchAt(4, 2, 2));
-      const offsets = Array.from(
-        getBoard().querySelectorAll('[data-clear-part="blank"]'),
-        (blank) => Number(blank.getAttribute("data-clear-offset")),
-      );
+      const seas = getBoard().querySelectorAll('[data-clear="appear"]');
 
-      expect(offsets).toEqual(
-        solvedMarks.flatMap((mark, cellIndex) =>
-          mark === null ? [getBlankClearOffsetMs(6, 35, cellIndex)] : [],
-        ),
-      );
+      expect(seas).toHaveLength(1);
     });
   });
 

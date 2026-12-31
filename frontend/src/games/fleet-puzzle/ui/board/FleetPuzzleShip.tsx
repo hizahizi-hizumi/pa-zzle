@@ -18,7 +18,9 @@ export function FleetPuzzleShip({ view, cellIndices }: FleetPuzzleShipProps) {
         const { x, y } = getCellCenter(view.size, cellIndex);
         return ship ? (
           <g key={cellIndex} transform={`translate(${x} ${y})`}>
-            <FleetPuzzleShipPieceShape piece={getShipPiece(ship)} />
+            <g data-placed-mark={cellIndex}>
+              <FleetPuzzleShipPieceShape piece={getShipPiece(ship)} />
+            </g>
           </g>
         ) : null;
       })}

@@ -4,7 +4,7 @@
  * 素材は、静かな水面と、そこに浮かぶ船。撃つ音や爆発の音は使わない。船を置く音は、船体が水に落ち着く低く丸い音にする。
  * 海を付ける音は水面に触れる軽い滴、空白に戻す音は遠くへ引いていくこもった水にする。
  * 数字の合っていない行・列を押した音は、船べりを軽く叩いた木の音にする。最初から見えているマスを押した音は、動かない物に触れた短く詰まった音にする。
- * クリアは、船が順にふくらむときの木琴のような音（1本を高さを変えて鳴らす）と、白い光が海を渡るときのやわらかい和音。
+ * クリアは、やわらかい和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -195,45 +195,6 @@ const recipes: readonly Recipe<Layer>[] = [
         attackMs: 2,
         decayMs: 9,
         gain: 0.4,
-      },
-    ],
-  },
-  {
-    name: "clear-step",
-    durationMs: 260,
-    loudnessDbfs: -35,
-    layers: [
-      {
-        kind: "noise",
-        seed: 51,
-        atMs: 0,
-        decayMs: 3,
-        gain: 0.2,
-        filters: [{ type: "lowpass", frequencyHz: 1200, q: 0.7 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 698.46,
-        atMs: 0,
-        attackMs: 4,
-        decayMs: 60,
-        gain: 0.4,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 2793.83,
-        atMs: 0,
-        attackMs: 2,
-        decayMs: 14,
-        gain: 0.07,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 349.23,
-        atMs: 0,
-        attackMs: 5,
-        decayMs: 45,
-        gain: 0.16,
       },
     ],
   },

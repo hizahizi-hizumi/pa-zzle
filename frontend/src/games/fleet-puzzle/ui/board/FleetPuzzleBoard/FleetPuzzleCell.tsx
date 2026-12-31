@@ -8,6 +8,7 @@ type FleetPuzzleCellProps = {
   row: number;
   column: number;
   view: FleetPuzzleCellView;
+  completed: boolean;
   disabled: boolean;
   focusable: boolean;
   overlay: ReactNode;
@@ -25,9 +26,16 @@ const shapeNames = {
   bent: "曲がった船",
 } as const satisfies Record<FleetPuzzleReadShape, string>;
 
-function describeCell({ given, mark, ship }: FleetPuzzleCellView): string {
+function describeCell(
+  { given, mark, ship }: FleetPuzzleCellView,
+  completed: boolean,
+): string {
   const content =
-    ship === null ? (mark === "water" ? "海" : "空白") : shapeNames[ship.shape];
+    ship === null
+      ? mark === "water" || completed
+        ? "海"
+        : "空白"
+      : shapeNames[ship.shape];
   return [
     content,
     given === null ? "" : " 最初から",
@@ -40,6 +48,7 @@ export function FleetPuzzleCell({
   row,
   column,
   view,
+  completed,
   disabled,
   focusable,
   overlay,
@@ -49,7 +58,7 @@ export function FleetPuzzleCell({
   return (
     <button
       type="button"
-      aria-label={`${row + 1}行${column + 1}列 ${describeCell(view)}`}
+      aria-label={`${row + 1}行${column + 1}列 ${describeCell(view, completed)}`}
       disabled={disabled}
       tabIndex={focusable ? 0 : -1}
       onFocus={onFocus}

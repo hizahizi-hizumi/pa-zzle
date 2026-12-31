@@ -1,17 +1,12 @@
-import clearChordSoundUrl from "@/games/fleet-puzzle/assets/sounds/clear-chord.flac";
-import clearStepSoundUrl from "@/games/fleet-puzzle/assets/sounds/clear-step.flac";
+import clearSoundUrl from "@/games/fleet-puzzle/assets/sounds/clear-chord.flac";
 import clueRefusedSoundUrl from "@/games/fleet-puzzle/assets/sounds/clue-refused.flac";
 import emptiedSoundUrl from "@/games/fleet-puzzle/assets/sounds/emptied.flac";
 import givenPressedSoundUrl from "@/games/fleet-puzzle/assets/sounds/given-pressed.flac";
 import shipPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/ship-placed.flac";
 import waterPlacedSoundUrl from "@/games/fleet-puzzle/assets/sounds/water-placed.flac";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
-import {
-  getClearFinishOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
-import { CLEAR_STEP_PEAK_MS } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -33,13 +28,11 @@ const operationSounds = {
   "given-pressed": defineSoundEffect(givenPressedSoundUrl),
 } as const satisfies Record<FleetPuzzleOperation["type"], SoundEffect>;
 
-const clearStepSound = defineSoundEffect(clearStepSoundUrl);
-const clearChordSound = defineSoundEffect(clearChordSoundUrl);
+const clearSound = defineSoundEffect(clearSoundUrl);
 
 const fleetPuzzleSounds: readonly SoundEffect[] = [
   ...Object.values(operationSounds),
-  clearStepSound,
-  clearChordSound,
+  clearSound,
 ];
 
 /** 速くなぞったときに音が重なって大きくならない間隔。 */
@@ -51,9 +44,6 @@ const filledWaterDrops = [
   { minimumCellCount: 3, delayMs: 28, volume: 0.7 },
   { minimumCellCount: 6, delayMs: 56, volume: 0.5 },
 ] as const;
-
-/** ファ・ソ・ラ・ドと上がり、仕上げのヘ長調の和音へつなぐ。 */
-const clearStepSemitones = [0, 2, 4, 7] as const;
 
 type StrokeSound = { type: FleetPuzzleOperation["type"]; playedAtMs: number };
 
@@ -97,32 +87,20 @@ function playOperationSound(operation: FleetPuzzleOperation) {
   }
 }
 
-function playClearChord(delayMs: number) {
-  playSound(clearChordSound, { delayMs });
-}
-
 export function useFleetPuzzleSoundEffects(
   operation: FleetPuzzleOperation | null,
   progress: GameProgress,
-  clearStepCount: number,
 ) {
   usePrepareSoundEffects(fleetPuzzleSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(
     progress,
     function playClearSound() {
-      for (let step = 0; step < clearStepCount; step += 1) {
-        playSound(clearStepSound, {
-          delayMs: getClearStepOffsetMs(step) + CLEAR_STEP_PEAK_MS,
-          playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
-        });
-      }
-      playClearChord(getClearFinishOffsetMs(clearStepCount));
+      playSound(clearSound, { delayMs: CLEAR_LEAD_MS });
     },
     {
-      // 動きを減らす設定でも、空白の無くなった海を見せて待つので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
-        playClearChord(0);
+        playSound(clearSound);
       },
     },
   );

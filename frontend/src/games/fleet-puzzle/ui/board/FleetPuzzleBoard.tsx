@@ -33,7 +33,6 @@ import { FleetPuzzleCell } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/
 import { FleetPuzzleChart } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleChart";
 import { FleetPuzzleClue } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/FleetPuzzleClue";
 import { useBoardMotion } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard/use-board-motion";
-import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import {
   type FleetPuzzleArrowKeyMove,
   fleetPuzzleArrowKeys,
@@ -47,8 +46,10 @@ type FleetPuzzleBoardProps = {
   /** 右クリックでは、これによらず海を置く。 */
   selectedMark: FleetPuzzlePlacedMark;
   interactionDisabled: boolean;
-  /** 渡すと、空白もマスの線も無い完成した海として描く。 */
-  completion?: FleetPuzzleCompletion | null;
+  /** 数字もマスの線も無い、船とひと続きの海だけの姿で描く。 */
+  completed?: boolean;
+  /** 完成した姿でも、数字を残す。何に合わせて解くかを伝えるゴールの図で使う。 */
+  cluesKept?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
@@ -96,7 +97,8 @@ export function FleetPuzzleBoard({
   operation = null,
   selectedMark,
   interactionDisabled,
-  completion = null,
+  completed = false,
+  cluesKept = false,
   cellOverlays,
   clueOverlay = null,
   clueBandHidden = false,
@@ -340,7 +342,8 @@ export function FleetPuzzleBoard({
     return lineView && !clueBandHidden ? (
       <div
         key={`${line.axis}:${line.index}`}
-        className="grid"
+        data-clear="vanish"
+        className={cn("grid", completed && !cluesKept && "opacity-0")}
         {...{ [positionAttribute]: formatPosition(position) }}
       >
         <FleetPuzzleClue
@@ -398,7 +401,7 @@ export function FleetPuzzleBoard({
             <FleetPuzzleChart
               view={view}
               operation={operation}
-              completion={completion}
+              completed={completed}
             />
           </div>
           <div
@@ -429,6 +432,7 @@ export function FleetPuzzleBoard({
                       row={row}
                       column={column}
                       view={cellView}
+                      completed={completed}
                       disabled={interactionDisabled}
                       focusable={isFocusable(position)}
                       overlay={cellOverlays?.get(cellIndex)}

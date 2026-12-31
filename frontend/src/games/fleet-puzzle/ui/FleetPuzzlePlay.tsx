@@ -1,21 +1,18 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { FleetPuzzleDifficulty } from "@/games/fleet-puzzle/difficulty";
 import type { FleetPuzzleOperation } from "@/games/fleet-puzzle/play/operation";
 import type { FleetPuzzleResult } from "@/games/fleet-puzzle/play/use-fleet-puzzle-play";
-import {
-  type FleetPuzzleBoard as FleetPuzzleBoardState,
-  type FleetPuzzleLine,
-  type FleetPuzzleMarks,
-  type FleetPuzzlePlacedMark,
-  fillFleetPuzzleBlanks,
+import type {
+  FleetPuzzleBoard as FleetPuzzleBoardState,
+  FleetPuzzleLine,
+  FleetPuzzleMarks,
+  FleetPuzzlePlacedMark,
 } from "@/games/fleet-puzzle/puzzle/board";
 import { createFleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-view";
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
-import { getClearStepCount } from "@/games/fleet-puzzle/ui/board/clear/clear-steps";
-import { FleetPuzzleClearAnimation } from "@/games/fleet-puzzle/ui/board/clear/FleetPuzzleClearAnimation";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import { createFleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { FleetPuzzleMarkToggle } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle";
 import { fleetPuzzleGameIdentity } from "@/games/fleet-puzzle/ui/fleet-puzzle-game-identity";
@@ -27,6 +24,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type FleetPuzzlePlayProps = GamePlayScreenProps<
   FleetPuzzleDifficulty,
@@ -84,19 +82,14 @@ export function FleetPuzzlePlay({
   renderSettingsDialog,
 }: FleetPuzzlePlayProps) {
   const completed = progress !== "playing";
-  const view = completed
-    ? createFleetPuzzleBoardView(board, fillFleetPuzzleBlanks(marks))
-    : createFleetPuzzleBoardView(board, marks, committedMarks);
-  const completion = completed
-    ? createFleetPuzzleCompletion({ size: board.size, marks, operation })
-    : null;
-  const clearStepCount = getClearStepCount(board.fleet.length);
-  useFleetPuzzleSoundEffects(operation, progress, clearStepCount);
+  const view = createFleetPuzzleBoardView(board, marks, committedMarks);
+  useFleetPuzzleSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={fleetPuzzleGameIdentity}
       metrics={[
         {
@@ -127,19 +120,18 @@ export function FleetPuzzlePlay({
         />
       )}
     >
-      {/* 操作と一覧の左右の端を盤にそろえるため、どれも盤の幅を測れる1つの箱に入れる。 */}
-      <div className="flex min-h-0 flex-1 flex-col max-sm:-mt-5 [container-type:size]">
-        <main className="flex min-h-0 flex-1 flex-col items-center justify-center">
-          <div className="aspect-square" style={{ width: BOARD_WIDTH }}>
-            <FleetPuzzleClearAnimation
-              active={progress === "clearing"}
-              stepCount={clearStepCount}
-              onComplete={onClearAnimationComplete}
-            >
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        {/* 操作と一覧の左右の端を盤にそろえるため、どれも盤の幅を測れる1つの箱に入れる。 */}
+        <div className="flex min-h-0 flex-1 flex-col max-sm:-mt-5 [container-type:size]">
+          <main className="flex min-h-0 flex-1 flex-col items-center justify-center">
+            <div className="aspect-square" style={{ width: BOARD_WIDTH }}>
               <FleetPuzzleBoard
                 view={view}
                 operation={operation}
-                completion={completion}
+                completed={completed}
                 selectedMark={selectedMark}
                 boardRevision={boardRevision}
                 interactionDisabled={completed}
@@ -148,28 +140,39 @@ export function FleetPuzzlePlay({
                 onCancelStroke={onCancelStroke}
                 onPressClue={onPressLine}
               />
-            </FleetPuzzleClearAnimation>
-          </div>
-          <div className="px-3" style={{ width: BOARD_WIDTH }}>
-            <FleetPuzzleFleetList fleet={view.fleet} />
-          </div>
-        </main>
-        <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
-          <div
-            className="flex items-center gap-play-groups px-3"
-            style={{ width: BOARD_WIDTH }}
-          >
-            <div className="shrink-0">
-              <UndoButton disabled={!canUndo} onUndo={onUndo} />
             </div>
-            <FleetPuzzleMarkToggle
-              selectedMark={selectedMark}
-              disabled={completed}
-              onSelect={onSelectMark}
-            />
-          </div>
-        </footer>
-      </div>
+            <div className="px-3" style={{ width: BOARD_WIDTH }}>
+              <FleetPuzzleFleetList fleet={view.fleet} completed={completed} />
+            </div>
+          </main>
+          <footer
+            data-clear="vanish"
+            inert={completed}
+            className={cn(
+              "flex shrink-0 justify-center pt-play-groups pb-play-controls",
+              completed && "opacity-0",
+            )}
+          >
+            <div
+              className="flex items-center gap-play-groups px-3"
+              style={{ width: BOARD_WIDTH }}
+            >
+              <div className="shrink-0">
+                <UndoButton
+                  // 消える途中で、押せないときの見た目へ替えない。
+                  disabled={!canUndo && !completed}
+                  onUndo={onUndo}
+                />
+              </div>
+              <FleetPuzzleMarkToggle
+                selectedMark={selectedMark}
+                disabled={false}
+                onSelect={onSelectMark}
+              />
+            </div>
+          </footer>
+        </div>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }

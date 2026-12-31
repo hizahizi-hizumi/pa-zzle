@@ -11,7 +11,6 @@ import type { FleetPuzzleBoardView } from "@/games/fleet-puzzle/puzzle/board-vie
 import type { FleetPuzzleStroke } from "@/games/fleet-puzzle/puzzle/transitions";
 import { CLUE_BAND_WIDTH } from "@/games/fleet-puzzle/ui/board/board-geometry";
 import { FleetPuzzleBoard } from "@/games/fleet-puzzle/ui/board/FleetPuzzleBoard";
-import type { FleetPuzzleCompletion } from "@/games/fleet-puzzle/ui/board/fleet-puzzle-completion";
 import { FleetPuzzleFleetList } from "@/games/fleet-puzzle/ui/FleetPuzzleFleetList";
 import { fleetPuzzleGroundDesign } from "@/games/fleet-puzzle/ui/fleet-puzzle-ground-design";
 import { cn } from "@/lib/utils";
@@ -32,7 +31,7 @@ type HowToPlayFigureProps = {
   clueBandShown: boolean;
   fleetListShown?: boolean;
   operation?: FleetPuzzleOperation | null;
-  completion?: FleetPuzzleCompletion | null;
+  completed?: boolean;
   selectedMark?: FleetPuzzlePlacedMark;
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   clueOverlay?: { line: FleetPuzzleLine; overlay: ReactNode } | null;
@@ -79,7 +78,7 @@ export function HowToPlayFigure({
   clueBandShown,
   fleetListShown = false,
   operation = null,
-  completion = null,
+  completed = false,
   selectedMark = "ship",
   cellOverlays,
   clueOverlay = null,
@@ -94,7 +93,7 @@ export function HowToPlayFigure({
         <FleetPuzzleBoard
           view={view}
           operation={operation}
-          completion={completion}
+          completed={completed}
           selectedMark={selectedMark}
           interactionDisabled={label !== undefined}
           cellOverlays={cellOverlays}
@@ -104,7 +103,9 @@ export function HowToPlayFigure({
           {...input}
         />
       </div>
-      {fleetListShown ? <FleetPuzzleFleetList fleet={view.fleet} /> : null}
+      {fleetListShown ? (
+        <FleetPuzzleFleetList fleet={view.fleet} completed={completed} />
+      ) : null}
     </>
   );
   const boxClassName = cn(

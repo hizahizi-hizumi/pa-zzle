@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 
 type FleetPuzzleFleetListProps = {
   fleet: readonly FleetPuzzleFleetView[];
+  /** 盤面が完成したら、場所を残して消える。 */
+  completed?: boolean;
 };
 
 const MAXIMUM_CELL_SIZE = "1.25rem";
@@ -94,12 +96,19 @@ function describeGroup({
  * 盤面に見えている船の数だけ、船の形にへこませる。残りの船は、マスの境い目で切って、何マスの船かを見せる。
  * 両端の決まった船が一覧より多い長さには、多い数を添える。
  */
-export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
+export function FleetPuzzleFleetList({
+  fleet,
+  completed = false,
+}: FleetPuzzleFleetListProps) {
   const layout = layoutFleetList(fleet);
   const recessId = `fleet-found-ship-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <div
-      className="relative flex h-12 w-full items-center justify-center [container-type:size]"
+      data-clear="vanish"
+      className={cn(
+        "relative flex h-12 w-full items-center justify-center [container-type:size]",
+        completed && "opacity-0",
+      )}
       style={seaColorStyle}
     >
       <svg aria-hidden="true" className="absolute size-0">
@@ -125,7 +134,7 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
               key={length}
               aria-label={describeGroup(group)}
               className={cn(
-                "relative flex rounded-full transition-shadow duration-(--duration-normal) motion-reduce:transition-none",
+                "relative flex rounded-full",
                 violated && "shadow-[0_0_0_1.5px_var(--play-wrong)]",
               )}
               style={{
@@ -148,7 +157,7 @@ export function FleetPuzzleFleetList({ fleet }: FleetPuzzleFleetListProps) {
                 </span>
               ))}
               {surplusCount > 0 && (
-                <span className="absolute -top-1.5 -right-3.5 animate-in fade-in-0 rounded-full duration-(--duration-normal) motion-reduce:animate-none bg-play-wrong px-1 font-bold text-play-touch text-[0.625rem] leading-4 tabular-nums">
+                <span className="absolute -top-1.5 -right-3.5 rounded-full bg-play-wrong px-1 font-bold text-play-touch text-[0.625rem] leading-4 tabular-nums">
                   +{surplusCount}
                 </span>
               )}

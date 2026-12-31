@@ -14,32 +14,15 @@ import {
   parseFleetPuzzleFigure,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/figure-boards";
 import {
-  createGoalMarks,
   goalFigure,
-  goalShipCells,
+  goalMarks,
 } from "@/games/fleet-puzzle/ui/FleetPuzzleHowToPlayDialog/goal-playback";
 
 describe("ゴールの盤面", () => {
-  const goalMarks = createGoalMarks(goalShipCells.length);
-
   test("数字と船の一覧の合計が合い、最後の姿がクリアになること", () => {
     const solved = isFleetPuzzleSolved(goalFigure.board, goalMarks);
 
     expect(solved).toBe(true);
-  });
-
-  test("最後の1マスを置くまで、クリアにも違反にもならないこと", () => {
-    const states = goalShipCells.map((_, count) => createGoalMarks(count));
-
-    const early = states.filter(
-      (marks) =>
-        isFleetPuzzleSolved(goalFigure.board, marks) ||
-        Object.values(
-          findFleetPuzzleRuleViolations(goalFigure.board, marks),
-        ).some((found) => found.length > 0),
-    );
-
-    expect(early).toEqual([]);
   });
 
   test("最初から見えているマスの形が、最後の姿と食い違わないこと", () => {

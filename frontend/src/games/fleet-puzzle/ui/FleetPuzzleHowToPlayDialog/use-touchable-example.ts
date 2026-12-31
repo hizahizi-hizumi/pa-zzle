@@ -53,7 +53,7 @@ export function useTouchableExample(
   const shownMarks =
     stroke === null ? marks : previewFleetPuzzleStroke(board, marks, stroke);
 
-  useFleetPuzzleSoundEffects(operation, "playing", 0);
+  useFleetPuzzleSoundEffects(operation, "playing");
 
   function getNextOperationId(): number {
     operationIdRef.current += 1;

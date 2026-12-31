@@ -4,7 +4,7 @@ type FleetPuzzleGivenLockProps = {
   center: BoardPoint;
 };
 
-/** 最初から見えていて動かせないマスを押したときに、そのマスに浮かべる錠。 */
+/** 最初から見えていて動かせないマスを押したときに、動きを減らす設定で、そのマスに出す錠。 */
 export function FleetPuzzleGivenLock({ center }: FleetPuzzleGivenLockProps) {
   return (
     <g transform={`translate(${center.x} ${center.y})`}>
