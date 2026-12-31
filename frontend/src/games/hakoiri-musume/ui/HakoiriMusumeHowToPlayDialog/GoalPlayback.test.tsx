@@ -26,6 +26,7 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 }));
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
@@ -33,7 +34,9 @@ vi.mock("@/lib/audio/sound-effects", () => ({
   prepareSoundEffects: vi.fn(),
 }));
 
-const { GOAL_START_HOLD_MS, goalStrokes, goalClearsAtMs } = _private;
+const { GOAL_START_HOLD_MS, goalStrokes } = _private;
+
+const goalClearsAtMs = goalStrokes.at(-1)!.startsAtMs;
 
 /** 抜けていく動きの後、空いた箱を見せておく長さより長い時間。 */
 const CLEAR_HOLD_MS = 1000;
@@ -123,17 +126,17 @@ describe("GoalPlayback", () => {
       expect(animate).not.toHaveBeenCalled();
     });
 
-    test("娘を出口の前まで運び終えてから、本番のクリア演出を無音で見せ、見せ直すボタンを出すこと", async () => {
+    test("娘を出口の前へ運んだときに、本番のクリア演出を無音で見せ、見せ直すボタンを出すこと", async () => {
       await advance(goalClearsAtMs - 1);
-      const placesBeforeClear = listPlaces();
       const animatedBeforeClear = animate.mock.calls.length;
       const replayableBeforeClear = !getReplayButton().disabled;
       await advance(1);
+      const placesAtClear = listPlaces();
       await advance(CLEAR_HOLD_MS);
 
       const replayable = !getReplayButton().disabled;
 
-      expect(placesBeforeClear).toEqual(goalPlaces);
+      expect(placesAtClear).toEqual(goalPlaces);
       expect(animatedBeforeClear).toBe(0);
       expect(replayableBeforeClear).toBe(false);
       expect(animate).toHaveBeenCalled();

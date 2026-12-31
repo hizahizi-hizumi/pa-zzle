@@ -214,17 +214,6 @@ export function getBoxRect(
   };
 }
 
-export function toBoxRect(
-  layout: HakoiriMusumeBoxLayout,
-  { x, y, width, height }: CellRect,
-): BoxRect {
-  return getBoxRect(
-    layout,
-    { row: y, column: x },
-    { columns: width, rows: height },
-  );
-}
-
 function isRectangular(shape: HakoiriMusumePieceShape): boolean {
   return shape.cells.length === shape.columns * shape.rows;
 }

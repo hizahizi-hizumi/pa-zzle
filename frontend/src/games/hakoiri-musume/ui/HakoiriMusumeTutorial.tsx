@@ -512,6 +512,7 @@ export function HakoiriMusumeTutorial({
       progressStepCount={HAKOIRI_MUSUME_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

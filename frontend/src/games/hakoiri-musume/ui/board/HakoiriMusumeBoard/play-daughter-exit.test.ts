@@ -1,7 +1,5 @@
 import {
   DAUGHTER_EXIT_MS,
-  DAUGHTER_EXIT_START_MS,
-  DAUGHTER_LANDING_MS,
   getDaughterExitStartMs,
   getDaughterLandingMs,
   REDUCED_MOTION_DAUGHTER_EXIT_MS,
@@ -10,6 +8,7 @@ import {
   type DaughterExit,
   playDaughterExit,
 } from "@/games/hakoiri-musume/ui/board/HakoiriMusumeBoard/play-daughter-exit";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 
 /** 演出とその後の間を十分に超える時間。 */
 const longEnoughMs = 10_000;
@@ -22,8 +21,6 @@ afterEach(() => {
 describe("playDaughterExit", () => {
   const onFinished = vi.fn();
   let daughter: HTMLElement;
-  let box: HTMLElement;
-  let boxAnimate: ReturnType<typeof vi.fn>;
   let commitStyles: ReturnType<typeof vi.fn>;
   let animate: ReturnType<typeof vi.fn>;
 
@@ -41,25 +38,14 @@ describe("playDaughterExit", () => {
     );
     daughter = document.createElement("button");
     daughter.animate = animate as unknown as HTMLElement["animate"];
-    boxAnimate = vi.fn(
-      () =>
-        ({
-          finished: Promise.resolve(),
-          cancel: vi.fn(),
-        }) as unknown as Animation,
-    );
-    box = document.createElement("div");
-    box.animate = boxAnimate as unknown as HTMLElement["animate"];
   });
 
   /** 下の出口から抜ける娘。 */
   function exitOf(overrides: Partial<DaughterExit> = {}): DaughterExit {
     return {
       element: daughter,
-      exitLight: null,
       side: "bottom",
       travelPercent: 115,
-      heldLean: null,
       ...overrides,
     };
   }
@@ -73,32 +59,22 @@ describe("playDaughterExit", () => {
     });
 
     test("出口の前で止めてから娘を下へ抜けさせ、抜け切った姿を書き残してから完了を知らせること", async () => {
-      playDaughterExit(box, [exitOf()], onFinished);
+      playDaughterExit([exitOf()], onFinished);
       await vi.advanceTimersByTimeAsync(longEnoughMs);
 
       const [keyframes, options] = animate.mock.calls[0]!;
 
       expect(keyframes.at(-1)).toEqual({ transform: "translateY(115%)" });
       expect(options).toMatchObject({
-        delay: DAUGHTER_EXIT_START_MS,
+        delay: CLEAR_LEAD_MS,
         duration: DAUGHTER_EXIT_MS,
       });
       expect(commitStyles).toHaveBeenCalledBefore(onFinished);
       expect(onFinished).toHaveBeenCalledTimes(1);
     });
 
-    test("娘が抜け切る時刻に、箱を沈めて戻すこと", async () => {
-      playDaughterExit(box, [exitOf()], onFinished);
-      await vi.advanceTimersByTimeAsync(longEnoughMs);
-
-      const [, options] = boxAnimate.mock.calls[0]!;
-
-      expect(options).toMatchObject({ delay: DAUGHTER_LANDING_MS });
-    });
-
     test("右の出口からは、右へ抜けさせること", async () => {
       playDaughterExit(
-        box,
         [exitOf({ side: "right", travelPercent: 125 })],
         onFinished,
       );
@@ -110,7 +86,7 @@ describe("playDaughterExit", () => {
     });
 
     test("上の出口からは、上へ抜けさせること", async () => {
-      playDaughterExit(box, [exitOf({ side: "top" })], onFinished);
+      playDaughterExit([exitOf({ side: "top" })], onFinished);
       await vi.advanceTimersByTimeAsync(longEnoughMs);
 
       const [keyframes] = animate.mock.calls[0]!;
@@ -135,9 +111,8 @@ describe("playDaughterExit", () => {
         second.animate = secondAnimate as unknown as HTMLElement["animate"];
       });
 
-      test("1つ目が抜け切ってから2つ目を抜けさせ、それぞれが抜け切る時刻に箱を沈めること", async () => {
+      test("1つ目が抜け切ってから2つ目を抜けさせること", async () => {
         playDaughterExit(
-          box,
           [exitOf(), exitOf({ element: second, side: "top" })],
           onFinished,
         );
@@ -145,10 +120,6 @@ describe("playDaughterExit", () => {
 
         const [, firstOptions] = animate.mock.calls[0]!;
         const [, secondOptions] = secondAnimate.mock.calls[0]!;
-        const sinkDelays = boxAnimate.mock.calls.map(
-          ([, options]) => options.delay,
-        );
-
         expect(firstOptions).toMatchObject({
           delay: getDaughterExitStartMs(0),
         });
@@ -158,27 +129,8 @@ describe("playDaughterExit", () => {
         expect(getDaughterExitStartMs(1)).toBeGreaterThan(
           getDaughterLandingMs(0),
         );
-        expect(sinkDelays).toEqual([
-          getDaughterLandingMs(0),
-          getDaughterLandingMs(1),
-        ]);
         expect(onFinished).toHaveBeenCalledTimes(1);
       });
-    });
-
-    test("つかんでいた娘は、寄せを収める動きから始めること", async () => {
-      playDaughterExit(box, [exitOf({ heldLean: "0cqw -5cqw" })], onFinished);
-      await vi.advanceTimersByTimeAsync(longEnoughMs);
-
-      const settle = animate.mock.calls.find(
-        ([keyframes]) => keyframes[0].translate !== undefined,
-      );
-
-      expect(settle?.[0]).toEqual([
-        { translate: "0cqw -5cqw" },
-        { translate: "0px 0px" },
-      ]);
-      expect(settle?.[1].delay ?? 0).toBe(0);
     });
   });
 
@@ -191,13 +143,12 @@ describe("playDaughterExit", () => {
     });
 
     test("娘を動かさずに見せ、箱から消してから完了を知らせること", async () => {
-      playDaughterExit(box, [exitOf()], onFinished);
+      playDaughterExit([exitOf()], onFinished);
       await vi.advanceTimersByTimeAsync(REDUCED_MOTION_DAUGHTER_EXIT_MS - 1);
       const visibilityBefore = daughter.style.visibility;
       await vi.advanceTimersByTimeAsync(longEnoughMs);
 
       expect(animate).not.toHaveBeenCalled();
-      expect(boxAnimate).not.toHaveBeenCalled();
       expect(visibilityBefore).toBe("");
       expect(daughter.style.visibility).toBe("hidden");
       expect(onFinished).toHaveBeenCalledTimes(1);

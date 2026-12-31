@@ -1,4 +1,5 @@
 import { X } from "lucide-react";
+import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -70,6 +71,7 @@ export function HakoiriMusumePlay({
   renderSettingsDialog,
 }: HakoiriMusumePlayProps) {
   useHakoiriMusumeSoundEffects(stepNotice, progress, layout.goals.length);
+  const controlsRef = useRef<HTMLElement>(null);
   const extent = getBoxExtent(layout);
   const { rim, passage } = getBoxDimensions(layout);
   // 上下の出口の数が違う盤でも、マスを同じ大きさにする。
@@ -86,6 +88,7 @@ export function HakoiriMusumePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={hakoiriMusumeGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
@@ -133,16 +136,20 @@ export function HakoiriMusumePlay({
               layout={layout}
               pieces={pieces}
               clearing={progress === "clearing"}
+              targetsExited={progress === "result"}
               interactionDisabled={progress !== "playing"}
               onMovePiece={onMovePiece}
               onClearAnimationComplete={onClearAnimationComplete}
+              controlsRef={controlsRef}
             />
           </div>
         </main>
         <footer
+          ref={controlsRef}
           className={cn(
             "flex shrink-0 flex-col items-center justify-end gap-1 px-4 pb-play-controls [@media(max-height:30rem)]:h-auto [@media(max-height:30rem)]:justify-center [@media(max-height:30rem)]:pb-0",
             hinted ? "pt-1" : "h-24.25",
+            progress !== "playing" && "opacity-0",
           )}
         >
           {/* 新しい要素の案内は、盤面を隠さない所に出す。閉じても盤面が動かないよう、問題が替わるまで場所を空けておく。 */}

@@ -5,8 +5,8 @@ import pieceSlid2SoundUrl from "@/games/hakoiri-musume/assets/sounds/piece-slid-
 import pieceSlid3SoundUrl from "@/games/hakoiri-musume/assets/sounds/piece-slid-3.flac";
 import type { HakoiriMusumeStepNotice } from "@/games/hakoiri-musume/play/use-hakoiri-musume-play";
 import {
-  getDaughterExitStartMs,
   getDaughterLandingMs,
+  getDaughterScrapeMs,
   REDUCED_MOTION_DAUGHTER_EXIT_MS,
 } from "@/games/hakoiri-musume/ui/board/daughter-exit-timing";
 import type { GameProgress } from "@/games/play";
@@ -77,11 +77,14 @@ function playStepSound(notice: HakoiriMusumeStepNotice) {
   }
 }
 
-/** 盤面の演出と同じ時刻を始まりに、目標の駒が1つずつ抜け始める時と抜け切って落ちる時に合わせて鳴らす。 */
+/** 盤面の演出と同じ時刻を始まりに、目標の駒が1つずつ縁をこする時と抜け切って落ちる時に合わせて鳴らす。 */
 function playClearSound(targetCount: number) {
   playLayeredSound(
     Array.from({ length: targetCount }, (_, order) => [
-      { sound: clearedSlideSound, offsetMs: getDaughterExitStartMs(order) },
+      {
+        sound: clearedSlideSound,
+        offsetMs: getDaughterScrapeMs(order),
+      },
       { sound: clearedThudSound, offsetMs: getDaughterLandingMs(order) },
     ]).flat(),
   );

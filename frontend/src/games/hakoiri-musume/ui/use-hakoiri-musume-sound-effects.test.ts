@@ -2,10 +2,8 @@ import { renderHook } from "@testing-library/react";
 
 import type { HakoiriMusumeStepNotice } from "@/games/hakoiri-musume/play/use-hakoiri-musume-play";
 import {
-  DAUGHTER_EXIT_START_MS,
-  DAUGHTER_LANDING_MS,
-  getDaughterExitStartMs,
   getDaughterLandingMs,
+  getDaughterScrapeMs,
   REDUCED_MOTION_DAUGHTER_EXIT_MS,
 } from "@/games/hakoiri-musume/ui/board/daughter-exit-timing";
 import { useHakoiriMusumeSoundEffects } from "@/games/hakoiri-musume/ui/use-hakoiri-musume-sound-effects";
@@ -18,6 +16,7 @@ import {
 } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   playLayeredSound: vi.fn(),
@@ -152,8 +151,8 @@ describe("useHakoiriMusumeSoundEffects", () => {
         );
 
         expect(scheduled).toEqual([
-          ["cleared-slide", DAUGHTER_EXIT_START_MS],
-          ["cleared-thud", DAUGHTER_LANDING_MS],
+          ["cleared-slide", getDaughterScrapeMs(0)],
+          ["cleared-thud", getDaughterLandingMs(0)],
         ]);
       });
     });
@@ -172,9 +171,9 @@ describe("useHakoiriMusumeSoundEffects", () => {
         );
 
         expect(scheduled).toEqual([
-          ["cleared-slide", getDaughterExitStartMs(0)],
+          ["cleared-slide", getDaughterScrapeMs(0)],
           ["cleared-thud", getDaughterLandingMs(0)],
-          ["cleared-slide", getDaughterExitStartMs(1)],
+          ["cleared-slide", getDaughterScrapeMs(1)],
           ["cleared-thud", getDaughterLandingMs(1)],
         ]);
       });

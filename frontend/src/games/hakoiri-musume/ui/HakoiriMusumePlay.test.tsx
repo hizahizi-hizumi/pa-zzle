@@ -56,12 +56,15 @@ describe("HakoiriMusumePlay", () => {
     onOpenHowToPlay: vi.fn(),
   };
 
-  function renderPlay(progress: GameProgress = "playing") {
+  function renderPlay(
+    progress: GameProgress = "playing",
+    playResult = progress === "result" ? result : null,
+  ) {
     return render(
       <HakoiriMusumePlay
         difficulty="1"
         progress={progress}
-        result={progress === "result" ? result : null}
+        result={playResult}
         recordFeedback={{ kind: "none" }}
         elapsedMs={65_000}
         layout={hakoiriMusumeClassicLayout}
@@ -130,6 +133,21 @@ describe("HakoiriMusumePlay", () => {
         expect(callbacks[callbackName]).toHaveBeenCalledOnce();
       },
     );
+  });
+
+  describe("結果の画面に替わるのを待つ間の場合", () => {
+    beforeEach(() => {
+      renderPlay("result", null);
+    });
+
+    test("抜けた娘だけを、箱の中に見せないこと", () => {
+      const hiddenPieces = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-piece-index]"),
+      ).filter(({ style }) => style.visibility === "hidden");
+
+      expect(hiddenPieces).toHaveLength(1);
+      expect(hiddenPieces[0]?.getAttribute("aria-label")).toMatch(/^娘/);
+    });
   });
 
   describe("クリアして結果表示へ進んだ場合", () => {

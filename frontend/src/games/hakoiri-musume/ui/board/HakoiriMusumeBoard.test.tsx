@@ -576,28 +576,6 @@ describe("HakoiriMusumeBoard", () => {
     });
   });
 
-  describe("駒が隣へ移る動きの長さ", () => {
-    test("渡した長さで駒を動かすこと", () => {
-      render(
-        <HakoiriMusumeBoard
-          layout={hakoiriMusumeClassicLayout}
-          pieces={pieces}
-          clearing={false}
-          interactionDisabled={true}
-          stepDurationMs={260}
-          onMovePiece={vi.fn()}
-          onClearAnimationComplete={vi.fn()}
-        />,
-      );
-
-      const durations = within(getBoard())
-        .getAllByRole("button")
-        .map((button) => button.style.transitionDuration);
-
-      expect(new Set(durations)).toEqual(new Set(["260ms"]));
-    });
-  });
-
   describe("操作を受け付けない間の場合", () => {
     beforeEach(() => {
       renderBoard(true);
@@ -651,7 +629,7 @@ describe("HakoiriMusumeBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    test("指へ寄せていた位置から収め始め、なぞりを終えること", () => {
+    test("なぞりを終え、娘を寄せずに出口の前のマスから抜けさせること", () => {
       onMovePiece = vi.fn();
       function element(
         nextPieces: readonly HakoiriMusumePiece[],
@@ -688,48 +666,14 @@ describe("HakoiriMusumeBoard", () => {
         ...pointAt(4, 1),
       });
 
-      const settle = animate.mock.calls.find(
-        ([keyframes]) => keyframes.at(-1).translate === "0px 0px",
+      const daughter = getBoard().querySelector<HTMLElement>(
+        '[data-piece-index="4"]',
       );
+      const firstFrames = animate.mock.calls.map(([keyframes]) => keyframes[0]);
 
       expect(listMoves()).toEqual([[4, "down"]]);
-      expect(settle?.[0][0]).toMatchObject({
-        translate: expect.stringMatching(/^0cqw -[\d.]+cqw$/),
-      });
-    });
-
-    test("出口の前へ弾いたときは、弾く前に見せていた位置から出口の前へ収め、下の縁へ行き過ぎないこと", () => {
-      onMovePiece = vi.fn();
-      function element(
-        nextPieces: readonly HakoiriMusumePiece[],
-        clearing: boolean,
-      ) {
-        return (
-          <HakoiriMusumeBoard
-            layout={hakoiriMusumeClassicLayout}
-            pieces={nextPieces}
-            clearing={clearing}
-            interactionDisabled={clearing}
-            onMovePiece={onMovePiece}
-            onClearAnimationComplete={vi.fn()}
-          />
-        );
-      }
-      const { rerender } = render(element(nearExit, false));
-      vi.spyOn(getBoard(), "getBoundingClientRect").mockReturnValue(boxRect);
-      sendPointer("pointerDown", 2, 1, 1000);
-      sendPointer("pointerMove", 2.15, 1, 1030);
-      sendPointer("pointerUp", 2.3, 1, 1060);
-      rerender(element(cleared, true));
-
-      const settle = animate.mock.calls.find(
-        ([keyframes]) => keyframes.at(-1).translate === "0px 0px",
-      );
-
-      expect(listMoves()).toEqual([[4, "down"]]);
-      expect(settle?.[0][0]).toMatchObject({
-        translate: expect.stringMatching(/^0cqw -[\d.]+cqw$/),
-      });
+      expect(daughter?.style.translate).toBe("");
+      expect(firstFrames).toEqual([{ transform: "translateY(0)" }]);
     });
   });
 

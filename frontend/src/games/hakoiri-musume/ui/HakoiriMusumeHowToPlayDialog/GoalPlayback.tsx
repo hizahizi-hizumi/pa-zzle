@@ -19,11 +19,11 @@ import { prefersReducedMotion } from "@/lib/motion";
 /** 娘がどこにいて、何が出口への道をふさいでいるかを見渡せるようにする。 */
 const GOAL_START_HOLD_MS = 1400;
 
-/** 曲がり角から次の曲がり角まで、駒がまっすぐ動く長さ。 */
-const GOAL_STROKE_MS = 260;
+/** 同じ駒の、曲がり角から次の曲がり角まで。 */
+const GOAL_STROKE_MS = 400;
 
-/** 1手ごとに、どの駒がどいてどこが空いたかを追えるようにする間。 */
-const GOAL_HAND_PAUSE_MS = 380;
+/** 次の駒を動かす前に足す間。どの駒がどいてどこが空いたかを追えるようにする。 */
+const GOAL_HAND_PAUSE_MS = 540;
 
 type GoalStroke = { state: HakoiriMusumeState; startsAtMs: number };
 
@@ -68,10 +68,7 @@ const goalStrokes: readonly GoalStroke[] = listGoalStrokes();
 
 const lastStroke = goalStrokes.at(-1)!;
 
-/** 抜けていく動きは、娘が出口の前まで動き終えてから始める。 */
-const goalClearsAtMs = lastStroke.startsAtMs + GOAL_STROKE_MS;
-
-const clearingStep = goalStrokes.length + 1;
+const clearingStep = goalStrokes.length;
 
 /** 娘が出口から抜けた後の箱。娘は最後の駒なので、除いてもほかの駒の番号は変わらない。 */
 const emptiedPieces: readonly HakoiriMusumePiece[] =
@@ -96,10 +93,7 @@ export function GoalPlayback() {
     }
     const timers = prefersReducedMotion()
       ? [window.setTimeout(() => setStep(clearingStep), GOAL_START_HOLD_MS)]
-      : [
-          ...goalStrokes.map(({ startsAtMs }) => startsAtMs),
-          goalClearsAtMs,
-        ].map((startsAtMs, index) =>
+      : goalStrokes.map(({ startsAtMs }, index) =>
           window.setTimeout(() => setStep(index + 1), startsAtMs),
         );
     return () => {
@@ -145,7 +139,6 @@ export function GoalPlayback() {
               // 演出を終えた後も止めずにおき、娘を箱の外に出したままにする。
               clearing={!skipped && step === clearingStep}
               onClearAnimationComplete={finishClearing}
-              stepDurationMs={GOAL_STROKE_MS}
             />
           </div>
         }
@@ -162,6 +155,5 @@ export function GoalPlayback() {
 export const _private = {
   GOAL_START_HOLD_MS,
   goalStrokes,
-  goalClearsAtMs,
   emptiedPieces,
 };

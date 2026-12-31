@@ -1,6 +1,7 @@
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
   useEffect,
   useEffectEvent,
   useLayoutEffect,
@@ -63,6 +64,7 @@ import type {
   HakoiriMusumeTargetCue,
 } from "@/games/hakoiri-musume/ui/board/piece-cue";
 import { getHakoiriMusumeTargetMark } from "@/games/hakoiri-musume/ui/board/target-mark-paths";
+import { LIFT_MS } from "@/games/play-motion";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -71,6 +73,8 @@ type HakoiriMusumeBoardProps = {
   pieces: readonly HakoiriMusumePiece[];
   /** クリアしてから演出を終えるまで `true`。 */
   clearing: boolean;
+  /** 演出を途中で飛ばしても、目標の駒が箱の中へ戻って見えないよう、抜けた後の姿で見せる。 */
+  targetsExited?: boolean;
   interactionDisabled: boolean;
   /** なぞりの1回の指の動きで駒が続けて移ったときは、その向きをまとめて渡す。矢印キーと弾いた手では1つ。 */
   onMovePiece: (
@@ -78,6 +82,8 @@ type HakoiriMusumeBoardProps = {
     directions: readonly HakoiriMusumeDirection[],
   ) => void;
   onClearAnimationComplete: () => void;
+  /** 盤の外の操作。目標の駒が抜けるのと一緒に消す。 */
+  controlsRef?: RefObject<HTMLElement | null>;
   /** チュートリアルで駒に重ねる印と合図。本番では渡さない。 */
   cues?: readonly HakoiriMusumePieceCue[];
   /** チュートリアルで、動かす駒の着く所に付ける印。本番では渡さない。 */
@@ -103,8 +109,6 @@ type HakoiriMusumeBoardProps = {
   touchLockPieceIndices?: readonly number[];
   /** 駒をつかんで持ち上げている間だけ `true` を知らせる。遊び方の例が、盤面に重ねた手がかりを隠すのに使う。 */
   onHoldingChange?: (holding: boolean) => void;
-  /** 駒が隣へ移る動きの長さ。遊び方のゴールの再生は、指がなぞる速さで見せるために渡す。 */
-  stepDurationMs?: number;
 };
 
 /** `startPieces` は押したときの盤面。 */
@@ -148,7 +152,7 @@ type HeldPiece = {
   leanAxis: HakoiriMusumeLeanAxis | null;
 };
 
-/** 寄せる向きが替わったときに、前の向きの寄せから新しい向きの寄せへ移す長さ。1マスを移る動きより少し長く、跳んで見えない長さ。 */
+/** 寄せる向きが替わったときに、前の向きの寄せから新しい向きの寄せへ移す長さ。跳んで見えない長さにする。 */
 const LEAN_AXIS_SWITCH_MS = 80;
 
 /** 1マスの幅（箱の外形の幅に対する cqw）。 */
@@ -175,26 +179,12 @@ function getLiftOrigin(
   return `${toPercent(column, size.columns - columns)}% ${toPercent(row, size.rows - rows)}%`;
 }
 
-/**
- * 指を離した駒がマスへ収まる動きの長さ。行き過ぎて少し戻る。目標の駒（娘）は重い駒として、遅く収める。
- */
-const PIECE_SETTLE_MS = { target: 240, other: 170 } as const;
-
-/** 収まるときに行き過ぎる距離（マス幅に対する割合）。数 px で戻る。 */
-const PIECE_SETTLE_OVERSHOOT = 0.035;
-
 function toTranslate(
   { row, column }: HakoiriMusumeAnchorPoint,
   cellCqw: number,
 ): string {
   return `${column * cellCqw}cqw ${row * cellCqw}cqw`;
 }
-
-/**
- * 駒が隣のマスへ移る動きの長さ。指が隣のマスへ入ってから駒が着くまでを 0.1 秒ほどに収めて、速くなぞっても駒が指に遅れて
- * 見えないようにし、マスを飛び移ったようには見えない長さを残す。
- */
-const PIECE_STEP_MS = 60;
 
 const hakoiriMusumePieceLabels = {
   square: "大駒",
@@ -297,9 +287,11 @@ export function HakoiriMusumeBoard({
   layout,
   pieces,
   clearing,
+  targetsExited = false,
   interactionDisabled,
   onMovePiece,
   onClearAnimationComplete,
+  controlsRef,
   cues = [],
   targetCue = null,
   spotlitPieceIndices = [],
@@ -308,25 +300,19 @@ export function HakoiriMusumeBoard({
   onPushBlocked,
   touchLockPieceIndices,
   onHoldingChange,
-  stepDurationMs = PIECE_STEP_MS,
 }: HakoiriMusumeBoardProps) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<PieceDrag | null>(null);
   /** 寄せる向きが替わったときに、前の向きの寄せから移している動き。 */
   const leanEaseRef = useRef<Animation | null>(null);
-  /**
-   * 弾いて1マス動かした駒と、動かした先のマスから見た、弾く前に見せていた位置のずれ。弾いた手でクリアしたときに、娘をその位置から
-   * 出口の前へ収めるのに使う。次に駒を押すまで残す。
-   */
-  const flickedLeanRef = useRef<{
-    pieceIndex: number;
-    lean: HakoiriMusumeAnchorPoint;
-  } | null>(null);
   const [held, setHeld] = useState<HeldPiece | null>(null);
   // 1回の描画のあいだに続けて届く指の動きも、直前の動きで決めた寄せを引き継げるよう、描画を待たずに読める写しを持つ。
   const heldRef = useRef<HeldPiece | null>(null);
 
   function changeHeld(next: HeldPiece | null) {
+    if (next === null) {
+      leanEaseRef.current?.cancel();
+    }
     heldRef.current = next;
     setHeld(next);
   }
@@ -364,6 +350,7 @@ export function HakoiriMusumeBoard({
         !event.target.contains(surfaceRef.current)
       ) {
         dragRef.current = null;
+        leanEaseRef.current?.cancel();
         heldRef.current = null;
         setHeld(null);
       }
@@ -381,26 +368,14 @@ export function HakoiriMusumeBoard({
     notifyHolding(dragging);
   }, [dragging]);
 
-  // クリアしたときにつかんでいた目標の駒は、指へ寄せて見せていた所から収めるので、そのときの寄せを読んでなぞりを終える。
+  // クリアしたときにつかんでいた目標の駒も、指へ寄せずに出口の前のマスから抜けさせるので、なぞりを終える。
   const startDaughterExit = useEffectEvent(() => {
     const surface = surfaceRef.current;
     function find(selector: string) {
       return surface?.querySelector<HTMLElement>(selector) ?? null;
     }
-    const heldAtClear = held;
-    const flicked = flickedLeanRef.current;
     dragRef.current = null;
-    flickedLeanRef.current = null;
     changeHeld(null);
-    function findHeldLean(pieceIndex: number): string | null {
-      if (heldAtClear?.pieceIndex === pieceIndex) {
-        return toTranslate(findLean(heldAtClear), cellCqw);
-      }
-      if (flicked?.pieceIndex === pieceIndex) {
-        return toTranslate(flicked.lean, cellCqw);
-      }
-      return null;
-    }
     const exits = layout.goals.flatMap((goal, target): DaughterExit[] => {
       const pieceIndex = pieces.findIndex((piece) => piece.target === target);
       if (pieceIndex === -1) {
@@ -410,21 +385,19 @@ export function HakoiriMusumeBoard({
       return [
         {
           element: find(`[data-piece-index="${pieceIndex}"]`),
-          exitLight: find(`[data-box-exit-light="${target}"]`),
           side: goal.exitSide,
           travelPercent: getExitTravelPercent(
             layout,
             pieces[pieceIndex]!.kind,
             vertical,
           ),
-          heldLean: findHeldLean(pieceIndex),
         },
       ];
     });
     return playDaughterExit(
-      find("[data-box]"),
       exits,
       onClearAnimationComplete,
+      controlsRef?.current,
     );
   });
 
@@ -444,7 +417,7 @@ export function HakoiriMusumeBoard({
     const drag = dragRef.current;
     if (drag && !isGrabbable(drag.pieceIndex)) {
       dragRef.current = null;
-      releaseHeld();
+      changeHeld(null);
     }
   });
 
@@ -485,7 +458,6 @@ export function HakoiriMusumeBoard({
       { pieces },
       pieceIndex,
     );
-    flickedLeanRef.current = null;
     dragRef.current = {
       pointerId: event.pointerId,
       pieceIndex,
@@ -645,7 +617,7 @@ export function HakoiriMusumeBoard({
     }
     leanEaseRef.current = element.animate(
       [{ translate: from }, { translate: toTranslate(lean, cellCqw) }],
-      { duration: LEAN_AXIS_SWITCH_MS, easing: MOTION_EASING.standard },
+      { duration: LEAN_AXIS_SWITCH_MS, easing: MOTION_EASING.settle },
     );
   }
 
@@ -653,58 +625,6 @@ export function HakoiriMusumeBoard({
   function endDrag() {
     dragRef.current = null;
     changeHeld(null);
-  }
-
-  /** 寄せて見せていた所からマスへ収める。行き過ぎて少し戻る。 */
-  function settlePiece(pieceIndex: number, lean: HakoiriMusumeAnchorPoint) {
-    const element = surfaceRef.current?.querySelector<HTMLElement>(
-      `[data-piece-index="${pieceIndex}"]`,
-    );
-    if (
-      !element?.animate ||
-      prefersReducedMotion() ||
-      (lean.row === 0 && lean.column === 0)
-    ) {
-      return;
-    }
-    const overshoot = {
-      row: -Math.sign(lean.row) * PIECE_SETTLE_OVERSHOOT,
-      column: -Math.sign(lean.column) * PIECE_SETTLE_OVERSHOOT,
-    };
-    element.animate(
-      [
-        { translate: toTranslate(lean, cellCqw) },
-        { translate: toTranslate(overshoot, cellCqw), offset: 0.6 },
-        { translate: toTranslate({ row: 0, column: 0 }, cellCqw) },
-      ],
-      {
-        duration:
-          pieces[pieceIndex]?.target === null
-            ? PIECE_SETTLE_MS.other
-            : PIECE_SETTLE_MS.target,
-        easing: MOTION_EASING.enter,
-      },
-    );
-  }
-
-  /**
-   * 弾いて1マス動かした駒を、寄せて見せていた所から隣のマスへ移す。マスを移る動き（`left`・`top`）と同じ長さと緩急で寄せを
-   * 0 へ戻し、寄せていた所から隣のマスまでをひと続きに見せる。
-   */
-  function slideFromLean(pieceIndex: number, lean: HakoiriMusumeAnchorPoint) {
-    const element = surfaceRef.current?.querySelector<HTMLElement>(
-      `[data-piece-index="${pieceIndex}"]`,
-    );
-    if (!element?.animate || prefersReducedMotion()) {
-      return;
-    }
-    element.animate(
-      [
-        { translate: toTranslate(lean, cellCqw) },
-        { translate: toTranslate({ row: 0, column: 0 }, cellCqw) },
-      ],
-      { duration: PIECE_STEP_MS, easing: MOTION_EASING.enter },
-    );
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
@@ -733,25 +653,11 @@ export function HakoiriMusumeBoard({
         column: released.origin.column + flickStep.column,
       })
     ) {
-      const releasedHeld = heldRef.current;
-      const lean = releasedHeld
-        ? findLean(releasedHeld)
-        : { row: 0, column: 0 };
-      if (releasedHeld) {
-        slideFromLean(releasedHeld.pieceIndex, lean);
-      }
-      flickedLeanRef.current = {
-        pieceIndex: released.pieceIndex,
-        lean: {
-          row: lean.row - flickStep.row,
-          column: lean.column - flickStep.column,
-        },
-      };
       changeHeld(null);
       onMovePiece(released.pieceIndex, [flick]);
       return;
     }
-    releaseHeld();
+    changeHeld(null);
     notifyShortPushBlocked(released);
   }
 
@@ -790,14 +696,6 @@ export function HakoiriMusumeBoard({
       return;
     }
     dragRef.current = null;
-    releaseHeld();
-  }
-
-  function releaseHeld() {
-    const releasedHeld = heldRef.current;
-    if (releasedHeld) {
-      settlePiece(releasedHeld.pieceIndex, findLean(releasedHeld));
-    }
     changeHeld(null);
   }
 
@@ -894,11 +792,9 @@ export function HakoiriMusumeBoard({
           const lifted = shownHeld?.pieceIndex === pieceIndex;
           const touchLocked =
             touchLockPieceIndices?.includes(pieceIndex) ?? false;
-          // クリアした目標の駒は、寄せを収める演出で動かすので、移る動きを重ねない。
-          const exiting = clearing && piece.target !== null;
           return (
             <button
-              // biome-ignore lint/suspicious/noArrayIndexKey: 駒の番号は問題の駒の順のまま変わらず、動いた駒を同じ要素のまま滑らせる
+              // biome-ignore lint/suspicious/noArrayIndexKey: 駒の番号は問題の駒の順のまま変わらない
               key={pieceIndex}
               type="button"
               data-piece-index={pieceIndex}
@@ -906,7 +802,7 @@ export function HakoiriMusumeBoard({
               disabled={interactionDisabled}
               data-lifted={lifted || undefined}
               className={cn(
-                "group absolute cursor-grab ease-enter motion-reduce:transition-none focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--play-touch)] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default",
+                "group absolute cursor-grab focus-visible:z-10 focus-visible:shadow-[0_0_0_2px_var(--play-touch)] focus-visible:outline-3 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:cursor-default",
                 // L字のボタンはへこみまで覆う四角なので、へこみに入った駒を上に重ね、指が止める駒に当たるようにする。
                 scrollsOverPieces &&
                   (touchLocked ? "z-1 touch-none" : "touch-pan-y"),
@@ -925,9 +821,8 @@ export function HakoiriMusumeBoard({
                   lifted && heldLean
                     ? toTranslate(heldLean, cellCqw)
                     : undefined,
-                // つかんでいる間は、指へ寄せる見せ方とマスを移る動きが重なって戻って見えないよう、位置を動かさずに置く。
-                transitionProperty: exiting || lifted ? "none" : "left, top",
-                transitionDuration: `${stepDurationMs}ms`,
+                visibility:
+                  targetsExited && piece.target !== null ? "hidden" : undefined,
               }}
               onKeyDown={(event) => handlePieceKeyDown(event, pieceIndex)}
             >
@@ -942,13 +837,13 @@ export function HakoiriMusumeBoard({
               ) : null}
               <span
                 className={cn(
-                  "relative block size-full rounded-[inherit] transition-[scale,filter] ease-enter motion-reduce:transition-none",
+                  "relative block size-full rounded-[inherit] transition-[scale,filter] ease-settle motion-reduce:transition-none",
                   lifted && "scale-[1.04] motion-reduce:scale-100",
                 )}
                 style={{
                   transformOrigin: getLiftOrigin(layout, position, piece.kind),
                   filter: lifted ? PLAY_LIFTED_SHADOW : undefined,
-                  transitionDuration: `${stepDurationMs}ms`,
+                  transitionDuration: `${LIFT_MS}ms`,
                 }}
               >
                 <HakoiriMusumePieceFace

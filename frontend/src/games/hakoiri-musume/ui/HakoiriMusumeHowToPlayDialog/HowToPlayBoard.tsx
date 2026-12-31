@@ -28,7 +28,6 @@ type HowToPlayBoardProps = {
   marks?: readonly HakoiriMusumeDirectionMark[];
   /** この番号の駒の上だけで、指のスクロールを止める。 */
   touchLockPieceIndices?: readonly number[];
-  stepDurationMs?: number;
 };
 
 const noPieces: readonly number[] = [];
@@ -44,7 +43,6 @@ export function HowToPlayBoard({
   hint = null,
   marks = [],
   touchLockPieceIndices = noPieces,
-  stepDurationMs,
 }: HowToPlayBoardProps) {
   const [holding, setHolding] = useState(false);
 
@@ -62,7 +60,6 @@ export function HowToPlayBoard({
         onClearAnimationComplete={onClearAnimationComplete}
         touchLockPieceIndices={touchLockPieceIndices}
         onHoldingChange={setHolding}
-        stepDurationMs={stepDurationMs}
       />
       {/* 駒は指へ寄って動くので、なぞっている間は、マスに置いた手がかりと札が駒とずれないように隠す。 */}
       {holding ? null : (

@@ -13,21 +13,13 @@ import {
   getExitBand,
   getExitJambs,
   getRimSegments,
-  toBoxRect,
-  toBoxStyle,
 } from "@/games/hakoiri-musume/ui/board/board-geometry";
 import {
   getHakoiriMusumeTargetMark,
   HAKOIRI_MUSUME_TARGET_MARK_EM,
   hakoiriMusumeTargetMarkPaths,
 } from "@/games/hakoiri-musume/ui/board/target-mark-paths";
-import {
-  hakoiriMusumeToneClassNames,
-  targetPieceColors,
-} from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
-
-/** 目標の駒が抜け切ったときに出口に差す光が、箱の中へ届く長さ（マス幅に対する割合）。 */
-const EXIT_LIGHT_REACH_CELLS = 1.6;
+import { targetPieceColors } from "@/games/hakoiri-musume/ui/hakoiri-musume-tone";
 
 /** 娘が2人のとき、出口の床に置く行き先の娘の字の大きさ（px）。 */
 const EXIT_MARK_PX = 17;
@@ -55,7 +47,7 @@ type HakoiriMusumeBoxProps = {
   clearing?: boolean;
 };
 
-/** 出口の先が閉じて見えないよう、延ばした床と光と、そこを抜ける駒を、外へ向けて薄れさせるマスク。 */
+/** 出口の先が閉じて見えないよう、延ばした床と、そこを抜ける駒を、外へ向けて薄れさせるマスク。 */
 function getExitFadeStyle(layout: HakoiriMusumeLayout): CSSProperties {
   const { width, height } = getBoxExtent(layout);
   const { passage } = getBoxDimensions(layout);
@@ -108,7 +100,6 @@ export function HakoiriMusumeBox({
   const viewBox = `${-origin.x} ${-origin.y} ${extent.width} ${extent.height}`;
   return (
     <div
-      data-box=""
       className="relative size-full [container-type:inline-size]"
       style={{ aspectRatio: `${extent.width} / ${extent.height}` }}
     >
@@ -138,7 +129,7 @@ export function HakoiriMusumeBox({
       >
         {getRimSegments(layout).map((segment) => (
           <rect
-            key={`rim-${segment.x},${segment.y}`}
+            key={`rim-${segment.x},${segment.y},${segment.width},${segment.height}`}
             data-box-rim=""
             {...segment}
             className="fill-play-line"
@@ -186,29 +177,6 @@ export function HakoiriMusumeBox({
             );
           })}
       </svg>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={exitFadeStyle}
-      >
-        {goals.map((goal, target) => (
-          <div
-            // biome-ignore lint/suspicious/noArrayIndexKey: 行き先の番号は目標の駒の番号で、問題の間は変わらない
-            key={`exit-light-${target}`}
-            data-box-exit-light={target}
-            className={`absolute opacity-0 ${hakoiriMusumeToneClassNames.exitLight[goal.exitSide]}`}
-            style={toBoxStyle(
-              toBoxRect(
-                layout,
-                getExitBand(layout, goal, {
-                  inward: EXIT_LIGHT_REACH_CELLS,
-                  outward: exitDepth,
-                }),
-              ),
-            )}
-          />
-        ))}
-      </div>
       {/* 出口を抜けた目標の駒が箱の外へはみ出さないよう、駒は箱の外形で切り取る。 */}
       <div
         className="absolute inset-0 overflow-hidden"
