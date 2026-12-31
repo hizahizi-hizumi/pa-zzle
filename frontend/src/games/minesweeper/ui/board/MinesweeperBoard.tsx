@@ -8,6 +8,7 @@ import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
 import { MinesweeperBoardSurface } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperBoardSurface";
 import { MinesweeperCell } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperCell";
+import { MinesweeperClearedBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard/MinesweeperClearedBoard";
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +18,8 @@ export type MinesweeperBoardProps = {
   cells: readonly MinesweeperVisibleCell[];
   mode: MinesweeperInputMode;
   interactionDisabled: boolean;
+  /** 解き終えて、地雷だけの姿へ替える盤か。`BoardClearAnimation` の `cleared` とそろえる。 */
+  cleared?: boolean;
   onRevealCell: (cellIndex: number) => void;
   onToggleFlag: (cellIndex: number) => void;
   onChordCell: (cellIndex: number) => void;
@@ -32,12 +35,20 @@ function getCellKey(columns: number, cellIndex: number): string {
   return `${row}:${column}`;
 }
 
+/** 解き終えて現れた地雷を、現れる前の姿に戻す。 */
+function coverMine(cell: MinesweeperVisibleCell): MinesweeperVisibleCell {
+  return cell.state === "mine"
+    ? { state: cell.flagged ? "flagged" : "hidden" }
+    : cell;
+}
+
 export function MinesweeperBoard({
   rows,
   columns,
   cells,
   mode,
   interactionDisabled,
+  cleared = false,
   onRevealCell,
   onToggleFlag,
   onChordCell,
@@ -97,7 +108,11 @@ export function MinesweeperBoard({
       role="group"
       aria-label={`${MINESWEEPER_DISPLAY_NAME}盤面`}
     >
-      <MinesweeperBoardSurface rows={rows} columns={columns} cells={cells} />
+      <MinesweeperBoardSurface
+        rows={rows}
+        columns={columns}
+        cells={cleared ? cells.map(coverMine) : cells}
+      />
       <span
         className={cn(
           "pointer-events-none absolute inset-0",
@@ -117,6 +132,7 @@ export function MinesweeperBoard({
             key={getCellKey(columns, cellIndex)}
             cellIndex={cellIndex}
             view={cell}
+            shownView={cleared ? coverMine(cell) : cell}
             cue={cueByCellIndex.get(cellIndex)}
             spotlit={spotlitCellIndices?.includes(cellIndex) ?? false}
             overlay={renderCellOverlay?.(cellIndex)}
@@ -126,6 +142,9 @@ export function MinesweeperBoard({
           />
         );
       })}
+      {cleared && (
+        <MinesweeperClearedBoard rows={rows} columns={columns} cells={cells} />
+      )}
     </MinesweeperBoardGrid>
   );
 }

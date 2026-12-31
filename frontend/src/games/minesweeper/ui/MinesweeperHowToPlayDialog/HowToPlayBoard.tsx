@@ -28,6 +28,7 @@ type HowToPlayBoardProps = {
   pressedCellIndex?: number;
   label?: string;
   interactionDisabled?: boolean;
+  cleared?: boolean;
   onRevealCell?: (cellIndex: number) => void;
   onToggleFlag?: (cellIndex: number) => void;
   onChordCell?: (cellIndex: number) => void;
@@ -56,6 +57,7 @@ export function HowToPlayBoard({
   pressedCellIndex,
   label,
   interactionDisabled = false,
+  cleared = false,
   onRevealCell,
   onToggleFlag,
   onChordCell,
@@ -83,6 +85,7 @@ export function HowToPlayBoard({
       cells={cells}
       mode={mode}
       interactionDisabled={!interactive || interactionDisabled}
+      cleared={cleared}
       onRevealCell={onRevealCell ?? ignorePress}
       onToggleFlag={onToggleFlag ?? ignorePress}
       onChordCell={onChordCell ?? ignorePress}

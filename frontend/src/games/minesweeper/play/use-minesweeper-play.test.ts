@@ -145,19 +145,13 @@ describe("useMinesweeperPlay", () => {
         ).toEqual(initialRevealedCellIndices);
       });
 
-      test("マスを開くと、開いたマスの数を操作の知らせとして返すこと", () => {
+      test("マスを開くと、開いたことを操作の知らせとして返すこと", () => {
         act(() => hook.result.current.revealCell(hiddenSafeCellIndex));
-        const play = hook.result.current;
-        const openedCellCount = play.visibleCells.filter(
-          (cell, cellIndex) =>
-            cell.state === "revealed" &&
-            initialVisibleCells[cellIndex]?.state !== "revealed",
-        ).length;
+        const { operation } = hook.result.current;
 
-        expect(play.operation).toMatchObject({
+        expect(operation).toMatchObject({
           type: "cells-opened",
           cellIndex: hiddenSafeCellIndex,
-          openedCellCount,
         });
       });
 
@@ -199,7 +193,6 @@ describe("useMinesweeperPlay", () => {
           type: "mine-stepped",
           cellIndex: hiddenMineCellIndex,
           steppedMineCount: 1,
-          openedCellCount: 0,
         });
       });
 

@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { MinesweeperDifficulty } from "@/games/minesweeper/difficulty";
 import type { MinesweeperInputMode } from "@/games/minesweeper/input-mode";
@@ -7,7 +8,6 @@ import type {
   MinesweeperResult,
 } from "@/games/minesweeper/play/use-minesweeper-play";
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
-import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
 import { InputModeToggle } from "@/games/minesweeper/ui/board/InputModeToggle";
 import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
 import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
@@ -68,6 +68,7 @@ export function MinesweeperPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={minesweeperGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: mistakeCount },
@@ -102,35 +103,38 @@ export function MinesweeperPlay({
               } as CSSProperties
             }
           >
-            <div className="w-(--minesweeper-board-width) max-sm:my-auto">
-              <MinesweeperClearAnimation
-                active={progress === "clearing"}
-                onComplete={onClearAnimationComplete}
-              >
+            <BoardClearAnimation
+              active={progress === "clearing"}
+              cleared={!interactionEnabled}
+              onComplete={onClearAnimationComplete}
+            >
+              <div className="w-(--minesweeper-board-width) max-sm:my-auto">
                 <MinesweeperBoard
                   rows={rows}
                   columns={columns}
                   cells={visibleCells}
                   mode={inputMode}
                   interactionDisabled={!interactionEnabled}
+                  cleared={!interactionEnabled}
                   onRevealCell={onRevealCell}
                   onToggleFlag={onToggleFlag}
                   onChordCell={onChordCell}
                 />
-              </MinesweeperClearAnimation>
-            </div>
-            {/* 縦に長い盤でも数が収まる幅を、切り替えに残す。解き終えた後も、数を見せるために残す。 */}
-            <div
-              inert={!interactionEnabled}
-              className="w-[max(var(--minesweeper-board-width),min(100cqw,17rem))]"
-            >
-              <InputModeToggle
-                mode={inputMode}
-                flagCount={flagCount}
-                mineCount={mineCount}
-                onChange={onChangeInputMode}
-              />
-            </div>
+              </div>
+              {/* 縦に長い盤でも数が収まる幅を、切り替えに残す。 */}
+              <div
+                data-clear="vanish"
+                inert={!interactionEnabled}
+                className="w-[max(var(--minesweeper-board-width),min(100cqw,17rem))] group-data-cleared/clear:opacity-0"
+              >
+                <InputModeToggle
+                  mode={inputMode}
+                  flagCount={flagCount}
+                  mineCount={mineCount}
+                  onChange={onChangeInputMode}
+                />
+              </div>
+            </BoardClearAnimation>
           </div>
         </div>
       </main>

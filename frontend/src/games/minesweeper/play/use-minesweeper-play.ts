@@ -46,14 +46,12 @@ export type MinesweeperOperation =
       id: number;
       type: "cells-opened";
       cellIndex: number;
-      openedCellCount: number;
     }
   | {
       id: number;
       type: "mine-stepped";
       cellIndex: number;
       steppedMineCount: number;
-      openedCellCount: number;
     }
   | { id: number; type: "flag-placed" | "flag-removed"; cellIndex: number };
 
@@ -149,8 +147,6 @@ export function createMinesweeperOpeningOperation(
   previous: MinesweeperPuzzleState,
   next: MinesweeperPuzzleState,
 ): MinesweeperOperation {
-  const openedCellCount =
-    next.revealedCellIndices.length - previous.revealedCellIndices.length;
   const steppedMineCount =
     next.steppedMineCellIndices.length - previous.steppedMineCellIndices.length;
   return steppedMineCount > 0
@@ -159,9 +155,8 @@ export function createMinesweeperOpeningOperation(
         type: "mine-stepped",
         cellIndex,
         steppedMineCount,
-        openedCellCount,
       }
-    : { id, type: "cells-opened", cellIndex, openedCellCount };
+    : { id, type: "cells-opened", cellIndex };
 }
 
 export function createMinesweeperFlagOperation(

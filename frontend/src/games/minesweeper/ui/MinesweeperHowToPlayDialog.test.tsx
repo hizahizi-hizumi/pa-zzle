@@ -15,6 +15,7 @@ import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHo
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),

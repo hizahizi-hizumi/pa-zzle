@@ -213,64 +213,14 @@ export function isMinesweeperExampleChanged(
   );
 }
 
-function getDistance(
-  board: MinesweeperBoard,
-  from: number,
-  to: number,
-): number {
-  return Math.max(
-    Math.abs(Math.floor(from / board.columns) - Math.floor(to / board.columns)),
-    Math.abs((from % board.columns) - (to % board.columns)),
-  );
-}
-
-function getDistanceFromStart(
+/** 地雷でないマスを全部開いて、完成させた盤面。 */
+export function solveMinesweeperExample(
   start: MinesweeperExampleBoard,
-  cellIndex: number,
-): number {
-  return Math.min(
-    ...start.puzzle.revealedCellIndices.map((revealed) =>
-      getDistance(start.board, revealed, cellIndex),
-    ),
-  );
-}
-
-export function listMinesweeperExampleSolveSteps(
-  start: MinesweeperExampleBoard,
-): MinesweeperExampleBoard[] {
-  const { board } = start;
-  const steps: MinesweeperExampleBoard[] = [];
-  let current = start;
-  let lastOpened = start.puzzle.revealedCellIndices.at(-1) ?? 0;
-  while (!isMinesweeperExampleCleared(current)) {
-    const revealed = new Set(current.puzzle.revealedCellIndices);
-    const from = lastOpened;
-    const [next] = Array.from(
-      { length: getMinesweeperCellCount(board) },
-      (_, cellIndex) => cellIndex,
-    )
-      .filter(
-        (cellIndex) =>
-          !revealed.has(cellIndex) &&
-          !isMinesweeperMine(board, cellIndex) &&
-          getMinesweeperNeighborCellIndices(board, cellIndex).some((neighbor) =>
-            revealed.has(neighbor),
-          ),
-      )
-      // 開いた所が最初のマスから外へ広がるようにする。
-      .sort(
-        (left, right) =>
-          getDistanceFromStart(start, left) -
-            getDistanceFromStart(start, right) ||
-          getDistance(board, from, left) - getDistance(board, from, right) ||
-          left - right,
-      );
-    if (next === undefined) {
-      throw new Error("Minesweeper goal must open from the revealed cells");
-    }
-    current = revealMinesweeperExampleCell(current, next);
-    steps.push(current);
-    lastOpened = next;
-  }
-  return steps;
+): MinesweeperExampleBoard {
+  return Array.from(
+    { length: getMinesweeperCellCount(start.board) },
+    (_, cellIndex) => cellIndex,
+  )
+    .filter((cellIndex) => !isMinesweeperMine(start.board, cellIndex))
+    .reduce(revealMinesweeperExampleCell, start);
 }

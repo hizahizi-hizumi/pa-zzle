@@ -1,6 +1,6 @@
 import type { MinesweeperVisibleCell } from "@/games/minesweeper/session/session";
 import { FlagMark } from "@/games/minesweeper/ui/board/FlagMark";
-import { MineMark } from "@/games/minesweeper/ui/board/MinesweeperCellFace/MineMark";
+import { MineMark } from "@/games/minesweeper/ui/board/MineMark";
 
 type MinesweeperCellFaceProps = {
   view: MinesweeperVisibleCell;
@@ -15,7 +15,7 @@ export function MinesweeperCellFace({ view }: MinesweeperCellFaceProps) {
     return <MineMark />;
   }
   if (view.state === "revealed" && view.adjacentMineCount > 0) {
-    return view.adjacentMineCount;
+    return <span>{view.adjacentMineCount}</span>;
   }
   return null;
 }

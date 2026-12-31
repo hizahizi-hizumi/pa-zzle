@@ -18,6 +18,8 @@ const cueOutlinePlacementClassName = "pointer-events-none absolute inset-[2px]";
 type MinesweeperCellProps = {
   cellIndex: number;
   view: MinesweeperVisibleCell;
+  /** 解き終えた盤の下では、読み上げる姿と分けて、解いていたときの姿を描く。 */
+  shownView?: MinesweeperVisibleCell;
   disabled: boolean;
   cue?: MinesweeperCellCue;
   spotlit?: boolean;
@@ -56,13 +58,14 @@ function getCellClassName(view: MinesweeperVisibleCell): string {
       HIDDEN_CELL_PRESS_FEEDBACK_MOTION_CLASS_NAME,
       "active:bg-play-line/25",
     ],
-    view.state === "revealed" && getMinesweeperNumberClassName(view),
+    view.state === "revealed" && [getMinesweeperNumberClassName(view)],
   );
 }
 
 export function MinesweeperCell({
   cellIndex,
   view,
+  shownView = view,
   disabled,
   cue,
   spotlit = false,
@@ -136,7 +139,7 @@ export function MinesweeperCell({
       data-cell-state={view.state}
       className={getCellClassName(view)}
     >
-      <MinesweeperCellFace view={view} />
+      <MinesweeperCellFace view={shownView} />
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

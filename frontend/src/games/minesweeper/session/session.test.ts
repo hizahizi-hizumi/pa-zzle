@@ -109,11 +109,11 @@ describe("MinesweeperSession operations", () => {
   });
 
   test.each([
-    ["旗を置いた", [0]],
-    ["旗を置いていない", []],
+    ["旗を置いた", [0], true],
+    ["旗を置いていない", [], false],
   ])(
     "クリア後は、%s地雷を結果として表示できること",
-    (_, flaggedCellIndices) => {
+    (_, flaggedCellIndices, flagged) => {
       const cleared = chordMinesweeperSessionCell(
         toggleMinesweeperSessionFlag(initialSession, 0),
         1,
@@ -124,7 +124,7 @@ describe("MinesweeperSession operations", () => {
         puzzleState: { ...cleared.puzzleState, flaggedCellIndices },
       });
 
-      expect(result[0]).toEqual({ state: "mine" });
+      expect(result[0]).toEqual({ state: "mine", flagged });
     },
   );
 });
@@ -171,7 +171,7 @@ describe("getMinesweeperVisibleCells", () => {
       stepped: [],
       revealed: [1, 2],
       cleared: true,
-      expected: false,
+      expected: true,
     },
   ])(
     "$conditionについて、決め終えたかを $expected と答えること",

@@ -30,10 +30,11 @@ export type MinesweeperVisibleCell =
   | {
       state: "revealed";
       adjacentMineCount: number;
-      /** 解いている途中で、周りに開けるマスが残らず、旗と踏んだ地雷が数字と同じ数だけある。 */
+      /** 周りに開けるマスが残らず、旗と踏んだ地雷が数字と同じ数だけある。 */
       settled: boolean;
     }
-  | { state: "mine" }
+  /** 解き終えて現れた地雷。 */
+  | { state: "mine"; flagged: boolean }
   | { state: "steppedMine" };
 
 export type MinesweeperSession = GameSession<
@@ -91,7 +92,10 @@ function getVisibleCell(
     return { state: "steppedMine" };
   }
   if (cleared && isMinesweeperMine(board, cellIndex)) {
-    return { state: "mine" };
+    return {
+      state: "mine",
+      flagged: puzzleState.flaggedCellIndices.includes(cellIndex),
+    };
   }
   if (puzzleState.flaggedCellIndices.includes(cellIndex)) {
     return { state: "flagged" };
@@ -104,7 +108,6 @@ function getVisibleCell(
       state: "revealed",
       adjacentMineCount,
       settled:
-        !cleared &&
         markedMineCount === adjacentMineCount &&
         openableCellIndices.length === 0,
     };

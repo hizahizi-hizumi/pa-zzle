@@ -343,7 +343,7 @@ describe("MinesweeperPlay", () => {
 
   describe("クリア演出中の場合", () => {
     const visibleCells: readonly MinesweeperVisibleCell[] = [
-      { state: "mine" },
+      { state: "mine", flagged: false },
       { state: "revealed", adjacentMineCount: 1, settled: false },
       { state: "revealed", adjacentMineCount: 1, settled: false },
       { state: "revealed", adjacentMineCount: 1, settled: false },

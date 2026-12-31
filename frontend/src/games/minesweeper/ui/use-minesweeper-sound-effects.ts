@@ -2,12 +2,10 @@ import clearedSoundUrl from "@/games/minesweeper/assets/sounds/cleared.flac";
 import flagPlacedSoundUrl from "@/games/minesweeper/assets/sounds/flag-placed.flac";
 import flagRemovedSoundUrl from "@/games/minesweeper/assets/sounds/flag-removed.flac";
 import mineSteppedSoundUrl from "@/games/minesweeper/assets/sounds/mine-stepped.flac";
-import openingTick1SoundUrl from "@/games/minesweeper/assets/sounds/opening-tick-1.flac";
-import openingTick2SoundUrl from "@/games/minesweeper/assets/sounds/opening-tick-2.flac";
-import openingTick3SoundUrl from "@/games/minesweeper/assets/sounds/opening-tick-3.flac";
-import openingTick4SoundUrl from "@/games/minesweeper/assets/sounds/opening-tick-4.flac";
+import openingTickSoundUrl from "@/games/minesweeper/assets/sounds/opening-tick-1.flac";
 import type { MinesweeperOperation } from "@/games/minesweeper/play/use-minesweeper-play";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -15,33 +13,12 @@ import {
 } from "@/games/play-sound-effects";
 import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
-  type SoundLayer,
 } from "@/lib/audio/sound-effects";
 
-const openingTickSounds = [
-  openingTick1SoundUrl,
-  openingTick2SoundUrl,
-  openingTick3SoundUrl,
-  openingTick4SoundUrl,
-].map(defineSoundEffect);
-const OPENING_TICK_STEP_MS = 28;
-
-const OPENING_TICK_THRESHOLDS = [1, 2, 6, 16] as const;
-
-function getOpeningSoundLayers(openedCellCount: number): SoundLayer[] {
-  const tickCount = OPENING_TICK_THRESHOLDS.filter(
-    (threshold) => openedCellCount >= threshold,
-  ).length;
-  return openingTickSounds
-    .slice(0, Math.max(1, tickCount))
-    .map(function createTickLayer(sound, index) {
-      return { sound, offsetMs: index * OPENING_TICK_STEP_MS };
-    });
-}
+const openedSound = defineSoundEffect(openingTickSoundUrl);
 
 const flagPlacedSound = defineSoundEffect(flagPlacedSoundUrl);
 
@@ -52,7 +29,7 @@ const mineSteppedSound = defineSoundEffect(mineSteppedSoundUrl);
 const clearedSound = defineSoundEffect(clearedSoundUrl);
 
 const minesweeperSounds: readonly SoundEffect[] = [
-  ...openingTickSounds,
+  openedSound,
   flagPlacedSound,
   flagRemovedSound,
   mineSteppedSound,
@@ -62,9 +39,7 @@ const minesweeperSounds: readonly SoundEffect[] = [
 function playOperationSound(operation: MinesweeperOperation) {
   switch (operation.type) {
     case "cells-opened":
-      playLayeredSound(getOpeningSoundLayers(operation.openedCellCount), {
-        variation: REPEATED_SOUND_VARIATION,
-      });
+      playSound(openedSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "mine-stepped":
       playSound(mineSteppedSound);
@@ -79,7 +54,7 @@ function playOperationSound(operation: MinesweeperOperation) {
 }
 
 function playClearSound() {
-  playSound(clearedSound);
+  playSound(clearedSound, { delayMs: CLEAR_LEAD_MS });
 }
 
 export function useMinesweeperSoundEffects(
@@ -88,5 +63,9 @@ export function useMinesweeperSoundEffects(
 ) {
   usePrepareSoundEffects(minesweeperSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, playClearSound);
+  useClearSound(progress, playClearSound, {
+    playReducedMotionClearSound() {
+      playSound(clearedSound);
+    },
+  });
 }

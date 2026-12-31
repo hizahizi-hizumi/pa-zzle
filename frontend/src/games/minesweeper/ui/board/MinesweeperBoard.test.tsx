@@ -105,7 +105,7 @@ describe("MinesweeperBoard", () => {
         <MinesweeperBoard
           rows={1}
           columns={2}
-          cells={[{ state: "flagged" }, { state: "mine" }]}
+          cells={[{ state: "flagged" }, { state: "mine", flagged: false }]}
           mode="reveal"
           interactionDisabled={false}
           onRevealCell={onRevealCell}

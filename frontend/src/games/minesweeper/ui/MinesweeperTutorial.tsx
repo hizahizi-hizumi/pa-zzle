@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -31,7 +32,6 @@ import {
   minesweeperTutorialModeSwitchDetails,
 } from "@/games/minesweeper/tutorial/tutorial";
 import type { MinesweeperCellCue } from "@/games/minesweeper/ui/board/cell-cue";
-import { MinesweeperClearAnimation } from "@/games/minesweeper/ui/board/clear/MinesweeperClearAnimation";
 import { INPUT_MODE_TOGGLE_AREA_HEIGHT } from "@/games/minesweeper/ui/board/input-mode-toggle-area";
 import { MinesweeperBoard } from "@/games/minesweeper/ui/board/MinesweeperBoard";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
@@ -154,6 +154,7 @@ export function MinesweeperTutorial({
   const situation = getTutorialSituation(minesweeperTutorial, progress);
   const { step } = situation;
   const playing = progress.phase === "playing";
+  const cleared = progress.phase === "solved" || progress.phase === "completed";
   const guiding = playing && step !== null;
   const recallId = recall?.progress === progress ? recall.id : null;
   const { boardState } = progress;
@@ -299,13 +300,10 @@ export function MinesweeperTutorial({
           paddingBottom: TOGGLE_CUE_HAND_ROOM,
         }}
       >
-        <MinesweeperClearAnimation
-          active={
-            progress.phase === "solved" || (scene === "goal" && scenePlaying)
-          }
-          onComplete={
-            scene === "goal" ? onSceneEnd : handleClearAnimationComplete
-          }
+        <BoardClearAnimation
+          active={progress.phase === "solved"}
+          cleared={cleared}
+          onComplete={handleClearAnimationComplete}
         >
           <MinesweeperTutorialCover
             active={scene === "start" && scenePlaying}
@@ -322,6 +320,7 @@ export function MinesweeperTutorial({
               cells={getMinesweeperTutorialVisibleCells(shownBoardState)}
               mode={mode}
               interactionDisabled={!playing}
+              cleared={cleared}
               cues={
                 cuesShown
                   ? getCellCues(
@@ -339,14 +338,20 @@ export function MinesweeperTutorial({
               onIneffectiveCellPress={handleIgnoredAction}
             />
           </MinesweeperTutorialCover>
-        </MinesweeperClearAnimation>
-        <MinesweeperTutorialModeToggle
-          mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
-          flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
-          mode={mode}
-          cue={cuesShown ? toggleCue : null}
-          onModeChange={setMode}
-        />
+          <div
+            data-clear="vanish"
+            inert={cleared}
+            className="group-data-cleared/clear:opacity-0"
+          >
+            <MinesweeperTutorialModeToggle
+              mineCount={MINESWEEPER_TUTORIAL_MINE_COUNT}
+              flagCount={shownBoardState.puzzle.flaggedCellIndices.length}
+              mode={mode}
+              cue={cuesShown ? toggleCue : null}
+              onModeChange={setMode}
+            />
+          </div>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -376,6 +381,7 @@ export function MinesweeperTutorial({
       progressStepCount={MINESWEEPER_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

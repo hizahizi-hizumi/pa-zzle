@@ -5,9 +5,9 @@ import {
   isMinesweeperExampleChanged,
   isMinesweeperExampleCleared,
   judgeMinesweeperExampleCandidates,
-  listMinesweeperExampleSolveSteps,
   listMinesweeperExampleVisibleCells,
   revealMinesweeperExampleCell,
+  solveMinesweeperExample,
   toggleMinesweeperExampleFlag,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/example-board";
 import {
@@ -49,39 +49,17 @@ describe("createMinesweeperExampleBoard", () => {
   });
 });
 
-describe("listMinesweeperExampleSolveSteps", () => {
-  const goal = createMinesweeperExampleBoard(goalFigure);
+describe("solveMinesweeperExample", () => {
+  test("地雷を踏まずに完成させ、本番と同じく閉じていた地雷を見せること", () => {
+    const start = createMinesweeperExampleBoard(goalFigure);
 
-  test("地雷を踏まずに開いていき、最後の姿で完成すること", () => {
-    const steps = listMinesweeperExampleSolveSteps(goal);
+    const solved = solveMinesweeperExample(start);
 
-    expect(
-      steps.every((step) => step.puzzle.steppedMineCellIndices.length === 0),
-    ).toBe(true);
-    expect(isMinesweeperExampleCleared(steps.at(-1) ?? goal)).toBe(true);
-    expect(steps.slice(0, -1).some(isMinesweeperExampleCleared)).toBe(false);
-  });
-
-  test("どの姿も、前の姿より開いたマスが増えること", () => {
-    const steps = listMinesweeperExampleSolveSteps(goal);
-
-    const counts = [goal, ...steps].map(
-      (step) => step.puzzle.revealedCellIndices.length,
+    const mines = listMinesweeperExampleVisibleCells(solved).flatMap(
+      (cell, cellIndex) => (cell.state === "mine" ? [cellIndex] : []),
     );
-    expect(
-      counts.every(
-        (count, index) => index === 0 || count > (counts[index - 1] ?? 0),
-      ),
-    ).toBe(true);
-  });
-
-  test("完成した最後の姿では、本番と同じく閉じていた地雷を見せること", () => {
-    const steps = listMinesweeperExampleSolveSteps(goal);
-
-    const mines = listMinesweeperExampleVisibleCells(
-      steps.at(-1) ?? goal,
-    ).flatMap((cell, cellIndex) => (cell.state === "mine" ? [cellIndex] : []));
-    expect(mines).toEqual(goal.board.mineCellIndices);
+    expect(isMinesweeperExampleCleared(solved)).toBe(true);
+    expect(mines).toEqual(start.board.mineCellIndices);
   });
 });
 

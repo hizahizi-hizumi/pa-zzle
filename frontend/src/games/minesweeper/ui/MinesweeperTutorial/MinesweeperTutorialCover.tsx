@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 
 import { MinesweeperBoardGrid } from "@/games/minesweeper/ui/board/MinesweeperBoardGrid";
 import { minesweeperToneClassNames } from "@/games/minesweeper/ui/board/minesweeper-tone";
+import { CLEAR_CHANGE_MS } from "@/games/play-motion";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +15,9 @@ type MinesweeperTutorialCoverProps = {
   children: ReactNode;
 };
 
-const COVER_STAGGER_MS = 40;
-const COVER_DURATION_MS = 220;
 const COVER_SETTLE_MS = 80;
 
-const coverKeyframes: Keyframe[] = [
-  { opacity: 0, transform: "scale(0.6)" },
-  { opacity: 1, transform: "scale(1)" },
-];
+const coverKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
 
 function getCellKey(row: number, column: number): string {
   return `${row}:${column}`;
@@ -46,14 +42,13 @@ export function MinesweeperTutorialCover({
       animate() {
         const faces =
           coverRef.current?.querySelectorAll<HTMLElement>(
-            "[data-cover-step]",
+            "[data-cover-face]",
           ) ?? [];
         return Array.from(faces).flatMap(function animateFace(element) {
           return (
             element.animate?.(coverKeyframes, {
-              duration: COVER_DURATION_MS,
-              delay: Number(element.dataset.coverStep ?? 0) * COVER_STAGGER_MS,
-              easing: MOTION_EASING.enter,
+              duration: CLEAR_CHANGE_MS,
+              easing: MOTION_EASING.settle,
               fill: "both",
             }) ?? []
           );
@@ -84,7 +79,7 @@ export function MinesweeperTutorialCover({
               return startCoveredCellIndices.includes(cellIndex) ? (
                 <div
                   key={getCellKey(row, column)}
-                  data-cover-step={row + column}
+                  data-cover-face
                   className={cn(
                     "aspect-square outline-(length:--border-width-play-rule) outline-solid outline-offset-[calc(var(--border-width-play-rule)/-2)]",
                     minesweeperToneClassNames.covered,

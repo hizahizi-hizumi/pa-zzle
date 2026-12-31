@@ -18,12 +18,12 @@ import {
   numberRuleExample,
 } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -32,7 +32,6 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
 });
 
 function renderInPanel(example: ReactElement): void {
@@ -110,7 +109,7 @@ describe("TouchableExample", () => {
       fireEvent.click(getCell(4));
 
       expect(getCell(4).getAttribute("aria-label")).toBe("マス 4 開示済み 1");
-      expect(playLayeredSound).toHaveBeenCalledTimes(1);
+      expect(playSound).toHaveBeenCalledTimes(1);
       expect(listHintedCellNumbers()).toEqual([8]);
       expect(getResetButton().disabled).toBe(false);
     });
@@ -126,7 +125,7 @@ describe("TouchableExample", () => {
     test("開いた数字を押しても、旗の数がそろわなければ何も起こさないこと", () => {
       fireEvent.click(getCell(1));
 
-      expect(playLayeredSound).not.toHaveBeenCalled();
+      expect(playSound).not.toHaveBeenCalled();
       expect(getResetButton().disabled).toBe(true);
     });
   });
@@ -349,7 +348,7 @@ describe("TouchableExample", () => {
       fireEvent.click(getCell(6));
 
       expect(getCell(1).getAttribute("aria-label")).toBe("マス 1 開示済み 1");
-      expect(playLayeredSound).toHaveBeenCalledTimes(1);
+      expect(playSound).toHaveBeenCalledTimes(1);
       expect(listHintedCellNumbers()).toEqual([]);
     });
   });
