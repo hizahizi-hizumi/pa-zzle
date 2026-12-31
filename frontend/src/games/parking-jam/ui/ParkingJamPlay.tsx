@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type { ParkingJamDifficulty } from "@/games/parking-jam/difficulty";
@@ -21,6 +22,7 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
+import { cn } from "@/lib/utils";
 
 type ParkingJamPlayProps = GamePlayScreenProps<
   ParkingJamDifficulty,
@@ -70,10 +72,13 @@ export function ParkingJamPlay({
 }: ParkingJamPlayProps) {
   useParkingJamSoundEffects(operation, progress);
 
+  const controlsRef = useRef<HTMLElement>(null);
+
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={parkingJamGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: failedMoveCount },
@@ -112,9 +117,16 @@ export function ParkingJamPlay({
           onSelectVehicle={onSelectVehicle}
           onMove={onMove}
           onClearAnimationComplete={onClearAnimationComplete}
+          controlsRef={controlsRef}
         />
       </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
+      <footer
+        ref={controlsRef}
+        className={cn(
+          "flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls",
+          progress !== "playing" && "opacity-0",
+        )}
+      >
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

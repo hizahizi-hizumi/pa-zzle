@@ -4,13 +4,16 @@ import {
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
 import { parkingJamToneClassNames } from "@/games/parking-jam/ui/board/parking-jam-tone";
+import { cn } from "@/lib/utils";
 
 type ParkingJamLotProps = {
   board: ParkingJamBoard;
   frame: ParkingJamBoardFrame;
+  /** すべての車を出した姿で見せるか。 */
+  cleared: boolean;
 };
 
-export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
+export function ParkingJamLot({ board, frame, cleared }: ParkingJamLotProps) {
   const curbs = [
     ...parkingJamBoardGeometry.getBoundaryCurbs(board, frame),
     ...board.roadOpenings.flatMap((opening) =>
@@ -22,7 +25,8 @@ export function ParkingJamLot({ board, frame }: ParkingJamLotProps) {
     <g className="pointer-events-none">
       <path
         d={parkingJamBoardGeometry.getLotMarksPath(board, frame)}
-        className={parkingJamToneClassNames.lotMark}
+        data-lot-marks=""
+        className={cn(parkingJamToneClassNames.lotMark, cleared && "opacity-0")}
       />
       {curbs.map((curb) => (
         <rect
