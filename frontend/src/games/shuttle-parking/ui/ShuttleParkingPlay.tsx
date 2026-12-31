@@ -66,6 +66,7 @@ export function ShuttleParkingPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={shuttleParkingGameIdentity}
       metrics={[
         {

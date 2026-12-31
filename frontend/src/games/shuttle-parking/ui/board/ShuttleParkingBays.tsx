@@ -9,24 +9,24 @@ import type {
   ShuttleParkingCarId,
 } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingWaitingCar } from "@/games/shuttle-parking/puzzle/rules";
-import { fastForwardAnimation } from "@/games/shuttle-parking/ui/board/fast-forward";
 import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
 import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
-import type { ShuttleParkingDeparture } from "@/games/shuttle-parking/ui/board/use-exit-playback";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { prefersReducedMotion } from "@/lib/motion";
 import "@/games/shuttle-parking/ui/board/shuttle-parking-board.css";
 
 type ShuttleParkingBaysProps = {
   cars: readonly ShuttleParkingCar[];
   bayCount: number;
   waitingCars: readonly ShuttleParkingWaitingCar[];
-  departure: ShuttleParkingDeparture | null;
+  arrivedCarId: ShuttleParkingCarId | null;
   /** 待機枠の左に並べる。 */
   leadingAction?: ReactNode;
   /** すぐ手詰まりになる車を押すたびに `key` を変え、入るはずだった枠へ言葉を出す。 */
   deadEndNotice: { key: number; bayIndex: number } | null;
 };
+
+/** 出発した車の跡の空きを見せておく長さ。`SHUTTLE_PARKING_NEXT_BOARD_DELAY_MS` より短くし、詰めてから次の人を乗せる。 */
+const GAP_SHOWN_MS = 240;
 
 /** 狭い画面でも隣の車を隠さないよう、枠の幅に収まる2行にする。 */
 const DEAD_END_NOTICE_LABEL = "入れると\n手詰まり";
@@ -38,20 +38,11 @@ function describeWaitingCar(
   return `${shuttleParkingColorNames[car.color]}の車 ${car.capacity}席中${seatedCount}人`;
 }
 
-const slideMs = 200;
-
-/** 満席の車は、隣の枠に重ならないよう、その場で膨らんでから消える。 */
-const departKeyframes: Keyframe[] = [
-  { opacity: 1, transform: "scale(1)" },
-  { opacity: 1, transform: "scale(1.12)", offset: 0.45 },
-  { opacity: 0, transform: "scale(0.4)" },
-];
-
 export function ShuttleParkingBays({
   cars,
   bayCount,
   waitingCars,
-  departure,
+  arrivedCarId,
   leadingAction,
   deadEndNotice,
 }: ShuttleParkingBaysProps) {
@@ -59,17 +50,16 @@ export function ShuttleParkingBays({
   const listRef = useRef<HTMLUListElement>(null);
   const lastLefts = useRef(new Map<ShuttleParkingCarId, number>());
   const lastListWidth = useRef<number | null>(null);
-  const departAnimationRef = useRef<Animation | null>(null);
 
-  // 車が出発すると残った車を左へ詰めて動かし、どの車が残ったかを目で追えるようにする。
+  // 車が出発すると空きを見せてから残った車を左へ詰め、どの車が消えたかを分かるようにする。
   useLayoutEffect(() => {
     const lefts = new Map<ShuttleParkingCarId, number>();
-    // 画面の大きさが変わって枠ごと動いたときは、詰める動きにしない。
+    // 画面の大きさが変わって枠ごと動いたのを、詰めたと取り違えない。
     const listWidth = listRef.current?.offsetWidth ?? null;
     const resized = listWidth !== lastListWidth.current;
     lastListWidth.current = listWidth;
     for (const [carId, element] of carElements.current) {
-      // 動きの途中に描き直しても出直さないよう、変形を含まない位置で比べる。
+      // 空きを見せている途中に描き直しても見せ直さないよう、変形を含まない位置で比べる。
       const left = element.offsetLeft;
       lefts.set(carId, left);
       const previous = lastLefts.current.get(carId);
@@ -83,40 +73,14 @@ export function ShuttleParkingBays({
         element.animate(
           [
             { transform: `translateX(${previous - left}px)` },
-            { transform: "translateX(0)" },
+            { transform: `translateX(${previous - left}px)` },
           ],
-          { duration: slideMs, easing: MOTION_EASING.standard },
+          GAP_SHOWN_MS,
         );
       }
     }
     lastLefts.current = lefts;
   });
-
-  const departingCarId = departure?.carId ?? null;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 1台の出発につき1度だけ作る
-  useLayoutEffect(() => {
-    if (departure === null) return;
-    const element = carElements.current.get(departure.carId);
-    if (typeof element?.animate !== "function") return;
-    const animation = element.animate(departKeyframes, {
-      duration: departure.endTime - departure.startTime,
-      easing: MOTION_EASING.standard,
-      fill: "forwards",
-    });
-    animation.currentTime = Math.max(0, Date.now() - departure.startTime);
-    departAnimationRef.current = animation;
-    return () => {
-      departAnimationRef.current = null;
-      animation.cancel();
-    };
-  }, [departingCarId]);
-
-  const departEndTime = departure?.endTime ?? null;
-  useLayoutEffect(() => {
-    if (departAnimationRef.current && departEndTime !== null) {
-      fastForwardAnimation(departAnimationRef.current, departEndTime);
-    }
-  }, [departEndTime]);
 
   const columns: CSSProperties = {
     gridTemplateColumns: `repeat(${bayCount}, minmax(0, 1fr))`,
@@ -124,7 +88,12 @@ export function ShuttleParkingBays({
   return (
     <div className="mt-px flex items-center gap-play-groups">
       {leadingAction ? (
-        <div className="relative z-2 -my-px flex">{leadingAction}</div>
+        <div
+          data-clear="vanish"
+          className="relative z-2 -my-px flex group-data-cleared/clear:opacity-0"
+        >
+          {leadingAction}
+        </div>
       ) : null}
       <div className="relative z-3 mx-[calc(var(--spacing-play-pieces)/2)] min-w-0 flex-1 font-sans">
         <div
@@ -156,8 +125,9 @@ export function ShuttleParkingBays({
             // biome-ignore lint/suspicious/noArrayIndexKey: 位置そのものが区切りを表す
             key={index}
             aria-hidden="true"
+            data-clear="vanish"
             // 面で描くと、位置の端数によって線の太さがそろわないので、縁の線で描く。
-            className="absolute inset-y-0 border-l-(length:--border-width-play-rule-strong) border-play-rule-strong"
+            className="absolute inset-y-0 border-l-(length:--border-width-play-rule-strong) border-play-rule-strong group-data-cleared/clear:opacity-0"
             style={{
               left: `calc((100% + var(--spacing-play-pieces)) * ${index / bayCount} - (var(--spacing-play-pieces) + var(--border-width-play-rule-strong)) / 2)`,
             }}
@@ -177,15 +147,13 @@ export function ShuttleParkingBays({
                 else carElements.current.delete(carId);
               }}
               data-car-id={carId}
-              className={cn(
-                "min-h-0",
-                carId === departure?.carId && "relative z-1",
-              )}
+              className="min-h-0"
             >
               <ShuttleParkingCarBody
                 car={cars[carId]!}
                 front="right"
                 place={{ type: "bay", seatedCount }}
+                arrived={carId === arrivedCarId}
                 label={describeWaitingCar(cars[carId]!, seatedCount)}
               />
             </li>

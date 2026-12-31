@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
-import { createShuttleParkingExitTimeline } from "@/games/shuttle-parking/play/exit-timeline";
+import {
+  createShuttleParkingExitTimeline,
+  SHUTTLE_PARKING_BOARD_DELAY_MS,
+} from "@/games/shuttle-parking/play/exit-timeline";
 import { createShuttleParkingInitialState } from "@/games/shuttle-parking/puzzle/rules";
 import { ShuttleParkingPlay } from "@/games/shuttle-parking/ui/ShuttleParkingPlay";
 import { STUCK_NOTICE_LABEL } from "@/games/shuttle-parking/ui/ShuttleParkingStuckNotice";
@@ -243,7 +246,7 @@ describe("前を塞がれた車を押した場合", () => {
     Reflect.deleteProperty(HTMLElement.prototype, "animate");
   });
 
-  test("押した車と塞いでいる車を動かし、わけを読み上げること", () => {
+  test("押した車を動かし、塞いでいる車に印を付け、わけを読み上げること", () => {
     const movedCarIds = (animate.mock.contexts as HTMLElement[]).map(
       (element) => element.dataset.carId,
     );
@@ -258,7 +261,7 @@ describe("前を塞がれた車を押した場合", () => {
     expect(animate).toHaveBeenCalledTimes(2);
   });
 
-  test("続けて押すと、前の点滅を止めてから動かし直すこと", () => {
+  test("続けて押すと、前の印を消してから動かし直すこと", () => {
     pressBlocked(2);
 
     expect(cancel).toHaveBeenCalledOnce();
@@ -267,54 +270,50 @@ describe("前を塞がれた車を押した場合", () => {
 });
 
 describe("車を出した場合", () => {
-  function countExitingCars(startedAt: number): number {
-    const { container } = render(
+  function listWaitingCars(startedAt: number): string[] {
+    const { problem } = createProps();
+    render(
       <ShuttleParkingPlay
         {...createProps()}
         operation={{
           id: 1,
           type: "exited",
           carId: 0,
-          side: "top",
           timeline: createShuttleParkingExitTimeline(
-            createShuttleParkingInitialState(createProps().problem),
+            createShuttleParkingInitialState(problem),
             0,
-            [],
+            [
+              { type: "boarded", passengerIndex: 0, carId: 0 },
+              { type: "departed", carId: 0 },
+            ],
           ),
           startedAt,
         }}
       />,
     );
-    return container.querySelectorAll('[data-traffic="driving"]').length;
+    return within(screen.getByRole("list", { name: /^待機枠/ }))
+      .queryAllByRole("img")
+      .map((car) => car.getAttribute("aria-label") ?? "");
   }
 
-  test("出した直後は、出ていく車を走らせること", () => {
-    expect(countExitingCars(Date.now())).toBe(1);
+  test("出した直後は、誰も乗っていない車を待機枠に見せること", () => {
+    const cars = listWaitingCars(Date.now());
+
+    expect(cars).toEqual([expect.stringMatching(/席中0人$/)]);
   });
 
-  test("走っている途中で開き直したら、たった時間の続きから走らせること", () => {
-    const animations: { currentTime: number; cancel: () => void }[] = [];
-    vi.spyOn(Date, "now").mockReturnValue(10_000);
-    Element.prototype.animate = vi.fn(() => {
-      const animation = { currentTime: 0, cancel: vi.fn() };
-      animations.push(animation);
-      return animation as unknown as Animation;
-    });
+  test("人が乗った後に開き直したら、たった時間の続きの姿を見せること", () => {
+    const cars = listWaitingCars(
+      Date.now() - SHUTTLE_PARKING_BOARD_DELAY_MS - 50,
+    );
 
-    try {
-      countExitingCars(10_000 - 150);
-
-      expect(new Set(animations.map(({ currentTime }) => currentTime))).toEqual(
-        new Set([150]),
-      );
-    } finally {
-      Reflect.deleteProperty(Element.prototype, "animate");
-      vi.restoreAllMocks();
-    }
+    expect(cars).toEqual([expect.stringMatching(/席中1人$/)]);
   });
 
-  test("出してから時間がたって開き直したら、出ていく車を走らせないこと", () => {
-    expect(countExitingCars(Date.now() - 60_000)).toBe(0);
+  test("出発まで見せ終えた後に開き直したら、盤面の今の状態を見せること", () => {
+    const cars = listWaitingCars(Date.now() - 60_000);
+
+    expect(cars).toHaveLength(createProps().state.waitingCars.length);
   });
 });
 

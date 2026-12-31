@@ -20,10 +20,7 @@ import type {
   ShuttleParkingProblemIdentity,
 } from "@/games/shuttle-parking/problem/problem";
 import type { ShuttleParkingGuardedExitBlock } from "@/games/shuttle-parking/puzzle/guarded-exit";
-import type {
-  ShuttleParkingCarId,
-  ShuttleParkingSide,
-} from "@/games/shuttle-parking/puzzle/lot";
+import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 import type { ShuttleParkingState } from "@/games/shuttle-parking/puzzle/rules";
 import {
   calculateShuttleParkingPlayScore,
@@ -57,7 +54,6 @@ export type ShuttleParkingOperation =
       id: number;
       type: "exited";
       carId: ShuttleParkingCarId;
-      side: ShuttleParkingSide;
       timeline: ShuttleParkingExitTimeline;
       /** 出した時刻（`Date.now()`）。 */
       startedAt: number;
@@ -186,7 +182,6 @@ export function useShuttleParkingPlay(
               id: operationId,
               type: "exited",
               carId,
-              side: attempt.side,
               timeline: createShuttleParkingExitTimeline(
                 current.session.puzzleState,
                 carId,

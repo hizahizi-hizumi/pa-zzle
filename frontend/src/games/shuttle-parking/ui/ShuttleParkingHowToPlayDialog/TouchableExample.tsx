@@ -7,6 +7,8 @@ import {
   HowToPlayVerdict,
   type HowToPlayVerdictLabels,
 } from "@/components/HowToPlayVerdict";
+import { getShuttleParkingExitEndTime } from "@/games/shuttle-parking/play/exit-schedule";
+import { useShuttleParkingExitSchedule } from "@/games/shuttle-parking/play/use-exit-schedule";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 import { ShuttleParkingScene } from "@/games/shuttle-parking/ui/board/ShuttleParkingScene";
@@ -73,16 +75,16 @@ function useSettledOperation(
 ): boolean {
   const [settledId, setSettledId] = useState<number | null>(null);
   const exited = operation?.type === "exited" ? operation : null;
+  const latestExit = useShuttleParkingExitSchedule(operation).at(-1);
   useEffect(() => {
-    if (exited === null) return;
-    const remaining =
-      exited.startedAt + exited.timeline.durationMs - Date.now();
+    if (exited === null || latestExit === undefined) return;
+    const remaining = getShuttleParkingExitEndTime(latestExit) - Date.now();
     const timer = window.setTimeout(
       () => setSettledId(exited.id),
       prefersReducedMotion() ? 0 : Math.max(0, remaining),
     );
     return () => window.clearTimeout(timer);
-  }, [exited]);
+  }, [exited, latestExit]);
   return exited === null || settledId === exited.id;
 }
 

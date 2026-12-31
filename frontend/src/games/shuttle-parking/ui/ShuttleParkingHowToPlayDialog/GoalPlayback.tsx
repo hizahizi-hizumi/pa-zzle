@@ -44,7 +44,6 @@ function listGoalSteps(): GoalStep[] {
       operation: {
         type: "exited",
         carId,
-        side: exit.side,
         timeline: createShuttleParkingExitTimeline(state, carId, exit.events),
       },
     });
@@ -58,7 +57,7 @@ const lastStep = goalSteps.length - 1;
 /** 前の車の乗車と出発を見せ終えてから、次の車を出す。 */
 function getStepDelayMs(step: number): number {
   const operation = goalSteps[step]?.operation;
-  return (operation?.timeline.durationMs ?? 0) + 300;
+  return (operation?.timeline.durationMs ?? 0) + 600;
 }
 
 export function GoalPlayback() {

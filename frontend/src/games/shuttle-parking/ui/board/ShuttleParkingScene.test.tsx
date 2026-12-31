@@ -1,11 +1,78 @@
-import { cleanup, render } from "@testing-library/react";
-import { createShuttleParkingInitialState } from "@/games/shuttle-parking/puzzle/rules";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import {
+  createShuttleParkingExitTimeline,
+  SHUTTLE_PARKING_BOARD_DELAY_MS,
+} from "@/games/shuttle-parking/play/exit-timeline";
+import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
+import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
+import {
+  createShuttleParkingInitialState,
+  exitShuttleParkingCar,
+  type ShuttleParkingState,
+} from "@/games/shuttle-parking/puzzle/rules";
 import { shuttleParkingTutorialProblem } from "@/games/shuttle-parking/tutorial/tutorial";
 import { ShuttleParkingScene } from "@/games/shuttle-parking/ui/board/ShuttleParkingScene";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
-function listCrowdOpacities(cleared: boolean): (string | null)[] {
+type ExitedScene = {
+  state: ShuttleParkingState;
+  operation: ShuttleParkingOperation | null;
+};
+
+const initialScene: ExitedScene = {
+  state: createShuttleParkingInitialState(shuttleParkingTutorialProblem),
+  operation: null,
+};
+
+function exitCar(
+  { state, operation }: ExitedScene,
+  carId: ShuttleParkingCarId,
+): ExitedScene {
+  const exit = exitShuttleParkingCar(
+    shuttleParkingTutorialProblem,
+    state,
+    carId,
+  );
+  if (exit.outcome !== "exited") {
+    throw new Error(`Car ${carId} must exit`);
+  }
+  return {
+    state: exit.state,
+    operation: {
+      id: (operation?.id ?? 0) + 1,
+      type: "exited",
+      carId,
+      timeline: createShuttleParkingExitTimeline(state, carId, exit.events),
+      startedAt: Date.now(),
+    },
+  };
+}
+
+function renderScene(scene: ExitedScene, cleared = false) {
+  return (
+    <ShuttleParkingScene
+      problem={shuttleParkingTutorialProblem}
+      state={scene.state}
+      operation={scene.operation}
+      interactionDisabled={false}
+      onExitCar={vi.fn()}
+      cleared={cleared}
+    />
+  );
+}
+
+function listWaitingCarIds(): number[] {
+  const bays = screen.getByRole("list", { name: /^待機枠/ });
+  return Array.from(bays.querySelectorAll("[data-car-id]"), (car) =>
+    Number(car.getAttribute("data-car-id")),
+  );
+}
+
+function showsClearedScene(cleared: boolean): boolean {
   const { container } = render(
     <ShuttleParkingScene
       problem={shuttleParkingTutorialProblem}
@@ -19,13 +86,7 @@ function listCrowdOpacities(cleared: boolean): (string | null)[] {
       cleared={cleared}
     />,
   );
-  return [
-    ...new Set(
-      [...container.querySelectorAll("[data-clear-group]")].map((group) =>
-        group.getAttribute("opacity"),
-      ),
-    ),
-  ];
+  return container.querySelector("[data-cleared]") !== null;
 }
 
 describe("ShuttleParkingScene", () => {
@@ -48,15 +109,53 @@ describe("ShuttleParkingScene", () => {
     );
   });
 
-  test("クリアの演出を見せ終えた後は、送り出した人たちを並べたままにすること", () => {
-    const opacities = listCrowdOpacities(true);
-
-    expect(opacities).toEqual(["1"]);
+  test("クリアの演出を見せ終えた後は、送り出した姿のままにすること", () => {
+    expect(showsClearedScene(true)).toBe(true);
   });
 
-  test("クリアの前は、送り出した人たちを見せないこと", () => {
-    const opacities = listCrowdOpacities(false);
+  test("クリアの前は、送り出した姿を見せないこと", () => {
+    expect(showsClearedScene(false)).toBe(false);
+  });
 
-    expect(opacities).toEqual(["0"]);
+  describe("続けて車を出した場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    });
+
+    test("枠が足りない間は、先に出発する車から消し、出したばかりの車を待機枠に見せること", () => {
+      const first = exitCar(initialScene, 5);
+      const second = exitCar(first, 2);
+      const third = exitCar(second, 0);
+      const { rerender } = render(renderScene(initialScene));
+
+      rerender(renderScene(first));
+      rerender(renderScene(second));
+      const beforeThird = listWaitingCarIds();
+      rerender(renderScene(third));
+
+      expect(beforeThird).toEqual([5, 2]);
+      expect(listWaitingCarIds()).toEqual([2, 0]);
+    });
+  });
+
+  describe("乗車の途中で演出を飛ばした場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    });
+
+    test("乗っている途中の車を残さず、今の状態を見せること", () => {
+      const exited = exitCar(initialScene, 5);
+      const { rerender } = render(renderScene(initialScene));
+
+      rerender(renderScene(exited));
+      act(() => {
+        vi.advanceTimersByTime(SHUTTLE_PARKING_BOARD_DELAY_MS);
+      });
+      const boardingCarIds = listWaitingCarIds();
+      rerender(renderScene(exited, true));
+
+      expect(boardingCarIds).toEqual([5]);
+      expect(listWaitingCarIds()).toEqual([]);
+    });
   });
 });

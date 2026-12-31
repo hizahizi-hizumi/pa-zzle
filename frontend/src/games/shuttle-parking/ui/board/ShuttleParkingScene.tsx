@@ -1,5 +1,10 @@
 import { type CSSProperties, type ReactNode, useRef } from "react";
+import {
+  animateClearParts,
+  BoardClearAnimation,
+} from "@/components/BoardClearAnimation";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import { animateClearChange } from "@/games/play-motion";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingProblem } from "@/games/shuttle-parking/problem/problem";
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
@@ -8,8 +13,6 @@ import { QUEUE_HEIGHT_RATIO } from "@/games/shuttle-parking/ui/board/queue-layou
 import { ShuttleParkingBays } from "@/games/shuttle-parking/ui/board/ShuttleParkingBays";
 import { ShuttleParkingLot } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
 import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttleParkingQueue";
-import { ShuttleParkingTraffic } from "@/games/shuttle-parking/ui/board/ShuttleParkingTraffic";
-import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 import { useShuttleParkingExitPlayback } from "@/games/shuttle-parking/ui/board/use-exit-playback";
 import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 import { cn } from "@/lib/utils";
@@ -36,6 +39,17 @@ type ShuttleParkingSceneProps = {
 };
 
 function ignoreClearAnimationComplete() {}
+
+function animateShuttleParkingClear(container: HTMLElement): Animation[] {
+  return [
+    ...animateClearParts(container),
+    ...animateClearChange(
+      container.querySelector("[data-clear-wall]"),
+      { borderColor: "var(--play-line-color)" },
+      { borderColor: "transparent" },
+    ),
+  ];
+}
 
 /** `ShuttleParkingStuckNotice` の1行と、駐車場との間。 */
 const LOT_NOTICE_SPACE = "2.5rem";
@@ -80,34 +94,34 @@ export function ShuttleParkingScene({
   onClearAnimationComplete = ignoreClearAnimationComplete,
   layout = "fill",
 }: ShuttleParkingSceneProps) {
-  const lotRef = useRef<HTMLDivElement>(null);
   // 知らせは保存されるので、開き直したときに、前の知らせをもう一度出さない。
   const openedOperationIdRef = useRef(operation?.id ?? null);
-  // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを動きの時刻どおりに進める。
-  const { frame, departure, motions } =
-    useShuttleParkingExitPlayback(operation);
-  const boardingMotion = motions.find(
-    ({ motion }) => motion.type === "boarding",
-  )?.motion;
-  useShuttleParkingClearAnimation(
-    lotRef,
-    clearing,
-    frame === null,
-    onClearAnimationComplete,
+  // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを時刻どおりに替える。
+  const playbackFrame = useShuttleParkingExitPlayback(
+    operation,
+    problem.bayCount,
   );
+  const frame = cleared ? null : playbackFrame;
+  const showsClearChange = clearing && frame === null;
+
+  const exitedCarId =
+    operation?.type === "exited" &&
+    operation.id !== openedOperationIdRef.current
+      ? operation.carId
+      : null;
 
   const playScene = getPlaySceneAttributes(shuttleParkingGroundDesign);
   const notice = layout === "fill" && frame === null ? lotNotice : null;
 
   const lot = (
-    <div ref={lotRef} className="relative z-1">
+    <div className="relative z-1">
       <ShuttleParkingLot
         lot={problem.lot}
         passengers={problem.passengers}
         parkedCarIds={state.parkedCarIds}
         operation={operation}
+        vacatedCarId={exitedCarId}
         interactionDisabled={interactionDisabled}
-        cleared={cleared}
         renderCarOverlay={renderCarOverlay}
         onExitCar={onExitCar}
       />
@@ -118,8 +132,8 @@ export function ShuttleParkingScene({
     <ShuttleParkingBays
       cars={problem.lot.cars}
       bayCount={problem.bayCount}
-      waitingCars={frame?.waitingCars ?? state.waitingCars}
-      departure={departure}
+      waitingCars={(frame ?? state).waitingCars}
+      arrivedCarId={exitedCarId}
       deadEndNotice={
         operation?.type === "blocked" &&
         operation.reason === "dead-end" &&
@@ -133,7 +147,6 @@ export function ShuttleParkingScene({
 
   const scene = (
     <div
-      data-scene=""
       {...(layout === "figure" && playScene)}
       className={cn(
         "relative isolate flex flex-col",
@@ -154,11 +167,7 @@ export function ShuttleParkingScene({
     >
       <ShuttleParkingQueue
         passengers={problem.passengers}
-        boardedCount={
-          boardingMotion?.type === "boarding"
-            ? boardingMotion.passengerIndex + 1
-            : (frame?.boardedCount ?? state.boardedCount)
-        }
+        boardedCount={(frame ?? state).boardedCount}
         layout={layout}
       />
       {layout === "tutorial" ? (
@@ -186,22 +195,23 @@ export function ShuttleParkingScene({
           </div>
         </>
       )}
-      {motions.map(({ key, ...playing }) => (
-        <ShuttleParkingTraffic
-          key={key}
-          lot={problem.lot}
-          passengers={problem.passengers}
-          {...playing}
-        />
-      ))}
     </div>
   );
 
-  return layout === "fill" ? (
-    <div className="flex min-h-0 flex-1 justify-center [container-type:size]">
-      {scene}
-    </div>
-  ) : (
-    scene
+  return (
+    <BoardClearAnimation
+      active={showsClearChange}
+      cleared={showsClearChange || cleared}
+      animate={animateShuttleParkingClear}
+      onComplete={onClearAnimationComplete}
+    >
+      {layout === "fill" ? (
+        <div className="flex min-h-0 flex-1 justify-center [container-type:size]">
+          {scene}
+        </div>
+      ) : (
+        scene
+      )}
+    </BoardClearAnimation>
   );
 }

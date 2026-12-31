@@ -6,7 +6,6 @@ import {
   type ShuttleParkingCarId,
   type ShuttleParkingColor,
   type ShuttleParkingLot,
-  type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 
 export type ShuttleParkingPuzzle = {
@@ -47,7 +46,6 @@ export type ShuttleParkingExit =
   | ({ outcome: "blocked" } & ShuttleParkingExitBlock)
   | {
       outcome: "exited";
-      side: ShuttleParkingSide;
       state: ShuttleParkingState;
       events: readonly ShuttleParkingBoardingEvent[];
     };
@@ -81,15 +79,12 @@ function mapParkedCells(
   return cells;
 }
 
-type ExitRoute =
-  | { side: ShuttleParkingSide }
-  | { side: null; blockerIds: readonly ShuttleParkingCarId[] };
-
-function findExitRoute(
+/** 空の並びなら、出られる。 */
+function listExitBlockerIds(
   lot: ShuttleParkingLot,
   parkedCells: ReadonlyMap<string, ShuttleParkingCarId>,
   carId: ShuttleParkingCarId,
-): ExitRoute {
+): readonly ShuttleParkingCarId[] {
   const car = lot.cars[carId]!;
   const blockerIds = new Set<ShuttleParkingCarId>();
   for (const side of listShuttleParkingCarExitSides(lot, car)) {
@@ -97,11 +92,11 @@ function findExitRoute(
       .map(({ row, column }) => parkedCells.get(cellKey(row, column)))
       .filter((blocker) => blocker !== undefined);
     if (blockers.length === 0) {
-      return { side };
+      return [];
     }
     for (const blocker of blockers) blockerIds.add(blocker);
   }
-  return { side: null, blockerIds: [...blockerIds].sort((a, b) => a - b) };
+  return [...blockerIds].sort((a, b) => a - b);
 }
 
 function boardPassengers(
@@ -154,17 +149,13 @@ export function exitShuttleParkingCar(
     return { outcome: "blocked", reason: "bays-full" };
   }
 
-  const route = findExitRoute(
+  const blockerIds = listExitBlockerIds(
     puzzle.lot,
     mapParkedCells(puzzle.lot, state.parkedCarIds),
     carId,
   );
-  if (route.side === null) {
-    return {
-      outcome: "blocked",
-      reason: "path-blocked",
-      blockerIds: route.blockerIds,
-    };
+  if (blockerIds.length > 0) {
+    return { outcome: "blocked", reason: "path-blocked", blockerIds };
   }
 
   const boarding = boardPassengers(
@@ -174,7 +165,6 @@ export function exitShuttleParkingCar(
   );
   return {
     outcome: "exited",
-    side: route.side,
     state: {
       parkedCarIds: state.parkedCarIds.filter((parked) => parked !== carId),
       waitingCars: boarding.waitingCars,
@@ -192,7 +182,7 @@ export function listShuttleParkingExitableCarIds(
 
   const parkedCells = mapParkedCells(puzzle.lot, state.parkedCarIds);
   return state.parkedCarIds.filter(
-    (carId) => findExitRoute(puzzle.lot, parkedCells, carId).side !== null,
+    (carId) => listExitBlockerIds(puzzle.lot, parkedCells, carId).length === 0,
   );
 }
 

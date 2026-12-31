@@ -5,21 +5,18 @@ export const CROWD_PERSON_HEIGHT = 0.8;
 const CROWD_CELL_WIDTH = 0.68;
 /** 少ない人数でも、1人が駐車場の高さのこの割合より大きくならないようにする。 */
 const MIN_SIDE = 4.2;
-/** 端の人が跳ねても駐車場から出ない余白。 */
+/** 端の人と、駐車場の縁との間。 */
 const CROWD_MARGIN = 0.3;
 
 export type CrowdPlace = {
   /** 1人分の場所の、中央と足元。 */
   x: number;
   feetY: number;
-  /** 左下の角から現れる順番。 */
-  step: number;
 };
 
 export type CrowdLayout = {
   /** 1人分の場所の高さを1とした、駐車場の一辺。 */
   side: number;
-  stepCount: number;
   places: readonly CrowdPlace[];
 };
 
@@ -40,14 +37,9 @@ export function layOutCrowd(count: number): CrowdLayout {
     return Array.from({ length }, (_, column) => ({
       x: side / 2 + (column - (length - 1) / 2) * CROWD_CELL_WIDTH,
       feetY: (side - rowCount) / 2 + row + (1 + CROWD_PERSON_HEIGHT) / 2,
-      step: rowCount - 1 - row + column,
     }));
   }).flat();
-  return {
-    side,
-    stepCount: Math.max(0, ...places.map(({ step }) => step + 1)),
-    places,
-  };
+  return { side, places };
 }
 
 /** `CROWD_PERSON_HEIGHT` の高さで描くときの、人の寸法に掛ける倍率。 */
