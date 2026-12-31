@@ -36,6 +36,8 @@ type LightsOffBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを盤に掛けるか。覆いから抜くマスは `cellOverlays` で渡す。 */
   spotlighting?: boolean;
+  /** 解き終えた姿で見せるか。 */
+  completed?: boolean;
   onPressCell: (cellIndex: number) => void;
 };
 
@@ -57,6 +59,7 @@ export function LightsOffBoard({
   operation = null,
   cellOverlays,
   spotlighting = false,
+  completed = false,
   onPressCell,
 }: LightsOffBoardProps) {
   const { size } = board;
@@ -169,7 +172,11 @@ export function LightsOffBoard({
           playPartStyles.boardEdge,
         )}
       >
-        <path d={createGridPath(size)} className={playPartStyles.rule} />
+        <path
+          d={createGridPath(size)}
+          data-clear="vanish"
+          className={cn(playPartStyles.rule, completed && "opacity-0")}
+        />
       </svg>
     </div>
   );

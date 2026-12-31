@@ -63,6 +63,7 @@ export function HowToPlayFigure({
           lights={figure.lights}
           interactionDisabled={onPressCell === undefined}
           operation={operation}
+          completed={size === "goal" && !figure.lights.includes(true)}
           cellOverlays={
             hintCellIndex === null
               ? undefined

@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { LightsOffDifficulty } from "@/games/lights-off/difficulty";
 import type {
@@ -8,7 +9,6 @@ import type {
   LightsOffBoard as LightsOffBoardShape,
   LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
-import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import { lightsOffGameIdentity } from "@/games/lights-off/ui/lights-off-game-identity";
 import { LightsOffResultScreen } from "@/games/lights-off/ui/result/LightsOffResultScreen";
@@ -57,6 +57,7 @@ export function LightsOffPlay({
       progress={progress}
       result={result}
       game={lightsOffGameIdentity}
+      onSkipClear={onClearAnimationComplete}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
       onRestart={onRestart}
@@ -82,10 +83,8 @@ export function LightsOffPlay({
       <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
         <div className="flex size-full items-center justify-center [container-type:size]">
           <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
-            <LightsOffClearAnimation
+            <BoardClearAnimation
               active={progress === "clearing"}
-              size={board.size}
-              lastPressedCellIndex={operation?.cellIndex ?? null}
               onComplete={onClearAnimationComplete}
             >
               <LightsOffBoard
@@ -93,9 +92,10 @@ export function LightsOffPlay({
                 lights={lights}
                 interactionDisabled={progress !== "playing"}
                 operation={operation}
+                completed={progress !== "playing"}
                 onPressCell={onPressCell}
               />
-            </LightsOffClearAnimation>
+            </BoardClearAnimation>
           </div>
         </div>
       </main>

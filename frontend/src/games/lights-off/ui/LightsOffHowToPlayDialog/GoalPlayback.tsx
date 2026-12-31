@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
-import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
 import {
   goalFigure,
   goalPressedCells,
@@ -71,18 +70,13 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div role="img" aria-label="ゴールの盤面">
-          <LightsOffClearAnimation
-            active={clearing}
-            size={goalFigure.board.size}
-            lastPressedCellIndex={operation?.cellIndex ?? null}
-            onComplete={finishClearing}
-          >
+          <BoardClearAnimation active={clearing} onComplete={finishClearing}>
             <HowToPlayFigure
               figure={goalFigures[pressCount] ?? goalFigure}
               size="goal"
               operation={operation}
             />
-          </LightsOffClearAnimation>
+          </BoardClearAnimation>
         </div>
       }
       skippable={!settled}

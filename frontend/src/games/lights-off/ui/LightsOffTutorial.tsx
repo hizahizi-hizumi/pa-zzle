@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -28,7 +28,6 @@ import {
   lightsOffTutorialBoard,
   listLightsOffTutorialStepCells,
 } from "@/games/lights-off/tutorial/tutorial";
-import { LightsOffClearAnimation } from "@/games/lights-off/ui/board/clear/LightsOffClearAnimation";
 import { LightsOffBoard } from "@/games/lights-off/ui/board/LightsOffBoard";
 import { LightsOffHowToPlayDialog } from "@/games/lights-off/ui/LightsOffHowToPlayDialog";
 import { lightsOffGameIdentity } from "@/games/lights-off/ui/lights-off-game-identity";
@@ -310,10 +309,8 @@ export function LightsOffTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
-        <LightsOffClearAnimation
+        <BoardClearAnimation
           active={progress.phase === "solved"}
-          size={lightsOffTutorialBoard.size}
-          lastPressedCellIndex={operation?.cellIndex ?? null}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -331,11 +328,16 @@ export function LightsOffTutorial({
                 operation={showsGoal ? null : operation}
                 cellOverlays={showsGoal ? undefined : createCellOverlays(cues)}
                 spotlighting={spotlighting && !showsGoal}
+                completed={
+                  showsGoal ||
+                  progress.phase === "solved" ||
+                  progress.phase === "completed"
+                }
                 onPressCell={handlePressCell}
               />
             )}
           </TutorialCrossFadeIntroScene>
-        </LightsOffClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -364,6 +366,7 @@ export function LightsOffTutorial({
       progressStepCount={LIGHTS_OFF_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
