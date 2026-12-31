@@ -69,19 +69,19 @@ const solvingSteps = solution.map(
 describe("inputSkyscrapersSessionHeight", () => {
   const selected = selectSkyscrapersSessionCell(initial, 4);
 
-  const built = { cellIndex: 4, type: "built", buildingHeight: 2 };
-  const demolished = { cellIndex: 4, type: "demolished", buildingHeight: 2 };
+  const built = { type: "built", buildingHeight: 2 };
+  const demolished = { type: "demolished", buildingHeight: 2 };
   const changeCases = [
     ["空き地に建てる", selected, "building", 2, built],
     ["別の高さに変える", perform(initial, [[4, 1]]), "building", 2, built],
     ["同じ高さで消す", perform(initial, [[4, 2]]), "building", 2, demolished],
-    ["メモを書く", selected, "memo", 2, { cellIndex: 4, type: "memo-written" }],
+    ["メモを書く", selected, "memo", 2, { type: "memo-written" }],
     [
       "メモを消す",
       perform(initial, [[4, 2]], "memo"),
       "memo",
       2,
-      { cellIndex: 4, type: "memo-erased" },
+      { type: "memo-erased" },
     ],
     ["マスを選んでいない", initial, "building", 2, null],
     ["ビルのあるマスのメモ", perform(initial, [[4, 2]]), "memo", 1, null],

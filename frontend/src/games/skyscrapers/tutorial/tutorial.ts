@@ -61,8 +61,6 @@ export type SkyscrapersTutorialStep =
     );
 
 export type SkyscrapersTutorialMove = {
-  /** 外の数字を押したときは `null`。 */
-  cellIndex: number | null;
   /** 次の手順の数字を光らせる前の、押した直後の見る所。 */
   viewpoint: SkyscrapersViewpoint | null;
 };
@@ -393,7 +391,7 @@ function pressClue(
     isSameSkyscrapersViewpoint(step.viewpoint, pressed)
     ? enterNextStep(step, {
         ...state,
-        lastMove: { cellIndex: null, viewpoint: pressed },
+        lastMove: { viewpoint: pressed },
       })
     : { state, outcome: "ignored" };
 }
@@ -423,7 +421,7 @@ function inputHeight(
     city,
     viewpoint,
     selectedCellIndex: choosesLotAgain ? null : cellIndex,
-    lastMove: { cellIndex, viewpoint },
+    lastMove: { viewpoint },
   };
   if (isSkyscrapersSolved(board, heights)) {
     return {

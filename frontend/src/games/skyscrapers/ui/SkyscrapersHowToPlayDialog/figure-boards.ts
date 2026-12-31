@@ -1,16 +1,9 @@
-import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
 import {
   createEmptySkyscrapersCity,
-  isSameSkyscrapersViewpoint,
   parseSkyscrapersBoard,
   type SkyscrapersHeights,
-  type SkyscrapersSide,
-  type SkyscrapersViewpoint,
 } from "@/games/skyscrapers/puzzle/board";
-import {
-  createSkyscrapersCityView,
-  type SkyscrapersCityView,
-} from "@/games/skyscrapers/session/city-view";
+import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import {
   inputSkyscrapersSessionHeight,
   type SkyscrapersSession,
@@ -41,88 +34,14 @@ const goalSolution: SkyscrapersHeights = [
   3, 1, 4, 2, 4, 2, 1, 3, 1, 3, 2, 4, 2, 4, 3, 1,
 ];
 
-/** 1つの外の数字を見ながら続けて建てるマス。どの1棟も、見ている数字と、それまでに建てたビルとの重なりだけで決まる。 */
-const goalReadings: readonly {
-  side: SkyscrapersSide;
-  index: number;
-  cellIndices: readonly number[];
-}[] = [
-  { side: "top", index: 1, cellIndices: [1, 5, 9, 13] },
-  { side: "top", index: 3, cellIndices: [3, 7, 11, 15] },
-  { side: "left", index: 0, cellIndices: [0, 2] },
-  { side: "right", index: 1, cellIndices: [6, 4] },
-  { side: "left", index: 2, cellIndices: [8, 10] },
-  { side: "right", index: 3, cellIndices: [14, 12] },
-];
+const goalStart = createEmptySkyscrapersCity(goalBoard.size);
 
-type SkyscrapersGoalStep = {
-  cellIndex: number;
-  viewpoint: SkyscrapersViewpoint;
-};
+export const goalStartCity = createSkyscrapersCityView(goalBoard, goalStart);
 
-export const goalSteps: readonly SkyscrapersGoalStep[] = goalReadings.flatMap(
-  ({ side, index, cellIndices }) =>
-    cellIndices.map((cellIndex) => ({ cellIndex, viewpoint: { side, index } })),
-);
-
-export const GOAL_CITY_SIZE = goalBoard.size;
-export const GOAL_BUILDING_COUNT = goalSteps.length;
-
-/** ゴールの再生の1コマ。`viewpoint` の外の数字から見えるビルを光らせる。 */
-export type SkyscrapersGoalFrame = {
-  kind: "start" | "read" | "build" | "end";
-  builtCount: number;
-  viewpoint: SkyscrapersViewpoint | null;
-};
-
-/** 次に見る外の数字を先に光らせてから、その数字で決まるビルを建てる。 */
-export const goalFrames: readonly SkyscrapersGoalFrame[] = [
-  { kind: "start", builtCount: 0, viewpoint: null },
-  ...goalSteps.flatMap(({ viewpoint }, order): SkyscrapersGoalFrame[] => {
-    const build: SkyscrapersGoalFrame = {
-      kind: "build",
-      builtCount: order + 1,
-      viewpoint,
-    };
-    return isSameSkyscrapersViewpoint(
-      goalSteps[order - 1]?.viewpoint ?? null,
-      viewpoint,
-    )
-      ? [build]
-      : [{ kind: "read", builtCount: order, viewpoint }, build];
-  }),
-  { kind: "end", builtCount: GOAL_BUILDING_COUNT, viewpoint: null },
-];
-
-export function createGoalCityView({
-  builtCount,
-  viewpoint,
-}: SkyscrapersGoalFrame): SkyscrapersCityView {
-  const built = new Set(
-    goalSteps.slice(0, builtCount).map(({ cellIndex }) => cellIndex),
-  );
-  return createSkyscrapersCityView(
-    goalBoard,
-    {
-      ...createEmptySkyscrapersCity(goalBoard.size),
-      heights: goalSolution.map((height, cellIndex) =>
-        built.has(cellIndex) ? height : null,
-      ),
-    },
-    viewpoint,
-  );
-}
-
-export function createGoalOperation({
-  builtCount,
-}: SkyscrapersGoalFrame): SkyscrapersOperation | null {
-  const cellIndex = goalSteps[builtCount - 1]?.cellIndex;
-  const buildingHeight =
-    cellIndex === undefined ? null : (goalSolution[cellIndex] ?? null);
-  return cellIndex === undefined || buildingHeight === null
-    ? null
-    : { id: builtCount, type: "built", cellIndex, buildingHeight };
-}
+export const goalCity = createSkyscrapersCityView(goalBoard, {
+  ...goalStart,
+  heights: goalSolution,
+});
 
 export type SkyscrapersHowToPlayExample = {
   cities: readonly SkyscrapersExampleCity[];

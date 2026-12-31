@@ -1,15 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
-import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
-import {
-  getClearFinishOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import { useSkyscrapersSoundEffects } from "@/games/skyscrapers/ui/use-skyscrapers-sound-effects";
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -39,7 +36,7 @@ function createOperation(
   type: "built" | "demolished",
   buildingHeight: number,
 ): SkyscrapersOperation {
-  return { id, type, cellIndex: 0, buildingHeight };
+  return { id, type, buildingHeight };
 }
 
 describe("useSkyscrapersSoundEffects", () => {
@@ -64,23 +61,22 @@ describe("useSkyscrapersSoundEffects", () => {
     });
 
     const operationCases = [
-      ["built", BUILDING_LANDING_MS, createOperation(1, "built", 4)],
-      ["demolished", 0, createOperation(1, "demolished", 4)],
-      ["memo-written", 0, { id: 1, type: "memo-written", cellIndex: 0 }],
-      ["memo-erased", 0, { id: 1, type: "memo-erased", cellIndex: 0 }],
+      ["built", createOperation(1, "built", 4)],
+      ["demolished", createOperation(1, "demolished", 4)],
+      ["memo-written", { id: 1, type: "memo-written" }],
+      ["memo-erased", { id: 1, type: "memo-erased" }],
     ] as const satisfies readonly (readonly [
       SkyscrapersOperation["type"],
-      number,
       SkyscrapersOperation,
     ])[];
 
     test.each(operationCases)(
-      "%s の知らせで同じ名前の音を鳴らし、%s ms だけ遅らせること",
-      (name, delayMs, operation) => {
+      "%s の知らせで同じ名前の音をすぐに鳴らすこと",
+      (name, operation) => {
         rerender({ operation, progress: "playing" });
         const played = listPlayedSounds();
 
-        expect(played).toMatchObject([{ name, delayMs }]);
+        expect(played).toMatchObject([{ name, delayMs: 0 }]);
       },
     );
 
@@ -107,19 +103,12 @@ describe("useSkyscrapersSoundEffects", () => {
       expect(played).toEqual([]);
     });
 
-    test("クリアすると、低いビルから順に明るくするのに合わせた音と、全部明るくなった後の和音を鳴らすこと", () => {
+    test("クリアすると、盤が変わり始めるのに合わせて、和音を1回鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const played = listPlayedSounds();
 
-      expect(played.map(({ name }) => name)).toEqual([
-        ...Array.from({ length: size }, () => "cleared-floor"),
-        "cleared-finish",
-      ]);
-      expect(played.map(({ delayMs }) => delayMs)).toEqual([
-        ...Array.from({ length: size }, (_, step) =>
-          getClearStepOffsetMs(step),
-        ),
-        getClearFinishOffsetMs(size),
+      expect(played).toMatchObject([
+        { name: "cleared-finish", delayMs: CLEAR_LEAD_MS },
       ]);
     });
   });
@@ -127,16 +116,6 @@ describe("useSkyscrapersSoundEffects", () => {
   describe("動きを減らす設定の場合", () => {
     beforeEach(() => {
       renderSoundEffects(true);
-    });
-
-    test("建てる音をすぐに鳴らすこと", () => {
-      rerender({
-        operation: createOperation(1, "built", 4),
-        progress: "playing",
-      });
-      const played = listPlayedSounds();
-
-      expect(played).toMatchObject([{ name: "built", delayMs: 0 }]);
     });
 
     test("クリアすると、和音だけをすぐに鳴らすこと", () => {

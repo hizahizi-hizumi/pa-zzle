@@ -1,7 +1,7 @@
 // ビルディングパズルの効果音（frontend/src/games/skyscrapers/assets/sounds/*.flac）を書き出す。
 //
-// 素材は、積み重ねる木のブロックと、字を書く鉛筆。クリアは、ビルの壁が階ごとに明るくなるときの響きを、
-// 同じ木の板を叩いた鳴りに薄い光の倍音を重ねて作る。録音は使わず、音の定義を Chromium の OfflineAudioContext で描き、
+// 素材は、積み重ねる木のブロックと、字を書く鉛筆。クリアは、
+// 木の板を叩いた鳴りに薄い倍音を重ねた和音にする。録音は使わず、音の定義を Chromium の OfflineAudioContext で描き、
 // 50ms 窓の最大 RMS をそろえてから ffmpeg で FLAC にする。
 //
 //   bun scripts/assets/skyscrapers_sounds.ts [--output <書き出し先>]
@@ -67,8 +67,7 @@ const G5 = 783.99;
  * - `built`: 木のブロックを台に置く「とん」。角の当たり（中域の雑音）、塊の鳴り、台が受ける低い鳴り。
  * - `demolished`: つまみ上げる音。縁がこすれる柔らかい立ち上がりと塊の短い鳴りだけで、台の低い鳴りは無い。
  * - `memo-written`: 鉛筆の2画。`memo-erased`: 消しゴムの1こすり。
- * - `cleared-floor`: 1つの階の壁が明るくなるときの音。階の高さに応じて再生の速さを変えて鳴らす。
- * - `cleared-finish`: すべてのビルの屋上が明るくなるときの音。C の長三和音。
+ * - `cleared-finish`: C の長三和音。
  */
 const soundDefinitions: readonly SoundDefinition[] = [
   {
@@ -185,14 +184,6 @@ const soundDefinitions: readonly SoundDefinition[] = [
     rms50Db: -44.5,
     floorDb: -32,
     fadeMs: 12,
-  },
-  {
-    name: "cleared-floor",
-    lengthMs: 260,
-    layers: lightStrike(C5, 0, { gainDb: 0, decayMs: 62, seed: 51 }),
-    rms50Db: -35.5,
-    floorDb: -38,
-    fadeMs: 45,
   },
   {
     name: "cleared-finish",

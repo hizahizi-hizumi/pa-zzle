@@ -88,14 +88,13 @@ export function ClueSign({ side, clue, state, viewed }: ClueSignProps) {
     <svg
       aria-hidden="true"
       data-clue-sign={state}
-      data-viewed={viewed || undefined}
       viewBox="0 0 26 26"
       className="block size-(--city-clue-sign) overflow-visible"
     >
       {state === "matched" && !viewed ? (
         <>
           {label}
-          {/* 合った瞬間に、見えるビルを明るくする向きを示す札。動きのためだけに置き、動いていない間は見せない。 */}
+          {/* 合った瞬間に、見えるビルを明るくする向きを示す札。明るくしている間だけ見せる。 */}
           <g data-sign-lit="" opacity={0}>
             {renderFace(playPartStyles.touch)}
             {renderLabel(playPartStyles.given)}

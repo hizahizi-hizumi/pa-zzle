@@ -99,22 +99,13 @@ describe("listVisibleBuildings", () => {
     },
   );
   const cases = [
-    [
-      "left",
-      [
-        { cellIndex: 0, distance: 0 },
-        { cellIndex: 2, distance: 2 },
-      ],
-    ],
-    ["right", [{ cellIndex: 2, distance: 0 }]],
+    ["left", [0, 2]],
+    ["right", [2]],
   ] as const;
 
-  test.each(cases)(
-    "%s から見えるビルを、数字からのマスの数と一緒に手前から返すこと",
-    (side, expected) => {
-      const buildings = listVisibleBuildings(view, { side, index: 0 });
+  test.each(cases)("%s から見えるビルを手前から返すこと", (side, expected) => {
+    const buildings = listVisibleBuildings(view, { side, index: 0 });
 
-      expect(buildings).toEqual(expected);
-    },
-  );
+    expect(buildings).toEqual(expected);
+  });
 });

@@ -251,10 +251,9 @@ function changeCity(
 }
 
 /** `buildingHeight` は、建てたビルか消したビルの高さ。 */
-export type SkyscrapersLotChange = { cellIndex: number } & (
+export type SkyscrapersLotChange =
   | { type: "built" | "demolished"; buildingHeight: number }
-  | { type: "memo-written" | "memo-erased" }
-);
+  | { type: "memo-written" | "memo-erased" };
 
 export type SkyscrapersSessionInput = {
   session: SkyscrapersSession;
@@ -270,15 +269,14 @@ export function describeSkyscrapersLotChange(
   const heightBefore = before.heights[cellIndex] ?? null;
   const heightAfter = after.heights[cellIndex] ?? null;
   if (heightAfter !== null && heightAfter !== heightBefore) {
-    return { cellIndex, type: "built", buildingHeight: heightAfter };
+    return { type: "built", buildingHeight: heightAfter };
   }
   if (heightBefore !== null && heightAfter === null) {
-    return { cellIndex, type: "demolished", buildingHeight: heightBefore };
+    return { type: "demolished", buildingHeight: heightBefore };
   }
   const memoCountBefore = before.memos[cellIndex]?.length ?? 0;
   const memoCountAfter = after.memos[cellIndex]?.length ?? 0;
   return {
-    cellIndex,
     type: memoCountAfter > memoCountBefore ? "memo-written" : "memo-erased",
   };
 }

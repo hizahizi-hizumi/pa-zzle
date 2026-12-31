@@ -2,7 +2,6 @@ import {
   type CSSProperties,
   type ReactNode,
   type RefObject,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -17,12 +16,10 @@ import {
 } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import { getSkyscrapersLotAccessibleName } from "@/games/skyscrapers/ui/board/accessible-names";
-import { animateSkyscrapersOperation } from "@/games/skyscrapers/ui/board/building-animation";
 import { moveSkyscrapersCellByKey } from "@/games/skyscrapers/ui/board/keyboard-input";
 import { CityScene } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/CityScene";
 import { ClueButton } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/ClueButton";
 import { useMatchedLight } from "@/games/skyscrapers/ui/board/SkyscrapersBoard/use-matched-light";
-import { animateSightline } from "@/games/skyscrapers/ui/board/sightline-animation";
 import { cityColorStyle } from "@/games/skyscrapers/ui/city-colors";
 import { useAreaKeyDown } from "@/games/skyscrapers/ui/use-area-key-down";
 
@@ -89,13 +86,6 @@ function isAlongRow({ side }: SkyscrapersViewpoint): boolean {
   return side === "left" || side === "right";
 }
 
-function getSightlineLotCount(
-  { rowCount, columnCount }: SkyscrapersShownRange,
-  viewpoint: SkyscrapersViewpoint,
-): number {
-  return isAlongRow(viewpoint) ? columnCount : rowCount;
-}
-
 function getClueArea(
   { rowCount, columnCount }: SkyscrapersShownRange,
   { side, index }: SkyscrapersViewpoint,
@@ -131,8 +121,6 @@ export function SkyscrapersBoard({
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const [focusedCellIndex, setFocusedCellIndex] = useState<number | null>(null);
   const { getTapHandlers } = useTouchTap();
-  // 読み込み直した直後に復元した操作では、建てる動きを流さない。
-  const animatedOperationIdRef = useRef(operation?.id ?? null);
   const { size } = city;
   const range = shownRange ?? { rowCount: size, columnCount: size };
   const { rowCount, columnCount } = range;
@@ -156,38 +144,7 @@ export function SkyscrapersBoard({
   const endBand = hasEndBand ? "var(--city-clue-band)" : "0px";
   const currentCellIndex = focusedCellIndex ?? selectedCellIndex;
 
-  useLayoutEffect(() => {
-    if (!operation || animatedOperationIdRef.current === operation.id) {
-      return;
-    }
-    animatedOperationIdRef.current = operation.id;
-    if (boardRef.current) {
-      animateSkyscrapersOperation(boardRef.current, size, {
-        ...operation,
-        cellIndex: toShownIndex(size, columnCount, operation.cellIndex),
-      });
-    }
-  }, [operation, size, columnCount]);
-
   const viewpoint = clues.find(({ viewed }) => viewed)?.viewpoint ?? null;
-  const viewpointKey =
-    viewpoint === null ? null : getSkyscrapersViewpointKey(viewpoint);
-
-  const litViewpointKeyRef = useRef(viewpointKey);
-
-  useLayoutEffect(() => {
-    if (litViewpointKeyRef.current === viewpointKey) {
-      return;
-    }
-    litViewpointKeyRef.current = viewpointKey;
-    if (boardRef.current && viewpoint !== null) {
-      animateSightline(boardRef.current, {
-        side: viewpoint.side,
-        lotCount: getSightlineLotCount({ rowCount, columnCount }, viewpoint),
-        startMs: 0,
-      });
-    }
-  }, [viewpointKey, viewpoint, rowCount, columnCount]);
 
   useMatchedLight({
     boardRef,
@@ -195,7 +152,6 @@ export function SkyscrapersBoard({
     city,
     operation,
     viewpoint,
-    getSightlineLotCount: (from) => getSightlineLotCount(range, from),
     toShownIndex: (cellIndex) => toShownIndex(size, columnCount, cellIndex),
   });
 
@@ -279,18 +235,6 @@ export function SkyscrapersBoard({
                       toShownIndex(size, columnCount, cellIndex),
                     )
             }
-            demolished={
-              operation?.type === "demolished"
-                ? {
-                    cellIndex: toShownIndex(
-                      size,
-                      columnCount,
-                      operation.cellIndex,
-                    ),
-                    height: operation.buildingHeight,
-                  }
-                : null
-            }
             completed={completed}
           />
           {lots.map(function renderLotButton(lot, shownIndex) {
@@ -330,7 +274,8 @@ export function SkyscrapersBoard({
           <div
             key={getSkyscrapersViewpointKey(clue.viewpoint)}
             data-clue={getSkyscrapersViewpointKey(clue.viewpoint)}
-            className="relative"
+            data-clear="vanish"
+            className="relative group-data-cleared/clear:opacity-0"
             style={getClueArea(range, clue.viewpoint)}
           >
             <ClueButton

@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
@@ -15,7 +16,6 @@ import type {
 import type { SkyscrapersViewpoint } from "@/games/skyscrapers/puzzle/board";
 import type { SkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
 import type { SkyscrapersInputMode } from "@/games/skyscrapers/session/session";
-import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import type { SkyscrapersKeyCommand } from "@/games/skyscrapers/ui/board/keyboard-input";
 import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 import { SkyscrapersResultScreen } from "@/games/skyscrapers/ui/result/SkyscrapersResultScreen";
@@ -106,6 +106,7 @@ export function SkyscrapersPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={skyscrapersGameIdentity}
       metrics={[
         {
@@ -137,14 +138,14 @@ export function SkyscrapersPlay({
       )}
     >
       <div className="mx-auto flex min-h-0 w-full max-w-172 flex-1 flex-col px-2 pb-1 max-sm:-mt-5 max-sm:pb-play-controls lg:landscape:max-w-none lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-8 lg:landscape:px-8 lg:landscape:pb-6">
-        {/* 高さが足りないときは、盤面より先に、盤面の上と下の間を縮める。 */}
-        <div className="shrink-9999 basis-6 max-sm:basis-3.5 lg:landscape:hidden" />
-        <main className="aspect-square min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
-          <SkyscrapersClearAnimation
-            active={progress === "clearing"}
-            citySize={city.size}
-            onComplete={onClearAnimationComplete}
-          >
+        <BoardClearAnimation
+          active={progress === "clearing"}
+          cleared={!playing}
+          onComplete={onClearAnimationComplete}
+        >
+          {/* 高さが足りないときは、盤面より先に、盤面の上と下の間を縮める。 */}
+          <div className="shrink-9999 basis-6 max-sm:basis-3.5 lg:landscape:hidden" />
+          <main className="aspect-square min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
             <SkyscrapersBoard
               city={city}
               selectedCellIndex={selectedCellIndex}
@@ -155,32 +156,36 @@ export function SkyscrapersPlay({
               onSelectCell={onSelectCell}
               onViewFrom={onViewFrom}
             />
-          </SkyscrapersClearAnimation>
-        </main>
-        {/* 下の外の数字を押そうとして、高さを押してしまわないよう離す。 */}
-        <div className="min-h-3.5 shrink-9999 basis-8 max-sm:basis-3.5 lg:landscape:hidden" />
-        <footer className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-play-groups px-7 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0">
-          <SkyscrapersHeightPad
-            size={city.size}
-            selectedLot={
-              selectedCellIndex === null
-                ? null
-                : (city.lots[selectedCellIndex] ?? null)
-            }
-            inputMode={inputMode}
-            disabled={!canInputHeight}
-            besideBoardOnWideScreen
-            onInputHeight={onInputHeight}
-          />
-          <div className="flex h-12 items-center justify-between">
-            <UndoButton disabled={!canUndo} onUndo={onUndo} />
-            <MemoButton
-              active={inputMode === "memo"}
-              disabled={!playing}
-              onToggle={onToggleMemoInput}
+          </main>
+          {/* 下の外の数字を押そうとして、高さを押してしまわないよう離す。 */}
+          <div className="min-h-3.5 shrink-9999 basis-8 max-sm:basis-3.5 lg:landscape:hidden" />
+          <footer
+            data-clear="vanish"
+            inert={!playing}
+            className="mx-auto flex w-full max-w-164 shrink-0 flex-col gap-play-groups px-7 group-data-cleared/clear:opacity-0 lg:landscape:mx-0 lg:landscape:w-44 lg:landscape:px-0"
+          >
+            <SkyscrapersHeightPad
+              size={city.size}
+              selectedLot={
+                selectedCellIndex === null
+                  ? null
+                  : (city.lots[selectedCellIndex] ?? null)
+              }
+              inputMode={inputMode}
+              // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+              disabled={playing && !canInputHeight}
+              besideBoardOnWideScreen
+              onInputHeight={onInputHeight}
             />
-          </div>
-        </footer>
+            <div className="flex h-12 items-center justify-between">
+              <UndoButton disabled={playing && !canUndo} onUndo={onUndo} />
+              <MemoButton
+                active={inputMode === "memo"}
+                onToggle={onToggleMemoInput}
+              />
+            </div>
+          </footer>
+        </BoardClearAnimation>
       </div>
     </GamePlayFrame>
   );

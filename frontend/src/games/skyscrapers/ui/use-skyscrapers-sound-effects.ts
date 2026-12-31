@@ -1,4 +1,5 @@
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -6,17 +7,11 @@ import {
 } from "@/games/play-sound-effects";
 import builtSoundUrl from "@/games/skyscrapers/assets/sounds/built.flac";
 import clearedFinishSoundUrl from "@/games/skyscrapers/assets/sounds/cleared-finish.flac";
-import clearedStepSoundUrl from "@/games/skyscrapers/assets/sounds/cleared-floor.flac";
 import demolishedSoundUrl from "@/games/skyscrapers/assets/sounds/demolished.flac";
 import memoErasedSoundUrl from "@/games/skyscrapers/assets/sounds/memo-erased.flac";
 import memoWrittenSoundUrl from "@/games/skyscrapers/assets/sounds/memo-written.flac";
 import type { SkyscrapersOperation } from "@/games/skyscrapers/play/use-skyscrapers-play";
-import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
 import { getBuildingTallness } from "@/games/skyscrapers/ui/board/building-geometry";
-import {
-  getClearFinishOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import {
   defineSoundEffect,
   playSound,
@@ -24,7 +19,6 @@ import {
   type SoundEffect,
   type SoundVariation,
 } from "@/lib/audio/sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
 
 const operationSounds = {
   built: defineSoundEffect(builtSoundUrl),
@@ -33,12 +27,10 @@ const operationSounds = {
   "memo-erased": defineSoundEffect(memoErasedSoundUrl),
 } as const satisfies Record<SkyscrapersOperation["type"], SoundEffect>;
 
-const clearedStepSound = defineSoundEffect(clearedStepSoundUrl);
 const clearedFinishSound = defineSoundEffect(clearedFinishSoundUrl);
 
 const skyscrapersSounds: readonly SoundEffect[] = [
   ...Object.values(operationSounds),
-  clearedStepSound,
   clearedFinishSound,
 ];
 
@@ -50,9 +42,6 @@ const BUILDING_SOUND_VARIATION: SoundVariation = {
   ...REPEATED_SOUND_VARIATION,
   pitchCents: 12,
 };
-
-/** ソから始めて和音の音を上がり、どの大きさの街で終えても仕上げの和音へつながる。 */
-const clearedStepSemitones = [-5, 0, 4, 7, 9, 12, 16] as const;
 
 function getSemitonesRate(semitones: number): number {
   return 2 ** (semitones / 12);
@@ -74,10 +63,6 @@ function playOperationSound(operation: SkyscrapersOperation, size: number) {
     case "built":
     case "demolished":
       playSound(sound, {
-        delayMs:
-          operation.type === "built" && !prefersReducedMotion()
-            ? BUILDING_LANDING_MS
-            : 0,
         playbackRate: getBuildingPlaybackRate(size, operation.buildingHeight),
         variation: BUILDING_SOUND_VARIATION,
       });
@@ -101,18 +86,10 @@ export function useSkyscrapersSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      for (const [step, semitones] of clearedStepSemitones
-        .slice(0, size)
-        .entries()) {
-        playSound(clearedStepSound, {
-          delayMs: getClearStepOffsetMs(step),
-          playbackRate: getSemitonesRate(semitones),
-        });
-      }
-      playSound(clearedFinishSound, { delayMs: getClearFinishOffsetMs(size) });
+      playSound(clearedFinishSound, { delayMs: CLEAR_LEAD_MS });
     },
     {
-      // 動きを減らす設定では、明るくなった街をそのまま見せるので、その姿に和音だけを添える。
+      // 動きを減らす設定では、はじめから最後の姿を見せるので、待たずに鳴らす。
       playReducedMotionClearSound() {
         playSound(clearedFinishSound);
       },

@@ -77,7 +77,7 @@ export function SkyscrapersHeightPad({
               <svg
                 aria-hidden="true"
                 viewBox={`0 0 ${LOT_UNITS} ${LOT_UNITS}`}
-                className="absolute inset-0 size-full transition-transform duration-(--duration-fast) motion-safe:group-active/play-key:-translate-y-1"
+                className="absolute inset-0 size-full"
               >
                 <BuildingBlock size={size} height={height} />
               </svg>

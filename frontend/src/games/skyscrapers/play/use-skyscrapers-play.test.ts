@@ -141,7 +141,6 @@ describe("useSkyscrapersPlay", () => {
     const restoredOperation = {
       id: 3,
       type: "built",
-      cellIndex: 0,
       buildingHeight: 4,
     } as const;
     let result: HookResult;
@@ -159,7 +158,6 @@ describe("useSkyscrapersPlay", () => {
 
       expect(operation).toMatchObject({
         type: "built",
-        cellIndex: 5,
         buildingHeight: 4,
       });
       expect(operation?.id).not.toBe(restoredOperation.id);
@@ -204,7 +202,6 @@ describe("useSkyscrapersPlay", () => {
 
       expect(operation).toMatchObject({
         type: "demolished",
-        cellIndex: 0,
         buildingHeight: 4,
         silent: true,
       });

@@ -53,7 +53,7 @@ import {
 /** 盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type SkyscrapersOperation = {
   id: number;
-  /** 高さを押す操作とは別に用意した、消すキーの操作。動きは流し、音は鳴らさない。 */
+  /** 高さを押す操作とは別に用意した、消すキーの操作。音は鳴らさない。 */
   silent?: boolean;
 } & SkyscrapersLotChange;
 

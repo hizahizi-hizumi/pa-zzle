@@ -11,7 +11,6 @@ import {
   parseSkyscrapersBoard,
 } from "@/games/skyscrapers/puzzle/board";
 import { createSkyscrapersCityView } from "@/games/skyscrapers/session/city-view";
-import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
 import { SkyscrapersBoard } from "@/games/skyscrapers/ui/board/SkyscrapersBoard";
 
 const board = parseSkyscrapersBoard("103002000000");
@@ -187,88 +186,6 @@ describe("SkyscrapersBoard", () => {
     });
   });
 
-  describe("建てる・消す動き", () => {
-    let animate: ReturnType<typeof vi.fn>;
-
-    beforeEach(() => {
-      animate = vi.fn();
-      Element.prototype.animate = animate as unknown as Element["animate"];
-    });
-
-    afterEach(() => {
-      Reflect.deleteProperty(Element.prototype, "animate");
-    });
-
-    function listAnimatedParts(): string[] {
-      return animate.mock.contexts.flatMap((element) =>
-        element instanceof SVGElement ? Object.keys(element.dataset) : [],
-      );
-    }
-
-    const built = {
-      id: 5,
-      type: "built",
-      cellIndex: 0,
-      buildingHeight: 3,
-    } as const;
-
-    function renderOperated(operation: SkyscrapersOperation, shown = city) {
-      return (
-        <SkyscrapersBoard
-          city={shown}
-          selectedCellIndex={0}
-          operation={operation}
-          interactionDisabled={false}
-          onSelectCell={onSelectCell}
-          onViewFrom={onViewFrom}
-        />
-      );
-    }
-
-    test("読み込み直した直後に復元した操作では、動きを流さないこと", () => {
-      render(renderOperated(built));
-      const parts = listAnimatedParts();
-
-      expect(parts).toEqual([]);
-    });
-
-    test("新しい操作のときだけビルを置く動きを流し、同じ操作のまま描き直しても流し直さないこと", () => {
-      const { rerender } = render(renderOperated(built));
-      rerender(renderOperated({ ...built, id: 6 }));
-      const afterOperation = listAnimatedParts();
-      rerender(renderOperated({ ...built, id: 6 }, { ...city }));
-      const afterRedraw = listAnimatedParts();
-
-      expect(afterOperation).toEqual(["buildingRoof", "buildingShadow"]);
-      expect(afterRedraw).toEqual(afterOperation);
-    });
-
-    test("高いビルほど、屋上を置いてから影が伸びきるまでを長くすること", () => {
-      const { rerender } = render(renderOperated(built));
-      rerender(renderOperated({ ...built, id: 6, buildingHeight: 1 }));
-      rerender(renderOperated({ ...built, id: 7, buildingHeight: 3 }));
-      const [low, tall] = animate.mock.calls
-        .filter((_, call) =>
-          (animate.mock.contexts[call] as Element).matches(
-            "[data-building-shadow]",
-          ),
-        )
-        .map(([, options]) => options as KeyframeAnimationOptions);
-
-      expect(low?.delay).toBe(BUILDING_LANDING_MS);
-      expect(tall?.delay).toBe(BUILDING_LANDING_MS);
-      expect(Number(tall?.duration)).toBeGreaterThan(Number(low?.duration));
-    });
-
-    test("消したときは、消したビルを取り払う動きを流すこと", () => {
-      const { rerender } = render(renderOperated(built));
-      rerender(renderOperated({ ...built, id: 6, type: "demolished" }));
-      const parts = listAnimatedParts();
-
-      expect(parts).toEqual(["demolishedBuilding"]);
-    });
-  });
-
   describe("同じ高さが並んで外の数字も合わない街の場合", () => {
     beforeEach(() => {
       renderBoard(duplicatedCity);
@@ -315,12 +232,10 @@ describe("SkyscrapersBoard", () => {
     const built: SkyscrapersOperation = {
       id: 1,
       type: "built",
-      cellIndex: 2,
       buildingHeight: 2,
     };
     const animated: {
       element: Element;
-      delay: number | undefined;
       cancel: ReturnType<typeof vi.fn>;
     }[] = [];
     let rerender: ReturnType<typeof render>["rerender"];
@@ -349,17 +264,9 @@ describe("SkyscrapersBoard", () => {
 
     beforeEach(() => {
       animated.length = 0;
-      Element.prototype.animate = function animate(
-        this: Element,
-        _keyframes,
-        options,
-      ) {
+      Element.prototype.animate = function animate(this: Element) {
         const cancel = vi.fn();
-        animated.push({
-          element: this,
-          delay: typeof options === "object" ? options.delay : undefined,
-          cancel,
-        });
+        animated.push({ element: this, cancel });
         return { cancel } as unknown as Animation;
       };
       ({ rerender } = render(createBoard(before, null)));
@@ -386,16 +293,6 @@ describe("SkyscrapersBoard", () => {
       expect(glows).toEqual([]);
     });
 
-    test("右の数字から見ると、光を右端のビルから順に届かせること", () => {
-      rerender(createBoard(viewed, null));
-      const delays = animated
-        .filter(({ element }) => element.matches("[data-sight-unlit]"))
-        .map(({ delay }) => delay ?? 0);
-
-      expect(delays).toHaveLength(2);
-      expect(delays).toEqual(delays.toSorted((left, right) => right - left));
-    });
-
     describe("両端の数字が同時に合う場合", () => {
       const bothEndsBoard = parseSkyscrapersBoard("120000000000");
       const heights = [3, 1, null, null, null, null, null, null, null];
@@ -411,7 +308,7 @@ describe("SkyscrapersBoard", () => {
         animated.length = 0;
       });
 
-      test("左の数字から見えるビルの後に、右の数字から見えるビルを明るくすること", () => {
+      test("1つの数字から見えるビルだけを明るくすること", () => {
         rerender(
           createBoard(
             createSkyscrapersCityView(bothEndsBoard, {
@@ -421,14 +318,11 @@ describe("SkyscrapersBoard", () => {
             built,
           ),
         );
-        const glows = listGlows();
-        const buildings = glows.map(({ element }) =>
+        const buildings = listGlows().map(({ element }) =>
           element.getAttribute("data-lot-glow"),
         );
-        const [left = 0, ...right] = glows.map(({ delay }) => delay ?? 0);
 
-        expect(buildings).toEqual(["0", "2", "0"]);
-        expect(Math.min(...right)).toBeGreaterThan(left);
+        expect(buildings).toEqual(["0"]);
       });
     });
 

@@ -10,11 +10,7 @@ import {
   listVisibleBuildings,
   type SkyscrapersCityView,
 } from "@/games/skyscrapers/session/city-view";
-import { BUILDING_LANDING_MS } from "@/games/skyscrapers/ui/board/building-animation";
-import {
-  animateMatchedSightline,
-  animateSightline,
-} from "@/games/skyscrapers/ui/board/sightline-animation";
+import { animateMatchedSightline } from "@/games/skyscrapers/ui/board/sightline-animation";
 
 type MatchedLightOptions = {
   boardRef: RefObject<HTMLElement | null>;
@@ -22,89 +18,74 @@ type MatchedLightOptions = {
   city: SkyscrapersCityView;
   operation: SkyscrapersOperation | null;
   viewpoint: SkyscrapersViewpoint | null;
-  getSightlineLotCount: (viewpoint: SkyscrapersViewpoint) => number;
   toShownIndex: (cellIndex: number) => number;
 };
 
-/** 建てて数字と合った札から、見えるビルを順に明るくする。 */
+type MatchedLight = {
+  viewpoint: SkyscrapersViewpoint;
+  animations: readonly Animation[];
+};
+
+/** 建てて数字と合うと、その数字から見えるビルのマスを明るくする。 */
 export function useMatchedLight({
   boardRef,
   enabled,
   city,
   operation,
   viewpoint,
-  getSightlineLotCount,
   toShownIndex,
 }: MatchedLightOptions): void {
   const operationId = operation?.id ?? null;
   const viewpointKey =
     viewpoint === null ? null : getSkyscrapersViewpointKey(viewpoint);
   const previousRef = useRef({ operationId, viewpointKey, city });
-  const lightsRef = useRef<
-    { viewpoint: SkyscrapersViewpoint; animations: readonly Animation[] }[]
-  >([]);
+  const lightRef = useRef<MatchedLight | null>(null);
 
   useLayoutEffect(() => {
     const previous = previousRef.current;
     previousRef.current = { operationId, viewpointKey, city };
     const board = boardRef.current;
-    const matched =
+    // 2つの数字から見えるビルが一緒に明るくなると、どちらの数字とも数が合わないので、1つの数字だけを明るくする。
+    // 見ている光と陰に重ねても、どちらの数字から見えるビルか分からなくなる。
+    const [matched] =
       enabled &&
       board !== null &&
+      viewpoint === null &&
       operation?.type === "built" &&
       operationId !== previous.operationId
         ? listNewlyMatchedViewpoints(previous.city, city)
         : [];
 
-    const stopsAll =
-      !enabled || matched.length > 0 || viewpointKey !== previous.viewpointKey;
-    lightsRef.current = lightsRef.current.filter((light) => {
-      const stillMatched = city.clues.some(
+    const light = lightRef.current;
+    const stillMatched =
+      light !== null &&
+      city.clues.some(
         (clue) =>
           clue.state === "matched" &&
           isSameSkyscrapersViewpoint(clue.viewpoint, light.viewpoint),
       );
-      if (stillMatched && !stopsAll) {
-        return true;
-      }
+    if (
+      light !== null &&
+      (!enabled ||
+        !stillMatched ||
+        matched !== undefined ||
+        viewpointKey !== previous.viewpointKey)
+    ) {
       for (const animation of light.animations) {
         animation.cancel();
       }
-      return false;
-    });
-    if (board === null) {
-      return;
+      lightRef.current = null;
     }
-
-    // 2つの数字から見えるビルが一緒に明るくなると、どちらの数字とも数が合わないので、札ごとに順番に明るくする。
-    let startMs = BUILDING_LANDING_MS;
-    for (const candidate of matched) {
-      const run =
-        viewpointKey === getSkyscrapersViewpointKey(candidate)
-          ? animateSightline(board, {
-              side: candidate.side,
-              lotCount: getSightlineLotCount(candidate),
-              startMs,
-            })
-          : animateMatchedSightline(board, {
-              clueKey: getSkyscrapersViewpointKey(candidate),
-              // 見ている光と陰に重ねると、どちらの数字から見えるビルか分からなくなる。
-              visibleBuildings:
-                viewpointKey === null
-                  ? listVisibleBuildings(city, candidate).map(
-                      ({ cellIndex, distance }) => ({
-                        cellIndex: toShownIndex(cellIndex),
-                        distance,
-                      }),
-                    )
-                  : [],
-              startMs,
-            });
-      lightsRef.current.push({
-        viewpoint: candidate,
-        animations: run.animations,
-      });
-      startMs = run.endMs;
+    if (board !== null && matched !== undefined) {
+      lightRef.current = {
+        viewpoint: matched,
+        animations: animateMatchedSightline(board, {
+          clueKey: getSkyscrapersViewpointKey(matched),
+          visibleCellIndices: listVisibleBuildings(city, matched).map(
+            toShownIndex,
+          ),
+        }),
+      };
     }
   });
 }

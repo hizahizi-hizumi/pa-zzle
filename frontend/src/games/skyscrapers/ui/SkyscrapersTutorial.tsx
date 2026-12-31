@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -36,7 +37,6 @@ import {
   type SkyscrapersTutorialRuleId,
   skyscrapersTutorial,
 } from "@/games/skyscrapers/tutorial/tutorial";
-import { SkyscrapersClearAnimation } from "@/games/skyscrapers/ui/board/clear/SkyscrapersClearAnimation";
 import {
   SKYSCRAPERS_CLUE_BAND_PX,
   SkyscrapersBoard,
@@ -395,12 +395,12 @@ export function SkyscrapersTutorial({
         ref={playAreaRef}
         className="flex h-[100cqh] w-[100cqw] max-w-md flex-col gap-3 py-1.5"
       >
-        <div className="min-h-0 flex-1">
-          <SkyscrapersClearAnimation
-            active={phase === "solved"}
-            citySize={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
-            onComplete={handleClearAnimationComplete}
-          >
+        <BoardClearAnimation
+          active={phase === "solved"}
+          cleared={completed}
+          onComplete={handleClearAnimationComplete}
+        >
+          <div className="min-h-0 flex-1">
             <TutorialCrossFadeIntroScene
               scene={scene}
               playing={scenePlaying}
@@ -429,32 +429,34 @@ export function SkyscrapersTutorial({
                 />
               )}
             </TutorialCrossFadeIntroScene>
-          </SkyscrapersClearAnimation>
-        </div>
-        <div
-          className="relative self-center"
-          style={{ width: HEIGHT_PAD_WIDTH }}
-        >
-          <SkyscrapersHeightPad
-            size={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
-            selectedLot={
-              selectedCellIndex === null
-                ? null
-                : (city.lots[selectedCellIndex] ?? null)
-            }
-            inputMode="building"
-            disabled={!playing || selectedCellIndex === null}
-            renderHeightOverlay={renderHeightCue}
-            onInputHeight={(height) => perform({ type: "height", height })}
-          />
-          {/* 空き地を選ぶ前は高さのボタンを押せないので、先に押す所へ目を向けさせる。 */}
-          {playing && selectedCellIndex === null && (
-            <div
-              className="absolute inset-0"
-              onPointerDown={advanceable ? advance : recallCue}
+          </div>
+          <div
+            data-clear="vanish"
+            inert={completed}
+            className="relative self-center group-data-cleared/clear:opacity-0"
+            style={{ width: HEIGHT_PAD_WIDTH }}
+          >
+            <SkyscrapersHeightPad
+              size={SKYSCRAPERS_TUTORIAL_BOARD_SIZE}
+              selectedLot={
+                selectedCellIndex === null
+                  ? null
+                  : (city.lots[selectedCellIndex] ?? null)
+              }
+              inputMode="building"
+              disabled={!completed && (!playing || selectedCellIndex === null)}
+              renderHeightOverlay={renderHeightCue}
+              onInputHeight={(height) => perform({ type: "height", height })}
             />
-          )}
-        </div>
+            {/* 空き地を選ぶ前は高さのボタンを押せないので、先に押す所へ目を向けさせる。 */}
+            {playing && selectedCellIndex === null && (
+              <div
+                className="absolute inset-0"
+                onPointerDown={advanceable ? advance : recallCue}
+              />
+            )}
+          </div>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -471,6 +473,7 @@ export function SkyscrapersTutorial({
       progressStepCount={SKYSCRAPERS_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

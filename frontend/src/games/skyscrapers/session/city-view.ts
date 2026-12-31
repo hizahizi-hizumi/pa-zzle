@@ -1,7 +1,6 @@
 import {
   getSkyscrapersClue,
   isSameSkyscrapersViewpoint,
-  listSkyscrapersSightline,
   listSkyscrapersViewpoints,
   type SkyscrapersBoard,
   type SkyscrapersCity,
@@ -87,23 +86,13 @@ export function listNewlyMatchedViewpoints(
   );
 }
 
-export type VisibleBuilding = {
-  cellIndex: number;
-  /** 数字のすぐ前のマスを 0 とする。 */
-  distance: number;
-};
-
 export function listVisibleBuildings(
   { size, lots }: SkyscrapersCityView,
   viewpoint: SkyscrapersViewpoint,
-): VisibleBuilding[] {
-  const sightline = listSkyscrapersSightline(size, viewpoint);
+): readonly number[] {
   return listVisibleSkyscrapers(
     size,
     lots.map(({ height }) => height),
     viewpoint,
-  ).map((cellIndex) => ({
-    cellIndex,
-    distance: sightline.indexOf(cellIndex),
-  }));
+  );
 }

@@ -1,8 +1,8 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import { getBuildingGeometry } from "@/games/skyscrapers/ui/board/building-geometry";
 
-/** `hidden` は、見ている外の数字の所から、手前のビルに隠れて見えないビル。`completed` は、屋上を一度光らせられる形で描く。 */
-export type BuildingLight = "day" | "hidden" | "completed";
+/** `hidden` は、見ている外の数字の所から、手前のビルに隠れて見えないビル。 */
+export type BuildingLight = "day" | "hidden";
 
 type BuildingBlockProps = {
   size: number;
@@ -26,17 +26,10 @@ export function BuildingBlock({
   duplicated = false,
 }: BuildingBlockProps) {
   const { roof, shadow, label } = getBuildingGeometry(size, height);
-  const roofRect = {
-    x: roof.start,
-    y: roof.start,
-    width: roof.side,
-    height: roof.side,
-  };
 
   return (
     <>
       <path
-        data-building-shadow=""
         d={shadow}
         fill={
           light === "hidden"
@@ -44,26 +37,22 @@ export function BuildingBlock({
             : "var(--city-shadow)"
         }
       />
-      <g data-building-roof="">
-        <rect {...roofRect} className={getRoofClassName(light, duplicated)} />
-        {light === "completed" && (
-          <rect
-            {...roofRect}
-            data-clear-part="roof"
-            className={playPartStyles.touch}
-            opacity={0}
-          />
-        )}
-        <text
-          x={label.x}
-          y={label.baseline}
-          fontSize={label.fontSize}
-          textAnchor="middle"
-          className={playPartStyles.onFilledFace}
-        >
-          {height}
-        </text>
-      </g>
+      <rect
+        x={roof.start}
+        y={roof.start}
+        width={roof.side}
+        height={roof.side}
+        className={getRoofClassName(light, duplicated)}
+      />
+      <text
+        x={label.x}
+        y={label.baseline}
+        fontSize={label.fontSize}
+        textAnchor="middle"
+        className={playPartStyles.onFilledFace}
+      >
+        {height}
+      </text>
     </>
   );
 }
