@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import type {
@@ -9,7 +10,7 @@ import type {
   NanpureDigit,
 } from "@/games/nanpure/puzzle/board";
 import type { NanpureNotes } from "@/games/nanpure/session/session";
-import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
+import { animateNanpureClear } from "@/games/nanpure/ui/board/clear-animation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { NanpureInputPanel } from "@/games/nanpure/ui/NanpurePlay/NanpureInputPanel";
 import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
@@ -78,7 +79,7 @@ export function NanpurePlay({
 }: NanpurePlayProps) {
   useNanpureSoundEffects(operation, progress);
 
-  const interactionEnabled = progress === "playing";
+  const cleared = progress !== "playing";
   const selectedIsEditable =
     selectedCellIndex !== null && clues[selectedCellIndex] === null;
   const selectedAnswer =
@@ -90,6 +91,7 @@ export function NanpurePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={nanpureGameIdentity}
       metrics={[
         { type: "count", label: "ミス", count: mistakeCount },
@@ -121,38 +123,38 @@ export function NanpurePlay({
         {/* 高さの足りない画面でも盤面と入力の両方が収まるよう、入力の高さを除いた残りで盤面の大きさを決める。
             入力の高さは、上の余白 1.125rem・数字 3.875rem・間 0.75rem・操作 3rem に、端数を足して丸めた値。 */}
         <div className="mx-auto flex flex-col max-sm:h-full sm:mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
-          <main className="max-sm:my-auto">
-            <NanpureClearAnimation
-              active={progress === "clearing"}
-              onComplete={onClearAnimationComplete}
-            >
+          <BoardClearAnimation
+            active={progress === "clearing"}
+            cleared={cleared}
+            onComplete={onClearAnimationComplete}
+            animate={animateNanpureClear}
+          >
+            <main className="max-sm:my-auto">
               <NanpureBoard
                 board={board}
                 clues={clues}
                 notes={notes}
-                selectedCellIndex={
-                  progress === "playing" ? selectedCellIndex : null
-                }
+                selectedCellIndex={selectedCellIndex}
                 conflictCellIndices={conflictCellIndices}
                 mistakeCellIndices={mistakeCellIndices}
-                interactionDisabled={!interactionEnabled}
+                interactionDisabled={cleared}
                 onSelectCell={onSelectCell}
               />
-            </NanpureClearAnimation>
-          </main>
-          <NanpureInputPanel
-            notesMode={notesMode}
-            interactionEnabled={interactionEnabled}
-            selectedIsEditable={selectedIsEditable}
-            selectedAnswer={selectedIsEditable ? selectedAnswer : null}
-            selectedNotes={selectedNotes}
-            completedDigits={completedDigits}
-            canUndo={canUndo}
-            onUndo={onUndo}
-            onErase={onErase}
-            onToggleNotesMode={onToggleNotesMode}
-            onInputDigit={onInputDigit}
-          />
+            </main>
+            <NanpureInputPanel
+              notesMode={notesMode}
+              cleared={cleared}
+              selectedIsEditable={selectedIsEditable}
+              selectedAnswer={selectedIsEditable ? selectedAnswer : null}
+              selectedNotes={selectedNotes}
+              completedDigits={completedDigits}
+              canUndo={canUndo}
+              onUndo={onUndo}
+              onErase={onErase}
+              onToggleNotesMode={onToggleNotesMode}
+              onInputDigit={onInputDigit}
+            />
+          </BoardClearAnimation>
         </div>
       </div>
     </GamePlayFrame>

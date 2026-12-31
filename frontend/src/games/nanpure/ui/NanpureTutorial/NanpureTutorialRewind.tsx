@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { CLEAR_CHANGE_MS } from "@/games/play-motion";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type NanpureTutorialRewindProps = {
@@ -10,14 +11,9 @@ type NanpureTutorialRewindProps = {
 
 /** 最初からある数字は始めの盤面に残るので消さない。 */
 const enteredDigitSelector = '[data-nanpure-digit="entered"]';
-const REWIND_STAGGER_MS = 60;
-const REWIND_DURATION_MS = 240;
 const REWIND_SETTLE_MS = 120;
 
-const rewindKeyframes: Keyframe[] = [
-  { opacity: 1, transform: "scale(1)" },
-  { opacity: 0, transform: "scale(0.6)" },
-];
+const rewindKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 
 export function NanpureTutorialRewind({
   active,
@@ -38,12 +34,11 @@ export function NanpureTutorialRewind({
             enteredDigitSelector,
           ) ?? [];
         return Array.from(digitElements).flatMap(
-          function animateDigit(element, order) {
+          function animateDigit(element) {
             return (
               element.animate?.(rewindKeyframes, {
-                duration: REWIND_DURATION_MS,
-                delay: order * REWIND_STAGGER_MS,
-                easing: MOTION_EASING.exit,
+                duration: CLEAR_CHANGE_MS,
+                easing: MOTION_EASING.settle,
                 // 始まりの盤面へ替わるまで、消した数字を出し直さない。
                 fill: "both",
               }) ?? []

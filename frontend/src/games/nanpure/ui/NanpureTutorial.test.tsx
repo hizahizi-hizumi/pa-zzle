@@ -17,6 +17,7 @@ import {
   nanpureTutorial,
 } from "@/games/nanpure/tutorial/tutorial";
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -25,12 +26,11 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 const { intro, rules, steps, freePlay, completion } = nanpureTutorial;
@@ -109,7 +109,6 @@ const violationHeadline = "このブロックにはもう7があります";
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -938,9 +937,16 @@ describe("NanpureTutorial", () => {
         await vi.advanceTimersByTimeAsync(1000);
       });
 
-      const clearedCalls = vi.mocked(playLayeredSound).mock.calls.length;
+      const clearedSounds = vi
+        .mocked(playSound)
+        .mock.calls.filter(([{ url }]) => url.includes("cleared-"));
 
-      expect(clearedCalls).toBe(1);
+      expect(clearedSounds).toEqual([
+        [
+          { url: expect.stringContaining("cleared-chord") },
+          { delayMs: CLEAR_LEAD_MS },
+        ],
+      ]);
     });
   });
 

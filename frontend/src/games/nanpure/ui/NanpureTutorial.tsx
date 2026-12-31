@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -35,7 +36,11 @@ import {
 } from "@/games/nanpure/tutorial/tutorial";
 import type { NanpureBoardSpotlight } from "@/games/nanpure/ui/board/board-spotlight";
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
-import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
+import {
+  animateNanpureClear,
+  clearedAwayClassName,
+  clearedAwayProps,
+} from "@/games/nanpure/ui/board/clear-animation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorialRewind } from "@/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind";
@@ -196,6 +201,7 @@ export function NanpureTutorial({
   const guiding = step !== null;
   const { boardState } = progress;
   const playing = progress.phase === "playing";
+  const cleared = progress.phase === "solved" || progress.phase === "completed";
   const recallId = recall?.progress === progress ? recall.id : null;
   const stepCellSelected =
     guiding &&
@@ -365,13 +371,15 @@ export function NanpureTutorial({
 
     return (
       <div className="flex w-[min(100cqw,calc(100cqh-3.5rem),28rem)] flex-col gap-2">
-        <NanpureClearAnimation
+        <BoardClearAnimation
           active={
             progress.phase === "solved" || (scene === "goal" && scenePlaying)
           }
+          cleared={cleared}
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }
+          animate={animateNanpureClear}
         >
           <NanpureTutorialRewind
             active={scene === "start" && scenePlaying}
@@ -381,11 +389,7 @@ export function NanpureTutorial({
               board={shownBoardState.board}
               clues={NANPURE_TUTORIAL_GIVENS}
               notes={noNotes}
-              selectedCellIndex={
-                goalShown || progress.phase === "solved"
-                  ? null
-                  : selectedCellIndex
-              }
+              selectedCellIndex={goalShown ? null : selectedCellIndex}
               conflictCellIndices={getNanpureTutorialConflictCellIndices(
                 situation,
                 shownBoardState,
@@ -399,23 +403,29 @@ export function NanpureTutorial({
               onSelectCell={handleSelectCell}
             />
           </NanpureTutorialRewind>
-        </NanpureClearAnimation>
-        <NanpureDigitPad
-          canEnterDigit={playing && selectedIsEditable}
-          completedDigits={completedDigits}
-          pickedDigits={listNanpurePickedDigits({
-            notesMode: false,
-            answer:
-              selectedCellIndex === null
-                ? null
-                : (boardState.board[selectedCellIndex] ?? null),
-            notes: [],
-          })}
-          cuedDigit={cuedDigit}
-          cuedDigitRecallId={recallId}
-          size="compact"
-          onInputDigit={handleInputDigit}
-        />
+          <div
+            {...clearedAwayProps}
+            inert={cleared}
+            className={clearedAwayClassName}
+          >
+            <NanpureDigitPad
+              canEnterDigit={(playing || cleared) && selectedIsEditable}
+              completedDigits={completedDigits}
+              pickedDigits={listNanpurePickedDigits({
+                notesMode: false,
+                answer:
+                  selectedCellIndex === null
+                    ? null
+                    : (boardState.board[selectedCellIndex] ?? null),
+                notes: [],
+              })}
+              cuedDigit={cuedDigit}
+              cuedDigitRecallId={recallId}
+              size="compact"
+              onInputDigit={handleInputDigit}
+            />
+          </div>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -462,6 +472,7 @@ export function NanpureTutorial({
       progressStepCount={NANPURE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

@@ -9,6 +9,10 @@ import {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-accessible-name";
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
+import {
+  clearedCellClassName,
+  type NanpureSelectionFace,
+} from "@/games/nanpure/ui/board/clear-animation";
 import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
 import {
   getNanpureCellToneClassName,
@@ -55,9 +59,18 @@ export function NanpureCell({
   const row = getNanpureRowIndex(cellIndex);
   const column = getNanpureColumnIndex(cellIndex);
 
+  const selectionFace: NanpureSelectionFace | undefined =
+    selected || sameDigitAsSelected
+      ? "selected"
+      : sameUnitAsSelected
+        ? "related"
+        : undefined;
+
   return (
     <button
       type="button"
+      data-nanpure-cell=""
+      data-selection-face={selectionFace}
       aria-label={getNanpureCellAccessibleName({
         row: row + 1,
         column: column + 1,
@@ -71,7 +84,7 @@ export function NanpureCell({
       aria-invalid={conflict || mistake || undefined}
       disabled={disabled}
       className={cn(
-        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw] transition-colors",
+        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw]",
         nanpureCellFocusClassName,
         getNanpureCellToneClassName({
           selected,
@@ -82,10 +95,10 @@ export function NanpureCell({
           mistake,
           conflict,
         }),
+        clearedCellClassName,
       )}
       onClick={() => onSelect(cellIndex)}
     >
-      {}
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span

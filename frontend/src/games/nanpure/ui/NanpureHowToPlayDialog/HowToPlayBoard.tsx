@@ -82,7 +82,7 @@ export function HowToPlayBoard({
         const conflict = conflictCells.has(cellIndex);
         const mistake = mistakeCells.has(cellIndex);
         const className = cn(
-          "relative flex aspect-square items-center justify-center font-sans leading-none outline-none transition-colors",
+          "relative flex aspect-square items-center justify-center font-sans leading-none outline-none",
           digitSizeClassName,
           getNanpureCellToneClassName({
             ...relation,

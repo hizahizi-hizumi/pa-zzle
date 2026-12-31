@@ -252,26 +252,22 @@ describe("NanpurePlay", () => {
     };
     let board: HTMLElement;
     let inputPanel: HTMLElement;
-    let digitInput: HTMLElement;
 
     beforeEach(() => {
       const props = createProps();
       render(<NanpurePlay {...props} progress="clearing" result={result} />);
       board = screen.getByRole("main");
       inputPanel = screen.getByRole("contentinfo");
-      digitInput = within(inputPanel).getByRole("group", { name: "数字入力" });
     });
 
     test("完成盤を見せて結果画面への遷移を待つこと", () => {
       const resultHeading = screen.queryByRole("heading", { name: "クリア" });
       const cells = within(board).getAllByRole("button", { name: /行.*列/ });
-      const erase = within(inputPanel).getByRole("button", { name: "消す" });
-      const firstDigit = within(digitInput).getByText("1");
+      const inputInert = inputPanel.hasAttribute("inert");
 
       expect(resultHeading).toBeNull();
       expect(cells).toHaveLength(81);
-      expect(erase.hasAttribute("disabled")).toBe(true);
-      expect(firstDigit.hasAttribute("disabled")).toBe(true);
+      expect(inputInert).toBe(true);
     });
   });
 

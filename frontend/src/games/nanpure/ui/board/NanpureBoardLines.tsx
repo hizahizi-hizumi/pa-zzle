@@ -1,5 +1,9 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import { NANPURE_BLOCK_SIZE } from "@/games/nanpure/puzzle/board";
+import {
+  clearedAwayClassName,
+  clearedAwayProps,
+} from "@/games/nanpure/ui/board/clear-animation";
 import { cn } from "@/lib/utils";
 
 type NanpureBoardLinesProps = {
@@ -62,11 +66,13 @@ export function NanpureBoardLines({
     <span
       key={`${direction}:${offset}`}
       aria-hidden="true"
+      {...(!betweenBlocks && clearedAwayProps)}
       // マスごとの border では、色の違う線が角で斜めに合わさり、端数の位置の丸めもマスごとに変わるので、盤面の端から端まで1本で引く。
       className={cn(
         "pointer-events-none absolute inset-0",
         betweenBlocks ? playPartStyles.strongRule : playPartStyles.rule,
         lineClassNames[direction][betweenBlocks ? "block" : "cell"],
+        !betweenBlocks && clearedAwayClassName,
       )}
       style={{
         [direction === "horizontal" ? "gridRow" : "gridColumn"]:
