@@ -27,6 +27,8 @@ type ReflectionClueButtonProps = {
   /** 手持ちをすべて置いても合っていない。 */
   unmatchedAtEnd: boolean;
   laserResult: ReflectionClue | null;
+  /** 完成した盤面で、場所を残して消える。 */
+  hidden: boolean;
   disabled: boolean;
   focusable: boolean;
   focusKey: string;
@@ -44,6 +46,7 @@ export function ReflectionClueButton({
   matched,
   unmatchedAtEnd,
   laserResult,
+  hidden,
   disabled,
   focusable,
   focusKey,
@@ -91,7 +94,11 @@ export function ReflectionClueButton({
         gridColumn: column,
         fontSize: `calc(var(--reflection-unit) * ${numberPx / getReflectionCellPx(size)})`,
       }}
-      className="group relative min-h-0 min-w-0 touch-manipulation select-none leading-none outline-none focus-visible:z-10 disabled:cursor-default"
+      data-clear="vanish"
+      className={cn(
+        "group relative min-h-0 min-w-0 touch-manipulation select-none leading-none outline-none focus-visible:z-10 disabled:cursor-default",
+        hidden && "opacity-0",
+      )}
     >
       {/* 重なりの順を閉じる `translate` で寄せると、数字が光の根元の下に沈む。 */}
       <span

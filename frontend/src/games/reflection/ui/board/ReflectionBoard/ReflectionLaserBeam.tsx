@@ -6,9 +6,14 @@ import type {
 } from "@/games/reflection/puzzle/laser";
 import {
   getReflectionCellRect,
-  listReflectionLightHits,
+  getReflectionStepProgress,
   listReflectionLitSteps,
 } from "@/games/reflection/ui/board/board-geometry";
+import {
+  createCellLightKeyframes,
+  createLightArrivalKeyframes,
+  getLightReachMs,
+} from "@/games/reflection/ui/board/light-timing";
 import { ReflectionLaserPath } from "@/games/reflection/ui/board/ReflectionLaserPath";
 import { reflectionLightColors } from "@/games/reflection/ui/reflection-light-colors";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
@@ -17,95 +22,53 @@ type ReflectionLaserBeamProps = {
   size: number;
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
+  /** 光を伸ばし始める所の、光路の進み具合。そこまでは、伸びた姿で見せる。 */
+  startProgress: number;
   /** 灯ったマスより上、光の線より下に描く物。 */
   children?: ReactNode;
 };
-
-const TRAVEL_BASE_MS = 120;
-const TRAVEL_PER_CELL_MS = 18;
-const TRAVEL_MAX_MS = 420;
-/** 光の速さは一定に見せる。 */
-const TRAVEL_EASING = "linear";
-const ARROW_FADE_MS = 40;
-/** 線の描画が遅れても、光の先端より先に矢印が現れないようにする。 */
-const ARROW_LAG_MS = 30;
-const CELL_LIGHT_MS = 90;
-const SPARK_MS = 320;
-const SPARK_WIDTH = 0.07;
-const SPARK_START_RADIUS = 0.3;
-const SPARK_END_RADIUS = 0.62;
-
-function getProgress(element: Element): number {
-  return Number((element as HTMLElement).dataset.lightProgress ?? 0);
-}
-
-function animateAll(
-  group: Element | null,
-  selector: string,
-  keyframes: Keyframe[],
-  getOptions: (element: Element) => KeyframeAnimationOptions,
-): (Animation | undefined)[] {
-  return Array.from(group?.querySelectorAll(selector) ?? [], (element) =>
-    element.animate?.(keyframes, getOptions(element)),
-  );
-}
 
 export function ReflectionLaserBeam({
   size,
   entry,
   trace,
+  startProgress,
   children,
 }: ReflectionLaserBeamProps) {
   const groupRef = useRef<SVGGElement>(null);
-  const travelMs = Math.min(
-    TRAVEL_MAX_MS,
-    TRAVEL_BASE_MS + trace.distance * TRAVEL_PER_CELL_MS,
-  );
+  const halfCell = getReflectionStepProgress(trace, 0);
+  const reachMs = getLightReachMs(size, trace, startProgress);
 
   // 描く前に始めないと、伸びきった光路が一瞬見える。
   useLayoutEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || startProgress >= 1) return;
 
     const group = groupRef.current;
+    const options: KeyframeAnimationOptions = {
+      duration: reachMs,
+      easing: MOTION_EASING.settle,
+    };
     const animations = [
-      ...animateAll(
-        group,
-        "[data-laser-line]",
-        [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }],
-        () => ({ duration: travelMs, easing: TRAVEL_EASING }),
-      ),
-      ...animateAll(
-        group,
-        "[data-laser-arrow]",
-        [{ opacity: 0 }, { opacity: 1 }],
-        () => ({
-          duration: ARROW_FADE_MS,
-          delay: travelMs + ARROW_LAG_MS,
-          fill: "backwards",
-        }),
-      ),
-      ...animateAll(
-        group,
-        "[data-lit-cell]",
-        [{ opacity: 0 }, { opacity: 1 }],
-        (element) => ({
-          duration: CELL_LIGHT_MS,
-          delay: getProgress(element) * travelMs,
-          fill: "backwards",
-        }),
-      ),
-      ...animateAll(
-        group,
-        "[data-light-spark]",
-        [
-          { opacity: 1, r: `${SPARK_START_RADIUS}px` },
-          { opacity: 0, r: `${SPARK_END_RADIUS}px` },
-        ],
-        (element) => ({
-          duration: SPARK_MS,
-          delay: getProgress(element) * travelMs,
-          easing: MOTION_EASING.enter,
-        }),
+      group
+        ?.querySelector("[data-laser-line]")
+        ?.animate?.(
+          [{ strokeDashoffset: 1 - startProgress }, { strokeDashoffset: 0 }],
+          options,
+        ),
+      group
+        ?.querySelector("[data-laser-arrow]")
+        ?.animate?.(createLightArrivalKeyframes(0.9, 1), options),
+      ...Array.from(
+        group?.querySelectorAll<SVGElement>("[data-lit-cell]") ?? [],
+        (cell) => {
+          const progress = Number(cell.dataset.lightProgress);
+          return progress > startProgress
+            ? cell.animate?.(
+                createCellLightKeyframes(halfCell, progress, startProgress),
+                options,
+              )
+            : undefined;
+        },
       ),
     ];
     return () => {
@@ -113,7 +76,7 @@ export function ReflectionLaserBeam({
         animation?.cancel();
       }
     };
-  }, [travelMs]);
+  }, [halfCell, startProgress, reachMs]);
 
   return (
     <g ref={groupRef}>
@@ -139,20 +102,6 @@ export function ReflectionLaserBeam({
           endMarksShown
         />
       </g>
-      {listReflectionLightHits(size, trace).map(({ x, y, progress }) => (
-        <circle
-          key={progress}
-          cx={x}
-          cy={y}
-          r={SPARK_START_RADIUS}
-          opacity={0}
-          fill="none"
-          strokeWidth={SPARK_WIDTH}
-          data-light-spark=""
-          data-light-progress={progress}
-          className="stroke-play-own"
-        />
-      ))}
     </g>
   );
 }

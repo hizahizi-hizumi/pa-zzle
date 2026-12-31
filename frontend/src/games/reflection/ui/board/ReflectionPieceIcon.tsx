@@ -7,7 +7,6 @@ import {
   getReflectionCellPx,
   stockPieceSidePx,
 } from "@/games/reflection/ui/board/board-geometry";
-import { cn } from "@/lib/utils";
 
 export type ReflectionPiecePlace =
   | { type: "cell"; boardSize: number }
@@ -17,11 +16,7 @@ type ReflectionPieceIconProps = {
   piece: ReflectionPiece;
   place: ReflectionPiecePlace;
   spent?: boolean;
-  appearing?: boolean;
 };
-
-const appearingClassName =
-  "animate-in fade-in-0 zoom-in-125 duration-(--duration-normal) motion-reduce:animate-none";
 
 const MIRROR_THICKNESS = 0.12;
 const MIRROR_MINIMUM_THICKNESS_PX = 4;
@@ -116,7 +111,6 @@ export function ReflectionPieceIcon({
   piece,
   place,
   spent = false,
-  appearing = false,
 }: ReflectionPieceIconProps) {
   const filterId = `reflection-recess-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const sidePx = getSidePx(place);
@@ -126,11 +120,7 @@ export function ReflectionPieceIcon({
     <svg
       aria-hidden="true"
       viewBox={`0 0 ${sidePx} ${sidePx}`}
-      className={cn(
-        "pointer-events-none relative size-full shrink-0 overflow-visible",
-        appearing && appearingClassName,
-      )}
-      data-appearing={appearing ? "" : undefined}
+      className="pointer-events-none relative size-full shrink-0 overflow-visible"
     >
       {recessed ? (
         <PlayRecessFilter

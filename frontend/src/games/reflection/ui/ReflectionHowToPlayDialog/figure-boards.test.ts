@@ -18,7 +18,6 @@ import {
   countRuleExamples,
   doubleMirrorRuleExamples,
   exitRuleExamples,
-  goalFigure,
   laserOperationExample,
   mirrorRuleExamples,
   moveOperationExample,
@@ -266,17 +265,5 @@ describe("swapOperationExample", () => {
 
     expect(boards[2]?.session.puzzleState.cells[4]).toBe("backslash");
     expect(cells.every((cell) => cell === null)).toBe(true);
-  });
-});
-
-describe("goalFigure", () => {
-  const pieceCells = goalFigure.solution.cells.flatMap((cell, index) =>
-    cell === null ? [] : [index],
-  );
-
-  test("置く順に、解き終えた盤面のピースのマスをすべて1回ずつ並べること", () => {
-    const ordered = [...goalFigure.order].sort((left, right) => left - right);
-
-    expect(ordered).toEqual(pieceCells);
   });
 });

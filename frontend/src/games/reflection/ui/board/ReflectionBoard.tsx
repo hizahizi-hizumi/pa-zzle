@@ -8,7 +8,6 @@ import {
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useTouchTap } from "@/components/touch-tap";
-import type { GameProgress } from "@/games/play";
 import { REFLECTION_DISPLAY_NAME } from "@/games/reflection/display-name";
 import type { ReflectionLaserView } from "@/games/reflection/play/use-reflection-play";
 import type { ReflectionBoard as ReflectionBoardState } from "@/games/reflection/puzzle/board";
@@ -27,14 +26,15 @@ import {
   listReflectionFrameLines,
   listReflectionGridLines,
 } from "@/games/reflection/ui/board/board-geometry";
-import { ReflectionClearLight } from "@/games/reflection/ui/board/clear/ReflectionClearLight";
 import {
   filterReflectionCues,
   type ReflectionCue,
 } from "@/games/reflection/ui/board/cue";
+import { ReflectionAllLaserPaths } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionAllLaserPaths";
 import { ReflectionCell } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionCell";
 import { ReflectionClueButton } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionClueButton";
 import { ReflectionLaserBeam } from "@/games/reflection/ui/board/ReflectionBoard/ReflectionLaserBeam";
+import { useBeamStartProgress } from "@/games/reflection/ui/board/ReflectionBoard/use-beam-start-progress";
 
 type ReflectionBoardProps = {
   board: ReflectionBoardState;
@@ -43,16 +43,17 @@ type ReflectionBoardProps = {
   selection: ReflectionSelection | null;
   laser: ReflectionLaserView | null;
   interactionDisabled: boolean;
-  progress: GameProgress;
+  /** 外周ヒントもマスの線も無い、ピースとすべての光路だけの姿で描く。 */
+  completed: boolean;
+  /** 完成した姿でも、外周ヒントを残す。何に合わせて解くかを伝えるゴールの図で使う。 */
+  cluesKept?: boolean;
   /** 手持ちをすべて置いた盤面。合っていない外周ヒントを、反している所として見せる。 */
   allPiecesPlaced: boolean;
   onSelectCell: (cellIndex: number) => void;
   onSelectClue: (entry: ReflectionEntry) => void;
   onRemovePiece: (cellIndex: number) => void;
-  onClearAnimationComplete: () => void;
   cues?: readonly ReflectionCue[];
   visibleEntries?: readonly ReflectionEntry[];
-  initialPiecesStill?: boolean;
 };
 
 type FocusPosition = { row: number; column: number };
@@ -134,15 +135,14 @@ export function ReflectionBoard({
   selection,
   laser,
   interactionDisabled,
-  progress,
+  completed,
+  cluesKept = false,
   allPiecesPlaced,
   onSelectCell,
   onSelectClue,
   onRemovePiece,
-  onClearAnimationComplete,
   cues = [],
   visibleEntries,
-  initialPiecesStill = false,
 }: ReflectionBoardProps) {
   const { size } = board;
   const [focusableKey, setFocusableKey] = useState(getCellFocusKey(0));
@@ -152,7 +152,8 @@ export function ReflectionBoard({
   const entries = listReflectionEntries(size);
   const extent = getReflectionFigureExtent(size);
   const tracks = getReflectionFigureTracks(size);
-  const playing = progress === "playing";
+  const laserKey = laser && getLaserKey(laser);
+  const beamStartProgress = useBeamStartProgress(laser, laserKey);
   const selectedCellIndex =
     selection?.type === "cell" ? selection.cellIndex : null;
 
@@ -195,7 +196,7 @@ export function ReflectionBoard({
     }
   }
 
-  const boardLines = (
+  const selectionAndGridLines = (
     <>
       {selectedCellIndex === null ||
       board.cells[selectedCellIndex] === null ? null : (
@@ -211,15 +212,6 @@ export function ReflectionBoard({
             key={`${line.x1},${line.y1}`}
             {...line}
             className={playPartStyles.rule}
-          />
-        );
-      })}
-      {listReflectionFrameLines(size).map(function renderFrameLine(line) {
-        return (
-          <line
-            key={`${line.x1},${line.y1},${line.x2}`}
-            {...line}
-            className={playPartStyles.strongRule}
           />
         );
       })}
@@ -247,30 +239,32 @@ export function ReflectionBoard({
         viewBox={`0 0 ${extent} ${extent}`}
         className="pointer-events-none absolute inset-0 z-1 size-full"
       >
-        {laser ? (
-          <ReflectionLaserBeam
-            // 光路が変わるたびに、光を入れた所から描き直す。
-            key={getLaserKey(laser)}
-            size={size}
-            entry={laser.entry}
-            trace={laser.trace}
-          >
-            {playing ? boardLines : null}
-          </ReflectionLaserBeam>
-        ) : null}
-        {playing ? (
-          laser ? null : (
-            boardLines
-          )
-        ) : (
-          <ReflectionClearLight
-            board={board}
-            active={progress === "clearing"}
-            onComplete={onClearAnimationComplete}
-          >
-            {boardLines}
-          </ReflectionClearLight>
-        )}
+        <g data-clear="vanish" className={completed ? "opacity-0" : undefined}>
+          {laser ? (
+            <ReflectionLaserBeam
+              // 光路が変わるたびに、伸びる動きを始めから流す。
+              key={laserKey}
+              size={size}
+              entry={laser.entry}
+              trace={laser.trace}
+              startProgress={beamStartProgress}
+            >
+              {selectionAndGridLines}
+            </ReflectionLaserBeam>
+          ) : (
+            selectionAndGridLines
+          )}
+        </g>
+        {listReflectionFrameLines(size).map(function renderFrameLine(line) {
+          return (
+            <line
+              key={`${line.x1},${line.y1},${line.x2}`}
+              {...line}
+              className={playPartStyles.strongRule}
+            />
+          );
+        })}
+        {completed && <ReflectionAllLaserPaths board={board} />}
       </svg>
       <div
         role="group"
@@ -298,7 +292,6 @@ export function ReflectionBoard({
               selectHandlers={getTapHandlers(() => onSelectCell(cellIndex))}
               onFocus={setFocusableKey}
               cues={filterReflectionCues(cues, { type: "cell", cellIndex })}
-              initialPieceStill={initialPiecesStill}
             />
           );
         })}
@@ -320,13 +313,14 @@ export function ReflectionBoard({
             }
             matched={clueMatches[clueIndex] ?? false}
             unmatchedAtEnd={
-              playing && allPiecesPlaced && !clueMatches[clueIndex]
+              !completed && allPiecesPlaced && !clueMatches[clueIndex]
             }
             laserResult={
               laser !== null && isSameReflectionEntry(laser.entry, entry)
                 ? laser.trace
                 : null
             }
+            hidden={completed && !cluesKept}
             disabled={interactionDisabled}
             focusable={focusKey === focusableKey}
             focusKey={focusKey}

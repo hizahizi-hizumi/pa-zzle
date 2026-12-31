@@ -2,7 +2,7 @@
  * ミラーパズルの効果音（frontend/src/games/reflection/assets/sounds/*.flac）を合成して書き出す。
  *
  * 素材は、盤に置くガラスの鏡。ピースを置く音は、盤に当たる小さな打音にガラスの短い響きを添える。
- * クリアは、盤に光が通る澄んだ合図（1本を高さを変えて鳴らす）と、すべての光が通ったことを返す和音。
+ * クリアは、すべての光が通ったことを返す和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -51,37 +51,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
         attackMs: 1,
         decayMs: 12,
         gain: 0.07,
-      },
-    ],
-  },
-  {
-    name: "cleared-beam",
-    durationMs: 280,
-    loudnessDbfs: -36,
-    layers: [
-      {
-        kind: "tone",
-        frequencyHz: 1174.66,
-        atMs: 0,
-        attackMs: 12,
-        decayMs: 70,
-        gain: 0.36,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 2349.32,
-        atMs: 0,
-        attackMs: 8,
-        decayMs: 42,
-        gain: 0.12,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 3240,
-        atMs: 0,
-        attackMs: 4,
-        decayMs: 18,
-        gain: 0.04,
       },
     ],
   },

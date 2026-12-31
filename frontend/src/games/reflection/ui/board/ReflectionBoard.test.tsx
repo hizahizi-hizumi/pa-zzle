@@ -22,12 +22,11 @@ function renderBoard(allPiecesPlaced: boolean): void {
       selection={null}
       laser={null}
       interactionDisabled={false}
-      progress="playing"
+      completed={false}
       allPiecesPlaced={allPiecesPlaced}
       onSelectCell={ignoreInput}
       onSelectClue={ignoreInput}
       onRemovePiece={ignoreInput}
-      onClearAnimationComplete={ignoreInput}
     />,
   );
 }

@@ -399,6 +399,7 @@ export function ReflectionTutorial({
       progressStepCount={REFLECTION_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

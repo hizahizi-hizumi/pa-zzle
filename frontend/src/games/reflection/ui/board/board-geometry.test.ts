@@ -12,7 +12,6 @@ import {
   getReflectionLaserPoints,
   listDistinctReflectionLaserTraces,
   listReflectionFrameLines,
-  listReflectionLightHits,
   listReflectionLitSteps,
   PORT_WIDTH,
   type ReflectionPoint,
@@ -184,16 +183,5 @@ describe("listReflectionLitSteps", () => {
       true,
       true,
     ]);
-  });
-});
-
-describe("listReflectionLightHits", () => {
-  const board = parseReflectionBoard(["...", "@..", "..."]);
-  const trace = traceReflectionLaser(board, { side: "left", index: 1 });
-
-  test("吸い込まれる光は、進みきった時にブラックホールへ当たること", () => {
-    const hits = listReflectionLightHits(board.size, trace);
-
-    expect(hits.map(({ progress }) => progress)).toEqual([1]);
   });
 });

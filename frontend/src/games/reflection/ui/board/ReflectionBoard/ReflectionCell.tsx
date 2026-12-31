@@ -1,4 +1,4 @@
-import { type CSSProperties, useCallback, useState } from "react";
+import { type CSSProperties, useCallback } from "react";
 
 import type { TapHandlers } from "@/components/touch-tap";
 import {
@@ -27,7 +27,6 @@ type ReflectionCellProps = {
   onFocus: (key: string) => void;
   focusKey: string;
   cues?: readonly ReflectionCue[];
-  initialPieceStill?: boolean;
 };
 
 /** 盤面の端のマスでは、枠の口にある光路の端まで浮かび上がらせる。 */
@@ -62,14 +61,8 @@ export function ReflectionCell({
   onFocus,
   focusKey,
   cues = [],
-  initialPieceStill = false,
 }: ReflectionCellProps) {
   const { row, column } = getReflectionCellPosition(size, cellIndex);
-  const [initialCell] = useState(cell);
-  const [cellChanged, setCellChanged] = useState(false);
-  if (!cellChanged && cell !== initialCell) {
-    setCellChanged(true);
-  }
   const content = cell === null ? "空き" : reflectionPieceLabels[cell];
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(focusKey, element),
@@ -88,7 +81,7 @@ export function ReflectionCell({
       onPointerUp={selectHandlers.onPointerUp}
       onClick={selectHandlers.onClick}
       onFocus={() => onFocus(focusKey)}
-      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none transition-colors duration-(--duration-fast) focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given disabled:cursor-default enabled:hover:bg-play-own/10 enabled:active:bg-play-own/20"
+      className="relative flex min-h-0 min-w-0 touch-manipulation select-none items-center justify-center outline-none focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-play-given disabled:cursor-default enabled:hover:bg-play-own/10 enabled:active:bg-play-own/20"
     >
       <ReflectionCueLayer
         cues={cues}
@@ -98,10 +91,8 @@ export function ReflectionCell({
       />
       {cell !== null ? (
         <ReflectionPieceIcon
-          key={cell}
           piece={cell}
           place={{ type: "cell", boardSize: size }}
-          appearing={!initialPieceStill || cellChanged}
         />
       ) : null}
     </button>

@@ -155,5 +155,4 @@ export const goalFigure = {
     "..@./",
     "=....",
   ]),
-  order: [17, 6, 19, 9, 20],
 } as const;

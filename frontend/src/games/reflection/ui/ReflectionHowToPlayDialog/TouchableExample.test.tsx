@@ -32,6 +32,7 @@ import {
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -284,38 +285,6 @@ describe("TouchableExample", () => {
         });
 
         expect(cell.disabled).toBe(true);
-      });
-    });
-  });
-
-  describe("最初からピースを置いた例の場合", () => {
-    beforeEach(() => {
-      renderInPanel(moveOperationExample);
-    });
-
-    test("最初から置いてあるピースは、現れる動き無しで描くこと", () => {
-      const cell = within(getBoard()).getByRole("button", { name: /^1行1列/ });
-
-      const appearing = cell.querySelector("[data-appearing]");
-
-      expect(appearing).toBeNull();
-    });
-
-    describe("ピースを別のマスへ移した場合", () => {
-      beforeEach(() => {
-        const board = getBoard();
-        fireEvent.click(within(board).getByRole("button", { name: /^1行1列/ }));
-        fireEvent.click(within(board).getByRole("button", { name: /^1行3列/ }));
-      });
-
-      test("置いた手のピースは、本番と同じく現れる動きで描くこと", () => {
-        const cell = within(getBoard()).getByRole("button", {
-          name: /^1行3列/,
-        });
-
-        const appearing = cell.querySelector("[data-appearing]");
-
-        expect(appearing).not.toBeNull();
       });
     });
   });

@@ -28,6 +28,8 @@ type ReflectionStockProps = {
   selection: ReflectionSelection | null;
   selectedBoardPiece: ReflectionPiece | null;
   disabled: boolean;
+  /** 盤面が完成したら、場所を残して消える。 */
+  completed: boolean;
   onSelectStockPiece: (piece: ReflectionPiece) => void;
   cues?: readonly ReflectionCue[];
 };
@@ -82,6 +84,7 @@ export function ReflectionStock({
   selection,
   selectedBoardPiece,
   disabled,
+  completed,
   onSelectStockPiece,
   cues = [],
 }: ReflectionStockProps) {
@@ -105,7 +108,12 @@ export function ReflectionStock({
           ? "ストック（同じ種類を押すと戻す・別の種類を押すと置き換える）"
           : "ストック"
       }
-      className="relative size-full [container-type:size]"
+      data-clear="vanish"
+      inert={completed}
+      className={cn(
+        "relative size-full [container-type:size]",
+        completed && "opacity-0",
+      )}
     >
       <div
         style={getTrayStyle(pieces.length, density)}

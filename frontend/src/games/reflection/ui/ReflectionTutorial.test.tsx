@@ -215,13 +215,13 @@ describe("ReflectionTutorial", () => {
       renderTutorial();
     });
 
-    test("入口で、何をするパズルかと全光路を伸ばしたゴールの盤面を見せ、進み具合を空にしておくこと", () => {
+    test("入口で、何をするパズルかと全光路を重ねたゴールの盤面を見せ、進み具合を空にしておくこと", () => {
       const purpose = screen.queryByText(reflectionTutorial.intro.purpose);
       const caption = screen.queryByText(reflectionTutorial.intro.goalCaption);
       const placed = listPlacedCellLabels();
       const lightPaths = screen
         .getByRole("main")
-        .querySelectorAll("[data-clear-light-delay]");
+        .querySelectorAll('[data-clear="appear"] [data-laser-line]');
 
       expect(purpose).not.toBeNull();
       expect(caption).not.toBeNull();
@@ -250,7 +250,7 @@ describe("ReflectionTutorial", () => {
 
   describe("入口の動きを見せる場合", () => {
     beforeEach(() => {
-      // 場面の動きを終えないままにして、動きの途中を描く。光路は SVG に描くので、SVG の要素も動かせる環境にする。
+      // 場面の動きを終えないままにして、動きの途中を描く。
       Object.defineProperty(Element.prototype, "animate", {
         configurable: true,
         value: vi.fn(
@@ -268,7 +268,7 @@ describe("ReflectionTutorial", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("ゴールの全光路を伸ばす間に盤面を押しても、手順へ飛ばずにはじめるを待つこと", () => {
+    test("ゴールの盤面を見せている間に盤面を押しても、手順へ飛ばずにはじめるを待つこと", () => {
       fireEvent.pointerDown(getBoard());
 
       const caption = screen.queryByText(reflectionTutorial.intro.goalCaption);
@@ -279,7 +279,7 @@ describe("ReflectionTutorial", () => {
       expect(placed).toHaveLength(8);
     });
 
-    test("はじめるを押すと、ゴールのピースを消し終えるまでは最初の手順の印を出さないこと", () => {
+    test("はじめるを押すと、始めの盤面に替え終えるまでは最初の手順の印を出さないこと", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "はじめる" }),
       );

@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
@@ -196,48 +197,56 @@ export function TouchableExample({
     >
       <HowToPlayExample
         figure={
-          <div className="flex flex-col items-center gap-3.5">
-            <div className="relative" style={frame.frame}>
-              <div className="absolute" style={frame.board}>
-                <ReflectionBoard
-                  board={puzzleState}
-                  clues={problem.clues}
-                  clueMatches={listReflectionExampleClueMatches(board)}
-                  selection={selection}
-                  laser={getReflectionExampleLaser(board)}
-                  interactionDisabled={interactionDisabled}
-                  progress={progress}
-                  allPiecesPlaced={
-                    getReflectionInventoryPieceCount(stock) === 0
-                  }
-                  onSelectCell={(cellIndex) => tap({ type: "cell", cellIndex })}
-                  onSelectClue={(entry) => tap({ type: "clue", entry })}
-                  onRemovePiece={removePiece}
-                  onClearAnimationComplete={finishClearAnimation}
-                  cues={cues}
-                  visibleEntries={example.visibleEntries}
-                  initialPiecesStill
-                />
+          <BoardClearAnimation
+            active={progress === "clearing"}
+            onComplete={finishClearAnimation}
+          >
+            <div className="flex flex-col items-center gap-3.5">
+              <div className="relative" style={frame.frame}>
+                <div className="absolute" style={frame.board}>
+                  <ReflectionBoard
+                    board={puzzleState}
+                    clues={problem.clues}
+                    clueMatches={listReflectionExampleClueMatches(board)}
+                    selection={selection}
+                    laser={getReflectionExampleLaser(board)}
+                    interactionDisabled={interactionDisabled}
+                    completed={interactionDisabled}
+                    allPiecesPlaced={
+                      getReflectionInventoryPieceCount(stock) === 0
+                    }
+                    onSelectCell={(cellIndex) =>
+                      tap({ type: "cell", cellIndex })
+                    }
+                    onSelectClue={(entry) => tap({ type: "clue", entry })}
+                    onRemovePiece={removePiece}
+                    cues={cues}
+                    visibleEntries={example.visibleEntries}
+                  />
+                </div>
               </div>
+              {example.showsStock ? (
+                <div className="h-11 w-full">
+                  <ReflectionStock
+                    inventory={problem.inventory}
+                    stock={stock}
+                    selection={selection}
+                    selectedBoardPiece={
+                      selection?.type === "cell"
+                        ? (puzzleState.cells[selection.cellIndex] ?? null)
+                        : null
+                    }
+                    disabled={interactionDisabled}
+                    completed={interactionDisabled}
+                    onSelectStockPiece={(piece) =>
+                      tap({ type: "stock", piece })
+                    }
+                    cues={cues}
+                  />
+                </div>
+              ) : null}
             </div>
-            {example.showsStock ? (
-              <div className="h-11 w-full">
-                <ReflectionStock
-                  inventory={problem.inventory}
-                  stock={stock}
-                  selection={selection}
-                  selectedBoardPiece={
-                    selection?.type === "cell"
-                      ? (puzzleState.cells[selection.cellIndex] ?? null)
-                      : null
-                  }
-                  disabled={interactionDisabled}
-                  onSelectStockPiece={(piece) => tap({ type: "stock", piece })}
-                  cues={cues}
-                />
-              </div>
-            ) : null}
-          </div>
+          </BoardClearAnimation>
         }
         caption={captionContent}
       />

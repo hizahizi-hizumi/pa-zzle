@@ -290,11 +290,7 @@ export function getReflectionCellRect(
   return { x: center.x - 0.5, y: center.y - 0.5, width: 1, height: 1 };
 }
 
-type ReflectionLightHit = ReflectionPoint & {
-  /** 光を入れてから当たるまでに進んだ割合。 */
-  progress: number;
-};
-
+/** 光を入れてから、マスの中心に届くまでに進んだ割合。 */
 export function getReflectionStepProgress(
   { path, exit }: ReflectionLaserTrace,
   stepIndex: number,
@@ -320,22 +316,6 @@ export function listReflectionLitSteps(
       .slice(0, stepIndex)
       .some((earlier) => earlier.cellIndex === cellIndex),
   }));
-}
-
-export function listReflectionLightHits(
-  size: number,
-  trace: ReflectionLaserTrace,
-): ReflectionLightHit[] {
-  return trace.path.flatMap((step, stepIndex) =>
-    step.leaving === step.entering
-      ? []
-      : [
-          {
-            ...getCellCenter(size, step.cellIndex),
-            progress: getReflectionStepProgress(trace, stepIndex),
-          },
-        ],
-  );
 }
 
 export const PORT_WIDTH = 0.38;
@@ -383,7 +363,7 @@ export function getReflectionLaserPoints(
   return [start, ...turns, ...end];
 }
 
-export type ReflectionTracedEntry = {
+type ReflectionTracedEntry = {
   entry: ReflectionEntry;
   trace: ReflectionLaserTrace;
 };

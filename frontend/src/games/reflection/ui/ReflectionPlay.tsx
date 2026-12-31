@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
@@ -145,6 +146,7 @@ export function ReflectionPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={reflectionGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -168,43 +170,48 @@ export function ReflectionPlay({
         />
       )}
     >
-      <main className="min-h-0 flex-1 px-1 pb-1 max-sm:-mt-5 max-sm:pb-4.75 sm:px-3">
-        <div className="flex size-full flex-col items-center justify-center gap-7 max-sm:gap-0 [container-type:size]">
-          <div
-            className="relative aspect-square max-sm:my-auto"
-            style={stageStyles.board}
-          >
-            <ReflectionBoard
-              board={board}
-              clues={clues}
-              clueMatches={clueMatches}
-              selection={selection}
-              laser={laser}
-              interactionDisabled={!playing}
-              progress={progress}
-              allPiecesPlaced={getReflectionInventoryPieceCount(stock) === 0}
-              onSelectCell={onSelectCell}
-              onSelectClue={onSelectClue}
-              onRemovePiece={onRemovePiece}
-              onClearAnimationComplete={onClearAnimationComplete}
-            />
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        <main className="min-h-0 flex-1 px-1 pb-1 max-sm:-mt-5 max-sm:pb-4.75 sm:px-3">
+          <div className="flex size-full flex-col items-center justify-center gap-7 max-sm:gap-0 [container-type:size]">
+            <div
+              className="relative aspect-square max-sm:my-auto"
+              style={stageStyles.board}
+            >
+              <ReflectionBoard
+                board={board}
+                clues={clues}
+                clueMatches={clueMatches}
+                selection={selection}
+                laser={laser}
+                interactionDisabled={!playing}
+                completed={!playing}
+                allPiecesPlaced={getReflectionInventoryPieceCount(stock) === 0}
+                onSelectCell={onSelectCell}
+                onSelectClue={onSelectClue}
+                onRemovePiece={onRemovePiece}
+              />
+            </div>
+            <div style={stageStyles.stock}>
+              <ReflectionStock
+                inventory={inventory}
+                stock={stock}
+                selection={selection}
+                selectedBoardPiece={
+                  selection?.type === "cell"
+                    ? (board.cells[selection.cellIndex] ?? null)
+                    : null
+                }
+                disabled={!playing}
+                completed={!playing}
+                onSelectStockPiece={onSelectStockPiece}
+              />
+            </div>
           </div>
-          <div style={stageStyles.stock}>
-            <ReflectionStock
-              inventory={inventory}
-              stock={stock}
-              selection={selection}
-              selectedBoardPiece={
-                selection?.type === "cell"
-                  ? (board.cells[selection.cellIndex] ?? null)
-                  : null
-              }
-              disabled={!playing}
-              onSelectStockPiece={onSelectStockPiece}
-            />
-          </div>
-        </div>
-      </main>
+        </main>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }
