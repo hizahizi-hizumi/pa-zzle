@@ -1,33 +1,15 @@
-import {
-  listNumberElements,
-  type NumberElement,
-} from "@/games/number-snake/ui/board/NumberSnakeBoard/number-elements";
-import { playRejectionShake, type RejectionShakeTiming } from "@/lib/motion";
+import { measureSvgUnitsPerScreenPx, playRefusalNudge } from "@/lib/motion";
 
-const shakeTiming: RejectionShakeTiming = {
-  durationMs: 260,
-  easing: "ease-out",
-};
-
-function getShakeKeyframes(toLength: NumberElement["toLength"]): Keyframe[] {
-  return [
-    { transform: "none" },
-    { transform: `translateX(${toLength(-0.09)})` },
-    { transform: `translateX(${toLength(0.09)})` },
-    { transform: `translateX(${toLength(-0.05)})` },
-    { transform: "none" },
-  ];
-}
-
-/** なぞって置こうとした数字が既にほかのマスにあることを、その数字を揺らして知らせる。 */
+/** なぞって置こうとした数字が既にほかのマスにあることを、その数字を、載せた丸と一緒に寄せて知らせる。 */
 export function animateBlockingNumber(
   boardElement: HTMLElement,
   number: number,
 ): void {
-  for (const { element, toLength } of listNumberElements(
-    boardElement,
-    number,
+  for (const element of boardElement.querySelectorAll(
+    `[data-number="${number}"], [data-bead="${number}"]`,
   )) {
-    playRejectionShake(element, getShakeKeyframes(toLength), shakeTiming);
+    playRefusalNudge(element, {
+      unitsPerScreenPx: measureSvgUnitsPerScreenPx(element),
+    });
   }
 }

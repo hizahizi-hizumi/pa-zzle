@@ -14,9 +14,9 @@ type NumberSnakeCellProps = {
   column: number;
   cellIndex: number;
   view: NumberSnakeCellView;
-  /** 次に置く数字の前後でいちばん近い数字のマスか。 */
   /** 1か最後の数字のマスか。 */
   atEnd: boolean;
+  /** 次に置く数字の前後でいちばん近い数字のマスか。 */
   nearestToSelected: boolean;
   /** 1匹につながった蛇の胴に数字を載せる所の、マスの中心からのずれ。つながるまでは `null`。 */
   completedOffset: BoardPoint | null;

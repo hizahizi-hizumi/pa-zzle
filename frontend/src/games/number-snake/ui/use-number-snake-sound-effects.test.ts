@@ -1,24 +1,16 @@
 import { renderHook } from "@testing-library/react";
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
-import {
-  NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-  NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
-  NUMBER_SNAKE_CLEAR_TRAVEL_MS,
-} from "@/games/number-snake/ui/board/board-motion-timing";
-import {
-  _private,
-  useNumberSnakeSoundEffects,
-} from "@/games/number-snake/ui/use-number-snake-sound-effects";
+import { useNumberSnakeSoundEffects } from "@/games/number-snake/ui/use-number-snake-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   playLayeredSound,
   playSound,
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
 
-const { CLEAR_LINK_RISE_SEMITONES, CLEAR_LINK_SOUND_LIMIT } = _private;
-
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
   playSound: vi.fn(),
@@ -39,7 +31,6 @@ function listPlayedSounds() {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: getSoundName(sound),
     delayMs: options?.delayMs,
-    playbackRate: options?.playbackRate,
   }));
 }
 
@@ -58,7 +49,7 @@ describe("useNumberSnakeSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useNumberSnakeSoundEffects(operation, progress, 25),
+        useNumberSnakeSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -96,27 +87,12 @@ describe("useNumberSnakeSoundEffects", () => {
       expect(playLayeredSound).not.toHaveBeenCalled();
     });
 
-    test("クリアで、道をたどる色に合わせてつながる音を高くしながら続け、和音で終えること", () => {
+    test("クリアで、盤が変わり始める時刻に和音を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
-      const sounds = listPlayedSounds();
 
-      expect(sounds).toHaveLength(CLEAR_LINK_SOUND_LIMIT + 1);
-      expect(sounds[0]).toEqual({
-        name: "linked",
-        delayMs: NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
-        playbackRate: 1,
-      });
-      expect(sounds.at(-2)).toEqual({
-        name: "linked",
-        delayMs:
-          NUMBER_SNAKE_CLEAR_TRAVEL_MS + NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
-        playbackRate: 2 ** (CLEAR_LINK_RISE_SEMITONES / 12),
-      });
-      expect(sounds.at(-1)).toEqual({
-        name: "cleared-chord",
-        delayMs: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-        playbackRate: undefined,
-      });
+      expect(listPlayedSounds()).toEqual([
+        { name: "cleared-chord", delayMs: CLEAR_LEAD_MS },
+      ]);
     });
   });
 

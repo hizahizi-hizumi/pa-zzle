@@ -1,14 +1,7 @@
-import { BODY_WIDTH } from "@/games/number-snake/ui/board/board-geometry";
-import {
-  BEAD_RADIUS,
-  getBeadPath,
-} from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/bead-shape";
+import { getBeadPath } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/bead-shape";
 import { NumberSnakeEyes } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBead/NumberSnakeEyes";
 import { NumberSnakeBeadFrame } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/NumberSnakeBeadFrame";
-import type {
-  BeadEnd,
-  NumberBead,
-} from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
+import type { NumberBead } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
 
 type NumberSnakeBeadProps = {
   bead: NumberBead;
@@ -16,17 +9,7 @@ type NumberSnakeBeadProps = {
   /** 続く数字が離れているか。 */
   separated: boolean;
   nearestToSelected: boolean;
-  /** 1から最後の数字までつながったか。 */
-  completed: boolean;
 };
-
-/** 1匹になった後の大きさ。頭のほかは、胴の太さに収まるまで縮める。 */
-const completedScales = {
-  // 曲がり角の胴は角の内側を通るので、マスの中心の丸がはみ出さない大きさにする。
-  middle: 0.25,
-  tail: BODY_WIDTH / 2 / BEAD_RADIUS,
-  head: 1,
-} as const satisfies Record<BeadEnd["kind"] | "middle", number>;
 
 /** 最初から見えている数字は外せないので、面を残して赤い線で囲む。 */
 const separatedGivenOutlines = [
@@ -37,7 +20,7 @@ const separatedGivenOutlines = [
   { color: "var(--play-touch)", reach: "var(--border-width-play-line)" },
 ] as const;
 
-function getUnfinishedColor(given: boolean, separated: boolean): string {
+function getFaceColor(given: boolean, separated: boolean): string {
   if (given) {
     return "var(--play-fixed)";
   }
@@ -50,22 +33,14 @@ export function NumberSnakeBead({
   given,
   separated,
   nearestToSelected,
-  completed,
 }: NumberSnakeBeadProps) {
-  const shape = bead.end?.kind ?? "middle";
   const path = getBeadPath(bead, nearestToSelected);
-  const unfinishedColor = getUnfinishedColor(given, separated);
   return (
     <NumberSnakeBeadFrame bead={bead} nearestToSelected={nearestToSelected}>
       <g
         data-bead-face={bead.number}
-        data-unfinished-color={completed ? unfinishedColor : undefined}
         fill="currentColor"
-        style={{
-          color: completed ? "var(--snake-completed)" : unfinishedColor,
-          transform: `scale(${completed ? completedScales[shape] : 1})`,
-          transformOrigin: "0 0",
-        }}
+        style={{ color: getFaceColor(given, separated) }}
       >
         {given &&
           separated &&
@@ -82,7 +57,7 @@ export function NumberSnakeBead({
             />
           ))}
         <path d={path} />
-        {shape === "head" && (
+        {bead.end?.kind === "head" && (
           <NumberSnakeEyes snoutShortened={nearestToSelected} />
         )}
       </g>

@@ -3,13 +3,8 @@ import linkedSoundUrl from "@/games/number-snake/assets/sounds/linked.flac";
 import placedSoundUrl from "@/games/number-snake/assets/sounds/placed.flac";
 import removedSoundUrl from "@/games/number-snake/assets/sounds/removed.flac";
 import type { NumberSnakeOperation } from "@/games/number-snake/play/use-number-snake-play";
-import {
-  getNumberSnakeClearArrivalMs,
-  NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-  NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
-  NUMBER_SNAKE_TUG_PEAK_MS,
-} from "@/games/number-snake/ui/board/board-motion-timing";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -35,15 +30,10 @@ const numberSnakeSounds: readonly SoundEffect[] = [
   clearedChordSound,
 ];
 
+/** 置いた音と、つながった音を聞き分けられる間隔。 */
+const LINKED_SOUND_DELAY_MS = 80;
 /** 前後の両方とつながったとき、2つのつながる音を聞き分けられる間隔。 */
 const LINK_INTERVAL_MS = 45;
-
-/** 広い盤面でも、道をたどる音をこれより細かく刻まない。 */
-const CLEAR_LINK_SOUND_LIMIT = 16;
-/** 続けて重なるつながる音が、仕上げの和音より前へ出ないようにする。 */
-const CLEAR_LINK_VOLUME = 0.6;
-/** 道の終わりへ向けて、和音の3度上まで高くしていく。 */
-const CLEAR_LINK_RISE_SEMITONES = 4;
 
 function playOperationSound(operation: NumberSnakeOperation): void {
   if (operation.type === "removed") {
@@ -55,46 +45,28 @@ function playOperationSound(operation: NumberSnakeOperation): void {
       { sound: placedSound, offsetMs: 0 },
       ...Array.from({ length: operation.connectionCount }, (_, index) => ({
         sound: linkedSound,
-        offsetMs: NUMBER_SNAKE_TUG_PEAK_MS + index * LINK_INTERVAL_MS,
+        offsetMs: LINKED_SOUND_DELAY_MS + index * LINK_INTERVAL_MS,
       })),
     ],
     { variation: REPEATED_SOUND_VARIATION },
   );
 }
 
-/** `cellCount` は道の長さ。 */
 export function useNumberSnakeSoundEffects(
   operation: NumberSnakeOperation | null,
   progress: GameProgress,
-  cellCount: number,
 ): void {
   usePrepareSoundEffects(numberSnakeSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(
     progress,
     () => {
-      const linkCount = Math.min(CLEAR_LINK_SOUND_LIMIT, cellCount);
-      for (let index = 0; index < linkCount; index += 1) {
-        const ratio = index / (linkCount - 1);
-        playSound(linkedSound, {
-          delayMs:
-            getNumberSnakeClearArrivalMs(ratio) +
-            NUMBER_SNAKE_CLEAR_NUMBER_PEAK_MS,
-          playbackRate: 2 ** ((ratio * CLEAR_LINK_RISE_SEMITONES) / 12),
-          volume: CLEAR_LINK_VOLUME,
-        });
-      }
-      playSound(clearedChordSound, {
-        delayMs: NUMBER_SNAKE_CLEAR_FINISH_OFFSET_MS,
-      });
+      playSound(clearedChordSound, { delayMs: CLEAR_LEAD_MS });
     },
     {
-      // 動きを減らす設定では、つながった盤をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
         playSound(clearedChordSound);
       },
     },
   );
 }
-
-export const _private = { CLEAR_LINK_RISE_SEMITONES, CLEAR_LINK_SOUND_LIMIT };

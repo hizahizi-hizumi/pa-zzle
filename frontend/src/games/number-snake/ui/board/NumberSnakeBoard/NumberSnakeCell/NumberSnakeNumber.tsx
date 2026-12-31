@@ -3,10 +3,8 @@ import {
   type BoardPoint,
   SHAPE_CELL_SIZE,
 } from "@/games/number-snake/ui/board/board-geometry";
-import {
-  emphasizedScales,
-  numberEmphasisTransitionClassName,
-} from "@/games/number-snake/ui/board/number-emphasis";
+import { COMPLETED_NUMBER_ATTRIBUTE } from "@/games/number-snake/ui/board/clear/clear-parts";
+import { emphasizedScales } from "@/games/number-snake/ui/board/number-emphasis";
 import { cn } from "@/lib/utils";
 
 type NumberSnakeNumberProps = {
@@ -41,44 +39,36 @@ export function NumberSnakeNumber({
   const halfCell = SHAPE_CELL_SIZE / 2;
 
   return (
-    <span aria-hidden="true" className="absolute inset-0">
-      <span data-number={number} className="absolute inset-0">
-        <svg
-          data-nearest-to-selected={nearestToSelected || undefined}
-          viewBox={`${-halfCell} ${-halfCell} ${SHAPE_CELL_SIZE} ${SHAPE_CELL_SIZE}`}
+    <span aria-hidden="true" data-number={number} className="absolute inset-0">
+      <svg
+        data-nearest-to-selected={nearestToSelected || undefined}
+        viewBox={`${-halfCell} ${-halfCell} ${SHAPE_CELL_SIZE} ${SHAPE_CELL_SIZE}`}
+        className="absolute inset-0 size-full overflow-visible"
+        style={{
+          scale: nearestToSelected
+            ? emphasizedScales[atEnd ? "end" : "middle"].number
+            : 1,
+        }}
+      >
+        <text
+          y={fontSize * BASELINE_SHIFT_RATIO}
+          textAnchor="middle"
+          fontSize={fontSize}
           className={cn(
-            "absolute inset-0 size-full overflow-visible",
-            numberEmphasisTransitionClassName,
+            playPartStyles.own,
+            given && "font-semibold",
+            (onDarkFace || completedOffset) && "fill-play-touch",
           )}
-          style={{
-            scale: nearestToSelected
-              ? emphasizedScales[atEnd ? "end" : "middle"].number
-              : 1,
-          }}
+          {...(completedOffset && {
+            [COMPLETED_NUMBER_ATTRIBUTE]: onDarkFace ? "given" : "own",
+            style: {
+              transform: `translate(${completedOffset.x}px, ${completedOffset.y}px)`,
+            },
+          })}
         >
-          <text
-            y={fontSize * BASELINE_SHIFT_RATIO}
-            textAnchor="middle"
-            fontSize={fontSize}
-            className={cn(
-              playPartStyles.own,
-              given && "font-semibold",
-              (onDarkFace || completedOffset) && "fill-play-touch",
-            )}
-            data-ink={onDarkFace ? undefined : number}
-            data-completed-offset={completedOffset ? number : undefined}
-            style={
-              completedOffset
-                ? {
-                    transform: `translate(${completedOffset.x}px, ${completedOffset.y}px)`,
-                  }
-                : undefined
-            }
-          >
-            {number}
-          </text>
-        </svg>
-      </span>
+          {number}
+        </text>
+      </svg>
     </span>
   );
 }

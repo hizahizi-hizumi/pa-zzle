@@ -1,4 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type { NumberSnakeDifficulty } from "@/games/number-snake/difficulty";
 import type {
@@ -22,6 +23,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type NumberSnakePlayProps = GamePlayScreenProps<
   NumberSnakeDifficulty,
@@ -73,12 +75,13 @@ export function NumberSnakePlay({
   renderSettingsDialog,
 }: NumberSnakePlayProps) {
   const interactionDisabled = progress !== "playing";
-  useNumberSnakeSoundEffects(operation, progress, numbers.length);
+  useNumberSnakeSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={numberSnakeGameIdentity}
       metrics={[
         {
@@ -143,7 +146,12 @@ export function NumberSnakePlay({
               onSelectNumber={onSelectNumber}
             />
           </div>
-          <footer className="row-start-5 flex items-center pt-play-groups pb-play-controls lg:col-start-2 lg:row-start-3 lg:h-14 lg:py-0">
+          <footer
+            className={cn(
+              "row-start-5 flex items-center pt-play-groups pb-play-controls lg:col-start-2 lg:row-start-3 lg:h-14 lg:py-0",
+              progress === "clearing" && playClearAwayClassName,
+            )}
+          >
             <UndoButton disabled={!canUndo} onUndo={onUndo} />
           </footer>
         </div>

@@ -1,5 +1,4 @@
 import {
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
@@ -32,7 +31,6 @@ import {
   numberSnakeArrowKeys,
 } from "@/games/number-snake/ui/board/keyboard-input";
 import { animateBlockingNumber } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-blocking-number";
-import { animatePlacement } from "@/games/number-snake/ui/board/NumberSnakeBoard/animate-placement";
 import { createCompletedSnake } from "@/games/number-snake/ui/board/NumberSnakeBoard/completed-snake";
 import { NumberSnakeCell } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeCell";
 import { NumberSnakeDots } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeDots";
@@ -69,7 +67,7 @@ type NumberSnakeBoardProps = {
   numbers: NumberSnakeNumbers;
   /** 盤面の、この数字の前と後ろでいちばん近い数字を大きくする。 */
   selectedNumber?: number | null;
-  /** なぞりを始めたマスから進めないわけになっている数字。変わったときに、その数字を揺らす。 */
+  /** なぞりを始めたマスから進めないわけになっている数字。変わったときに、その数字を寄せる。 */
   blockingNumber?: number | null;
   interactionDisabled: boolean;
   /** キーはマスの番号。 */
@@ -119,16 +117,6 @@ export function NumberSnakeBoard({
         : [],
     ),
   );
-
-  // 開いたときから並んでいる数字は動かさず、描いた後に変わった分だけを動かす。
-  const drawnRef = useRef({ numbers, links });
-  useLayoutEffect(() => {
-    const before = drawnRef.current;
-    drawnRef.current = { numbers, links };
-    if (boardRef.current && before.numbers !== numbers) {
-      animatePlacement(boardRef.current, size, before, { numbers, links });
-    }
-  }, [size, numbers, links]);
 
   useLayoutEffect(() => {
     if (boardRef.current && blockingNumber !== null) {
@@ -269,11 +257,7 @@ export function NumberSnakeBoard({
           ? "touch-none"
           : "touch-manipulation",
       )}
-      style={
-        {
-          ...numberSnakeToneStyle,
-        } as CSSProperties
-      }
+      style={numberSnakeToneStyle}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

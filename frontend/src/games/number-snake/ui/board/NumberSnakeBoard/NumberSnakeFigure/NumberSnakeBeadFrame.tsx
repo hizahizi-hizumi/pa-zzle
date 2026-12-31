@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { getBeadScale } from "@/games/number-snake/ui/board/NumberSnakeBoard/NumberSnakeFigure/bead-shape";
 import type { NumberBead } from "@/games/number-snake/ui/board/NumberSnakeBoard/number-beads";
-import { numberEmphasisTransitionClassName } from "@/games/number-snake/ui/board/number-emphasis";
 
 type NumberSnakeBeadFrameProps = {
   bead: NumberBead;
@@ -19,14 +18,8 @@ export function NumberSnakeBeadFrame({
   const { number, center, end } = bead;
   return (
     <g transform={`translate(${center.x} ${center.y})`}>
-      <g
-        data-bead={number}
-        data-head={end?.kind === "head" || undefined}
-        style={{ transformOrigin: "0 0" }}
-      >
+      <g data-bead={number}>
         <g
-          // Chromium では、SVG の要素に `transform` の動きを当てる間、その要素の `scale` が効かないので、動かす要素と分ける。
-          className={numberEmphasisTransitionClassName}
           style={{
             scale: getBeadScale(bead, nearestToSelected),
             transformOrigin: "0 0",

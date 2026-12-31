@@ -132,7 +132,7 @@ describe("NumberSnakeBoard", () => {
   test.each(completionCases)("%sこと", (_, rows, showsBody) => {
     renderBoard({ rows });
 
-    const body = getBoard().querySelector("[data-body-distances]");
+    const body = getBoard().querySelector("[data-completed-body]");
 
     expect(body !== null).toBe(showsBody);
   });
@@ -148,7 +148,7 @@ describe("NumberSnakeBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("なぞりが進めないわけの数字を渡すと、その数字と丸だけを揺らすこと", () => {
+    test("なぞりが進めないわけの数字を渡すと、その数字と丸だけを寄せること", () => {
       renderBoard({ blockingNumber: 2 });
 
       const shaken = new Set(

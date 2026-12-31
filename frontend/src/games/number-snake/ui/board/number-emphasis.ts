@@ -6,7 +6,3 @@ export const emphasizedScales = {
 
 /** 並んだ数字の、選んだ数字の倍率。外の輪が、隣の数字にも欄の上下の端にも掛からない大きさにする。 */
 export const SELECTED_PAD_NUMBER_SCALE = 1.28;
-
-/** 選ぶ数字が替わったときに、丸と数字をふくらませる・戻す動き。 */
-export const numberEmphasisTransitionClassName =
-  "transition-[scale] duration-(--duration-slow) ease-standard motion-reduce:transition-none";

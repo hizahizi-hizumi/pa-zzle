@@ -48,7 +48,7 @@ export function useTouchableExample(
   const { session, operation, traced } = state;
 
   // 例は解き終える盤面ではないので、クリア音は鳴らさない。
-  useNumberSnakeSoundEffects(operation, "playing", session.puzzleState.length);
+  useNumberSnakeSoundEffects(operation, "playing");
 
   function operate(exampleOperation: NumberSnakeExampleOperation): void {
     const before = stateRef.current;

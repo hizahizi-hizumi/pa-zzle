@@ -59,24 +59,25 @@ export function NumberSnakeFigure({
     height: shapeSize + SHAPE_CELL_SIZE * 2,
   };
 
+  // 離れて赤い線で囲んだ数字には、輪を重ねない。
+  const outlinedBeads = beads.filter(
+    ({ cellIndex }) =>
+      nearestToSelectedCells.has(cellIndex) &&
+      !(
+        isNumberSnakeGivenCell(board, cellIndex) &&
+        separatedCells.has(cellIndex)
+      ),
+  );
+
   function renderEmphasisOutlines(color: string, width: number) {
-    return beads.map((bead) => {
-      const nearestToSelected = nearestToSelectedCells.has(bead.cellIndex);
-      const given = isNumberSnakeGivenCell(board, bead.cellIndex);
-      return (
-        <NumberSnakeBeadOutline
-          key={`${bead.number}:${bead.cellIndex}`}
-          bead={bead}
-          nearestToSelected={nearestToSelected}
-          // 離れて赤い線で囲んだ数字には、輪を重ねない。
-          outlined={
-            nearestToSelected && !(given && separatedCells.has(bead.cellIndex))
-          }
-          color={color}
-          width={width}
-        />
-      );
-    });
+    return outlinedBeads.map((bead) => (
+      <NumberSnakeBeadOutline
+        key={`${bead.number}:${bead.cellIndex}`}
+        bead={bead}
+        color={color}
+        width={width}
+      />
+    ));
   }
 
   function renderBead(bead: NumberBead) {
@@ -87,7 +88,6 @@ export function NumberSnakeFigure({
         given={isNumberSnakeGivenCell(board, bead.cellIndex)}
         separated={separatedCells.has(bead.cellIndex)}
         nearestToSelected={nearestToSelectedCells.has(bead.cellIndex)}
-        completed={completedSnake !== null}
       />
     );
   }
@@ -104,32 +104,38 @@ export function NumberSnakeFigure({
         <rect {...gapMaskArea} fill="white" />
         {renderEmphasisOutlines("black", EMPHASIS_GAP)}
       </mask>
-      <g mask={`url(#${gapMaskId})`}>
-        <g className="stroke-play-fixed" strokeWidth={LINK_WIDTH}>
-          {links.map((link) => {
-            if (link.state !== "connected") {
-              return null;
-            }
-            const [from, to] = [
-              getShapeCellCenter(size, link.cellIndices[0]),
-              getShapeCellCenter(size, link.cellIndices[1]),
-            ];
-            return (
-              <path
-                key={`${link.number}:${link.cellIndices.join("-")}`}
-                data-link={link.number}
-                d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
-                pathLength={1}
-              />
-            );
-          })}
+      <g data-clear="vanish" opacity={completedSnake ? 0 : 1}>
+        <g mask={`url(#${gapMaskId})`}>
+          <g className="stroke-play-fixed" strokeWidth={LINK_WIDTH}>
+            {links.map((link) => {
+              if (link.state !== "connected") {
+                return null;
+              }
+              const [from, to] = [
+                getShapeCellCenter(size, link.cellIndices[0]),
+                getShapeCellCenter(size, link.cellIndices[1]),
+              ];
+              return (
+                <path
+                  key={`${link.number}:${link.cellIndices.join("-")}`}
+                  data-link={link.number}
+                  d={`M${from.x} ${from.y}L${to.x} ${to.y}`}
+                />
+              );
+            })}
+          </g>
+          {renderEmphasisOutlines("var(--play-fixed)", EMPHASIS_RING_REACH)}
         </g>
-        {renderEmphasisOutlines("var(--play-fixed)", EMPHASIS_RING_REACH)}
+        {beads.map(renderBead)}
       </g>
-      {/* 完成した胴は、途中の丸と線を覆い、頭としっぽの下を通る。 */}
-      {beads.filter(({ end }) => end === null).map(renderBead)}
-      {completedSnake && <NumberSnakeCompletedBody snake={completedSnake} />}
-      {beads.filter(({ end }) => end !== null).map(renderBead)}
+      {completedSnake && (
+        <g data-clear="appear">
+          <NumberSnakeCompletedBody
+            snake={completedSnake}
+            tailAndHead={beads.filter(({ end }) => end !== null)}
+          />
+        </g>
+      )}
     </svg>
   );
 }

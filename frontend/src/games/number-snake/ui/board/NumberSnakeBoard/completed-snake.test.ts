@@ -13,16 +13,6 @@ describe("createCompletedSnake", () => {
       );
     });
 
-    test("数字の所までの長さを、角を丸めた分だけ、マスの間隔より短く刻むこと", () => {
-      const { distances } = createCompletedSnake(2, numbers);
-      const steps = distances
-        .slice(1)
-        .map((distance, index) => distance - (distances[index] ?? 0));
-
-      expect(distances[0]).toBe(0);
-      expect(steps.every((step) => step > 80 && step < 100)).toBe(true);
-    });
-
     test("数字を、曲がり角でだけ胴のまん中へ寄せること", () => {
       const { numberOffsets } = createCompletedSnake(2, numbers);
 

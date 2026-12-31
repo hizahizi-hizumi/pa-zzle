@@ -138,7 +138,6 @@ export function NumberSnakeTutorial({
   useNumberSnakeSoundEffects(
     operation,
     progress.phase === "solved" ? "clearing" : "playing",
-    session.puzzleState.length,
   );
   const lingering =
     playing &&
@@ -550,6 +549,7 @@ export function NumberSnakeTutorial({
       progressStepCount={NUMBER_SNAKE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() =>
         changeProgress(finishTutorialIntro(progressRef.current))
       }
