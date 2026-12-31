@@ -7,7 +7,6 @@ import {
 } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import type { LoopPuzzleExampleRule } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
   clueExamples,
@@ -16,9 +15,11 @@ import {
   pathExamples,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),

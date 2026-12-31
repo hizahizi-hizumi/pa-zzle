@@ -1,13 +1,11 @@
 import type { CSSProperties } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type { LoopPuzzleDifficulty } from "@/games/loop-puzzle/difficulty";
 import type { LoopPuzzleResult } from "@/games/loop-puzzle/play/use-loop-puzzle-play";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
-import {
-  countLoopPuzzleLines,
-  type LoopPuzzleEdgeStates,
-} from "@/games/loop-puzzle/puzzle/edge-state";
+import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import type { LoopPuzzleBoardStatus } from "@/games/loop-puzzle/puzzle/rules";
 import type {
   LoopPuzzleCycleDirection,
@@ -29,6 +27,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type LoopPuzzlePlayProps = GamePlayScreenProps<
   LoopPuzzleDifficulty,
@@ -81,16 +80,13 @@ export function LoopPuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LoopPuzzlePlayProps) {
-  useLoopPuzzleSoundEffects(
-    operations,
-    progress,
-    countLoopPuzzleLines(edgeStates),
-  );
+  useLoopPuzzleSoundEffects(operations, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={loopPuzzleGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -154,7 +150,10 @@ export function LoopPuzzlePlay({
           </div>
         </main>
         <footer
-          className="mb-play-controls flex h-12 shrink-0 items-center justify-between"
+          className={cn(
+            "mb-play-controls flex h-12 shrink-0 items-center justify-between",
+            progress === "clearing" && playClearAwayClassName,
+          )}
           style={{
             width: `calc(${BOARD_WIDTH} * ${getDotsWidthRatio(board)})`,
           }}

@@ -26,7 +26,11 @@ import {
   LOOP_LINE_WIDTH,
   traceLoop,
 } from "@/games/loop-puzzle/ui/board/loop-geometry";
-import { stateMarkTimingClassName } from "@/games/loop-puzzle/ui/board/state-mark-timing";
+import { loopClearParts } from "@/games/loop-puzzle/ui/board/play-loop-clear";
+import {
+  exactMarkDelayClassNames,
+  violationMarkDelayClassNames,
+} from "@/games/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleFigureProps = {
@@ -139,15 +143,22 @@ export function LoopPuzzleFigure({
               textAnchor="middle"
               fontSize={CLUE_FONT_SIZE}
               data-clue-state={state}
-              data-marked={state === "open" || solved ? undefined : ""}
-              className={cn(clueClassNames[state], stateMarkTimingClassName)}
+              data-violated={state === "over" ? "" : undefined}
+              data-exact={state === "settled" && !solved ? "" : undefined}
+              className={cn(
+                clueClassNames[state],
+                "transition-[fill,font-weight]",
+                violationMarkDelayClassNames.self,
+                exactMarkDelayClassNames.self,
+              )}
             >
               {clue}
             </text>
             <g
-              data-marked={state === "over" ? "" : undefined}
+              data-violated={state === "over" ? "" : undefined}
               className={cn(
-                stateMarkTimingClassName,
+                "transition-opacity",
+                violationMarkDelayClassNames.self,
                 state === "over" ? "opacity-100" : "opacity-0",
               )}
             >
@@ -171,17 +182,8 @@ export function LoopPuzzleFigure({
         );
       })}
       {highlightedEdge !== null && renderHighlight(highlightedEdge)}
-      {loop !== null && (
-        <LoopEnclosure
-          board={board}
-          loop={loop}
-          clipId={enclosureClipId}
-          clueFontSize={CLUE_FONT_SIZE}
-          clueBaselineShift={CLUE_FONT_SIZE * CLUE_BASELINE_RATIO}
-        />
-      )}
-      {!solved &&
-        edgeStates.map(function renderCross(state, edge) {
+      <g {...{ [loopClearParts.leftover]: "" }} opacity={solved ? 0 : 1}>
+        {edgeStates.map(function renderCross(state, edge) {
           if (state !== "cross") {
             return null;
           }
@@ -201,8 +203,7 @@ export function LoopPuzzleFigure({
             />
           );
         })}
-      {!solved &&
-        Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) =>
+        {Array.from({ length: countLoopPuzzleDots(board) }, (_, dot) =>
           lineDots.has(dot) ? null : (
             <circle
               // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が識別になる。
@@ -215,6 +216,16 @@ export function LoopPuzzleFigure({
             />
           ),
         )}
+      </g>
+      {loop !== null && (
+        <LoopEnclosure
+          board={board}
+          loop={loop}
+          clipId={enclosureClipId}
+          clueFontSize={CLUE_FONT_SIZE}
+          clueBaselineShift={CLUE_FONT_SIZE * CLUE_BASELINE_RATIO}
+        />
+      )}
       <LoopLines board={board} edgeStates={edgeStates} />
       {Array.from(
         { length: countLoopPuzzleDots(board) },
@@ -226,14 +237,15 @@ export function LoopPuzzleFigure({
               // biome-ignore lint/suspicious/noArrayIndexKey: 点の番号が識別になる。
               key={dot}
               data-branching={branching ? dot : undefined}
-              data-marked={branching ? "" : undefined}
+              data-violated={branching ? "" : undefined}
               cx={x}
               cy={y}
               r={BRANCHING_MARK_RADIUS + BRANCHING_MARK_RADIUS_EXTRA_PX * pixel}
               strokeWidth={BRANCHING_MARK_OUTLINE_PX * pixel}
               className={cn(
                 "fill-play-wrong stroke-play-ground",
-                stateMarkTimingClassName,
+                "transition-opacity",
+                violationMarkDelayClassNames.self,
                 branching ? "opacity-100" : "opacity-0",
               )}
             />

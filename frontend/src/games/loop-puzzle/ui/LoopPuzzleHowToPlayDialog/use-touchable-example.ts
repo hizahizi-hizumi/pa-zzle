@@ -61,7 +61,7 @@ export function useTouchableExample(
   const stateRef = useRef(state);
   const reportChange = useReportHowToPlayExampleChange();
 
-  useLoopPuzzleSoundEffects(state.operations, "playing", 0);
+  useLoopPuzzleSoundEffects(state.operations, "playing");
 
   function update(next: ExampleState): void {
     stateRef.current = next;

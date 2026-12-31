@@ -15,10 +15,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import {
-  countLoopPuzzleLines,
-  type LoopPuzzleEdgeStates,
-} from "@/games/loop-puzzle/puzzle/edge-state";
+import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import { getLoopPuzzleEdgeDots } from "@/games/loop-puzzle/puzzle/grid";
 import {
   describeLoopPuzzleTutorialStep,
@@ -42,7 +39,6 @@ import {
   getBoardAspectRatio,
 } from "@/games/loop-puzzle/ui/board/board-geometry";
 import { LoopPuzzleBoard } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard";
-import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleHowToPlayDialog } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog";
 import { loopPuzzleGameIdentity } from "@/games/loop-puzzle/ui/loop-puzzle-game-identity";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
@@ -58,6 +54,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /** 手順を終えた手の結果を読み取れるよう、次の一言と印へ替えるまで置く間。 */
 const NEXT_STEP_DELAY_MS = 900;
@@ -115,11 +112,7 @@ export function LoopPuzzleTutorial({
 
   const { boardState, phase, violated } = progress;
   const { puzzleState } = boardState.session;
-  useLoopPuzzleSoundEffects(
-    boardState.operations,
-    soundProgressByPhase[phase],
-    countLoopPuzzleLines(puzzleState),
-  );
+  useLoopPuzzleSoundEffects(boardState.operations, soundProgressByPhase[phase]);
   const situation = getTutorialSituation(loopPuzzleTutorial, progress);
   const playing = phase === "playing";
   const celebrating = phase === "solved" || phase === "completed";
@@ -414,6 +407,7 @@ export function LoopPuzzleTutorial({
       progressStepCount={LOOP_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => updateProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

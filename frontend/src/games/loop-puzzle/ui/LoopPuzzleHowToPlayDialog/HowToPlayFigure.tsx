@@ -26,8 +26,6 @@ type HowToPlayFigureProps = {
   /** 読み上げでは、この名前の1枚の絵として伝える。 */
   label: string;
   solved?: boolean;
-  clearing?: boolean;
-  onClearAnimationComplete?: () => void;
 };
 
 function ignoreFigureOperation() {}
@@ -37,8 +35,6 @@ export function HowToPlayFigure({
   size,
   label,
   solved = false,
-  clearing = false,
-  onClearAnimationComplete = ignoreFigureOperation,
 }: HowToPlayFigureProps) {
   const style: CSSProperties = {
     ...playScene.style,
@@ -62,13 +58,13 @@ export function HowToPlayFigure({
           edgeStates={edgeStates}
           status={inspectLoopPuzzleBoard(board, edgeStates)}
           solved={solved}
-          clearing={clearing}
+          clearing={false}
           interactionDisabled
           onCycleEdge={ignoreFigureOperation}
           onBeginStroke={ignoreFigureOperation}
           onMoveStroke={ignoreFigureOperation}
           onEndStroke={ignoreFigureOperation}
-          onClearAnimationComplete={onClearAnimationComplete}
+          onClearAnimationComplete={ignoreFigureOperation}
         />
       </div>
     </div>

@@ -1,13 +1,12 @@
 import { useLayoutEffect, useRef } from "react";
 
 import clearChordSoundUrl from "@/games/loop-puzzle/assets/sounds/clear-chord.flac";
-import clearStepSoundUrl from "@/games/loop-puzzle/assets/sounds/clear-step.flac";
 import crossMarkedSoundUrl from "@/games/loop-puzzle/assets/sounds/cross-marked.flac";
 import emptiedSoundUrl from "@/games/loop-puzzle/assets/sounds/emptied.flac";
 import lineDrawnSoundUrl from "@/games/loop-puzzle/assets/sounds/line-drawn.flac";
 import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
-import { getLoopWaveDurationMs } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   usePrepareSoundEffects,
@@ -25,24 +24,15 @@ const operationSounds = {
   emptied: defineSoundEffect(emptiedSoundUrl),
 } as const satisfies Record<LoopPuzzleOperation["type"], SoundEffect>;
 
-const clearStepSound = defineSoundEffect(clearStepSoundUrl);
 const clearChordSound = defineSoundEffect(clearChordSoundUrl);
 
 const loopPuzzleSounds: readonly SoundEffect[] = [
   ...Object.values(operationSounds),
-  clearStepSound,
   clearChordSound,
 ];
 
 /** 速くなぞって1度に何本も引いたときも、1本ずつの音に聞こえるようにずらす間隔。 */
 const OPERATION_SOUND_INTERVAL_MS = 40;
-
-/** ド・レ・ミ・ソ・ラと上がり、仕上げの和音へつなぐ。 */
-const clearStepSemitones = [0, 2, 4, 7, 9] as const;
-
-function playClearChord(delayMs: number) {
-  playSound(clearChordSound, { delayMs });
-}
 
 function useOperationSounds(operations: readonly LoopPuzzleOperation[]) {
   // 開き直した盤面が持つ知らせは、開く前に鳴らしたもの。
@@ -70,26 +60,17 @@ function useOperationSounds(operations: readonly LoopPuzzleOperation[]) {
 export function useLoopPuzzleSoundEffects(
   operations: readonly LoopPuzzleOperation[],
   progress: GameProgress,
-  lineCount: number,
 ) {
   usePrepareSoundEffects(loopPuzzleSounds);
   useOperationSounds(operations);
   useClearSound(
     progress,
     function playClearSound() {
-      const waveDurationMs = getLoopWaveDurationMs(lineCount);
-      clearStepSemitones.forEach(function playStep(semitones, step) {
-        playSound(clearStepSound, {
-          delayMs: (waveDurationMs * step) / clearStepSemitones.length,
-          playbackRate: 2 ** (semitones / 12),
-        });
-      });
-      playClearChord(waveDurationMs);
+      playSound(clearChordSound, { delayMs: CLEAR_LEAD_MS });
     },
     {
-      // 動きを減らす設定では、完成した盤面をそのまま見せるので、その姿に和音だけを添える。
       playReducedMotionClearSound() {
-        playClearChord(0);
+        playSound(clearChordSound);
       },
     },
   );

@@ -10,10 +10,7 @@ import {
 
 import { LOOP_PUZZLE_DISPLAY_NAME } from "@/games/loop-puzzle/display-name";
 import type { LoopPuzzleBoard as LoopPuzzleBoardState } from "@/games/loop-puzzle/puzzle/board";
-import {
-  countLoopPuzzleLines,
-  type LoopPuzzleEdgeStates,
-} from "@/games/loop-puzzle/puzzle/edge-state";
+import type { LoopPuzzleEdgeStates } from "@/games/loop-puzzle/puzzle/edge-state";
 import {
   findLoopPuzzleEdgeBetween,
   getLoopPuzzleNeighborDot,
@@ -45,10 +42,7 @@ import {
 } from "@/games/loop-puzzle/ui/board/finger-trace";
 import { LoopPuzzleFigure } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleFigure";
 import { LoopPuzzleReadout } from "@/games/loop-puzzle/ui/board/LoopPuzzleBoard/LoopPuzzleReadout";
-import {
-  type LoopClearPlayback,
-  playLoopClear,
-} from "@/games/loop-puzzle/ui/board/play-loop-clear";
+import { playLoopClear } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
 import { cn } from "@/lib/utils";
 
@@ -125,7 +119,6 @@ export function LoopPuzzleBoard({
   const figureRef = useRef<SVGSVGElement>(null);
   const pressRef = useRef<Press | null>(null);
   const previousTapRef = useRef<EdgeTap | null>(null);
-  const clearPlaybackRef = useRef<LoopClearPlayback | null>(null);
   const [highlightedEdge, setHighlightedEdge] = useState<number | null>(null);
   const [focusedDot, setFocusedDot] = useState(0);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
@@ -137,17 +130,8 @@ export function LoopPuzzleBoard({
     if (!clearing) {
       return;
     }
-    const playback = playLoopClear(
-      figureRef.current,
-      countLoopPuzzleLines(edgeStates),
-      onClearAnimationComplete,
-    );
-    clearPlaybackRef.current = playback;
-    return () => {
-      clearPlaybackRef.current = null;
-      playback.cancel();
-    };
-  }, [clearing, edgeStates, onClearAnimationComplete]);
+    return playLoopClear(figureRef.current, onClearAnimationComplete);
+  }, [clearing, onClearAnimationComplete]);
 
   function readPoint(event: ReactPointerEvent<HTMLDivElement>): BoardPoint {
     return toBoardPoint(
@@ -159,7 +143,6 @@ export function LoopPuzzleBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    clearPlaybackRef.current?.skip();
     if (interactionDisabled || !event.isPrimary || pressRef.current !== null) {
       return;
     }

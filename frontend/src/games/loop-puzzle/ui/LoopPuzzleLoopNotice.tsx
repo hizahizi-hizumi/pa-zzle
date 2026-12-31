@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 type LoopPuzzleLoopNoticeProps = {
   splitIntoLoops: boolean;

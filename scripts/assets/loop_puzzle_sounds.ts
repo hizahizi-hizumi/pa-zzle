@@ -2,7 +2,7 @@
  * ループパズルの効果音（frontend/src/games/loop-puzzle/assets/sounds/*.flac）を合成して書き出す。
  *
  * 素材は、木の板と、乾いた物の擦れ。線を引く音は木を打つ短い音、× は2度続く短い擦れ、空白に戻す音は
- * 1度のやわらかい擦れにする。クリアは、輪の中へ塗りが広がる間に高さを変えて鳴らす木の板の1音と、その後の木の板の和音。
+ * 1度のやわらかい擦れ、クリアは木の板の和音にする。
  *
  * 録音は使わず、叩いた木の振動の模型（減衰する倍音の和）と、種を固定した雑音を重ねて描く。ffmpeg（6.1）が要る。
  *
@@ -125,21 +125,6 @@ const recipes: readonly Recipe<Layer>[] = [
         highHz: 2200,
         attackMs: 14,
         decayMs: 18,
-      },
-    ],
-  },
-  {
-    name: "clear-step",
-    durationMs: 260,
-    loudnessDbfs: -35,
-    layers: [
-      {
-        kind: "strike",
-        atMs: 0,
-        durationMs: 260,
-        gain: 1,
-        frequencyHz: 523.25,
-        decayMs: 62,
       },
     ],
   },

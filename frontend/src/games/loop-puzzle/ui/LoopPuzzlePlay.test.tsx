@@ -21,9 +21,9 @@ import {
 import { createLoopPuzzleEnclosingLines } from "@/games/loop-puzzle/puzzle/loop";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
 import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
-import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzlePlay } from "@/games/loop-puzzle/ui/LoopPuzzlePlay";
 import type { GameProgress } from "@/games/play";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
 function render(ui: ReactElement) {

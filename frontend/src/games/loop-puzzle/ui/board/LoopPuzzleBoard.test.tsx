@@ -434,12 +434,15 @@ describe("LoopPuzzleBoard", () => {
 
     test("輪の中を塗り、×と使わなかった点を片付けること", () => {
       const enclosure = getBoard().querySelector("[data-loop-enclosure]");
-      const crosses = listCrosses();
-      const unusedDots = getBoard().querySelectorAll("[data-unused-dot]");
+      const leftovers = getBoard().querySelectorAll(
+        "[data-cross], [data-unused-dot]",
+      );
+      const shownLeftovers = Array.from(leftovers).filter(
+        (leftover) => leftover.closest('[opacity="0"]') === null,
+      );
 
       expect(enclosure).not.toBeNull();
-      expect(crosses).toEqual([]);
-      expect(unusedDots).toHaveLength(0);
+      expect(shownLeftovers).toEqual([]);
     });
 
     test("塗りの上に数字を描き直し、塗りの始まりから遠い数字ほど後に替えること", () => {
@@ -456,7 +459,9 @@ describe("LoopPuzzleBoard", () => {
 
     test("まわりに×の無い 0 も、ほかの数字と同じ済んだ姿に、待たずに替えること", () => {
       const clues = listClues();
-      const delayedMarks = getBoard().querySelectorAll("[data-marked]");
+      const delayedMarks = getBoard().querySelectorAll(
+        "[data-violated], [data-exact]",
+      );
 
       expect(clues).toEqual(["3:settled", "1:settled", "0:settled"]);
       expect(delayedMarks).toHaveLength(0);

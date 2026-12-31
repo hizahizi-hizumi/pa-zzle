@@ -7,13 +7,13 @@ import {
 } from "@testing-library/react";
 
 import { loopPuzzleTutorial } from "@/games/loop-puzzle/tutorial/tutorial";
-import { STATE_MARK_DELAY_MS } from "@/games/loop-puzzle/ui/board/state-mark-timing";
 import { LoopPuzzleTutorial } from "@/games/loop-puzzle/ui/LoopPuzzleTutorial";
 import {
   finishTutorialIntro,
   performTutorialAction,
   startTutorial,
 } from "@/games/tutorial";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 const started = finishTutorialIntro(startTutorial(loopPuzzleTutorial));
 /** 手順を全部終えて、手を離した所。 */

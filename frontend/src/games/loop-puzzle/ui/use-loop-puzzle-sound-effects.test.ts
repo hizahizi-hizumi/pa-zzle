@@ -1,19 +1,17 @@
 import { cleanup, renderHook } from "@testing-library/react";
-
 import type { LoopPuzzleOperation } from "@/games/loop-puzzle/session/operation";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
-
-/** 塗りが 1,000ms で広がり終える輪。 */
-const lineCount = 1_000 / 24;
 
 type SoundProps = {
   operations: readonly LoopPuzzleOperation[];
@@ -60,7 +58,7 @@ describe("useLoopPuzzleSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       (props: SoundProps) =>
-        useLoopPuzzleSoundEffects(props.operations, props.progress, lineCount),
+        useLoopPuzzleSoundEffects(props.operations, props.progress),
       { initialProps: { operations, progress: "playing" } as SoundProps },
     ));
   }
@@ -107,23 +105,10 @@ describe("useLoopPuzzleSoundEffects", () => {
       expect(listPlayedSounds()).toEqual(["line-drawn@0", "line-drawn@0"]);
     });
 
-    test("クリアで、輪の中へ塗りが広がる間に5回上がり、広がり終えた所で和音を鳴らすこと", () => {
+    test("クリアで、塗りが広がり始める時刻に和音を1回だけ鳴らすこと", () => {
       rerender({ operations: [], progress: "clearing" });
-      const playbackRates = vi
-        .mocked(playSound)
-        .mock.calls.map(([, options]) => options?.playbackRate ?? 1);
 
-      expect(listPlayedSounds()).toEqual([
-        "clear-step@0",
-        "clear-step@200",
-        "clear-step@400",
-        "clear-step@600",
-        "clear-step@800",
-        "clear-chord@1000",
-      ]);
-      expect(playbackRates.slice(0, 5)).toEqual(
-        [0, 2, 4, 7, 9].map((semitones) => 2 ** (semitones / 12)),
-      );
+      expect(listPlayedSounds()).toEqual([`clear-chord@${CLEAR_LEAD_MS}`]);
     });
   });
 
