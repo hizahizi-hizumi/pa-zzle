@@ -37,7 +37,7 @@ describe("SettingsView", () => {
       renderAt("/settings");
     });
 
-    test.each(["パズルの並び順", "サウンド", "このアプリについて"])(
+    test.each(["パズルの並び順", "サウンド"])(
       "%s を押すと、その画面へ移ること",
       async (title) => {
         fireEvent.click(

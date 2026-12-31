@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router";
 import type { GameHomePath } from "@/app/game-integration/game-catalog-entry";
-import { SettingsLink } from "@/app/navigation/SettingsLink";
+import { AppMenu } from "@/app/navigation/AppMenu";
 import { BrandMark } from "@/components/BrandMark";
 import type { GamePictogramSource } from "@/components/GamePictogram";
 import { Button } from "@/components/ui/button";
@@ -111,7 +111,7 @@ export function GameSelectionGallery({
           <Button asChild variant="bare" size="compact" touchTarget="expanded">
             <Link to={recordsTo}>記録</Link>
           </Button>
-          <SettingsLink />
+          <AppMenu />
         </div>
       )}
     </section>

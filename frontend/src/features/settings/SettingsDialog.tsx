@@ -14,8 +14,6 @@ import {
 } from "@/components/ui/dialog";
 import { useRecordOwnerId } from "@/features/records/hooks/use-record-owner-id";
 import { GameSelectionOrderPanel } from "@/features/settings/GameSelectionOrderPanel";
-import { HomeScreenGuidePanel } from "@/features/settings/HomeScreenGuidePanel";
-import { homeScreenGuide } from "@/features/settings/home-screen-guide";
 import { RandomProblemSettingsPanel } from "@/features/settings/RandomProblemSettingsPanel";
 import { RecordSyncProblemNotice } from "@/features/settings/RecordSyncProblemNotice";
 import { SettingsMenu } from "@/features/settings/SettingsMenu";
@@ -26,7 +24,7 @@ import {
 } from "@/features/settings/settings-panel";
 import { cn } from "@/lib/utils";
 
-type SettingsDialogPanel = "settings" | SettingsPanel | "licenses";
+type SettingsDialogPanel = "settings" | SettingsPanel | "about" | "licenses";
 
 type SettingsDialogProps = {
   open: boolean;
@@ -37,6 +35,7 @@ type SettingsDialogProps = {
 const panelTitles: Record<SettingsDialogPanel, string> = {
   settings: "設定",
   ...settingsPanelTitles,
+  about: "このアプリについて",
   licenses: "第三者の著作権表示",
 };
 
@@ -48,7 +47,6 @@ export function SettingsDialog({
   const [panel, setPanel] = useState<SettingsDialogPanel>("settings");
   const parentPanel = panel === "licenses" ? "about" : "settings";
   const recordOwnerId = useRecordOwnerId();
-  const homeScreenGuidePlatform = homeScreenGuide.getPlatform();
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) setPanel("settings");
@@ -103,7 +101,11 @@ export function SettingsDialog({
         >
           {panel === "settings" && (
             <>
-              <SettingsMenu placement="dialog" onOpenPanel={setPanel} />
+              <SettingsMenu
+                placement="dialog"
+                onOpenPanel={setPanel}
+                onOpenAbout={() => setPanel("about")}
+              />
               <RecordSyncProblemNotice />
             </>
           )}
@@ -115,9 +117,6 @@ export function SettingsDialog({
             />
           )}
           {panel === "sound" && <SoundSettingsPanel />}
-          {panel === "home-screen" && homeScreenGuidePlatform !== null && (
-            <HomeScreenGuidePanel platform={homeScreenGuidePlatform} />
-          )}
           {panel === "about" && (
             <AboutApp
               recordOwnerId={recordOwnerId}

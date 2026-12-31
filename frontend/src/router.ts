@@ -7,6 +7,7 @@ export type Path =
   | `/`
   | `/about`
   | `/about/licenses`
+  | `/home-screen`
   | `/puzzles/:game`
   | `/puzzles/:game/how-to`
   | `/puzzles/:game/performance`
@@ -15,7 +16,6 @@ export type Path =
   | `/puzzles/:game/tutorial`
   | `/records`
   | `/settings`
-  | `/settings/home-screen`
   | `/settings/order`
   | `/settings/random`
   | `/settings/sound`

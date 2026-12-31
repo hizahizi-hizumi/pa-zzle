@@ -23,6 +23,7 @@ const screens = [
   "performance",
   "records",
   "settings",
+  "home-screen",
   "about",
   "licenses",
   "other",

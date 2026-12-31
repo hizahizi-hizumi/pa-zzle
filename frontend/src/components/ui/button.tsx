@@ -59,7 +59,6 @@ const buttonVariants = cva(
       touchTarget: {
         expanded: "relative touch-target",
         "expanded-left": "relative touch-target after:right-0 after:left-auto",
-        "expanded-right": "relative touch-target after:left-0",
       },
     },
     defaultVariants: {

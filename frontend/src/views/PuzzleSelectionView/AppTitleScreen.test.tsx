@@ -141,13 +141,22 @@ describe("AppTitleScreen", () => {
       expect(onEnter).toHaveBeenCalledOnce();
     });
 
-    test("設定を押すと、入らずに設定の画面へ移ること", () => {
-      fireEvent.click(screen.getByRole("link", { name: "設定" }));
+    describe("メニューを開いた場合", () => {
+      beforeEach(() => {
+        fireEvent.pointerDown(
+          screen.getByRole("button", { name: "メニュー" }),
+          { button: 0, ctrlKey: false },
+        );
+      });
 
-      const settings = screen.queryByRole("heading", { name: "設定の画面" });
+      test("設定を押すと、入らずに設定の画面へ移ること", () => {
+        fireEvent.click(screen.getByRole("menuitem", { name: "設定" }));
 
-      expect(onEnter).not.toHaveBeenCalled();
-      expect(settings).not.toBeNull();
+        const settings = screen.queryByRole("heading", { name: "設定の画面" });
+
+        expect(onEnter).not.toHaveBeenCalled();
+        expect(settings).not.toBeNull();
+      });
     });
 
     test("ゲームのピクトグラムをそのゲームのホームへの入口にすること", () => {

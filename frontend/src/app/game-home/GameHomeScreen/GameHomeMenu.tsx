@@ -8,24 +8,29 @@ import {
 } from "lucide-react";
 import { type RefObject, useRef } from "react";
 import type { GameHomeLayer } from "@/app/game-home/GameHomeScreen/use-game-home-layers";
+import { AppMenuItems } from "@/app/navigation/AppMenuItems";
+import { HomeScreenGuideUnseenDot } from "@/app/navigation/HomeScreenGuideUnseenDot";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
 export type GameHomeMenuItem = "howToPlay" | "performance" | GameHomeLayer;
 
 type GameHomeMenuProps = {
+  gameId: string;
   buttonRef: RefObject<HTMLButtonElement | null>;
   filterConditionCount: number;
   onChoose: (item: GameHomeMenuItem) => void;
 };
 
 export function GameHomeMenu({
+  gameId,
   buttonRef,
   filterConditionCount,
   onChoose,
@@ -67,6 +72,9 @@ export function GameHomeMenu({
             </Badge>
           </span>
           <MenuIcon aria-hidden="true" />
+          <span className="absolute top-1 right-1.5">
+            <HomeScreenGuideUnseenDot />
+          </span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -114,6 +122,8 @@ export function GameHomeMenu({
           <ChartLine aria-hidden="true" />
           成績
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <AppMenuItems gameId={gameId} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

@@ -4,6 +4,7 @@ import { matchPath, useLocation } from "react-router";
 const RETURNING_PATHS = [
   "/settings/*",
   "/about/*",
+  "/home-screen",
   "/puzzles/:game/performance",
 ];
 
@@ -14,7 +15,7 @@ function isReturningScreen(pathname: string): boolean {
   return RETURNING_PATHS.some((path) => matchPath(path, pathname) !== null);
 }
 
-/** 設定か成績を開いてからこの画面へ戻ったときに、離れたときに `readView` が返した値を返す。 */
+/** `RETURNING_PATHS` の画面を開いてからこの画面へ戻ったときに、離れたときに `readView` が返した値を返す。 */
 export function useReturnedView<View>(readView: () => View): View | null {
   const { key } = useLocation();
   const [returnedView] = useState(

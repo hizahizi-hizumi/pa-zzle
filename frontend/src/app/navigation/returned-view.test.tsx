@@ -33,6 +33,8 @@ describe("useReturnedView", () => {
   describe.each([
     "/settings",
     "/settings/random",
+    "/about",
+    "/home-screen",
     "/puzzles/nanpure/performance",
   ])("%s から戻った場合", (path) => {
     beforeEach(async () => {

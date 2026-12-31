@@ -793,8 +793,9 @@ export function GameHomeScreen({
         inert={enteringProblemId !== null}
         className={`game-home flex min-h-0 flex-1 flex-col ${isCarriedIn ? "" : "animate-in duration-(--duration-slow) ease-enter fade-in motion-reduce:animate-none"}`}
       >
-        <GameHomeHeading gameId={gameId} actionsRef={headerActionsRef}>
+        <GameHomeHeading actionsRef={headerActionsRef}>
           <GameHomeMenu
+            gameId={gameId}
             buttonRef={menuButtonRef}
             filterConditionCount={filterConditionCount}
             onChoose={handleMenuChoice}

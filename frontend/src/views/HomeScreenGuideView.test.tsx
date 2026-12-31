@@ -4,10 +4,11 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { gameCatalog } from "@/app/game-integration/game-catalog";
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
 import { _private } from "@/features/settings/home-screen-guide";
+import { HomeScreenGuideView } from "@/views/HomeScreenGuideView";
 
 function renderGuide() {
   const router = createMemoryRouter(routes, {
-    initialEntries: ["/settings/home-screen"],
+    initialEntries: ["/home-screen"],
   });
   render(
     <GameCatalogProvider games={gameCatalog}>
@@ -45,13 +46,20 @@ describe("HomeScreenGuideView", () => {
 
   describe("手順を出さない端末で開いた場合", () => {
     beforeEach(() => {
-      renderGuide();
+      const router = createMemoryRouter(
+        [
+          { path: "/", element: <p>ホーム</p> },
+          { path: "/home-screen", element: <HomeScreenGuideView /> },
+        ],
+        { initialEntries: ["/home-screen"] },
+      );
+      render(<RouterProvider router={router} />);
     });
 
-    test("設定の画面へ移ること", async () => {
-      const heading = await screen.findByRole("heading", { name: "設定" });
+    test("ホームへ移ること", async () => {
+      const home = await screen.findByText("ホーム");
 
-      expect(heading).toBeTruthy();
+      expect(home).toBeTruthy();
     });
   });
 });

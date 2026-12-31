@@ -28,7 +28,7 @@ paths:
 - `features/zukan/` は問題別の進捗・閲覧・絞り込みと、台紙とピースの形・並び、複数の画面で共有するピースの描画を所有する。
 - `features/collection/` はゲーム横断の集計・推移を所有する。
 - `features/random-play/` は出題条件と候補の選択を所有する。
-- `features/settings/` は設定UIとゲームの並び順を所有する。
+- `features/settings/` は設定UIとゲームの並び順、ホーム画面に追加する手順とその未読の状態を所有する。
 - `features/error-reports/` は画面で起きた不具合と端末の種類の収集、サーバーへの送信を所有する。
 - `components/` は複数の画面・ゲームで意味と操作を共有するUIと、`.claude/rules/game-structure.md` の「遊び方」が置き場所に決めた遊び方の共通の部品を所有する。
 - `lib/` は機能固有の意味を知らない技術基盤を所有する。
