@@ -14,6 +14,7 @@ import {
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -118,7 +119,7 @@ describe("WaterSortHowToPlayDialog", () => {
       const pourOperation = listHeadings(panel, 4)[0];
 
       expect(pourOperation).toBe(
-        "注ぐ元の試験管を押して持ってから注ぐ先の試験管を押します。持っている試験管をもう一度押すと元に戻します。注げない試験管を押すとかたかた揺れ、持っている試験管は傾きかけて戻ります。",
+        "注ぐ元の試験管を押して持ってから注ぐ先の試験管を押します。持っている試験管をもう一度押すと元に戻します。注げない試験管を押すと横に少し動いて戻り、持っている試験管は持ったままです。",
       );
     });
 

@@ -5,10 +5,12 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-
-import { CLEAR_FINALE_REDUCED_MOTION_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
-import { WATER_SORT_REJECTION_DURATION_MS } from "@/games/water-sort/ui/board/rejection-timing";
+import {
+  CLEAR_HOLD_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
 import { WaterSortBoard } from "@/games/water-sort/ui/board/WaterSortBoard";
+import { REFUSAL_NUDGE_MS } from "@/lib/motion";
 
 type AnimateCall = {
   target: Element;
@@ -255,7 +257,7 @@ describe("WaterSortBoard", () => {
         />,
       );
 
-      // 液と流れは注ぎ元のアニメーションの時刻から描くので、別のアニメーションを作らない。
+      // 液は注ぎ元のアニメーションの時刻から描くので、別のアニメーションを作らない。
       expect(animations.animate).toHaveBeenCalledTimes(2);
       expect(firstPourAnimations).toHaveLength(1);
       expect(firstPourAnimations[0]).not.toHaveBeenCalled();
@@ -353,7 +355,7 @@ describe("WaterSortBoard", () => {
       const notifiedBeforeHold = vi.mocked(onClearAnimationComplete).mock.calls
         .length;
       act(() => {
-        vi.advanceTimersByTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+        vi.advanceTimersByTime(REDUCED_MOTION_CLEAR_HOLD_MS);
       });
 
       expect(notifiedBeforeHold).toBe(0);
@@ -371,7 +373,7 @@ describe("WaterSortBoard", () => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       Object.defineProperty(HTMLElement.prototype, "animate", {
         configurable: true,
-        value: vi.fn(),
+        value: () => ({ finished: Promise.resolve(), cancel: vi.fn() }),
       });
       onClearAnimationComplete = vi.fn();
 
@@ -395,10 +397,8 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("注水対象のDOMを取得できなくても最終注水の進行を停止しないこと", () => {
-      act(() => {
-        vi.advanceTimersByTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
-      });
+    test("注水対象のDOMを取得できなくても最終注水の進行を停止しないこと", async () => {
+      await act(() => vi.advanceTimersByTimeAsync(CLEAR_HOLD_MS));
 
       expect(onClearAnimationComplete).toHaveBeenCalledOnce();
     });
@@ -447,17 +447,14 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("押した試験管だけを、口を支点に揺らすこと", () => {
+    test("押した試験管だけを寄せて戻すこと", () => {
       const rejected = getBottle("試験管 2: 空");
       const other = getBottle("試験管 1: 丸、三角");
 
       expect(calls).toHaveLength(1);
       expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
       expect(isInside(calls[0]?.target as Element, other)).toBe(false);
-      expect(calls[0]?.keyframes[0]?.transformOrigin).toBe("50% 3%");
-      expect(calls[0]?.options?.duration).toBe(
-        WATER_SORT_REJECTION_DURATION_MS,
-      );
+      expect(calls[0]?.options?.duration).toBe(REFUSAL_NUDGE_MS);
     });
   });
 
@@ -477,22 +474,13 @@ describe("WaterSortBoard", () => {
       );
     });
 
-    test("押した試験管を揺らし、持っている試験管を傾けかけて引き戻すこと", () => {
+    test("押した試験管だけを、持っている試験管から遠い側へ寄せて戻すこと", () => {
       const rejected = getBottle("試験管 2: 三角");
-      const held = getBottle("試験管 1: 丸");
-      const rattle = calls.find((call) => isInside(call.target, rejected));
-      const withdraw = calls.find((call) => isInside(call.target, held));
 
-      expect(calls).toHaveLength(2);
-      expect(rattle?.keyframes[0]?.transformOrigin).toBe("50% 3%");
-      expect(withdraw?.keyframes.map((keyframe) => keyframe.transform)).toEqual(
-        [
-          "translateX(0) rotate(0deg)",
-          expect.stringContaining("rotate("),
-          expect.stringContaining("rotate("),
-          "translateX(0) rotate(0deg)",
-        ],
-      );
+      expect(calls).toHaveLength(1);
+      expect(isInside(calls[0]?.target as Element, rejected)).toBe(true);
+      expect(calls[0]?.options?.duration).toBe(REFUSAL_NUDGE_MS);
+      expect(calls[0]?.keyframes[1]?.translate).toBe("5px 0px");
     });
   });
 
@@ -548,49 +536,6 @@ describe("WaterSortBoard", () => {
         .map((bottle) => bottle.getAttribute("aria-label"));
 
       expect(heldBottles).toEqual(["試験管 1: 丸、三角"]);
-    });
-  });
-
-  describe("そろえた後の演出の間", () => {
-    const boardAreaTop = 132;
-
-    beforeEach(() => {
-      installPendingAnimations();
-      // 注ぐ動きを省いて、すぐに片付ける演出へ進める。
-      vi.stubGlobal(
-        "matchMedia",
-        vi.fn(() => ({ matches: true }) as MediaQueryList),
-      );
-      vi.spyOn(
-        HTMLElement.prototype,
-        "getBoundingClientRect",
-      ).mockImplementation(function getRect(this: HTMLElement) {
-        const top = this.tagName === "DIV" ? boardAreaTop : 200;
-        return DOMRect.fromRect({ x: 0, y: top, width: 40, height: 110 });
-      });
-      render(
-        <WaterSortBoard
-          interactionDisabled
-          state={[[], [0, 0, 0, 0]]}
-          sourceBottleIndex={null}
-          operation={{
-            id: 1,
-            type: "poured",
-            sourceBottleIndex: 0,
-            destinationBottleIndex: 1,
-            stateBefore: [[0], [0, 0, 0]],
-            stateAfter: [[], [0, 0, 0, 0]],
-            isClearingMove: true,
-          }}
-          onSelectBottle={vi.fn()}
-        />,
-      );
-    });
-
-    test("触れて飛ばせる所を盤面の上端から下に限り、上の見出しとメニューを覆わないこと", () => {
-      const skip = screen.queryByRole("button", { name: "演出を飛ばす" });
-
-      expect(skip?.style.top).toBe(`${boardAreaTop}px`);
     });
   });
 });

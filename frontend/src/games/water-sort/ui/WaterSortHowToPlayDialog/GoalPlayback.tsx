@@ -29,8 +29,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 700;
 
-/** 同時に動く試験管が重なると注ぎ元と注ぎ先を追いにくくなるため。 */
-const GOAL_POUR_GAP_MS = 100;
+/** 注ぎ元と注ぎ先を1手ずつ追えるよう、止まってから次に動くまで間を空ける。 */
+const GOAL_POUR_GAP_MS = 600;
 
 const goalStates: readonly WaterSortState[] = listGoalStates();
 
@@ -171,6 +171,7 @@ export function GoalPlayback() {
                 bottles={goalStates[step] ?? goalFigure.start}
                 sourceBottleIndex={null}
                 operation={skipped ? null : getPourOperation(step, playCount)}
+                cleared={settled}
                 onClearAnimationComplete={finishClearing}
               />
             </div>
@@ -187,6 +188,7 @@ export function GoalPlayback() {
 }
 
 export const _private = {
+  GOAL_POUR_GAP_MS,
   GOAL_START_HOLD_MS,
   goalPourStartTimes,
   getPourOperation,

@@ -118,33 +118,15 @@ function getLevel(
   return (shallow + deep) / 2;
 }
 
-function getRetainedVolume(geometry: TubeGeometry, tiltDeg: number): number {
-  const down = getDown(tiltDeg);
-  const lip: TubePoint = [geometry.inner.right, TUBE_MOUTH_Y];
-  return areaOf(
-    clipByLevel(getTubeInterior(geometry), down, depthOf(lip, down), true),
-  );
-}
-
-export function getLipReachingTiltDeg(
+/** 傾けた試験管の液面の、横の位置 `x` での高さ。 */
+export function getTiltedSurfaceY(
   geometry: TubeGeometry,
   slots: number,
+  tiltDeg: number,
+  x: number,
 ): number {
-  const target = getVolume(geometry, slots);
-  let low = 0;
-  let high = 90;
-  if (getRetainedVolume(geometry, low) <= target) {
-    return low;
-  }
-  for (let step = 0; step < SEARCH_STEPS; step += 1) {
-    const middle = (low + high) / 2;
-    if (getRetainedVolume(geometry, middle) > target) {
-      low = middle;
-    } else {
-      high = middle;
-    }
-  }
-  return (low + high) / 2;
+  const [downX, downY] = getDown(tiltDeg);
+  return (getLevel(geometry, [downX, downY], slots) - x * downX) / downY;
 }
 
 export type TiltedLiquidRun = {
@@ -164,8 +146,6 @@ export function getTiltedLiquid(
   runs: readonly TiltedLiquidRun[],
   amount: number,
   tiltDeg: number,
-  /** 薄くなった液面の層の色を口元まで保つために、下の層の描画面積を借りる深さ。 */
-  outflowDepth = 0,
   /** 下の層を、上の層の裏へ重ねる深さ。上の層を後から描く。 */
   layerOverlap = 0,
 ): readonly TiltedLiquidLayer[] {
@@ -182,14 +162,6 @@ export function getTiltedLiquid(
     return level;
   }
 
-  const surfaceLevel = amount > 0 ? levelOf(amount) : null;
-  function boundaryLevelOf(slots: number): number {
-    const level = levelOf(slots);
-    return surfaceLevel === null || slots <= 0
-      ? level
-      : Math.max(level, surfaceLevel + outflowDepth);
-  }
-
   const layers: TiltedLiquidLayer[] = [];
   for (const run of runs) {
     const toSlot = Math.min(run.toSlot, amount);
@@ -198,19 +170,14 @@ export function getTiltedLiquid(
       layers.push({ colorIndex: run.colorIndex, points: [] });
       continue;
     }
-    const deepLevel = boundaryLevelOf(run.fromSlot);
     const shallowLevel =
       toSlot >= amount
         ? levelOf(amount)
-        : Math.max(levelOf(amount), boundaryLevelOf(toSlot) - layerOverlap);
-    if (shallowLevel >= deepLevel) {
-      layers.push({ colorIndex: run.colorIndex, points: [] });
-      continue;
-    }
+        : Math.max(levelOf(amount), levelOf(toSlot) - layerOverlap);
     const points = clipByLevel(
       clipByLevel(interior, down, shallowLevel, true),
       down,
-      deepLevel,
+      levelOf(run.fromSlot),
       false,
     );
     layers.push({ colorIndex: run.colorIndex, points });
@@ -233,51 +200,19 @@ function getCentroid(polygon: Polygon): TubePoint {
   return [sumX / (3 * doubledArea), sumY / (3 * doubledArea)];
 }
 
-/** 1段の量に対するこの割合から、印を元の大きさで見せる。 */
-const FULL_SIZE_MARK_RATIO = 0.5;
-
-/** 液の量に合わせた、印の大きさの倍率。液が減るときと増えるときに、印を切らずに小さくする。 */
-export function getMarkScale(filledRatio: number): number {
-  return Math.min(1, Math.max(0, filledRatio) / FULL_SIZE_MARK_RATIO);
-}
-
-/** 傾けるほど薄くなる液の帯から印がはみ出さないようにしつつ、形が読める大きさを残す。 */
-const MIN_TILTED_MARK_SCALE = 0.72;
-const TILTED_MARK_SCALE_PER_THICKNESS = 1.8;
-
-function getTiltedMarkScale(tiltDeg: number): number {
-  const thicknessRatio = Math.cos((tiltDeg * Math.PI) / 180);
-  return Math.min(
-    1,
-    Math.max(
-      MIN_TILTED_MARK_SCALE,
-      thicknessRatio * TILTED_MARK_SCALE_PER_THICKNESS,
-    ),
-  );
-}
-
-export type TiltedMark = { center: TubePoint; scale: number };
-
-/** 傾けた試験管の、段ごとの液の真ん中に置く印。注ぎ終えた段は null。 */
-export function getTiltedMarks(
+/** 傾けた試験管の、段ごとの液の真ん中。 */
+export function getTiltedMarkCenters(
   geometry: TubeGeometry,
   slotCount: number,
-  amount: number,
   tiltDeg: number,
-): readonly (TiltedMark | null)[] {
+): readonly TubePoint[] {
   const slots = Array.from({ length: slotCount }, (_, slot) => ({
     colorIndex: slot,
     fromSlot: slot,
     toSlot: slot + 1,
   }));
-  return getTiltedLiquid(geometry, slots, amount, tiltDeg).map(
-    ({ points }, slot) =>
-      points.length < 3 || areaOf(points) === 0
-        ? null
-        : {
-            center: getCentroid(points),
-            scale: getMarkScale(amount - slot) * getTiltedMarkScale(tiltDeg),
-          },
+  return getTiltedLiquid(geometry, slots, slotCount, tiltDeg).map(
+    ({ points }) => getCentroid(points),
   );
 }
 

@@ -330,6 +330,7 @@ export function WaterSortTutorial({
                 onPourAnimationActivityChange={
                   showsGoal ? undefined : handlePourAnimationActivityChange
                 }
+                cleared={!showsGoal && progress.phase === "completed"}
                 onClearAnimationComplete={
                   showsGoal ? undefined : handleClearAnimationComplete
                 }
@@ -353,6 +354,7 @@ export function WaterSortTutorial({
       progressStepCount={WATER_SORT_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

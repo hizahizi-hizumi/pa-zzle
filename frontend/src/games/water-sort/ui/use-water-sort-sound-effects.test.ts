@@ -7,8 +7,10 @@ import {
   useWaterSortSoundEffects,
 } from "@/games/water-sort/ui/use-water-sort-sound-effects";
 import { playSound } from "@/lib/audio/sound-effects";
+import { REFUSAL_NUDGE_PEAK_MS } from "@/lib/motion";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -56,13 +58,14 @@ describe("useWaterSortSoundEffects", () => {
     expect(playSound).not.toHaveBeenCalled();
   });
 
-  test("注げなかった手には、試験管が揺れる音を鳴らすこと", () => {
+  test("注げなかった手には、試験管が寄る音を鳴らすこと", () => {
     playOperations([
       { id: 1, type: "source-selected", bottleIndex: 0 },
       { id: 2, type: "invalid", bottleIndex: 1 },
     ]);
 
     expect(getPlayedSoundNames()).toEqual(["tube-rattle.flac"]);
+    expect(getPlayedSoundDelays()).toEqual([REFUSAL_NUDGE_PEAK_MS]);
   });
 
   describe("注ぎ先がそろわない注ぎの場合", () => {
@@ -76,13 +79,13 @@ describe("useWaterSortSoundEffects", () => {
       isClearingMove: false,
     };
 
-    test("注ぐ段の数によらず、水の音を1つだけ、流れが液面に届くのに合わせて鳴らすこと", () => {
+    test("注ぐ段の数によらず、水の音を1つだけ、液が移り始めるのに合わせて鳴らすこと", () => {
       playOperations([pouredThreeSlots]);
 
       expect(getPlayedSoundNames()).toEqual([
         expect.stringMatching(/^pour-drop-\d\.flac$/),
       ]);
-      expect(getPlayedSoundDelays()).toEqual([getPourTiming(3).landStartMs]);
+      expect(getPlayedSoundDelays()).toEqual([getPourTiming(3).flowStartMs]);
     });
   });
 
