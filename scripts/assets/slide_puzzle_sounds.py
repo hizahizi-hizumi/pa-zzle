@@ -15,9 +15,7 @@ from sound_synthesis.rms50_loudness import finish
 
 SOUND_DIRECTORY = game_sound_directory("slide-puzzle")
 
-# frontend/src/games/slide-puzzle/ui/board/ の slide-motion.ts と clear-ring.ts の長さに合わせる。
 SLIDE_SECONDS = 0.19
-RING_TRACE_SECONDS = 0.76
 
 
 def rubbing(duration: float, low: float, high: float, rng: np.random.Generator) -> Signal:
@@ -77,21 +75,7 @@ def main() -> None:
     invalid = overlay(0.16, [(0.0, 1.0, tap(300, 0.08, rng)), (0.075, 0.6, tap(270, 0.08, rng))])
     write("invalid", finish(lowpass(invalid, 1400), rms50_db=-39.5, fade_ms=15))
 
-    # 円をなぞる間に音階を上がり、後の音ほど少し大きくする。
-    trace_notes = [523.25, 587.33, 659.26, 783.99, 880.0]
-    traced = overlay(
-        RING_TRACE_SECONDS + 0.2,
-        [
-            (0.0, 0.12, rubbing(RING_TRACE_SECONDS, 1200, 3600, rng)),
-            *(
-                (RING_TRACE_SECONDS * index / len(trace_notes), 0.42 + 0.05 * index, chime(frequency, 0.35, 0.11))
-                for index, frequency in enumerate(trace_notes)
-            ),
-        ],
-    )
-    write("ring-traced", finish(traced, rms50_db=-34.0, fade_ms=60))
-
-    # 円が閉じた瞬間に響く和音。動きを減らす設定では、これだけを鳴らす。
+    # 円が閉じた瞬間に響く和音。
     closing_notes = [(0.55, 523.25), (0.6, 783.99), (0.8, 1046.5), (0.35, 1318.51)]
     closed = overlay(0.9, [(0.0, weight, chime(frequency, 0.9, 0.32)) for weight, frequency in closing_notes])
     write("ring-closed", finish(closed, rms50_db=-29.5, fade_ms=120))

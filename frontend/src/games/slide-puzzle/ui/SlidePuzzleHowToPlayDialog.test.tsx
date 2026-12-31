@@ -19,6 +19,7 @@ import { SlidePuzzleHowToPlayDialog } from "@/games/slide-puzzle/ui/SlidePuzzleH
 import { moveCountFlows } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDialog/figure-boards";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),

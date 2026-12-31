@@ -5,6 +5,7 @@ import { useSlidePuzzleSoundEffects } from "@/games/slide-puzzle/ui/use-slide-pu
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -43,12 +44,12 @@ describe("useSlidePuzzleSoundEffects", () => {
       renderSoundEffects(false);
     });
 
-    test("完成したら、円をなぞる音と閉じる音を鳴らすこと", () => {
+    test("完成したら、円が閉じる音を1回だけ鳴らすこと", () => {
       rerender({ progress: "clearing" });
 
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual(["ring-traced", "ring-closed"]);
+      expect(sounds).toEqual(["ring-closed"]);
     });
   });
 

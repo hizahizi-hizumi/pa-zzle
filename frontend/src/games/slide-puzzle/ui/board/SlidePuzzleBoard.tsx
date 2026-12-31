@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
 import {
@@ -17,7 +18,7 @@ import {
   TILE_GAP_PX,
 } from "@/games/slide-puzzle/ui/board/SlidePuzzleCells";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
-import { playRejectionShake, type RejectionShakeTiming } from "@/lib/motion";
+import { playRefusalNudge } from "@/lib/motion";
 
 type SlidePuzzleBoardProps = {
   board: SlidePuzzleBoardState;
@@ -31,20 +32,6 @@ type SlidePuzzleBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-const invalidTileShakeTiming: RejectionShakeTiming = {
-  durationMs: 220,
-  easing: "ease-out",
-};
-
-// 隣のタイルとの隙間は細いので、縮めて空けた分の中で揺らし、隣へ食い込ませない。
-const invalidTileShakeKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "translateX(-2.5%) scale(0.94)" },
-  { transform: "translateX(2.5%) scale(0.94)" },
-  { transform: "translateX(-1.5%) scale(0.96)" },
-  { transform: "scale(1)" },
-];
-
 export function SlidePuzzleBoard({
   board,
   operation,
@@ -57,6 +44,7 @@ export function SlidePuzzleBoard({
   onClearAnimationComplete,
 }: SlidePuzzleBoardProps) {
   const tileFaceRefs = useRef(new Map<number, HTMLSpanElement>());
+  const solved = isSlidePuzzleSolved(board);
   const boardSize = getSlidePuzzleBoardSize(board);
   const tiles = board
     .map((tile, cellIndex) => ({ tile, cellIndex }))
@@ -69,10 +57,8 @@ export function SlidePuzzleBoard({
     }
 
     const tile = board[operation.tileIndex];
-    playRejectionShake(
+    playRefusalNudge(
       tile === undefined ? undefined : tileFaceRefs.current.get(tile),
-      invalidTileShakeKeyframes,
-      invalidTileShakeTiming,
     );
   }, [board, operation]);
 
@@ -90,45 +76,43 @@ export function SlidePuzzleBoard({
       className="mx-auto aspect-square"
     >
       <SlidePuzzleCells>
-        {/* タイルが空白へ滑り込む間も穴が見えたままになるよう、穴はどのマスにも置き、タイルで隠す。 */}
-        {board.map((tile, cellIndex) => (
-          <SlidePuzzleHole
-            // biome-ignore lint/suspicious/noArrayIndexKey: 穴はタイルではなくマスに属し、並びが変わらない
-            key={cellIndex}
-            cellIndex={cellIndex}
-            boardSize={boardSize}
-            spotlit={spotlitTiles !== null && tile === SLIDE_PUZZLE_BLANK}
-          />
-        ))}
-        {isSlidePuzzleSolved(board) && (
-          <SlidePuzzleClosedRing
-            boardSize={boardSize}
-            clearing={clearing}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        )}
-        {tiles.map(({ tile, cellIndex }) => (
-          <SlidePuzzleTile
-            key={tile}
-            tile={tile}
-            cellIndex={cellIndex}
-            boardSize={boardSize}
-            disabled={interactionDisabled}
-            cue={cues.find((cue) => cue.tile === tile)}
-            spotlit={spotlitTiles?.includes(tile) ?? false}
-            adornment={tileAdornments?.get(tile)}
-            // 盤面を戻す・別の問題などの置き換えでは、タイル同士が交差して滑らないよう即座に並べ替える。
-            slideAnimated={operation !== null}
-            faceRef={(element) => {
-              if (element) {
-                tileFaceRefs.current.set(tile, element);
-              } else {
-                tileFaceRefs.current.delete(tile);
-              }
-            }}
-            onPress={onSlideTile}
-          />
-        ))}
+        <BoardClearAnimation
+          active={clearing}
+          onComplete={onClearAnimationComplete}
+        >
+          {/* 動かせないタイルが寄る間も、その下に穴が見えるよう、穴はどのマスにも置き、タイルで隠す。 */}
+          {board.map((tile, cellIndex) => (
+            <SlidePuzzleHole
+              // biome-ignore lint/suspicious/noArrayIndexKey: 穴はタイルではなくマスに属し、並びが変わらない
+              key={cellIndex}
+              cellIndex={cellIndex}
+              boardSize={boardSize}
+              spotlit={spotlitTiles !== null && tile === SLIDE_PUZZLE_BLANK}
+              filledIn={solved && tile === SLIDE_PUZZLE_BLANK}
+            />
+          ))}
+          {solved && <SlidePuzzleClosedRing boardSize={boardSize} />}
+          {tiles.map(({ tile, cellIndex }) => (
+            <SlidePuzzleTile
+              key={tile}
+              tile={tile}
+              cellIndex={cellIndex}
+              boardSize={boardSize}
+              disabled={interactionDisabled}
+              cue={cues.find((cue) => cue.tile === tile)}
+              spotlit={spotlitTiles?.includes(tile) ?? false}
+              adornment={tileAdornments?.get(tile)}
+              faceRef={(element) => {
+                if (element) {
+                  tileFaceRefs.current.set(tile, element);
+                } else {
+                  tileFaceRefs.current.delete(tile);
+                }
+              }}
+              onPress={onSlideTile}
+            />
+          ))}
+        </BoardClearAnimation>
       </SlidePuzzleCells>
     </div>
   );

@@ -26,6 +26,7 @@ import { TouchableExample } from "@/games/slide-puzzle/ui/SlidePuzzleHowToPlayDi
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
@@ -181,7 +182,7 @@ describe("TouchableExample", () => {
       expect(resetButton?.disabled).toBe(false);
     });
 
-    test("✕ の札のタイルを押すと、盤面を変えずに本番と同じく揺らして鳴らし、手がかりを消すこと", () => {
+    test("✕ の札のタイルを押すと、盤面を変えずに本番と同じく寄せて鳴らし、手がかりを消すこと", () => {
       pressTile(stayingTile);
 
       const shownBoard = readBoard();

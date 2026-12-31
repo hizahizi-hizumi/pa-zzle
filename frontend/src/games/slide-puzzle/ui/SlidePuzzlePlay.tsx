@@ -98,6 +98,7 @@ export function SlidePuzzlePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={slidePuzzleGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },

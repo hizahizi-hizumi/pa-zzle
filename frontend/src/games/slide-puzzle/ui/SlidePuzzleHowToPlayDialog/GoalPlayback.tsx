@@ -13,7 +13,8 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_START_HOLD_MS = 900;
 
-const GOAL_SLIDE_INTERVAL_MS = 550;
+/** 1手ずつ追えるよう、次の1手まで間を空ける。 */
+const GOAL_SLIDE_INTERVAL_MS = 800;
 
 type SlidOperation = Extract<SlidePuzzleOperation, { type: "slid" }>;
 

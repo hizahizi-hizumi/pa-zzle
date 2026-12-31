@@ -9,10 +9,6 @@ import {
   type SlidePuzzleTile as SlidePuzzleTileNumber,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
-import {
-  TILE_SLIDE_DURATION_MS,
-  TILE_SLIDE_EASING,
-} from "@/games/slide-puzzle/ui/board/slide-motion";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 
 export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
@@ -36,7 +32,6 @@ type SlidePuzzleTileProps = {
   cue: SlidePuzzleTileCue | undefined;
   spotlit: boolean;
   adornment: ReactNode;
-  slideAnimated: boolean;
   faceRef: Ref<HTMLSpanElement>;
   onPress: (cellIndex: number) => void;
 };
@@ -49,7 +44,6 @@ export function SlidePuzzleTile({
   cue,
   spotlit,
   adornment,
-  slideAnimated,
   faceRef,
   onPress,
 }: SlidePuzzleTileProps) {
@@ -62,19 +56,11 @@ export function SlidePuzzleTile({
       disabled={disabled}
       onClick={() => onPress(cellIndex)}
       className={`group absolute top-0 left-0 ${tileSizeClassByBoardSize[boardSize]} cursor-pointer touch-manipulation select-none p-(--tile-gap) outline-none [-webkit-tap-highlight-color:transparent] ${
-        slideAnimated
-          ? "transition-transform motion-reduce:transition-none"
-          : ""
-      } ${
         // 縮んでくる印と指がタイルの外へ出る間、隣のタイルに隠れないようにする。
         cue ? "z-1" : ""
       }`}
       style={{
         transform: `translate(${column * 100}%, ${row * 100}%)`,
-        ...(slideAnimated && {
-          transitionDuration: `${TILE_SLIDE_DURATION_MS}ms`,
-          transitionTimingFunction: TILE_SLIDE_EASING,
-        }),
       }}
     >
       <SlidePuzzleTileFace tile={tile} boardSize={boardSize} ref={faceRef}>

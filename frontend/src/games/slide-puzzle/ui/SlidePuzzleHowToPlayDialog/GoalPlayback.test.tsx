@@ -26,6 +26,7 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 }));
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),

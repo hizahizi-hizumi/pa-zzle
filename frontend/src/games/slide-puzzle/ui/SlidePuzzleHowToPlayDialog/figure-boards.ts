@@ -15,8 +15,8 @@ import type {
 const solvedBoard = createSolvedSlidePuzzleBoard(3);
 
 export const goalFigure = {
-  start: [2, 3, 6, 0, 1, 5, 4, 7, 8],
-  tappedTiles: [5, 6, 2, 4, 8],
+  start: [2, 3, 0, 1, 5, 6, 4, 7, 8],
+  tappedTiles: [2, 4, 8],
 } as const satisfies {
   start: SlidePuzzleBoard;
   tappedTiles: readonly SlidePuzzleTile[];

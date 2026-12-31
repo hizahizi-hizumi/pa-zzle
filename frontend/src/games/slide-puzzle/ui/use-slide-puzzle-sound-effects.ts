@@ -1,4 +1,5 @@
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -6,13 +7,8 @@ import {
 } from "@/games/play-sound-effects";
 import invalidSoundUrl from "@/games/slide-puzzle/assets/sounds/invalid.flac";
 import ringClosedSoundUrl from "@/games/slide-puzzle/assets/sounds/ring-closed.flac";
-import ringTracedSoundUrl from "@/games/slide-puzzle/assets/sounds/ring-traced.flac";
 import slidSoundUrl from "@/games/slide-puzzle/assets/sounds/slid.flac";
 import type { SlidePuzzleOperation } from "@/games/slide-puzzle/play/use-slide-puzzle-play";
-import {
-  RING_CLOSED_DELAY_MS,
-  RING_TRACE_START_DELAY_MS,
-} from "@/games/slide-puzzle/ui/board/clear-ring";
 import {
   defineSoundEffect,
   playSound,
@@ -25,14 +21,11 @@ const slidSound = defineSoundEffect(slidSoundUrl);
 
 const invalidSound = defineSoundEffect(invalidSoundUrl);
 
-const ringTracedSound = defineSoundEffect(ringTracedSoundUrl);
-
 const ringClosedSound = defineSoundEffect(ringClosedSoundUrl);
 
 const slidePuzzleSounds: readonly SoundEffect[] = [
   slidSound,
   invalidSound,
-  ringTracedSound,
   ringClosedSound,
 ];
 
@@ -58,8 +51,7 @@ export function useSlidePuzzleSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      playSound(ringTracedSound, { delayMs: RING_TRACE_START_DELAY_MS });
-      playSound(ringClosedSound, { delayMs: RING_CLOSED_DELAY_MS });
+      playSound(ringClosedSound, { delayMs: CLEAR_LEAD_MS });
     },
     {
       playReducedMotionClearSound() {

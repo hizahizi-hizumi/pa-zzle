@@ -335,7 +335,7 @@ describe("SlidePuzzleTutorial", () => {
       expect(spotlit).toEqual(["2"]);
     });
 
-    test("空白と同じ行・列にない印のタイルを押すと、本番と同じく揺らして鳴らし、わけと直し方を伝え、空白を動かすタイルに印を移すこと", () => {
+    test("空白と同じ行・列にない印のタイルを押すと、本番と同じく寄せて鳴らし、わけと直し方を伝え、空白を動かすタイルに印を移すこと", () => {
       fireEvent.click(getTile(2));
 
       const headline = queryShownText("2は空白と同じ行にも\n列にもありません");
