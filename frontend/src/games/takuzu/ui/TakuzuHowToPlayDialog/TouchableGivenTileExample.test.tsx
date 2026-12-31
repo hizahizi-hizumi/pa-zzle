@@ -7,9 +7,9 @@ import { TouchableGivenTileExample } from "@/games/takuzu/ui/TakuzuHowToPlayDial
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -96,7 +96,7 @@ describe("TouchableGivenTileExample", () => {
     expect(cellNames).toEqual(["1行1列 0 固定", "1行2列 0", "1行3列 1 固定"]);
   });
 
-  test("最初からある数字を押すと、本番の盤面と同じ揺れを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
+  test("最初からある数字を押すと、本番の盤面と同じ寄せる動きを再生して変わらず、✕ 変えられない のまま手がかりが消えること", () => {
     const given = screen.getByRole("button", { name: "1行1列 0 固定" });
 
     fireEvent.click(given);
@@ -159,7 +159,7 @@ describe("TouchableGivenTileExample", () => {
       );
     });
 
-    test("本番の盤面と同じく、最初からある数字を揺らさずに変えないこと", () => {
+    test("本番の盤面と同じく、最初からある数字を寄せずに変えないこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "1行1列 0 固定" }));
       const [givenCellName] = readCellNames();
 

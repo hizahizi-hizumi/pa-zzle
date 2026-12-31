@@ -8,36 +8,31 @@ import {
 import type { ReactNode } from "react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
-import { VIOLATION_MARK_DELAY_MS } from "@/games/takuzu/ui/board/violation-mark-timing";
 import {
   countRuleExamples,
   duplicateRuleExamples,
   runRuleExamples,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/figure-boards";
 import { TouchableRuleExample } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
 
-const animate = vi.fn();
-
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-  animate.mockClear();
-  Element.prototype.animate = animate as unknown as Element["animate"];
 });
 
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 function renderInPanel(example: ReactNode) {
@@ -46,7 +41,7 @@ function renderInPanel(example: ReactNode) {
 
 function waitForMarks() {
   act(() => {
-    vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+    vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
   });
 }
 
@@ -83,17 +78,6 @@ function listPlayedSounds(): (string | undefined)[] {
     );
 }
 
-function readAppearingCells(): string[] {
-  const appearingDigits = animate.mock.contexts.filter(
-    (element): element is Element =>
-      element instanceof Element && element.matches("[data-takuzu-digit]"),
-  );
-  return readCellNames().filter((name) => {
-    const cell = screen.getByRole("button", { name });
-    return appearingDigits.some((digit) => cell.contains(digit));
-  });
-}
-
 function isResetDisabled(): boolean {
   return screen.getByRole<HTMLButtonElement>("button", {
     name: "例を元に戻す",
@@ -115,20 +99,6 @@ describe("TouchableRuleExample", () => {
       expect(verdict).toBe("できる");
       expect(cells).toEqual(["1行1列 1", "1行2列 1", "1行3列 0 押すと1"]);
       expect(isResetDisabled()).toBe(true);
-    });
-
-    test("最初の姿からある数字は、描いたときに現れる動きを流さないこと", () => {
-      const appearing = readAppearingCells();
-
-      expect(appearing).toEqual([]);
-    });
-
-    test("押して入れた数字だけを現れさせること", () => {
-      press(/^1行3列 0/);
-
-      const appearing = readAppearingCells();
-
-      expect(appearing).toEqual(["1行3列 1"]);
     });
 
     test("押す所を押すと、印と同じ時間だけ待ってから ✕ できない に替わり、手がかりが消えること", () => {

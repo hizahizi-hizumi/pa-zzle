@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
+import { CLEAR_CHANGE_MS } from "@/games/play-motion";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
 type TakuzuTutorialRewindProps = {
@@ -9,18 +10,9 @@ type TakuzuTutorialRewindProps = {
 };
 
 const placedDigitSelector = '[data-takuzu-tile="placed"] [data-takuzu-digit]';
-const REWIND_STAGGER_MS = 40;
-const REWIND_DURATION_MS = 220;
 const REWIND_SETTLE_MS = 80;
 
 const rewindKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
-
-function getWaveStep(element: SVGElement): number {
-  return Number(
-    element.closest<HTMLElement>("[data-clear-wave-step]")?.dataset
-      .clearWaveStep ?? 0,
-  );
-}
 
 export function TakuzuTutorialRewind({
   active,
@@ -44,9 +36,8 @@ export function TakuzuTutorialRewind({
           function animateDigit(element) {
             return (
               element.animate?.(rewindKeyframes, {
-                duration: REWIND_DURATION_MS,
-                delay: getWaveStep(element) * REWIND_STAGGER_MS,
-                easing: MOTION_EASING.exit,
+                duration: CLEAR_CHANGE_MS,
+                easing: MOTION_EASING.settle,
                 fill: "both",
               }) ?? []
             );

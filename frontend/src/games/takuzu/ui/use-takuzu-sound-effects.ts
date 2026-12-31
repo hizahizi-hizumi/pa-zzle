@@ -1,18 +1,11 @@
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
 import clearedChordSoundUrl from "@/games/takuzu/assets/sounds/cleared-chord.flac";
-import clearedWave1SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-1.flac";
-import clearedWave2SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-2.flac";
-import clearedWave3SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-3.flac";
-import clearedWave4SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-4.flac";
-import clearedWave5SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-5.flac";
-import clearedWave6SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-6.flac";
-import clearedWave7SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-7.flac";
-import clearedWave8SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-8.flac";
 import emptiedSoundUrl from "@/games/takuzu/assets/sounds/emptied.flac";
 import invalidSoundUrl from "@/games/takuzu/assets/sounds/invalid.flac";
 import tileAPlacedSoundUrl from "@/games/takuzu/assets/sounds/tile-a-placed.flac";
@@ -20,16 +13,10 @@ import tileBPlacedSoundUrl from "@/games/takuzu/assets/sounds/tile-b-placed.flac
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 import {
-  CLEAR_WAVE_PEAK_MS,
-  CLEAR_WAVE_STAGGER_MS,
-} from "@/games/takuzu/ui/board/clear/clear-wave-timing";
-import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
-  type SoundLayer,
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -42,47 +29,12 @@ const emptiedSound = defineSoundEffect(emptiedSoundUrl);
 
 const invalidSound = defineSoundEffect(invalidSoundUrl);
 
-function getWaveStepOffsetMs(step: number): number {
-  return step * CLEAR_WAVE_STAGGER_MS;
-}
-
-const clearedWaveSounds = [
-  clearedWave1SoundUrl,
-  clearedWave2SoundUrl,
-  clearedWave3SoundUrl,
-  clearedWave4SoundUrl,
-  clearedWave5SoundUrl,
-  clearedWave6SoundUrl,
-  clearedWave7SoundUrl,
-  clearedWave8SoundUrl,
-].map(defineSoundEffect);
-
 const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
-
-function getClearedSoundLayers(boardSize: number): readonly SoundLayer[] {
-  const rowLayers = Array.from(
-    { length: boardSize },
-    function createRowLayer(_, row): SoundLayer {
-      const soundIndex = Math.floor(
-        (row * clearedWaveSounds.length) / boardSize,
-      );
-      return {
-        sound: clearedWaveSounds[soundIndex] as SoundEffect,
-        offsetMs: getWaveStepOffsetMs(row),
-      };
-    },
-  );
-  return [
-    ...rowLayers,
-    { sound: clearedChordSound, offsetMs: getWaveStepOffsetMs(boardSize) },
-  ];
-}
 
 const takuzuSounds: readonly SoundEffect[] = [
   ...Object.values(tilePlacedSounds),
   emptiedSound,
   invalidSound,
-  ...clearedWaveSounds,
   clearedChordSound,
 ];
 
@@ -107,13 +59,19 @@ function playOperationSound(operation: TakuzuOperation) {
 export function useTakuzuSoundEffects(
   operation: TakuzuOperation | null,
   progress: GameProgress,
-  boardSize: number,
 ) {
   usePrepareSoundEffects(takuzuSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, function playClearSound() {
-    playLayeredSound(getClearedSoundLayers(boardSize), {
-      delayMs: CLEAR_WAVE_PEAK_MS,
-    });
-  });
+  useClearSound(
+    progress,
+    function playClearSound() {
+      playSound(clearedChordSound, { delayMs: CLEAR_LEAD_MS });
+    },
+    {
+      // 動きを減らす設定では、はじめから最後の姿を見せるので、待たずに鳴らす。
+      playReducedMotionClearSound() {
+        playSound(clearedChordSound);
+      },
+    },
+  );
 }

@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
@@ -24,10 +24,7 @@ import {
   takuzuCurrentCellClassName,
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
-import {
-  clearedGivenDigitClassName,
-  getClearedDigitDelayStyle,
-} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
+import { clearedGivenDigitClassName } from "@/games/takuzu/ui/board/clear-animation";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
 import {
@@ -38,10 +35,8 @@ import {
   runViolationFacePlacementClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
-  violationDigitImmediateTimingClassName,
-  violationDigitTimingClassName,
-  violationMarkImmediateTimingClassName,
-  violationMarkTimingClassName,
+  violationDigitDelayClassName,
+  violationMarkClassNames,
 } from "@/games/takuzu/ui/board/violation-mark-timing";
 import {
   getTakuzuExampleMarks,
@@ -201,29 +196,11 @@ export function HowToPlayFigure({
   const { handlePointerDown, handleContextMenu } = useCellSecondaryClick();
   const { rowCount, columnCount } = example;
   const marks = getTakuzuExampleMarks(markedExample ?? example);
-  const markTimingClassName =
-    markedExample === undefined
-      ? violationMarkTimingClassName
-      : violationMarkImmediateTimingClassName;
-  const digitTimingClassName =
-    markedExample === undefined
-      ? violationDigitTimingClassName
-      : violationDigitImmediateTimingClassName;
+  const violationDelayed = markedExample === undefined;
+  const markClassName =
+    violationMarkClassNames[violationDelayed ? "delayed" : "immediate"];
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
-  // 最初からある数字を動かさず、変わったことのあるマスだけを点灯させる。
-  const [initialCells] = useState(cells);
-  const [changedCells, setChangedCells] = useState<ReadonlySet<number>>(
-    () => new Set(),
-  );
-  const newlyChangedCells = cells.flatMap(({ cell }, figureIndex) =>
-    cell !== initialCells[figureIndex]?.cell && !changedCells.has(figureIndex)
-      ? [figureIndex]
-      : [],
-  );
-  if (newlyChangedCells.length > 0) {
-    setChangedCells(new Set([...changedCells, ...newlyChangedCells]));
-  }
   const differingColumns = marksRowDifferences
     ? listTakuzuExampleDifferingColumns(example)
     : [];
@@ -268,31 +245,24 @@ export function HowToPlayFigure({
                   className={cn(
                     runViolationFacePlacementClassName,
                     runViolationFaceClassName,
-                    markTimingClassName,
+                    markClassName,
                   )}
                 />
               )}
               <span
                 data-takuzu-tile={given ? "given" : "placed"}
-                data-clear-wave-step={row}
                 className={cn(
                   "absolute inset-0 will-change-transform",
                   given ? playPartStyles.given : playPartStyles.own,
                   runViolationDigitClassNames[given ? "given" : "placed"],
-                  digitTimingClassName,
+                  violationDelayed && violationDigitDelayClassName,
                   given && clearedGivenDigitClassName,
                 )}
-                style={getClearedDigitDelayStyle(column)}
               >
                 <TakuzuCellFace
-                  key={cell}
                   cell={cell}
                   given={given}
                   size={interactive || size === "goal" ? "board" : "figure"}
-                  settledOnMount={
-                    !changedCells.has(figureIndex) &&
-                    !newlyChangedCells.includes(figureIndex)
-                  }
                 />
               </span>
             </span>
@@ -312,7 +282,7 @@ export function HowToPlayFigure({
                     "absolute",
                     lineViolationMarkClassName,
                     lineViolationMarkPlacementClassNames.row[rowEdge],
-                    markTimingClassName,
+                    markClassName,
                   )}
                 />
               </span>
@@ -332,7 +302,7 @@ export function HowToPlayFigure({
                     "absolute",
                     lineViolationMarkClassName,
                     lineViolationMarkPlacementClassNames.column[columnEdge],
-                    markTimingClassName,
+                    markClassName,
                   )}
                 />
               </span>

@@ -46,13 +46,7 @@ def main() -> None:
 
     write("invalid", finish(speaker_tone(196, 0.13, 0.03, 1400), rms50_db=-39.0, fade_ms=10))
 
-    # 上の行から1行ずつ読んでいく電子音。盤面の行の数だけ、ド・レ・ミ・ファ・ソ・ラ・シ・ドと上がり、後の音ほど少し大きくする。
-    scale = [523.25, 587.33, 659.26, 698.46, 783.99, 880.0, 987.77, 1046.5]
-    for index, frequency in enumerate(scale, start=1):
-        blip = speaker_tone(frequency, 0.06, 0.02, 2600)
-        write(f"cleared-wave-{index}", finish(blip, rms50_db=-35.5 + 0.25 * index, fade_ms=6))
-
-    # 読み終えて走り出す和音。ド・ミ・ソ・ドを重ね、余韻を残して消す。
+    # 解き終えたときの和音。ド・ミ・ソ・ドを重ね、余韻を残して消す。
     duration = 0.4
     time = seconds(duration)
     chord = sum(

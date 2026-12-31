@@ -328,7 +328,7 @@ describe("TakuzuBoard", () => {
         .animate;
     });
 
-    test("そのマスの数字だけを揺らすこと", () => {
+    test("そのマスの数字だけを寄せること", () => {
       rerender(renderBoard({ id: 1, type: "invalid", cellIndex: 0 }));
       const givenCell = within(board).getByRole("button", {
         name: "1行1列 0 固定",

@@ -14,10 +14,7 @@ import {
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
-import {
-  clearedGivenDigitClassName,
-  getClearedDigitDelayStyle,
-} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
+import { clearedGivenDigitClassName } from "@/games/takuzu/ui/board/clear-animation";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
 import {
   runViolationDigitClassNames,
@@ -25,8 +22,8 @@ import {
   runViolationFacePlacementClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
-  violationDigitTimingClassName,
-  violationMarkTimingClassName,
+  violationDigitDelayClassName,
+  violationMarkClassNames,
 } from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
@@ -117,7 +114,7 @@ export function TakuzuCell({
           className={cn(
             runViolationFacePlacementClassName,
             runViolationFaceClassName,
-            violationMarkTimingClassName,
+            violationMarkClassNames.delayed,
           )}
         />
       )}
@@ -165,22 +162,15 @@ export function TakuzuCell({
       */}
       <span
         data-takuzu-tile={view.given ? "given" : "placed"}
-        data-clear-wave-step={row}
         className={cn(
           "relative size-full will-change-transform",
           view.given ? playPartStyles.given : playPartStyles.own,
           runViolationDigitClassNames[view.given ? "given" : "placed"],
-          violationDigitTimingClassName,
+          violationDigitDelayClassName,
           view.given && clearedGivenDigitClassName,
         )}
-        style={getClearedDigitDelayStyle(column)}
       >
-        <TakuzuCellFace
-          key={view.cell}
-          cell={view.cell}
-          given={view.given}
-          size="board"
-        />
+        <TakuzuCellFace cell={view.cell} given={view.given} size="board" />
       </span>
     </button>
   );

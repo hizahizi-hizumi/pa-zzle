@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
-import { TAKUZU_BOARD_SIZE } from "@/games/takuzu/problem/problem";
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 import type { TakuzuCycleDirection } from "@/games/takuzu/puzzle/transitions";
 import { animateGivenCellRejection } from "@/games/takuzu/ui/board/animate-given-cell-rejection";
@@ -49,7 +48,7 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
 
   // 例は解き終える盤面ではないので、クリア音は鳴らさない。
-  useTakuzuSoundEffects(operation, "playing", TAKUZU_BOARD_SIZE);
+  useTakuzuSoundEffects(operation, "playing");
 
   function notifyOperation(
     notice:

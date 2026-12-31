@@ -1,12 +1,11 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-
-import { VIOLATION_MARK_DELAY_MS } from "@/games/takuzu/ui/board/violation-mark-timing";
 import {
   createTakuzuExampleBoard,
   type TakuzuExampleBoard,
   type TakuzuExampleVerdict,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
 import { useShownVerdict } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/TouchableRuleExample/use-shown-verdict";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 type ShownVerdictProps = {
   example: TakuzuExampleBoard;
@@ -47,7 +46,7 @@ describe("useShownVerdict", () => {
       test("反していない姿に替わると、待つ時間が過ぎても ✕ を出さずに新しい姿を出すこと", () => {
         rerender({ example: allowed, verdict: "allowed" });
         act(() => {
-          vi.advanceTimersByTime(VIOLATION_MARK_DELAY_MS);
+          vi.advanceTimersByTime(STATE_MARK_DELAY_MS);
         });
         const shown = result.current;
 

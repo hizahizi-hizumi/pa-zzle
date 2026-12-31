@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 import {
@@ -17,7 +18,6 @@ import {
   type TakuzuTutorialRuleId,
   takuzuTutorial,
 } from "@/games/takuzu/tutorial/tutorial";
-import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import {
   completeTutorial,
@@ -27,12 +27,12 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -147,7 +147,6 @@ const completedProgress = completeTutorial(
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   delete (HTMLElement.prototype as { animate?: Element["animate"] }).animate;
   delete (Element.prototype as { animate?: Element["animate"] }).animate;
   vi.unstubAllGlobals();
@@ -534,7 +533,7 @@ describe("TakuzuTutorial", () => {
       expect(getSpotlitCellPositions()).toEqual(["1行3列", "2行3列", "3行3列"]);
     });
 
-    test("キーで0を入れて違反が続くと、置き直し方を添えた違反の一言を出し、数字は揺らさず、印を付け続けること", () => {
+    test("キーで0を入れて違反が続くと、置き直し方を添えた違反の一言を出し、数字は寄せず、印を付け続けること", () => {
       const animate = installAnimate();
       pressKeyOnCell(1, 3, "0");
       const messageBeforeSettled = queryShownText("0が3つ続いています");
@@ -713,7 +712,7 @@ describe("TakuzuTutorial", () => {
       renderTutorial(performAll(sameOrderStepProgress, [tapAction(3, 4)]));
     });
 
-    test("もう片方を1へ向かう途中の0にしても、すぐには多すぎることを示さず、違反の一言も揺れも出さず、そのマスに応えないこと", () => {
+    test("もう片方を1へ向かう途中の0にしても、すぐには多すぎることを示さず、違反の一言も寄せる動きも出さず、そのマスに応えないこと", () => {
       tapCell(3, 1);
       advanceTime(towardStepRevealDelayMs - 1);
 
@@ -726,7 +725,7 @@ describe("TakuzuTutorial", () => {
       expect(animate).not.toHaveBeenCalled();
     });
 
-    test("もう片方を1へ向かう途中の0にして手が止まると、盤面で多すぎる行を示し、一言をその違反に替え、揺れは出さずに印を付け続けること", () => {
+    test("もう片方を1へ向かう途中の0にして手が止まると、盤面で多すぎる行を示し、一言をその違反に替え、数字は寄せずに印を付け続けること", () => {
       tapCell(3, 1);
       advanceTime(towardStepRevealDelayMs);
 
@@ -890,33 +889,22 @@ describe("TakuzuTutorial", () => {
       renderTutorial(beforeLastMoveProgress);
     });
 
-    test("最後の1マスを置くと、本番と同じクリア音を、列ごとに数字がふくらむのと同じ間合いで鳴らし、完成の演出を終えて完成を伝え、終えたときの操作を出すこと", () => {
+    test("最後の1マスを置くと、本番と同じクリア音を1回鳴らし、完成の演出を終えて完成を伝え、終えたときの操作を出すこと", () => {
       pressKeyOnCell(4, 3, "1");
       advanceTime(0);
 
-      const layers = vi
-        .mocked(playLayeredSound)
-        .mock.calls.map(([soundLayers]) =>
-          soundLayers.map(({ sound, offsetMs }) => [sound.url, offsetMs]),
-        );
+      const clearedSounds = vi
+        .mocked(playSound)
+        .mock.calls.filter(([{ url }]) => url.includes("cleared-"));
       const headline = queryMessage(completion.home);
       const finish = within(getScreen()).queryByRole("button", {
         name: "レベル 3を遊ぶ",
       });
 
-      expect(layers).toEqual([
+      expect(clearedSounds).toEqual([
         [
-          [expect.stringContaining("cleared-wave-1"), 0],
-          [expect.stringContaining("cleared-wave-3"), CLEAR_WAVE_STAGGER_MS],
-          [
-            expect.stringContaining("cleared-wave-5"),
-            2 * CLEAR_WAVE_STAGGER_MS,
-          ],
-          [
-            expect.stringContaining("cleared-wave-7"),
-            3 * CLEAR_WAVE_STAGGER_MS,
-          ],
-          [expect.stringContaining("cleared-chord"), 4 * CLEAR_WAVE_STAGGER_MS],
+          { url: expect.stringContaining("cleared-chord") },
+          { delayMs: CLEAR_LEAD_MS },
         ],
       ]);
       expect(headline).not.toBeNull();

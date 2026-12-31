@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-
-import { VIOLATION_MARK_DELAY_MS } from "@/games/takuzu/ui/board/violation-mark-timing";
 import type {
   TakuzuExampleBoard,
   TakuzuExampleVerdict,
 } from "@/games/takuzu/ui/TakuzuHowToPlayDialog/example-board";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 export type TakuzuShownVerdict = {
   example: TakuzuExampleBoard;
@@ -31,7 +30,7 @@ export function useShownVerdict(
     }
     const timer = window.setTimeout(
       () => setSettled({ example, verdict }),
-      VIOLATION_MARK_DELAY_MS,
+      STATE_MARK_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
   }, [waits, example, verdict]);

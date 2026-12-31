@@ -6,7 +6,7 @@ import {
   lineViolationMarkClassName,
   lineViolationMarkPlacementClassNames,
 } from "@/games/takuzu/ui/board/violation-mark-style";
-import { violationMarkTimingClassName } from "@/games/takuzu/ui/board/violation-mark-timing";
+import { violationMarkClassNames } from "@/games/takuzu/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
 
 type TakuzuLineViolationMarkProps = {
@@ -56,7 +56,7 @@ export function TakuzuLineViolationMark({
             "absolute",
             lineViolationMarkClassName,
             lineViolationMarkPlacementClassNames[line.axis][edge],
-            violationMarkTimingClassName,
+            violationMarkClassNames.delayed,
           )}
         />
       </span>

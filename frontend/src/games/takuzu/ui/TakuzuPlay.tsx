@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { UndoButton } from "@/components/UndoButton";
 import type {
@@ -18,7 +19,7 @@ import type {
   TakuzuLineViolationView,
 } from "@/games/takuzu/session/session";
 import { getFittedBoardStyle } from "@/games/takuzu/ui/board/board-geometry";
-import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
+import { animateTakuzuClear } from "@/games/takuzu/ui/board/clear-animation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { TakuzuResultScreen } from "@/games/takuzu/ui/result/TakuzuResultScreen";
 import { takuzuGameIdentity } from "@/games/takuzu/ui/takuzu-game-identity";
@@ -64,12 +65,13 @@ export function TakuzuPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TakuzuPlayProps) {
-  useTakuzuSoundEffects(operation, progress, size);
+  useTakuzuSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={takuzuGameIdentity}
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
@@ -97,14 +99,14 @@ export function TakuzuPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <div className="relative" style={getFittedBoardStyle("42rem")}>
-          <TakuzuClearAnimation
-            active={progress === "clearing"}
-            cleared={progress !== "playing"}
-            size={size}
-            onComplete={onClearAnimationComplete}
-          >
+      <BoardClearAnimation
+        active={progress === "clearing"}
+        cleared={progress !== "playing"}
+        onComplete={onClearAnimationComplete}
+        animate={animateTakuzuClear}
+      >
+        <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
+          <div className="relative" style={getFittedBoardStyle("42rem")}>
             <TakuzuBoard
               size={size}
               cells={cells}
@@ -114,12 +116,22 @@ export function TakuzuPlay({
               onCycleCell={onCycleCell}
               onPlaceCell={onPlaceCell}
             />
-          </TakuzuClearAnimation>
-        </div>
-      </main>
-      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
-        <UndoButton disabled={!canUndo} onUndo={onUndo} />
-      </footer>
+          </div>
+        </main>
+        <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
+          <div
+            data-clear="vanish"
+            inert={progress !== "playing"}
+            className="group-data-cleared/clear:opacity-0"
+          >
+            <UndoButton
+              // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+              disabled={progress === "playing" && !canUndo}
+              onUndo={onUndo}
+            />
+          </div>
+        </footer>
+      </BoardClearAnimation>
     </GamePlayFrame>
   );
 }

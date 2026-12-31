@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -34,7 +35,7 @@ import {
 } from "@/games/takuzu/tutorial/tutorial";
 import { getFittedBoardStyle } from "@/games/takuzu/ui/board/board-geometry";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
-import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
+import { animateTakuzuClear } from "@/games/takuzu/ui/board/clear-animation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
@@ -217,11 +218,7 @@ export function TakuzuTutorial({
         : [];
   const pointed = stepCueShown && (!choosingStepCells || idle);
 
-  useTakuzuSoundEffects(
-    operation,
-    soundProgressByPhase[progress.phase],
-    boardState.board.size,
-  );
+  useTakuzuSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || lingeringStep === null) {
@@ -417,15 +414,15 @@ export function TakuzuTutorial({
     const shownBoardState = goalShown ? goalBoardState : boardState;
     return (
       <div style={getFittedBoardStyle("28.5rem")}>
-        <TakuzuClearAnimation
+        <BoardClearAnimation
           active={progress.phase === "solved" || (scene === "goal" && playing)}
           cleared={
             progress.phase === "solved" || progress.phase === "completed"
           }
-          size={shownBoardState.board.size}
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }
+          animate={animateTakuzuClear}
         >
           <TakuzuTutorialRewind
             active={scene === "start" && playing}
@@ -451,7 +448,7 @@ export function TakuzuTutorial({
               onPlaceCell={handlePlaceCell}
             />
           </TakuzuTutorialRewind>
-        </TakuzuClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -504,6 +501,7 @@ export function TakuzuTutorial({
       progressStepCount={TAKUZU_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
