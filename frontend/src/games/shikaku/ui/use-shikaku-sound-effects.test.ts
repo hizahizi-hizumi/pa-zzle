@@ -1,11 +1,8 @@
 import { renderHook } from "@testing-library/react";
 
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
-import {
-  getClearFinishOffsetMs,
-  getClearStepLightMs,
-} from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
 import {
   playLayeredSound,
@@ -14,6 +11,7 @@ import {
 } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   playLayeredSound: vi.fn(),
@@ -36,7 +34,6 @@ function listPlayedSounds() {
   return vi.mocked(playSound).mock.calls.map(([sound, options]) => ({
     name: getSoundName(sound),
     delayMs: options?.delayMs,
-    playbackRate: options?.playbackRate,
   }));
 }
 
@@ -65,7 +62,7 @@ describe("useShikakuSoundEffects", () => {
     );
     const rendered = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useShikakuSoundEffects(operation, progress, 2),
+        useShikakuSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     );
     rerender = rendered.rerender;
@@ -145,25 +142,11 @@ describe("useShikakuSoundEffects", () => {
       ]);
     });
 
-    test("クリアで、段ごとに高くなる音と、仕上げの和音を演出に合わせて鳴らすこと", () => {
+    test("クリアで、盤が変わり始める時刻に和音を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        {
-          name: "lit",
-          delayMs: getClearStepLightMs(0),
-          playbackRate: 1,
-        },
-        {
-          name: "lit",
-          delayMs: getClearStepLightMs(1),
-          playbackRate: 2 ** (2 / 12),
-        },
-        {
-          name: "housed",
-          delayMs: getClearFinishOffsetMs(2),
-          playbackRate: undefined,
-        },
+        { name: "housed", delayMs: CLEAR_LEAD_MS },
       ]);
     });
   });
@@ -177,7 +160,7 @@ describe("useShikakuSoundEffects", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        { name: "housed", delayMs: undefined, playbackRate: undefined },
+        { name: "housed", delayMs: undefined },
       ]);
     });
   });

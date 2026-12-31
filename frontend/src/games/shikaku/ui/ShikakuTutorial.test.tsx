@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   areSameShikakuRectangles,
   type ShikakuRectangle,
@@ -19,10 +20,6 @@ import {
   shikakuTutorialBoard,
   shikakuTutorialRecap,
 } from "@/games/shikaku/tutorial/tutorial";
-import {
-  getClearFinishOffsetMs,
-  getClearStepLightMs,
-} from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import {
   completeTutorial,
@@ -35,6 +32,7 @@ import {
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playLayeredSound: vi.fn(),
@@ -299,23 +297,15 @@ describe("ShikakuTutorial", () => {
       wait(0);
     });
 
-    test("本番と同じクリアの音を、四角を光らせる段に合わせて鳴らすこと", () => {
+    test("本番と同じクリアの音を、四角の色が変わる時刻に合わせて鳴らすこと", () => {
       const played = vi
         .mocked(playSound)
-        .mock.calls.map(([{ url }, options]) => [
-          getSoundName(url),
-          options?.delayMs,
-        ]);
-      const stepCount = played.length - 1;
+        .mock.calls.map(([{ url }, options]) => ({
+          name: getSoundName(url),
+          delayMs: options?.delayMs ?? 0,
+        }));
 
-      expect(stepCount).toBeGreaterThan(1);
-      expect(played).toEqual([
-        ...Array.from({ length: stepCount }, (_, step) => [
-          "lit",
-          getClearStepLightMs(step),
-        ]),
-        ["housed", getClearFinishOffsetMs(stepCount)],
-      ]);
+      expect(played).toEqual([{ name: "housed", delayMs: CLEAR_LEAD_MS }]);
     });
 
     test("クリアの演出を終えると、完成の一言と、遊び始める操作を見せること", () => {

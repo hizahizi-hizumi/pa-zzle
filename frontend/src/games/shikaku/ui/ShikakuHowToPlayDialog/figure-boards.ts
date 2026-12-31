@@ -3,7 +3,6 @@ import {
   type ShikakuBoard,
   type ShikakuRectangle,
 } from "@/games/shikaku/puzzle/board";
-import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { drawShikakuRectangles } from "@/games/shikaku/puzzle/transitions";
 
 /** 例が見せる手。マスは行優先の番号で書く。 */
@@ -56,13 +55,7 @@ export const goalRectangles: readonly ShikakuRectangle[] = [
   { top: 4, left: 3, height: 2, width: 2 },
 ];
 
-const goalSolved = drawShikakuRectangles(goalBoard, goalRectangles);
-
-/** 番号は引いた四角の数。盤面は同じ四角を動かさずに描くので、どの姿にも同じ四角を使う。 */
-export const goalStates: readonly (readonly ShikakuDrawnRectangle[])[] =
-  Array.from({ length: goalSolved.length + 1 }, (_, count) =>
-    goalSolved.slice(0, count),
-  );
+export const goalSolved = drawShikakuRectangles(goalBoard, goalRectangles);
 
 const areaBoard = parseShikakuBoard(["...", ".6.", "..3"]);
 

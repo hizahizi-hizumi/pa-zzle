@@ -12,7 +12,6 @@ import {
 import { playPartStyles } from "@/components/play-part-styles";
 import { SHIKAKU_DISPLAY_NAME } from "@/games/shikaku/display-name";
 import {
-  areSameShikakuRectangles,
   createShikakuRectangleBetweenCells,
   doShikakuRectanglesOverlap,
   getShikakuCellPosition,
@@ -27,7 +26,7 @@ import {
   getOpenSeamPath,
   getTouchLockStyle,
 } from "@/games/shikaku/ui/board/board-geometry";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
+import { SHIKAKU_BOARD_EDGE_ATTRIBUTE } from "@/games/shikaku/ui/board/clear/animate-clear";
 import {
   SHIKAKU_CANCEL_KEY,
   shikakuArrowKeys,
@@ -37,7 +36,6 @@ import { ShikakuCell } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuCell";
 import { ShikakuClues } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuClues";
 import { ShikakuDraftFrame } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftFrame";
 import { ShikakuDraftTag } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuDraftTag";
-import { ShikakuErasing } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuErasing";
 import { ShikakuPiece } from "@/games/shikaku/ui/board/ShikakuBoard/ShikakuPiece";
 import { cn } from "@/lib/utils";
 
@@ -96,29 +94,6 @@ export function ShikakuBoard({
   const pointerDragRef = useRef<PointerDrag | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
-  const [initialRectangles] = useState(rectangles);
-  const [shown, setShown] = useState({ board, rectangles });
-  const [erasing, setErasing] = useState<readonly ShikakuDrawnRectangle[]>([]);
-
-  if (shown.board !== board || shown.rectangles !== rectangles) {
-    const removed = shown.rectangles.filter(
-      (rectangle) => !rectangles.includes(rectangle),
-    );
-    setShown({ board, rectangles });
-    setErasing(
-      shown.board === board
-        ? [
-            ...erasing.filter(
-              (rectangle) =>
-                !removed.some((other) =>
-                  areSameShikakuRectangles(rectangle, other),
-                ),
-            ),
-            ...removed,
-          ]
-        : [],
-    );
-  }
 
   const boardArea = { top: 0, left: 0, height: rows, width: columns };
   const draftRectangle =
@@ -131,7 +106,6 @@ export function ShikakuBoard({
   const draftCoversSeveralCells =
     draft !== null && draft.startCellIndex !== draft.endCellIndex;
   const framedRectangle = draftRectangle ?? outlinedRectangle;
-  const { steps: clearSteps } = listShikakuClearSteps(rectangles);
   const rectangleByCellIndex = new Map(
     rectangles.flatMap((rectangle) =>
       listShikakuRectangleCellIndices(board, rectangle).map(
@@ -336,12 +310,12 @@ export function ShikakuBoard({
       {/* 縁に置いた指も、いちばん近い端のマスとして受ける。 */}
       <span aria-hidden="true" className="absolute -inset-2.5" />
       <div
+        {...{ [SHIKAKU_BOARD_EDGE_ATTRIBUTE]: "" }}
         className={cn(
           "absolute inset-0 isolate overflow-hidden",
           playPartStyles.boardEdge,
-          // 完成した盤面は四角で埋まり、四角の端が盤の縁になる。最後の四角が引き終わるまでは枠を残す。
-          completed &&
-            "outline-transparent transition-[outline-color] delay-[140ms] duration-0",
+          // 完成した盤面は四角で埋まり、四角の端が盤の縁になる。
+          completed && "outline-transparent",
         )}
       >
         <svg
@@ -361,30 +335,16 @@ export function ShikakuBoard({
             violatingCells={violatingCells}
           />
         </svg>
-        {erasing.map((rectangle) => (
-          <ShikakuErasing
-            key={getRectangleKey(rectangle)}
-            board={board}
-            rectangle={rectangle}
-            onFinished={() =>
-              setErasing((current) =>
-                current.filter((other) => other !== rectangle),
-              )
-            }
-          />
-        ))}
-        {rectangles.map((rectangle, index) => (
+        {rectangles.map((rectangle) => (
           <ShikakuPiece
             key={getRectangleKey(rectangle)}
             board={board}
             rectangle={rectangle}
-            entering={!initialRectangles.includes(rectangle)}
             faded={
               draftRectangle !== null &&
               draftCoversSeveralCells &&
               doShikakuRectanglesOverlap(rectangle, draftRectangle)
             }
-            clearStep={completed ? (clearSteps[index] ?? null) : null}
           />
         ))}
         {framedRectangle && (

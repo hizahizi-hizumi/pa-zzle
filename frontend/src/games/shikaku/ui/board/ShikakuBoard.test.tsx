@@ -4,7 +4,6 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor,
 } from "@testing-library/react";
 
 import {
@@ -294,13 +293,7 @@ describe("ShikakuBoard", () => {
     const animate = vi.fn<Element["animate"]>();
 
     beforeEach(() => {
-      Element.prototype.animate = animate.mockImplementation(
-        () =>
-          ({
-            finished: Promise.resolve(),
-            cancel: vi.fn(),
-          }) as unknown as Animation,
-      );
+      Element.prototype.animate = animate;
       const props = {
         board,
         interactionDisabled: false,
@@ -317,23 +310,11 @@ describe("ShikakuBoard", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("消えた直後は、合う四角も赤い四角も端から消していくこと", () => {
-      const erasing = getBoardGroup().querySelectorAll("[data-erasing]");
-      const keyframes = animate.mock.lastCall?.[0];
+    test("四角を、動かさずにすぐ消すこと", () => {
+      const piece = getBoardGroup().querySelector("[data-piece]");
 
-      expect(erasing).toHaveLength(rectangles.length);
-      expect(keyframes).toEqual([
-        { clipPath: "inset(0 0 0 0)" },
-        { clipPath: "inset(0 0 0 100%)" },
-      ]);
-    });
-
-    test("消す動きを終えると、その四角を残さないこと", async () => {
-      await waitFor(() => {
-        expect(getBoardGroup().querySelector("[data-erasing]")).toBeNull();
-      });
-
-      expect(getBoardGroup().querySelector("[data-piece]")).toBeNull();
+      expect(piece).toBeNull();
+      expect(animate).not.toHaveBeenCalled();
     });
   });
 

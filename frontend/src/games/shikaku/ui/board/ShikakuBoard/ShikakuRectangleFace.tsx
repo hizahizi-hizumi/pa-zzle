@@ -1,5 +1,3 @@
-import type { Ref } from "react";
-
 import { playPartStyles } from "@/components/play-part-styles";
 import type { ShikakuBoard } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
@@ -15,22 +13,16 @@ type ShikakuRectangleFaceProps = {
   board: ShikakuBoard;
   rectangle: ShikakuDrawnRectangle;
   /** 薄く透かす姿で描く。 */
-  faded?: boolean;
-  /** 完成したときに面を光らせる段。完成していなければ `null`。 */
-  clearStep?: number | null;
-  ref?: Ref<SVGSVGElement>;
+  faded: boolean;
 };
 
 export function ShikakuRectangleFace({
   board,
   rectangle,
-  faded = false,
-  clearStep = null,
-  ref,
+  faded,
 }: ShikakuRectangleFaceProps) {
   return (
     <svg
-      ref={ref}
       aria-hidden="true"
       className="absolute inset-0 block size-full"
       viewBox={getRectangleViewBox(rectangle)}
@@ -38,11 +30,7 @@ export function ShikakuRectangleFace({
     >
       {rectangle.isFitting ? (
         <>
-          <rect
-            data-clear-step={clearStep ?? undefined}
-            className="fill-play-own"
-            {...getRectangleFaceBox(rectangle)}
-          />
+          <rect className="fill-play-own" {...getRectangleFaceBox(rectangle)} />
           {/* 透かした四角の下には、盤の数字が見える。重ねると、どちらの数字も読めなくなる。 */}
           {!faded && (
             <ShikakuClues board={board} area={rectangle} ground="rectangle" />

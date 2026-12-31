@@ -13,7 +13,7 @@ import {
 import {
   goalBoard,
   goalRectangles,
-  goalStates,
+  goalSolved,
   placementExamples,
   placementSolution,
 } from "@/games/shikaku/ui/ShikakuHowToPlayDialog/figure-boards";
@@ -23,8 +23,8 @@ function countSolutions(board: typeof goalBoard): number {
 }
 
 describe("ゴールの盤面", () => {
-  test("答えが1つだけで、最後の姿が余りなく切り分けた盤面になること", () => {
-    const solved = isShikakuSolved(goalBoard, goalStates.at(-1) ?? []);
+  test("答えが1つだけで、完成した姿が余りなく切り分けた盤面になること", () => {
+    const solved = isShikakuSolved(goalBoard, goalSolved);
 
     expect(solved).toBe(true);
     expect(countSolutions(goalBoard)).toBe(1);

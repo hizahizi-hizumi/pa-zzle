@@ -1,4 +1,6 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type {
   GamePlayScreenProps,
@@ -14,13 +16,13 @@ import type {
 } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { getBoardWidthWithin } from "@/games/shikaku/ui/board/board-geometry";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
-import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
+import { animateShikakuClear } from "@/games/shikaku/ui/board/clear/animate-clear";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScreen";
 import { ShikakuStatusAnnouncement } from "@/games/shikaku/ui/ShikakuPlay/ShikakuStatusAnnouncement";
 import { shikakuGameIdentity } from "@/games/shikaku/ui/shikaku-game-identity";
 import { useShikakuSoundEffects } from "@/games/shikaku/ui/use-shikaku-sound-effects";
+import { cn } from "@/lib/utils";
 
 type ShikakuPlayProps = GamePlayScreenProps<ShikakuDifficulty, ShikakuResult> &
   RestartableGamePlayScreenProps &
@@ -56,17 +58,13 @@ export function ShikakuPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: ShikakuPlayProps) {
-  const { stepCount } = listShikakuClearSteps(rectangles);
-  const { playDraftSound } = useShikakuSoundEffects(
-    operation,
-    progress,
-    stepCount,
-  );
+  const { playDraftSound } = useShikakuSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={shikakuGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -98,9 +96,11 @@ export function ShikakuPlay({
             width: `min(42rem, ${getBoardWidthWithin(board, { width: "100cqw", height: "100cqh" })})`,
           }}
         >
-          <ShikakuClearAnimation
+          <BoardClearAnimation
             active={progress === "clearing"}
             onComplete={onClearAnimationComplete}
+            animate={animateShikakuClear}
+            className="size-full"
           >
             <ShikakuBoard
               board={board}
@@ -111,14 +111,19 @@ export function ShikakuPlay({
               onRemoveRectangle={onRemoveRectangle}
               onDraftResize={playDraftSound}
             />
-          </ShikakuClearAnimation>
+          </BoardClearAnimation>
         </div>
         <ShikakuStatusAnnouncement
           operation={operation}
           solved={progress !== "playing"}
         />
       </main>
-      <footer className="flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls">
+      <footer
+        className={cn(
+          "flex shrink-0 justify-center px-4 pt-5.5 pb-play-controls",
+          progress === "clearing" && playClearAwayClassName,
+        )}
+      >
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

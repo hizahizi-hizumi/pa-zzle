@@ -1,6 +1,5 @@
 import {
   draftFaceColor,
-  flashedFaceColor,
   violatingClueColor,
 } from "@/games/shikaku/ui/board/board-colors";
 import { shikakuGroundDesign } from "@/games/shikaku/ui/shikaku-ground-design";
@@ -25,8 +24,6 @@ describe("盤面の色", () => {
     ["なぞっている四角と背景", draftFaceColor, ground, 1.4],
     ["なぞっている四角の線と背景の濃い側", fittingFace, groundCut, 3],
     ["引いた四角と、なぞっている四角", fittingFace, draftFaceColor, 2],
-    ["光った四角の数字と面", "var(--play-touch)", flashedFaceColor, 3],
-    ["光った四角と、光る前の四角", flashedFaceColor, fittingFace, 1.5],
     ["マスの区切りと背景", "var(--play-rule)", ground, 1.7],
   ] as const;
 

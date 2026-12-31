@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   TutorialCue,
@@ -41,8 +42,7 @@ import {
   shikakuTutorialBoard,
   shikakuTutorialRecap,
 } from "@/games/shikaku/tutorial/tutorial";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
-import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
+import { animateShikakuClear } from "@/games/shikaku/ui/board/clear/animate-clear";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
@@ -211,11 +211,9 @@ export function ShikakuTutorial({
   const operationIdRef = useRef(0);
   const boardFrameRef = useRef<HTMLDivElement>(null);
   const { boardState, phase } = progress;
-  const { stepCount } = listShikakuClearSteps(boardState.rectangles);
   const { playDraftSound } = useShikakuSoundEffects(
     operation,
     soundProgressByPhase[phase],
-    stepCount,
   );
 
   const situation = getTutorialSituation(shikakuTutorial, progress);
@@ -405,9 +403,11 @@ export function ShikakuTutorial({
         ref={boardFrameRef}
         className="aspect-square w-[min(100cqw,100cqh,28rem)] p-5"
       >
-        <ShikakuClearAnimation
+        <BoardClearAnimation
           active={phase === "solved"}
           onComplete={handleClearAnimationComplete}
+          animate={animateShikakuClear}
+          className="size-full"
         >
           <TutorialCrossFadeIntroScene
             scene={scene}
@@ -415,9 +415,7 @@ export function ShikakuTutorial({
             onSceneEnd={onSceneEnd}
           >
             {(showsGoal) => (
-              // 盤面を作り直し、始まりの盤面へ替わる間に、ゴールの四角を消す動きを見せない。
               <ShikakuBoard
-                key={showsGoal ? "goal" : "current"}
                 board={shikakuTutorialBoard}
                 rectangles={showsGoal ? goalRectangles : boardState.rectangles}
                 completed={
@@ -440,7 +438,7 @@ export function ShikakuTutorial({
               />
             )}
           </TutorialCrossFadeIntroScene>
-        </ShikakuClearAnimation>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -457,6 +455,7 @@ export function ShikakuTutorial({
       progressStepCount={SHIKAKU_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

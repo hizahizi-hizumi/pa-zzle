@@ -3,7 +3,7 @@
  *
  * 素材は、鉛筆と定規と、木の物。なぞる音は鉛筆の先が方眼の線を越える小さな当たり、四角を引く音は定規に沿った
  * 鉛筆の「シャッ」と止める当たり、数字とマスの数が合った四角の音は木の物を置く「コトッ」、消す音は消しゴムを2回こする低い擦れにする。
- * クリアは、四角を段ごとに照らすときの、スイッチを入れる当たりと響き（1本を高さを変えて鳴らす）と、木の戸が閉まるような当たりに重ねた和音。
+ * クリアは、木の戸が閉まるような当たりに重ねた和音。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、種を固定した雑音と減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -138,45 +138,6 @@ const recipes: readonly Recipe<NoiseOrToneLayer>[] = [
         decayMs: 12,
         gain: 0.45,
         filters: [{ type: "bandpass", frequencyHz: 850, q: 0.7 }],
-      },
-    ],
-  },
-  {
-    name: "lit",
-    durationMs: 220,
-    loudnessDbfs: -36,
-    layers: [
-      {
-        kind: "noise",
-        seed: 8,
-        atMs: 0,
-        decayMs: 1.5,
-        gain: 0.5,
-        filters: [{ type: "bandpass", frequencyHz: 2600, q: 0.9 }],
-      },
-      {
-        kind: "tone",
-        frequencyHz: 784,
-        atMs: 6,
-        attackMs: 6,
-        decayMs: 55,
-        gain: 0.3,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1176,
-        atMs: 6,
-        attackMs: 6,
-        decayMs: 38,
-        gain: 0.12,
-      },
-      {
-        kind: "tone",
-        frequencyHz: 1568,
-        atMs: 6,
-        attackMs: 6,
-        decayMs: 24,
-        gain: 0.06,
       },
     ],
   },
