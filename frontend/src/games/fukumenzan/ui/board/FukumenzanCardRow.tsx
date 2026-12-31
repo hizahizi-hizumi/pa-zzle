@@ -21,7 +21,7 @@ type FukumenzanCardRowProps = {
   puzzleState: FukumenzanPuzzleState;
   selection: FukumenzanSelection;
   drag: FukumenzanCardDrag | null;
-  interactionDisabled: boolean;
+  interactionDisabled?: boolean;
   notesMode: boolean;
   getCardHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
   getEmptySlotHandlers: (digit: FukumenzanDigit) => FukumenzanInputHandlers;
@@ -38,7 +38,7 @@ export function FukumenzanCardRow({
   puzzleState,
   selection,
   drag,
-  interactionDisabled,
+  interactionDisabled = false,
   getCardHandlers,
   getEmptySlotHandlers,
   hint = null,

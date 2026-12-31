@@ -15,10 +15,6 @@ const finishes = {
   erased: { seconds: 0.055, rms50Db: -43.5 },
   // 外す向き。タクズの空に戻す音（-38.6）・マインスイーパーの旗を外す音（-39.3）にそろえる。
   returned: { seconds: 0.07, rms50Db: -39.5 },
-  // ナンプレ・タクズのクリアの段の音が -35 前後。
-  "cleared-step-1": { seconds: 0.11, rms50Db: -35.2 },
-  "cleared-step-2": { seconds: 0.11, rms50Db: -35.2 },
-  "cleared-step-3": { seconds: 0.11, rms50Db: -35.2 },
   // ナンプレ・タクズ・マインスイーパーのクリアの和音が -29〜-30。
   "cleared-chord": { seconds: 0.34, rms50Db: -29.5 },
 } as const;
@@ -270,31 +266,6 @@ async function renderInBrowser({
         peak: 0.35,
       });
     },
-    ...Object.fromEntries(
-      [587.33, 659.26, 783.99].map((frequency, index) => [
-        `cleared-step-${index + 1}`,
-        (context: OfflineAudioContext) => {
-          scratch(context, {
-            start: 0,
-            attack: 0.001,
-            decay: 0.008,
-            peak: 0.5,
-            highpass: 3500,
-            band: 5000,
-            q: 0.9,
-            seed: 51 + index,
-          });
-          tone(context, {
-            start: 0.004,
-            frequency,
-            attack: 0.004,
-            decay: 0.1,
-            peak: 0.5,
-            overtones: [0.18, 0.05],
-          });
-        },
-      ]),
-    ),
     "cleared-chord"(context) {
       for (const [index, frequency] of [
         523.25, 659.26, 783.99, 1046.5,

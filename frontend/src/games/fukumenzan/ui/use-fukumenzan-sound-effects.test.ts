@@ -3,23 +3,19 @@ import { renderHook } from "@testing-library/react";
 import type { FukumenzanOperation } from "@/games/fukumenzan/play/fukumenzan-play-state";
 import { useFukumenzanSoundEffects } from "@/games/fukumenzan/ui/use-fukumenzan-sound-effects";
 import type { GameProgress } from "@/games/play";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
 }));
 
 afterEach(() => {
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.unstubAllGlobals();
 });
 
@@ -48,7 +44,7 @@ describe("useFukumenzanSoundEffects", () => {
     );
     ({ rerender } = renderHook<void, SoundProps>(
       ({ operation, progress }) =>
-        useFukumenzanSoundEffects(operation, progress, 4),
+        useFukumenzanSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } },
     ));
   }
@@ -85,26 +81,17 @@ describe("useFukumenzanSoundEffects", () => {
       });
     });
 
-    test("完成したら、答えの桁が一の位から跳ねるのに合わせて段の音を鳴らし、最後の桁で和音を鳴らすこと", () => {
+    test("完成したら、盤が変わり始めるのに合わせて、和音を1回鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
-      const [layers, options] = vi.mocked(playLayeredSound).mock.calls[0]!;
-
-      expect({
-        layers: layers.map(({ sound, offsetMs }) => [
+      const sounds = vi
+        .mocked(playSound)
+        .mock.calls.map(([sound, options]) => [
           readSoundName(sound),
-          offsetMs,
-        ]),
-        delayMs: options?.delayMs,
-      }).toEqual({
-        layers: [
-          ["cleared-step-1", 0],
-          ["cleared-step-2", 110],
-          ["cleared-step-3", 220],
-          ["cleared-chord", 330],
-        ],
-        delayMs: 180,
-      });
+          options?.delayMs,
+        ]);
+
+      expect(sounds).toEqual([["cleared-chord", CLEAR_LEAD_MS]]);
     });
   });
 
@@ -119,7 +106,6 @@ describe("useFukumenzanSoundEffects", () => {
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual(["cleared-chord"]);
-      expect(playLayeredSound).not.toHaveBeenCalled();
     });
   });
 });

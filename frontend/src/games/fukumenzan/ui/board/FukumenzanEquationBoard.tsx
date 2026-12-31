@@ -1,10 +1,4 @@
-import {
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useEffectEvent,
-  useRef,
-} from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import {
   playLargeDigitClassNames,
@@ -28,7 +22,6 @@ import {
   type FukumenzanInputHandlers,
   fukumenzanDropTargetAttributes,
 } from "@/games/fukumenzan/ui/board/use-fukumenzan-input";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FukumenzanEquationBoardProps = {
@@ -39,10 +32,8 @@ type FukumenzanEquationBoardProps = {
   miscalculatedColumns: readonly number[];
   selection: FukumenzanSelection;
   drag: FukumenzanCardDrag | null;
-  clearing: boolean;
   interactionDisabled: boolean;
   getLetterHandlers: (letter: number) => FukumenzanInputHandlers;
-  onClearAnimationComplete: () => void;
   hint?: { letter: number; content: ReactNode } | null;
   scrollLock?: "all-letters" | "placed-letters";
   renderTileCue?: (tile: {
@@ -52,11 +43,6 @@ type FukumenzanEquationBoardProps = {
   }) => ReactNode;
   spotlighting?: boolean;
 };
-
-export const CLEAR_STEP_MS = 110;
-export const CLEAR_HOP_MS = 360;
-const CLEAR_HOLD_MS = 450;
-const CLEAR_REDUCED_MOTION_HOLD_MS = 700;
 
 /** 濃くした選択の面に沈まないよう、`play-wrong` より暗くする。 */
 export const WRONG_ON_SELECTED_COLOR =
@@ -72,10 +58,8 @@ export function FukumenzanEquationBoard({
   miscalculatedColumns,
   selection,
   drag,
-  clearing,
   interactionDisabled,
   getLetterHandlers,
-  onClearAnimationComplete,
   hint = null,
   scrollLock = "all-letters",
   renderTileCue,
@@ -86,43 +70,6 @@ export function FukumenzanEquationBoard({
   const rowCount = getFukumenzanRowCount(problem);
   const { height: tileHeight, digitSize } = getFukumenzanTileMetrics(problem);
   const letterCells = listFukumenzanLetterCells(problem);
-  const resultDigitRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const completeClearAnimation = useEffectEvent(onClearAnimationComplete);
-
-  useEffect(() => {
-    if (!clearing) {
-      return;
-    }
-    return playAnimations({
-      animate() {
-        return resultDigitRefs.current
-          .slice(0, result.length)
-          .toReversed()
-          .flatMap((digit, place) =>
-            typeof digit?.animate === "function"
-              ? [
-                  digit.animate(
-                    [
-                      { transform: "translateY(0)" },
-                      { transform: "translateY(-14cqh)" },
-                      { transform: "translateY(0)" },
-                    ],
-                    {
-                      duration: CLEAR_HOP_MS,
-                      delay: place * CLEAR_STEP_MS,
-                      easing: MOTION_EASING.celebrate,
-                    },
-                  ),
-                ]
-              : [],
-          );
-      },
-      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
-      reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
-      unanimatedHoldMs: 0,
-      onFinished: completeClearAnimation,
-    });
-  }, [clearing, result.length]);
 
   let hintShown = false;
   const lastCellOfLetter = new Map(
@@ -163,7 +110,6 @@ export function FukumenzanEquationBoard({
     key: string,
     cell: FukumenzanEquationCell,
     place: number,
-    resultPlace: number | null,
   ) {
     const style: CSSProperties = {
       gridRow: cell.row + 1,
@@ -221,14 +167,6 @@ export function FukumenzanEquationBoard({
         ) : (
           <>
             <span
-              ref={
-                resultPlace === null
-                  ? undefined
-                  : (element) => {
-                      resultDigitRefs.current[result.length - 1 - resultPlace] =
-                        element;
-                    }
-              }
               className={cn(
                 "absolute inset-x-0 flex h-0 items-center justify-center text-[length:var(--fukumenzan-digit-size)]",
                 CENTER_CLASS_NAME,
@@ -241,7 +179,9 @@ export function FukumenzanEquationBoard({
             </span>
             <span
               aria-hidden="true"
+              data-clear="vanish"
               className={cn(
+                "group-data-cleared/clear:opacity-0",
                 // マスが低い画面でも、残した文字を読める大きさに保つ。
                 "absolute top-[calc(50%-0.6*var(--fukumenzan-digit-size))] left-[max(0.7em,calc(50%-0.62*var(--fukumenzan-digit-size)))] flex size-0 items-center justify-center text-[length:max(13*var(--fukumenzan-px),min(0.8125rem,27cqh))]",
                 leadingZeroCellKeys.has(cellKey(cell))
@@ -269,14 +209,13 @@ export function FukumenzanEquationBoard({
     );
   }
 
-  function renderWord(word: string, row: number, resultRow: boolean) {
+  function renderWord(word: string, row: number) {
     return [...word].map((letterText, index) =>
       renderTile(
         letterText,
         `${row}-${index}`,
         { row, column: columnCount - word.length + index },
         word.length - 1 - index,
-        resultRow ? word.length - 1 - index : null,
       ),
     );
   }
@@ -304,7 +243,7 @@ export function FukumenzanEquationBoard({
         leadingZeroCells={leadingZeroCells}
         spotlighting={spotlighting}
       />
-      {addends.flatMap((addend, row) => renderWord(addend, row, false))}
+      {addends.flatMap((addend, row) => renderWord(addend, row))}
       <span
         aria-hidden="true"
         className="relative [container-type:size]"
@@ -320,7 +259,7 @@ export function FukumenzanEquationBoard({
           +
         </span>
       </span>
-      {renderWord(result, addends.length, true)}
+      {renderWord(result, addends.length)}
       <MiscalculationLines
         columnCount={columnCount}
         boardHeight={tileHeight * rowCount}

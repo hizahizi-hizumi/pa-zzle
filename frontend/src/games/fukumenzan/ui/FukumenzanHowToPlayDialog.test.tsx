@@ -12,7 +12,6 @@ import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 afterEach(cleanup);

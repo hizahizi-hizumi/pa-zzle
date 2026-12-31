@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
@@ -87,7 +88,7 @@ export function FukumenzanPlay({
   renderSettingsDialog,
 }: FukumenzanPlayProps) {
   const interactionDisabled = progress !== "playing";
-  useFukumenzanSoundEffects(operation, progress, problem.result.length);
+  useFukumenzanSoundEffects(operation, progress);
   const boardSize = getFukumenzanBoardSize(problem, INPUT_HEIGHT);
   const playAreaRef = useRef<HTMLElement>(null);
   const playBodyRef = useRef<HTMLDivElement>(null);
@@ -109,6 +110,7 @@ export function FukumenzanPlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={fukumenzanGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
@@ -143,46 +145,53 @@ export function FukumenzanPlay({
           className="mx-auto flex min-h-full flex-col justify-center"
           style={{ width: boardSize.width }}
         >
-          <main className="max-sm:my-auto" style={{ height: boardSize.height }}>
-            <FukumenzanEquationBoard
-              problem={problem}
-              letters={letters}
-              puzzleState={puzzleState}
-              leadingZeroLetters={leadingZeroLetters}
-              miscalculatedColumns={miscalculatedColumns}
-              selection={input.selection}
-              drag={input.drag}
-              clearing={progress === "clearing"}
-              interactionDisabled={interactionDisabled}
-              getLetterHandlers={input.getLetterHandlers}
-              onClearAnimationComplete={onClearAnimationComplete}
-            />
-          </main>
-          <footer className="grid gap-play-groups sm:pt-9">
-            <FukumenzanCardRow
-              letters={letters}
-              puzzleState={puzzleState}
-              selection={input.selection}
-              drag={input.drag}
-              interactionDisabled={interactionDisabled}
-              notesMode={notesMode}
-              getCardHandlers={input.getCardHandlers}
-              getEmptySlotHandlers={input.getEmptySlotHandlers}
-            />
-            <div className="flex items-center justify-between">
-              <UndoButton
-                disabled={interactionDisabled || !canUndo}
-                onUndo={onUndo}
+          <BoardClearAnimation
+            active={progress === "clearing"}
+            cleared={interactionDisabled}
+            onComplete={onClearAnimationComplete}
+          >
+            <main
+              className="max-sm:my-auto"
+              style={{ height: boardSize.height }}
+            >
+              <FukumenzanEquationBoard
+                problem={problem}
+                letters={letters}
+                puzzleState={puzzleState}
+                leadingZeroLetters={leadingZeroLetters}
+                miscalculatedColumns={miscalculatedColumns}
+                selection={input.selection}
+                drag={input.drag}
+                interactionDisabled={interactionDisabled}
+                getLetterHandlers={input.getLetterHandlers}
               />
-              <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
-                <MemoButton
-                  active={notesMode}
-                  disabled={interactionDisabled}
-                  onToggle={onToggleNotesMode}
+            </main>
+            <footer
+              data-clear="vanish"
+              inert={interactionDisabled}
+              className="grid gap-play-groups group-data-cleared/clear:opacity-0 sm:pt-9"
+            >
+              <FukumenzanCardRow
+                letters={letters}
+                puzzleState={puzzleState}
+                selection={input.selection}
+                drag={input.drag}
+                notesMode={notesMode}
+                getCardHandlers={input.getCardHandlers}
+                getEmptySlotHandlers={input.getEmptySlotHandlers}
+              />
+              <div className="flex items-center justify-between">
+                <UndoButton
+                  // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+                  disabled={!interactionDisabled && !canUndo}
+                  onUndo={onUndo}
                 />
+                <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
+                  <MemoButton active={notesMode} onToggle={onToggleNotesMode} />
+                </div>
               </div>
-            </div>
-          </footer>
+            </footer>
+          </BoardClearAnimation>
         </div>
       </div>
       {input.drag && <FukumenzanDraggedCard drag={input.drag} />}

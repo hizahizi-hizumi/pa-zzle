@@ -27,16 +27,11 @@ import {
   usedCandidateOperationExample,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/TouchableExample";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 const animate = vi.fn(function createFinishedAnimation(): Animation {
@@ -54,7 +49,6 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
   Reflect.deleteProperty(document, "elementFromPoint");
 });
@@ -210,6 +204,12 @@ function dragByTouch(source: HTMLElement, target: HTMLElement): void {
     clientX: 100,
     clientY: 200,
   });
+}
+
+function countClearedSounds(): number {
+  return vi
+    .mocked(playSound)
+    .mock.calls.filter(([{ url }]) => url.includes("cleared-")).length;
 }
 
 describe("TouchableExample", () => {
@@ -420,11 +420,11 @@ describe("TouchableExample", () => {
         pressLetter("F");
 
         const caption = readVerdict();
-        const layeredSounds = vi.mocked(playLayeredSound).mock.calls.length;
+        const clearedSounds = countClearedSounds();
 
         expect(caption).toBe("十の位も 1+8+8+2=19 で合って解けた");
         expect(animate).toHaveBeenCalled();
-        expect(layeredSounds).toBe(1);
+        expect(clearedSounds).toBe(1);
       });
     });
   });
@@ -866,10 +866,10 @@ describe("TouchableExample", () => {
     });
 
     test("クリアの演出と音を出さないこと", () => {
-      const layeredSounds = vi.mocked(playLayeredSound).mock.calls.length;
+      const clearedSounds = countClearedSounds();
 
       expect(animate).not.toHaveBeenCalled();
-      expect(layeredSounds).toBe(0);
+      expect(clearedSounds).toBe(0);
     });
   });
 });

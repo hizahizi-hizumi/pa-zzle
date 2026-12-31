@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { MemoButton } from "@/components/MemoButton";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -156,6 +157,7 @@ export function FukumenzanTutorial({
   const guiding = step !== null;
   const { boardState } = progress;
   const playing = progress.phase === "playing";
+  const cleared = progress.phase === "solved" || progress.phase === "completed";
   const recallId = recall?.progress === progress ? recall.id : null;
   const cueDelayMs =
     playing && boardState.lastMove?.fitsStep ? NEXT_STEP_CUE_DELAY_MS : 0;
@@ -212,11 +214,7 @@ export function FukumenzanTutorial({
       ? boardState.lastMove.letter
       : null;
 
-  useFukumenzanSoundEffects(
-    operation,
-    gameProgressByPhase[progress.phase],
-    FUKUMENZAN_TUTORIAL_PROBLEM.result.length,
-  );
+  useFukumenzanSoundEffects(operation, gameProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || cueDelayMs === 0) {
@@ -422,74 +420,92 @@ export function FukumenzanTutorial({
             className="mx-auto flex min-h-full flex-col justify-center"
             style={{ width: boardSize.width }}
           >
-            {/* マスと札を指す指は下へはみ出す。導入から替わる間は重なりの順が盤の中に閉じるので、盤・札の順に下の段より前に出す。 */}
-            <div className="relative z-2" style={{ height: boardSize.height }}>
-              <TutorialCrossFadeIntroScene
-                scene={scene}
-                playing={scenePlaying}
-                onSceneEnd={onSceneEnd}
+            <BoardClearAnimation
+              active={progress.phase === "solved"}
+              cleared={cleared}
+              onComplete={handleClearAnimationComplete}
+            >
+              {/* マスと札を指す指は下へはみ出す。導入から替わる間は重なりの順が盤の中に閉じるので、盤・札の順に下の段より前に出す。 */}
+              <div
+                className="relative z-2"
+                style={{ height: boardSize.height }}
               >
-                {(showsGoal) => (
-                  <FukumenzanEquationBoard
-                    problem={FUKUMENZAN_TUTORIAL_PROBLEM}
+                <TutorialCrossFadeIntroScene
+                  scene={scene}
+                  playing={scenePlaying}
+                  onSceneEnd={onSceneEnd}
+                >
+                  {(showsGoal) => (
+                    <FukumenzanEquationBoard
+                      problem={FUKUMENZAN_TUTORIAL_PROBLEM}
+                      letters={FUKUMENZAN_TUTORIAL_LETTERS}
+                      puzzleState={
+                        showsGoal
+                          ? goalBoardState.puzzleState
+                          : boardState.puzzleState
+                      }
+                      leadingZeroLetters={[]}
+                      miscalculatedColumns={
+                        showsGoal
+                          ? []
+                          : getFukumenzanTutorialMiscalculatedColumns(
+                              situation,
+                              boardState,
+                            )
+                      }
+                      selection={showsGoal ? null : input.selection}
+                      drag={showsGoal ? null : input.drag}
+                      interactionDisabled={showsGoal || !playing}
+                      getLetterHandlers={input.getLetterHandlers}
+                      renderTileCue={showsGoal ? undefined : renderTileCue}
+                      spotlighting={!showsGoal && spotlighting}
+                    />
+                  )}
+                </TutorialCrossFadeIntroScene>
+              </div>
+              <div
+                data-clear="vanish"
+                inert={cleared}
+                className="group-data-cleared/clear:opacity-0"
+              >
+                <div className="relative z-1 pt-4.5">
+                  <FukumenzanCardRow
                     letters={FUKUMENZAN_TUTORIAL_LETTERS}
                     puzzleState={
-                      showsGoal
+                      scene === "goal"
                         ? goalBoardState.puzzleState
                         : boardState.puzzleState
                     }
-                    leadingZeroLetters={[]}
-                    miscalculatedColumns={
-                      showsGoal
-                        ? []
-                        : getFukumenzanTutorialMiscalculatedColumns(
-                            situation,
-                            boardState,
-                          )
+                    selection={input.selection}
+                    drag={input.drag}
+                    interactionDisabled={!playing && !cleared}
+                    notesMode={notesMode}
+                    getCardHandlers={input.getCardHandlers}
+                    getEmptySlotHandlers={input.getEmptySlotHandlers}
+                    hint={
+                      cuedDigit === null
+                        ? null
+                        : { digit: cuedDigit, content: renderPointer() }
                     }
-                    selection={showsGoal ? null : input.selection}
-                    drag={showsGoal ? null : input.drag}
-                    clearing={!showsGoal && progress.phase === "solved"}
-                    interactionDisabled={showsGoal || !playing}
-                    getLetterHandlers={input.getLetterHandlers}
-                    onClearAnimationComplete={handleClearAnimationComplete}
-                    renderTileCue={showsGoal ? undefined : renderTileCue}
-                    spotlighting={!showsGoal && spotlighting}
                   />
-                )}
-              </TutorialCrossFadeIntroScene>
-            </div>
-            <div className="relative z-1 pt-4.5">
-              <FukumenzanCardRow
-                letters={FUKUMENZAN_TUTORIAL_LETTERS}
-                puzzleState={
-                  scene === "goal"
-                    ? goalBoardState.puzzleState
-                    : boardState.puzzleState
-                }
-                selection={input.selection}
-                drag={input.drag}
-                interactionDisabled={!playing}
-                notesMode={notesMode}
-                getCardHandlers={input.getCardHandlers}
-                getEmptySlotHandlers={input.getEmptySlotHandlers}
-                hint={
-                  cuedDigit === null
-                    ? null
-                    : { digit: cuedDigit, content: renderPointer() }
-                }
-              />
-            </div>
-            <div className="flex justify-end pt-3.5">
-              <div className="flex" {...fukumenzanSelectionKeeperAttributes}>
-                <MemoButton
-                  active={notesMode}
-                  disabled={!playing}
-                  overlay={cueTarget?.kind === "notes" ? renderPointer() : null}
-                  onToggle={handleToggleNotesMode}
-                />
+                </div>
+                <div className="flex justify-end pt-3.5">
+                  <div
+                    className="flex"
+                    {...fukumenzanSelectionKeeperAttributes}
+                  >
+                    <MemoButton
+                      active={notesMode}
+                      disabled={!playing && !cleared}
+                      overlay={
+                        cueTarget?.kind === "notes" ? renderPointer() : null
+                      }
+                      onToggle={handleToggleNotesMode}
+                    />
+                  </div>
+                </div>
               </div>
-            </div>
+            </BoardClearAnimation>
           </div>
         </div>
         {input.drag && <FukumenzanDraggedCard drag={input.drag} />}
@@ -534,6 +550,7 @@ export function FukumenzanTutorial({
       progressStepCount={FUKUMENZAN_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

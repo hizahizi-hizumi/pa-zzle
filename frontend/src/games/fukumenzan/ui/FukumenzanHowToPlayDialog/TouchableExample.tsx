@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
@@ -220,7 +221,6 @@ export function TouchableExample({
   useFukumenzanSoundEffects(
     operation,
     !solved ? "playing" : clearing ? "clearing" : "result",
-    problem.result.length,
   );
 
   const completeClearAnimation = useCallback(() => {
@@ -250,41 +250,45 @@ export function TouchableExample({
           {...getExampleFigureAttributes(problem, example.shownDigits.length)}
         >
           <div style={getExampleEquationStyle(problem)}>
-            <FukumenzanEquationBoard
-              problem={problem}
-              letters={listFukumenzanLetters(problem)}
-              puzzleState={puzzleState}
-              leadingZeroLetters={listFukumenzanLeadingZeroLetters(
-                problem,
-                puzzleState,
-              )}
-              miscalculatedColumns={listFukumenzanMiscalculatedColumns(
-                problem,
-                puzzleState,
-              )}
-              selection={input.selection}
-              drag={input.drag}
-              clearing={clearing}
-              interactionDisabled={solved}
-              getLetterHandlers={input.getLetterHandlers}
-              onClearAnimationComplete={completeClearAnimation}
-              hint={
-                hint?.kind === "letter" &&
-                input.drag?.overLetter !==
-                  getExampleLetterIndex(problem, hint.letter)
-                  ? {
-                      letter: getExampleLetterIndex(problem, hint.letter),
-                      content:
-                        puzzleState.placedDigits[
-                          getExampleLetterIndex(problem, hint.letter)
-                        ] === null
-                          ? emptyLetterHint
-                          : placedLetterHint,
-                    }
-                  : null
-              }
-              scrollLock="placed-letters"
-            />
+            <BoardClearAnimation
+              active={clearing}
+              cleared={solved}
+              onComplete={completeClearAnimation}
+            >
+              <FukumenzanEquationBoard
+                problem={problem}
+                letters={listFukumenzanLetters(problem)}
+                puzzleState={puzzleState}
+                leadingZeroLetters={listFukumenzanLeadingZeroLetters(
+                  problem,
+                  puzzleState,
+                )}
+                miscalculatedColumns={listFukumenzanMiscalculatedColumns(
+                  problem,
+                  puzzleState,
+                )}
+                selection={input.selection}
+                drag={input.drag}
+                interactionDisabled={solved}
+                getLetterHandlers={input.getLetterHandlers}
+                hint={
+                  hint?.kind === "letter" &&
+                  input.drag?.overLetter !==
+                    getExampleLetterIndex(problem, hint.letter)
+                    ? {
+                        letter: getExampleLetterIndex(problem, hint.letter),
+                        content:
+                          puzzleState.placedDigits[
+                            getExampleLetterIndex(problem, hint.letter)
+                          ] === null
+                            ? emptyLetterHint
+                            : placedLetterHint,
+                      }
+                    : null
+                }
+                scrollLock="placed-letters"
+              />
+            </BoardClearAnimation>
           </div>
           {showsCards ? (
             <div style={exampleRowStyle}>

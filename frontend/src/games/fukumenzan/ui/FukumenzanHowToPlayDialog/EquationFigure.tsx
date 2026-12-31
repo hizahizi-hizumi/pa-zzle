@@ -14,10 +14,7 @@ import {
   getCandidateFigureAttributes,
   getExampleEquationStyle,
 } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/figure-size";
-import {
-  getStaticLetterHandlers,
-  ignoreFigureEvent,
-} from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
+import { getStaticLetterHandlers } from "@/games/fukumenzan/ui/FukumenzanHowToPlayDialog/static-input";
 
 type EquationFigureProps = {
   figure: Pick<FukumenzanHowToPlayExample, "placed" | "candidates">;
@@ -52,10 +49,8 @@ export function EquationFigure({ figure, label }: EquationFigureProps) {
           )}
           selection={null}
           drag={null}
-          clearing={false}
           interactionDisabled
           getLetterHandlers={getStaticLetterHandlers}
-          onClearAnimationComplete={ignoreFigureEvent}
         />
       </div>
     </div>
