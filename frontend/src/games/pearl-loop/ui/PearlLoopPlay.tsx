@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type { PearlLoopDifficulty } from "@/games/pearl-loop/difficulty";
 import type {
@@ -17,7 +18,6 @@ import {
   getBoardAspectRatio,
   getBoardToPearlWidthRatio,
 } from "@/games/pearl-loop/ui/board/board-geometry";
-import { ClearSkipButton } from "@/games/pearl-loop/ui/board/ClearSkipButton";
 import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
@@ -32,6 +32,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type PearlLoopPlayProps = GamePlayScreenProps<
   PearlLoopDifficulty,
@@ -101,6 +102,7 @@ export function PearlLoopPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={pearlLoopGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -153,7 +155,10 @@ export function PearlLoopPlay({
           </div>
         </main>
         <footer
-          className="mt-[13.5px] mb-play-controls flex h-12 shrink-0 items-center justify-between"
+          className={cn(
+            "mt-[13.5px] mb-play-controls flex h-12 shrink-0 items-center justify-between",
+            progress === "clearing" && playClearAwayClassName,
+          )}
           style={{ width: `calc(${BOARD_WIDTH} / var(--board-width-ratio))` }}
         >
           <UndoButton disabled={!canUndo} onUndo={onUndo} />
@@ -163,9 +168,6 @@ export function PearlLoopPlay({
             onToggle={onToggleCrossInput}
           />
         </footer>
-        {progress === "clearing" && (
-          <ClearSkipButton onSkip={onClearAnimationComplete} />
-        )}
       </div>
     </GamePlayFrame>
   );

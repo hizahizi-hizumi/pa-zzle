@@ -1,7 +1,6 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import clearChordSoundUrl from "@/games/pearl-loop/assets/sounds/clear-chord.flac";
-import clearStepSoundUrl from "@/games/pearl-loop/assets/sounds/clear-step.flac";
 import crossMarkedSoundUrl from "@/games/pearl-loop/assets/sounds/cross-marked.flac";
 import emptiedSoundUrl from "@/games/pearl-loop/assets/sounds/emptied.flac";
 import lineDrawnSoundUrl from "@/games/pearl-loop/assets/sounds/line-drawn.flac";
@@ -13,8 +12,8 @@ import {
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import type { PearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlBounceStartMs } from "@/games/pearl-loop/ui/board/play-pearl-clear";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   usePrepareSoundEffects,
@@ -33,12 +32,10 @@ const edgeChangeSounds = {
   emptied: defineSoundEffect(emptiedSoundUrl),
 } as const satisfies Record<PearlLoopEdgeChange, SoundEffect>;
 
-const clearStepSound = defineSoundEffect(clearStepSoundUrl);
 const clearChordSound = defineSoundEffect(clearChordSoundUrl);
 
 const pearlLoopSounds: readonly SoundEffect[] = [
   ...Object.values(edgeChangeSounds),
-  clearStepSound,
   clearChordSound,
 ];
 
@@ -46,33 +43,6 @@ const pearlLoopSounds: readonly SoundEffect[] = [
 const EDGE_SOUND_INTERVAL_MS = 40;
 /** これより遅れる音は、盤面の変化とずれて聞こえるので鳴らさない。 */
 const EDGE_SOUND_DELAY_LIMIT_MS = 120;
-
-/** ソ・ド・レ・ミ・ソと上り、仕上げのドの和音へつなぐ。 */
-const clearStepSemitones = [0, 5, 7, 9, 12] as const;
-
-type ScheduledSound = { delayMs: number; play: () => void };
-
-/** 真珠の数によらず音の数を抑え、弾む真珠のうち間を均した何個かに旋律の音を、最後の1個に和音を合わせる。 */
-function createClearSounds(pearlCount: number): ScheduledSound[] {
-  const lastPearl = Math.max(0, pearlCount - 1);
-  const stepCount = Math.min(clearStepSemitones.length, lastPearl);
-  return [
-    ...clearStepSemitones
-      .slice(0, stepCount)
-      .map(function createStep(semitones, step): ScheduledSound {
-        const pearl = Math.round((step * lastPearl) / stepCount);
-        return {
-          delayMs: getPearlBounceStartMs(pearl, pearlCount),
-          play: () =>
-            playSound(clearStepSound, { playbackRate: 2 ** (semitones / 12) }),
-        };
-      }),
-    {
-      delayMs: getPearlBounceStartMs(lastPearl, pearlCount),
-      play: () => playSound(clearChordSound),
-    },
-  ];
-}
 
 function useEdgeChangeSounds(
   board: PearlLoopBoard,
@@ -108,37 +78,6 @@ function useEdgeChangeSounds(
   }, [board, edgeStates, boardOrigin]);
 }
 
-function usePearlClearSounds(progress: GameProgress, pearlCount: number) {
-  const timersRef = useRef<number[]>([]);
-
-  useClearSound(
-    progress,
-    function playClearSounds() {
-      timersRef.current = createClearSounds(pearlCount).map(
-        ({ delayMs, play }) => window.setTimeout(play, delayMs),
-      );
-    },
-    {
-      // 動きを減らす設定では、完成した輪をそのまま見せるので、その姿に和音だけを添える。
-      playReducedMotionClearSound() {
-        playSound(clearChordSound);
-      },
-    },
-  );
-
-  // 演出を飛ばしたり画面を離れたりした後に、残りの音が結果の場面で鳴らないようにする。
-  useEffect(() => {
-    if (progress !== "clearing") {
-      return;
-    }
-    return function stopRemainingSounds() {
-      for (const timer of timersRef.current) {
-        window.clearTimeout(timer);
-      }
-    };
-  }, [progress]);
-}
-
 export function usePearlLoopSoundEffects(
   board: PearlLoopBoard,
   edgeStates: PearlLoopEdgeStates,
@@ -147,8 +86,15 @@ export function usePearlLoopSoundEffects(
 ) {
   usePrepareSoundEffects(pearlLoopSounds);
   useEdgeChangeSounds(board, edgeStates, boardOrigin);
-  usePearlClearSounds(
+  useClearSound(
     progress,
-    board.pearls.filter((pearl) => pearl !== null).length,
+    function playClearSound() {
+      playSound(clearChordSound, { delayMs: CLEAR_LEAD_MS });
+    },
+    {
+      playReducedMotionClearSound() {
+        playSound(clearChordSound);
+      },
+    },
   );
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import { playFigureProportions } from "@/components/play-figure-proportions";
 import { playPartStyles } from "@/components/play-part-styles";
@@ -22,15 +22,9 @@ import {
   getEdgeCenter,
   PEARL_RADIUS,
 } from "@/games/pearl-loop/ui/board/board-geometry";
-import { useChangeResponse } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-change-response";
 import { useSettledLoops } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-settled-loops";
 import { useThreadErased } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-erased";
-import { useThreadGrowth } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-thread-growth";
-import { playPearlClear } from "@/games/pearl-loop/ui/board/play-pearl-clear";
-import {
-  rimTimingClassName,
-  stateMarkTimingClassName,
-} from "@/games/pearl-loop/ui/board/state-mark-timing";
+import { rimTimingClassName } from "@/games/pearl-loop/ui/board/rim-timing";
 import {
   getLink,
   getThreadPath,
@@ -41,6 +35,7 @@ import {
   pearlColors,
   recedeIntoGround,
 } from "@/games/pearl-loop/ui/pearl-colors";
+import { violationMarkDelayClassNames } from "@/games/violation-mark-timing";
 import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -65,7 +60,6 @@ type PearlLoopFigureProps = {
   stage: PearlLoopBoardStage;
   preview: PearlLoopEdgePreview | null;
   focusedCell: number | null;
-  onClearAnimationComplete: () => void;
 };
 
 /** マスの一辺を 1 とした寸法。 */
@@ -130,9 +124,7 @@ export function PearlLoopFigure({
   stage,
   preview,
   focusedCell,
-  onClearAnimationComplete,
 }: PearlLoopFigureProps) {
-  const figureRef = useRef<SVGSVGElement>(null);
   const { columns, rows } = board;
   const clearing = stage === "clearing";
   const settled = stage === "completed" || (clearing && prefersReducedMotion());
@@ -147,26 +139,6 @@ export function PearlLoopFigure({
     () => listThreadTrails(board, edgeStates),
     [board, edgeStates],
   );
-  const lastDrawnRef = useThreadGrowth(
-    figureRef,
-    board,
-    edgeStates,
-    trails,
-    settled,
-  );
-  useChangeResponse(figureRef, { board, edgeStates });
-
-  useLayoutEffect(() => {
-    if (!clearing || figureRef.current === null) {
-      return;
-    }
-    return playPearlClear(figureRef.current, {
-      board,
-      loopCells,
-      lastDrawn: lastDrawnRef.current,
-      onFinished: onClearAnimationComplete,
-    });
-  }, [board, clearing, lastDrawnRef, loopCells, onClearAnimationComplete]);
 
   const threadErased = useThreadErased(edgeStates);
   const shownThreads = { board, edgeStates, threadErased };
@@ -228,11 +200,12 @@ export function PearlLoopFigure({
     const loose = loopReceded && !finishedLinks.has(link);
     const cells = trail.cells.join(" ");
     return (
-      <g
+      <path
         key={cells}
         data-thread={cells}
         data-violated={violated || undefined}
         data-loose={loose || undefined}
+        d={getTrailPath(trail)}
         stroke={
           violated
             ? VIOLATION_COLOR
@@ -240,9 +213,7 @@ export function PearlLoopFigure({
               ? recededThreadColor
               : THREAD_COLOR
         }
-      >
-        <path data-line d={getTrailPath(trail)} />
-      </g>
+      />
     );
   }
 
@@ -261,7 +232,7 @@ export function PearlLoopFigure({
         key={rimState}
         data-rim={shown ? cell : undefined}
         data-marked={waiting ? "" : undefined}
-        data-clear-fade={shown || undefined}
+        data-clear={shown ? "vanish" : undefined}
         cx={x}
         cy={y}
         r={radius}
@@ -274,11 +245,7 @@ export function PearlLoopFigure({
         }
         strokeWidth={width}
         fill="none"
-        className={cn(
-          "origin-center [transform-box:fill-box]",
-          rimTimingClassName,
-          shown ? "opacity-100" : "opacity-0 motion-safe:scale-[0.79]",
-        )}
+        className={cn(rimTimingClassName, shown ? "opacity-100" : "opacity-0")}
       />
     );
   }
@@ -346,7 +313,6 @@ export function PearlLoopFigure({
 
   return (
     <svg
-      ref={figureRef}
       data-completed={settled || undefined}
       aria-hidden="true"
       viewBox={`${-BOARD_MARGIN} ${-BOARD_MARGIN} ${columns + BOARD_MARGIN * 2} ${rows + BOARD_MARGIN * 2}`}
@@ -354,7 +320,7 @@ export function PearlLoopFigure({
     >
       {!settled && (
         <g
-          data-clear-fade
+          data-clear="vanish"
           fill={
             loopReceded ? recedeIntoGround(CELL_DOT_COLOR, 40) : CELL_DOT_COLOR
           }
@@ -377,7 +343,6 @@ export function PearlLoopFigure({
         </g>
       )}
       <g strokeWidth={THREAD_WIDTH} strokeLinecap="square" fill="none">
-        <g data-vanishing stroke={THREAD_COLOR} />
         {preview !== null && arrivingState === "thread" && (
           <path
             data-thread-preview={preview.edge}
@@ -392,9 +357,8 @@ export function PearlLoopFigure({
         {trails.map(renderTrail)}
         {loopCells.length > 0 && (
           <path
-            data-loop-light
+            data-clear="appear"
             d={getTrailPath({ cells: loopCells, closed: true })}
-            pathLength={1}
             strokeWidth={playFigureProportions.solvedLightWidth}
             strokeLinecap="butt"
             className="stroke-play-touch"
@@ -415,13 +379,14 @@ export function PearlLoopFigure({
           <circle
             key={`${x} ${y}`}
             data-branching={branching ? cell : undefined}
-            data-marked={branching ? "" : undefined}
+            data-violated={branching ? "" : undefined}
             cx={x}
             cy={y}
             r={BRANCHING_DOT_RADIUS}
             fill={VIOLATION_COLOR}
             className={cn(
-              stateMarkTimingClassName,
+              "transition-opacity",
+              violationMarkDelayClassNames.self,
               branching ? "opacity-100" : "opacity-0",
             )}
           />
@@ -432,7 +397,6 @@ export function PearlLoopFigure({
           key={pearl.cell}
           data-pearl={pearl.cell}
           data-pearl-state={pearl.state}
-          className="origin-center [transform-box:fill-box]"
         >
           {!settled && [
             renderRim(pearl, "satisfied"),
@@ -458,7 +422,7 @@ export function PearlLoopFigure({
         arrivingState === "cross" &&
         renderCross(preview.edge, true)}
       {!settled && stage !== "finished-loop" && (
-        <g data-clear-fade>
+        <g data-clear="vanish">
           {edgeStates.map((state, edge) =>
             state === "cross" ? renderCross(edge, false) : null,
           )}

@@ -19,6 +19,7 @@ import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /**
  * ```text
@@ -437,7 +438,9 @@ describe("PearlLoopBoard", () => {
 
     const dot = getBoard().querySelector("[data-branching]");
 
-    expect(dot?.hasAttribute("data-marked")).toBe(true);
+    expect(dot?.getAttribute("class")).toContain(
+      `data-violated:delay-[${STATE_MARK_DELAY_MS}ms]`,
+    );
   });
 
   describe("マウスで続けて押した2回目が、隣の境目へずれた場合", () => {
@@ -516,7 +519,7 @@ describe("PearlLoopBoard", () => {
     renderBoard(parsePearlLoopThreads(threadRows));
 
     const threads = Array.from(
-      getBoard().querySelectorAll("[data-violated]"),
+      getBoard().querySelectorAll("[data-thread][data-violated]"),
       (thread) => thread.getAttribute("data-thread"),
     );
 
@@ -549,6 +552,22 @@ describe("PearlLoopBoard", () => {
       );
     });
 
+    test("×とマスの点を演出で消し、輪の白い線を現すこと", () => {
+      const [vanishing, appearing] = ["vanish", "appear"].map((change) =>
+        getBoard().querySelectorAll(
+          `[data-clear="${change}"] :is([data-cross], [data-cell-dot]), path[data-clear="${change}"]`,
+        ),
+      );
+
+      expect(
+        Array.from(
+          vanishing!,
+          (part) => Object.keys((part as SVGElement).dataset)[0],
+        ),
+      ).toEqual(["cellDot", "cellDot", "cross"]);
+      expect(appearing).toHaveLength(1);
+    });
+
     test("演出を終えたことを伝えること", () => {
       expect(callbacks.onClearAnimationComplete).toHaveBeenCalledOnce();
     });
@@ -574,7 +593,7 @@ describe("PearlLoopBoard", () => {
 
       const shown = {
         crosses: listMarked("data-cross"),
-        fading: listMarkedTexts("data-clear-fade").length > 0,
+        fading: getBoard().querySelector('[data-clear="vanish"]') !== null,
         completed: listMarkedTexts("data-completed").length > 0,
       };
 

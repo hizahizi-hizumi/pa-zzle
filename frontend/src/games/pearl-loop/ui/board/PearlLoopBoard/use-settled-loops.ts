@@ -5,7 +5,7 @@ import {
   findPearlLoopEdgeBetween,
   type PearlLoopGrid,
 } from "@/games/pearl-loop/puzzle/grid";
-import { STATE_MARK_DELAY_MS } from "@/games/pearl-loop/ui/board/state-mark-timing";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 /** 輪のマスを、たどった順に並べる。 */
 type LoopCells = readonly number[];

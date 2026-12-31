@@ -17,7 +17,6 @@ type HowToPlayFigureProps = {
   /** 読み上げでは、この名前の1枚の絵として伝える。 */
   label: string;
   stage: PearlLoopBoardStage;
-  onClearAnimationComplete: () => void;
 };
 
 const sceneAttributes = getPlaySceneAttributes(pearlLoopGroundDesign);
@@ -28,7 +27,6 @@ export function HowToPlayFigure({
   figure: { board, edgeStates },
   label,
   stage,
-  onClearAnimationComplete,
 }: HowToPlayFigureProps) {
   return (
     <div
@@ -49,7 +47,7 @@ export function HowToPlayFigure({
           onBeginStroke={ignoreFigureOperation}
           onMoveStroke={ignoreFigureOperation}
           onEndStroke={ignoreFigureOperation}
-          onClearAnimationComplete={onClearAnimationComplete}
+          onClearAnimationComplete={ignoreFigureOperation}
         />
       </div>
     </div>

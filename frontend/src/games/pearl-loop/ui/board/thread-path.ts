@@ -72,7 +72,7 @@ export function listThreadTrails(
   ];
 }
 
-export function interpolate(
+function interpolate(
   from: BoardPoint,
   to: BoardPoint,
   ratio: number,

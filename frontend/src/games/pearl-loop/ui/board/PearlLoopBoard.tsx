@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
@@ -402,17 +403,21 @@ export function PearlLoopBoard({
       className="relative size-full rounded-md"
       onKeyDown={handleKeyDown}
     >
-      <PearlLoopFigure
-        board={board}
-        edgeStates={edgeStates}
-        status={status}
-        stage={stage}
-        preview={getPreview()}
-        focusedCell={
-          keyboardFocused && stage !== "clearing" ? focusedCell : null
-        }
-        onClearAnimationComplete={onClearAnimationComplete}
-      />
+      <BoardClearAnimation
+        active={stage === "clearing"}
+        onComplete={onClearAnimationComplete}
+      >
+        <PearlLoopFigure
+          board={board}
+          edgeStates={edgeStates}
+          status={status}
+          stage={stage}
+          preview={getPreview()}
+          focusedCell={
+            keyboardFocused && stage !== "clearing" ? focusedCell : null
+          }
+        />
+      </BoardClearAnimation>
       <PearlLoopCellReadout
         board={board}
         edgeStates={edgeStates}

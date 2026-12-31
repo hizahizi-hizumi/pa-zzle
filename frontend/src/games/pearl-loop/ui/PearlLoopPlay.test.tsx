@@ -182,15 +182,6 @@ describe("PearlLoopPlay", () => {
 
       expect(toggle.disabled).toBe(true);
     });
-
-    test("画面を押すと演出を飛ばすこと", () => {
-      const finishedBefore =
-        callbacks.onClearAnimationComplete.mock.calls.length;
-      fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }));
-
-      expect(finishedBefore).toBe(0);
-      expect(callbacks.onClearAnimationComplete).toHaveBeenCalledOnce();
-    });
   });
 
   describe("結果の場合", () => {

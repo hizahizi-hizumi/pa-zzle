@@ -4,7 +4,7 @@ import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import { listPearlLoopStrands } from "@/games/pearl-loop/puzzle/loop";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
 import { useSettledLoops } from "@/games/pearl-loop/ui/board/PearlLoopBoard/use-settled-loops";
-import { STATE_MARK_DELAY_MS } from "@/games/pearl-loop/ui/board/state-mark-timing";
+import { STATE_MARK_DELAY_MS } from "@/games/violation-mark-timing";
 
 const board = { columns: 5, rows: 2 };
 const threads = {

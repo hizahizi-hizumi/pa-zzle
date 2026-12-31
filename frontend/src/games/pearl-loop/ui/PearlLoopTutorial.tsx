@@ -31,7 +31,6 @@ import {
   pearlLoopTutorialBoard,
 } from "@/games/pearl-loop/tutorial/tutorial";
 import { getBoardAspectRatio } from "@/games/pearl-loop/ui/board/board-geometry";
-import { ClearSkipButton } from "@/games/pearl-loop/ui/board/ClearSkipButton";
 import {
   PearlLoopBoard,
   type PearlLoopBoardStage,
@@ -296,7 +295,7 @@ export function PearlLoopTutorial({
     const guiding = playing && scene === null;
     return (
       <div
-        className="relative aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),28rem)]"
+        className="aspect-(--board-aspect-ratio) w-[min(100cqw,100cqh*var(--board-aspect-ratio),28rem)]"
         style={boardStyle}
       >
         <TutorialCrossFadeIntroScene
@@ -339,9 +338,6 @@ export function PearlLoopTutorial({
             );
           }}
         </TutorialCrossFadeIntroScene>
-        {stage === "clearing" && (
-          <ClearSkipButton onSkip={handleClearAnimationComplete} />
-        )}
       </div>
     );
   }
@@ -359,6 +355,7 @@ export function PearlLoopTutorial({
       progressStepCount={PEARL_LOOP_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

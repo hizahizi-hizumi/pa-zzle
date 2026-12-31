@@ -1,4 +1,4 @@
-import { act, cleanup, renderHook } from "@testing-library/react";
+import { cleanup, renderHook } from "@testing-library/react";
 
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
 import { parsePearlLoopBoard } from "@/games/pearl-loop/puzzle/board";
@@ -7,12 +7,17 @@ import {
   type PearlLoopEdgeState,
   type PearlLoopEdgeStates,
 } from "@/games/pearl-loop/puzzle/edge-state";
-import { getPearlBounceStartMs } from "@/games/pearl-loop/ui/board/play-pearl-clear";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
 import type { GameProgress } from "@/games/play";
-import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
+import {
+  cancelPendingSounds,
+  playSound,
+  type SoundEffect,
+} from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -28,7 +33,6 @@ type SoundProps = {
 /** 横の辺は 0〜17、縦の辺は 18〜31。0〜5 の両端には真珠が無く、左端の黒には 6・18・25 がつながる。 */
 const board = parsePearlLoopBoard([".......", "B.W.B.W", ".B....."]);
 const empty = createEmptyPearlLoopEdgeStates(board);
-const pearlCount = 5;
 
 function fillEdges(
   edges: readonly number[],
@@ -83,14 +87,13 @@ describe("usePearlLoopSoundEffects", () => {
   }
 
   beforeEach(() => {
-    vi.useFakeTimers({
-      toFake: ["setTimeout", "clearTimeout", "performance"],
-    });
+    vi.useFakeTimers({ toFake: ["performance"] });
   });
 
   afterEach(() => {
     cleanup();
     vi.mocked(playSound).mockClear();
+    vi.mocked(cancelPendingSounds).mockClear();
     vi.unstubAllGlobals();
     vi.useRealTimers();
   });
@@ -186,62 +189,34 @@ describe("usePearlLoopSoundEffects", () => {
       });
     }
 
-    test("弾む真珠に合わせて旋律の音を鳴らし、最後の真珠に和音を合わせること", () => {
+    test("盤が変わり始める時刻に、和音を1回だけ鳴らすこと", () => {
       renderSoundEffects();
       clear();
-      const timeline = Array.from({ length: pearlCount }, (_, order) => {
-        vi.advanceTimersToNextTimer();
-        return { elapsedMs: performance.now(), name: listPlayedNames()[order] };
-      });
-      const [first] = timeline;
 
       expect(
-        timeline.map(({ elapsedMs, name }) => ({
-          name,
-          sinceFirstMs: elapsedMs - (first?.elapsedMs ?? 0),
-        })),
-      ).toEqual(
-        Array.from({ length: pearlCount }, (_, order) => ({
-          name: order === pearlCount - 1 ? "clear-chord" : "clear-step",
-          sinceFirstMs:
-            getPearlBounceStartMs(order, pearlCount) -
-            getPearlBounceStartMs(0, pearlCount),
-        })),
-      );
-      expect(vi.getTimerCount()).toBe(0);
+        listPlayedSounds().map(({ name, delayMs }) => ({ name, delayMs })),
+      ).toEqual([{ name: "clear-chord", delayMs: CLEAR_LEAD_MS }]);
+      expect(cancelPendingSounds).not.toHaveBeenCalled();
     });
 
-    test("真珠が弾み始めるまでは鳴らさないこと", () => {
+    test("演出を飛ばすと、残りの音を取りやめること", () => {
       renderSoundEffects();
       clear();
-      vi.advanceTimersByTime(getPearlBounceStartMs(0, pearlCount) - 1);
-
-      expect(listPlayedNames()).toEqual([]);
-    });
-
-    test("演出を飛ばすと、残りの音を鳴らさないこと", () => {
-      renderSoundEffects();
-      clear();
-      vi.advanceTimersByTime(getPearlBounceStartMs(1, pearlCount));
       rerender({
         edgeStates: empty,
         boardOrigin: "operated",
         progress: "result",
       });
-      act(() => {
-        vi.runAllTimers();
-      });
 
-      expect(listPlayedNames()).toEqual(["clear-step", "clear-step"]);
+      expect(cancelPendingSounds).toHaveBeenCalledOnce();
     });
 
-    test("演出の途中で画面を離れると、残りの音を鳴らさないこと", () => {
+    test("演出の途中で画面を離れると、残りの音を取りやめること", () => {
       renderSoundEffects();
       clear();
       unmount();
-      vi.runAllTimers();
 
-      expect(listPlayedNames()).toEqual([]);
+      expect(cancelPendingSounds).toHaveBeenCalledOnce();
     });
 
     test("動きを減らす設定では、完成した輪に和音だけをすぐ鳴らすこと", () => {

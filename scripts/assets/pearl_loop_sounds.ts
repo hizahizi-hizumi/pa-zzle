@@ -4,7 +4,7 @@
  * 素材は、真珠。どの音も、薄いガラスの小さな鈴のような、濁りの無い短い響きにする。
  * 糸を引く音は、鈴に指先で触れたほどのごく短い1音、糸が真珠を通り抜ける音は、それを1段高く、少し長く響かせた音にする。
  * × は低くこもった短い音、空白に戻す音は高さが下がりながら消える音にする。
- * クリアは、真珠が順に弾むのに合わせて上っていく旋律の1音（1本を高さを変えて鳴らす）と、最後の和音。
+ * クリアは、鈴の和音にする。
  *
  * 録音は使わず、Chromium の OfflineAudioContext で、減衰する正弦波を重ねて描く。ffmpeg（6.1）と、
  * 環境の全体インストールの playwright（Chromium）が要る。
@@ -90,12 +90,6 @@ const recipes: readonly Recipe<Layer>[] = [
         gain: 1,
       },
     ],
-  },
-  {
-    name: "clear-step",
-    durationMs: 420,
-    loudnessDbfs: -35.5,
-    layers: createGlassBell(0, pitches.g5, 90),
   },
   {
     name: "clear-chord",
