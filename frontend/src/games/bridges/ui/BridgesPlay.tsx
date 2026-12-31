@@ -1,5 +1,6 @@
 import { type CSSProperties, useEffect, useState } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playClearAwayClassName } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type { BridgesDifficulty } from "@/games/bridges/difficulty";
 import type {
@@ -27,6 +28,7 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
+import { cn } from "@/lib/utils";
 
 type BridgesPlayProps = GamePlayScreenProps<BridgesDifficulty, BridgesResult> &
   RestartableGamePlayScreenProps &
@@ -66,7 +68,7 @@ export function BridgesPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: BridgesPlayProps) {
-  useBridgesSoundEffects(edgeNotice, progress, board, bridges);
+  useBridgesSoundEffects(edgeNotice, progress);
   const view = createBoardView(board);
   // 盤面ごとに待ち直すので、組の数ではなく今の盤面の橋の並びで、続いた盤面かを見分ける。
   const [settledBridges, setSettledBridges] = useState<
@@ -96,6 +98,7 @@ export function BridgesPlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={bridgesGameIdentity}
       metrics={[
         { type: "elapsed-time", elapsedMs },
@@ -162,7 +165,12 @@ export function BridgesPlay({
           separatedGroupCount={shownSeparatedGroupCount}
         />
       </main>
-      <footer className="mb-play-controls flex shrink-0 justify-center px-4">
+      <footer
+        className={cn(
+          "mb-play-controls flex shrink-0 justify-center px-4",
+          progress === "clearing" && playClearAwayClassName,
+        )}
+      >
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>

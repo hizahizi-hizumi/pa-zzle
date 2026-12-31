@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { BRIDGES_DISPLAY_NAME } from "@/games/bridges/display-name";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
 import {
@@ -25,7 +26,6 @@ import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { cycleBridgesEdge } from "@/games/bridges/puzzle/transitions";
 import { BridgesBoardCues } from "@/games/bridges/ui/board/BridgesBoard/BridgesBoardCues";
 import {
-  type BridgesBlockedAttempt,
   BridgesFigure,
   type BridgesFigureGuide,
 } from "@/games/bridges/ui/board/BridgesFigure";
@@ -49,10 +49,7 @@ import {
   toBoardPoint,
   toViewPoint,
 } from "@/games/bridges/ui/board/board-geometry";
-import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 import { flashBlockingBridges } from "@/games/bridges/ui/board/flash-blocking-bridges";
-import { playBridgeMotion } from "@/games/bridges/ui/board/play-bridge-motion";
-import { playClearWave } from "@/games/bridges/ui/board/play-clear-wave";
 import { cn } from "@/lib/utils";
 
 type BridgesBoardProps = {
@@ -220,26 +217,6 @@ export function BridgesBoard({
   const islandBridgeCounts = countBridgesIslandBridges(board, { bridges });
   const blockingEdges =
     edgeNotice?.change === "blocked" ? edgeNotice.crossingEdges : [];
-  const blockedAttempt: BridgesBlockedAttempt | null =
-    edgeNotice?.change === "blocked"
-      ? {
-          edge: edgeNotice.edge,
-          island:
-            motionOrigin?.edge === edgeNotice.edge
-              ? motionOrigin.island
-              : network.edges[edgeNotice.edge]!.from,
-        }
-      : null;
-  const clearOriginEdge =
-    edgeNotice?.change === "changed" && edgeNotice.edge < network.edges.length
-      ? edgeNotice.edge
-      : null;
-  const retractingEdge =
-    edgeNotice?.change === "changed" &&
-    edgeNotice.count === 0 &&
-    edgeNotice.edge < network.edges.length
-      ? edgeNotice.edge
-      : null;
   const currentHover =
     hover?.board === board && press === null && !interactionDisabled
       ? hover
@@ -290,30 +267,18 @@ export function BridgesBoard({
       ? pointedEdge
       : null;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 板は操作の知らせのたびに1度だけ動かし、盤面の大きさが変わっただけでは動かさない。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 操作の知らせのたびに1度だけ動かし、盤面の大きさが変わっただけでは動かさない。
   useLayoutEffect(() => {
-    if (edgeNotice?.change === "blocked") {
-      flashBlockingBridges(figureRef.current);
-      return;
-    }
     if (
-      edgeNotice?.change !== "changed" ||
+      edgeNotice?.change !== "blocked" ||
       edgeNotice.edge >= network.edges.length
     ) {
       return;
     }
-    const { edge, count } = edgeNotice;
-    const { from, orientation } = network.edges[edge]!;
-    const origin = motionOrigin;
-    const island = origin?.edge === edge ? origin.island : from;
-    playBridgeMotion(
-      figureRef.current,
-      edge,
-      count,
-      toViewPoint(view, getIslandCenter(board.islands[island]!)),
-      orientation === "horizontal",
-      getBridgeExtendMs(board, edge),
-    );
+    const { edge } = edgeNotice;
+    const { from } = network.edges[edge]!;
+    const island = motionOrigin?.edge === edge ? motionOrigin.island : from;
+    flashBlockingBridges(figureRef.current, island === from ? 1 : -1);
   }, [edgeNotice]);
 
   useLayoutEffect(() => {
@@ -381,20 +346,6 @@ export function BridgesBoard({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [hasSelection, candidatePress]);
-
-  // 光が渡る前の、光った板を1コマも見せないよう、描いた直後に演出を始める。
-  useLayoutEffect(() => {
-    if (!clearing) {
-      return;
-    }
-    return playClearWave(
-      figureRef.current,
-      board,
-      bridges,
-      clearOriginEdge,
-      onClearAnimationComplete,
-    );
-  }, [board, bridges, clearing, clearOriginEdge, onClearAnimationComplete]);
 
   function readBoardPoint(event: {
     currentTarget: HTMLElement;
@@ -681,27 +632,29 @@ export function BridgesBoard({
       onContextMenu={handleContextMenu}
       onKeyDown={handleKeyDown}
     >
-      <BridgesFigure
-        ref={figureRef}
-        board={board}
-        view={view}
-        bridges={bridges}
-        islandStatuses={islandStatuses}
-        guide={guide}
-        hoverEdge={hoverEdge}
-        candidateEdges={candidateEdges}
-        openLaneEdges={spotlight?.edges.filter((edge) => bridges[edge] === 0)}
-        pressedEdge={pressedEdge}
-        pressedIsland={pressedIsland}
-        selectedIsland={selectedIsland}
-        focusedIsland={keyboardFocused ? focusedIsland : null}
-        blockingEdges={blockingEdges}
-        blockedAttempt={blockedAttempt}
-        retractingEdge={retractingEdge}
-        lit={clearing || solved}
-        clearOriginEdge={clearOriginEdge}
-        compact={compact}
-      />
+      <BoardClearAnimation
+        active={clearing}
+        onComplete={onClearAnimationComplete}
+      >
+        <BridgesFigure
+          ref={figureRef}
+          board={board}
+          view={view}
+          bridges={bridges}
+          islandStatuses={islandStatuses}
+          guide={guide}
+          hoverEdge={hoverEdge}
+          candidateEdges={candidateEdges}
+          openLaneEdges={spotlight?.edges.filter((edge) => bridges[edge] === 0)}
+          pressedEdge={pressedEdge}
+          pressedIsland={pressedIsland}
+          selectedIsland={selectedIsland}
+          focusedIsland={keyboardFocused ? focusedIsland : null}
+          blockingEdges={blockingEdges}
+          lit={clearing || solved}
+          compact={compact}
+        />
+      </BoardClearAnimation>
       {(cues.length > 0 || spotlight !== null) && (
         <BridgesBoardCues view={view} cues={cues} spotlight={spotlight} />
       )}

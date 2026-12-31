@@ -5,7 +5,6 @@ import {
 } from "@/games/bridges/puzzle/board";
 import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import { BlockedAttempt } from "@/games/bridges/ui/board/BridgesFigure/BlockedAttempt";
 import { BridgePlanks } from "@/games/bridges/ui/board/BridgesFigure/BridgePlanks";
 import {
   bridgesFigureParts,
@@ -19,15 +18,8 @@ import {
   TARGET_RING_RADIUS,
   UNFOCUSED_GUIDE_LINE_OPACITY,
 } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-import type {
-  BridgesBlockedAttempt,
-  BridgesFigureGuide,
-  LitDeckWave,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
-import {
-  getBlockedAttemptSegment,
-  offsetSegment,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
+import type { BridgesFigureGuide } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+import { offsetSegment } from "@/games/bridges/ui/board/BridgesFigure/figure-layout";
 import { GhostBridge } from "@/games/bridges/ui/board/BridgesFigure/GhostBridge";
 import { GridDots } from "@/games/bridges/ui/board/BridgesFigure/GridDots";
 import { GuideLine } from "@/games/bridges/ui/board/BridgesFigure/GuideLine";
@@ -42,7 +34,6 @@ import {
   ISLAND_RADIUS,
   toViewPoint,
 } from "@/games/bridges/ui/board/board-geometry";
-import { listClearWaveDepths } from "@/games/bridges/ui/board/clear-wave";
 import {
   getPlankOffsets,
   getPlankWidth,
@@ -55,10 +46,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure/figure-appearance";
-export type {
-  BridgesBlockedAttempt,
-  BridgesFigureGuide,
-} from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
+export type { BridgesFigureGuide } from "@/games/bridges/ui/board/BridgesFigure/figure-contract";
 
 type BridgesFigureProps = {
   board: BridgesBoard;
@@ -75,19 +63,11 @@ type BridgesFigureProps = {
   selectedIsland?: number | null;
   focusedIsland?: number | null;
   blockingEdges?: readonly number[];
-  blockedAttempt?: BridgesBlockedAttempt | null;
   showsBlockingEdges?: boolean;
-  retractingEdge?: number | null;
   lit?: boolean;
-  clearOriginEdge?: number | null;
   compact?: boolean;
   ref?: Ref<SVGSVGElement>;
 };
-
-const centerOrigin = {
-  transformBox: "fill-box",
-  transformOrigin: "center",
-} as const;
 
 export function BridgesFigure({
   board,
@@ -103,11 +83,8 @@ export function BridgesFigure({
   selectedIsland = null,
   focusedIsland = null,
   blockingEdges = [],
-  blockedAttempt = null,
   showsBlockingEdges = false,
-  retractingEdge = null,
   lit = false,
-  clearOriginEdge = null,
   compact = false,
   ref,
 }: BridgesFigureProps) {
@@ -116,22 +93,6 @@ export function BridgesFigure({
   const islandCenters = board.islands.map((island) =>
     toViewPoint(view, getIslandCenter(island)),
   );
-  const depths = lit
-    ? listClearWaveDepths(board, bridges, clearOriginEdge)
-    : [];
-  function getLitDeckWave(from: number, to: number): LitDeckWave | null {
-    const fromDepth = depths[from] ?? null;
-    const toDepth = depths[to] ?? null;
-    if (fromDepth === null || toDepth === null) {
-      return null;
-    }
-    if (fromDepth === toDepth) {
-      return { depth: fromDepth, origin: null };
-    }
-    return fromDepth < toDepth
-      ? { depth: fromDepth, origin: islandCenters[from]! }
-      : { depth: toDepth, origin: islandCenters[to]! };
-  }
   const previewEdge = guide?.previewEdge ?? null;
   const pressedGhostEdge =
     pressedEdge !== null &&
@@ -200,8 +161,6 @@ export function BridgesFigure({
       ref={ref}
       viewBox={`0 0 ${view.width} ${view.height}`}
       className="absolute inset-0 size-full"
-      // 弾んだ外周の島は、絵の外へはみ出す。
-      overflow="visible"
       aria-hidden="true"
     >
       {openLaneEdges.length > 0 && (
@@ -214,26 +173,13 @@ export function BridgesFigure({
           ))}
         </g>
       )}
-      {!lit && <GridDots view={view} hiddenUnderEdges={markedEdges} />}
+      <GridDots view={view} hiddenUnderEdges={markedEdges} hidden={lit} />
       {ghostEdge !== null && bridges[ghostEdge] !== 2 && (
         <GhostBridge
           segment={getEdgeViewSegment(view, ghostEdge)}
           current={bridges[ghostEdge]!}
           layout={layout}
           opacity={ghostOpacity}
-        />
-      )}
-      {blockedAttempt !== null && bridges[blockedAttempt.edge] === 0 && (
-        <BlockedAttempt
-          segment={getBlockedAttemptSegment(
-            view,
-            blockedAttempt,
-            blockingEdges,
-            bridges,
-            layout,
-          )}
-          layout={layout}
-          opacity={showsBlockingEdges ? 1 : 0}
         />
       )}
       {edges.map(({ from, to, orientation }, edge) => {
@@ -247,7 +193,7 @@ export function BridgesFigure({
             key={`${from}-${to}`}
             {...{
               [bridgesFigureParts.bridgeEdge]: edge,
-              [bridgesFigureParts.bridgeAxis]:
+              [bridgesFigureParts.bridgeCrossAxis]:
                 orientation === "horizontal" ? "y" : "x",
             }}
           >
@@ -255,7 +201,7 @@ export function BridgesFigure({
               segment={segment}
               count={count}
               layout={layout}
-              litWave={lit ? getLitDeckWave(from, to) : null}
+              lit={lit}
             />
             {blockingEdges.includes(edge) && (
               <g
@@ -275,19 +221,6 @@ export function BridgesFigure({
           </g>
         );
       })}
-      {retractingEdge !== null && (
-        <g
-          key={`retracting-${retractingEdge}`}
-          {...{ [bridgesFigureParts.retracting]: retractingEdge }}
-          opacity={0}
-        >
-          <BridgePlanks
-            segment={getEdgeViewSegment(view, retractingEdge)}
-            count={2}
-            layout={layout}
-          />
-        </g>
-      )}
       {ghostEdge !== null && bridges[ghostEdge] === 2 && (
         <GhostBridge
           segment={getEdgeViewSegment(view, ghostEdge)}
@@ -344,20 +277,16 @@ export function BridgesFigure({
         const center = islandCenters[index]!;
         const tone = bridgesIslandTones[islandStatuses[index]!];
         return (
-          <g
-            key={`${island.row}:${island.column}`}
-            {...{ [bridgesFigureParts.island]: index }}
-            style={centerOrigin}
-          >
+          <g key={`${island.row}:${island.column}`}>
             <circle
               cx={center.x}
               cy={center.y}
               r={ISLAND_RADIUS}
               className={tone.land}
             />
-            {depths[index] != null && (
+            {lit && (
               <circle
-                {...{ [bridgesFigureParts.litIsland]: depths[index] }}
+                data-clear="appear"
                 cx={center.x}
                 cy={center.y}
                 r={ISLAND_RADIUS}

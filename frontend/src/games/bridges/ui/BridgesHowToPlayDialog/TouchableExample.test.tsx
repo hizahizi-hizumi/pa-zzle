@@ -20,16 +20,12 @@ import {
 import { TouchableExample } from "@/games/bridges/ui/BridgesHowToPlayDialog/TouchableExample";
 import { createBoardView } from "@/games/bridges/ui/board/board-geometry";
 import { BLOCKED_REACTION_MS } from "@/games/bridges/ui/board/flash-blocking-bridges";
-import {
-  playLayeredSound,
-  playSound,
-  type SoundEffect,
-} from "@/lib/audio/sound-effects";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
@@ -50,7 +46,6 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   Reflect.deleteProperty(Element.prototype, "animate");
 });
 
@@ -160,7 +155,7 @@ describe("TouchableExample", () => {
       press([2.5, 1.5]);
 
       expect(readCaption()).toBe("途中");
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(playSound).toHaveBeenCalledOnce();
       expect(isResetShown()).toBe(true);
     });
   });
@@ -177,7 +172,7 @@ describe("TouchableExample", () => {
       press([1.5, 0.5]);
 
       expect(readCaption()).toBe("ちょうど");
-      expect(playLayeredSound).not.toHaveBeenCalled();
+      expect(playSound).not.toHaveBeenCalled();
       expect(isResetShown()).toBe(false);
     });
   });
@@ -259,7 +254,7 @@ describe("TouchableExample", () => {
 
       expect(hintKind).toBe("edge");
       expect(resetShown).toBe(true);
-      expect(playLayeredSound).toHaveBeenCalledOnce();
+      expect(playSound).toHaveBeenCalledOnce();
     });
   });
 

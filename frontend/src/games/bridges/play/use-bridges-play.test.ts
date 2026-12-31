@@ -105,13 +105,14 @@ describe("useBridgesPlay", () => {
       ));
     });
 
-    test("橋を1本架けると、架けた辺と本数を橋の変化として返すこと", () => {
+    test("橋を1本架けると、架けた辺と前後の本数を橋の変化として返すこと", () => {
       act(() => result.current.cycleEdge(firstEdge));
       const { edgeNotice } = result.current;
 
       expect(edgeNotice).toMatchObject({
         change: "changed",
         edge: firstEdge,
+        previousCount: 0,
         count: 1,
       });
     });
@@ -132,6 +133,7 @@ describe("useBridgesPlay", () => {
       id: 0,
       change: "changed",
       edge: firstEdge,
+      previousCount: 0,
       count: 1,
     };
     let result: HookResult;

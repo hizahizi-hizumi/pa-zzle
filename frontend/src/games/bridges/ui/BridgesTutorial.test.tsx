@@ -26,12 +26,11 @@ import {
   type TutorialMessage,
   type TutorialProgress,
 } from "@/games/tutorial";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
   playSound: vi.fn(),
-  playLayeredSound: vi.fn(),
 }));
 
 const { edgeBetween, islandAt, steps } = _private;
@@ -119,7 +118,6 @@ const completedProgress = completeTutorial(
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -263,7 +261,9 @@ describe("BridgesTutorial", () => {
     });
 
     test("解き終えた盤面の橋を、クリアの演出を終えた後と同じ光った姿にすること", () => {
-      const litDecks = getBoard().querySelectorAll("[data-bridges-lit-deck]");
+      const litDecks = getBoard().querySelectorAll(
+        '[data-bridges-plank] [data-clear="appear"]',
+      );
       const planks = getBoard().querySelectorAll("[data-bridges-plank]");
 
       expect(planks.length).toBeGreaterThan(0);

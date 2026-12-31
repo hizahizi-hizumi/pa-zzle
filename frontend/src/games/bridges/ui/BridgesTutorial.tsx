@@ -60,7 +60,7 @@ type BridgesTutorialProgress = TutorialProgress<
   BridgesTutorialBoardState
 >;
 
-/** 手順を終えてから次の手順の一言と決め手に替えるまでの間。架けた橋が伸びきるのと、その手への応えを見せてから替える。 */
+/** 手順を終えてから次の手順の一言と決め手に替えるまでの間。架けた橋と、その手への応えを見せてから替える。 */
 const NEXT_STEP_DELAY_MS = 900;
 
 const goalBoardState = bridgesTutorial.goal();
@@ -101,6 +101,7 @@ function createEdgeNotice(
         id,
         change: "changed",
         edge: lastMove.edge,
+        previousCount: lastMove.previous,
         count: bridges[lastMove.edge]!,
       };
 }
@@ -221,12 +222,7 @@ export function BridgesTutorial({
       ? toSpotlight(hint.reason, [hint.edge])
       : null;
 
-  useBridgesSoundEffects(
-    edgeNotice,
-    soundProgressByPhase[progress.phase],
-    BRIDGES_TUTORIAL_BOARD,
-    boardState.bridges,
-  );
+  useBridgesSoundEffects(edgeNotice, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !progress.violated) {
@@ -429,6 +425,7 @@ export function BridgesTutorial({
       progressStepCount={BRIDGES_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

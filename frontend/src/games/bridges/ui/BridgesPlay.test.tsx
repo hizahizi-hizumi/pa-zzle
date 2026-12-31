@@ -239,12 +239,12 @@ describe("BridgesPlay", () => {
     const cases = [
       [
         "橋を1本架けた",
-        { id: 1, change: "changed", edge: 0, count: 1 },
+        { id: 1, change: "changed", edge: 0, previousCount: 0, count: 1 },
         "1行1列と1行3列の間 橋1本",
       ],
       [
         "橋を外した",
-        { id: 3, change: "changed", edge: 0, count: 0 },
+        { id: 3, change: "changed", edge: 0, previousCount: 2, count: 0 },
         "1行1列と1行3列の間 橋なし",
       ],
       [
@@ -391,7 +391,13 @@ describe("BridgesPlay", () => {
             rerender(
               renderWith({
                 separatedGroupCount: null,
-                edgeNotice: { id: 7, change: "changed", edge: 0, count: 0 },
+                edgeNotice: {
+                  id: 7,
+                  change: "changed",
+                  edge: 0,
+                  previousCount: 2,
+                  count: 0,
+                },
               }),
             );
           });

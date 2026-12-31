@@ -189,6 +189,7 @@ export function cycleBridgesExampleEdge(
             id,
             change: "changed",
             edge: cycle.edge,
+            previousCount: example.bridges[cycle.edge]!,
             count: change.state.bridges[cycle.edge]!,
           },
         };

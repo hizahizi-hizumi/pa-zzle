@@ -1,42 +1,19 @@
-import { parseBridgesBoard } from "@/games/bridges/puzzle/board";
-import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import { createClearedSoundLayers } from "@/games/bridges/ui/use-bridges-sound-effects";
+import { getBridgeSound } from "@/games/bridges/ui/use-bridges-sound-effects";
 
 function readSoundName(url: string): string {
   return url.split("/").at(-1) ?? "";
 }
 
-describe("createClearedSoundLayers", () => {
-  test("段の少ない盤面では、島が灯る段ごとに五音音階を下から鳴らし、灯り切ったときに和音を鳴らすこと", () => {
-    const square = parseBridgesBoard([
-      "3...3",
-      ".....",
-      ".....",
-      ".....",
-      "2...2",
-    ]);
+describe("getBridgeSound", () => {
+  test.each([
+    ["1本目を架けると、架ける音", 0, 1, "bridge-placed.flac"],
+    ["2本目を架けると、2本目の音", 1, 2, "bridge-doubled.flac"],
+    ["2本を一度に架けると、2本目の音", 0, 2, "bridge-doubled.flac"],
+    ["2本とも外すと、外す音", 2, 0, "bridge-removed.flac"],
+    ["1本だけ外すと、外す音", 2, 1, "bridge-removed.flac"],
+  ] as const)("%sを鳴らすこと", (_, previousCount, count, expected) => {
+    const sound = getBridgeSound(previousCount, count);
 
-    const layers = createClearedSoundLayers(square, [2, 1, 1, 0]);
-
-    expect(
-      layers.map(({ sound, offsetMs }) => [readSoundName(sound.url), offsetMs]),
-    ).toEqual([
-      ["cleared-light-1.flac", 80],
-      ["cleared-light-2.flac", 200],
-      ["cleared-light-3.flac", 320],
-      ["cleared-chord.flac", 464],
-    ]);
-  });
-
-  test("段の多い盤面では、最初と最後の段を含めて音の数まで間引いて鳴らすこと", () => {
-    const chain = parseBridgesBoard(["1.2.2.2.2.2.2.2.2.2.1"]);
-    const bridges = Array.from({ length: 10 }, (): BridgeCount => 1);
-
-    const layers = createClearedSoundLayers(chain, bridges);
-
-    expect(layers).toHaveLength(6);
-    expect(layers[0]?.offsetMs).toBe(80);
-    expect(layers[4]?.offsetMs).toBe(800);
-    expect(readSoundName(layers[5]!.sound.url)).toBe("cleared-chord.flac");
+    expect(readSoundName(sound.url)).toBe(expected);
   });
 });

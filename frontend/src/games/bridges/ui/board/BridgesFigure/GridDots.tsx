@@ -7,9 +7,13 @@ import {
 } from "@/games/bridges/ui/board/board-geometry";
 import { bridgesToneClassNames } from "@/games/bridges/ui/bridges-tone";
 
-type GridDotsProps = { view: BoardView; hiddenUnderEdges: readonly number[] };
+type GridDotsProps = {
+  view: BoardView;
+  hiddenUnderEdges: readonly number[];
+  hidden: boolean;
+};
 
-export function GridDots({ view, hiddenUnderEdges }: GridDotsProps) {
+export function GridDots({ view, hiddenUnderEdges, hidden }: GridDotsProps) {
   const { board } = view;
   const { edges } = getBridgesNetwork(board);
   const occupied = new Set(
@@ -34,7 +38,11 @@ export function GridDots({ view, hiddenUnderEdges }: GridDotsProps) {
     }
   }
   return (
-    <g className={bridgesToneClassNames.gridDot}>
+    <g
+      data-clear="vanish"
+      className={bridgesToneClassNames.gridDot}
+      opacity={hidden ? 0 : 1}
+    >
       {dots.map(({ x, y }) => (
         <circle
           key={`${x}:${y}`}

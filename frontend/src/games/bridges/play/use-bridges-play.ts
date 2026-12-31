@@ -57,7 +57,12 @@ export type BridgesResult = BridgesSessionResult & {
 };
 
 export type BridgesEdgeNotice = { id: number } & (
-  | { change: "changed"; edge: number; count: BridgeCount }
+  | {
+      change: "changed";
+      edge: number;
+      previousCount: BridgeCount;
+      count: BridgeCount;
+    }
   | { change: "blocked"; edge: number; crossingEdges: readonly number[] }
   | { change: "undone" }
 );
@@ -177,6 +182,7 @@ export function useBridgesPlay(
                 id,
                 change: "changed",
                 edge,
+                previousCount: current.session.puzzleState.bridges[edge]!,
                 count: session.puzzleState.bridges[edge]!,
               },
             };

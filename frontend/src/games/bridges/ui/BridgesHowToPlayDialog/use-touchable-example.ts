@@ -57,12 +57,7 @@ export function useTouchableExample(
     apply(selectBridgesExampleIsland(exampleRef.current, null)),
   );
 
-  useBridgesSoundEffects(
-    example.edgeNotice,
-    progress,
-    example.definition.board,
-    example.bridges,
-  );
+  useBridgesSoundEffects(example.edgeNotice, progress);
 
   const [expiredNoticeId, setExpiredNoticeId] = useState<number | null>(null);
   const blockedNotice =
