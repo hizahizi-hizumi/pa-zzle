@@ -8,12 +8,7 @@ import {
 import { countPackingPuzzleOrientations } from "@/games/packing-puzzle/puzzle/shape";
 import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
 
-/** `arrival` は手元へ回りながら収まる動きで、`order` はその順番。`nudge` は1つだけが回りかけて戻る動き。 */
-export type PieceTurnHint =
-  | { type: "arrival"; order: number }
-  | { type: "nudge" };
-
-type TurnHintPhase = "arrival" | "nudge" | "done";
+type TurnHintPhase = "waiting" | "nudging" | "done";
 
 const NUDGE_DELAY_MS = 5000;
 
@@ -26,24 +21,24 @@ type TurnHintOptions = {
 };
 
 /**
- * ピースが回ることを、問題を開いたときの動きで伝える。
- * 始めの並びのまま手が止まっていれば、1つを回りかけさせる。触ったら、その問題ではもう動かさない。
+ * ピースが回ることを伝えるために、回りかけさせるピースの番号を返す。
+ * 始めの並びのまま手が止まっているときだけ、1つを選ぶ。触ったら、その問題ではもう動かさない。
  */
 export function useTurnHint({
   board,
   puzzleState,
   enabled,
   touching,
-}: TurnHintOptions): (pieceIndex: number) => PieceTurnHint | null {
+}: TurnHintOptions): number | null {
   const untouched =
     enabled && !touching && isInitialPackingPuzzleState(puzzleState);
   const [current, setCurrent] = useState<{
     board: PackingPuzzleBoard;
     phase: TurnHintPhase;
-  }>({ board, phase: "arrival" });
+  }>({ board, phase: "waiting" });
   let { phase } = current;
   if (current.board !== board) {
-    phase = "arrival";
+    phase = "waiting";
   }
   if (!untouched) {
     phase = "done";
@@ -53,28 +48,23 @@ export function useTurnHint({
   }
 
   useEffect(() => {
-    if (phase !== "arrival") {
+    if (phase !== "waiting") {
       return;
     }
     const timer = window.setTimeout(
-      () => setCurrent({ board, phase: "nudge" }),
+      () => setCurrent({ board, phase: "nudging" }),
       NUDGE_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
   }, [board, phase]);
 
-  const order = useMemo(() => listTrayOrder(board.pieces), [board]);
-  const nudgedPieceIndex = order.find(
-    (pieceIndex) =>
-      countPackingPuzzleOrientations(board.pieces[pieceIndex]!) > 1,
+  const nudgeablePieceIndex = useMemo(
+    () =>
+      listTrayOrder(board.pieces).find(
+        (pieceIndex) =>
+          countPackingPuzzleOrientations(board.pieces[pieceIndex]!) > 1,
+      ) ?? null,
+    [board],
   );
-
-  return function getTurnHint(pieceIndex) {
-    if (phase === "arrival") {
-      return { type: "arrival", order: order.indexOf(pieceIndex) };
-    }
-    return phase === "nudge" && pieceIndex === nudgedPieceIndex
-      ? { type: "nudge" }
-      : null;
-  };
+  return phase === "nudging" ? nudgeablePieceIndex : null;
 }

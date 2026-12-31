@@ -4,8 +4,8 @@ import pieceRemovedSoundUrl from "@/games/packing-puzzle/assets/sounds/piece-rem
 import pieceTurnedSoundUrl from "@/games/packing-puzzle/assets/sounds/piece-turned.flac";
 import placementRejectedSoundUrl from "@/games/packing-puzzle/assets/sounds/placement-rejected.flac";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
-import { CLEAR_CHIME_OFFSET_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -34,7 +34,7 @@ const packingPuzzleSounds: readonly SoundEffect[] = [
 ];
 
 function playOperationSound(operation: PackingPuzzleOperation) {
-  // 形の変わらないピースを回す動きは、動きを減らす設定では見えない。
+  // 形の変わらないピースは、動きを減らす設定では、押しても見た目が変わらない。
   if (
     operation.type === "turned" &&
     !operation.reshaped &&
@@ -47,11 +47,6 @@ function playOperationSound(operation: PackingPuzzleOperation) {
   });
 }
 
-function playClearSound() {
-  playSound(clearedChimeSound, { delayMs: CLEAR_CHIME_OFFSET_MS });
-}
-
-/** 光が届くのを待たずに、盤が埋まったときに鳴らす。 */
 function playReducedMotionClearSound() {
   playSound(clearedChimeSound);
 }
@@ -62,7 +57,11 @@ export function usePackingPuzzleSoundEffects(
 ) {
   usePrepareSoundEffects(packingPuzzleSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, playClearSound, {
-    playReducedMotionClearSound,
-  });
+  useClearSound(
+    progress,
+    function playClearSound() {
+      playSound(clearedChimeSound, { delayMs: CLEAR_LEAD_MS });
+    },
+    { playReducedMotionClearSound },
+  );
 }

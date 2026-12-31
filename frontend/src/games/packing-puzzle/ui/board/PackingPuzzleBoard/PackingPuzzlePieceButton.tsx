@@ -1,6 +1,3 @@
-import { type CSSProperties, useRef, useState } from "react";
-
-import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
   PackingPuzzleCell,
   PackingPuzzleShape,
@@ -10,12 +7,11 @@ import type {
   PiecePlacement,
   TraySlot,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { usePieceMotion } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-piece-motion";
-import type { PieceTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-turn-hint";
 import { PackingPuzzlePieceFace } from "@/games/packing-puzzle/ui/board/PackingPuzzlePieceFace";
 import { getPieceAccessibleName } from "@/games/packing-puzzle/ui/board/piece-accessible-name";
 import type { PackingPuzzlePieceHandlers } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { PIECE_INDEX_ATTRIBUTE } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
+import { LIFT_MS } from "@/games/play-motion";
 import { cn } from "@/lib/utils";
 
 type PackingPuzzlePieceButtonProps = {
@@ -23,8 +19,6 @@ type PackingPuzzlePieceButtonProps = {
   /** 手元の並びでの番号。 */
   trayIndex: number;
   shape: PackingPuzzleShape;
-  /** 最後のピースが置かれてから、一瞬白く光るまでの時間。詰まっていない間や、初めから詰まっている盤面のように、光らせなければ `null`。 */
-  packedDelayMs: number | null;
   position: PackingPuzzleCell | null;
   placement: PiecePlacement;
   /** 手元にあって運んでいない間だけ渡し、四角の全体で押せるようにする。 */
@@ -32,54 +26,32 @@ type PackingPuzzlePieceButtonProps = {
   carriedPoint: BoardPoint | null;
   frameCellPx: number;
   pressed: boolean;
-  turnHint: PieceTurnHint | null;
-  operation: PackingPuzzleOperation | null;
+  /** 回ることを伝えるために、回りかけて戻る。 */
+  nudged: boolean;
   disabled: boolean;
   handlers: PackingPuzzlePieceHandlers;
-  placeDurationMs: number;
 };
-
-const ARRIVAL_STAGGER_MS = 45;
 
 export function PackingPuzzlePieceButton({
   pieceIndex,
   trayIndex,
   shape,
-  packedDelayMs,
   position,
   placement,
   slot,
   carriedPoint,
   frameCellPx,
   pressed,
-  turnHint,
-  operation,
+  nudged,
   disabled,
   handlers,
-  placeDurationMs,
 }: PackingPuzzlePieceButtonProps) {
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const faceRef = useRef<HTMLSpanElement>(null);
-  const turnRef = useRef<HTMLSpanElement>(null);
-  // 回した直後も傾けたままだと、回り切っていないように見える。
-  const [tiltsOnHover, setTiltsOnHover] = useState(true);
   const carried = carriedPoint !== null;
   const shown = carried ? { ...carriedPoint, cellPx: frameCellPx } : placement;
   const box = slot ?? shown;
-  usePieceMotion({
-    buttonRef,
-    faceRef,
-    turnRef,
-    placement: shown,
-    positionKey: position === null ? "" : `${position.row},${position.column}`,
-    carried,
-    operation: operation?.pieceIndex === pieceIndex ? operation : null,
-    placeDurationMs,
-  });
 
   return (
     <button
-      ref={buttonRef}
       type="button"
       aria-label={getPieceAccessibleName(trayIndex, shape, position)}
       disabled={disabled}
@@ -98,45 +70,18 @@ export function PackingPuzzlePieceButton({
         height: slot?.size ?? shape.rowCount * shown.cellPx,
       }}
       {...handlers}
-      onClick={(event) => {
-        setTiltsOnHover(false);
-        handlers.onClick(event);
-      }}
-      onPointerLeave={() => setTiltsOnHover(true)}
     >
       <span
-        ref={faceRef}
-        className={cn(
-          "pointer-events-none absolute origin-top-left",
-          packedDelayMs !== null && "packing-piece-lighting",
-        )}
-        style={
-          {
-            left: shown.x - box.x,
-            top: shown.y - box.y,
-            "--packing-packed-delay": `${packedDelayMs ?? 0}ms`,
-          } as CSSProperties
-        }
+        className="pointer-events-none absolute origin-top-left"
+        style={{ left: shown.x - box.x, top: shown.y - box.y }}
       >
         <span
-          ref={turnRef}
           className={cn(
-            "block transition-transform duration-(--duration-fast) motion-reduce:transition-none",
-            // 押すと右へ傾いて浮き、離すと回ることを先に見せる。
-            slot !== null &&
-              tiltsOnHover &&
-              "motion-safe:[@media(hover:hover)]:group-hover/piece:rotate-4",
-            slot !== null &&
-              pressed &&
-              "motion-safe:rotate-12 motion-safe:scale-110",
-            turnHint?.type === "arrival" && "packing-piece-arrival",
-            turnHint?.type === "nudge" && "packing-piece-nudge",
+            "block transition-transform ease-settle motion-reduce:transition-none",
+            slot !== null && pressed && "motion-safe:scale-106",
+            nudged && "packing-piece-nudge",
           )}
-          style={
-            turnHint?.type === "arrival"
-              ? { animationDelay: `${turnHint.order * ARRIVAL_STAGGER_MS}ms` }
-              : undefined
-          }
+          style={{ transitionDuration: `${LIFT_MS}ms` }}
         >
           <PackingPuzzlePieceFace
             shape={shape}

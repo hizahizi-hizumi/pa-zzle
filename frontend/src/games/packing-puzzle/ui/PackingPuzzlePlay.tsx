@@ -1,3 +1,4 @@
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
@@ -5,7 +6,6 @@ import type { PackingPuzzleResult } from "@/games/packing-puzzle/play/use-packin
 import type { PackingPuzzleProblem } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
-import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { packingPuzzleGameIdentity } from "@/games/packing-puzzle/ui/packing-puzzle-game-identity";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
@@ -54,12 +54,12 @@ export function PackingPuzzlePlay({
   renderSettingsDialog,
 }: PackingPuzzlePlayProps) {
   usePackingPuzzleSoundEffects(operation, progress);
-  useClearHold(progress === "clearing", onClearAnimationComplete);
 
   return (
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={packingPuzzleGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
       canRestart={canRestart}
@@ -85,15 +85,21 @@ export function PackingPuzzlePlay({
     >
       {/* 画面の端から始まる指はブラウザの戻る操作に取られるので、左右に余白を空ける。 */}
       <main className="min-h-0 flex-1 touch-none px-4 pb-3">
-        <PackingPuzzleBoard
-          board={problem}
-          puzzleState={puzzleState}
-          operation={operation}
-          interactionDisabled={progress !== "playing"}
-          hintsTurning
-          onTapPiece={onTapPiece}
-          onDropPiece={onDropPiece}
-        />
+        <BoardClearAnimation
+          active={progress === "clearing"}
+          onComplete={onClearAnimationComplete}
+        >
+          <PackingPuzzleBoard
+            board={problem}
+            puzzleState={puzzleState}
+            operation={operation}
+            interactionDisabled={progress !== "playing"}
+            hintsTurning
+            completed={progress !== "playing"}
+            onTapPiece={onTapPiece}
+            onDropPiece={onDropPiece}
+          />
+        </BoardClearAnimation>
       </main>
     </GamePlayFrame>
   );

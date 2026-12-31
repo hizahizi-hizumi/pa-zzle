@@ -23,6 +23,7 @@ import { TouchableExample } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPl
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),

@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -30,7 +31,6 @@ import {
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
-import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
 import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
@@ -132,7 +132,6 @@ export function PackingPuzzleTutorial({
     (cancelHolding: (() => void) | null) => setHolding(cancelHolding !== null),
     [],
   );
-  useClearHold(progress.phase === "solved", handleClearAnimationComplete);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -216,7 +215,7 @@ export function PackingPuzzleTutorial({
       });
       return;
     }
-    // 正方形のピースは押しても盤面が変わらないが、手を離した後は本番と同じく回る動きを返す。
+    // 正方形のピースは押しても盤面が変わらないが、手を離した後は本番と同じく回した音を返す。
     if (detail !== null) {
       operationIdRef.current += 1;
       setOperation({ ...detail, id: operationIdRef.current });
@@ -272,51 +271,62 @@ export function PackingPuzzleTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div className="h-[min(100cqh,36rem)] w-[min(100cqw,28rem)] py-2">
-        <TutorialCrossFadeIntroScene
-          scene={scene}
-          playing={introPlaying}
-          onSceneEnd={onSceneEnd}
+        <BoardClearAnimation
+          active={progress.phase === "solved"}
+          onComplete={handleClearAnimationComplete}
         >
-          {(showsGoal) => (
-            <PackingPuzzleBoard
-              board={packingPuzzleTutorialBoard}
-              puzzleState={
-                showsGoal ? goalState : progress.boardState.puzzleState
-              }
-              operation={showsGoal ? null : operation}
-              interactionDisabled={!playing}
-              renderOverlay={(layout) =>
-                showsGoal || guide === null ? null : (
-                  <>
-                    {spotlitCells !== null && (
-                      <CellSpotlight layout={layout} cells={spotlitCells} />
-                    )}
-                    {guide.cells.length > 0 && (
-                      <LandingCue
-                        layout={layout}
-                        cells={guide.cells}
-                        recallId={recallId}
-                      />
-                    )}
-                    {!holding && guide.pieceIndex !== null && (
-                      <PieceCue
-                        layout={layout}
-                        puzzleState={progress.boardState.puzzleState}
-                        pieceIndex={guide.pieceIndex}
-                        gesture={guide.gesture}
-                        outlined={guide.cells.length === 0}
-                        recallId={recallId}
-                      />
-                    )}
-                  </>
-                )
-              }
-              onHoldingChange={handleHoldingChange}
-              onTapPiece={handleTapPiece}
-              onDropPiece={handleDropPiece}
-            />
-          )}
-        </TutorialCrossFadeIntroScene>
+          <TutorialCrossFadeIntroScene
+            scene={scene}
+            playing={introPlaying}
+            onSceneEnd={onSceneEnd}
+          >
+            {(showsGoal) => (
+              <PackingPuzzleBoard
+                board={packingPuzzleTutorialBoard}
+                puzzleState={
+                  showsGoal ? goalState : progress.boardState.puzzleState
+                }
+                operation={showsGoal ? null : operation}
+                interactionDisabled={!playing}
+                completed={
+                  // ゴールの盤面では、どのピースで埋めたかが分かるよう、境目を残す。
+                  !showsGoal &&
+                  (progress.phase === "solved" ||
+                    progress.phase === "completed")
+                }
+                renderOverlay={(layout) =>
+                  showsGoal || guide === null ? null : (
+                    <>
+                      {spotlitCells !== null && (
+                        <CellSpotlight layout={layout} cells={spotlitCells} />
+                      )}
+                      {guide.cells.length > 0 && (
+                        <LandingCue
+                          layout={layout}
+                          cells={guide.cells}
+                          recallId={recallId}
+                        />
+                      )}
+                      {!holding && guide.pieceIndex !== null && (
+                        <PieceCue
+                          layout={layout}
+                          puzzleState={progress.boardState.puzzleState}
+                          pieceIndex={guide.pieceIndex}
+                          gesture={guide.gesture}
+                          outlined={guide.cells.length === 0}
+                          recallId={recallId}
+                        />
+                      )}
+                    </>
+                  )
+                }
+                onHoldingChange={handleHoldingChange}
+                onTapPiece={handleTapPiece}
+                onDropPiece={handleDropPiece}
+              />
+            )}
+          </TutorialCrossFadeIntroScene>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -342,6 +352,7 @@ export function PackingPuzzleTutorial({
       progressStepCount={PACKING_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       onRequestHint={

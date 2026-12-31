@@ -24,43 +24,39 @@ function renderHint(enabled = true) {
       useTurnHint({ board, puzzleState, enabled, touching: false }),
     { initialProps: initial },
   );
-  return {
-    rerender,
-    listTypes: () =>
-      board.pieces.map((_, pieceIndex) => result.current(pieceIndex)?.type),
-  };
+  return { rerender, getNudgedPiece: () => result.current };
 }
 
 describe("useTurnHint", () => {
-  test("問題を開いたら、全部のピースを回りながら並べること", () => {
-    const { listTypes } = renderHint();
+  test("問題を開いたら、まだどれも動かさないこと", () => {
+    const { getNudgedPiece } = renderHint();
 
-    expect(listTypes()).toEqual(board.pieces.map(() => "arrival"));
+    expect(getNudgedPiece()).toBeNull();
   });
 
   test("始めの並びのまま手が止まると、1つだけを回りかけさせること", () => {
-    const { listTypes } = renderHint();
+    const { getNudgedPiece } = renderHint();
 
     act(() => vi.advanceTimersByTime(waitMs));
 
-    expect(listTypes().filter((type) => type === "nudge")).toHaveLength(1);
+    expect(getNudgedPiece()).not.toBeNull();
   });
 
   test("一度触ったら、始めの並びに戻しても動かさないこと", () => {
-    const { listTypes, rerender } = renderHint();
+    const { getNudgedPiece, rerender } = renderHint();
 
     rerender(tapPackingPuzzlePiece(board, initial, 0));
     rerender(initial);
     act(() => vi.advanceTimersByTime(waitMs));
 
-    expect(listTypes()).toEqual(board.pieces.map(() => undefined));
+    expect(getNudgedPiece()).toBeNull();
   });
 
   test("伝えない盤面では、動かさないこと", () => {
-    const { listTypes } = renderHint(false);
+    const { getNudgedPiece } = renderHint(false);
 
     act(() => vi.advanceTimersByTime(waitMs));
 
-    expect(listTypes()).toEqual(board.pieces.map(() => undefined));
+    expect(getNudgedPiece()).toBeNull();
   });
 });

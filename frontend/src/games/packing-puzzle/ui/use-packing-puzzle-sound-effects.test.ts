@@ -1,12 +1,13 @@
 import { renderHook } from "@testing-library/react";
 
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
-import { CLEAR_CHIME_OFFSET_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { usePackingPuzzleSoundEffects } from "@/games/packing-puzzle/ui/use-packing-puzzle-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -93,19 +94,19 @@ describe("usePackingPuzzleSoundEffects", () => {
       },
     );
 
-    test("形の変わらないピースも、回る動きに合わせて音を鳴らすこと", () => {
+    test("形の変わらないピースも、押すと音を鳴らすこと", () => {
       rerender({ operation: unchangedTurn, progress: "playing" });
 
       expect(listPlayedSounds()).toHaveLength(1);
     });
 
-    test("クリアで、ピースのふくらむ動きが収まってから余韻を鳴らすこと", () => {
+    test("クリアで、盤が変わり始める時刻に余韻を1回だけ鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
         {
           name: "cleared-chime",
-          delayMs: CLEAR_CHIME_OFFSET_MS,
+          delayMs: CLEAR_LEAD_MS,
           varied: false,
         },
       ]);

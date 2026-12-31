@@ -13,7 +13,7 @@ type PackingPuzzleBlockedCellsProps = {
   cells: readonly PackingPuzzleCell[];
 };
 
-/** 置けない所で離したときに、つかえたマスを示して消える。離したピースが上を去って手元へ戻るまでは、消え始めない。 */
+/** 置けない所で離したときに、つかえたマスを示して消える。 */
 export function PackingPuzzleBlockedCells({
   layout,
   cells,
