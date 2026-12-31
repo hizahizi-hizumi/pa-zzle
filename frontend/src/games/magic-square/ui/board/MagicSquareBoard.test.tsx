@@ -1,5 +1,4 @@
 import {
-  act,
   cleanup,
   fireEvent,
   render,
@@ -38,10 +37,8 @@ afterEach(() => {
 
 describe("MagicSquareBoard", () => {
   let onSelectCell: ReturnType<typeof vi.fn<(cellIndex: number) => void>>;
-  let onClearAnimationComplete: ReturnType<typeof vi.fn<() => void>>;
 
   function renderBoard(props: {
-    clearing?: boolean;
     interactionDisabled?: boolean;
     memos?: readonly (readonly number[])[];
     region?: MagicSquareBoardRegion;
@@ -60,18 +57,15 @@ describe("MagicSquareBoard", () => {
         fadesMatchedSums={props.fadesMatchedSums}
         selectedCellIndex={0}
         interactionDisabled={props.interactionDisabled ?? false}
-        clearing={props.clearing ?? false}
         region={props.region}
         renderCellOverlay={props.renderCellOverlay}
         onSelectCell={onSelectCell}
-        onClearAnimationComplete={onClearAnimationComplete}
       />,
     );
   }
 
   beforeEach(() => {
     onSelectCell = vi.fn();
-    onClearAnimationComplete = vi.fn();
   });
 
   describe("プレイ中の場合", () => {
@@ -235,7 +229,7 @@ describe("MagicSquareBoard", () => {
     function isFirstRowSumFaded(): boolean {
       const sum = screen
         .getByText("1行目の合計 34 そろった")
-        .parentElement?.querySelector<HTMLElement>("[data-line-kind]");
+        .parentElement?.querySelector<HTMLElement>("[data-line-sum]");
       return sum?.style.color !== "";
     }
 
@@ -272,19 +266,6 @@ describe("MagicSquareBoard", () => {
       fireEvent.click(screen.getByRole("button", { name: "2行1列 空き" }));
 
       expect(onSelectCell).not.toHaveBeenCalled();
-    });
-  });
-
-  describe("完成演出の場合", () => {
-    beforeEach(() => {
-      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderBoard({ clearing: true, interactionDisabled: true });
-    });
-
-    test("動かせない環境でも、そろった盤面を見せてから演出の完了を知らせること", () => {
-      act(() => vi.advanceTimersByTime(1_000));
-
-      expect(onClearAnimationComplete).toHaveBeenCalledTimes(1);
     });
   });
 });

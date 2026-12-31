@@ -1,7 +1,6 @@
 import {
   type CSSProperties,
   type ReactNode,
-  useEffect,
   useLayoutEffect,
   useRef,
 } from "react";
@@ -45,17 +44,12 @@ import {
   type MagicSquareFigureRatios,
   scaleByMagicSquareCell,
 } from "@/games/magic-square/ui/board/board-layout";
-import {
-  animateMagicSquareClear,
-  MAGIC_SQUARE_CLEAR_HOLD_MS,
-  MAGIC_SQUARE_CLEAR_STILL_HOLD_MS,
-} from "@/games/magic-square/ui/board/clear-animation";
 import { CellMemo } from "@/games/magic-square/ui/board/MagicSquareBoard/CellMemo";
 import { DiagonalMark } from "@/games/magic-square/ui/board/MagicSquareBoard/DiagonalMark";
 import { MagicSumHeading } from "@/games/magic-square/ui/board/MagicSquareBoard/MagicSumHeading";
 import { RuleLines } from "@/games/magic-square/ui/board/MagicSquareBoard/RuleLines";
 import { magicSquareTone } from "@/games/magic-square/ui/magic-square-tone";
-import { playAnimations, playRejectionShake } from "@/lib/motion";
+import { playRefusalNudge } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type MagicSquareCellCue = {
@@ -84,9 +78,7 @@ type MagicSquareBoardProps = {
   lineEvaluations: readonly MagicSquareLineEvaluation[];
   selectedCellIndex: number | null;
   interactionDisabled: boolean;
-  clearing: boolean;
   onSelectCell: (cellIndex: number) => void;
-  onClearAnimationComplete: () => void;
   rejection?: MagicSquareCellRejection | null;
 
   cue?: MagicSquareCellCue | null;
@@ -107,14 +99,6 @@ const SUM_MIN_FONT_PX = 14;
 
 /** マスの数が大きい数字に当たる、盤面の1辺のマスの数の上限。 */
 const LARGE_DIGIT_MAX_SIZE = 4;
-
-const cellShakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-6%)" },
-  { transform: "translateX(6%)" },
-  { transform: "translateX(-3%)" },
-  { transform: "translateX(0)" },
-];
 
 /** 違反した列と選んだ列の合計は、隣の列の合計とつながって見えないよう、合計ごとに分かれた札に載せる。 */
 const sumTagClassName = "h-[1.5em] min-w-[1.9em] rounded-full px-[0.2em]";
@@ -204,6 +188,16 @@ function getDiagonalSumOffset(
   return `calc((${outward} + ${enlarged} + ${outset}) * ${from === "top-left" ? 1 : -1})`;
 }
 
+/** 解き終えると、最初からある数も、入れた数と同じ色と太さにする。 */
+function getClearedGivenClassName(size: number): string {
+  return cn(
+    "group-data-cleared/clear:text-play-own",
+    size <= LARGE_DIGIT_MAX_SIZE
+      ? "[--magic-square-given-weight:500] group-data-cleared/clear:font-normal"
+      : "[--magic-square-given-weight:600] group-data-cleared/clear:font-medium",
+  );
+}
+
 function describeCell(
   row: number,
   column: number,
@@ -226,9 +220,7 @@ export function MagicSquareBoard({
   lineEvaluations,
   selectedCellIndex,
   interactionDisabled,
-  clearing,
   onSelectCell,
-  onClearAnimationComplete,
   rejection = null,
   cue = null,
   acknowledgement = null,
@@ -237,9 +229,8 @@ export function MagicSquareBoard({
   region: regionProp,
   renderCellOverlay,
 }: MagicSquareBoardProps) {
-  const frameRef = useRef<HTMLDivElement>(null);
   const cellFigureRefs = useRef(new Map<number, HTMLSpanElement>());
-  // 復元された過去の操作の知らせでは揺らさない。
+  // 復元された過去の操作の知らせでは寄せない。
   const shownRejectionIdRef = useRef(rejection?.id ?? null);
   const { getTapHandlers } = useTouchTap();
   const { size } = board;
@@ -273,34 +264,8 @@ export function MagicSquareBoard({
       return;
     }
     shownRejectionIdRef.current = rejection.id;
-    playRejectionShake(
-      cellFigureRefs.current.get(rejection.cellIndex),
-      cellShakeKeyframes,
-      { durationMs: 220, easing: "ease-out" },
-    );
+    playRefusalNudge(cellFigureRefs.current.get(rejection.cellIndex));
   }, [rejection]);
-
-  useEffect(() => {
-    if (!clearing) {
-      return;
-    }
-    return playAnimations({
-      animate() {
-        const frame = frameRef.current;
-        if (typeof frame?.animate !== "function") {
-          return [];
-        }
-        return animateMagicSquareClear(frame, size);
-      },
-      completion: {
-        type: "after-animations",
-        holdMs: MAGIC_SQUARE_CLEAR_HOLD_MS,
-      },
-      reducedMotionHoldMs: MAGIC_SQUARE_CLEAR_STILL_HOLD_MS,
-      unanimatedHoldMs: MAGIC_SQUARE_CLEAR_STILL_HOLD_MS,
-      onFinished: onClearAnimationComplete,
-    });
-  }, [clearing, onClearAnimationComplete, size]);
 
   const frameStyle = {
     [MAGIC_SQUARE_CELL_SIZE_PROPERTY]: `min(calc(100cqw / ${units.columns}), calc(100cqh / ${units.rows}))`,
@@ -325,7 +290,6 @@ export function MagicSquareBoard({
   return (
     <div className="flex size-full items-center justify-center [container-type:size]">
       <div
-        ref={frameRef}
         role="group"
         aria-label={`${MAGIC_SQUARE_DISPLAY_NAME}の盤面`}
         className="box-border grid touch-manipulation select-none font-sans [-webkit-touch-callout:none]"
@@ -368,7 +332,6 @@ export function MagicSquareBoard({
                   type="button"
                   aria-label={describeCell(row, column, cell, memo)}
                   aria-pressed={selected}
-                  data-given={given || undefined}
                   className={cn(
                     "group relative flex size-full items-center justify-center outline-none",
                     getCellFaceClassName(selected, onSelectedLine),
@@ -383,20 +346,8 @@ export function MagicSquareBoard({
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 hidden outline-2 outline-offset-2 outline-ring group-focus-visible:block"
                   />
-                  {/* 光は数の字の下に敷き、字を薄めない。 */}
-                  {(["first", "second"] as const).map((layer) => (
-                    <span
-                      key={layer}
-                      aria-hidden="true"
-                      data-clear-glint={layer}
-                      data-row={row}
-                      data-column={column}
-                      className="pointer-events-none absolute inset-0 opacity-0"
-                      style={{ backgroundColor: magicSquareTone.clearGlint }}
-                    />
-                  ))}
                   <span
-                    // 面ごと揺らすと、隣のマスや盤の外にはみ出すので、数とメモだけを揺らす。
+                    // 面ごと寄せると、隣のマスや盤の外にはみ出すので、数とメモだけを寄せる。
                     ref={(element) => {
                       if (!element) {
                         return;
@@ -411,11 +362,13 @@ export function MagicSquareBoard({
                   >
                     {cell !== null && (
                       <span
+                        data-magic-square-digit={given ? "given" : "own"}
                         className={cn(
                           "leading-none",
                           given ? playPartStyles.given : playPartStyles.own,
                           size <= LARGE_DIGIT_MAX_SIZE &&
                             playLargeDigitClassNames[given ? "given" : "own"],
+                          given && getClearedGivenClassName(size),
                         )}
                         style={{
                           fontSize: scaleByMagicSquareCell(ratios.cellFont),
@@ -489,9 +442,9 @@ export function MagicSquareBoard({
             <div
               key={getLineKey(line)}
               // 合計は盤の外の地に置かれるので、覆わずに字を薄くする。覆うと、地の上に板があるように見える。
-              // 盤の覆いと同じ時間で戻し、盤より先に濃くならないようにする。
+              data-clear="vanish"
               className={cn(
-                "relative transition-opacity duration-(--duration-normal) ease-standard motion-reduce:transition-none",
+                "relative group-data-cleared/clear:opacity-0",
                 // 合った合計はもともと薄いので、ほかの合計と同じ薄さに見える所で止める。
                 dimmed && (faded ? "opacity-60" : "opacity-40"),
               )}
@@ -509,7 +462,7 @@ export function MagicSquareBoard({
                 className="relative flex size-full items-center justify-center"
               >
                 <span
-                  data-line-kind={line.kind}
+                  data-line-sum=""
                   className={cn(
                     "flex items-center justify-center leading-none",
                     tagged && sumTagClassName,

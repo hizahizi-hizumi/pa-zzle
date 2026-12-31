@@ -547,14 +547,14 @@ describe("MagicSquareTutorial", () => {
         renderTutorial(performAll(freePlayProgress, [select(1, 2)]));
       });
 
-      test("数を押すと、本番と同じくそのマスの数を揺らすこと", () => {
+      test("数を押すと、本番と同じくそのマスの数を寄せること", () => {
         fireEvent.click(getValueButton(1));
 
-        const shaken = animate.mock.contexts.map(
+        const nudged = animate.mock.contexts.map(
           (element) => (element as Element).closest("button") === getCell(1, 2),
         );
 
-        expect(shaken).toEqual([true]);
+        expect(nudged).toEqual([true]);
       });
     });
   });

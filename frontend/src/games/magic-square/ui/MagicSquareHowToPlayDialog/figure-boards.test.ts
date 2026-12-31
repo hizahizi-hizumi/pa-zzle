@@ -27,7 +27,6 @@ import {
   givenRuleExample,
   goalBoard,
   lineRuleExample,
-  listMagicSquareReadingOrder,
   type MagicSquareHowToPlayExample,
   type MagicSquareHowToPlayFlowFigure,
   memoClearedOperationExample,
@@ -228,15 +227,6 @@ describe("ゴールの盤面", () => {
     );
 
     expect(sameAsShown).toBe(false);
-  });
-
-  test("埋めていく順が、空いたマスをどれも1回ずつ、1マスだけ空いた列から埋めること", () => {
-    const order = listMagicSquareReadingOrder(goalBoard.givens);
-    const emptyCells = goalBoard.givens.cells.flatMap((cell, cellIndex) =>
-      cell === null ? [cellIndex] : [],
-    );
-
-    expect([...order].sort((left, right) => left - right)).toEqual(emptyCells);
   });
 });
 

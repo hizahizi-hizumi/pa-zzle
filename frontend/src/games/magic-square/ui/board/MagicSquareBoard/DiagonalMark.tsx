@@ -19,7 +19,6 @@ export function DiagonalMark({
   return (
     <svg
       aria-hidden="true"
-      data-diagonal-mark=""
       className={cn(
         "pointer-events-none absolute top-0 overflow-visible",
         from === "top-left" ? "left-0" : "right-0",

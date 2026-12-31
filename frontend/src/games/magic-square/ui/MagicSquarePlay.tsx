@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { MemoButton } from "@/components/MemoButton";
 import { UndoButton } from "@/components/UndoButton";
@@ -15,6 +16,7 @@ import type {
 import type { MagicSquareState } from "@/games/magic-square/puzzle/state";
 import type { MagicSquareInputMode } from "@/games/magic-square/session/session";
 import { getMagicSquareFrameUnits } from "@/games/magic-square/ui/board/board-layout";
+import { animateMagicSquareClear } from "@/games/magic-square/ui/board/clear-animation";
 import { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
 import { MagicSquareNumberPad } from "@/games/magic-square/ui/MagicSquareNumberPad";
 import { magicSquareGameIdentity } from "@/games/magic-square/ui/magic-square-game-identity";
@@ -86,6 +88,7 @@ export function MagicSquarePlay({
     <GamePlayFrame
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={magicSquareGameIdentity}
       metrics={[
         { type: "count", label: "置き直し", count: correctionCount },
@@ -122,45 +125,57 @@ export function MagicSquarePlay({
       >
         {/* 高さが足りないときは、盤面より先に、盤面の上の間を縮める。 */}
         <div className="shrink-9999 basis-3.75 max-sm:hidden lg:landscape:hidden" />
-        <main className="aspect-(--board-aspect-ratio) min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
-          <MagicSquareBoard
-            givens={givens}
-            board={board}
-            memos={board.memos}
-            lineEvaluations={lineEvaluations}
-            selectedCellIndex={selectedCellIndex}
-            interactionDisabled={!playing}
-            clearing={progress === "clearing"}
-            fadesMatchedSums={playing}
-            rejection={rejection}
-            onSelectCell={onSelectCell}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        </main>
-        <footer
-          className={cn(
-            "max-w-152 shrink-0 self-center lg:landscape:self-auto",
-            // 4×4 では、盤面の左右に置く合計の端までの幅に揃える。数が多い盤面では、数のキーが細くならないよう、盤面の左右の余白まで広げる。
-            board.size > 4 ? "w-[calc(100%+2rem)]" : "w-full",
-            "lg:landscape:w-auto",
-          )}
+        <BoardClearAnimation
+          active={progress === "clearing"}
+          cleared={!playing}
+          onComplete={onClearAnimationComplete}
+          animate={animateMagicSquareClear}
         >
-          <MagicSquareNumberPad
-            besideBoardOnWideScreen
-            size={board.size}
-            valueStates={valueStates}
-            canEnterValue={playing && selectedCellIndex !== null}
-            onEnterValue={onEnterValue}
-            undoButton={<UndoButton disabled={!canUndo} onUndo={onUndo} />}
-            memoToggle={
-              <MemoButton
-                active={inputMode === "memo"}
-                disabled={!playing}
-                onToggle={onToggleMemoInput}
-              />
-            }
-          />
-        </footer>
+          <main className="aspect-(--board-aspect-ratio) min-h-0 w-full max-sm:my-auto lg:landscape:h-full lg:landscape:w-auto lg:landscape:min-w-0">
+            <MagicSquareBoard
+              givens={givens}
+              board={board}
+              memos={board.memos}
+              lineEvaluations={lineEvaluations}
+              selectedCellIndex={selectedCellIndex}
+              interactionDisabled={!playing}
+              rejection={rejection}
+              onSelectCell={onSelectCell}
+            />
+          </main>
+          <footer
+            data-clear="vanish"
+            inert={!playing}
+            className={cn(
+              "group-data-cleared/clear:opacity-0",
+              "max-w-152 shrink-0 self-center lg:landscape:self-auto",
+              // 4×4 では、盤面の左右に置く合計の端までの幅に揃える。数が多い盤面では、数のキーが細くならないよう、盤面の左右の余白まで広げる。
+              board.size > 4 ? "w-[calc(100%+2rem)]" : "w-full",
+              "lg:landscape:w-auto",
+            )}
+          >
+            <MagicSquareNumberPad
+              besideBoardOnWideScreen
+              size={board.size}
+              valueStates={valueStates}
+              canEnterValue={selectedCellIndex !== null}
+              onEnterValue={onEnterValue}
+              undoButton={
+                <UndoButton
+                  // 解き終えてからは、消え切るまで、押せたときの見た目のまま薄くする。
+                  disabled={playing && !canUndo}
+                  onUndo={onUndo}
+                />
+              }
+              memoToggle={
+                <MemoButton
+                  active={inputMode === "memo"}
+                  onToggle={onToggleMemoInput}
+                />
+              }
+            />
+          </footer>
+        </BoardClearAnimation>
       </div>
     </GamePlayFrame>
   );

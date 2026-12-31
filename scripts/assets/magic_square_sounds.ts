@@ -1,14 +1,14 @@
 // 魔方陣の効果音（frontend/src/games/magic-square/assets/sounds/*.flac）を書き出す。
 //
 // 素材は石。数を置く音は、数を刻んだ石の札が石の盤のくぼみに収まる乾いた接触に、札の短い鳴りを添える。
-// クリアは石の打楽器（磬）の響きで、行・縦の列・斜めの3段と仕上げの和音にする。録音は使わず、音の定義を
+// クリアは石の打楽器（磬）の響きの和音にする。録音は使わず、音の定義を
 // Chromium の OfflineAudioContext で描き、50ms 窓の最大 RMS をそろえてから ffmpeg で FLAC にする。
 //
 //   bun scripts/assets/magic_square_sounds.ts [--output <書き出し先>]
 //
 // playwright（scripts/playwright-load.cjs が探す所にあるもの）と ffmpeg（6.1）が要る。
 // 同じ版の Chromium と ffmpeg でも、OfflineAudioContext の描画の浮動小数点の
-// わずかな違いで、16bit にした標本の最下位ビットが実行ごとに変わることがある（試した範囲では cleared-diagonal の1標本）。
+// わずかな違いで、16bit にした標本の最下位ビットが実行ごとに変わることがある。
 import { SAMPLE_RATE } from "./sound_synthesis/sample_rate";
 import {
   exportStruckSounds,
@@ -61,7 +61,7 @@ const C4 = 261.63;
  *   置く音より小さく短い。
  * - `rejected`: 札が入らずに当たって止まる、低く鈍い打撃。札の鳴りを抑え、責めない短さにする。
  * - `memo-written`・`memo-erased`: 石に細く書く・こすって消す音。置く音より小さく短い。
- * - クリアの3段は、どの向きも同じ高さ（G5）を上に保ち、下に E5・C5 を重ねて厚くする。仕上げは C の長三和音で開く。
+ * - `cleared-finish`: C の長三和音。
  */
 const soundDefinitions: readonly SoundDefinition[] = [
   {
@@ -214,37 +214,6 @@ const soundDefinitions: readonly SoundDefinition[] = [
     rms50Db: -45,
     floorDb: -36,
     fadeMs: 10,
-  },
-  {
-    name: "cleared-row",
-    lengthMs: 240,
-    layers: stoneStrike(G5, 0, { gainDb: 0, decayMs: 68, seed: 51 }),
-    rms50Db: -35.6,
-    floorDb: -38,
-    fadeMs: 45,
-  },
-  {
-    name: "cleared-column",
-    lengthMs: 240,
-    layers: [
-      ...stoneStrike(G5, 0, { gainDb: 0, decayMs: 70, seed: 61 }),
-      ...stoneStrike(E5, 6, { gainDb: -4, decayMs: 70, seed: 62 }),
-    ],
-    rms50Db: -35.2,
-    floorDb: -38,
-    fadeMs: 45,
-  },
-  {
-    name: "cleared-diagonal",
-    lengthMs: 240,
-    layers: [
-      ...stoneStrike(G5, 0, { gainDb: 0, decayMs: 72, seed: 71 }),
-      ...stoneStrike(E5, 6, { gainDb: -4, decayMs: 72, seed: 72 }),
-      ...stoneStrike(C5, 12, { gainDb: -5, decayMs: 72, seed: 73 }),
-    ],
-    rms50Db: -34.8,
-    floorDb: -38,
-    fadeMs: 45,
   },
   {
     name: "cleared-finish",

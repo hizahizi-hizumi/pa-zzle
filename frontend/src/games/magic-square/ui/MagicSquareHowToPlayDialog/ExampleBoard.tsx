@@ -1,11 +1,13 @@
 import { type ReactNode, useCallback, useState } from "react";
 
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { listMagicSquareLineEvaluations } from "@/games/magic-square/puzzle/rules";
 import type { MagicSquareSession } from "@/games/magic-square/session/session";
 import {
   getMagicSquareFrameUnits,
   type MagicSquareBoardRegion,
 } from "@/games/magic-square/ui/board/board-layout";
+import { animateMagicSquareClear } from "@/games/magic-square/ui/board/clear-animation";
 import {
   MagicSquareBoard,
   type MagicSquareCellRejection,
@@ -44,7 +46,7 @@ export function ExampleBoard({
   const { puzzleState, problem } = session;
   const units = getMagicSquareFrameUnits(puzzleState.size, region);
   const [clearAnimationDone, setClearAnimationDone] = useState(false);
-  // 盤面部品は、演出の完了を知らせる関数が替わると演出を始め直すので、描き直しても同じ関数を渡す。
+  // 演出の部品は、演出の完了を知らせる関数が替わると演出を始め直すので、描き直しても同じ関数を渡す。
   const finishClearAnimation = useCallback(
     () => setClearAnimationDone(true),
     [],
@@ -56,20 +58,25 @@ export function ExampleBoard({
         aspectRatio: `${units.columns} / ${units.rows}`,
       }}
     >
-      <MagicSquareBoard
-        givens={problem.givens}
-        board={puzzleState}
-        memos={puzzleState.memos}
-        lineEvaluations={listMagicSquareLineEvaluations(puzzleState)}
-        selectedCellIndex={selectedCellIndex}
-        interactionDisabled={onSelectCell === undefined}
-        clearing={session.status === "cleared" && !clearAnimationDone}
-        region={region}
-        rejection={rejection}
-        renderCellOverlay={renderCellOverlay}
-        onSelectCell={onSelectCell ?? ignore}
-        onClearAnimationComplete={finishClearAnimation}
-      />
+      <BoardClearAnimation
+        active={session.status === "cleared" && !clearAnimationDone}
+        cleared={session.status === "cleared"}
+        onComplete={finishClearAnimation}
+        animate={animateMagicSquareClear}
+      >
+        <MagicSquareBoard
+          givens={problem.givens}
+          board={puzzleState}
+          memos={puzzleState.memos}
+          lineEvaluations={listMagicSquareLineEvaluations(puzzleState)}
+          selectedCellIndex={selectedCellIndex}
+          interactionDisabled={onSelectCell === undefined}
+          region={region}
+          rejection={rejection}
+          renderCellOverlay={renderCellOverlay}
+          onSelectCell={onSelectCell ?? ignore}
+        />
+      </BoardClearAnimation>
     </div>
   );
 }

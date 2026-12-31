@@ -28,35 +28,34 @@ import {
   usedValueRuleExample,
 } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/TouchableExample";
-import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
-import { playRejectionShake } from "@/lib/motion";
+import { playSound } from "@/lib/audio/sound-effects";
+import { playRefusalNudge } from "@/lib/motion";
 
 const { onFirstRow, wholeBoard } = figureBoardsPrivate;
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   REPEATED_SOUND_VARIATION: {},
   defineSoundEffect: (url: string) => ({ url }),
-  playLayeredSound: vi.fn(),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
 }));
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/motion")>()),
-  playRejectionShake: vi.fn(),
+  playRefusalNudge: vi.fn(),
 }));
 
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
-  vi.mocked(playLayeredSound).mockClear();
-  vi.mocked(playRejectionShake).mockClear();
+  vi.mocked(playRefusalNudge).mockClear();
 });
 
-/** 揺らした数やメモの入っている、マスか数のキー。 */
-function readShaken(): (Element | null | undefined)[] {
+/** 寄せた数やメモの入っている、マスか数のキー。 */
+function readNudged(): (Element | null | undefined)[] {
   return vi
-    .mocked(playRejectionShake)
+    .mocked(playRefusalNudge)
     .mock.calls.map(([element]) => element?.closest("button"));
 }
 
@@ -318,18 +317,18 @@ describe("数を1回ずつ使うルールの例を描いた場合", () => {
       fireEvent.click(getCell(0, 1, 1));
     });
 
-    test("✓ の札を押すと、受け付けずにそのマスを揺らし、凡例の場所に最初から置いてある数と出すこと", () => {
+    test("✓ の札を押すと、受け付けずにそのマスを寄せ、凡例の場所に最初から置いてある数と出すこと", () => {
       fireEvent.click(getValue(6));
 
       const shown = {
         cell: readCellLabel(0, 1, 1),
-        shaken: readShaken(),
+        nudged: readNudged(),
         captions: readCaptions(),
       };
 
       expect(shown).toEqual({
         cell: "1行1列 14",
-        shaken: [getCell(0, 1, 1)],
+        nudged: [getCell(0, 1, 1)],
         captions: ["最初から置いてある数"],
       });
     });
@@ -426,12 +425,12 @@ describe("最初から置いてある数のルールの例を描いた場合", (
       fireEvent.click(getCell(0, 1, 1));
     });
 
-    test("手がかりの数を押すと、数を変えずにそのマスを揺らして受け付けない音を鳴らし、凡例の場所にわけを出し、手がかりを置いた数のマスへ移すこと", () => {
+    test("手がかりの数を押すと、数を変えずにそのマスを寄せて受け付けない音を鳴らし、凡例の場所にわけを出し、手がかりを置いた数のマスへ移すこと", () => {
       fireEvent.click(getValue(6));
 
       const shown = {
         cell: readCellLabel(0, 1, 1),
-        shaken: readShaken(),
+        nudged: readNudged(),
         sounds: readPlayedSounds(),
         captions: readCaptions(),
         hinted: findHinted(),
@@ -439,7 +438,7 @@ describe("最初から置いてある数のルールの例を描いた場合", (
 
       expect(shown).toEqual({
         cell: "1行1列 14",
-        shaken: [getCell(0, 1, 1)],
+        nudged: [getCell(0, 1, 1)],
         sounds: [expect.stringContaining("rejected")],
         captions: ["最初から置いてある数"],
         hinted: [getCell(0, 1, 3)],
@@ -627,19 +626,19 @@ describe("メモの例でメモを書く入れ方にして、4つ書いたマス
     );
   });
 
-  test("5つ目は本番と同じく受け付けずにそのマスを揺らして受け付けない音を鳴らし、例の下にメモは4つまでと出すこと", () => {
+  test("5つ目は本番と同じく受け付けずにそのマスを寄せて受け付けない音を鳴らし、例の下にメモは4つまでと出すこと", () => {
     fireEvent.click(getValue(6));
 
     const shown = {
       cell: readCellLabel(0, 1, 3),
-      shaken: readShaken(),
+      nudged: readNudged(),
       sounds: readPlayedSounds(),
       caption: readCaptions()[0],
     };
 
     expect(shown).toEqual({
       cell: "1行3列 空き メモ 1 2 3 5",
-      shaken: [getCell(0, 1, 3)],
+      nudged: [getCell(0, 1, 3)],
       sounds: [expect.stringContaining("rejected")],
       caption: "メモは4つまで",
     });
@@ -655,18 +654,18 @@ describe("メモの例でメモを書く入れ方にして、置いた数のマ�
     );
   });
 
-  test("数を押すと、本番と同じく受け付けずにそのマスを揺らし、例の下にメモは空いたマスだけと出すこと", () => {
+  test("数を押すと、本番と同じく受け付けずにそのマスを寄せ、例の下にメモは空いたマスだけと出すこと", () => {
     fireEvent.click(getValue(5));
 
     const shown = {
       cell: readCellLabel(0, 1, 1),
-      shaken: readShaken(),
+      nudged: readNudged(),
       caption: readCaptions()[0],
     };
 
     expect(shown).toEqual({
       cell: "1行1列 14",
-      shaken: [getCell(0, 1, 1)],
+      nudged: [getCell(0, 1, 1)],
       caption: "メモは空いたマスだけ",
     });
   });
@@ -727,7 +726,9 @@ describe("置き方の例で、空きを1つ残して最後の空きのマスを
     fireEvent.click(getValue(12));
 
     const rowSum = readRowSum(0);
-    const clearSoundCount = vi.mocked(playLayeredSound).mock.calls.length;
+    const clearSoundCount = vi
+      .mocked(playSound)
+      .mock.calls.filter(([{ url }]) => url.includes("cleared-")).length;
 
     expect(rowSum).toBe("1行目の合計 34 そろった");
     expect(clearSoundCount).toBe(1);

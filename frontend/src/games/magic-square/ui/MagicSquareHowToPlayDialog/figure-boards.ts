@@ -1,9 +1,5 @@
 import type { HowToPlayExampleArrangement } from "@/components/HowToPlayExamplePanel";
-import {
-  getMagicSquareLineCellIndices,
-  listMagicSquareLines,
-  type MagicSquareBoard,
-} from "@/games/magic-square/puzzle/board";
+import type { MagicSquareBoard } from "@/games/magic-square/puzzle/board";
 import { magicSquareExampleSquares } from "@/games/magic-square/puzzle/example-squares";
 import {
   getMagicSquareSessionCorrectionCount,
@@ -151,32 +147,6 @@ export const goalBoard = {
     cells: [...goalAnswer],
   } satisfies MagicSquareBoard,
 };
-
-export function listMagicSquareReadingOrder(
-  givens: MagicSquareBoard,
-): number[] {
-  const filled = new Set(
-    givens.cells.flatMap((cell, cellIndex) =>
-      cell === null ? [] : [cellIndex],
-    ),
-  );
-  const lines = listMagicSquareLines(givens.size).map((line) =>
-    getMagicSquareLineCellIndices(givens.size, line),
-  );
-  const order: number[] = [];
-  for (;;) {
-    const line = lines.find(
-      (cellIndices) =>
-        cellIndices.filter((cellIndex) => !filled.has(cellIndex)).length === 1,
-    );
-    const next = line?.find((cellIndex) => !filled.has(cellIndex));
-    if (next === undefined) {
-      return order;
-    }
-    filled.add(next);
-    order.push(next);
-  }
-}
 
 const flowRegion: MagicSquareBoardRegion = {
   row: 0,

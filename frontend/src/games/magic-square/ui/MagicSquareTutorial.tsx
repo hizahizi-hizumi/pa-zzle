@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -28,6 +29,7 @@ import {
   magicSquareTutorialPuzzle,
   magicSquareTutorialUndecidedEntryMessage,
 } from "@/games/magic-square/tutorial/tutorial";
+import { animateMagicSquareClear } from "@/games/magic-square/ui/board/clear-animation";
 import {
   MagicSquareBoard,
   type MagicSquareCellAcknowledgement,
@@ -77,8 +79,6 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-function ignoreClearAnimation(): void {}
-
 function holdsFinishedStep(progress: MagicSquareTutorialProgress): boolean {
   const { lastMove } = progress.boardState;
   return (
@@ -125,6 +125,7 @@ export function MagicSquareTutorial({
   const { step } = situation;
   const { boardState } = progress;
   const playing = progress.phase === "playing";
+  const cleared = progress.phase === "solved" || progress.phase === "completed";
   const recallId = recall?.progress === progress ? recall.id : null;
   const holding = holdsFinishedStep(progress) && heldProgress !== progress;
   const heldStep = holding
@@ -344,58 +345,65 @@ export function MagicSquareTutorial({
     return (
       // 進み具合の線と、盤面の上の「合計」がくっついて見えないよう、上に間を空ける。
       <div className="flex h-[100cqh] w-[100cqw] max-w-xl flex-col pt-2 pb-3">
-        <div className="min-h-0 flex-1">
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={scenePlaying}
-            onSceneEnd={onSceneEnd}
+        <BoardClearAnimation
+          active={progress.phase === "solved"}
+          cleared={cleared}
+          onComplete={handleClearAnimationComplete}
+          animate={animateMagicSquareClear}
+        >
+          <div className="min-h-0 flex-1">
+            <TutorialCrossFadeIntroScene
+              scene={scene}
+              playing={scenePlaying}
+              onSceneEnd={onSceneEnd}
+            >
+              {(showsGoal) => {
+                const shown = showsGoal ? goalBoardState : boardState;
+                return (
+                  <MagicSquareBoard
+                    givens={givens}
+                    board={shown.puzzleState}
+                    lineEvaluations={listMagicSquareTutorialLineEvaluations(
+                      situation,
+                      shown,
+                    )}
+                    selectedCellIndex={shown.selectedCellIndex}
+                    interactionDisabled={!solving}
+                    cue={showsGoal || scene !== null ? null : cellCue}
+                    acknowledgement={
+                      showsGoal || scene !== null ? null : acknowledgementCue
+                    }
+                    rejection={showsGoal ? null : rejection}
+                    fadesMatchedSums={!showsGoal && (playing || cleared)}
+                    spotlightLines={
+                      showsGoal || scene !== null ? [] : spotlightLines
+                    }
+                    onSelectCell={(cellIndex) =>
+                      perform({ type: "select", cellIndex })
+                    }
+                  />
+                );
+              }}
+            </TutorialCrossFadeIntroScene>
+          </div>
+          <div
+            data-clear="vanish"
+            inert={cleared}
+            className="group-data-cleared/clear:opacity-0"
           >
-            {(showsGoal) => {
-              const shown = showsGoal ? goalBoardState : boardState;
-              return (
-                <MagicSquareBoard
-                  givens={givens}
-                  board={shown.puzzleState}
-                  lineEvaluations={listMagicSquareTutorialLineEvaluations(
-                    situation,
-                    shown,
-                  )}
-                  selectedCellIndex={shown.selectedCellIndex}
-                  interactionDisabled={!solving}
-                  clearing={!showsGoal && progress.phase === "solved"}
-                  cue={showsGoal || scene !== null ? null : cellCue}
-                  acknowledgement={
-                    showsGoal || scene !== null ? null : acknowledgementCue
-                  }
-                  rejection={showsGoal ? null : rejection}
-                  fadesMatchedSums={!showsGoal && playing}
-                  spotlightLines={
-                    showsGoal || scene !== null ? [] : spotlightLines
-                  }
-                  onSelectCell={(cellIndex) =>
-                    perform({ type: "select", cellIndex })
-                  }
-                  onClearAnimationComplete={
-                    showsGoal
-                      ? ignoreClearAnimation
-                      : handleClearAnimationComplete
-                  }
-                />
-              );
-            }}
-          </TutorialCrossFadeIntroScene>
-        </div>
-        <MagicSquareNumberPad
-          size={givens.size}
-          valueStates={listMagicSquareValueStates(
-            givens,
-            puzzleState,
-            selectedCellIndex,
-          )}
-          canEnterValue={solving && selectedCellIndex !== null}
-          cue={scene === null ? valueCue : null}
-          onEnterValue={(value) => perform({ type: "enter", value })}
-        />
+            <MagicSquareNumberPad
+              size={givens.size}
+              valueStates={listMagicSquareValueStates(
+                givens,
+                puzzleState,
+                selectedCellIndex,
+              )}
+              canEnterValue={(solving || cleared) && selectedCellIndex !== null}
+              cue={scene === null ? valueCue : null}
+              onEnterValue={(value) => perform({ type: "enter", value })}
+            />
+          </div>
+        </BoardClearAnimation>
       </div>
     );
   }
@@ -417,6 +425,7 @@ export function MagicSquareTutorial({
       progressStepCount={MAGIC_SQUARE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

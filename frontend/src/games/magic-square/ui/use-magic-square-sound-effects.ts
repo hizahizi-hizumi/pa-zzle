@@ -1,18 +1,12 @@
-import clearedColumnSoundUrl from "@/games/magic-square/assets/sounds/cleared-column.flac";
-import clearedDiagonalSoundUrl from "@/games/magic-square/assets/sounds/cleared-diagonal.flac";
 import clearedFinishSoundUrl from "@/games/magic-square/assets/sounds/cleared-finish.flac";
-import clearedRowSoundUrl from "@/games/magic-square/assets/sounds/cleared-row.flac";
 import memoErasedSoundUrl from "@/games/magic-square/assets/sounds/memo-erased.flac";
 import memoWrittenSoundUrl from "@/games/magic-square/assets/sounds/memo-written.flac";
 import placedSoundUrl from "@/games/magic-square/assets/sounds/placed.flac";
 import rejectedSoundUrl from "@/games/magic-square/assets/sounds/rejected.flac";
 import removedSoundUrl from "@/games/magic-square/assets/sounds/removed.flac";
 import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
-import {
-  MAGIC_SQUARE_CLEAR_FINISH_DELAY_MS,
-  MAGIC_SQUARE_CLEAR_STAGE_INTERVAL_MS,
-} from "@/games/magic-square/ui/board/clear-animation";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -20,11 +14,9 @@ import {
 } from "@/games/play-sound-effects";
 import {
   defineSoundEffect,
-  playLayeredSound,
   playSound,
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
-  type SoundLayer,
 } from "@/lib/audio/sound-effects";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -38,25 +30,7 @@ const memoWrittenSound = defineSoundEffect(memoWrittenSoundUrl);
 
 const memoErasedSound = defineSoundEffect(memoErasedSoundUrl);
 
-const clearedStageSounds = [
-  clearedRowSoundUrl,
-  clearedColumnSoundUrl,
-  clearedDiagonalSoundUrl,
-].map(defineSoundEffect);
-
 const clearedFinishSound = defineSoundEffect(clearedFinishSoundUrl);
-
-const clearedSoundLayers: readonly SoundLayer[] = [
-  ...clearedStageSounds.map(
-    function createStageLayer(sound, stage): SoundLayer {
-      return {
-        sound,
-        offsetMs: stage * MAGIC_SQUARE_CLEAR_STAGE_INTERVAL_MS,
-      };
-    },
-  ),
-  { sound: clearedFinishSound, offsetMs: MAGIC_SQUARE_CLEAR_FINISH_DELAY_MS },
-];
 
 const magicSquareSounds: readonly SoundEffect[] = [
   placedSound,
@@ -64,7 +38,6 @@ const magicSquareSounds: readonly SoundEffect[] = [
   rejectedSound,
   memoWrittenSound,
   memoErasedSound,
-  ...clearedStageSounds,
   clearedFinishSound,
 ];
 
@@ -90,23 +63,22 @@ function playOperationSound(operation: MagicSquareOperation) {
   }
 }
 
-function playClearSound() {
-  playLayeredSound(clearedSoundLayers);
-}
-
-function playReducedMotionClearSound() {
-  playSound(clearedFinishSound);
-}
-
 export function useMagicSquareSoundEffects(
   operation: MagicSquareOperation | null,
   progress: GameProgress,
 ) {
   usePrepareSoundEffects(magicSquareSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, playClearSound, { playReducedMotionClearSound });
+  useClearSound(
+    progress,
+    function playClearSound() {
+      playSound(clearedFinishSound, { delayMs: CLEAR_LEAD_MS });
+    },
+    {
+      // 動きを減らす設定では、はじめから最後の姿を見せるので、待たずに鳴らす。
+      playReducedMotionClearSound() {
+        playSound(clearedFinishSound);
+      },
+    },
+  );
 }
-
-export const _private = {
-  clearedSoundLayers,
-};

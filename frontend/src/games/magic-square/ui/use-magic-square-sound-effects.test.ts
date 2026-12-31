@@ -1,23 +1,49 @@
-import { _private } from "@/games/magic-square/ui/use-magic-square-sound-effects";
+import { renderHook } from "@testing-library/react";
 
-const { clearedSoundLayers } = _private;
+import type { MagicSquareOperation } from "@/games/magic-square/play/use-magic-square-play";
+import { useMagicSquareSoundEffects } from "@/games/magic-square/ui/use-magic-square-sound-effects";
+import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 function readSoundName(url: string): string {
   return url.split("/").at(-1) ?? "";
 }
 
-describe("clearedSoundLayers", () => {
-  test("クリアの演出の行・縦の列・斜めの段が始まる時刻に段の音を、仕上げが始まる時刻に仕上げの音を鳴らすこと", () => {
-    const layers = clearedSoundLayers.map(({ sound, offsetMs }) => [
-      readSoundName(sound.url),
-      offsetMs,
-    ]);
+describe("useMagicSquareSoundEffects", () => {
+  const operation: MagicSquareOperation = {
+    id: 1,
+    type: "placed",
+    cellIndex: 5,
+    value: 3,
+  };
+  let rerender: (progress: GameProgress) => void;
 
-    expect(layers).toEqual([
-      ["cleared-row.flac", 0],
-      ["cleared-column.flac", 300],
-      ["cleared-diagonal.flac", 600],
-      ["cleared-finish.flac", 1000],
-    ]);
+  beforeEach(() => {
+    vi.mocked(playSound).mockClear();
+    ({ rerender } = renderHook(
+      (progress: GameProgress) =>
+        useMagicSquareSoundEffects(operation, progress),
+      { initialProps: "playing" as GameProgress },
+    ));
+  });
+
+  test("完成したら、盤が変わり始めるのに合わせて、結びの音を1回鳴らすこと", () => {
+    rerender("clearing");
+
+    const sounds = vi
+      .mocked(playSound)
+      .mock.calls.map(([{ url }, options]) => [
+        readSoundName(url),
+        options?.delayMs,
+      ]);
+
+    expect(sounds).toEqual([["cleared-finish.flac", CLEAR_LEAD_MS]]);
   });
 });

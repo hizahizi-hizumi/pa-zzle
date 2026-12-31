@@ -1,28 +1,33 @@
 import { act, cleanup, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
+import type { BoardClearAnimation } from "@/components/BoardClearAnimation";
 import {
   enterMagicSquareSessionValue,
   selectMagicSquareSessionCell,
 } from "@/games/magic-square/session/session";
-import type { MagicSquareBoard } from "@/games/magic-square/ui/board/MagicSquareBoard";
 import { ExampleBoard } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/ExampleBoard";
 import { createMagicSquareExampleSession } from "@/games/magic-square/ui/MagicSquareHowToPlayDialog/example-board";
 
-type MagicSquareBoardProps = ComponentProps<typeof MagicSquareBoard>;
+type ClearAnimationProps = ComponentProps<typeof BoardClearAnimation>;
 
-const boardProps = vi.hoisted(() => ({ calls: [] as MagicSquareBoardProps[] }));
+const animationProps = vi.hoisted(() => ({
+  calls: [] as ClearAnimationProps[],
+}));
 
-vi.mock("@/games/magic-square/ui/board/MagicSquareBoard", () => ({
-  MagicSquareBoard: (props: MagicSquareBoardProps) => {
-    boardProps.calls.push(props);
-    return null;
+vi.mock("@/components/BoardClearAnimation", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/components/BoardClearAnimation")
+  >()),
+  BoardClearAnimation: (props: ClearAnimationProps) => {
+    animationProps.calls.push(props);
+    return props.children;
   },
 }));
 
 afterEach(() => {
   cleanup();
-  boardProps.calls = [];
+  animationProps.calls = [];
 });
 
 const wholeBoard = { row: 0, column: 0, rowCount: 4, columnCount: 4 };
@@ -37,7 +42,7 @@ const unsolved = selectMagicSquareSessionCell(
 const solved = enterMagicSquareSessionValue(unsolved, 12, 0);
 
 function readClearing(): boolean | undefined {
-  return boardProps.calls.at(-1)?.clearing;
+  return animationProps.calls.at(-1)?.active;
 }
 
 describe("ExampleBoard", () => {
@@ -64,7 +69,7 @@ describe("ExampleBoard", () => {
       );
       const clearingAtFirst = readClearing();
 
-      act(() => boardProps.calls.at(-1)?.onClearAnimationComplete());
+      act(() => animationProps.calls.at(-1)?.onComplete());
       rerender(
         <ExampleBoard
           session={{ ...solved }}
@@ -84,7 +89,7 @@ describe("ExampleBoard", () => {
           selectedCellIndex={null}
         />,
       );
-      const first = boardProps.calls.at(-1)?.onClearAnimationComplete;
+      const first = animationProps.calls.at(-1)?.onComplete;
 
       rerender(
         <ExampleBoard
@@ -94,7 +99,7 @@ describe("ExampleBoard", () => {
         />,
       );
 
-      expect(boardProps.calls.at(-1)?.onClearAnimationComplete).toBe(first);
+      expect(animationProps.calls.at(-1)?.onComplete).toBe(first);
     });
   });
 });

@@ -13,7 +13,11 @@ function listInnerBoundaries(count: number): number[] {
 /** 1つの SVG にまとめて引くと、マスの幅に端数があるとき、画素にそろえて塗られるマスの面と線がずれる。 */
 export function RuleLines({ rowCount, columnCount }: RuleLinesProps) {
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0">
+    <span
+      aria-hidden="true"
+      data-clear="vanish"
+      className="pointer-events-none absolute inset-0 group-data-cleared/clear:opacity-0"
+    >
       {listInnerBoundaries(columnCount).map((column) => (
         <span
           key={`column-${column}`}
