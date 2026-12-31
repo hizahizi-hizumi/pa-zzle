@@ -1,7 +1,7 @@
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 /** 駒が止まるとちょうど中に収まる輪。 */
-export const iceFloorMazeGoalRing = { radius: 0.4, width: 0.05 } as const;
+const iceFloorMazeGoalRing = { radius: 0.4, width: 0.05 } as const;
 
 const GOAL_DOT_RADIUS = 0.1;
 

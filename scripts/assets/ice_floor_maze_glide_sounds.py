@@ -25,10 +25,7 @@ class Glide:
 
 
 # 滑り出しの音（−25dBFS）より小さくする。
-GLIDES = (
-    Glide(name="glided-short", duration_seconds=0.17, peak_dbfs=-31.0, seed=7091),
-    Glide(name="glided-long", duration_seconds=0.30, peak_dbfs=-30.0, seed=7092),
-)
+GLIDES = (Glide(name="glided-long", duration_seconds=0.30, peak_dbfs=-30.0, seed=7092),)
 
 # 石の重みを模すため、擦れに低い転がりを足す。
 HISS_BAND_HZ = (3000.0, 8000.0)

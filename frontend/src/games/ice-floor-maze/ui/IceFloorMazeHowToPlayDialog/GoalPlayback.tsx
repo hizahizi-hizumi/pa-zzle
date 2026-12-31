@@ -25,6 +25,10 @@ import {
 } from "@/games/ice-floor-maze/puzzle/state";
 import { getIceFloorMazeBoardViewBox } from "@/games/ice-floor-maze/ui/board/board-geometry";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
+import {
+  getIceFloorMazeClearScopeProps,
+  iceFloorMazeClearScopeClassName,
+} from "@/games/ice-floor-maze/ui/board/play-ice-floor-maze-clear";
 import { getIceFloorMazeSlideDurationMs } from "@/games/ice-floor-maze/ui/board/slide-timing";
 import { goalFigure } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-boards";
 import {
@@ -32,6 +36,7 @@ import {
   iceFloorMazeGoalCellMaxClassName,
 } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog/figure-size";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 const GOAL_START_HOLD_MS = 1400;
 
@@ -162,7 +167,8 @@ export function GoalPlayback() {
             style={{ padding: GOAL_SURFACE_PADDING_PX }}
           >
             <div
-              className="flex flex-col"
+              {...getIceFloorMazeClearScopeProps(step === finalStep)}
+              className={cn("flex flex-col", iceFloorMazeClearScopeClassName)}
               style={getIceFloorMazeFigureSizeStyle(board)}
             >
               <IceFloorMazeBoard

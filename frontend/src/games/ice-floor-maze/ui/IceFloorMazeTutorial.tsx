@@ -38,6 +38,10 @@ import {
 } from "@/games/ice-floor-maze/tutorial/tutorial";
 import type { IceFloorMazeCellCue } from "@/games/ice-floor-maze/ui/board/cell-cue";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
+import {
+  getIceFloorMazeClearScopeProps,
+  iceFloorMazeClearScopeClassName,
+} from "@/games/ice-floor-maze/ui/board/play-ice-floor-maze-clear";
 import { getIceFloorMazeSlideDurationMs } from "@/games/ice-floor-maze/ui/board/slide-timing";
 import { IceFloorMazeHowToPlayDialog } from "@/games/ice-floor-maze/ui/IceFloorMazeHowToPlayDialog";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
@@ -56,6 +60,7 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 import { prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type IceFloorMazeTutorialProps = {
   open: boolean;
@@ -347,21 +352,32 @@ export function IceFloorMazeTutorial({
             {(showsGoal) => {
               const { puzzleState } = showsGoal ? goalBoardState : boardState;
               return (
-                <IceFloorMazeBoard
-                  board={board}
-                  cells={puzzleState.cells}
-                  blocks={puzzleState.blocks}
-                  goal={goal}
-                  position={puzzleState.position}
-                  lastSlide={showsGoal ? null : lastSlide}
-                  blockedInput={showsGoal ? null : blockedInput}
-                  clearing={!showsGoal && progress.phase === "solved"}
-                  cue={solving ? cue : null}
-                  spotlitCells={solving ? spotlitCells : []}
-                  // 手を引く間の入力抑止は時刻で管理するため、盤面の滑り完了通知を使わない。
-                  onSlideAnimationActivityChange={ignoreSlideAnimationActivity}
-                  onClearAnimationComplete={handleClearAnimationComplete}
-                />
+                <div
+                  {...getIceFloorMazeClearScopeProps(
+                    showsGoal ||
+                      progress.phase === "solved" ||
+                      progress.phase === "completed",
+                  )}
+                  className={cn("size-full", iceFloorMazeClearScopeClassName)}
+                >
+                  <IceFloorMazeBoard
+                    board={board}
+                    cells={puzzleState.cells}
+                    blocks={puzzleState.blocks}
+                    goal={goal}
+                    position={puzzleState.position}
+                    lastSlide={showsGoal ? null : lastSlide}
+                    blockedInput={showsGoal ? null : blockedInput}
+                    clearing={!showsGoal && progress.phase === "solved"}
+                    cue={solving ? cue : null}
+                    spotlitCells={solving ? spotlitCells : []}
+                    // 手を引く間の入力抑止は時刻で管理するため、盤面の滑り完了通知を使わない。
+                    onSlideAnimationActivityChange={
+                      ignoreSlideAnimationActivity
+                    }
+                    onClearAnimationComplete={handleClearAnimationComplete}
+                  />
+                </div>
               );
             }}
           </TutorialCrossFadeIntroScene>
@@ -388,6 +404,7 @@ export function IceFloorMazeTutorial({
       progressStepCount={ICE_FLOOR_MAZE_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
+      onSkipClear={handleClearAnimationComplete}
       onIntroEnd={handleIntroEnd}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (

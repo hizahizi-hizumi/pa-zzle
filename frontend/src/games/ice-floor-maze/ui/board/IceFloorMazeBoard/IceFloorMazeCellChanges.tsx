@@ -6,46 +6,27 @@ import {
   type IceFloorMazeBoard,
 } from "@/games/ice-floor-maze/puzzle/board";
 import { iceFloorMazeDirectionVectors } from "@/games/ice-floor-maze/ui/board/board-geometry";
-import {
-  iceFloorMazeBrittleHalfTiltSigns,
-  iceFloorMazeThinIceShardDirections,
-} from "@/games/ice-floor-maze/ui/board/cell-shapes";
-import {
-  IceFloorMazeCellClipPaths,
-  useIceFloorMazeCellClipIds,
-} from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths";
 import { IceFloorMazeCellFace } from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellFace";
 import {
-  getIceFloorMazeCrackDelayMs,
   getIceFloorMazeSlideDurationMs,
-  getIceFloorMazeSnowPushDelayMs,
+  ICE_FLOOR_MAZE_SLIDE_EASING,
 } from "@/games/ice-floor-maze/ui/board/slide-timing";
-import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type IceFloorMazeCellChangesProps = {
   board: IceFloorMazeBoard;
   slide: IceFloorMazeLastSlide;
 };
 
-const CRUMBLE_DURATION_MS = 300;
-const SHATTER_DURATION_MS = 280;
-const RIPPLE_DURATION_MS = 420;
-const RIPPLE_DELAY_MS = 120;
-const RIPPLE_RADIUS = 0.16;
-const RIPPLE_WIDTH = 0.06;
-const SNOW_PUSH_DURATION_MS = 180;
-
 /**
- * 直前の滑りで崩れたもろい岩・割れた薄い氷・押し出した雪の、変わる前の姿を盤面の上に重ね、崩れる・割れる・押し出される動きで消す。
- * 下の地形には変わった後の姿（氷・水面）が描いてある。
+ * 直前の滑りで崩れたもろい岩・割れた薄い氷・押し出した雪の、変わる前の姿を盤面の上に重ね、駒が止まったときに消す。
+ * 下の地形には変わった後の姿（氷・水面・雪山）が描いてある。
  */
 export function IceFloorMazeCellChanges({
   board,
   slide,
 }: IceFloorMazeCellChangesProps) {
   const layerRef = useRef<SVGGElement>(null);
-  const clipIds = useIceFloorMazeCellClipIds();
   const { crumbledRock, crackedIce, pushedSnow } = slide;
 
   useLayoutEffect(() => {
@@ -64,14 +45,13 @@ export function IceFloorMazeCellChanges({
 
   return (
     <g ref={layerRef}>
-      <IceFloorMazeCellClipPaths ids={clipIds} />
       {crumbledRock === null ? null : (
         <g
           data-crumbling-rock={crumbledRock}
           opacity={0}
           transform={formatCellTransform(board, crumbledRock)}
         >
-          <IceFloorMazeCellFace kind="brittle-rock" clipIds={clipIds} />
+          <IceFloorMazeCellFace kind="brittle-rock" />
         </g>
       )}
       {crackedIce.map((cellIndex) => (
@@ -81,21 +61,7 @@ export function IceFloorMazeCellChanges({
           opacity={0}
           transform={formatCellTransform(board, cellIndex)}
         >
-          <circle
-            data-ripple=""
-            cx={0.5}
-            cy={0.5}
-            r={RIPPLE_RADIUS}
-            fill="none"
-            strokeWidth={RIPPLE_WIDTH}
-            stroke={iceFloorMazeTone.waterRipple}
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          />
-          <IceFloorMazeCellFace
-            kind="thin-ice"
-            clipIds={clipIds}
-            cellIndex={cellIndex}
-          />
+          <IceFloorMazeCellFace kind="thin-ice" cellIndex={cellIndex} />
         </g>
       ))}
       {pushedSnow ? (
@@ -104,11 +70,8 @@ export function IceFloorMazeCellChanges({
           opacity={0}
           transform={formatCellTransform(board, pushedSnow.from)}
         >
-          <g
-            data-snow-body=""
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          >
-            <IceFloorMazeCellFace kind="snow" clipIds={clipIds} />
+          <g data-snow-body="">
+            <IceFloorMazeCellFace kind="snow" />
           </g>
         </g>
       ) : null}
@@ -128,143 +91,35 @@ function animateCellChanges(
   layer: SVGGElement,
   slide: IceFloorMazeLastSlide,
 ): Animation[] {
-  const animations: (Animation | undefined)[] = [];
-  const crumbling = layer.querySelector<SVGGElement>("[data-crumbling-rock]");
-  // もろい岩は、割れ目で2つに分かれてぶつかった向きへ傾きながら沈む。
-  if (crumbling) {
-    const delay = getIceFloorMazeSlideDurationMs(slide.path.length);
-    const push = iceFloorMazeDirectionVectors[slide.direction];
-    animations.push(keepVisible(crumbling, delay + CRUMBLE_DURATION_MS));
-    for (const half of crumbling.querySelectorAll<SVGGElement>(
-      "[data-brittle-half]",
-    )) {
-      const side =
-        iceFloorMazeBrittleHalfTiltSigns[Number(half.dataset.brittleHalf)] ?? 1;
-      animations.push(
-        half.animate?.(
-          [
-            {
-              transform: "translate(0px, 0px) rotate(0deg) scale(1)",
-              opacity: 1,
-            },
-            {
-              transform: `translate(${side * 0.05}px, 0px) rotate(${side * 4}deg) scale(1)`,
-              opacity: 1,
-              offset: 0.3,
-            },
-            {
-              transform: `translate(${side * 0.12 + push.x * 0.12}px, ${0.1 + push.y * 0.12}px) rotate(${side * 16}deg) scale(0.5)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: CRUMBLE_DURATION_MS,
-            delay,
-            easing: MOTION_EASING.exit,
-            fill: "both",
-          },
-        ),
-      );
-    }
-  }
-
-  // 薄い氷は、ひびの線で3つに割れて沈み、水面に波紋が広がる。
-  for (const cracking of layer.querySelectorAll<SVGGElement>(
-    "[data-cracking-ice]",
-  )) {
-    const delay = getIceFloorMazeCrackDelayMs(
-      slide,
-      Number(cracking.dataset.crackingIce),
-    );
-    animations.push(
-      keepVisible(cracking, delay + RIPPLE_DELAY_MS + RIPPLE_DURATION_MS),
-    );
-    for (const shard of cracking.querySelectorAll<SVGGElement>(
-      "[data-thin-ice-shard]",
-    )) {
-      const away =
-        iceFloorMazeThinIceShardDirections[
-          Number(shard.dataset.thinIceShard)
-        ] ?? iceFloorMazeThinIceShardDirections[0];
-      animations.push(
-        shard.animate?.(
-          [
-            { transform: "translate(0px, 0px) scale(1)", opacity: 1 },
-            {
-              transform: `translate(${away.x * 0.03}px, ${away.y * 0.03}px) scale(0.96)`,
-              opacity: 1,
-              offset: 0.25,
-            },
-            {
-              transform: `translate(${away.x * 0.06}px, ${away.y * 0.06}px) scale(0.55)`,
-              opacity: 0,
-            },
-          ],
-          {
-            duration: SHATTER_DURATION_MS,
-            delay,
-            easing: MOTION_EASING.exit,
-            fill: "both",
-          },
-        ),
-      );
-    }
-    animations.push(
-      cracking.querySelector<SVGCircleElement>("[data-ripple]")?.animate?.(
-        [
-          { transform: "scale(1)", opacity: 0.9 },
-          { transform: "scale(2.6)", opacity: 0 },
-        ],
-        {
-          duration: RIPPLE_DURATION_MS,
-          delay: delay + RIPPLE_DELAY_MS,
-          easing: MOTION_EASING.enter,
-          fill: "both",
-        },
+  const stopMs = getIceFloorMazeSlideDurationMs(slide.path.length);
+  const push = iceFloorMazeDirectionVectors[slide.direction];
+  return [
+    ...Array.from(
+      layer.querySelectorAll(
+        "[data-crumbling-rock], [data-cracking-ice], [data-pushed-snow]",
       ),
-    );
-  }
-
-  const pushedSnow = layer.querySelector<SVGGElement>("[data-pushed-snow]");
-  if (pushedSnow) {
-    const delay = getIceFloorMazeSnowPushDelayMs(slide);
-    const push = iceFloorMazeDirectionVectors[slide.direction];
-    // 押す向きには縮め、横にはわずかに広げて、押し寄せられた雪に見せる。
-    const squeezeX = push.x === 0 ? 1.05 : 0.6;
-    const squeezeY = push.y === 0 ? 1.05 : 0.6;
-    animations.push(
-      keepVisible(pushedSnow, delay + SNOW_PUSH_DURATION_MS),
-      pushedSnow.querySelector<SVGGElement>("[data-snow-body]")?.animate?.(
-        [
-          { transform: "translate(0px, 0px) scale(1, 1)", opacity: 1 },
-          {
-            transform: `translate(${push.x * 0.7}px, ${push.y * 0.7}px) scale(${squeezeX}, ${squeezeY})`,
-            opacity: 0.9,
-            offset: 0.7,
-          },
-          {
-            transform: `translate(${push.x * 0.9}px, ${push.y * 0.9}px) scale(0.5, 0.5)`,
-            opacity: 0,
-          },
-        ],
+      (element) => showFor(element, stopMs),
+    ),
+    // 駒と同じ動きの最後の1マスだけで押し、駒の前から離さない。
+    layer.querySelector("[data-snow-body]")?.animate?.(
+      [
+        { transform: "translate(0px, 0px)" },
         {
-          duration: SNOW_PUSH_DURATION_MS,
-          delay,
-          easing: MOTION_EASING.standard,
-          fill: "both",
+          transform: "translate(0px, 0px)",
+          offset: 1 - 1 / slide.path.length,
         },
-      ),
-    );
-  }
-
-  return animations.filter((animation) => animation !== undefined);
+        { transform: `translate(${push.x}px, ${push.y}px)` },
+      ],
+      {
+        duration: stopMs,
+        easing: ICE_FLOOR_MAZE_SLIDE_EASING,
+        fill: "forwards",
+      },
+    ),
+  ].filter((animation) => animation !== undefined);
 }
 
-function keepVisible(
-  element: SVGGElement,
-  durationMs: number,
-): Animation | undefined {
-  return element.animate?.([{ opacity: 1 }, { opacity: 1 }], {
-    duration: durationMs,
-  });
+/** ふだんは見せない重ねた姿を、`durationMs` の間だけ見せる。 */
+function showFor(element: Element, durationMs: number): Animation | undefined {
+  return element.animate?.([{ opacity: 1 }, { opacity: 1 }], durationMs);
 }

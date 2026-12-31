@@ -107,12 +107,6 @@ describe("IceFloorMazeBoard", () => {
       to: 2,
       path: [1, 2],
     };
-    const stopsWithoutImpact = [
-      ["床に入って止まった", { stoppedOnFloor: true }],
-      ["雪を押し出した", { pushedSnow: { from: 2, to: 3 } }],
-      ["滑る氷の塊を押した", { movedBlock: { from: 2, to: 3 } }],
-      ["ゴールで止まった", { isClearingMove: true }],
-    ] as const;
 
     let onSlideAnimationActivityChange: Mock<(active: boolean) => void>;
     let onClearAnimationComplete: Mock<() => void>;
@@ -139,113 +133,39 @@ describe("IceFloorMazeBoard", () => {
       );
     }
 
-    describe("岩にぶつかって止まった滑りの場合", () => {
-      beforeEach(() => {
-        render(createRockBoard(rockSlide));
-      });
-
-      test("ぶつかった面に当たりの光と氷のかけらを置くこと", () => {
-        const boardImage = screen.getByRole("img", { name: "盤面" });
-
-        const drawn = {
-          chips: boardImage.querySelectorAll("[data-impact-spray] [data-chip]"),
-          flash: boardImage.querySelectorAll(
-            "[data-impact-spray] [data-impact-flash]",
-          ),
-        };
-
-        expect(drawn.chips.length).toBeGreaterThan(0);
-        expect(drawn.flash).toHaveLength(1);
-      });
-    });
-
-    describe("動かせる環境の場合", () => {
-      const slideMs = getIceFloorMazeSlideDurationMs(rockSlide.path.length);
-      let animate: Mock;
-
-      function listAnimationTimings(selector: string) {
-        return animate.mock.contexts.flatMap((element, call) => {
-          const options = animate.mock.calls[call]?.[1] as
-            | KeyframeAnimationOptions
-            | undefined;
-          return (element as Element).matches(selector)
-            ? [{ delay: options?.delay, duration: options?.duration }]
-            : [];
-        });
-      }
+    describe("ゴールで止まって完成した場合", () => {
+      const animations: { currentTime: number | null }[] = [];
 
       beforeEach(() => {
-        vi.stubGlobal(
-          "matchMedia",
-          vi.fn(() => ({ matches: false }) as MediaQueryList),
-        );
-        animate = vi.fn(
-          () =>
-            ({
-              finished: new Promise<void>(() => {}),
-              cancel: vi.fn(),
-            }) as unknown as Animation,
-        );
+        animations.length = 0;
         Object.defineProperty(Element.prototype, "animate", {
           configurable: true,
-          value: animate,
+          value: vi.fn(function animate(this: Element) {
+            const animation = {
+              currentTime: null,
+              finished: new Promise<void>(() => {}),
+              cancel: vi.fn(),
+            };
+            if (this.matches("[data-cleared-away]")) {
+              animations.push(animation);
+            }
+            return animation;
+          }),
         });
+        render(
+          <div data-clear-scope="">
+            {createRockBoard({ ...rockSlide, isClearingMove: true }, true)}
+          </div>,
+        );
       });
 
-      afterEach(() => {
-        vi.unstubAllGlobals();
-      });
+      test("駒が止まった時刻から、途中の物を同時に消すこと", () => {
+        const slideMs = getIceFloorMazeSlideDurationMs(rockSlide.path.length);
 
-      describe("岩にぶつかって止まった滑りの場合", () => {
-        beforeEach(() => {
-          render(createRockBoard(rockSlide));
-        });
-
-        test("止まった時刻に当たりの光と氷のかけらを動かすこと", () => {
-          const delays = [
-            ...listAnimationTimings("[data-impact-flash]"),
-            ...listAnimationTimings("[data-chip]"),
-          ].map(({ delay }) => delay);
-
-          expect(delays.length).toBeGreaterThan(1);
-          expect(new Set(delays)).toEqual(new Set([slideMs]));
-        });
-      });
-
-      describe("ゴールで止まって完成した場合", () => {
-        beforeEach(() => {
-          render(createRockBoard({ ...rockSlide, isClearingMove: true }, true));
-        });
-
-        test("止まった時刻から、氷に光を広げ、輪を1つずつ遅らせて広げること", () => {
-          const delays = {
-            light: listAnimationTimings("[data-ice-light]").map(
-              ({ delay }) => delay,
-            ),
-            rings: listAnimationTimings("[data-clear-ring]").map(
-              ({ delay }) => delay,
-            ),
-          };
-
-          expect(delays).toEqual({
-            light: [slideMs],
-            rings: [slideMs, slideMs + 80, slideMs + 160],
-          });
-        });
-      });
-    });
-
-    describe.each(stopsWithoutImpact)("%s滑りの場合", (_, change) => {
-      beforeEach(() => {
-        render(createRockBoard({ ...rockSlide, ...change }));
-      });
-
-      test("氷のかけらを置かないこと", () => {
-        const boardImage = screen.getByRole("img", { name: "盤面" });
-
-        const spray = boardImage.querySelector("[data-impact-spray]");
-
-        expect(spray).toBeNull();
+        expect(animations.length).toBeGreaterThan(1);
+        expect(
+          new Set(animations.map(({ currentTime }) => currentTime)),
+        ).toEqual(new Set([-slideMs]));
       });
     });
   });
@@ -503,14 +423,12 @@ describe("IceFloorMazeBoard", () => {
       );
     }
 
-    function listAnimatedWithin(selector: string) {
+    /** 変わる前の姿を見せておく時間。 */
+    function listShownMs(selector: string) {
       return animate.mock.contexts.flatMap((element, call) => {
-        const container = (element as Element).closest(selector);
-        const options = animate.mock.calls[call]?.[1] as
-          | KeyframeAnimationOptions
-          | undefined;
-        return container && element !== container
-          ? [{ element: element as Element, container, delay: options?.delay }]
+        const [, durationMs] = animate.mock.calls[call]!;
+        return (element as Element).matches(selector)
+          ? [Number(durationMs)]
           : [];
       });
     }
@@ -538,20 +456,10 @@ describe("IceFloorMazeBoard", () => {
         renderSlide(crackingSlide, false);
       });
 
-      test("割れた薄い氷の破片を、駒が離れる順に遅らせて割ること", () => {
-        const shards = listAnimatedWithin("[data-cracking-ice]").filter(
-          ({ element }) => element.hasAttribute("data-thin-ice-shard"),
-        );
+      test("割れる前の薄い氷を、駒が止まった時刻に一度に消すこと", () => {
+        const shownMs = listShownMs("[data-cracking-ice]");
 
-        const delayByCell = Object.fromEntries(
-          shards.map(({ container, delay }) => [
-            container.getAttribute("data-cracking-ice"),
-            delay,
-          ]),
-        );
-
-        expect(shards).toHaveLength(6);
-        expect(delayByCell["4"]).toBeLessThan(delayByCell["5"] as number);
+        expect(shownMs.map(Math.round)).toEqual([300, 300]);
       });
     });
 
@@ -560,12 +468,10 @@ describe("IceFloorMazeBoard", () => {
         renderSlide(crumblingSlide, false);
       });
 
-      test("崩れたもろい岩の左右の塊を、駒が止まった時刻に崩すこと", () => {
-        const halves = listAnimatedWithin("[data-crumbling-rock]").filter(
-          ({ element }) => element.hasAttribute("data-brittle-half"),
-        );
+      test("崩れる前のもろい岩を、駒が止まった時刻に消すこと", () => {
+        const [shownMs] = listShownMs("[data-crumbling-rock]");
 
-        expect(halves.map(({ delay }) => delay)).toEqual([109, 109]);
+        expect(shownMs).toBeCloseTo(260);
       });
     });
 
@@ -574,8 +480,8 @@ describe("IceFloorMazeBoard", () => {
         renderSlide(crackingSlide, true);
       });
 
-      test("崩れる・割れる動きを再生しないこと", () => {
-        const changes = listAnimatedWithin("[data-cracking-ice]");
+      test("変わる前の姿を見せないこと", () => {
+        const changes = listShownMs("[data-cracking-ice]");
 
         expect(changes).toHaveLength(0);
       });
@@ -617,19 +523,17 @@ describe("IceFloorMazeBoard", () => {
       renderBoard = (blocked) => rerender(element(blocked));
     });
 
-    test("押されたもろい岩を揺らし、崩さないこと", () => {
+    test("駒だけを押した向きへ寄せて戻し、もろい岩を崩さないこと", () => {
       renderBoard(pushedInput);
 
-      const shaken = animate.mock.contexts.map((element) =>
-        (element as Element)
-          .closest("[data-brittle-rock-cell]")
-          ?.getAttribute("data-brittle-rock-cell"),
+      const nudgedInPiece = animate.mock.contexts.map(
+        (element) => (element as Element).closest("[data-piece-cell]") !== null,
       );
       const brittleRocks = screen
         .getByRole("img", { name: "盤面" })
         .querySelectorAll("[data-brittle-rock-cell]");
 
-      expect(shaken).toContain("1");
+      expect(nudgedInPiece).toEqual([true]);
       expect(brittleRocks).toHaveLength(1);
     });
   });
@@ -749,19 +653,15 @@ describe("IceFloorMazeBoard", () => {
       );
     }
 
-    function listAnimationTimings(selector: string) {
+    /** 動かす前の姿を保つ割合と、動き全体の長さ。 */
+    function listMoves(selector: string) {
       return animate.mock.contexts.flatMap((element, call) => {
-        const options = animate.mock.calls[call]?.[1] as
-          | KeyframeAnimationOptions
-          | undefined;
+        const [keyframes, { duration }] = animate.mock.calls[call] as [
+          Keyframe[],
+          KeyframeAnimationOptions,
+        ];
         return (element as Element).matches(selector)
-          ? [
-              {
-                delay: options?.delay,
-                duration: options?.duration,
-                fill: options?.fill,
-              },
-            ]
+          ? [{ heldRatio: keyframes[1]?.offset, duration }]
           : [];
       });
     }
@@ -789,18 +689,12 @@ describe("IceFloorMazeBoard", () => {
         renderSlide(snowSlide, false);
       });
 
-      test("駒が雪のマスに入り始める時刻に押し出した雪を動かし、少し後に先のマスの雪山を盛り上げること", () => {
-        const pushedSnow = listAnimationTimings("[data-snow-body]");
-        const risingMound = listAnimationTimings(
-          '[data-snow-mound-cell="7"] > [data-cell-body]',
-        );
+      test("駒が雪のマスに入り始めてから駒と一緒に雪を押し、止まった時刻に先のマスの雪山を見せること", () => {
+        const pushedSnow = listMoves("[data-snow-body]");
+        const hiddenMound = listMoves('[data-snow-mound-cell="7"]');
 
-        expect(pushedSnow).toEqual([
-          { delay: 54.5, duration: 180, fill: "both" },
-        ]);
-        expect(risingMound).toEqual([
-          { delay: 144.5, duration: 240, fill: "backwards" },
-        ]);
+        expect(pushedSnow).toEqual([{ heldRatio: 0.5, duration: 260 }]);
+        expect(hiddenMound).toEqual([{ heldRatio: undefined, duration: 260 }]);
       });
     });
 
@@ -809,20 +703,12 @@ describe("IceFloorMazeBoard", () => {
         renderSlide(blockSlide, false);
       });
 
-      test("駒が触れた時刻から駒と同じ速さで塊を滑らせ、止まった時刻に塊をつぶすこと", () => {
-        const sliding = listAnimationTimings(
+      test("駒が触れてから駒と一緒に塊を滑らせること", () => {
+        const sliding = listMoves(
           '[data-sliding-block-cell="3"] [data-block-shift]',
         );
-        const squashing = listAnimationTimings(
-          '[data-sliding-block-cell="3"] [data-cell-body]',
-        );
 
-        expect(sliding).toEqual([
-          { delay: 54.5, duration: 54.5, fill: "backwards" },
-        ]);
-        expect(squashing).toEqual([
-          { delay: 109, duration: 180, fill: undefined },
-        ]);
+        expect(sliding).toEqual([{ heldRatio: 0.5, duration: 260 }]);
       });
     });
 
@@ -832,7 +718,7 @@ describe("IceFloorMazeBoard", () => {
       });
 
       test("塊を動かさないこと", () => {
-        const sliding = listAnimationTimings("[data-block-shift]");
+        const sliding = listMoves("[data-block-shift]");
 
         expect(sliding).toHaveLength(0);
       });
@@ -874,13 +760,11 @@ describe("IceFloorMazeBoard", () => {
       renderBoard = (blocked) => rerender(element(blocked));
     });
 
-    test("押された塊をわずかにずらして戻し、動かさないこと", () => {
+    test("駒だけを押した向きへ寄せて戻し、塊を動かさないこと", () => {
       renderBoard(pushedInput);
 
-      const nudged = animate.mock.contexts.map((element) =>
-        (element as Element)
-          .closest("[data-sliding-block-cell]")
-          ?.getAttribute("data-sliding-block-cell"),
+      const nudgedInPiece = animate.mock.contexts.map(
+        (element) => (element as Element).closest("[data-piece-cell]") !== null,
       );
       const blocks = Array.from(
         screen
@@ -889,7 +773,7 @@ describe("IceFloorMazeBoard", () => {
         (block) => block.getAttribute("data-sliding-block-cell"),
       );
 
-      expect(nudged).toContain("1");
+      expect(nudgedInPiece).toEqual([true]);
       expect(blocks).toEqual(["1"]);
     });
   });

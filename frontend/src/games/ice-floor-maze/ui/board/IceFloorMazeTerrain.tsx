@@ -11,23 +11,20 @@ import {
   type IceFloorMazeStateCell,
 } from "@/games/ice-floor-maze/puzzle/state";
 import type { IceFloorMazeCellFaceKind } from "@/games/ice-floor-maze/ui/board/cell-face-kind";
-import {
-  IceFloorMazeCellClipPaths,
-  useIceFloorMazeCellClipIds,
-} from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths";
 import { IceFloorMazeCellFace } from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellFace";
-import {
-  IceFloorMazeGround,
-  type IceFloorMazeIceLight,
-} from "@/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround";
+import { IceFloorMazeGround } from "@/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeGround";
 import { IceFloorMazeRockMass } from "@/games/ice-floor-maze/ui/board/IceFloorMazeTerrain/IceFloorMazeRockMass";
+import {
+  IceFloorMazeWaterFilter,
+  useIceFloorMazeWaterFilterId,
+} from "@/games/ice-floor-maze/ui/board/IceFloorMazeWaterFilter";
+import { iceFloorMazeClearedAwayProps } from "@/games/ice-floor-maze/ui/board/play-ice-floor-maze-clear";
 import { listIceFloorMazeEnclosedOutsideCells } from "@/games/ice-floor-maze/ui/board/terrain-paths";
 
 type IceFloorMazeTerrainProps = {
   board: IceFloorMazeBoard;
   state?: Pick<IceFloorMazeState, "cells" | "blocks">;
   beneathCellFaces?: ReactNode;
-  iceLight?: IceFloorMazeIceLight | null;
 };
 
 const cellAttributeByKind = {
@@ -57,9 +54,8 @@ export function IceFloorMazeTerrain({
   board,
   state,
   beneathCellFaces,
-  iceLight = null,
 }: IceFloorMazeTerrainProps) {
-  const clipIds = useIceFloorMazeCellClipIds();
+  const waterFilterId = useIceFloorMazeWaterFilterId();
   const enclosedOutside = listIceFloorMazeEnclosedOutsideCells(board);
   // 初期盤面の駒の位置は描かないので、どのマスを渡しても同じ。
   const { cells, blocks } = state ?? createIceFloorMazeInitialState(board, 0);
@@ -70,17 +66,21 @@ export function IceFloorMazeTerrain({
 
   return (
     <g>
-      <IceFloorMazeCellClipPaths ids={clipIds} />
-      <IceFloorMazeGround board={board} light={iceLight} />
-      {floorFaces.map(renderCellFace)}
+      <IceFloorMazeWaterFilter id={waterFilterId} />
+      <g {...iceFloorMazeClearedAwayProps}>
+        <IceFloorMazeGround board={board} />
+        {floorFaces.map(renderCellFace)}
+      </g>
       {beneathCellFaces}
       <IceFloorMazeRockMass
         board={board}
         cells={cells}
         enclosedOutside={enclosedOutside}
       />
-      {otherFaces.map(renderCellFace)}
-      {blocks.map(renderBlock)}
+      <g {...iceFloorMazeClearedAwayProps}>
+        {otherFaces.map(renderCellFace)}
+        {blocks.map(renderBlock)}
+      </g>
     </g>
   );
 
@@ -92,14 +92,8 @@ export function IceFloorMazeTerrain({
         transform={`translate(${x} ${y})`}
         {...{ [cellAttributeByKind["sliding-block"]]: cellIndex }}
       >
-        {/* 塊の滑りと停止時の変形を独立した層で動かす。 */}
         <g data-block-shift="">
-          <g
-            data-cell-body=""
-            style={{ transformBox: "fill-box", transformOrigin: "center" }}
-          >
-            <IceFloorMazeCellFace kind="sliding-block" clipIds={clipIds} />
-          </g>
+          <IceFloorMazeCellFace kind="sliding-block" />
         </g>
       </g>
     );
@@ -112,16 +106,11 @@ export function IceFloorMazeTerrain({
         transform={`translate(${x} ${y})`}
         {...{ [cellAttributeByKind[kind]]: cellIndex }}
       >
-        <g
-          data-cell-body=""
-          style={{ transformBox: "fill-box", transformOrigin: "50% 90%" }}
-        >
-          <IceFloorMazeCellFace
-            kind={kind}
-            clipIds={clipIds}
-            cellIndex={cellIndex}
-          />
-        </g>
+        <IceFloorMazeCellFace
+          kind={kind}
+          waterFilterId={waterFilterId}
+          cellIndex={cellIndex}
+        />
       </g>
     );
   }

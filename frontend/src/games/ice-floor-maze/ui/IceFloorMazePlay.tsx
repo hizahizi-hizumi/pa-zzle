@@ -12,6 +12,11 @@ import type { IceFloorMazeBoard as IceFloorMazeBoardState } from "@/games/ice-fl
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 import type { IceFloorMazeStateCell } from "@/games/ice-floor-maze/puzzle/state";
 import { IceFloorMazeBoard } from "@/games/ice-floor-maze/ui/board/IceFloorMazeBoard";
+import {
+  getIceFloorMazeClearScopeProps,
+  iceFloorMazeClearedAwayProps,
+  iceFloorMazeClearScopeClassName,
+} from "@/games/ice-floor-maze/ui/board/play-ice-floor-maze-clear";
 import { IceFloorMazeSwipeArea } from "@/games/ice-floor-maze/ui/IceFloorMazeSwipeArea";
 import { IceFloorMazeTrappedNotice } from "@/games/ice-floor-maze/ui/IceFloorMazeTrappedNotice";
 import { iceFloorMazeGameIdentity } from "@/games/ice-floor-maze/ui/ice-floor-maze-game-identity";
@@ -22,6 +27,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import { cn } from "@/lib/utils";
 
 type IceFloorMazePlayProps = GamePlayScreenProps<
   IceFloorMazeDifficulty,
@@ -116,6 +122,7 @@ export function IceFloorMazePlay({
       ref={playAreaRef}
       progress={progress}
       result={result}
+      onSkipClear={onClearAnimationComplete}
       game={iceFloorMazeGameIdentity}
       metrics={[
         { type: "count", label: "手数", count: moveCount },
@@ -142,35 +149,45 @@ export function IceFloorMazePlay({
         />
       )}
     >
-      <IceFloorMazeSwipeArea disabled={!playing} onSwipe={onSlide}>
-        <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 sm:px-6">
-          <IceFloorMazeBoard
-            board={board}
-            cells={cells}
-            blocks={blocks}
-            goal={goal}
-            position={position}
-            lastSlide={lastSlide}
-            blockedInput={blockedInput}
-            clearing={progress === "clearing"}
-            onSlideAnimationActivityChange={setSlideAnimating}
-            onClearAnimationComplete={onClearAnimationComplete}
-          />
-        </main>
-        <footer className="h-[97px] shrink-0 px-4">
-          {showTrappedNotice ? (
-            <IceFloorMazeTrappedNotice
-              canUndo={canUndo}
-              onUndo={onUndo}
-              onRestart={onRestart}
+      <div
+        {...getIceFloorMazeClearScopeProps(!playing)}
+        className={cn(
+          "flex min-h-0 flex-1 flex-col",
+          iceFloorMazeClearScopeClassName,
+        )}
+      >
+        <IceFloorMazeSwipeArea disabled={!playing} onSwipe={onSlide}>
+          <main className="flex min-h-0 flex-1 items-center justify-center px-3 py-2 sm:px-6">
+            <IceFloorMazeBoard
+              board={board}
+              cells={cells}
+              blocks={blocks}
+              goal={goal}
+              position={position}
+              lastSlide={lastSlide}
+              blockedInput={blockedInput}
+              clearing={progress === "clearing"}
+              onSlideAnimationActivityChange={setSlideAnimating}
+              onClearAnimationComplete={onClearAnimationComplete}
             />
-          ) : (
-            <div className="flex h-23 items-center justify-center">
-              <UndoButton disabled={!canUndo} onUndo={onUndo} />
-            </div>
-          )}
-        </footer>
-      </IceFloorMazeSwipeArea>
+          </main>
+          <footer className="h-[97px] shrink-0 px-4">
+            {showTrappedNotice ? (
+              <IceFloorMazeTrappedNotice
+                canUndo={canUndo}
+                onUndo={onUndo}
+                onRestart={onRestart}
+              />
+            ) : (
+              <div {...iceFloorMazeClearedAwayProps}>
+                <div className="flex h-23 items-center justify-center">
+                  <UndoButton disabled={!canUndo} onUndo={onUndo} />
+                </div>
+              </div>
+            )}
+          </footer>
+        </IceFloorMazeSwipeArea>
+      </div>
     </GamePlayFrame>
   );
 }

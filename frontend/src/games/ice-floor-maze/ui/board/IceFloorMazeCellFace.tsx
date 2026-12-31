@@ -5,21 +5,16 @@ import {
   iceFloorMazeRubbleChips,
   iceFloorMazeSnowDrift,
 } from "@/games/ice-floor-maze/ui/board/cell-shapes";
-import type { IceFloorMazeCellClipIds } from "@/games/ice-floor-maze/ui/board/IceFloorMazeCellClipPaths";
 import { iceFloorMazeTone } from "@/games/ice-floor-maze/ui/ice-floor-maze-tone";
 
 type IceFloorMazeCellFaceProps = {
   kind: IceFloorMazeCellFaceKind;
-  clipIds: IceFloorMazeCellClipIds;
+  /** 水面を描くときに渡す、`IceFloorMazeWaterFilter` の ID。 */
+  waterFilterId?: string;
   cellIndex?: number;
 };
 
 const crackPath = createIceFloorMazeCrackPath();
-const splitPieceStyle = {
-  transformBox: "fill-box",
-  transformOrigin: "center",
-} as const;
-
 /** 割れ目と細いひびから下の氷が見えるよう、左右の多角形を離し、縁に切り込みを入れる。 */
 const brittleHalves = [
   "0,0 0.5,0 0.36,0.34 0.41,0.41 0.18,0.46 0.44,0.45 0.54,0.58 0.49,0.73 0.27,0.78 0.47,0.79 0.4,1 0,1",
@@ -46,18 +41,15 @@ const thinIceTurns = [
 
 export function IceFloorMazeCellFace({
   kind,
-  clipIds,
+  waterFilterId,
   cellIndex = 0,
 }: IceFloorMazeCellFaceProps) {
   const palette = iceFloorMazeTone;
 
   switch (kind) {
     case "brittle-rock":
-      // 左右の塊を崩れるときに別々に動かす。
-      return brittleHalves.map((points, index) => (
-        <g key={points} data-brittle-half={index} style={splitPieceStyle}>
-          <polygon points={points} fill={palette.stopper} />
-        </g>
+      return brittleHalves.map((points) => (
+        <polygon key={points} points={points} fill={palette.stopper} />
       ));
     case "thin-ice": {
       // ひびの形が並んで同じに見えないよう、マスごとに左右・上下を裏返す。
@@ -66,25 +58,15 @@ export function IceFloorMazeCellFace({
         <g
           transform={`translate(${turn.mirrorX ? 1 : 0} ${turn.mirrorY ? 1 : 0}) scale(${turn.mirrorX ? -1 : 1} ${turn.mirrorY ? -1 : 1})`}
         >
-          {/* 割れた破片を個別に動かす。 */}
-          {clipIds.thinIceShards.map((clipId, index) => (
-            <g
-              key={clipId}
-              data-thin-ice-shard={index}
-              clipPath={`url(#${clipId})`}
-              style={splitPieceStyle}
-            >
-              <rect width={1} height={1} fill={palette.thinIce} />
-              <path
-                d={crackPath}
-                fill="none"
-                stroke={palette.thinIceCrack}
-                strokeWidth={0.04}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </g>
-          ))}
+          <rect width={1} height={1} fill={palette.thinIce} />
+          <path
+            d={crackPath}
+            fill="none"
+            stroke={palette.thinIceCrack}
+            strokeWidth={0.04}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </g>
       );
     }
@@ -108,7 +90,7 @@ export function IceFloorMazeCellFace({
           width={1}
           height={1}
           fill={palette.water}
-          filter={`url(#${clipIds.waterRecess})`}
+          filter={`url(#${waterFilterId})`}
         />
       );
     case "snow":

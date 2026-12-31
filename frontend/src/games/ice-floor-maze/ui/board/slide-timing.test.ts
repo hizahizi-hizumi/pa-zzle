@@ -1,5 +1,4 @@
 import {
-  getIceFloorMazeBlockContactMs,
   getIceFloorMazeSlideDurationMs,
   getIceFloorMazeSlideProgressMs,
   getIceFloorMazeSnowPushDelayMs,
@@ -7,10 +6,10 @@ import {
 
 describe("getIceFloorMazeSlideDurationMs", () => {
   const cases = [
-    [1, 77],
-    [5, 205],
-    [11, 397],
-    [13, 400],
+    [1, 220],
+    [5, 380],
+    [11, 620],
+    [13, 640],
   ] as const;
 
   test.each(cases)(
@@ -26,8 +25,8 @@ describe("getIceFloorMazeSlideDurationMs", () => {
 describe("getIceFloorMazeSlideProgressMs", () => {
   const cases = [
     [5, 0, 0],
-    [5, 2, 82],
-    [5, 5, 205],
+    [5, 2, 162],
+    [5, 5, 380],
   ] as const;
 
   test.each(cases)(
@@ -44,14 +43,6 @@ describe("getIceFloorMazeSnowPushDelayMs", () => {
   test("駒が雪のマスへ入り始める、最後の1マスを進み始めた時刻にすること", () => {
     const result = getIceFloorMazeSnowPushDelayMs({ path: [1, 2, 3] });
 
-    expect(result).toBe(94);
-  });
-});
-
-describe("getIceFloorMazeBlockContactMs", () => {
-  test("駒が塊の元のマスの手前まで進んで塊に触れる時刻にすること", () => {
-    const result = getIceFloorMazeBlockContactMs({ path: [1, 2, 3, 4, 5] }, 3);
-
-    expect(result).toBe(82);
+    expect(result).toBe(187);
   });
 });

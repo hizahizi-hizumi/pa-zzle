@@ -3,7 +3,6 @@ import blockedSoundUrl from "@/games/ice-floor-maze/assets/sounds/blocked.flac";
 import clearedSoundUrl from "@/games/ice-floor-maze/assets/sounds/cleared.flac";
 import floorStoppedSoundUrl from "@/games/ice-floor-maze/assets/sounds/floor-stopped.flac";
 import glidedLongSoundUrl from "@/games/ice-floor-maze/assets/sounds/glided-long.flac";
-import glidedShortSoundUrl from "@/games/ice-floor-maze/assets/sounds/glided-short.flac";
 import goalPassedSoundUrl from "@/games/ice-floor-maze/assets/sounds/goal-passed.flac";
 import iceCrackedSoundUrl from "@/games/ice-floor-maze/assets/sounds/ice-cracked.flac";
 import rockCrumbledSoundUrl from "@/games/ice-floor-maze/assets/sounds/rock-crumbled.flac";
@@ -15,13 +14,12 @@ import type {
   IceFloorMazeLastSlide,
 } from "@/games/ice-floor-maze/play/use-ice-floor-maze-play";
 import {
-  getIceFloorMazeBlockContactMs,
-  getIceFloorMazeCrackDelayMs,
   getIceFloorMazeSlideDurationMs,
   getIceFloorMazeSlideProgressMs,
   getIceFloorMazeSnowPushDelayMs,
 } from "@/games/ice-floor-maze/ui/board/slide-timing";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -33,15 +31,15 @@ import {
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, REFUSAL_NUDGE_PEAK_MS } from "@/lib/motion";
 
 const slidSound = defineSoundEffect(slidSoundUrl);
 
-/** durationMs は scripts/assets/ice_floor_maze_glide_sounds.py の音声生成時間と同期させる。 */
-const glideSounds = [
-  { sound: defineSoundEffect(glidedShortSoundUrl), durationMs: 170 },
-  { sound: defineSoundEffect(glidedLongSoundUrl), durationMs: 300 },
-] as const;
+const glidedSound = defineSoundEffect(glidedLongSoundUrl);
+/** scripts/assets/ice_floor_maze_glide_sounds.py の音声生成時間と同期させる。 */
+const GLIDED_SOUND_MS = 300;
+/** これより遅く鳴らすと、氷を擦る音が低くこもって聞こえる。 */
+const GLIDED_SOUND_MIN_PLAYBACK_RATE = 0.7;
 const GLIDE_SOUND_MIN_DISTANCE = 3;
 
 const stoppedSound = defineSoundEffect(stoppedSoundUrl);
@@ -65,7 +63,7 @@ const clearedSound = defineSoundEffect(clearedSoundUrl);
 
 const iceFloorMazeSounds: readonly SoundEffect[] = [
   slidSound,
-  ...glideSounds.map(({ sound }) => sound),
+  glidedSound,
   stoppedSound,
   floorStoppedSound,
   blockedSound,
@@ -108,12 +106,7 @@ function playSlideSounds(slide: IceFloorMazeLastSlide, goal: number | null) {
     });
   } else if (slide.movedBlock) {
     playSound(blockStoppedSound, {
-      delayMs: reducedMotion
-        ? 0
-        : Math.max(
-            getIceFloorMazeBlockContactMs(slide, slide.movedBlock.from),
-            stopDelayMs - BLOCK_STOPPED_SOUND_LEAD_MS,
-          ),
+      delayMs: reducedMotion ? 0 : stopDelayMs - BLOCK_STOPPED_SOUND_LEAD_MS,
     });
   } else if (!slide.isClearingMove) {
     playSound(slide.stoppedOnFloor ? floorStoppedSound : stoppedSound, {
@@ -121,36 +114,28 @@ function playSlideSounds(slide: IceFloorMazeLastSlide, goal: number | null) {
       variation: REPEATED_SOUND_VARIATION,
     });
   }
-  const crackDelaysMs = reducedMotion
-    ? slide.crackedIce.length > 0
-      ? [0]
-      : []
-    : slide.crackedIce.map((cell) => getIceFloorMazeCrackDelayMs(slide, cell));
-  for (const delayMs of crackDelaysMs) {
+  if (slide.crackedIce.length > 0) {
     playSound(iceCrackedSound, {
-      delayMs,
+      delayMs: stopDelayMs,
       variation: REPEATED_SOUND_VARIATION,
     });
   }
 }
 
 function playGlideSound(slideMs: number) {
-  const { sound, durationMs } = glideSounds.reduce((nearest, candidate) =>
-    Math.abs(candidate.durationMs - slideMs) <
-    Math.abs(nearest.durationMs - slideMs)
-      ? candidate
-      : nearest,
-  );
-  playSound(sound, {
+  playSound(glidedSound, {
     variation: REPEATED_SOUND_VARIATION,
-    playbackRate: durationMs / slideMs,
+    playbackRate: Math.max(
+      GLIDED_SOUND_MIN_PLAYBACK_RATE,
+      GLIDED_SOUND_MS / slideMs,
+    ),
   });
 }
 
 function playBlockedSound() {
   // 動きを減らす設定では駒を押し戻さない。
   if (!prefersReducedMotion()) {
-    playSound(blockedSound);
+    playSound(blockedSound, { delayMs: REFUSAL_NUDGE_PEAK_MS });
   }
 }
 
@@ -168,11 +153,12 @@ export function useIceFloorMazeSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      // 完成演出の輪は、駒がゴールに滑り着いてから広がる。
       playSound(clearedSound, {
-        delayMs: lastSlide?.isClearingMove
-          ? getIceFloorMazeSlideDurationMs(lastSlide.path.length)
-          : 0,
+        delayMs:
+          CLEAR_LEAD_MS +
+          (lastSlide?.isClearingMove
+            ? getIceFloorMazeSlideDurationMs(lastSlide.path.length)
+            : 0),
       });
     },
     {

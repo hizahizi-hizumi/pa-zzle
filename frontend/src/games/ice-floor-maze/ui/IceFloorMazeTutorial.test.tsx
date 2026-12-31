@@ -327,11 +327,7 @@ describe("IceFloorMazeTutorial", () => {
 
       const sounds = getPlayedSoundNames();
 
-      expect(sounds).toEqual([
-        "slid.flac",
-        "glided-short.flac",
-        "stopped.flac",
-      ]);
+      expect(sounds).toEqual(["slid.flac", "glided-long.flac", "stopped.flac"]);
     });
 
     test("盤面をスワイプしても滑らせること", () => {

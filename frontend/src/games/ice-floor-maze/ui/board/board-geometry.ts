@@ -4,7 +4,7 @@ import {
 } from "@/games/ice-floor-maze/puzzle/board";
 import type { IceFloorMazeDirection } from "@/games/ice-floor-maze/puzzle/rules";
 
-/** 盤面の端で弾む球が切れないよう、氷の外に空ける幅。 */
+/** 盤面の端で寄る球が切れないよう、氷の外に空ける幅。 */
 export const ICE_FLOOR_MAZE_BOARD_MARGIN = 0.13;
 
 export type IceFloorMazePoint = { x: number; y: number };

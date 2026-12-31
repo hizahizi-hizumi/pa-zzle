@@ -5,6 +5,7 @@ import { useIceFloorMazeSoundEffects } from "@/games/ice-floor-maze/ui/use-ice-f
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   prepareSoundEffects: vi.fn(),
@@ -50,13 +51,6 @@ const blockSlide: IceFloorMazeLastSlide = {
   movedBlock: { from: 3, to: 6 },
 };
 
-const lateBlockSlide: IceFloorMazeLastSlide = {
-  ...plainSlide,
-  to: 10,
-  path: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-  movedBlock: { from: 10, to: 11 },
-};
-
 type SlideProps = { lastSlide: IceFloorMazeLastSlide | null };
 
 function listPlayedSounds(): {
@@ -96,8 +90,8 @@ describe("useIceFloorMazeSoundEffects", () => {
 
       expect(sounds).toEqual([
         { name: "slid", delayMs: undefined },
-        { name: "glided-short", delayMs: undefined },
-        { name: "stopped", delayMs: 141 },
+        { name: "glided-long", delayMs: undefined },
+        { name: "stopped", delayMs: 300 },
       ]);
     });
 
@@ -109,16 +103,25 @@ describe("useIceFloorMazeSoundEffects", () => {
       expect(sounds.map(({ name }) => name)).toEqual(["slid", "stopped"]);
     });
 
-    test("長い滑りでは、長い方の擦れの音を、滑りが止まる時刻に鳴り終わる速さで鳴らすこと", () => {
-      rerender({ lastSlide: lateBlockSlide });
+    test("擦れの音を、滑りが止まる時刻に鳴り終わるよう、音が低くこもらない範囲で遅く鳴らすこと", () => {
+      const playbackRates = [3, 10].map((distance) => {
+        vi.mocked(playSound).mockClear();
+        rerender({
+          lastSlide: {
+            ...plainSlide,
+            id: distance,
+            path: Array.from({ length: distance }, (_, index) => index + 1),
+          },
+        });
+        const glide = vi
+          .mocked(playSound)
+          .mock.calls.find(([sound]) =>
+            (sound as SoundEffect).url.includes("glided-long"),
+          );
+        return glide?.[1]?.playbackRate;
+      });
 
-      const glide = vi
-        .mocked(playSound)
-        .mock.calls.find(([sound]) =>
-          (sound as SoundEffect).url.includes("glided-long"),
-        );
-
-      expect(glide?.[1]?.playbackRate).toBeCloseTo(300 / 365);
+      expect(playbackRates).toEqual([1, 0.7]);
     });
 
     test("雪を押し出した滑りでは、止まる音の代わりに、雪を押し出し始める時刻に雪の音を鳴らすこと", () => {
@@ -128,8 +131,8 @@ describe("useIceFloorMazeSoundEffects", () => {
 
       expect(sounds).toEqual([
         { name: "slid", delayMs: undefined },
-        { name: "glided-short", delayMs: undefined },
-        { name: "snow-pushed", delayMs: 94 },
+        { name: "glided-long", delayMs: undefined },
+        { name: "snow-pushed", delayMs: 187 },
       ]);
     });
 
@@ -140,17 +143,9 @@ describe("useIceFloorMazeSoundEffects", () => {
 
       expect(sounds).toEqual([
         { name: "slid", delayMs: undefined },
-        { name: "glided-short", delayMs: undefined },
-        { name: "block-stopped", delayMs: 165 },
+        { name: "glided-long", delayMs: undefined },
+        { name: "block-stopped", delayMs: 340 },
       ]);
-    });
-
-    test("長い滑りの終わりに塊を1マスだけ押した滑りでは、駒が塊に触れる前に塊の音を鳴らし始めないこと", () => {
-      rerender({ lastSlide: lateBlockSlide });
-
-      const sounds = listPlayedSounds();
-
-      expect(sounds).toContainEqual({ name: "block-stopped", delayMs: 328.5 });
     });
   });
 
