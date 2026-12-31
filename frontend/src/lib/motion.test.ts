@@ -5,9 +5,11 @@ import { fileURLToPath } from "node:url";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,
+  measureSvgUnitsPerScreenPx,
   playAnimations,
-  playRejectionShake,
+  playRefusalNudge,
   prefersReducedMotion,
+  REFUSAL_NUDGE_MS,
   subscribePrefersReducedMotion,
   waitForAnimations,
 } from "@/lib/motion";
@@ -406,15 +408,72 @@ describe("playAnimations", () => {
   });
 });
 
-describe("playRejectionShake", () => {
-  const keyframes: Keyframe[] = [
-    { transform: "translateX(0)" },
-    { transform: "translateX(4px)" },
-    { transform: "translateX(0)" },
-  ];
-  const timing = { durationMs: 220, easing: "ease-out" };
+describe("measureSvgUnitsPerScreenPx", () => {
+  describe("画面の 1px が図の座標で 0.02 になる図の図形の場合", () => {
+    let shape: Element;
+
+    beforeEach(() => {
+      const figure = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      figure.getScreenCTM = () => ({ a: 50, b: 0 }) as DOMMatrix;
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      figure.append(shape);
+    });
+
+    test("図の座標での長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(shape);
+
+      expect(units).toBe(0.02);
+    });
+  });
+
+  describe("描かれていない図の図形の場合", () => {
+    let shape: Element;
+
+    beforeEach(() => {
+      const figure = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      figure.getScreenCTM = () => null;
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      figure.append(shape);
+    });
+
+    test("動かさない長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(shape);
+
+      expect(units).toBe(0);
+    });
+  });
+
+  describe("HTML の要素の場合", () => {
+    let element: HTMLElement;
+
+    beforeEach(() => {
+      element = document.createElement("span");
+      document.createElement("div").append(element);
+    });
+
+    test("画面の px のままの長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(element);
+
+      expect(units).toBe(1);
+    });
+  });
+});
+
+describe("playRefusalNudge", () => {
+  const timing = { duration: REFUSAL_NUDGE_MS };
   let element: HTMLElement;
   let animate: ReturnType<typeof vi.fn>;
+
+  function readTranslates(): string[] {
+    const [keyframes] = animate.mock.calls[0] as [Keyframe[]];
+    return keyframes.map(({ translate }) => String(translate));
+  }
 
   beforeEach(() => {
     element = document.createElement("div");
@@ -427,8 +486,8 @@ describe("playRejectionShake", () => {
       stubReducedMotion(true);
     });
 
-    test("揺らさず、止める動きが無いと返すこと", () => {
-      const animation = playRejectionShake(element, keyframes, timing);
+    test("寄せずに、止める動きが無いと返すこと", () => {
+      const animation = playRefusalNudge(element);
 
       expect(animate).not.toHaveBeenCalled();
       expect(animation).toBeNull();
@@ -440,32 +499,32 @@ describe("playRejectionShake", () => {
       stubReducedMotion(false);
     });
 
-    test("ゲームが渡した揺れ方・長さ・緩急で揺らすこと", () => {
-      playRejectionShake(element, keyframes, timing);
+    test("向きを渡さなければ、横へ1回だけ寄せて元の所へ戻すこと", () => {
+      playRefusalNudge(element);
 
-      expect(animate).toHaveBeenCalledWith(keyframes, {
-        duration: 220,
-        easing: "ease-out",
-      });
+      expect(readTranslates()).toEqual(["0px 0px", "5px 0px", "0px 0px"]);
+      expect(animate).toHaveBeenCalledWith(expect.anything(), timing);
     });
 
-    test("途中で止められるよう、揺れの動きを返すこと", () => {
+    test("進もうとした向きへ寄せること", () => {
+      playRefusalNudge(element, { toward: { x: 0, y: -1 } });
+
+      expect(readTranslates()[1]).toBe("0px -5px");
+    });
+
+    test("画面の 1px に当たる図の長さで、寄せる幅を決めること", () => {
+      playRefusalNudge(element, { unitsPerScreenPx: 0.5 });
+
+      expect(readTranslates()[1]).toBe("2.5px 0px");
+    });
+
+    test("途中で止められるよう、動きを返すこと", () => {
       const played = { cancel: vi.fn() };
       animate.mockReturnValue(played);
 
-      const animation = playRejectionShake(element, keyframes, timing);
+      const animation = playRefusalNudge(element);
 
       expect(animation).toBe(played);
-    });
-
-    test("揺れの開始遅延を指定できること", () => {
-      playRejectionShake(element, keyframes, { ...timing, delayMs: 180 });
-
-      expect(animate).toHaveBeenCalledWith(keyframes, {
-        duration: 220,
-        easing: "ease-out",
-        delay: 180,
-      });
     });
   });
 });

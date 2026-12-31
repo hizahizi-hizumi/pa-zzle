@@ -2,6 +2,7 @@ import { type ReactNode, type Ref, useState } from "react";
 
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
+import { ClearSkipButton } from "@/components/ClearSkipButton";
 import type { GameIdentity } from "@/components/game-identity";
 import { PlayGroundOverlay } from "@/components/PlayGroundOverlay";
 import { PlayHeader } from "@/components/PlayHeader";
@@ -32,6 +33,8 @@ type GamePlayFrameProps<Result> = Pick<
     metrics: readonly PlayHeaderMetric[];
     trailingAction?: ReactNode;
     renderResultScreen: (result: Result) => ReactNode;
+    /** 完成の演出の間に、見出しの下のどこかを押すと呼ぶ。 */
+    onSkipClear: () => void;
     // 盤面の外へ描くメニューやダイアログの操作をプレイ領域内の操作と区別するために使う。
     ref?: Ref<HTMLElement>;
     children: ReactNode;
@@ -53,6 +56,7 @@ export function GamePlayFrame<Result>({
   onOpenHowToPlay,
   onOpenDiagnostics,
   renderResultScreen,
+  onSkipClear,
   renderSettingsDialog,
   ref,
   children,
@@ -105,7 +109,10 @@ export function GamePlayFrame<Result>({
           open: settingsOpen,
           onClose: () => setSettingsOpen(false),
         })}
-        {children}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          {children}
+          {progress === "clearing" && <ClearSkipButton onSkip={onSkipClear} />}
+        </div>
       </div>
       <BrowserBottomSurface seeThrough />
     </section>

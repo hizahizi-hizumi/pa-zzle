@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 
 import type { GameProgress } from "@/games/play";
 import {
+  cancelPendingSounds,
   prepareSoundEffects,
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
@@ -67,6 +68,14 @@ export function useClearSound(
       playClearSound();
     }
   });
+
+  // 演出の途中で画面を離れるか遊び直した後に、残りの音を鳴らさない。
+  // 結果の画面が鳴らす音まで取り消さないよう、次の画面の effect より先に働く useLayoutEffect で取り消す。
+  useLayoutEffect(() => {
+    if (progress === "clearing") {
+      return cancelPendingSounds;
+    }
+  }, [progress]);
 
   // クリアは盤面操作の結果として session が変わった描画で初めて分かるので、イベントハンドラでは鳴らせない。
   useLayoutEffect(() => {

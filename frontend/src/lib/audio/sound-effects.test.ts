@@ -16,6 +16,7 @@ function createFakeBufferSource() {
     disconnect: vi.fn(),
     addEventListener: vi.fn(),
     start: vi.fn<(when: number) => void>(),
+    stop: vi.fn(),
   };
 }
 
@@ -375,6 +376,17 @@ describe("playLayeredSound", () => {
         { url: "/low.flac", playbackRate: 1, when: 10.5 },
         { url: "/high.flac", playbackRate: 1, when: 10.55 },
       ]);
+    });
+
+    test("鳴らす時刻がまだ来ていない素材だけを取りやめられること", () => {
+      soundEffects.playLayeredSound(layers);
+
+      soundEffects.cancelPendingSounds();
+
+      const stopCounts = FakeAudioContext.instances[0]?.sources.map(
+        ({ stop }) => stop.mock.calls.length,
+      );
+      expect(stopCounts).toEqual([0, 1]);
     });
 
     describe("揺らぎを付けた場合", () => {

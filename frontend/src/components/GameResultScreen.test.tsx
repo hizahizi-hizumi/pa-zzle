@@ -17,6 +17,7 @@ import {
 } from "@/lib/screen-transition";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
 }));

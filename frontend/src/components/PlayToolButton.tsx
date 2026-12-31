@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
+import {
+  playPartStyles,
+  playPressClassName,
+} from "@/components/play-part-styles";
 import { useTouchTap } from "@/components/touch-tap";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +50,7 @@ export function PlayToolButton({
         "relative flex h-12 w-full items-center justify-center gap-2 font-ui font-medium text-[0.9375rem] outline-(length:--border-width-play-line) outline-solid outline-(--play-touch-outline,transparent) focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50",
         // 見える面より広く押せるようにする。
         "after:absolute after:-inset-y-2.5 after:inset-x-0",
-        // オンとオフは、押した瞬間に切り替える。
-        active === undefined && "transition-colors",
+        playPressClassName,
         playPartStyles.touch,
         active || primary
           ? "bg-play-line text-play-touch"

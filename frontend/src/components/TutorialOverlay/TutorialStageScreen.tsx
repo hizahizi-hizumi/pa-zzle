@@ -10,6 +10,7 @@ import {
 } from "react";
 import { BrandIdentityHeader } from "@/components/BrandIdentityHeader";
 import { BrowserBottomSurface } from "@/components/BrowserBottomSurface";
+import { ClearSkipButton } from "@/components/ClearSkipButton";
 import { GamePictogramPlate } from "@/components/GamePictogramPlate";
 import type { GameIdentity } from "@/components/game-identity";
 import { PhrasedText } from "@/components/PhrasedText";
@@ -61,6 +62,7 @@ type TutorialStageScreenProps = {
   finish: TutorialFinish;
   renderBoard: (intro: TutorialStageBoardIntro) => ReactNode;
   onIntroEnd: () => void;
+  onSkipClear: () => void;
   onRestart: () => void;
   onRequestHint: (() => void) | null;
   onAdvance: (() => void) | null;
@@ -135,6 +137,7 @@ export function TutorialStageScreen({
   finish,
   renderBoard,
   onIntroEnd,
+  onSkipClear,
   onRestart,
   onRequestHint,
   onAdvance,
@@ -329,13 +332,14 @@ export function TutorialStageScreen({
         <main
           ref={boardAreaRef}
           inert={introScene !== null}
-          className="flex min-h-0 flex-1 items-end justify-center px-4 [container-type:size]"
+          className="relative flex min-h-0 flex-1 items-end justify-center px-4 [container-type:size]"
         >
           {renderBoard({
             scene: introScene,
             playing: introScene === "start",
             onSceneEnd: handleSceneEnd,
           })}
+          {phase === "solved" && <ClearSkipButton onSkip={onSkipClear} />}
         </main>
 
         {/* 振り返るルールが多いと最低の高さに収まらないので、操作が画面の外へ出ないよう、欄を伸ばして盤面の側を縮める。 */}

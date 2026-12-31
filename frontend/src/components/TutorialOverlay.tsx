@@ -45,6 +45,8 @@ type TutorialOverlayProps = {
   finish: TutorialFinish;
   renderBoard: (intro: TutorialStageBoardIntro) => ReactNode;
   onIntroEnd: () => void;
+  /** 完成の演出の間に、盤面のどこかを押すと呼ぶ。 */
+  onSkipClear: () => void;
   onRestart: () => void;
   onRequestHint?: (() => void) | null;
   /** 渡している間だけ「次へ」を出し、読み終えた人が押して一言を先へ進める。 */
@@ -78,6 +80,7 @@ export function TutorialOverlay({
   finish,
   renderBoard,
   onIntroEnd,
+  onSkipClear,
   onRestart,
   onRequestHint = null,
   onAdvance = null,
@@ -123,6 +126,7 @@ export function TutorialOverlay({
             finish={finish}
             renderBoard={renderBoard}
             onIntroEnd={onIntroEnd}
+            onSkipClear={onSkipClear}
             onRestart={onRestart}
             onRequestHint={onRequestHint}
             onAdvance={onAdvance}

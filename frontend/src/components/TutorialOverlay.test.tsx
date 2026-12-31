@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { CLEAR_SKIP_GUARD_MS } from "@/components/ClearSkipButton";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -40,6 +41,7 @@ function getScreen(): HTMLElement {
 
 describe("TutorialOverlay", () => {
   let onIntroEnd: ReturnType<typeof vi.fn<() => void>>;
+  let onSkipClear: ReturnType<typeof vi.fn<() => void>>;
   let onRestart: ReturnType<typeof vi.fn<() => void>>;
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onRequestHint: ReturnType<typeof vi.fn<() => void>>;
@@ -49,6 +51,7 @@ describe("TutorialOverlay", () => {
   beforeEach(() => {
     vi.mocked(useTutorialMusicState).mockClear();
     onIntroEnd = vi.fn<() => void>();
+    onSkipClear = vi.fn<() => void>();
     onRestart = vi.fn<() => void>();
     onClose = vi.fn<() => void>();
     onRequestHint = vi.fn<() => void>();
@@ -94,6 +97,7 @@ describe("TutorialOverlay", () => {
             boardIntro = currentIntro;
             return <div role="group" aria-label="盤面" />;
           }}
+          onSkipClear={onSkipClear}
           onIntroEnd={onIntroEnd}
           onRestart={onRestart}
           onRequestHint={hintRequestable ? onRequestHint : null}
@@ -382,6 +386,32 @@ describe("TutorialOverlay", () => {
       });
 
       expect(hintButton).toBeNull();
+    });
+  });
+
+  describe("解き終えて完成演出を見せている場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["performance"] });
+      renderOverlay({ phase: "solved" });
+      vi.advanceTimersByTime(CLEAR_SKIP_GUARD_MS);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("盤面を押すと、演出を飛ばすこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "演出を飛ばす" }),
+      );
+
+      expect(onSkipClear).toHaveBeenCalledOnce();
+    });
+
+    test("ダイアログの中で Enter を押しても、演出を飛ばすこと", () => {
+      fireEvent.keyDown(getScreen(), { key: "Enter" });
+
+      expect(onSkipClear).toHaveBeenCalledOnce();
     });
   });
 

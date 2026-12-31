@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import type { TutorialIntroScene } from "@/components/TutorialOverlay";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type TutorialCrossFadeIntroSceneProps = {
   scene: TutorialIntroScene | null;
@@ -10,7 +10,8 @@ type TutorialCrossFadeIntroSceneProps = {
   children: (showsGoal: boolean) => ReactNode;
 };
 
-const CROSS_FADE_MS = 500;
+const CROSS_FADE_MS = 900;
+const CROSS_FADE_EASING = "ease-in-out";
 
 const fadeOutKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 0 }];
 const fadeInKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
@@ -53,7 +54,7 @@ export function TutorialCrossFadeIntroScene({
     // 2つの盤面の濃さは足して常に1になるよう、同じ間と緩急で替える。
     const timing = {
       duration: CROSS_FADE_MS,
-      easing: MOTION_EASING.enter,
+      easing: CROSS_FADE_EASING,
       fill: "both",
     } as const;
     const fadeIn = start.animate(fadeInKeyframes, timing);

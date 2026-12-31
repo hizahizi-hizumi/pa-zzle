@@ -5,6 +5,7 @@ import { PlayHeader } from "@/components/PlayHeader";
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
 }));

@@ -268,6 +268,21 @@ function pickSignedUnit(): number {
   return Math.random() * 2 - 1;
 }
 
+/** 鳴らす時刻を待っている音。 */
+const pendingSources = new Map<
+  AudioBufferSourceNode,
+  { context: AudioContext; startTime: number }
+>();
+
+/** 鳴らす時刻がまだ来ていない音を、すべて取りやめる。 */
+export function cancelPendingSounds(): void {
+  for (const [source, { context, startTime }] of pendingSources) {
+    if (startTime > context.currentTime) {
+      source.stop();
+    }
+  }
+}
+
 function scheduleLayers(
   { context, master }: SoundOutput,
   layers: readonly LoadedLayer[],
@@ -286,11 +301,14 @@ function scheduleLayers(
     source.connect(volume);
     source.addEventListener("ended", function disconnect() {
       source.disconnect();
+      pendingSources.delete(source);
       playingLayerCount -= 1;
       if (playingLayerCount === 0) {
         volume.disconnect();
       }
     });
-    source.start(soundStartTime + offsetMs / 1000);
+    const startTime = soundStartTime + offsetMs / 1000;
+    source.start(startTime);
+    pendingSources.set(source, { context, startTime });
   }
 }

@@ -6,6 +6,7 @@ import { holdBackgroundMusicStart } from "@/lib/audio/background-music";
 import { playSound } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(() => 1200),
   prepareSoundEffects: vi.fn(),

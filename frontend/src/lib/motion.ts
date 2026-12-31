@@ -9,6 +9,7 @@ export const MOTION_EASING = {
   enter: "cubic-bezier(0, 0, 0.2, 1)",
   exit: "cubic-bezier(0.4, 0, 1, 1)",
   celebrate: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  settle: "cubic-bezier(0.4, 0, 0.25, 1)",
 } as const;
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -111,24 +112,55 @@ export function playAnimations({
   };
 }
 
-export type RejectionShakeTiming = {
-  durationMs: number;
-  easing: string;
-  delayMs?: number;
+/** 画面の 1px が、`element` を動かす CSS の長さでいくつかを返す。SVG の図形の CSS の長さは、図の座標で読まれる。 */
+export function measureSvgUnitsPerScreenPx(
+  element: Element | null | undefined,
+): number {
+  // 図形そのものの拡大や回転は `translate` に掛からないので、親の座標で測る。
+  const parent = element?.parentElement as Partial<SVGGraphicsElement> | null;
+  if (typeof parent?.getScreenCTM !== "function") {
+    return 1;
+  }
+  const matrix = parent.getScreenCTM();
+  const screenPxPerUnit = matrix === null ? 0 : Math.hypot(matrix.a, matrix.b);
+  return screenPxPerUnit === 0 ? 0 : 1 / screenPxPerUnit;
+}
+
+/** 通らない操作で、物が寄ってから元の所に落ち着くまで。 */
+export const REFUSAL_NUDGE_MS = 360;
+const NUDGE_PEAK_OFFSET = 0.2;
+/** 通らない操作で、物がいちばん寄るまで。当たった音を合わせるときに使う。 */
+export const REFUSAL_NUDGE_PEAK_MS = REFUSAL_NUDGE_MS * NUDGE_PEAK_OFFSET;
+const NUDGE_DISTANCE_PX = 5;
+
+type RefusalNudgeOptions = {
+  /** 寄る向き（長さ 1）。進もうとした向きがあれば、その向きを渡す。 */
+  toward?: { x: number; y: number };
+  /** SVG の図形には `measureSvgUnitsPerScreenPx` の値を渡し、寄る幅を画面の px でそろえる。 */
+  unitsPerScreenPx?: number;
 };
 
-export function playRejectionShake(
+/** 通らなかったことを、物が1回だけ寄って元の所へ静かに戻る動きで返す。 */
+export function playRefusalNudge(
   element: Element | null | undefined,
-  keyframes: Keyframe[],
-  { durationMs, easing, delayMs }: RejectionShakeTiming,
+  { toward = { x: 1, y: 0 }, unitsPerScreenPx = 1 }: RefusalNudgeOptions = {},
 ): Animation | null {
   if (typeof element?.animate !== "function" || prefersReducedMotion()) {
     return null;
   }
 
-  return element.animate(keyframes, {
-    duration: durationMs,
-    easing,
-    ...(delayMs === undefined ? {} : { delay: delayMs }),
-  });
+  const distance = NUDGE_DISTANCE_PX * unitsPerScreenPx;
+  // 傾きや大きさを決めている `transform` を打ち消さないよう、`translate` で動かす。
+  return element.animate(
+    [
+      { translate: "0px 0px", easing: MOTION_EASING.enter },
+      {
+        offset: NUDGE_PEAK_OFFSET,
+        translate: `${toward.x * distance}px ${toward.y * distance}px`,
+        easing: MOTION_EASING.settle,
+      },
+      { translate: "0px 0px" },
+    ],
+    { duration: REFUSAL_NUDGE_MS },
+  );
 }

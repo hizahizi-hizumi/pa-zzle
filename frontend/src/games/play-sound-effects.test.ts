@@ -6,6 +6,9 @@ import {
   useClearSound,
   useOperationSound,
 } from "@/games/play-sound-effects";
+import { cancelPendingSounds } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({ cancelPendingSounds: vi.fn() }));
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -131,6 +134,29 @@ describe("useClearSound", () => {
       });
     },
   );
+
+  describe("完成演出の途中の場合", () => {
+    const clearingProps: { progress: GameProgress } = { progress: "clearing" };
+    let rerender: (props: { progress: GameProgress }) => void;
+    let unmount: () => void;
+
+    beforeEach(() => {
+      vi.mocked(cancelPendingSounds).mockClear();
+      ({ rerender, unmount } = renderHook(
+        ({ progress }) => useClearSound(progress, vi.fn()),
+        { initialProps: clearingProps },
+      ));
+    });
+
+    test.each([
+      ["画面を離れる", () => unmount()],
+      ["遊び直す", () => rerender({ progress: "playing" })],
+    ] as const)("%sと、残りの音を取りやめること", (_, leave) => {
+      leave();
+
+      expect(cancelPendingSounds).toHaveBeenCalledOnce();
+    });
+  });
 
   describe("動きを減らす設定の場合", () => {
     const playingProps: { progress: GameProgress } = { progress: "playing" };

@@ -37,6 +37,13 @@
       color-mix(in oklab, var(--play-line-color, black) 45%, black) 30%,
       transparent
     );
+  /* 時刻と緩急は `@/games/play-motion` の `animateClearChange` と揃える。 */
+  --animate-play-clear-away: play-clear-away 700ms ease-in-out 320ms both;
+  @keyframes play-clear-away {
+    to {
+      opacity: 0;
+    }
+  }
 }
 
 [data-play-scene] {

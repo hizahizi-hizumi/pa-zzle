@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 
+import { CLEAR_SKIP_GUARD_MS } from "@/components/ClearSkipButton";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { GameProgress } from "@/games/play";
 import { sampleGameIdentity } from "@/testing/sample-game-identity";
@@ -20,9 +21,11 @@ function renderFrame(
   {
     entryAnimation,
     onOpenHowToPlay = vi.fn(),
+    onSkipClear = vi.fn(),
   }: {
     entryAnimation?: boolean;
     onOpenHowToPlay?: () => void;
+    onSkipClear?: () => void;
   } = {},
 ): void {
   const props: ComponentProps<typeof GamePlayFrame<string>> = {
@@ -33,6 +36,7 @@ function renderFrame(
     metrics: [{ type: "elapsed-time", elapsedMs: 0 }],
     onReplay: vi.fn(),
     onStartNewProblem: vi.fn(),
+    onSkipClear,
     onOpenGameHome: vi.fn(),
     onBackToAppHome: vi.fn(),
     onOpenHowToPlay,
@@ -84,13 +88,37 @@ describe("GamePlayFrame", () => {
     });
   });
 
+  describe("完成演出中に画面を押した場合", () => {
+    const onSkipClear = vi.fn();
+
+    beforeEach(() => {
+      onSkipClear.mockClear();
+      vi.useFakeTimers({ toFake: ["performance"] });
+      renderFrame("clearing", "100点", { onSkipClear });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test.each([
+      ["最後の1手を続けて押した分では飛ばさない", CLEAR_SKIP_GUARD_MS - 1, 0],
+      ["その後は演出を飛ばす", CLEAR_SKIP_GUARD_MS, 1],
+    ] as const)("%sこと", (_, elapsedMs, expected) => {
+      vi.advanceTimersByTime(elapsedMs);
+      fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }));
+
+      expect(onSkipClear).toHaveBeenCalledTimes(expected);
+    });
+  });
+
   describe("既定の入場演出", () => {
     beforeEach(() => {
       renderFrame("playing", null);
     });
 
     test("盤面の表示時にフェードインすること", () => {
-      const content = screen.getByText("盤面").parentElement;
+      const content = screen.getByText("盤面").parentElement?.parentElement;
 
       expect(content?.classList.contains("animate-in")).toBe(true);
       expect(content?.classList.contains("fade-in")).toBe(true);
@@ -103,7 +131,7 @@ describe("GamePlayFrame", () => {
     });
 
     test("盤面をフェードさせずに表示すること", () => {
-      const content = screen.getByText("盤面").parentElement;
+      const content = screen.getByText("盤面").parentElement?.parentElement;
 
       expect(content?.classList.contains("animate-in")).toBe(false);
       expect(content?.classList.contains("fade-in")).toBe(false);

@@ -14,6 +14,7 @@ import { soundEffectsVolumeSetting } from "@/lib/audio/sound-effects-setting";
 import { DEFAULT_VOLUME } from "@/lib/audio/stored-volume-setting";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
 }));

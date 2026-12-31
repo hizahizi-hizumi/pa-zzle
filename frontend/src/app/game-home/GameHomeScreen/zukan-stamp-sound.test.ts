@@ -9,6 +9,7 @@ import resultRewardPerfectSoundUrl from "@/assets/sounds/result-reward-perfect.f
 import { playSound, REPEATED_SOUND_VARIATION } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   playSound: vi.fn(),
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },

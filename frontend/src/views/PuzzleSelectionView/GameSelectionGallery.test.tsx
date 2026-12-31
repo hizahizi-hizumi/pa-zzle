@@ -12,6 +12,7 @@ import { samplePictogram, sampleSilhouette } from "@/testing/sample-pictogram";
 import { GameSelectionGallery } from "@/views/PuzzleSelectionView/GameSelectionGallery";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
+  cancelPendingSounds: vi.fn(),
   defineSoundEffect: (url: string) => ({ url }),
   REPEATED_SOUND_VARIATION: { pitchCents: 30, volumeRatio: 0.12 },
   playSound: vi.fn(),

@@ -33,6 +33,14 @@ export const playPartStyles = {
   hollow: "bg-play-recess shadow-recess-deep",
 } as const;
 
+/** 盤面の下のボタンの、押している間の見え方。押した瞬間に暗くし、離すと静かに戻す。 */
+export const playPressClassName =
+  "transition-[filter] duration-(--duration-slow) ease-settle enabled:not-aria-disabled:active:brightness-90 enabled:not-aria-disabled:active:duration-0";
+
+/** 完成したときに、盤の変化と同時に消える、盤面の下の操作。 */
+export const playClearAwayClassName =
+  "animate-play-clear-away motion-reduce:animate-none motion-reduce:opacity-0";
+
 /** 大きい数字は同じ字の太さでも線が太く見えるので、`given`・`own` の後に重ねて、小さい数字と線の太さをそろえる。 */
 export const playLargeDigitClassNames = {
   given: "font-medium",
