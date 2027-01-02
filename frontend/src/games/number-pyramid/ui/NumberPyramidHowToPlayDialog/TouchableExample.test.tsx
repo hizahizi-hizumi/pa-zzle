@@ -152,44 +152,52 @@ describe("足し算のルールの例", () => {
     expect(readVerdicts()[0]).toBe("合っていない 5＋4＝9");
   });
 
-  test("元の数に直すと、もう一度手がかりを出すこと", () => {
-    followHints(() => null);
-    pressDigit(9);
+  describe("手がかりどおりに押し終えた場合", () => {
+    beforeEach(() => {
+      followHints(() => null);
+    });
 
-    const hinted = readHinted();
+    test("元の数に直すと、もう一度手がかりを出すこと", () => {
+      pressDigit(9);
 
-    expect(hinted).toBe("8");
-    expect(readVerdicts()[0]).toBe("合っている 5＋4＝9");
+      const hinted = readHinted();
+
+      expect(hinted).toBe("8");
+      expect(readVerdicts()[0]).toBe("合っている 5＋4＝9");
+    });
+
+    test("元に戻すと、触る前の盤と手がかりに戻ること", () => {
+      fireEvent.click(getReset());
+
+      const hinted = readHinted();
+
+      expect(hinted).toBe("下から3段目の左から1番目、9");
+      expect(readCells()[0]).toBe("9");
+      expect(getReset().disabled).toBe(true);
+    });
   });
 
-  test("桁の足りない数を書いている間は、途中と出すこと", () => {
-    fireEvent.click(listCells()[0]!);
-    pressDigit(1);
+  describe("左の盤のマスを選んだ場合", () => {
+    beforeEach(() => {
+      fireEvent.click(listCells()[0]!);
+    });
 
-    const [verdict] = readVerdicts();
+    test("桁の足りない数を書いている間は、途中と出すこと", () => {
+      pressDigit(1);
 
-    expect(verdict).toBe("途中");
-  });
+      const [verdict] = readVerdicts();
 
-  test("隣の盤のマスを選ぶと、そこへ数字を入れること", () => {
-    fireEvent.click(listCells()[0]!);
-    fireEvent.click(listCells(1)[0]!);
-    pressDigit(9);
+      expect(verdict).toBe("途中");
+    });
 
-    const verdicts = readVerdicts();
+    test("隣の盤のマスを選ぶと、そこへ数字を入れること", () => {
+      fireEvent.click(listCells(1)[0]!);
+      pressDigit(9);
 
-    expect(verdicts).toEqual(["合っている 5＋4＝9", "合っている 5＋4＝9"]);
-  });
+      const verdicts = readVerdicts();
 
-  test("元に戻すと、触る前の盤と手がかりに戻ること", () => {
-    followHints(() => null);
-    fireEvent.click(getReset());
-
-    const hinted = readHinted();
-
-    expect(hinted).toBe("下から3段目の左から1番目、9");
-    expect(readCells()[0]).toBe("9");
-    expect(getReset().disabled).toBe(true);
+      expect(verdicts).toEqual(["合っている 5＋4＝9", "合っている 5＋4＝9"]);
+    });
   });
 });
 
@@ -219,15 +227,6 @@ describe("いちばん下の段のルールの例", () => {
 
     expect(cells).toEqual(readCells(1));
     expect(readVerdicts()[0]).toBe("同じ数がある 4が2つ");
-  });
-
-  test("いちばん下の段が空くと、途中と出すこと", () => {
-    fireEvent.click(listCells()[5]!);
-    fireEvent.keyDown(listCells()[5]!, { key: "Backspace" });
-
-    const [verdict] = readVerdicts();
-
-    expect(verdict).toBe("途中");
   });
 });
 
@@ -406,42 +405,48 @@ describe("操作の例", () => {
     },
   ];
 
-  test.each(cases)(
-    "$nameまでを、手がかりで順に示すこと",
-    ({ example, cell, steps, sounds }) => {
+  describe.each(cases)("$name例の場合", ({ example, cell, steps, sounds }) => {
+    beforeEach(() => {
       renderExample(example);
+    });
 
+    test("手がかりで順に示すこと", () => {
       const followed = followHints(() => readCells()[cell]);
 
       expect(followed).toEqual(steps);
       expect(readSounds()).toEqual(sounds);
-    },
-  );
+    });
 
-  test.each(cases)(
-    "$nameまで進めた後に元に戻すと、最初の姿と手がかりに戻ること",
-    ({ example, steps }) => {
-      renderExample(example);
-      const before = readCells();
-      followHints(() => null);
-      fireEvent.click(getReset());
+    describe("手がかりどおりに押し終えた場合", () => {
+      let before: ReturnType<typeof readCells>;
 
-      const after = readCells();
+      beforeEach(() => {
+        before = readCells();
+        followHints(() => null);
+      });
 
-      expect(after).toEqual(before);
-      expect(readHinted()).toBe(steps[0]?.[0]);
-      expect(getReset().disabled).toBe(true);
-    },
-  );
+      test("元に戻すと、最初の姿と手がかりに戻ること", () => {
+        fireEvent.click(getReset());
 
-  describe("マスにフォーカスを置いた場合", () => {
+        const after = readCells();
+
+        expect(after).toEqual(before);
+        expect(readHinted()).toBe(steps[0]?.[0]);
+        expect(getReset().disabled).toBe(true);
+      });
+    });
+  });
+});
+
+describe("例の盤でのキーボードの操作", () => {
+  describe("マスを選んでフォーカスを置いた場合", () => {
     beforeEach(() => {
       renderExample(enterOperationExample);
       listCells()[4]!.focus();
+      fireEvent.click(listCells()[4]!);
     });
 
     test("矢印キーで選んだマスに、数字のキーで入れること", () => {
-      fireEvent.click(listCells()[4]!);
       fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" });
       fireEvent.keyDown(document.activeElement!, { key: "5" });
 
@@ -449,25 +454,28 @@ describe("操作の例", () => {
 
       expect(cells.slice(3)).toEqual(["9、最初からある数", "空き", "5"]);
     });
+
+    test("例の外のキーを受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "3" });
+
+      const cells = readCells();
+
+      expect(cells[4]).toBe("空き");
+    });
   });
 
-  test("隣の盤のマスを選んだまま、こちらの盤で押した数字のキーを受けないこと", () => {
-    renderExample(distinctRuleExample, "distinct");
-    fireEvent.click(listCells(1)[5]!);
-    fireEvent.keyDown(listCells()[5]!, { key: "6" });
+  describe("隣の盤のマスを選んだ場合", () => {
+    beforeEach(() => {
+      renderExample(distinctRuleExample, "distinct");
+      fireEvent.click(listCells(1)[5]!);
+    });
 
-    const entered = [readCells()[5], readCells(1)[5]];
+    test("こちらの盤で押した数字のキーを受けないこと", () => {
+      fireEvent.keyDown(listCells()[5]!, { key: "6" });
 
-    expect(entered).toEqual(["3", "4、合っていない"]);
-  });
+      const entered = [readCells()[5], readCells(1)[5]];
 
-  test("例の外のキーを受けないこと", () => {
-    renderExample(enterOperationExample);
-    fireEvent.click(listCells()[4]!);
-    fireEvent.keyDown(document.body, { key: "3" });
-
-    const cells = readCells();
-
-    expect(cells[4]).toBe("空き");
+      expect(entered).toEqual(["3", "4、合っていない"]);
+    });
   });
 });

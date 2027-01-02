@@ -2,27 +2,21 @@ import {
   createNumberPyramidInputOperation,
   type NumberPyramidOperation,
 } from "@/games/number-pyramid/play/use-number-pyramid-play";
-import {
-  getNumberPyramidCellPosition,
-  parseNumberPyramidBoard,
-} from "@/games/number-pyramid/puzzle/board";
-import {
-  isPartialNumberPyramidNumber,
-  type NumberPyramidDigit,
-} from "@/games/number-pyramid/puzzle/number-entry";
-import {
-  getNumberPyramidMemo,
-  isSameNumberPyramidState,
-} from "@/games/number-pyramid/puzzle/state";
+import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
+import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
+import { isSameNumberPyramidState } from "@/games/number-pyramid/puzzle/state";
 import {
   createNumberPyramidFigureSession,
+  deselectNumberPyramidSessionCell,
   eraseNumberPyramidSessionCell,
   fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   inputNumberPyramidSessionDigit,
+  isWritingNumberPyramidSession,
   type NumberPyramidInputMode,
   type NumberPyramidSession,
+  reopenNumberPyramidFigureSession,
   selectNumberPyramidSessionCell,
 } from "@/games/number-pyramid/session/session";
 
@@ -81,21 +75,6 @@ export function findSelectedNumberPyramidExampleBoard({
   return board < 0 ? null : board;
 }
 
-/** 本番は解き終えると盤を押せなくなるが、例は解き終えた後も続けて触れるよう、押す前の選びのまま遊んでいる段に戻す。 */
-function keepNumberPyramidExamplePlaying(
-  before: NumberPyramidSession,
-  after: NumberPyramidSession,
-): NumberPyramidSession {
-  return after.status === "cleared"
-    ? {
-        ...after,
-        status: "playing",
-        clearedAt: null,
-        selectedCellIndex: before.selectedCellIndex,
-      }
-    : after;
-}
-
 export function pressNumberPyramidExample(
   state: NumberPyramidExampleState,
   press: NumberPyramidExamplePress,
@@ -118,7 +97,7 @@ export function pressNumberPyramidExample(
         sessions: sessions.map((session, board) =>
           board === press.board
             ? selectNumberPyramidSessionCell(session, press.cellIndex)
-            : { ...session, selectedCellIndex: null, editingCell: null },
+            : deselectNumberPyramidSessionCell(session),
         ),
       },
       operation: null,
@@ -154,33 +133,12 @@ export function pressNumberPyramidExample(
       ...state,
       sessions: sessions.map((session, index) =>
         index === board
-          ? keepNumberPyramidExamplePlaying(before, after)
+          ? reopenNumberPyramidFigureSession(after, before.selectedCellIndex)
           : session,
       ),
     },
     operation,
   };
-}
-
-function isWritingPartialNumber({
-  editingCell,
-  puzzleState,
-}: NumberPyramidSession): boolean {
-  if (editingCell === null) {
-    return false;
-  }
-  const { cellIndex, writingMode } = editingCell;
-  if (writingMode === "memo") {
-    return getNumberPyramidMemo(puzzleState, cellIndex).draft !== null;
-  }
-  const value = puzzleState.cells[cellIndex] ?? null;
-  return (
-    value !== null &&
-    isPartialNumberPyramidNumber(
-      getNumberPyramidCellPosition(puzzleState.baseSize, cellIndex).row,
-      value,
-    )
-  );
 }
 
 /** 盤面に入っている数とメモが同じか。選んでいるマスは比べない。 */
@@ -212,7 +170,8 @@ export function isSameNumberPyramidExampleState(
       return (
         other !== undefined &&
         session.selectedCellIndex === other.selectedCellIndex &&
-        isWritingPartialNumber(session) === isWritingPartialNumber(other)
+        isWritingNumberPyramidSession(session) ===
+          isWritingNumberPyramidSession(other)
       );
     })
   );
@@ -232,7 +191,8 @@ export function judgeNumberPyramidExampleSums(
   const { mismatchedSums } = findNumberPyramidSessionViolations(session);
   const { baseSize, cells } = getNumberPyramidSessionBoard(session);
   const filled =
-    cells.every((value) => value !== null) && !isWritingPartialNumber(session);
+    cells.every((value) => value !== null) &&
+    !isWritingNumberPyramidSession(session);
   const verdict =
     mismatchedSums.length > 0
       ? "disallowed"

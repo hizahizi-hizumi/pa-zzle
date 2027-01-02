@@ -5,12 +5,14 @@ import {
   canUndoNumberPyramidSession,
   createNumberPyramidSession,
   describeNumberPyramidSessionInput,
+  deselectNumberPyramidSessionCell,
   eraseNumberPyramidSessionCell,
   fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
+  isWritingNumberPyramidSession,
   listNumberPyramidSessionInputDigits,
   listNumberPyramidSessionSumCells,
   type NumberPyramidSession,
@@ -400,6 +402,48 @@ describe("selectNumberPyramidSessionCell", () => {
 
     expect(moved.puzzleState.cells[top]).toBe(2);
   });
+});
+
+describe("deselectNumberPyramidSessionCell", () => {
+  test("どのマスも選んでいない状態にし、次の数字を受けないこと", () => {
+    const deselected = deselectNumberPyramidSessionCell(
+      play(started, [{ select: top }, 2, 1]),
+    );
+
+    expect(deselected.selectedCellIndex).toBeNull();
+    expect(play(deselected, [3])).toBe(deselected);
+  });
+});
+
+describe("isWritingNumberPyramidSession", () => {
+  const cases: readonly [string, NumberPyramidSession, boolean][] = [
+    ["桁の足りない数を書いた直後", play(started, [{ select: top }, 2]), true],
+    ["桁がそろった後", play(started, [{ select: top }, 2, 1]), false],
+    [
+      "桁の足りない数のマスを選び直した後",
+      play(started, [
+        { select: top },
+        2,
+        { select: upperLeft },
+        { select: top },
+      ]),
+      false,
+    ],
+    [
+      "桁の足りないメモを書いた直後",
+      play(started, [{ select: top }, 2], "memo"),
+      true,
+    ],
+  ];
+
+  test.each(cases)(
+    "%sに、書いている途中かを答えること",
+    (_, session, expected) => {
+      const writing = isWritingNumberPyramidSession(session);
+
+      expect(writing).toBe(expected);
+    },
+  );
 });
 
 describe("listNumberPyramidSessionInputDigits", () => {

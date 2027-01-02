@@ -11,6 +11,7 @@ import {
 } from "@/games/number-pyramid/puzzle/rules";
 import {
   createNumberPyramidSession,
+  deselectNumberPyramidSessionCell,
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   inputNumberPyramidSessionDigit,
@@ -209,11 +210,6 @@ function hasViolation(session: NumberPyramidSession): boolean {
   );
 }
 
-/** 選んだままだと、次の手順の数字が、終えた手順のマスに入る。 */
-function deselectCell(session: NumberPyramidSession): NumberPyramidSession {
-  return { ...session, selectedCellIndex: null, editingCell: null };
-}
-
 function performNumberPyramidTutorialAction(
   situation: NumberPyramidTutorialSituation,
   session: NumberPyramidSession,
@@ -229,7 +225,10 @@ function performNumberPyramidTutorialAction(
     return { state, outcome: "solved" };
   }
   if (situation.step !== null && isAnswered(state, situation.step.cellIndex)) {
-    return { state: deselectCell(state), outcome: "stepped" };
+    return {
+      state: deselectNumberPyramidSessionCell(state),
+      outcome: "stepped",
+    };
   }
   return { state, outcome: hasViolation(state) ? "violated" : "continued" };
 }

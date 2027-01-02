@@ -174,6 +174,29 @@ export function selectNumberPyramidSessionCell(
   };
 }
 
+/** 選んだままだと、次に押した数字が、そのマスに入る。 */
+export function deselectNumberPyramidSessionCell(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  return session.selectedCellIndex === null
+    ? session
+    : {
+        ...discardSelectedMemoDraft(session),
+        selectedCellIndex: null,
+        editingCell: null,
+      };
+}
+
+/** 解き終えた盤を、`selectedCellIndex` のマスを選んで遊んでいる段に戻す。遊び方の例を、解き終えた後も続けて触れるようにするため。 */
+export function reopenNumberPyramidFigureSession(
+  session: NumberPyramidSession,
+  selectedCellIndex: number | null,
+): NumberPyramidSession {
+  return session.status === "cleared"
+    ? { ...session, status: "playing", clearedAt: null, selectedCellIndex }
+    : session;
+}
+
 function listEditableCells({ problem }: NumberPyramidSession): number[] {
   return problem.clues.cells.flatMap((clue, cellIndex) =>
     clue === null ? [cellIndex] : [],
@@ -207,6 +230,18 @@ function isWritingNumber(
     editingCell?.cellIndex === cellIndex &&
     editingCell.writingMode === inputMode &&
     hasPartialNumber(puzzleState, cellIndex, inputMode)
+  );
+}
+
+/** 桁の足りない数かメモを、続けて書いている途中か。 */
+export function isWritingNumberPyramidSession(
+  session: NumberPyramidSession,
+): boolean {
+  const { editingCell } = session;
+  return (
+    editingCell !== null &&
+    editingCell.writingMode !== null &&
+    isWritingNumber(session, editingCell.cellIndex, editingCell.writingMode)
   );
 }
 
