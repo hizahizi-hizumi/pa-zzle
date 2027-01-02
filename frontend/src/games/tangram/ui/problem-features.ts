@@ -14,6 +14,10 @@ export const tangramProblemFeatureAxisDisplays = {
     label: "影の角",
     valueFormat: { kind: "count", unit: "か所" },
   },
+  "sharp-corner": {
+    label: "とがった角",
+    valueFormat: { kind: "count", unit: "か所" },
+  },
 } as const satisfies Record<
   TangramProblemFeatureAxisId,
   ProblemFeatureAxisDisplay
