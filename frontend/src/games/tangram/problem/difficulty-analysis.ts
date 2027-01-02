@@ -68,7 +68,7 @@ export type TangramDifficultyAnalysis = {
   openViews: () => Generator<TangramSilhouetteView | null>;
 };
 
-/** 問題の向き・180度回した向き・左右に裏返した向き・裏返して180度回した向き。 */
+/** 問題の向き・右に90度回した向き・左右に裏返した向き・裏返して右に90度回した向き。 */
 const viewTurns = [
   { turns: 0, flipped: false },
   { turns: 2, flipped: false },
