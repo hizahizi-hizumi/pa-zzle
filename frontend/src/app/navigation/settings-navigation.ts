@@ -8,6 +8,7 @@ const panelPaths: Record<SettingsPanel, Path> = {
   order: "/settings/order",
   random: "/settings/random",
   sound: "/settings/sound",
+  "home-screen": "/settings/home-screen",
   about: "/about",
 };
 

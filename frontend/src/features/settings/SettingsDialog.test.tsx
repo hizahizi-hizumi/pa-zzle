@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 
 import { GameCatalogProvider } from "@/features/settings/GameCatalogContext";
+import { _private as homeScreenGuidePrivate } from "@/features/settings/home-screen-guide";
 import { RandomProblemSettingsPanel } from "@/features/settings/RandomProblemSettingsPanel";
 import { SettingsDialog } from "@/features/settings/SettingsDialog";
 
@@ -183,6 +184,28 @@ describe("SettingsDialog", () => {
 
         expect(dialog).toBeTruthy();
       });
+    });
+  });
+
+  describe("スマートフォンのブラウザで開いている場合", () => {
+    beforeEach(() => {
+      vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)",
+      );
+      render(<SettingsDialog open onOpenChange={vi.fn()} />);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      homeScreenGuidePrivate.resetCache();
+    });
+
+    test("ホーム画面に追加を選ぶと、同じダイアログの中に手順を出すこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "ホーム画面に追加" }));
+      const dialog = screen.getByRole("dialog", { name: "ホーム画面に追加" });
+      const steps = within(dialog).getAllByRole("listitem");
+
+      expect(steps).toHaveLength(3);
     });
   });
 });

@@ -42,7 +42,8 @@
 - `card` / `popover`: 情報をまとめる面と、一時的に前面へ出る面
 - `muted` / `muted-foreground`: 補助面と補助情報
 - `border` / `input`: 面と入力領域の境界
-- 一般的な情報は `foreground` / `muted-foreground` の階層で表し、情報を示す専用の色を持たない。
+- `unseen`: アプリからの案内のうち、遊ぶ人がまだ開いていないものがあることを示す小さな丸。ゲームの中の変化を示す印と、文字・枠・広い面には使わない
+- `unseen` を除き、情報は `foreground` / `muted-foreground` の階層で表し、情報を示す専用の色を持たない。
 
 ### 操作
 
