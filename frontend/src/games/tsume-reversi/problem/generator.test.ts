@@ -13,6 +13,12 @@ describe("listTsumeReversiCandidates", () => {
   );
 
   const { lostEdge, randomClearRate } = researchCases.excludedAfterResearch;
+  const expectedOutcomes = researchProblems.map(([gameIndex, level]) => {
+    if (isListed(lostEdge, gameIndex)) return "unsupported";
+    return isListed(randomClearRate, gameIndex)
+      ? "unlisted-combination"
+      : level;
+  });
 
   test("導入調査の問題が、同じ番号の対局から同じレベルで採れ、調査の後に変えた決まりで外した問題だけが、その理由で除かれること", () => {
     const outcomes = researchProblems.map(([gameIndex, , notation]) => {
@@ -23,14 +29,8 @@ describe("listTsumeReversiCandidates", () => {
         ? candidate.difficulty
         : candidate?.reason;
     });
-    const expected = researchProblems.map(([gameIndex, level]) => {
-      if (isListed(lostEdge, gameIndex)) return "unsupported";
-      return isListed(randomClearRate, gameIndex)
-        ? "unlisted-combination"
-        : level;
-    });
 
-    expect(outcomes).toEqual(expected);
+    expect(outcomes).toEqual(expectedOutcomes);
   });
 
   test("空きが10マスまでの盤だけを、対局の終わりに近い順に返すこと", () => {

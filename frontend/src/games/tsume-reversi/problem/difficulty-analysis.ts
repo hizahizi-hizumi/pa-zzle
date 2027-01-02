@@ -73,7 +73,7 @@ export type TsumeReversiDifficultyFeatures = {
 
 export type TsumeReversiDifficultyAnalysis =
   | { status: "analyzed"; features: TsumeReversiDifficultyFeatures }
-  /** 白の打ち返しによっては、全部黒にできない。 */
+  /** 問題にならない。白の打ち返しによっては全部黒にできないか、始めから白が無いか、始めに黒が打てない。 */
   | { status: "invalid" };
 
 export function analyzeTsumeReversiDifficulty({

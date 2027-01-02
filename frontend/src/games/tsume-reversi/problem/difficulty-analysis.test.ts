@@ -116,11 +116,11 @@ describe("analyzeTsumeReversiDifficulty", () => {
     },
   );
 
-  test("乱数で解ける割合が、盤をどの向きにしても同じ値になること", () => {
-    const orientations = listTsumeReversiOrientations(
-      parseTsumeReversiBoard("BBBBBB/BBBBBB/BBBBBB/.WWWBB/..W.BB/...W.B"),
-    );
+  const orientations = listTsumeReversiOrientations(
+    parseTsumeReversiBoard("BBBBBB/BBBBBB/BBBBBB/.WWWBB/..W.BB/...W.B"),
+  );
 
+  test("乱数で解ける割合が、盤をどの向きにしても同じ値になること", () => {
     const rates = orientations.map((initialBoard) => {
       const analysis = analyzeTsumeReversiDifficulty({ initialBoard });
       return analysis.status === "analyzed"

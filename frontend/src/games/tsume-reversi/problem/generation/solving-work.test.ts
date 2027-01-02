@@ -29,11 +29,11 @@ describe("measureTsumeReversiSolvingWork", () => {
     expect(work).toEqual(expected);
   });
 
-  test("盤をどの向きにしても同じ量になること", () => {
-    const orientations = listTsumeReversiOrientations(
-      parseTsumeReversiBoard("...BBB/.W.WBB/.WWBWB/BWBWBW/BBWWW./BBBWW."),
-    );
+  const orientations = listTsumeReversiOrientations(
+    parseTsumeReversiBoard("...BBB/.W.WBB/.WWBWB/BWBWBW/BBWWW./BBBWW."),
+  );
 
+  test("盤をどの向きにしても同じ量になること", () => {
     const works = orientations.map(measureTsumeReversiSolvingWork);
 
     expect(new Set(works.map((work) => JSON.stringify(work))).size).toBe(1);

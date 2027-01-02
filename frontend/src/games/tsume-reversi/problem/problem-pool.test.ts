@@ -10,9 +10,10 @@ import {
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 import { TsumeReversiClearSearch } from "@/games/tsume-reversi/puzzle/clear-search";
 
-const pooledProblems = difficultyLevels.flatMap(({ id }) =>
-  listTsumeReversiPoolEntries(id).map(toTsumeReversiPooledProblem),
-);
+const pooledLevels = difficultyLevels.map(({ id }) => ({
+  id,
+  problems: listTsumeReversiPoolEntries(id).map(toTsumeReversiPooledProblem),
+}));
 
 describe("toTsumeReversiPooledProblem", () => {
   const notation = "BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.";
@@ -31,15 +32,10 @@ describe("toTsumeReversiPooledProblem", () => {
     });
   });
 
-  const levels = difficultyLevels.map(({ id }) => id);
-
-  test.each(levels)(
-    "レベル %s の全問が、白がどう打ち返しても、書いてある手数で全部黒にできること",
-    (difficulty) => {
-      const pooled = listTsumeReversiPoolEntries(difficulty).map(
-        toTsumeReversiPooledProblem,
-      );
-      const counted = pooled.map(({ problem }) =>
+  test.each(pooledLevels)(
+    "レベル $id の全問が、白がどう打ち返しても、書いてある手数で全部黒にできること",
+    ({ problems }) => {
+      const counted = problems.map(({ problem }) =>
         new TsumeReversiClearSearch().countBlackTurns(
           problem.initialBoard,
           "black",
@@ -47,7 +43,7 @@ describe("toTsumeReversiPooledProblem", () => {
       );
 
       expect(counted).toEqual(
-        pooled.map(({ workload }) => workload.blackTurnCount),
+        problems.map(({ workload }) => workload.blackTurnCount),
       );
     },
   );
@@ -102,7 +98,9 @@ describe("listTsumeReversiPoolProblemIds", () => {
     );
 
     expect(problemIds).toEqual(
-      pooledProblems.map(({ identity }) => createProblemId(identity)),
+      pooledLevels.flatMap(({ problems }) =>
+        problems.map(({ identity }) => createProblemId(identity)),
+      ),
     );
     expect(new Set(problemIds).size).toBe(problemIds.length);
   });
