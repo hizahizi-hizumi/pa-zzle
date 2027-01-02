@@ -73,7 +73,9 @@ export function PlayableNurikabe({
         cells={play.cells}
         seaErasureCount={play.seaErasureCount}
         operation={play.operation}
+        inputMode={play.inputMode}
         canUndo={play.canUndo}
+        onToggleIslandInput={play.toggleIslandInput}
         onStartStroke={play.startStroke}
         onExtendStroke={play.extendStroke}
         onEndStroke={play.endStroke}

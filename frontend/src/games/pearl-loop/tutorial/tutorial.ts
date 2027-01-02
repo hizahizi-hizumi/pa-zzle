@@ -18,15 +18,15 @@ import {
   type PearlLoopBoardStatus,
 } from "@/games/pearl-loop/puzzle/rules";
 import { parsePearlLoopThreads } from "@/games/pearl-loop/puzzle/thread-notation";
-import type { PearlLoopCycleDirection } from "@/games/pearl-loop/puzzle/transitions";
 import {
   beginPearlLoopSessionStroke,
   createPearlLoopSession,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
+  pressPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
+import type { PressButton } from "@/games/press-button";
 import type {
   Tutorial,
   TutorialMessage,
@@ -38,7 +38,7 @@ import type {
 export type PearlLoopTutorialRuleId = "black" | "white" | "loop";
 
 export type PearlLoopTutorialAction =
-  | { type: "cycle"; edge: number; direction: PearlLoopCycleDirection }
+  | { type: "press-edge"; edge: number; button: PressButton }
   | { type: "begin-stroke"; cell: number }
   | { type: "move-stroke"; cell: number }
   | { type: "end-stroke" }
@@ -105,7 +105,7 @@ export type PearlLoopTutorialSituation = TutorialSituation<
 >;
 
 export type PearlLoopTutorialHint = PearlLoopTutorialGuide & {
-  /** 押して×に変える糸の境目。 */
+  /** 押して消す糸の境目。 */
   fixEdge: number | null;
 };
 
@@ -330,7 +330,7 @@ function isPathDrawn(
   return listPathEdges(path).every((edge) => edgeStates[edge] === "thread");
 }
 
-/** 正しい糸を押して×にしたときは、その所へ糸を引き直せることを言う。 */
+/** 糸を通す所に右クリックで×を付けたときは、その所へ糸を引き直せることを言う。 */
 function mentionCrossOnPath(
   message: TutorialMessage,
   path: readonly number[],
@@ -479,9 +479,9 @@ function findOffSolutionThread(
   return edge === -1 ? null : edge;
 }
 
-const FIX_DETAIL = "印の糸を押すと\n糸を通さない所を示す×に変わります";
+const FIX_DETAIL = "印の糸を押すと消えます";
 
-/** 答えに無い糸があればそれを×に変える所、無ければ次に通し方が決まる所を示す。 */
+/** 答えに無い糸があればそれを消す所、無ければ次に通し方が決まる所を示す。 */
 export function findPearlLoopTutorialHint({
   session: { puzzleState },
 }: PearlLoopTutorialBoardState): PearlLoopTutorialHint | null {
@@ -544,11 +544,11 @@ function operateSession(
 ): PearlLoopSession {
   const operatedAt = session.startedAt;
   switch (action.type) {
-    case "cycle":
-      return cyclePearlLoopSessionEdge(
+    case "press-edge":
+      return pressPearlLoopSessionEdge(
         session,
         action.edge,
-        action.direction,
+        action.button,
         operatedAt,
       );
     case "begin-stroke":
@@ -561,7 +561,7 @@ function operateSession(
 }
 
 /**
- * `edgeStates` から、手順を始めたときの糸と手順の糸のほかに引いた糸を除く。×は、糸を押すと付くので、付け外ししたままにする。
+ * `edgeStates` から、手順を始めたときの糸と手順の糸のほかに引いた糸を除く。×は、付け外ししたままにする。
  * 決まりを全部伝えた後は、手を離した後に引く正しい糸も、先に引いたものとして残す。
  */
 function keepAcceptedThreads(

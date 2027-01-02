@@ -10,9 +10,9 @@ import { selectLightUpProblemForDifficulty } from "@/games/light-up/problem-sele
 import { calculateLightUpSpeedScoreRule } from "@/games/light-up/score";
 import {
   createLightUpSession,
-  cycleLightUpSessionCell,
   type LightUpSession,
   placeLightUpSessionCell,
+  pressLightUpSessionCell,
 } from "@/games/light-up/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
 
@@ -83,7 +83,7 @@ describe("useLightUpPlay", () => {
     });
 
     test("白いマスを押すと、カメラを置いて映したことを知らせること", () => {
-      act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
+      act(() => result.current.pressCell(unlitWhiteCell, "primary"));
       const { operation, cells } = result.current;
 
       expect(operation).toMatchObject({
@@ -104,7 +104,7 @@ describe("useLightUpPlay", () => {
     });
 
     test("黒いマスを押しても盤面を変えず、知らせもしないこと", () => {
-      act(() => result.current.cycleCell(blackCell, "forward"));
+      act(() => result.current.pressCell(blackCell, "primary"));
       const { operation, canUndo } = result.current;
 
       expect(operation).toBeNull();
@@ -113,10 +113,10 @@ describe("useLightUpPlay", () => {
   });
 
   describe("カメラを1つ置いた盤面を開き直した場合", () => {
-    const placedSession = cycleLightUpSessionCell(
+    const placedSession = pressLightUpSessionCell(
       createLightUpSession(initial.problem, startedAt),
       unlitWhiteCell,
-      "forward",
+      "primary",
       2_000,
     );
     const placed: LightUpOperation = {
@@ -130,11 +130,11 @@ describe("useLightUpPlay", () => {
       result = renderRestoredPlay(initial, placedSession, placed);
     });
 
-    test("同じマスを押すと、印を付けたことを、開き直す前の知らせと別の id で知らせること", () => {
-      act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
+    test("同じマスを押すと、カメラを消したことを、開き直す前の知らせと別の id で知らせること", () => {
+      act(() => result.current.pressCell(unlitWhiteCell, "primary"));
       const { operation } = result.current;
 
-      expect(operation).toMatchObject({ type: "mark-placed" });
+      expect(operation).toMatchObject({ type: "emptied" });
       expect(operation?.id).not.toBe(placed.id);
     });
 
@@ -148,16 +148,103 @@ describe("useLightUpPlay", () => {
     });
   });
 
+  describe("カメラを1つ置いて、印を付ける切り替えをオンにした場合", () => {
+    const otherWhiteCell = 0;
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(
+        initial,
+        pressLightUpSessionCell(
+          createLightUpSession(initial.problem, startedAt),
+          unlitWhiteCell,
+          "primary",
+          2_000,
+        ),
+      );
+      act(() => result.current.toggleMarkInput());
+    });
+
+    test("空白のマスを押すと、印を付けたことを知らせること", () => {
+      act(() => result.current.pressCell(otherWhiteCell, "primary"));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({
+        type: "mark-placed",
+        cellIndex: otherWhiteCell,
+      });
+    });
+
+    test("もう一度切り替えると、オフに戻すこと", () => {
+      act(() => result.current.toggleMarkInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("bulb");
+    });
+
+    test("待ったではオンのままにすること", () => {
+      act(() => result.current.undo());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("mark");
+    });
+
+    test.each(["restart", "replay"] as const)(
+      "%s でオフに戻すこと",
+      (operation) => {
+        act(() => result.current[operation]());
+        const { inputMode } = result.current;
+
+        expect(inputMode).toBe("bulb");
+      },
+    );
+
+    test("開き直しても、オンのまま続けること", () => {
+      const { result: reopened } = renderHook(() =>
+        useLightUpPlay(difficulty, initial, createProblemId(initial.identity)),
+      );
+      const { inputMode } = reopened.current;
+
+      expect(inputMode).toBe("mark");
+    });
+  });
+
+  describe("印を付ける切り替えを持たない保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const problemId = createProblemId(initial.identity);
+      const { inputMode: _inputMode, ...saved } = createPlayState(
+        initial,
+        startedAt,
+      );
+      savePlayState("light-up", problemId, {
+        ...saved,
+        session: lastBulbSession,
+      });
+      ({ result } = renderHook(() =>
+        useLightUpPlay(difficulty, initial, problemId),
+      ));
+    });
+
+    test("盤面を捨てずに、オフから続けること", () => {
+      const { session, inputMode } = result.current;
+
+      expect(session.puzzleState).toEqual(lastBulbSession.puzzleState);
+      expect(inputMode).toBe("bulb");
+    });
+  });
+
   describe("ほかのマスへ移った後の盤面を開き直した場合", () => {
-    const movedSession = cycleLightUpSessionCell(
-      cycleLightUpSessionCell(
+    const movedSession = pressLightUpSessionCell(
+      pressLightUpSessionCell(
         createLightUpSession(initial.problem, startedAt),
         unlitWhiteCell,
-        "forward",
+        "primary",
         2_000,
       ),
       0,
-      "forward",
+      "primary",
       3_000,
     );
     let result: HookResult;
@@ -167,7 +254,7 @@ describe("useLightUpPlay", () => {
     });
 
     test("戻ってカメラを外すと、外したカメラを数えること", () => {
-      act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
+      act(() => result.current.pressCell(unlitWhiteCell, "primary"));
       const { removedBulbCount } = result.current;
 
       expect(removedBulbCount).toBe(1);
@@ -190,7 +277,7 @@ describe("useLightUpPlay", () => {
     });
 
     test("最後のカメラを置くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
-      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+      act(() => result.current.pressCell(lastSolvingCell, "primary"));
       const { progress, status, result: playResult } = result.current;
 
       expect(status).toBe("cleared");
@@ -207,14 +294,21 @@ describe("useLightUpPlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(initial, lastBulbSession);
-      act(() => result.current.cycleCell(lastSolvingCell, "forward"));
+      act(() => result.current.pressCell(lastSolvingCell, "primary"));
     });
 
     test("盤面の操作を受け付けないこと", () => {
-      act(() => result.current.cycleCell(unlitWhiteCell, "forward"));
+      act(() => result.current.pressCell(unlitWhiteCell, "primary"));
       const { cells } = result.current;
 
       expect(cells[unlitWhiteCell]?.placement).toBeNull();
+    });
+
+    test("印を付ける切り替えを受け付けないこと", () => {
+      act(() => result.current.toggleMarkInput());
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("bulb");
     });
 
     test("完成演出を終えると結果へ進むこと", () => {

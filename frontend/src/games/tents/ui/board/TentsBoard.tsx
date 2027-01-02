@@ -10,8 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
+import type { PressButton } from "@/games/press-button";
 import { TENTS_DISPLAY_NAME } from "@/games/tents/display-name";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
@@ -19,7 +19,6 @@ import {
   type TentsPlacement,
 } from "@/games/tents/puzzle/board";
 import type { TentsPair } from "@/games/tents/puzzle/rules";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsBoardView } from "@/games/tents/session/session";
 import {
   animateOperation,
@@ -79,7 +78,7 @@ type TentsBoardProps = {
   } | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
-  onCycleCell: (cellIndex: number, direction: TentsCycleDirection) => void;
+  onPressCell: (cellIndex: number, button: PressButton) => void;
   onPlaceCell: (cellIndex: number, placement: TentsPlacement) => void;
   /** 何も置けない木を押したとき。 */
   onPressTree?: () => void;
@@ -121,7 +120,7 @@ export function TentsBoard({
   sweepable = true,
   spotlight = null,
   cellOverlays,
-  onCycleCell,
+  onPressCell,
   onPlaceCell,
   onPressTree,
   onSweepGrass,
@@ -130,6 +129,7 @@ export function TentsBoard({
 }: TentsBoardProps) {
   const { size, cells, rows, columns } = board;
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
+  const [justPressedCell, setJustPressedCell] = useState<number | null>(null);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const activePressRef = useRef<ActivePress | null>(null);
   const secondaryClick = useCellSecondaryClick();
@@ -173,9 +173,9 @@ export function TentsBoard({
     [],
   );
 
-  function pressCell(cellIndex: number, direction: TentsCycleDirection): void {
+  function pressCell(cellIndex: number, button: PressButton): void {
     if (cells[cellIndex]?.square === "ground") {
-      onCycleCell(cellIndex, direction);
+      onPressCell(cellIndex, button);
     } else {
       animateTreePress(cellElementRefs.current.get(cellIndex));
       onPressTree?.();
@@ -240,7 +240,8 @@ export function TentsBoard({
     }
     const tappedCell = findTappedCell(size, active.press);
     if (tappedCell !== null) {
-      pressCell(tappedCell, "forward");
+      setJustPressedCell(tappedCell);
+      pressCell(tappedCell, "primary");
     }
   }
 
@@ -264,7 +265,8 @@ export function TentsBoard({
       // macOS の Ctrl＋クリックは、主ボタンを押した扱いのまま右クリックになる。
       cancelPress();
       if (!interactionDisabled && cellIndex !== null) {
-        pressCell(cellIndex, "backward");
+        setJustPressedCell(cellIndex);
+        pressCell(cellIndex, "secondary");
       }
     });
   }
@@ -380,10 +382,12 @@ export function TentsBoard({
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}
               spotlit={spotlight?.cellIndices.includes(cellIndex) ?? false}
+              justPressed={cellIndex === justPressedCell}
               overlay={cellOverlays?.get(cellIndex)}
               onElementChange={handleCellElementChange}
-              onKeyPress={(index) => pressCell(index, "forward")}
+              onKeyPress={(index) => pressCell(index, "primary")}
               onFocus={setFocusableCellIndex}
+              onPointerLeave={() => setJustPressedCell(null)}
             />
           );
         })}

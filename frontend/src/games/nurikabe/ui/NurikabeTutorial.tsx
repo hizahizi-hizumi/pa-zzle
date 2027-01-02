@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
+import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -11,7 +12,7 @@ import { useNurikabeNoticeClock } from "@/games/nurikabe/play/use-nurikabe-notic
 import type { NurikabeBoard as NurikabeBoardState } from "@/games/nurikabe/puzzle/board";
 import {
   isNurikabeClueCell,
-  type NurikabeCycleDirection,
+  type NurikabeInputMode,
 } from "@/games/nurikabe/puzzle/transitions";
 import {
   createNurikabeCellViews,
@@ -29,14 +30,17 @@ import {
   type NurikabeTutorialRuleId,
   type NurikabeTutorialStep,
   nurikabeTutorial,
+  showsNurikabeTutorialIslandInput,
 } from "@/games/nurikabe/tutorial/tutorial";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
 import { NurikabeClearAnimation } from "@/games/nurikabe/ui/board/clear/NurikabeClearAnimation";
 import { NurikabeBoard } from "@/games/nurikabe/ui/board/NurikabeBoard";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
+import { NurikabeIslandInputToggle } from "@/games/nurikabe/ui/NurikabeIslandInputToggle";
 import { nurikabeGameIdentity } from "@/games/nurikabe/ui/nurikabe-game-identity";
 import { useNurikabeSoundEffects } from "@/games/nurikabe/ui/use-nurikabe-sound-effects";
 import type { GameProgress } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -48,6 +52,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type NurikabeTutorialProgress = TutorialProgress<
   NurikabeTutorialRuleId,
@@ -103,16 +108,6 @@ function toPaintedOperation(
       };
 }
 
-function findStepPointedCell(
-  step: NurikabeTutorialStep,
-  state: NurikabeTutorialBoardState,
-  idle: boolean,
-): number | null {
-  return step.marked || idle
-    ? findNurikabeTutorialNextTarget(step, state)
-    : null;
-}
-
 export function NurikabeTutorial({
   open,
   playStart,
@@ -145,7 +140,7 @@ export function NurikabeTutorial({
   >(null);
 
   const { boardState, phase, violated } = progress;
-  const { moveCount, session, lastMove } = boardState;
+  const { moveCount, session, inputMode, lastMove } = boardState;
   const { step } = getTutorialSituation(nurikabeTutorial, progress);
   const playing = phase === "playing";
   const noticeClock = useNurikabeNoticeClock(session);
@@ -167,7 +162,11 @@ export function NurikabeTutorial({
   const lingering = lingeringStep !== null;
   const violationSettled = violated && holds(settledViolation);
   const awaitsStepMove =
-    playing && step !== null && !step.marked && !lingering && !violated;
+    playing &&
+    step !== null &&
+    step.guidance !== "pointed" &&
+    !lingering &&
+    !violated;
   const hintRequestable = playing && step === null && !lingering && !violated;
   const hint =
     hintRequestable && holds(hintRequested)
@@ -179,7 +178,30 @@ export function NurikabeTutorial({
   const currentMiss = miss !== null && holds(miss) ? miss : null;
   const recallId = currentMiss?.id ?? null;
   const idle = idled?.missId === recallId && holds(idled);
+  const choiceMistaken =
+    step?.guidance === "choosing" &&
+    !violated &&
+    lastMove !== null &&
+    step.targets.includes(lastMove.cellIndex);
+  const nextPressShown =
+    step === null || step.guidance === "pointed" || idle || choiceMistaken;
+  const requiredInputMode = findRequiredInputMode();
+  const toggleCued =
+    requiredInputMode !== null && requiredInputMode !== inputMode;
   const pointedCell = findPointedCell();
+
+  function findRequiredInputMode(): NurikabeInputMode | null {
+    if (!playing || lingering || violated) {
+      return null;
+    }
+    if (step === null) {
+      return hint?.requiredInputMode ?? null;
+    }
+    // 切り替えも答えのうちなので、次に押す所を示すまで指さない。
+    return step.guidance === "choosing" && !nextPressShown
+      ? null
+      : step.targetCell;
+  }
 
   function findPointedCell(): number | null {
     if (!playing || lingering) {
@@ -189,7 +211,9 @@ export function NurikabeTutorial({
       return violationFixCell;
     }
     if (step !== null) {
-      return findStepPointedCell(step, boardState, idle);
+      return step.guidance === "searching" && !idle
+        ? null
+        : findNurikabeTutorialNextTarget(step, boardState);
     }
     return hint?.cellIndex ?? null;
   }
@@ -207,7 +231,7 @@ export function NurikabeTutorial({
       return;
     }
     const timer = window.setTimeout(
-      // 庭の印にするために続けて押す途中の壁で、違反の一言がちらつかないようにする。
+      // 押し間違えた壁をすぐに消すときに、違反の一言がちらつかないようにする。
       () => setSettledViolation({ moveCount }),
       VIOLATION_MESSAGE_DELAY_MS,
     );
@@ -226,7 +250,7 @@ export function NurikabeTutorial({
   }, [open, lingering, moveCount]);
 
   useEffect(() => {
-    if (!open || !awaitsStepMove) {
+    if (!open || !awaitsStepMove || toggleCued) {
       return;
     }
     const timer = window.setTimeout(
@@ -234,7 +258,7 @@ export function NurikabeTutorial({
       IDLE_HINT_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, awaitsStepMove, moveCount, recallId]);
+  }, [open, awaitsStepMove, toggleCued, moveCount, recallId]);
 
   function changeProgress(next: NurikabeTutorialProgress): void {
     progressRef.current = next;
@@ -313,10 +337,7 @@ export function NurikabeTutorial({
     }
   }
 
-  function handleStartStroke(
-    cellIndex: number,
-    direction: NurikabeCycleDirection,
-  ): void {
+  function handleStartStroke(cellIndex: number, button: PressButton): void {
     const before = progressRef.current;
     if (isNurikabeClueCell(clueGrid, cellIndex)) {
       setOperation({ id: takeOperationId(), type: "rejected", cellIndex });
@@ -326,7 +347,7 @@ export function NurikabeTutorial({
     const accepted = perform({
       type: "start",
       cellIndex,
-      direction,
+      button,
       operatedAt: Date.now(),
     });
     if (!accepted) {
@@ -363,6 +384,12 @@ export function NurikabeTutorial({
 
   function handleCancelStroke(): void {
     perform({ type: "cancel" });
+  }
+
+  function handleToggleIslandInput(): void {
+    perform({ type: "toggle-island-input" });
+    // 切り替えを促した一言が、切り替えた後も残らないようにする。
+    setMiss((current) => current && { ...current, message: null });
   }
 
   function restart(): void {
@@ -404,7 +431,7 @@ export function NurikabeTutorial({
       return lingeringStep.message;
     }
     if (step !== null && playing && !violationSettled) {
-      if (!step.marked && idle) {
+      if (idle || choiceMistaken) {
         return step.idleMessage ?? step.message;
       }
       if (currentMiss?.message) {
@@ -446,12 +473,22 @@ export function NurikabeTutorial({
       lastMove?.fitsStep && lastMove.cellIndex !== pointedCell
         ? [{ cellIndex: lastMove.cellIndex, kind: "fitted", id: moveCount }]
         : [];
-    return pointedCell === null
-      ? fitted
-      : [...fitted, { cellIndex: pointedCell, kind: "pointed", recallId }];
+    if (pointedCell === null) {
+      return fitted;
+    }
+    const pressable = violationFixCell !== null || nextPressShown;
+    return [
+      ...fitted,
+      {
+        cellIndex: pointedCell,
+        kind: pressable && !toggleCued ? "pointed" : "marked",
+        recallId,
+      },
+    ];
   }
 
   const spotlitCells = getSpotlitCells();
+  const shownStepIndex = progress.stepIndex - (lingering ? 1 : 0);
 
   function renderBoard({
     scene,
@@ -460,36 +497,78 @@ export function NurikabeTutorial({
   }: TutorialStageBoardIntro) {
     const onBoard = scene === null && playing;
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh-1.5rem,28rem)]">
-        <TutorialCrossFadeIntroScene
-          scene={scene}
-          playing={scenePlaying}
-          onSceneEnd={onSceneEnd}
-        >
-          {(showsGoal) => (
-            <NurikabeClearAnimation
-              active={phase === "solved"}
-              onComplete={handleClearAnimationComplete}
-            >
-              <NurikabeBoard
-                width={clueGrid.width}
-                height={clueGrid.height}
-                cells={showsGoal ? goalCells : cells}
-                operation={showsGoal ? null : operation}
-                solved={
-                  showsGoal || phase === "solved" || phase === "completed"
-                }
-                interactionDisabled={!onBoard}
-                cues={onBoard ? getCues() : []}
-                spotlitCells={onBoard ? spotlitCells : null}
-                onStartStroke={handleStartStroke}
-                onExtendStroke={handleExtendStroke}
-                onEndStroke={handleEndStroke}
-                onCancelStroke={handleCancelStroke}
-              />
-            </NurikabeClearAnimation>
-          )}
-        </TutorialCrossFadeIntroScene>
+      <div
+        className={
+          phase === "completed"
+            ? "w-[min(100cqw,100cqh-1.5rem,28rem)]"
+            : "w-[min(100cqw,100cqh-6.25rem,28rem)]"
+        }
+      >
+        <div className="aspect-square">
+          <TutorialCrossFadeIntroScene
+            scene={scene}
+            playing={scenePlaying}
+            onSceneEnd={onSceneEnd}
+          >
+            {(showsGoal) => (
+              <NurikabeClearAnimation
+                active={phase === "solved"}
+                onComplete={handleClearAnimationComplete}
+              >
+                <NurikabeBoard
+                  width={clueGrid.width}
+                  height={clueGrid.height}
+                  cells={showsGoal ? goalCells : cells}
+                  operation={showsGoal ? null : operation}
+                  solved={
+                    showsGoal || phase === "solved" || phase === "completed"
+                  }
+                  interactionDisabled={!onBoard}
+                  cues={onBoard ? getCues() : []}
+                  spotlitCells={onBoard ? spotlitCells : null}
+                  onStartStroke={handleStartStroke}
+                  onExtendStroke={handleExtendStroke}
+                  onEndStroke={handleEndStroke}
+                  onCancelStroke={handleCancelStroke}
+                />
+              </NurikabeClearAnimation>
+            )}
+          </TutorialCrossFadeIntroScene>
+        </div>
+        {phase === "completed" ? null : (
+          // 解き終えて盤面が縮むときは、押す物が無いので外す。
+          <div
+            className={cn(
+              // 切り替えを指す指が、下の一言に重ならないだけ空ける。
+              "flex justify-end pt-4 pb-3",
+              showsNurikabeTutorialIslandInput(shownStepIndex)
+                ? "animate-in fade-in-0 duration-(--duration-slow) motion-reduce:animate-none"
+                : "invisible",
+            )}
+          >
+            <NurikabeIslandInputToggle
+              inputMode={inputMode}
+              disabled={!playing}
+              overlay={
+                toggleCued ? (
+                  <span
+                    aria-hidden="true"
+                    data-island-input-cue=""
+                    className="pointer-events-none absolute inset-0 rounded-[inherit]"
+                  >
+                    <TutorialCue
+                      kind="pointer"
+                      placement="center"
+                      recallId={recallId}
+                      ground="light"
+                    />
+                  </span>
+                ) : null
+              }
+              onToggle={handleToggleIslandInput}
+            />
+          </div>
+        )}
       </div>
     );
   }

@@ -14,7 +14,7 @@ import {
   listLoopPuzzleBranchingDots,
 } from "@/games/loop-puzzle/puzzle/loop";
 import { inspectLoopPuzzleBoard } from "@/games/loop-puzzle/puzzle/rules";
-import { cycleLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
+import { pressLoopPuzzleEdge } from "@/games/loop-puzzle/puzzle/transitions";
 import type { LoopPuzzleSession } from "@/games/loop-puzzle/session/session";
 import type {
   LoopPuzzleFigureState,
@@ -45,7 +45,7 @@ export function findLoopPuzzleExampleHintEdge(
     if (isSameEdgeStates(edgeStates, expected)) {
       return edge;
     }
-    expected = cycleLoopPuzzleEdge(expected, edge, "forward");
+    expected = pressLoopPuzzleEdge(expected, edge, "primary");
   }
   return null;
 }

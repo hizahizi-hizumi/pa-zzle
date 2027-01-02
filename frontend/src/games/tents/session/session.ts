@@ -1,3 +1,4 @@
+import type { PressButton } from "@/games/press-button";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 import {
   assertTentsProblem,
@@ -20,7 +21,7 @@ import {
   getNextTentsPlacement,
   growTentsGrass,
   placeTentsPlacement,
-  type TentsCycleDirection,
+  type TentsInputMode,
 } from "@/games/tents/puzzle/transitions";
 
 type TentsEditingCell = {
@@ -252,11 +253,12 @@ export function placeTentsSessionCell(
   return dropUnchangedEdit(next);
 }
 
-export function cycleTentsSessionCell(
+export function pressTentsSessionCell(
   session: TentsSession,
   cellIndex: number,
-  direction: TentsCycleDirection,
+  button: PressButton,
   operatedAt: number,
+  inputMode: TentsInputMode = "tent",
 ): TentsSession {
   const placement = session.puzzleState[cellIndex];
   if (placement === undefined) {
@@ -266,7 +268,7 @@ export function cycleTentsSessionCell(
   return placeTentsSessionCell(
     session,
     cellIndex,
-    getNextTentsPlacement(placement, direction),
+    getNextTentsPlacement(placement, button, inputMode),
     operatedAt,
   );
 }

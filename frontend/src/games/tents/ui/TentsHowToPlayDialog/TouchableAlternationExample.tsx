@@ -1,6 +1,9 @@
-import { HowToPlayCycleExample } from "@/components/HowToPlayCycleExample";
+import { HowToPlayAlternationExample } from "@/components/HowToPlayAlternationExample";
+import {
+  pressButtonGestures,
+  pressButtonLeads,
+} from "@/components/how-to-play-press-button";
 import type { TentsPlacement } from "@/games/tents/puzzle/board";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import {
   TENTS_EMPTY_CELL_NAME,
   tentsPlacementNames,
@@ -8,23 +11,13 @@ import {
 import { ExampleHint } from "@/games/tents/ui/TentsHowToPlayDialog/ExampleHint";
 import {
   createCellFigure,
-  type TentsCycleFigure,
+  type TentsAlternationFigure,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/tents/ui/TentsHowToPlayDialog/HowToPlayFigure";
 import { useTouchableExample } from "@/games/tents/ui/TentsHowToPlayDialog/use-touchable-example";
 import { cn } from "@/lib/utils";
 
-type TouchableCycleExampleProps = { figure: TentsCycleFigure };
-
-const directionLeads = {
-  forward: "押すたびに",
-  backward: "右クリックでは",
-} as const satisfies Record<TentsCycleDirection, string>;
-
-const gestures = {
-  forward: "press",
-  backward: "secondary-press",
-} as const satisfies Record<TentsCycleDirection, string>;
+type TouchableAlternationExampleProps = { figure: TentsAlternationFigure };
 
 function getPlacementName(placement: TentsPlacement): string {
   return placement === null
@@ -32,17 +25,18 @@ function getPlacementName(placement: TentsPlacement): string {
     : tentsPlacementNames[placement];
 }
 
-export function TouchableCycleExample({ figure }: TouchableCycleExampleProps) {
-  const { direction, steps } = figure;
-  const { state, operation, cycle, place } = useTouchableExample(() =>
+export function TouchableAlternationExample({
+  figure,
+}: TouchableAlternationExampleProps) {
+  const { button, alternatingPlacements } = figure;
+  const { state, operation, press, place } = useTouchableExample(() =>
     createCellFigure(null),
   );
   const placement = state.placements[0] ?? null;
-  const names = steps.map(getPlacementName);
+  const names = alternatingPlacements.map(getPlacementName);
 
   return (
-    <HowToPlayCycleExample
-      frameCount={steps.length}
+    <HowToPlayAlternationExample
       renderFrame={(index, current) => (
         <span
           className={cn(
@@ -51,32 +45,31 @@ export function TouchableCycleExample({ figure }: TouchableCycleExampleProps) {
           )}
         >
           <HowToPlayFigure
-            figure={createCellFigure(steps[index] ?? null)}
+            figure={createCellFigure(alternatingPlacements[index])}
             size="example"
             violationsShown={false}
             label={names[index]}
           />
         </span>
       )}
-      // 最後の姿は最初の姿に戻ったところなので、今の姿には最初の姿を選ぶ。
-      currentFrame={steps.indexOf(placement)}
-      arrowDirection="right"
-      label={`${directionLeads[direction]}${names.join("、")}の順に変わる。今は${getPlacementName(placement)}`}
+      // もう一方のボタンで置いた姿は図に無いので、そのときはどの姿も示さない。
+      currentFrame={alternatingPlacements.indexOf(placement)}
+      label={`${pressButtonLeads[button]}${names.join("と")}が入れ替わる。今は${getPlacementName(placement)}`}
       example={
         <HowToPlayFigure
           figure={state}
           size="example"
           violationsShown={false}
           operation={operation}
-          // 押すたびに次の姿へ進む手が続くので、手がかりは置いたままにする。
+          // 押すたびに姿が入れ替わる手が続くので、手がかりは置いたままにする。
           overlay={
             <ExampleHint
               hint={{ type: "press", cellIndex: 0 }}
               state={state}
-              gesture={gestures[direction]}
+              gesture={pressButtonGestures[button]}
             />
           }
-          onCycleCell={cycle}
+          onPressCell={press}
           onPlaceCell={place}
         />
       }

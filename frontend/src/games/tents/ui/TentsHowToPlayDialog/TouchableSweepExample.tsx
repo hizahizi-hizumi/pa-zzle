@@ -9,7 +9,7 @@ import { HowToPlayFigure } from "@/games/tents/ui/TentsHowToPlayDialog/HowToPlay
 import { useTouchableExample } from "@/games/tents/ui/TentsHowToPlayDialog/use-touchable-example";
 
 export function TouchableSweepExample() {
-  const { state, operation, cycle, place, sweep, endSweep, cancelSweep } =
+  const { state, operation, press, place, sweep, endSweep, cancelSweep } =
     useTouchableExample(() => createTentsExampleState(sweepExample));
   const hint = findTentsExampleHint(sweepExample, state);
 
@@ -24,7 +24,7 @@ export function TouchableSweepExample() {
           overlay={
             hint === null ? null : <ExampleHint hint={hint} state={state} />
           }
-          onCycleCell={cycle}
+          onPressCell={press}
           onPlaceCell={place}
           onSweepGrass={sweep}
           onSweepEnd={endSweep}

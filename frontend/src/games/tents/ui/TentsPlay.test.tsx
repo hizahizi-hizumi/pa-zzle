@@ -13,6 +13,7 @@ import {
   type TentsResult,
 } from "@/games/tents/play/use-tents-play";
 import { parseTentsSolvedLayout } from "@/games/tents/puzzle/board";
+import type { TentsInputMode } from "@/games/tents/puzzle/transitions";
 import { createTentsBoardView } from "@/games/tents/session/session";
 import { TentsPlay } from "@/games/tents/ui/TentsPlay";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
@@ -60,7 +61,8 @@ function isBoardCompleted(): boolean {
 
 describe("TentsPlay", () => {
   const callbacks = {
-    onCycleCell: vi.fn(),
+    onToggleGrassInput: vi.fn(),
+    onPressCell: vi.fn(),
     onPlaceCell: vi.fn(),
     onSweepGrass: vi.fn(),
     onSweepEnd: vi.fn(),
@@ -79,12 +81,14 @@ describe("TentsPlay", () => {
   function createPlayElement(
     progress: GameProgress,
     playResult: TentsResult | null = null,
+    inputMode: TentsInputMode = "tent",
   ) {
     return (
       <TentsPlay
         difficulty="1"
         board={boardView}
         operation={null}
+        inputMode={inputMode}
         progress={progress}
         removedTentCount={3}
         canUndo
@@ -100,9 +104,10 @@ describe("TentsPlay", () => {
   function renderPlay(
     progress: GameProgress,
     playResult: TentsResult | null = null,
+    inputMode: TentsInputMode = "tent",
   ) {
     // 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。
-    return render(createPlayElement(progress, playResult), {
+    return render(createPlayElement(progress, playResult, inputMode), {
       wrapper: MemoryRouter,
     });
   }
@@ -131,10 +136,10 @@ describe("TentsPlay", () => {
       expect(completed).toBe(false);
     });
 
-    test("空き地のタップを巡回として通知すること", () => {
+    test("空き地を押したことを通知すること", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行1列/ }));
 
-      expect(callbacks.onCycleCell).toHaveBeenCalledWith(3, "forward");
+      expect(callbacks.onPressCell).toHaveBeenCalledWith(3, "primary");
     });
 
     test("木を押すと、枝葉の音を鳴らすこと", () => {
@@ -147,6 +152,16 @@ describe("TentsPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "待った" }));
 
       expect(callbacks.onUndo).toHaveBeenCalledOnce();
+    });
+
+    test("張らない印を付ける切り替えをオフで見せ、押すと切り替えを通知すること", () => {
+      const toggle = screen.getByRole("button", { name: "張らない印を付ける" });
+      fireEvent.click(toggle);
+
+      const pressed = toggle.getAttribute("aria-pressed");
+
+      expect(pressed).toBe("false");
+      expect(callbacks.onToggleGrassInput).toHaveBeenCalledOnce();
     });
 
     describe("メニューを開いた場合", () => {
@@ -177,6 +192,20 @@ describe("TentsPlay", () => {
     });
   });
 
+  describe("張らない印を付ける切り替えがオンの場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", null, "grass");
+    });
+
+    test("オンの姿で見せること", () => {
+      const toggle = screen.getByRole("button", { name: "張らない印を付ける" });
+
+      const pressed = toggle.getAttribute("aria-pressed");
+
+      expect(pressed).toBe("true");
+    });
+  });
+
   describe("完成演出の間の場合", () => {
     beforeEach(() => {
       renderPlay("clearing", result);
@@ -191,7 +220,17 @@ describe("TentsPlay", () => {
     test("盤面のタップを通知しないこと", () => {
       fireEvent.click(screen.getByRole("button", { name: /^2行1列/ }));
 
-      expect(callbacks.onCycleCell).not.toHaveBeenCalled();
+      expect(callbacks.onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("張らない印を付ける切り替えを押せなくすること", () => {
+      const toggle = screen.getByRole<HTMLButtonElement>("button", {
+        name: "張らない印を付ける",
+      });
+
+      const { disabled } = toggle;
+
+      expect(disabled).toBe(true);
     });
   });
 

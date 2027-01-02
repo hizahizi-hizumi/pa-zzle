@@ -4,12 +4,12 @@ import {
   canRestartLightUpSession,
   canUndoLightUpSession,
   createLightUpSession,
-  cycleLightUpSessionCell,
   getLightUpSessionCellViews,
   getLightUpSessionRemovedBulbCount,
   getLightUpSessionResult,
   type LightUpSession,
   placeLightUpSessionCell,
+  pressLightUpSessionCell,
   restartLightUpSession,
   undoLightUpSession,
 } from "@/games/light-up/session/session";
@@ -35,7 +35,25 @@ function pressCells(
 ): LightUpSession {
   return cellIndices.reduce(
     (current, cellIndex) =>
-      cycleLightUpSessionCell(current, cellIndex, "forward", operatedAt),
+      pressLightUpSessionCell(current, cellIndex, "primary", operatedAt),
+    session,
+  );
+}
+
+function markCells(
+  session: LightUpSession,
+  cellIndices: readonly number[],
+  operatedAt: number,
+): LightUpSession {
+  return cellIndices.reduce(
+    (current, cellIndex) =>
+      pressLightUpSessionCell(
+        current,
+        cellIndex,
+        "primary",
+        operatedAt,
+        "mark",
+      ),
     session,
   );
 }
@@ -50,18 +68,24 @@ describe("createLightUpSession", () => {
   });
 });
 
-describe("cycleLightUpSessionCell", () => {
+describe("pressLightUpSessionCell", () => {
   const session = createLightUpSession(problem, 100);
 
   test("白いマスを押すとカメラを置いて押した回数を数えること", () => {
-    const result = cycleLightUpSessionCell(session, 3, "forward", 200);
+    const result = pressLightUpSessionCell(session, 3, "primary", 200);
 
     expect(result.puzzleState[3]).toBe("bulb");
     expect(result.inputCount).toBe(1);
   });
 
-  test("右クリックの逆の巡回で白いマスへ印を付けること", () => {
-    const result = cycleLightUpSessionCell(session, 3, "backward", 200);
+  test("右クリックで白いマスへ印を付けること", () => {
+    const result = pressLightUpSessionCell(session, 3, "secondary", 200);
+
+    expect(result.puzzleState[3]).toBe("mark");
+  });
+
+  test("印を付けるモードでは、白いマスを押すと印を付けること", () => {
+    const result = pressLightUpSessionCell(session, 3, "primary", 200, "mark");
 
     expect(result.puzzleState[3]).toBe("mark");
   });
@@ -72,7 +96,7 @@ describe("cycleLightUpSessionCell", () => {
   ] as const;
 
   test.each(blackCases)("%s を押しても何も記録しないこと", (_, cellIndex) => {
-    const result = cycleLightUpSessionCell(session, cellIndex, "forward", 200);
+    const result = pressLightUpSessionCell(session, cellIndex, "primary", 200);
 
     expect(result).toBe(session);
   });
@@ -87,10 +111,10 @@ describe("cycleLightUpSessionCell", () => {
   });
 
   describe("答えのカメラのほかに印が残っている場合", () => {
-    const presses = [3, 3, 2, 2, ...solvingCells];
+    const marked = markCells(session, [3, 2], 200);
 
     test("印は判定に効かずクリアすること", () => {
-      const result = pressCells(session, presses, 5_100);
+      const result = pressCells(marked, solvingCells, 5_100);
 
       expect(result.status).toBe("cleared");
     });
@@ -100,7 +124,7 @@ describe("cycleLightUpSessionCell", () => {
     const cleared = pressCells(session, solvingCells, 5_100);
 
     test("入力を受け付けないこと", () => {
-      const result = cycleLightUpSessionCell(cleared, 3, "forward", 6_000);
+      const result = pressLightUpSessionCell(cleared, 3, "primary", 6_000);
 
       expect(result).toBe(cleared);
     });
@@ -129,33 +153,38 @@ describe("getLightUpSessionRemovedBulbCount", () => {
 
   const cases = [
     [
-      "同じマスを続けて押してカメラを通り過ぎて印にした",
+      "カメラを置いてすぐ、同じマスを押して消した",
       pressCells(session, [3, 3], 200),
       0,
     ],
     [
-      "同じマスを続けて押してカメラ・印・空白と回した",
-      pressCells(session, [3, 3, 3], 200),
+      "カメラを置いてすぐ、印を付けるモードで同じマスを押して印にした",
+      markCells(pressCells(session, [3], 200), [3], 200),
       0,
     ],
     [
-      "カメラを置いて、ほかのマスを押してから戻って印にした",
+      "カメラを置いて、ほかのマスを押してから戻って消した",
       pressCells(session, [3, 5, 3], 200),
       1,
     ],
     [
-      "戻って押している途中で、まだカメラを通り過ぎていない",
-      pressCells(session, [3, 5, 3, 3, 3], 200),
+      "カメラを置いて、ほかのマスを押してから、印を付けるモードで戻って印にした",
+      markCells(pressCells(session, [3, 5], 200), [3], 200),
+      1,
+    ],
+    [
+      "戻って消した後、続けて同じマスを押してカメラに戻した",
+      pressCells(session, [3, 5, 3, 3], 200),
       0,
     ],
     [
       "カメラを置き、別のマスを押した後に戻って外し、また別のマスへ移った",
-      pressCells(session, [3, 5, 3, 3, 6], 200),
+      pressCells(session, [3, 5, 3, 6], 200),
       1,
     ],
     [
       "印を付けた後、ほかのマスから戻って空白にした",
-      pressCells(session, [3, 3, 5, 3], 200),
+      pressCells(markCells(session, [3], 200), [5, 3], 200),
       0,
     ],
     [
@@ -266,7 +295,11 @@ describe("restartLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
 
   describe("カメラと印を置いた後の場合", () => {
-    const placed = pressCells(session, [0, 3, 3, 3, 3, 5], 200);
+    const placed = pressCells(
+      markCells(session, [2], 200),
+      [0, 3, 3, 3, 5],
+      200,
+    );
 
     test("何も置いていない盤面へ戻し、盤面を戻した回数を数え、待ったの履歴を消すこと", () => {
       const result = restartLightUpSession(placed);
@@ -286,9 +319,7 @@ describe("restartLightUpSession", () => {
 
   describe("印だけを付けた場合", () => {
     test("外したカメラに数えないこと", () => {
-      const result = restartLightUpSession(
-        pressCells(session, [3, 3, 5, 5], 200),
-      );
+      const result = restartLightUpSession(markCells(session, [3, 5], 200));
 
       expect(getLightUpSessionRemovedBulbCount(result)).toBe(0);
     });
@@ -307,7 +338,7 @@ describe("canRestartLightUpSession", () => {
   const session = createLightUpSession(problem, 100);
   const cases = [
     ["何も置いていない", session, false],
-    ["印だけを付けた", pressCells(session, [3, 3], 200), true],
+    ["印だけを付けた", markCells(session, [3], 200), true],
     ["クリアした後", pressCells(session, solvingCells, 200), false],
   ] as const;
 

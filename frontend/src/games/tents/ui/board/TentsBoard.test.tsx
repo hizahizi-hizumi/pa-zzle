@@ -6,13 +6,13 @@ import {
   within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import type { PressButton } from "@/games/press-button";
 
 import { createTentsOperation } from "@/games/tents/play/use-tents-play";
 import {
   parseTentsSolvedLayout,
   type TentsPlacement,
 } from "@/games/tents/puzzle/board";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import { createTentsBoardView } from "@/games/tents/session/session";
 import { getTentsBoardLayout } from "@/games/tents/ui/board/board-geometry";
 import { TentsBoard } from "@/games/tents/ui/board/TentsBoard";
@@ -38,8 +38,7 @@ const placedView = createTentsBoardView(puzzleBoard, [
 afterEach(cleanup);
 
 describe("TentsBoard", () => {
-  const onCycleCell =
-    vi.fn<(cellIndex: number, direction: TentsCycleDirection) => void>();
+  const onPressCell = vi.fn<(cellIndex: number, button: PressButton) => void>();
   const onPlaceCell =
     vi.fn<(cellIndex: number, placement: TentsPlacement) => void>();
 
@@ -66,7 +65,7 @@ describe("TentsBoard", () => {
       <TentsBoard
         board={placedView}
         interactionDisabled={false}
-        onCycleCell={onCycleCell}
+        onPressCell={onPressCell}
         onPlaceCell={onPlaceCell}
         onSweepGrass={onSweepGrass}
         onSweepEnd={onSweepEnd}
@@ -136,7 +135,7 @@ describe("TentsBoard", () => {
     }
 
     const clearedCases = [
-      ["テントを外したときは、たたんで見せる", "tent", "grass", 1],
+      ["テントを外したときは、たたんで見せる", "tent", null, 1],
       ["張らない印を消したときは、何もたたまない", "grass", null, 0],
     ] as const;
 
@@ -203,7 +202,7 @@ describe("TentsBoard", () => {
       onSweepGrass,
       onSweepEnd,
       onSweepCancel,
-      onCycleCell,
+      onPressCell,
     ]) {
       expect(callback).not.toHaveBeenCalled();
     }
@@ -232,7 +231,7 @@ describe("TentsBoard", () => {
           board={placedView}
           interactionDisabled={false}
           cellOverlays={new Map([[4, <span key="hint" data-overlay="" />]])}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
           onSweepGrass={onSweepGrass}
           onSweepEnd={onSweepEnd}
@@ -270,10 +269,10 @@ describe("TentsBoard", () => {
       ]);
     });
 
-    test("Enter と Space の送る click で順方向の巡回を通知すること", () => {
+    test("Enter と Space の送る click を、左ボタンで押したこととして通知すること", () => {
       fireEvent.click(getCell(/^2行1列/), { detail: 0 });
 
-      expect(onCycleCell).toHaveBeenCalledWith(3, "forward");
+      expect(onPressCell).toHaveBeenCalledWith(3, "primary");
     });
 
     test("木の click と右クリックを通知しないこと", () => {
@@ -282,13 +281,24 @@ describe("TentsBoard", () => {
       fireEvent.click(tree);
       fireEvent.contextMenu(tree);
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
-    test("右クリックで逆方向の巡回を通知すること", () => {
+    test("右クリックを通知すること", () => {
       fireEvent.contextMenu(getCell(/^2行1列/));
 
-      expect(onCycleCell).toHaveBeenCalledWith(3, "backward");
+      expect(onPressCell).toHaveBeenCalledWith(3, "secondary");
+    });
+
+    test("押したマスは、マウスが離れるまで乗せている強調を出さないこと", () => {
+      const cell = getCell(/^2行1列/);
+
+      fireEvent.contextMenu(cell);
+      const pressed = cell.hasAttribute("data-just-pressed");
+      fireEvent.pointerLeave(cell);
+      const left = cell.hasAttribute("data-just-pressed");
+
+      expect([pressed, left]).toEqual([true, false]);
     });
 
     test("矢印キーで動かしたマスを Delete で空き地にすること", () => {
@@ -341,7 +351,7 @@ describe("TentsBoard", () => {
         <TentsBoard
           board={placedView}
           interactionDisabled={false}
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
           onSweepGrass={onSweepGrass}
           onSweepEnd={onSweepEnd}
@@ -357,7 +367,7 @@ describe("TentsBoard", () => {
       fireEvent.pointerDown(getBoard(), rightMargin);
       fireEvent.pointerUp(getBoard(), rightMargin);
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
     test("数字の無い右の余白からなぞり始めても、通ったマスを通知すること", () => {
@@ -367,28 +377,28 @@ describe("TentsBoard", () => {
       expect(onSweepGrass.mock.calls).toEqual([[[5, 4]]]);
     });
 
-    test("触れただけでは通知せず、離すと順方向の巡回を通知すること", () => {
+    test("触れただけでは通知せず、離すと押したことを通知すること", () => {
       fireEvent.pointerDown(getBoard(), at(1, 0));
-      const notifiedOnDown = onCycleCell.mock.calls.length;
+      const notifiedOnDown = onPressCell.mock.calls.length;
       fireEvent.pointerUp(getBoard(), at(1, 0));
 
       expect(notifiedOnDown).toBe(0);
-      expect(onCycleCell.mock.calls).toEqual([[3, "forward"]]);
+      expect(onPressCell.mock.calls).toEqual([[3, "primary"]]);
     });
 
-    test("タップに続く click を、もう1回の巡回にしないこと", () => {
+    test("タップに続く click を、もう1回押したことにしないこと", () => {
       fireEvent.pointerDown(getBoard(), at(1, 0));
       fireEvent.pointerUp(getBoard(), at(1, 0));
       fireEvent.click(getCell(/^2行1列/), { detail: 1 });
 
-      expect(onCycleCell).toHaveBeenCalledOnce();
+      expect(onPressCell).toHaveBeenCalledOnce();
     });
 
     test("木のタップを通知しないこと", () => {
       fireEvent.pointerDown(getBoard(), at(0, 0));
       fireEvent.pointerUp(getBoard(), at(0, 0));
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
     test("なぞったマスを指の進むたびに通知し、離すと終わりを通知すること", () => {
@@ -398,7 +408,7 @@ describe("TentsBoard", () => {
 
       expect(onSweepGrass.mock.calls).toEqual([[[3, 4]], [[3, 4, 5]]]);
       expect(onSweepEnd).toHaveBeenCalledOnce();
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
 
     test("なぞりが OS に取り上げられたら、取り消しを通知すること", () => {
@@ -420,11 +430,11 @@ describe("TentsBoard", () => {
       expect(onSweepGrass).not.toHaveBeenCalled();
     });
 
-    test("長押しで届く contextmenu を、逆方向の巡回にしないこと", () => {
+    test("長押しで届く contextmenu を、右クリックにしないこと", () => {
       fireEvent.pointerDown(getBoard(), at(1, 0));
       fireEvent.contextMenu(getCell(/^2行1列/));
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
   });
 
@@ -434,7 +444,7 @@ describe("TentsBoard", () => {
         <TentsBoard
           board={placedView}
           interactionDisabled
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
           onSweepGrass={onSweepGrass}
           onSweepEnd={onSweepEnd}
@@ -449,7 +459,7 @@ describe("TentsBoard", () => {
       fireEvent.click(cell);
       fireEvent.contextMenu(cell);
 
-      expect(onCycleCell).not.toHaveBeenCalled();
+      expect(onPressCell).not.toHaveBeenCalled();
     });
   });
 
@@ -460,7 +470,7 @@ describe("TentsBoard", () => {
           board={createTentsBoardView(puzzleBoard, solution)}
           completed
           interactionDisabled
-          onCycleCell={onCycleCell}
+          onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
           onSweepGrass={onSweepGrass}
           onSweepEnd={onSweepEnd}

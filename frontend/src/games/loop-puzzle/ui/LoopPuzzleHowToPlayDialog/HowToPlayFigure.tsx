@@ -64,7 +64,7 @@ export function HowToPlayFigure({
           solved={solved}
           clearing={clearing}
           interactionDisabled
-          onCycleEdge={ignoreFigureOperation}
+          onPressEdge={ignoreFigureOperation}
           onBeginStroke={ignoreFigureOperation}
           onMoveStroke={ignoreFigureOperation}
           onEndStroke={ignoreFigureOperation}

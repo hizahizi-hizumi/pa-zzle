@@ -22,7 +22,7 @@ describe("LoopPuzzleLoopNotice", () => {
       ({ rerender } = render(<LoopPuzzleLoopNotice splitIntoLoops />));
     });
 
-    test("× へ進む途中の盤面では知らせないこと", () => {
+    test("盤面が落ち着くまでは知らせないこと", () => {
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS - 1));
 
       const { textContent } = screen.getByRole("status");
@@ -47,7 +47,7 @@ describe("LoopPuzzleLoopNotice", () => {
       expect(textContent).toBe("");
     });
 
-    test("知らせた後、× へ進む途中で合わなくなっても、文を出し続けること", () => {
+    test("知らせた後、押し間違えた線をすぐに消すまでの間に合わなくなっても、文を出し続けること", () => {
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS));
       rerender(<LoopPuzzleLoopNotice splitIntoLoops={false} />);
       act(() => vi.advanceTimersByTime(STATE_MARK_DELAY_MS - 1));

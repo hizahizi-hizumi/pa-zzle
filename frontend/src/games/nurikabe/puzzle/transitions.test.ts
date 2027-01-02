@@ -9,18 +9,65 @@ import {
 
 describe("getNextNurikabeCell", () => {
   const cases = [
-    ["blank", "forward", "sea"],
-    ["sea", "forward", "island"],
-    ["island", "forward", "blank"],
-    ["blank", "backward", "island"],
-    ["island", "backward", "sea"],
-    ["sea", "backward", "blank"],
+    ["壁を塗る切り替えで空白を押す", "blank", "primary", "sea", "sea"],
+    ["壁を塗る切り替えで壁を押す", "sea", "primary", "sea", "blank"],
+    ["壁を塗る切り替えで庭の印を押す", "island", "primary", "sea", "blank"],
+    [
+      "壁を塗る切り替えで空白を右クリックする",
+      "blank",
+      "secondary",
+      "sea",
+      "island",
+    ],
+    [
+      "壁を塗る切り替えで壁を右クリックする",
+      "sea",
+      "secondary",
+      "sea",
+      "blank",
+    ],
+    [
+      "壁を塗る切り替えで庭の印を右クリックする",
+      "island",
+      "secondary",
+      "sea",
+      "blank",
+    ],
+    [
+      "庭の印を付ける切り替えで空白を押す",
+      "blank",
+      "primary",
+      "island",
+      "island",
+    ],
+    ["庭の印を付ける切り替えで壁を押す", "sea", "primary", "island", "island"],
+    [
+      "庭の印を付ける切り替えで庭の印を押す",
+      "island",
+      "primary",
+      "island",
+      "blank",
+    ],
+    [
+      "庭の印を付ける切り替えで壁を右クリックする",
+      "sea",
+      "secondary",
+      "island",
+      "island",
+    ],
+    [
+      "庭の印を付ける切り替えで庭の印を右クリックする",
+      "island",
+      "secondary",
+      "island",
+      "blank",
+    ],
   ] as const;
 
   test.each(cases)(
-    "%s を %s に巡らせると %s になること",
-    (cell, direction, expected) => {
-      const result = getNextNurikabeCell(cell, direction);
+    "%sと、%s から変えた姿を返すこと",
+    (_, cell, button, inputMode, expected) => {
+      const result = getNextNurikabeCell(cell, button, inputMode);
 
       expect(result).toBe(expected);
     },
@@ -53,27 +100,60 @@ describe("startNurikabeStroke", () => {
   const { clueGrid, board } = parseNurikabePosition(["2.#+"]);
 
   const cases = [
-    ["空白", 1, "forward", { paint: "sea", pendingPress: null }, "2##+"],
-    ["空白", 1, "backward", { paint: "island", pendingPress: null }, "2+#+"],
-    ["壁", 2, "forward", { paint: "sea", pendingPress: "island" }, "2.#+"],
-    ["壁", 2, "backward", { paint: "sea", pendingPress: "blank" }, "2.#+"],
-    ["印", 3, "forward", { paint: "island", pendingPress: "blank" }, "2.#+"],
+    ["空白を押す", 1, "primary", "sea", "sea", null, "2##+"],
+    ["空白を右クリックする", 1, "secondary", "sea", "island", null, "2+#+"],
+    [
+      "印の切り替えで空白を押す",
+      1,
+      "primary",
+      "island",
+      "island",
+      null,
+      "2+#+",
+    ],
+    ["壁を押す", 2, "primary", "sea", "sea", "blank", "2.#+"],
+    ["壁を右クリックする", 2, "secondary", "sea", "island", "blank", "2.#+"],
+    [
+      "印の切り替えで壁を押す",
+      2,
+      "primary",
+      "island",
+      "island",
+      "island",
+      "2.#+",
+    ],
+    ["印を押す", 3, "primary", "sea", "sea", "blank", "2.#+"],
+    [
+      "印の切り替えで印を押す",
+      3,
+      "primary",
+      "island",
+      "island",
+      "blank",
+      "2.#+",
+    ],
   ] as const;
 
   test.each(cases)(
-    "%s（マス %i）を %s に押し始めると、空白だけをすぐに塗り、壁と印は離すまで変えないこと",
-    (_, cellIndex, direction, stroke, rows) => {
-      const result = startNurikabeStroke(clueGrid, board, cellIndex, direction);
+    "%sと、空白だけをすぐに塗り、壁と印は離すまで変えず、始めのマスによらずに押し方で塗る物を決めること",
+    (_, cellIndex, button, inputMode, paint, pendingPress, rows) => {
+      const result = startNurikabeStroke(
+        clueGrid,
+        board,
+        cellIndex,
+        button,
+        inputMode,
+      );
 
       expect(result).toEqual({
         board: parseNurikabePosition([rows]).board,
-        stroke: { cellIndex, ...stroke },
+        stroke: { cellIndex, paint, pendingPress },
       });
     },
   );
 
   test("数字のマスからは、なぞりを始めないこと", () => {
-    const result = startNurikabeStroke(clueGrid, board, 0, "forward");
+    const result = startNurikabeStroke(clueGrid, board, 0, "primary", "sea");
 
     expect(result).toBeNull();
   });
@@ -84,7 +164,7 @@ describe("extendNurikabeStroke", () => {
   const seaStroke = {
     cellIndex: 0,
     paint: "sea",
-    pendingPress: "island",
+    pendingPress: "blank",
   } as const;
 
   test.each([
@@ -93,7 +173,7 @@ describe("extendNurikabeStroke", () => {
     ["壁", 3, "#.+#3"],
     ["数字", 4, "#.+#3"],
   ] as const)(
-    "%sのマスへ入ると、空白だけを始めのマスと同じ状態に塗り、押したマスの塗り替えをやめること",
+    "%sのマスへ入ると、空白だけを塗り、押したマスの塗り替えをやめること",
     (_, cellIndex, rows) => {
       const result = extendNurikabeStroke(
         clueGrid,
@@ -114,7 +194,7 @@ describe("endNurikabeStroke", () => {
   const { clueGrid, board } = parseNurikabePosition(["#.3"]);
 
   test.each([
-    ["ほかのマスへ入らずに離すと、押したマスを変えること", "island", "+.3"],
+    ["ほかのマスへ入らずに離すと、押したマスを変えること", "blank", "..3"],
     ["ほかのマスへ入ってから離すと、押したマスを変えないこと", null, "#.3"],
   ] as const)("%s", (_, pendingPress, rows) => {
     const result = endNurikabeStroke(clueGrid, board, {

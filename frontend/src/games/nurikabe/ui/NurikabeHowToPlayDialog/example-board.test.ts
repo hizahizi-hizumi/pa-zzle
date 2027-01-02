@@ -29,7 +29,7 @@ describe("keepNurikabeExamplePlaying", () => {
   const almostSolved = createNurikabeExampleSession({ rows: ["2+.", "###"] });
 
   test("ルールを全部満たしてクリアになったセッションを、続けて触れるプレイ中に戻すこと", () => {
-    const cleared = startNurikabeSessionStroke(almostSolved, 2, "forward", 1);
+    const cleared = startNurikabeSessionStroke(almostSolved, 2, "primary", 1);
 
     const session = keepNurikabeExamplePlaying(cleared);
 
@@ -84,19 +84,36 @@ describe("judgeNurikabeExample", () => {
 describe("findNurikabeExampleHint", () => {
   const pressExample: NurikabeHowToPlayExample = {
     rows: ["...2"],
-    hint: { kind: "press", cells: [0, 0], direction: "forward" },
+    hint: { kind: "press", cells: [0, 0], button: "primary" },
   };
   const traceExample: NurikabeHowToPlayExample = {
     rows: ["..+.", "3..."],
     hint: { kind: "trace", cells: [0, 1, 2, 3] },
   };
 
-  const press = { kind: "press", cell: 0, direction: "forward" };
+  const twoCellExample: NurikabeHowToPlayExample = {
+    rows: ["...2"],
+    hint: { kind: "press", cells: [0, 1], button: "primary" },
+  };
+
+  const press = { kind: "press", cell: 0, button: "primary" };
   const cases = [
     ["触る前の押す例", pressExample, ["...2"], press],
     ["手がかりのマスを1回押した例", pressExample, ["#..2"], press],
-    ["手がかりのとおりに押し終えた例", pressExample, ["+..2"], null],
+    ["手がかりと違う姿にした例", pressExample, ["+..2"], null],
     ["手がかりと違うマスを押した例", pressExample, [".#.2"], null],
+    [
+      "2つのマスを順に押す例の1つ目を押した例",
+      twoCellExample,
+      ["#..2"],
+      { ...press, cell: 1 },
+    ],
+    [
+      "2つのマスを順に押す例を手がかりのとおりに押し終えた例",
+      twoCellExample,
+      ["##.2"],
+      null,
+    ],
     [
       "触る前のなぞる例",
       traceExample,

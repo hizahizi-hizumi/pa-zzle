@@ -11,7 +11,7 @@ import {
   createLoopPuzzleEnclosingLines,
   listLoopPuzzleLoopEdges,
 } from "@/games/loop-puzzle/puzzle/loop";
-import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 
 export type LoopPuzzleFigureState = {
   board: LoopPuzzleBoard;
@@ -81,25 +81,25 @@ export const loopExamples: LoopPuzzleHowToPlayExamplePair = [
   },
 ];
 
-export type LoopPuzzleCycleFigure = {
-  direction: LoopPuzzleCycleDirection;
-  states: readonly LoopPuzzleEdgeState[];
+export type LoopPuzzleAlternationFigure = {
+  button: PressButton;
+  states: readonly [LoopPuzzleEdgeState, LoopPuzzleEdgeState];
 };
 
-export const cycleFigure: LoopPuzzleCycleFigure = {
-  direction: "forward",
-  states: [null, "line", "cross"],
+export const alternationFigure: LoopPuzzleAlternationFigure = {
+  button: "primary",
+  states: [null, "line"],
 };
 
-export const backwardCycleFigure: LoopPuzzleCycleFigure = {
-  direction: "backward",
-  states: [null, "cross", "line"],
+export const secondaryAlternationFigure: LoopPuzzleAlternationFigure = {
+  button: "secondary",
+  states: [null, "cross"],
 };
 
 const singleCellBoard = parseLoopPuzzleBoard(["."]);
 
 /** 1マスの盤面の、上の辺だけの姿。 */
-export function createCycleFrame(
+export function createAlternationFrame(
   state: LoopPuzzleEdgeState,
 ): LoopPuzzleFigureState {
   return {
@@ -110,7 +110,7 @@ export function createCycleFrame(
 
 const wideBoard = parseLoopPuzzleBoard([".."]);
 
-export const cycleExample: LoopPuzzleHowToPlayExample = {
+export const alternationExample: LoopPuzzleHowToPlayExample = {
   board: wideBoard,
   edgeStates: createEmptyLoopPuzzleEdgeStates(wideBoard),
   hintEdges: [0],
@@ -118,12 +118,11 @@ export const cycleExample: LoopPuzzleHowToPlayExample = {
 
 const zeroBoard = parseLoopPuzzleBoard(["0."]);
 
-/** 0のまわりの1本を×に変えると、まわりが全部×になる盤面。 */
+/** 0のまわりの空白の1か所に×を付けると、まわりが全部×になる盤面。 */
 export const crossExample: LoopPuzzleHowToPlayExample = {
   board: zeroBoard,
   edgeStates: createEmptyLoopPuzzleEdgeStates(zeroBoard)
     .with(0, "cross")
-    .with(2, "line")
     .with(4, "cross")
     .with(5, "cross"),
   hintEdges: [2],

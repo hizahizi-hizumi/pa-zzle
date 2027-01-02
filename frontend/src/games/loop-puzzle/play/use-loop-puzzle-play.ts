@@ -13,10 +13,7 @@ import {
   inspectLoopPuzzleBoard,
   type LoopPuzzleBoardStatus,
 } from "@/games/loop-puzzle/puzzle/rules";
-import type {
-  LoopPuzzleCycleDirection,
-  LoopPuzzleInputMode,
-} from "@/games/loop-puzzle/puzzle/transitions";
+import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   calculateLoopPuzzlePlayScore,
   calculateLoopPuzzleSpeedScoreRule,
@@ -31,12 +28,12 @@ import {
   canRestartLoopPuzzleSession,
   canUndoLoopPuzzleSession,
   createLoopPuzzleSession,
-  cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   getLoopPuzzleSessionResult,
   type LoopPuzzleSession,
   type LoopPuzzleSessionResult,
   moveLoopPuzzleSessionStroke,
+  pressLoopPuzzleSessionEdge,
   restartLoopPuzzleSession,
   undoLoopPuzzleSession,
 } from "@/games/loop-puzzle/session/session";
@@ -48,6 +45,7 @@ import {
   type UndoableGamePlay,
 } from "@/games/play";
 import type { PlayStateCodec } from "@/games/play-state-persistence";
+import type { PressButton } from "@/games/press-button";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -95,7 +93,7 @@ export type LoopPuzzlePlay = GamePlay<
     operations: readonly LoopPuzzleOperation[];
     inputMode: LoopPuzzleInputMode;
     toggleCrossInput: () => void;
-    cycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
+    pressEdge: (edge: number, button: PressButton) => void;
     beginStroke: (dot: number) => void;
     moveStroke: (dot: number) => void;
     endStroke: () => void;
@@ -231,13 +229,13 @@ export function useLoopPuzzlePlay(
     [],
   );
 
-  const cycleEdge = useCallback(
-    (edge: number, direction: LoopPuzzleCycleDirection) =>
+  const pressEdge = useCallback(
+    (edge: number, button: PressButton) =>
       operateBoard((session, operatedAt, inputMode) =>
-        cycleLoopPuzzleSessionEdge(
+        pressLoopPuzzleSessionEdge(
           session,
           edge,
-          direction,
+          button,
           operatedAt,
           inputMode,
         ),
@@ -302,7 +300,7 @@ export function useLoopPuzzlePlay(
     canUndo: canUndoLoopPuzzleSession(session),
     canRestart: canRestartLoopPuzzleSession(session),
     toggleCrossInput,
-    cycleEdge,
+    pressEdge,
     beginStroke,
     moveStroke,
     endStroke,

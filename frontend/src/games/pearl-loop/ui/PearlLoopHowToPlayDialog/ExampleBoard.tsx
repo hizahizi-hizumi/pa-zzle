@@ -79,7 +79,7 @@ export function ExampleBoard({ touchable, hinting = true }: ExampleBoardProps) {
           stage={stage}
           inputMode={example.inputMode}
           interactionDisabled={stage !== "playing"}
-          onCycleEdge={touchable.cycleEdge}
+          onPressEdge={touchable.pressEdge}
           onBeginStroke={touchable.beginStroke}
           onMoveStroke={touchable.moveStroke}
           onEndStroke={touchable.endStroke}

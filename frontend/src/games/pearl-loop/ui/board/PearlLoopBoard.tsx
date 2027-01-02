@@ -6,7 +6,6 @@ import {
   useRef,
   useState,
 } from "react";
-
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { PEARL_LOOP_DISPLAY_NAME } from "@/games/pearl-loop/display-name";
@@ -20,7 +19,6 @@ import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
 import {
   getNextPearlLoopEdgeState,
   getTracedPearlLoopEdgeState,
-  type PearlLoopCycleDirection,
   type PearlLoopInputMode,
 } from "@/games/pearl-loop/puzzle/transitions";
 import {
@@ -47,6 +45,7 @@ import {
   type PearlLoopEdgePreview,
   PearlLoopFigure,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
+import type { PressButton } from "@/games/press-button";
 import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
 
 export type { PearlLoopBoardStage };
@@ -65,7 +64,7 @@ type PearlLoopBoardProps = {
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを、盤面の範囲に掛ける。 */
   spotlightArea?: boolean;
-  onCycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
+  onPressEdge: (edge: number, button: PressButton) => void;
   /** 境目から離れた、マスの真ん中を押した。盤面は変わらない。 */
   onPressCell?: () => void;
   onBeginStroke: (cell: number) => void;
@@ -110,7 +109,7 @@ export function PearlLoopBoard({
   edgeOverlays,
   cellOverlays,
   spotlightArea = false,
-  onCycleEdge,
+  onPressEdge,
   onPressCell,
   onBeginStroke,
   onMoveStroke,
@@ -163,13 +162,13 @@ export function PearlLoopBoard({
     setPointedEdge(null);
   }
 
-  function pressEdge(edge: number | null, direction: PearlLoopCycleDirection) {
+  function pressEdge(edge: number | null, button: PressButton) {
     tappedEdgeRef.current = edge;
     setPointedEdge(null);
     if (edge === null) {
       onPressCell?.();
     } else {
-      onCycleEdge(edge, direction);
+      onPressEdge(edge, button);
     }
   }
 
@@ -183,7 +182,7 @@ export function PearlLoopBoard({
       mouse &&
       (event.button === 2 || (event.button === 0 && event.ctrlKey))
     ) {
-      pressEdge(findPressedEdge(board, point), "backward");
+      pressEdge(findPressedEdge(board, point), "secondary");
       return;
     }
     if (mouse && event.button !== 0) {
@@ -319,7 +318,7 @@ export function PearlLoopBoard({
     if (hasSwiped(press, event)) {
       finishSwipe(press.point, readPoint(event));
     } else {
-      pressEdge(press.tappedEdge, "forward");
+      pressEdge(press.tappedEdge, "primary");
     }
   }
 
@@ -345,7 +344,7 @@ export function PearlLoopBoard({
       edge,
       state:
         gesture === "press"
-          ? getNextPearlLoopEdgeState(state, "forward", inputMode)
+          ? getNextPearlLoopEdgeState(state, "primary", inputMode)
           : getTracedPearlLoopEdgeState(state, inputMode),
     };
   }
@@ -368,7 +367,7 @@ export function PearlLoopBoard({
     }
     const edge = findPearlLoopEdgeBetween(board, focusedCell, neighbor);
     if (!interactionDisabled && edge !== null) {
-      onCycleEdge(edge, "forward");
+      onPressEdge(edge, "primary");
     }
   }
 

@@ -6,36 +6,28 @@ import {
   findPearlLoopEdgeBetween,
   type PearlLoopGrid,
 } from "@/games/pearl-loop/puzzle/grid";
+import type { PressButton } from "@/games/press-button";
 
-export type PearlLoopCycleDirection = "forward" | "backward";
-
-/** `cross` の間は糸を引かず、× だけを付け外しする。 */
 export type PearlLoopInputMode = "thread" | "cross";
-
-const cycleOrder = [
-  null,
-  "thread",
-  "cross",
-] as const satisfies readonly PearlLoopEdgeState[];
 
 export function getNextPearlLoopEdgeState(
   state: PearlLoopEdgeState,
-  direction: PearlLoopCycleDirection,
+  button: PressButton,
   inputMode: PearlLoopInputMode,
 ): PearlLoopEdgeState {
   if (inputMode === "cross") {
     return state === "cross" ? null : "cross";
   }
-  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
-  return (
-    cycleOrder[(cycleOrder.indexOf(state) + step) % cycleOrder.length] ?? null
-  );
+  if (state !== null) {
+    return null;
+  }
+  return button === "primary" ? "thread" : "cross";
 }
 
-export function cyclePearlLoopEdge(
+export function pressPearlLoopEdge(
   edgeStates: PearlLoopEdgeStates,
   edge: number,
-  direction: PearlLoopCycleDirection,
+  button: PressButton,
   inputMode: PearlLoopInputMode,
 ): PearlLoopEdgeStates {
   const state = edgeStates[edge];
@@ -43,7 +35,7 @@ export function cyclePearlLoopEdge(
     ? edgeStates
     : edgeStates.with(
         edge,
-        getNextPearlLoopEdgeState(state, direction, inputMode),
+        getNextPearlLoopEdgeState(state, button, inputMode),
       );
 }
 

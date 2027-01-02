@@ -19,7 +19,6 @@ import {
   type LightUpOperation,
 } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
-import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
 import {
   findLightUpTutorialHint,
   findLightUpTutorialViolationFixCellIndex,
@@ -43,6 +42,7 @@ import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDial
 import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -247,11 +247,8 @@ export function LightUpTutorial({
     setProgress(next);
   }
 
-  function handleCycleCell(
-    cellIndex: number,
-    direction: LightUpCycleDirection,
-  ): void {
-    perform({ type: "cycle", cellIndex, direction });
+  function handlePressCell(cellIndex: number, button: PressButton): void {
+    perform({ type: "press", cellIndex, button });
   }
 
   function handlePlaceCell(
@@ -397,7 +394,7 @@ export function LightUpTutorial({
                     : renderCellOverlays()
                 }
                 spotlightArea={scene === null && spotlitCellIndices !== null}
-                onCycleCell={handleCycleCell}
+                onPressCell={handlePressCell}
                 onPlaceCell={handlePlaceCell}
               />
             )}

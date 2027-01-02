@@ -16,9 +16,10 @@ const initial = createNurikabeSession(
 const { session: stroking } = operateNurikabeStrokeStart(
   initial,
   3,
-  "forward",
+  "primary",
   1_000,
   operationId,
+  "sea",
 );
 
 describe("operateNurikabeStrokeStart", () => {
@@ -26,9 +27,10 @@ describe("operateNurikabeStrokeStart", () => {
     const { session, operation } = operateNurikabeStrokeStart(
       initial,
       1,
-      "forward",
+      "primary",
       1_000,
       operationId,
+      "sea",
     );
 
     expect(session.puzzleState.cells[1]).toBe("sea");
@@ -45,9 +47,10 @@ describe("operateNurikabeStrokeStart", () => {
     const { session, operation } = operateNurikabeStrokeStart(
       initial,
       clueCell,
-      "forward",
+      "primary",
       1_000,
       operationId,
+      "sea",
     );
 
     expect(session).toBe(initial);
@@ -109,12 +112,13 @@ describe("operateNurikabeStrokeEnd", () => {
     const { session: pressing } = operateNurikabeStrokeStart(
       painted,
       3,
-      "forward",
+      "primary",
       1_200,
       operationId,
+      "sea",
     );
 
-    test("離すと、庭の印に変えたマスを知らせること", () => {
+    test("離すと、空白に戻したマスを知らせること", () => {
       const { operation } = operateNurikabeStrokeEnd(
         pressing,
         1_300,
@@ -124,7 +128,7 @@ describe("operateNurikabeStrokeEnd", () => {
       expect(operation).toEqual({
         id: operationId,
         type: "painted",
-        cell: "island",
+        cell: "blank",
         lastCellIndex: 3,
         cellCount: 1,
       } satisfies NurikabeOperation);

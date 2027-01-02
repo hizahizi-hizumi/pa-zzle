@@ -18,6 +18,7 @@ type TentsCellProps = {
   disabled: boolean;
   focusable: boolean;
   spotlit: boolean;
+  justPressed: boolean;
   /** 押しをマスへ通す物にする。 */
   overlay?: ReactNode;
   onElementChange: (
@@ -26,6 +27,7 @@ type TentsCellProps = {
   ) => void;
   onKeyPress: (cellIndex: number) => void;
   onFocus: (cellIndex: number) => void;
+  onPointerLeave: () => void;
 };
 
 export function TentsCell({
@@ -38,10 +40,12 @@ export function TentsCell({
   disabled,
   focusable,
   spotlit,
+  justPressed,
   overlay,
   onElementChange,
   onKeyPress,
   onFocus,
+  onPointerLeave,
 }: TentsCellProps) {
   const buttonRef = useCallback(
     (element: HTMLButtonElement | null) => onElementChange(cellIndex, element),
@@ -64,7 +68,9 @@ export function TentsCell({
         }
       }}
       onFocus={() => onFocus(cellIndex)}
+      onPointerLeave={onPointerLeave}
       {...{ [TENTS_CELL_INDEX_ATTRIBUTE]: cellIndex }}
+      data-just-pressed={justPressed || undefined}
       data-violated={view.violations.length > 0 || undefined}
       className="group relative min-h-0 min-w-0 outline-none disabled:cursor-default aria-disabled:cursor-default"
       // 盤面の外の数字の列と行の分だけ、1つずらして置く。
@@ -78,7 +84,7 @@ export function TentsCell({
       <span
         aria-hidden="true"
         data-press-mark=""
-        className="pointer-events-none absolute inset-0 bg-play-line/25 opacity-0 inset-ring-play-given group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
+        className="pointer-events-none absolute inset-0 bg-play-line/25 opacity-0 inset-ring-play-given group-focus-visible:inset-ring-4 group-focus-visible:opacity-100 group-enabled:group-not-aria-disabled:group-not-data-just-pressed:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100"
       />
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {overlay}

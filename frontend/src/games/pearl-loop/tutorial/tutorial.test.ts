@@ -49,7 +49,11 @@ function trace(...cells: readonly number[]): PearlLoopTutorialAction[] {
 }
 
 function press(edge: number): PearlLoopTutorialAction {
-  return { type: "cycle", edge, direction: "forward" };
+  return { type: "press-edge", edge, button: "primary" };
+}
+
+function mark(edge: number): PearlLoopTutorialAction {
+  return { type: "press-edge", edge, button: "secondary" };
 }
 
 const started = finishTutorialIntro(startTutorial(pearlLoopTutorial));
@@ -605,7 +609,7 @@ describe("手を引いている間", () => {
     },
   );
 
-  test("違反の糸を押すと×に変え、残った手順の外の糸も一緒に消し、手順に無い手とは言わないこと", () => {
+  test("違反の糸を押すと消し、残った手順の外の糸も一緒に消し、手順に無い手とは言わないこと", () => {
     const broken = performAll(trace(25, 31, 32, 26, 20), blackStep);
 
     const fixed = performAll([press(edgeBetween(32, 26))], broken);
@@ -613,7 +617,7 @@ describe("手を引いている間", () => {
     expect(broken.violated).toBe(true);
     expect(fixed.violated).toBe(false);
     expect(fixed.boardState.offStep).toBe(false);
-    expect(getEdgeStates(fixed)[edgeBetween(32, 26)]).toBe("cross");
+    expect(getEdgeStates(fixed)[edgeBetween(32, 26)]).toBeNull();
     expect(
       getEdgeStates(fixed).filter(
         (state, edge) => state === "thread" && solution[edge] !== "thread",
@@ -642,9 +646,9 @@ describe("手を引いている間", () => {
     expect(progress.boardState.offStep).toBe(false);
   });
 
-  describe("手順の糸を押して×にした場合", () => {
+  describe("手順の糸を通す所に×を付けた場合", () => {
     const edge = edgeBetween(31, 32);
-    const crossed = performAll([press(edge), press(edge)], blackStep);
+    const crossed = performAll([mark(edge)], blackStep);
 
     test("×を残し、手順に無い手とは言わないこと", () => {
       const { offStep } = crossed.boardState;
@@ -653,7 +657,7 @@ describe("手を引いている間", () => {
       expect(offStep).toBe(false);
     });
 
-    test("もう一度押すと、×を消すこと", () => {
+    test("押すと、×を消すこと", () => {
       const emptied = performAll([press(edge)], crossed);
 
       expect(getEdgeStates(emptied)[edge]).toBeNull();
@@ -743,7 +747,7 @@ describe("getPearlLoopTutorialStepGuide", () => {
   test("手順の糸を通す所に×があれば、なぞると糸に変わることを言うこと", () => {
     const edge = edgeBetween(13, 14);
 
-    const guide = guideAfter(loopStep, [press(edge), press(edge)]);
+    const guide = guideAfter(loopStep, [mark(edge)]);
 
     expect(guide.message).toEqual({
       headline: guide.step.message.headline,
@@ -909,7 +913,7 @@ describe("findPearlLoopTutorialHint", () => {
 
   test("次に糸を通す所に×があれば、なぞると糸に変わることを言うこと", () => {
     const edge = edgeBetween(15, 16);
-    const { boardState } = performAll([press(edge), press(edge)], handedOver);
+    const { boardState } = performAll([mark(edge)], handedOver);
 
     const hint = findPearlLoopTutorialHint(boardState);
 

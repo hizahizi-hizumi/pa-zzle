@@ -13,7 +13,6 @@ import {
   inspectLoopPuzzleBoard,
   type LoopPuzzleBoardStatus,
 } from "@/games/loop-puzzle/puzzle/rules";
-import type { LoopPuzzleCycleDirection } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   followLoopPuzzleOperations,
   type LoopPuzzleOperation,
@@ -21,10 +20,10 @@ import {
 import {
   beginLoopPuzzleSessionStroke,
   createLoopPuzzleSessionFromEdgeStates,
-  cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
+  pressLoopPuzzleSessionEdge,
 } from "@/games/loop-puzzle/session/session";
 import {
   closesLoopPuzzleLoop,
@@ -32,6 +31,7 @@ import {
   type LoopPuzzleTutorialReadingKind,
   readLoopPuzzleTutorialBoard,
 } from "@/games/loop-puzzle/tutorial/reading";
+import type { PressButton } from "@/games/press-button";
 import type {
   Tutorial,
   TutorialMessage,
@@ -43,7 +43,7 @@ import type {
 export type LoopPuzzleTutorialRuleId = "clue" | "path" | "loop";
 
 export type LoopPuzzleTutorialAction =
-  | { type: "cycle"; edge: number; direction: LoopPuzzleCycleDirection }
+  | { type: "press-edge"; edge: number; button: PressButton }
   | { type: "begin-stroke"; dot: number }
   | { type: "move-stroke"; dot: number }
   | { type: "end-stroke" };
@@ -307,7 +307,7 @@ export function findLoopPuzzleTutorialViolationFixEdge(
   );
 }
 
-const eraseLineDetail = "この線を押すと線を引かない印の×に変わります";
+const eraseLineDetail = "この線を押すと消えます";
 
 const readingKinds = [
   "clue",
@@ -410,11 +410,11 @@ function operateSession(
   action: LoopPuzzleTutorialAction,
 ): LoopPuzzleSession {
   switch (action.type) {
-    case "cycle":
-      return cycleLoopPuzzleSessionEdge(
+    case "press-edge":
+      return pressLoopPuzzleSessionEdge(
         session,
         action.edge,
-        action.direction,
+        action.button,
         session.startedAt,
       );
     case "begin-stroke":

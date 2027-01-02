@@ -99,11 +99,11 @@ function getCellCenter(cell: number, width: number) {
 const touch = { pointerId: 1, pointerType: "touch", isPrimary: true };
 
 describe("TouchableExample", () => {
-  describe("ルールに合う形の例の場合", () => {
+  describe("ルールに合わない形の例の場合", () => {
     beforeEach(() => {
       renderInPanel(
         <TouchableExample
-          example={islandSizeRuleExamples[0]}
+          example={islandSizeRuleExamples[1]}
           caption={{ kind: "rule", rule: "islandSize" }}
         />,
       );
@@ -112,27 +112,32 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("触る前は、合う判定と、押すとルールに反するマスの手がかりを見せること", () => {
+    test("触る前は、反したわけを添えた判定と、押すとルールに合うマスの手がかりを、本番と同じ違反の印と一緒に見せること", () => {
       const verdict = readVerdict();
 
-      expect(verdict).toBe("合う");
+      expect(verdict).toBe("合わない・数字より少ない");
+      expect(listCellNames().slice(0, 3)).toEqual([
+        "数字3 ルールに合わない",
+        "庭の印 ルールに合わない",
+        "壁",
+      ]);
       expect(getHint()).toBe("2");
       expect(getResetButton().disabled).toBe(true);
       expect(playSound).not.toHaveBeenCalled();
     });
 
-    test("手がかりのマスを押すと、本番と同じ違反の印と音を返し、判定に反したわけを添えること", () => {
+    test("手がかりの壁を押すと、壁を消す音を鳴らして合う判定に替え、手がかりを消すこと", () => {
       pressCell(2);
 
       expect(listCellNames().slice(0, 3)).toEqual([
-        "数字2 ルールに合わない",
-        "庭の印 ルールに合わない",
-        "庭の印 ルールに合わない",
+        "数字3 囲んだ庭",
+        "庭の印 囲んだ庭",
+        "空白 囲んだ庭",
       ]);
-      expect(readVerdict()).toBe("合わない・数字より多い");
+      expect(readVerdict()).toBe("合う");
       expect(getHint()).toBeNull();
       expect(listPlayedSoundUrls()).toEqual([
-        expect.stringContaining("island-marked"),
+        expect.stringContaining("emptied"),
       ]);
       expect(getResetButton().disabled).toBe(false);
     });
@@ -143,8 +148,8 @@ describe("TouchableExample", () => {
 
       fireEvent.pointerUp(getBoard(), { ...touch, ...getCellCenter(2, 3) });
 
-      expect(verdictWhileTouching).toBe("合う");
-      expect(readVerdict()).toBe("合わない・数字より多い");
+      expect(verdictWhileTouching).toBe("合わない・数字より少ない");
+      expect(readVerdict()).toBe("合う");
     });
 
     describe("手がかりのマスを押した場合", () => {
@@ -155,27 +160,10 @@ describe("TouchableExample", () => {
       test("元に戻すと、触る前の盤面と判定と手がかりに戻ること", () => {
         fireEvent.click(getResetButton());
 
-        expect(readVerdict()).toBe("合う");
+        expect(readVerdict()).toBe("合わない・数字より少ない");
         expect(getHint()).toBe("2");
         expect(getResetButton().disabled).toBe(true);
       });
-    });
-  });
-
-  describe("ほかのルールに反する所を押した場合", () => {
-    beforeEach(() => {
-      renderInPanel(
-        <TouchableExample
-          example={islandSizeRuleExamples[0]}
-          caption={{ kind: "rule", rule: "islandSize" }}
-        />,
-      );
-    });
-
-    test("例が教えるルールと別の、反したルールのわけを添えること", () => {
-      pressCell(5);
-
-      expect(readVerdict()).toBe("合わない・数字の無い庭");
     });
   });
 
@@ -232,7 +220,7 @@ describe("TouchableExample", () => {
       renderInPanel(
         <TouchableExample
           example={{ rows: ["3.#", "+.#", "###"] }}
-          caption={{ kind: "rule", rule: "seaBlock" }}
+          caption={{ kind: "rule", rule: "islandSize" }}
         />,
       );
       pressCell(4);
@@ -242,7 +230,7 @@ describe("TouchableExample", () => {
       vi.useRealTimers();
     });
 
-    test("本番と同じく、続けて押す間合いが明けてから、違反の印と判定を同時に出すこと", () => {
+    test("本番と同じく、続けて押す間合いが明けてから、違反の印と、例が教えるルールと別の反したルールのわけを添えた判定を、同時に出すこと", () => {
       const held = [listCellNames()[4], readVerdict()];
 
       act(() => {
@@ -294,13 +282,12 @@ describe("TouchableExample", () => {
       expect(readVerdict()).toBe("変えられた");
     });
 
-    describe("ほかのマスを、もう1回押すと空白に戻る所まで押した場合", () => {
+    describe("ほかのマスに壁を塗った場合", () => {
       beforeEach(() => {
-        pressCell(0);
         pressCell(0);
       });
 
-      test("押して最初の盤面に戻ると、触る前の判定と手がかりに戻ること", () => {
+      test("もう一度押して最初の盤面に戻ると、触る前の判定と手がかりに戻ること", () => {
         pressCell(0);
 
         expect(readVerdict()).toBe("変えられない");

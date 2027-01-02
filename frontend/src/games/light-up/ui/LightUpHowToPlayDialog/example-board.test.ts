@@ -6,7 +6,7 @@ import {
   judgeLightUpExample,
   type LightUpExampleRule,
   listLightUpExampleOtherViolations,
-  tapLightUpExampleCell,
+  pressLightUpExampleCell,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
   clueExamples,
@@ -22,7 +22,7 @@ function pressHint(figure: LightUpHowToPlayBoard) {
   if (hintCell === null) {
     throw new Error("例に押す所の手がかりがありません");
   }
-  return tapLightUpExampleCell(example, hintCell, "forward").example;
+  return pressLightUpExampleCell(example, hintCell, "primary", "bulb").example;
 }
 
 const ruleExamples = [
@@ -97,7 +97,7 @@ describe("listLightUpExampleOtherViolations", () => {
     const example = createLightUpExampleBoard({ rows: [".*.", "*1.", "..."] });
 
     const violations = listLightUpExampleOtherViolations(
-      tapLightUpExampleCell(example, 0, "forward").example,
+      pressLightUpExampleCell(example, 0, "primary", "bulb").example,
     );
 
     expect(violations).toEqual(["conflict", "clue"]);
@@ -109,7 +109,7 @@ describe("judgeLightUpExample", () => {
     const example = createLightUpExampleBoard({ rows: ["...", ".2.", "..."] });
 
     const verdict = judgeLightUpExample(
-      tapLightUpExampleCell(example, 1, "forward").example,
+      pressLightUpExampleCell(example, 1, "primary", "bulb").example,
       "clue",
     );
 
@@ -135,17 +135,13 @@ describe("findLightUpExampleHintCell", () => {
     expect(hint).toBeNull();
   });
 
-  test("押し続けて最初の姿に戻ったら、また手がかりを出すこと", () => {
+  test("もう一度押して最初の姿に戻ったら、また手がかりを出すこと", () => {
     const pressed = pressHint(figure);
-    const marked = tapLightUpExampleCell(
+    const emptied = pressLightUpExampleCell(
       pressed,
       figure.pressedCell,
-      "forward",
-    );
-    const emptied = tapLightUpExampleCell(
-      marked.example,
-      figure.pressedCell,
-      "forward",
+      "primary",
+      "bulb",
     );
 
     const hint = findLightUpExampleHintCell(figure, emptied.example);

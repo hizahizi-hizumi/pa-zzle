@@ -1,16 +1,12 @@
 import { useCallback, useRef, useState } from "react";
-
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import type { PearlLoopBoardOrigin } from "@/games/pearl-loop/play/use-pearl-loop-play";
-import type {
-  PearlLoopCycleDirection,
-  PearlLoopInputMode,
-} from "@/games/pearl-loop/puzzle/transitions";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import {
   beginPearlLoopSessionStroke,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   type PearlLoopSession,
+  pressPearlLoopSessionEdge,
 } from "@/games/pearl-loop/session/session";
 import type { PearlLoopBoardStage } from "@/games/pearl-loop/ui/board/PearlLoopBoard";
 import {
@@ -23,13 +19,14 @@ import {
 } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/example-board";
 import type { PearlLoopHowToPlayExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
 import { usePearlLoopSoundEffects } from "@/games/pearl-loop/ui/use-pearl-loop-sound-effects";
+import type { PressButton } from "@/games/press-button";
 
 export type PearlLoopTouchableExample = {
   example: PearlLoopExampleBoard;
   changedFromStart: boolean;
   stage: PearlLoopBoardStage;
   toggleCrossInput: () => void;
-  cycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
+  pressEdge: (edge: number, button: PressButton) => void;
   beginStroke: (cell: number) => void;
   moveStroke: (cell: number) => void;
   endStroke: () => void;
@@ -91,9 +88,9 @@ export function useTouchableExample(
     toggleCrossInput() {
       show(togglePearlLoopExampleCrossInput(exampleRef.current));
     },
-    cycleEdge(edge, direction) {
+    pressEdge(edge, button) {
       operate((session, inputMode) =>
-        cyclePearlLoopSessionEdge(session, edge, direction, 0, inputMode),
+        pressPearlLoopSessionEdge(session, edge, button, 0, inputMode),
       );
     },
     beginStroke(cell) {

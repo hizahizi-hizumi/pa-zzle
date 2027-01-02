@@ -47,7 +47,7 @@ afterEach(cleanup);
 describe("LoopPuzzlePlay", () => {
   const callbacks = {
     onToggleCrossInput: vi.fn(),
-    onCycleEdge: vi.fn(),
+    onPressEdge: vi.fn(),
     onBeginStroke: vi.fn(),
     onMoveStroke: vi.fn(),
     onEndStroke: vi.fn(),

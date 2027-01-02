@@ -35,7 +35,7 @@ const empty = createEmptyPearlLoopEdgeStates(board);
 const CELL_PX = 40;
 
 const callbacks = {
-  onCycleEdge: vi.fn(),
+  onPressEdge: vi.fn(),
   onBeginStroke: vi.fn(),
   onMoveStroke: vi.fn(),
   onEndStroke: vi.fn(),
@@ -123,9 +123,9 @@ describe("PearlLoopBoard", () => {
       fireEvent.pointerMove(getInput(), at(2.2, 0.5));
       fireEvent.pointerUp(getInput(), at(2.2, 0.5));
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         1,
-        "forward",
+        "primary",
       );
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
     });
@@ -135,9 +135,9 @@ describe("PearlLoopBoard", () => {
       fireEvent.pointerMove(getInput(), at(1.95, 1));
       fireEvent.pointerUp(getInput(), at(1.95, 1));
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         1,
-        "forward",
+        "primary",
       );
       expect(callbacks.onBeginStroke).not.toHaveBeenCalled();
     });
@@ -148,9 +148,9 @@ describe("PearlLoopBoard", () => {
         fireEvent.pointerUp(getInput(), point);
       }
 
-      expect(callbacks.onCycleEdge.mock.calls).toEqual([
-        [1, "forward"],
-        [1, "forward"],
+      expect(callbacks.onPressEdge.mock.calls).toEqual([
+        [1, "primary"],
+        [1, "primary"],
       ]);
     });
 
@@ -163,16 +163,16 @@ describe("PearlLoopBoard", () => {
     test.each([
       ["右クリック", { button: 2 }],
       ["Control キーを押しながらのクリック", { button: 0, ctrlKey: true }],
-    ])("%sで、境目を逆の順に回すと伝えること", (_, press) => {
+    ])("%sで、境目を secondary で押したと伝えること", (_, press) => {
       fireEvent.pointerDown(getInput(), {
         ...at(1.5, 1),
         pointerType: "mouse",
         ...press,
       });
 
-      expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+      expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
         10,
-        "backward",
+        "secondary",
       );
     });
 
@@ -185,7 +185,7 @@ describe("PearlLoopBoard", () => {
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
       expect(callbacks.onMoveStroke.mock.calls).toEqual([[1], [2], [6]]);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test("隣のマスに届かずに離した短いなぞりを、動いた向きの1本として伝えること", () => {
@@ -196,7 +196,7 @@ describe("PearlLoopBoard", () => {
       expect(callbacks.onBeginStroke).toHaveBeenCalledExactlyOnceWith(0);
       expect(callbacks.onMoveStroke).toHaveBeenCalledExactlyOnceWith(1);
       expect(callbacks.onEndStroke).toHaveBeenCalledOnce();
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test("なぞりの途中で指を取られたら、そこまでで終えたと伝えること", () => {
@@ -220,7 +220,7 @@ describe("PearlLoopBoard", () => {
         isPrimary: false,
       });
 
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
 
     test("指で押している間は、予告を出さないこと", () => {
@@ -280,15 +280,15 @@ describe("PearlLoopBoard", () => {
         expect(framed).toEqual([0]);
       });
 
-      test("Shift と矢印キーで、その向きの境目を回すと伝えること", () => {
+      test("Shift と矢印キーで、その向きの境目を押したと伝えること", () => {
         fireEvent.keyDown(document.activeElement ?? document.body, {
           key: "ArrowDown",
           shiftKey: true,
         });
 
-        expect(callbacks.onCycleEdge).toHaveBeenCalledExactlyOnceWith(
+        expect(callbacks.onPressEdge).toHaveBeenCalledExactlyOnceWith(
           9,
-          "forward",
+          "primary",
         );
       });
     });
@@ -332,7 +332,7 @@ describe("PearlLoopBoard", () => {
     [
       "オフ",
       "thread",
-      { blank: "糸を出す", thread: "糸を×に替える", cross: "×を消す" },
+      { blank: "糸を出す", thread: "糸を消す", cross: "×を消す" },
     ],
     [
       "オン",
@@ -345,6 +345,7 @@ describe("PearlLoopBoard", () => {
       const shownByPreview = {
         糸を出す: { thread: 1, cross: 0, erase: 0 },
         "×を出す": { thread: 0, cross: 1, erase: 0 },
+        糸を消す: { thread: 0, cross: 0, erase: 1 },
         "糸を×に替える": { thread: 0, cross: 1, erase: 1 },
         "×を消す": { thread: 0, cross: 0, erase: 1 },
       } as const;
@@ -468,7 +469,7 @@ describe("PearlLoopBoard", () => {
       ["playing", true],
       ["clearing", false],
     ] as const)(
-      "%s で、×へ進む途中かもしれない間だけ、縁取りを待ってから出すこと",
+      "%s で、押し間違えた糸をすぐに消すかもしれない間だけ、縁取りを待ってから出すこと",
       (stage, expected) => {
         renderBoard(parsePearlLoopThreads(loop), { stage });
 
@@ -557,7 +558,7 @@ describe("PearlLoopBoard", () => {
       fireEvent.pointerDown(getInput(), at(2, 0.5));
       fireEvent.pointerUp(getInput(), at(2, 0.5));
 
-      expect(callbacks.onCycleEdge).not.toHaveBeenCalled();
+      expect(callbacks.onPressEdge).not.toHaveBeenCalled();
     });
   });
 

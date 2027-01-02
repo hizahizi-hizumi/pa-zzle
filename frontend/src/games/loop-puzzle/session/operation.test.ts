@@ -6,10 +6,10 @@ import {
 import {
   beginLoopPuzzleSessionStroke,
   createLoopPuzzleSession,
-  cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
+  pressLoopPuzzleSessionEdge,
 } from "@/games/loop-puzzle/session/session";
 
 /** 横の辺は 0〜5、縦の辺は 6〜11。点は1段に3つずつ、左上から 0〜8。 */
@@ -20,8 +20,12 @@ const session = createLoopPuzzleSession(
 
 type Step = (session: LoopPuzzleSession) => LoopPuzzleSession;
 
-function cycle(edge: number): Step {
-  return (current) => cycleLoopPuzzleSessionEdge(current, edge, "forward", 0);
+function press(edge: number): Step {
+  return (current) => pressLoopPuzzleSessionEdge(current, edge, "primary", 0);
+}
+
+function secondaryPress(edge: number): Step {
+  return (current) => pressLoopPuzzleSessionEdge(current, edge, "secondary", 0);
 }
 
 function begin(dot: number): Step {
@@ -49,12 +53,12 @@ function follow(steps: readonly Step[]): readonly LoopPuzzleOperation[] {
 
 describe("followLoopPuzzleOperations", () => {
   test.each([
-    ["1回押した", [cycle(0)], ["line-drawn:0"]],
-    ["2回押した", [cycle(0), cycle(0)], ["cross-marked:0"]],
-    ["3回押した", [cycle(0), cycle(0), cycle(0)], ["emptied:0"]],
+    ["1回押した", [press(0)], ["line-drawn:0"]],
+    ["2回押した", [press(0), press(0)], ["emptied:0"]],
+    ["右クリックした", [secondaryPress(0)], ["cross-marked:0"]],
     [
       "続けてなぞった",
-      [cycle(5), begin(0), move(1), move(4), move(5), end],
+      [press(5), begin(0), move(1), move(4), move(5), end],
       ["line-drawn:0", "line-drawn:7", "line-drawn:3"],
     ],
     [
@@ -62,7 +66,7 @@ describe("followLoopPuzzleOperations", () => {
       [begin(0), move(1), move(0), end],
       ["line-drawn:0", "emptied:0"],
     ],
-    ["既にある線をなぞった", [cycle(0), begin(0), move(1), end], []],
+    ["既にある線をなぞった", [press(0), begin(0), move(1), end], []],
   ])("%s 後の知らせを、変わった順にすべて持つこと", (_, steps, expected) => {
     const operations = follow(steps);
 

@@ -9,7 +9,6 @@ import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotligh
 import { NURIKABE_DISPLAY_NAME } from "@/games/nurikabe/display-name";
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
@@ -30,6 +29,7 @@ import {
   findCellAt,
   listEnteredCells,
 } from "@/games/nurikabe/ui/board/pointer-cells";
+import type { PressButton } from "@/games/press-button";
 import { cn } from "@/lib/utils";
 
 export type NurikabeTouchScrollLock = "board" | "none";
@@ -44,7 +44,7 @@ type NurikabeBoardProps = {
   touchScrollLock?: NurikabeTouchScrollLock;
   cues?: readonly NurikabeCellCue[];
   spotlitCells?: readonly number[] | null;
-  onStartStroke: (cellIndex: number, direction: NurikabeCycleDirection) => void;
+  onStartStroke: (cellIndex: number, button: PressButton) => void;
   onExtendStroke: (enteredCellIndices: readonly number[]) => void;
   onEndStroke: () => void;
   onCancelStroke: () => void;
@@ -65,13 +65,13 @@ const arrowKeyOffsets: Readonly<Record<string, BoardPoint>> = {
   ArrowRight: { x: 1, y: 0 },
 };
 
-function findStrokeDirection(
+function findPressButton(
   event: ReactPointerEvent<HTMLElement>,
-): NurikabeCycleDirection | null {
+): PressButton | null {
   if (event.pointerType !== "mouse" || event.button === 0) {
-    return "forward";
+    return "primary";
   }
-  return event.button === 2 ? "backward" : null;
+  return event.button === 2 ? "secondary" : null;
 }
 
 export function NurikabeBoard({
@@ -125,11 +125,11 @@ export function NurikabeBoard({
   }
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
-    const direction = findStrokeDirection(event);
+    const button = findPressButton(event);
     if (
       interactionDisabled ||
       !event.isPrimary ||
-      direction === null ||
+      button === null ||
       strokeRef.current
     ) {
       return;
@@ -153,7 +153,7 @@ export function NurikabeBoard({
       currentCell: cell,
     };
     noteStrokeStart(cell);
-    onStartStroke(cell, direction);
+    onStartStroke(cell, button);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
@@ -204,7 +204,7 @@ export function NurikabeBoard({
 
   function pressCell(cellIndex: number) {
     noteStrokeStart(cellIndex);
-    onStartStroke(cellIndex, "forward");
+    onStartStroke(cellIndex, "primary");
     onEndStroke();
   }
 

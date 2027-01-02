@@ -63,7 +63,7 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
     progress,
     clearTentCount,
     completeClearAnimation,
-    cycle,
+    press,
     place,
   } = useTouchableExample(
     () => createTentsExampleState(example),
@@ -121,7 +121,7 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
                 />
               )
             }
-            onCycleCell={cycle}
+            onPressCell={press}
             onPlaceCell={place}
           />
         </TentsClearAnimation>

@@ -1,14 +1,13 @@
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import { getNextLightUpPlacement } from "@/games/light-up/puzzle/transitions";
 import { createLightUpCellViews } from "@/games/light-up/session/session";
-import { parseCycleStep } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
-  backwardCycleFigure,
+  alternationFigure,
   createGoalFigure,
-  cycleFigure,
   goalBulbCells,
   goalRows,
   parseLightUpFigure,
+  secondaryAlternationFigure,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 
 describe("createGoalFigure", () => {
@@ -41,23 +40,20 @@ describe("createGoalFigure", () => {
   });
 });
 
-describe("巡る順の図", () => {
+describe("押して変わる姿の図", () => {
   const cases = [
-    ["押すたび", cycleFigure],
-    ["右クリック", backwardCycleFigure],
+    ["押した", alternationFigure],
+    ["右クリックした", secondaryAlternationFigure],
   ] as const;
 
   test.each(cases)(
-    "%s の図の姿が、本番の巡る順で次々に移り、最初の姿へ戻ること",
-    (_, { direction, steps }) => {
-      const placements = steps.map(({ rows }) => parseCycleStep(rows));
+    "%s ときの図の姿が、本番の変わり方で次々に移り、最初の姿へ戻ること",
+    (_, { button, placements }) => {
+      const moved = placements.map((placement) =>
+        getNextLightUpPlacement(placement, button),
+      );
 
-      const moved = placements
-        .slice(0, -1)
-        .map((placement) => getNextLightUpPlacement(placement, direction));
-
-      expect(moved).toEqual(placements.slice(1));
-      expect(placements.at(-1)).toBe(placements[0]);
+      expect(moved).toEqual([...placements.slice(1), placements[0]]);
     },
   );
 });

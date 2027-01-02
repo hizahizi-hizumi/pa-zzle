@@ -4,23 +4,22 @@ import {
   type LightUpPlacement,
   type LightUpPlacements,
 } from "@/games/light-up/puzzle/board";
+import type { PressButton } from "@/games/press-button";
 
-export type LightUpCycleDirection = "forward" | "backward";
-
-const cycleOrder = [
-  null,
-  "bulb",
-  "mark",
-] as const satisfies readonly LightUpPlacement[];
+export type LightUpInputMode = "bulb" | "mark";
 
 export function getNextLightUpPlacement(
   placement: LightUpPlacement,
-  direction: LightUpCycleDirection,
+  button: PressButton,
+  inputMode: LightUpInputMode = "bulb",
 ): LightUpPlacement {
-  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
-  const nextPosition =
-    (cycleOrder.indexOf(placement) + step) % cycleOrder.length;
-  return cycleOrder[nextPosition] ?? null;
+  if (inputMode === "mark") {
+    return placement === "mark" ? null : "mark";
+  }
+  if (placement !== null) {
+    return null;
+  }
+  return button === "primary" ? "bulb" : "mark";
 }
 
 export function placeLightUpPlacement(

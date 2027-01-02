@@ -24,22 +24,22 @@ import {
   lightUpArrowKeys,
   lightUpPlacementKeys,
 } from "@/games/light-up/ui/board/keyboard-input";
+import { LIGHT_UP_MARK_INPUT_LABEL } from "@/games/light-up/ui/input-labels";
 import type { LightUpExampleRule } from "@/games/light-up/ui/LightUpHowToPlayDialog/example-board";
 import {
-  backwardCycleFigure,
-  backwardCycleTouchBoard,
+  alternationFigure,
   clueExamples,
   conflictExamples,
   coverageExamples,
-  cycleFigure,
-  cycleTouchBoard,
   type LightUpHowToPlayBoard,
   lightingExample,
+  secondaryAlternationFigure,
 } from "@/games/light-up/ui/LightUpHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/light-up/ui/LightUpHowToPlayDialog/GoalPlayback";
 import { lightUpExampleCellClassName } from "@/games/light-up/ui/LightUpHowToPlayDialog/HowToPlayFigure";
 import { RemovalCountFlows } from "@/games/light-up/ui/LightUpHowToPlayDialog/RemovalCountFlows";
-import { TouchableCycleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableCycleExample";
+import { TouchableAlternationExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableAlternationExample";
+import { TouchableMarkInputExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableMarkInputExample";
 import { TouchableRuleExample } from "@/games/light-up/ui/LightUpHowToPlayDialog/TouchableRuleExample";
 import { lightUpGameIdentity } from "@/games/light-up/ui/light-up-game-identity";
 import { LIGHT_UP_REMOVED_BULB_LABEL } from "@/games/light-up/ui/score-vocabulary";
@@ -111,7 +111,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだマスを/カメラ・置かない印・空白の順に/変えます。",
+    description: `選んだマスに/カメラを/置きます。/もう一度/押すと/消えます。/「${LIGHT_UP_MARK_INPUT_LABEL}」が/オンの間は/置かない印を/付け外しします。`,
   },
   {
     keys: lightUpPlacementKeys
@@ -148,7 +148,7 @@ function renderScoreRows(item: keyof typeof LIGHT_UP_SCORE_MAXIMUMS) {
         measure={LIGHT_UP_REMOVED_BULB_LABEL}
         deduction={`1台 −${LIGHT_UP_REMOVED_BULB_PENALTY}点`}
         // 数え方は、本番の session に合わせる。
-        text={`カメラを/置いて/ほかの床か/「${restart}」を/押した後に/そのカメラが/消えると/1台と/数えます。/ほかの床を/押す前に/続けて押すか/「${undo}」で/カメラに/戻せば/数えません。`}
+        text={`カメラを/置いて/ほかの床か/「${restart}」を/押した後に/そのカメラが/消えると/1台と/数えます。/置いてすぐ/同じ床を/押すか/「${undo}」で/消したカメラは/数えません。/消しても/ほかの床を/押す前に/カメラに/戻せば/数えません。`}
         figure={<RemovalCountFlows />}
       />
       <HowToPlayScoreRow
@@ -200,26 +200,33 @@ export function LightUpHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスは/押すたびに/カメラ・置かない印・空白の順に/変わります。"
-                note="カメラを/置かないと/決めた/床には/置かない印を/付けておけます。"
+                text="床のマスを/押すと/カメラを/置けます。/もう一度/押すと/消えます。"
                 arrangement="stacked"
                 examples={
-                  <TouchableCycleExample
-                    cycle={cycleFigure}
-                    figure={cycleTouchBoard}
+                  <TouchableAlternationExample
+                    alternation={alternationFigure}
                   />
                 }
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text={`カメラを/置かない床には/置かない印を/付けておけます。/盤面の下の/×の/ボタンで/「${LIGHT_UP_MARK_INPUT_LABEL}」を/オンにして/床のマスを/押します。`}
+                note="付けた印は/オンでも/オフでも/押すと/消えます。/オンの間に/カメラを/押すと/置かない印に/変わります。/置かない印を/付けなくても/完成できます。"
+                arrangement="stacked"
+                examples={<TouchableMarkInputExample />}
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="床のマスを/右クリックすると/置かない印・カメラ・空白の順に/変わります。"
+                text="床のマスを/右クリックすると/置かない印を/付けられます。/置かない印や/カメラの所では/消えます。"
+                note={`「${LIGHT_UP_MARK_INPUT_LABEL}」が/オンの間は/右クリックでも/置かない印を/付け外しします。`}
                 arrangement="stacked"
                 examples={
-                  <TouchableCycleExample
-                    cycle={backwardCycleFigure}
-                    figure={backwardCycleTouchBoard}
+                  <TouchableAlternationExample
+                    alternation={secondaryAlternationFigure}
                   />
                 }
               />

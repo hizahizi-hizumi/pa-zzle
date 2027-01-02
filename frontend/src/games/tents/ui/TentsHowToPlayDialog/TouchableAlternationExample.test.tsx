@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
-  backwardCycleFigure,
-  forwardCycleFigure,
-  type TentsCycleFigure,
+  primaryAlternationFigure,
+  secondaryAlternationFigure,
+  type TentsAlternationFigure,
 } from "@/games/tents/ui/TentsHowToPlayDialog/figure-boards";
-import { TouchableCycleExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableCycleExample";
+import { TouchableAlternationExample } from "@/games/tents/ui/TentsHowToPlayDialog/TouchableAlternationExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -22,10 +22,10 @@ afterEach(() => {
   vi.mocked(playSound).mockClear();
 });
 
-function renderExample(figure: TentsCycleFigure): void {
+function renderExample(figure: TentsAlternationFigure): void {
   render(
     <HowToPlayExamplePanel resettable>
-      <TouchableCycleExample figure={figure} />
+      <TouchableAlternationExample figure={figure} />
     </HowToPlayExamplePanel>,
   );
 }
@@ -36,7 +36,7 @@ function getCell(): HTMLElement {
 
 function readOrder(): string | null {
   return screen
-    .getByRole("img", { name: /の順に変わる/ })
+    .getByRole("img", { name: /が入れ替わる/ })
     .getAttribute("aria-label");
 }
 
@@ -44,9 +44,9 @@ function countHints(): number {
   return document.querySelectorAll("[data-hint-cells]").length;
 }
 
-describe("TouchableCycleExample", () => {
-  test("押すたびに図の順どおりに変わり、赤くせず、手がかりを出したままにすること", () => {
-    renderExample(forwardCycleFigure);
+describe("TouchableAlternationExample", () => {
+  test("押すたびに図のとおりに入れ替わり、赤くせず、手がかりを出したままにすること", () => {
+    renderExample(primaryAlternationFigure);
 
     const names = [1, 2, 3].map(() => {
       fireEvent.click(getCell());
@@ -55,24 +55,22 @@ describe("TouchableCycleExample", () => {
 
     expect(names).toEqual([
       ["1行1列 テント", 1],
-      ["1行1列 張らない印", 1],
       ["1行1列 空き地", 1],
+      ["1行1列 テント", 1],
     ]);
   });
 
-  test("図の読み上げに、順と今の姿を入れること", () => {
-    renderExample(forwardCycleFigure);
+  test("図の読み上げに、入れ替わる姿と今の姿を入れること", () => {
+    renderExample(primaryAlternationFigure);
     fireEvent.click(getCell());
 
     const order = readOrder();
 
-    expect(order).toBe(
-      "押すたびに空き地、テント、張らない印、空き地の順に変わる。今はテント",
-    );
+    expect(order).toBe("押すたびに空き地とテントが入れ替わる。今はテント");
   });
 
-  test("右クリックでは、図の順どおりに逆へ変わること", () => {
-    renderExample(backwardCycleFigure);
+  test("右クリックのたびに、空き地と張らない印が入れ替わること", () => {
+    renderExample(secondaryAlternationFigure);
 
     const names = [1, 2, 3].map(() => {
       fireEvent.contextMenu(getCell());
@@ -81,17 +79,17 @@ describe("TouchableCycleExample", () => {
 
     expect(names).toEqual([
       "1行1列 張らない印",
-      "1行1列 テント",
       "1行1列 空き地",
+      "1行1列 張らない印",
     ]);
     expect(readOrder()).toBe(
-      "右クリックでは空き地、張らない印、テント、空き地の順に変わる。今は空き地",
+      "右クリックでは空き地と張らない印が入れ替わる。今は張らない印",
     );
   });
 
-  test("押すたびに、本番と同じテント・張らない印・空き地の音を鳴らすこと", () => {
-    renderExample(forwardCycleFigure);
-    for (let count = 0; count < 3; count += 1) {
+  test("押すたびに、本番と同じテント・空き地の音を鳴らすこと", () => {
+    renderExample(primaryAlternationFigure);
+    for (let count = 0; count < 2; count += 1) {
       fireEvent.click(getCell());
     }
 
@@ -101,11 +99,11 @@ describe("TouchableCycleExample", () => {
         ([sound]) => (sound as SoundEffect).url.match(/([\w-]+)\.flac/)?.[1],
       );
 
-    expect(sounds).toEqual(["tent-pitched", "grass-grown", "emptied"]);
+    expect(sounds).toEqual(["tent-pitched", "emptied"]);
   });
 
   test("元に戻すと、空き地と手がかりに戻ること", () => {
-    renderExample(forwardCycleFigure);
+    renderExample(primaryAlternationFigure);
     fireEvent.click(getCell());
     fireEvent.click(screen.getByRole("button", { name: "例を元に戻す" }));
 
@@ -116,7 +114,7 @@ describe("TouchableCycleExample", () => {
   });
 
   test("押すだけの例なので、触れた指で画面を送れること", () => {
-    renderExample(forwardCycleFigure);
+    renderExample(primaryAlternationFigure);
 
     const board = document.querySelector(".touch-none");
 

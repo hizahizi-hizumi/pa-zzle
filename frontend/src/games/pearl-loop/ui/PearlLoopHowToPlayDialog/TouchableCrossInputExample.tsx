@@ -1,6 +1,4 @@
-import { HowToPlayExample } from "@/components/HowToPlayExample";
-import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { getPlaySceneAttributes } from "@/components/play-scene";
+import { HowToPlayInputToggleExample } from "@/components/HowToPlayInputToggleExample";
 import { PearlLoopCrossInputToggle } from "@/games/pearl-loop/ui/PearlLoopCrossInputToggle";
 import { ExampleBoard } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/ExampleBoard";
 import { crossInputOperationExample } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog/figure-boards";
@@ -11,33 +9,22 @@ export function TouchableCrossInputExample() {
   const touchable = useTouchableExample(crossInputOperationExample);
   const { example, changedFromStart, toggleCrossInput } = touchable;
   return (
-    <HowToPlayExample
-      figure={
-        <div
-          {...getPlaySceneAttributes(pearlLoopGroundDesign)}
-          className="flex flex-col items-center gap-6"
-        >
-          <ExampleBoard
-            touchable={touchable}
-            hinting={example.inputMode === "cross"}
-          />
-          <div className="flex">
-            <PearlLoopCrossInputToggle
-              inputMode={example.inputMode}
-              overlay={
-                changedFromStart ? null : (
-                  <HowToPlayPressHint
-                    frame="edge"
-                    outline="round"
-                    pointer="outside-corner"
-                  />
-                )
-              }
-              onToggle={toggleCrossInput}
-            />
-          </div>
-        </div>
+    <HowToPlayInputToggleExample
+      groundDesign={pearlLoopGroundDesign}
+      board={
+        <ExampleBoard
+          touchable={touchable}
+          hinting={example.inputMode === "cross"}
+        />
       }
+      togglePressHintShown={!changedFromStart}
+      renderToggle={(overlay) => (
+        <PearlLoopCrossInputToggle
+          inputMode={example.inputMode}
+          overlay={overlay}
+          onToggle={toggleCrossInput}
+        />
+      )}
     />
   );
 }

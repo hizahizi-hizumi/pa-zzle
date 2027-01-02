@@ -1,4 +1,5 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import { isRecordObject } from "@pa-zzle/shared/type-guards";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { LightUpDifficulty } from "@/games/light-up/difficulty";
 import type {
@@ -7,7 +8,7 @@ import type {
 } from "@/games/light-up/problem/problem";
 import type { LightUpPooledProblem } from "@/games/light-up/problem/problem-pool";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
-import type { LightUpCycleDirection } from "@/games/light-up/puzzle/transitions";
+import type { LightUpInputMode } from "@/games/light-up/puzzle/transitions";
 import {
   calculateLightUpPlayScore,
   calculateLightUpSpeedScoreRule,
@@ -17,7 +18,6 @@ import {
   canRestartLightUpSession,
   canUndoLightUpSession,
   createLightUpSession,
-  cycleLightUpSessionCell,
   getLightUpSessionCellViews,
   getLightUpSessionRemovedBulbCount,
   getLightUpSessionResult,
@@ -25,6 +25,7 @@ import {
   type LightUpSession,
   type LightUpSessionResult,
   placeLightUpSessionCell,
+  pressLightUpSessionCell,
   restartLightUpSession,
   takeLightUpSessionSnapshot,
   undoLightUpSession,
@@ -37,6 +38,8 @@ import {
   type UndoableGamePlay,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
+import type { PlayStateCodec } from "@/games/play-state-persistence";
+import type { PressButton } from "@/games/press-button";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -85,7 +88,9 @@ export type LightUpPlay = GamePlay<
     cells: LightUpCellView[];
     removedBulbCount: number;
     operation: LightUpOperation | null;
-    cycleCell: (cellIndex: number, direction: LightUpCycleDirection) => void;
+    inputMode: LightUpInputMode;
+    toggleMarkInput: () => void;
+    pressCell: (cellIndex: number, button: PressButton) => void;
     placeCell: (cellIndex: number, placement: LightUpPlacement) => void;
   };
 
@@ -95,6 +100,7 @@ type LightUpPlayState = {
   session: LightUpSession;
   progress: GameProgress;
   operation: LightUpOperation | null;
+  inputMode: LightUpInputMode;
 };
 
 const operationTypeByPlacement = {
@@ -121,20 +127,37 @@ function createPlayState(
     session: createLightUpSession(problem, startedAt),
     progress: "playing",
     operation: null,
+    inputMode: "bulb",
   };
 }
+
+// 切り替えを持たない保存も、盤面を捨てずに、カメラを置く側から続ける。
+const playStateCodec: PlayStateCodec<LightUpPlayState> = {
+  serialize: (state) => state,
+  deserialize(value) {
+    return isRecordObject(value)
+      ? ({
+          ...value,
+          inputMode: value.inputMode === "mark" ? "mark" : "bulb",
+        } as LightUpPlayState)
+      : null;
+  },
+};
 
 function applyCellOperation(
   state: LightUpPlayState,
   cellIndex: number,
   operationId: number,
-  operate: (session: LightUpSession) => LightUpSession,
+  operate: (
+    session: LightUpSession,
+    inputMode: LightUpInputMode,
+  ) => LightUpSession,
 ): LightUpPlayState {
   if (state.progress !== "playing") {
     return state;
   }
 
-  const next = applyPlaySession(state, operate(state.session));
+  const next = applyPlaySession(state, operate(state.session, state.inputMode));
   if (next === state) {
     return state;
   }
@@ -149,6 +172,12 @@ function applyCellOperation(
   };
 }
 
+function toggleMarkInputInPlay(state: LightUpPlayState): LightUpPlayState {
+  return state.progress === "playing"
+    ? { ...state, inputMode: state.inputMode === "mark" ? "bulb" : "mark" }
+    : state;
+}
+
 function clearOperationIfChanged(
   current: LightUpPlayState,
   next: LightUpPlayState,
@@ -159,9 +188,11 @@ function clearOperationIfChanged(
 const lightUpPlayDefinition = defineGamePlay({
   gameId: "light-up",
   createState: createPlayState,
+  codec: playStateCodec,
   createHistoryEntry: takeLightUpSessionSnapshot,
   replay: createReplay<LightUpPlayState>(createLightUpSession, {
     operation: null,
+    inputMode: "bulb",
   }),
   getSessionResult: getLightUpSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -185,18 +216,25 @@ export function useLightUpPlay(
   const { session } = play;
   const nextOperationId = useRef(getNextOperationId(play.operation));
 
-  const cycleCell = useCallback(
-    (cellIndex: number, direction: LightUpCycleDirection) => {
-      const operatedAt = Date.now();
-      const operationId = nextOperationId.current++;
-      setPlay((current) =>
-        applyCellOperation(current, cellIndex, operationId, (session) =>
-          cycleLightUpSessionCell(session, cellIndex, direction, operatedAt),
-        ),
-      );
-    },
-    [],
-  );
+  const pressCell = useCallback((cellIndex: number, button: PressButton) => {
+    const operatedAt = Date.now();
+    const operationId = nextOperationId.current++;
+    setPlay((current) =>
+      applyCellOperation(
+        current,
+        cellIndex,
+        operationId,
+        (session, inputMode) =>
+          pressLightUpSessionCell(
+            session,
+            cellIndex,
+            button,
+            operatedAt,
+            inputMode,
+          ),
+      ),
+    );
+  }, []);
 
   const placeCell = useCallback(
     (cellIndex: number, placement: LightUpPlacement) => {
@@ -211,6 +249,10 @@ export function useLightUpPlay(
     [],
   );
 
+  const toggleMarkInput = useCallback(() => {
+    setPlay(toggleMarkInputInPlay);
+  }, []);
+
   const undo = useCallback(() => {
     setPlay((current) =>
       clearOperationIfChanged(
@@ -221,12 +263,13 @@ export function useLightUpPlay(
   }, []);
 
   const restart = useCallback(() => {
-    setPlay((current) =>
-      clearOperationIfChanged(
+    setPlay((current) => {
+      const next = clearOperationIfChanged(
         current,
         applyPlaySession(current, restartLightUpSession(current.session)),
-      ),
-    );
+      );
+      return next === current ? current : { ...next, inputMode: "bulb" };
+    });
   }, []);
 
   const cells = useMemo(() => getLightUpSessionCellViews(session), [session]);
@@ -237,9 +280,11 @@ export function useLightUpPlay(
     cells,
     removedBulbCount: getLightUpSessionRemovedBulbCount(session),
     operation: play.operation,
+    inputMode: play.inputMode,
     canUndo: canUndoLightUpSession(session),
     canRestart: canRestartLightUpSession(session),
-    cycleCell,
+    toggleMarkInput,
+    pressCell,
     placeCell,
     undo,
     restart,

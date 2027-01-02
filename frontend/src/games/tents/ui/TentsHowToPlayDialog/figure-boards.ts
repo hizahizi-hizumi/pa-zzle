@@ -2,13 +2,13 @@ import {
   PLAY_OPERATION_LABELS,
   PLAY_OPERATION_PHRASES,
 } from "@/games/play-vocabulary";
+import type { PressButton } from "@/games/press-button";
 import {
   parseTentsSolvedLayout,
   type TentsBoard,
   type TentsPlacement,
   type TentsPlacements,
 } from "@/games/tents/puzzle/board";
-import type { TentsCycleDirection } from "@/games/tents/puzzle/transitions";
 import type { TentsLineNumbers } from "@/games/tents/ui/board/board-geometry";
 
 export type TentsFigureState = {
@@ -143,20 +143,19 @@ export function createCellFigure(placement: TentsPlacement): TentsFigureState {
   };
 }
 
-export type TentsCycleFigure = {
-  direction: TentsCycleDirection;
-  /** 押すたびに変わる姿。最後は最初の姿に戻る。 */
-  steps: readonly TentsPlacement[];
+export type TentsAlternationFigure = {
+  button: PressButton;
+  alternatingPlacements: readonly [TentsPlacement, TentsPlacement];
 };
 
-export const forwardCycleFigure: TentsCycleFigure = {
-  direction: "forward",
-  steps: [null, "tent", "grass", null],
+export const primaryAlternationFigure: TentsAlternationFigure = {
+  button: "primary",
+  alternatingPlacements: [null, "tent"],
 };
 
-export const backwardCycleFigure: TentsCycleFigure = {
-  direction: "backward",
-  steps: [null, "grass", "tent", null],
+export const secondaryAlternationFigure: TentsAlternationFigure = {
+  button: "secondary",
+  alternatingPlacements: [null, "grass"],
 };
 
 export type TentsRemovalCountMove =
@@ -177,15 +176,16 @@ const flowTentCell = 1;
 const flowNextCell = 2;
 const flowOtherCell = 3;
 
-/** ほかのマスを押してもテントが増えないよう、右下には張らない印を付けておく。 */
-export const removalCountOpening: readonly TentsRemovalCountMove[] = [
-  { type: "press", cellIndices: [flowOtherCell, flowOtherCell, flowTentCell] },
-];
+/** 流れを始める姿。ほかのマスを押してもテントが増えないよう、右下には張らない印を付けておく。 */
+export const removalCountOpening = {
+  grassCellIndex: flowOtherCell,
+  tentCellIndex: flowTentCell,
+} as const;
 
 export const removalCountFlows: readonly TentsRemovalCountFlow[] = [
   {
     moves: [{ type: "press", cellIndices: [flowTentCell] }],
-    caption: "ほかのマスを/押す前に/外す",
+    caption: "張って/すぐ/同じマスを/押して/外す",
   },
   {
     moves: [

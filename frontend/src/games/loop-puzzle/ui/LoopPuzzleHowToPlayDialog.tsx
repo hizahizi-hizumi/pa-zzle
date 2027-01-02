@@ -22,19 +22,18 @@ import {
 import { LOOP_PUZZLE_CROSS_INPUT_LABEL } from "@/games/loop-puzzle/ui/input-labels";
 import type { LoopPuzzleExampleRule } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import {
-  backwardCycleFigure,
+  alternationFigure,
   clueExamples,
-  cycleFigure,
   type LoopPuzzleHowToPlayExamplePair,
   loopExamples,
   pathExamples,
+  secondaryAlternationFigure,
   splitFigure,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/HowToPlayFigure";
-import { TouchableCrossExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCrossExample";
+import { TouchableAlternationExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableAlternationExample";
 import { TouchableCrossInputExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCrossInputExample";
-import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCycleExample";
 import { TouchableRuleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableRuleExample";
 import { TouchableTraceExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableTraceExample";
 import { LoopPuzzleLoopNotice } from "@/games/loop-puzzle/ui/LoopPuzzleLoopNotice";
@@ -97,7 +96,7 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["↑", "↓", "←", "→"], description: "枠を/隣の点へ/動かします。" },
   {
     keys: ["Shift", "↑", "↓", "←", "→"],
-    description: `枠の付いた点から/矢印の向きに/線を/引けます。/押すたびに/線・×・空白の順に/変わります。/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」が/オンの間は/×を/付け外しします。`,
+    description: `枠の付いた点から/矢印の向きに/線を/引けます。/もう一度/押すと/消えます。/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」が/オンの間は/×を/付け外しします。`,
   },
 ];
 
@@ -142,45 +141,44 @@ export function LoopPuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="点と点の間を/押すと/線を/引けます。/押すたびに/線・×・空白の順に/変わります。"
+                text="点と点の間を/押すと/線を/引けます。/もう一度/押すと/消えます。"
                 arrangement="stacked"
-                examples={<TouchableCycleExample cycle={cycleFigure} />}
+                examples={
+                  <TouchableAlternationExample
+                    alternation={alternationFigure}
+                  />
+                }
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="線を/引かない所には/×を/付けておけます。"
-                note="0のまわり全部に/×を/付けると/0が/薄くなります。/×を/付けなくても/完成できます。"
+                text={`線を/引かない所には/×を/付けておけます。/盤面の下の/×の/ボタンで/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」を/オンにして/点と点の間を/押します。`}
+                note="同じ所を/もう一度/押すと/消えます。/オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/線は/なぞっても/変わりません。/線を/押すと/×に/変わります。/0のまわり全部に/×を/付けると/0が/薄くなります。/×を/付けなくても/完成できます。"
                 arrangement="stacked"
-                examples={<TouchableCrossExample />}
+                examples={<TouchableCrossInputExample />}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
                 text="点から/点へ/なぞると/続けて/線を/引けます。/離さずに/来た道を/戻ると/今引いた線が/消えます。"
-                note="×の所も/なぞると/線に/変わります。"
+                note={`「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」が/オフの間は/×を/押すと/消えます。/×の所を/なぞると/線に/変わります。`}
                 arrangement="stacked"
                 examples={<TouchableTraceExample />}
-              />
-            </li>
-            <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text={`盤面の下の/×の/ボタンで/「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」を/オンにして/点と点の間を/押すと/×を/付けられます。/同じ所を/もう一度/押すと/消えます。`}
-                note={`オンの間は/なぞると/空白の所に/続けて/×を/付けられます。/線は/なぞっても/そのままで/押すと/×に/変わります。`}
-                arrangement="stacked"
-                examples={<TouchableCrossInputExample />}
               />
             </li>
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="点と点の間を/右クリックするたびに/×・線・空白の順に/変わります。"
+                text="点と点の間を/右クリックすると/×を/付けられます。/×や線の所では/消えます。"
                 note={`「${LOOP_PUZZLE_CROSS_INPUT_LABEL}」が/オンの間は/右クリックでも/×を/付け外しします。`}
                 arrangement="stacked"
-                examples={<TouchableCycleExample cycle={backwardCycleFigure} />}
+                examples={
+                  <TouchableAlternationExample
+                    alternation={secondaryAlternationFigure}
+                  />
+                }
               />
             </li>
           </HowToPlaySection>

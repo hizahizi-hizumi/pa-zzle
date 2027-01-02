@@ -61,7 +61,7 @@ function createSeaErasureFlow(
             startNurikabeSessionStroke(
               session,
               FLOW_PRESSED_CELL,
-              "forward",
+              "primary",
               now,
             ),
             now,

@@ -1,10 +1,6 @@
 import { useRef, useState } from "react";
-
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
-import type {
-  LoopPuzzleCycleDirection,
-  LoopPuzzleInputMode,
-} from "@/games/loop-puzzle/puzzle/transitions";
+import type { LoopPuzzleInputMode } from "@/games/loop-puzzle/puzzle/transitions";
 import {
   followLoopPuzzleOperations,
   type LoopPuzzleOperation,
@@ -12,14 +8,15 @@ import {
 import {
   beginLoopPuzzleSessionStroke,
   createLoopPuzzleSessionFromEdgeStates,
-  cycleLoopPuzzleSessionEdge,
   endLoopPuzzleSessionStroke,
   type LoopPuzzleSession,
   moveLoopPuzzleSessionStroke,
+  pressLoopPuzzleSessionEdge,
 } from "@/games/loop-puzzle/session/session";
 import { isLoopPuzzleExampleChanged } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/example-board";
 import type { LoopPuzzleHowToPlayExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
 import { useLoopPuzzleSoundEffects } from "@/games/loop-puzzle/ui/use-loop-puzzle-sound-effects";
+import type { PressButton } from "@/games/press-button";
 
 export type LoopPuzzleTouchableExample = {
   session: LoopPuzzleSession;
@@ -28,7 +25,7 @@ export type LoopPuzzleTouchableExample = {
   pressedEdge: number | null;
   inputMode: LoopPuzzleInputMode;
   toggleCrossInput: () => void;
-  cycleEdge: (edge: number, direction: LoopPuzzleCycleDirection) => void;
+  pressEdge: (edge: number, button: PressButton) => void;
   beginStroke: (dot: number) => void;
   moveStroke: (dot: number) => void;
   endStroke: () => void;
@@ -102,13 +99,13 @@ export function useTouchableExample(
         inputMode: inputMode === "cross" ? "line" : "cross",
       });
     },
-    cycleEdge(edge, direction) {
+    pressEdge(edge, button) {
       apply(
         (session, inputMode) =>
-          cycleLoopPuzzleSessionEdge(
+          pressLoopPuzzleSessionEdge(
             session,
             edge,
-            direction,
+            button,
             EXAMPLE_OPERATED_AT,
             inputMode,
           ),

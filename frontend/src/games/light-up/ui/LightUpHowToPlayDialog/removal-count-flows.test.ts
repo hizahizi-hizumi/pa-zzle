@@ -1,9 +1,10 @@
 import { isLightUpSolved } from "@/games/light-up/puzzle/rules";
 import {
   createLightUpSession,
-  cycleLightUpSessionCell,
   getLightUpSessionRemovedBulbCount,
   type LightUpSession,
+  placeLightUpSessionCell,
+  pressLightUpSessionCell,
 } from "@/games/light-up/session/session";
 import {
   parseLightUpFigure,
@@ -18,10 +19,17 @@ function pressAll(
 ): LightUpSession {
   return cellIndices.reduce(
     (current, cellIndex) =>
-      cycleLightUpSessionCell(current, cellIndex, "forward", 0),
+      pressLightUpSessionCell(current, cellIndex, "primary", 0),
     session,
   );
 }
+
+const sessionWithLowerLeftMarked = placeLightUpSessionCell(
+  createLightUpSession(parseLightUpFigure(removalCountRows), 0),
+  2,
+  "mark",
+  0,
+);
 
 function writeRows({
   board,
@@ -60,21 +68,21 @@ describe("createLightUpRemovalCountFigure", () => {
   });
 
   test.each([
-    ["同じ床を/続けて押す", [["#x", "x#"]], ["押す"], 0],
+    ["置いてすぐ/同じ床を/押して消す", [["#.", "x#"]], ["押す"], 0],
     [
-      "ほかの床を/押してから/戻って押す",
+      "ほかの床を/押してから/戻って/押して消す",
       [
         ["#*", ".#"],
-        ["#x", ".#"],
+        ["#.", ".#"],
       ],
       ["押す", "押す"],
       1,
     ],
     [
-      "戻って押してから/続けて押して/カメラに戻す",
+      "戻って/押して消してから/続けて押して/カメラに戻す",
       [
         ["#*", ".#"],
-        ["#x", ".#"],
+        ["#.", ".#"],
       ],
       ["押す", "押す"],
       0,
@@ -129,7 +137,7 @@ describe("createLightUpRemovalCountFigure", () => {
     expect(returnSteps).toEqual([
       undefined,
       undefined,
-      "押す/2回",
+      "押す",
       undefined,
       undefined,
       undefined,
@@ -137,13 +145,10 @@ describe("createLightUpRemovalCountFigure", () => {
   });
 
   describe("カメラを置いてからほかの床を押した後の場合", () => {
-    const pressedOther = pressAll(
-      createLightUpSession(parseLightUpFigure(removalCountRows), 0),
-      [2, 2, 1, 2],
-    );
+    const pressedOther = pressAll(sessionWithLowerLeftMarked, [1, 2]);
 
-    test("戻って印にした床を続けて2回押すと、最後の1つ前のコマと同じ姿に戻り、外したカメラを数えないこと", () => {
-      const returned = pressAll(pressedOther, [1, 1, 1]);
+    test("戻ってカメラを消した床を続けて押すと、最後の1つ前のコマと同じ姿に戻り、外したカメラを数えないこと", () => {
+      const returned = pressAll(pressedOther, [1, 1]);
 
       expect(returned.puzzleState).toEqual(pressedOther.puzzleState);
       expect(getLightUpSessionRemovedBulbCount(returned)).toBe(0);
@@ -152,12 +157,10 @@ describe("createLightUpRemovalCountFigure", () => {
 });
 
 describe("壁を押した場合", () => {
-  const opened = createLightUpSession(parseLightUpFigure(removalCountRows), 0);
-
   test("壁を押しても離れたことにならず、続けて押して外したカメラは数えないこと", () => {
-    const session = pressAll(opened, [2, 2, 1, 0, 1]);
+    const session = pressAll(sessionWithLowerLeftMarked, [1, 0, 1]);
 
-    expect(session.puzzleState[1]).toBe("mark");
+    expect(session.puzzleState[1]).toBeNull();
     expect(getLightUpSessionRemovedBulbCount(session)).toBe(0);
   });
 });

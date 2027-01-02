@@ -34,11 +34,11 @@ const directionNames = {
 
 function describeCycle(
   { direction, steps }: TakuzuHowToPlayOperationFigures,
-  currentFrame: number | undefined,
+  currentFrame: number,
 ): string {
   const names = steps.map(getFrameName);
   const ordered = direction === "forward" ? names : [...names].reverse();
-  const current = currentFrame === undefined ? undefined : names[currentFrame];
+  const current = names[currentFrame];
   return [
     `${directionNames[direction]}${ordered.join("、")}の順に変わる`,
     `${ordered.at(-1)}の次は${ordered[0]}に戻る`,
@@ -54,10 +54,9 @@ export function TouchableCycleExample({
 }: TouchableCycleExampleProps) {
   const { example, tap } = useTouchableExample(board);
   const cell = example.board.cells[0] ?? null;
-  const found = cycle.steps.findIndex(
+  const currentFrame = cycle.steps.findIndex(
     (frame) => createTakuzuExampleBoard(frame).board.cells[0] === cell,
   );
-  const currentFrame = found === -1 ? undefined : found;
   const hintCell = findTakuzuExampleHintCell(board, example);
 
   return (
@@ -75,7 +74,6 @@ export function TouchableCycleExample({
       }}
       currentFrame={currentFrame}
       arrowDirection={arrowDirections[cycle.direction]}
-      returns
       label={describeCycle(cycle, currentFrame)}
       example={
         <HowToPlayFigure

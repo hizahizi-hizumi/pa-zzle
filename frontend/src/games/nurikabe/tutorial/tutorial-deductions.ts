@@ -160,7 +160,8 @@ function deduceSeaCells(board: ReadBoard): NurikabeTutorialDeduction[] {
         ...reachable,
       ],
     }));
-  return [...bySize, ...between, ...connected, ...outOfReach].map(
+  // どちらの読みでも決まるマスは、2つの庭がつながることを理由に示す。
+  return [...between, ...bySize, ...connected, ...outOfReach].map(
     (deduction) => ({ ...deduction, cell: "sea" }),
   );
 }

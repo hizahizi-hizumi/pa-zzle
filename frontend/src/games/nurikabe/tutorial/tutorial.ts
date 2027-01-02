@@ -11,7 +11,10 @@ import {
   listNurikabeViolatingCells,
   type NurikabeRuleViolations,
 } from "@/games/nurikabe/puzzle/rules";
-import type { NurikabeCycleDirection } from "@/games/nurikabe/puzzle/transitions";
+import {
+  getNextNurikabeCell,
+  type NurikabeInputMode,
+} from "@/games/nurikabe/puzzle/transitions";
 import {
   cancelNurikabeSessionStroke,
   createNurikabeSession,
@@ -25,6 +28,7 @@ import {
   listNurikabeTutorialReachingClues,
   type NurikabeTutorialReading,
 } from "@/games/nurikabe/tutorial/tutorial-deductions";
+import type { PressButton } from "@/games/press-button";
 import type {
   Tutorial,
   TutorialMessage,
@@ -39,24 +43,31 @@ export type NurikabeTutorialAction =
   | {
       type: "start";
       cellIndex: number;
-      direction: NurikabeCycleDirection;
+      button: PressButton;
       operatedAt: number;
     }
   | { type: "extend"; cellIndex: number; operatedAt: number }
   | { type: "end"; operatedAt: number }
-  | { type: "cancel" };
+  | { type: "cancel" }
+  | { type: "toggle-island-input" };
+
+/**
+ * - `pointed`: 操作を覚えさせるため、切り替えと押すマスを順に指す。
+ * - `choosing`: マスだけを示し、壁を塗るか庭の印を付けるかを自分で決めさせる。
+ * - `searching`: 決まるマスを自分で探させ、手が止まるまで示さない。
+ */
+type NurikabeTutorialGuidance = "pointed" | "choosing" | "searching";
 
 export type NurikabeTutorialStep = TutorialStep<NurikabeTutorialRuleId> & {
   targets: readonly number[];
   targetCell: Exclude<NurikabeCell, "blank">;
-  /** 塗るマスを自分で探させる手順では、手が止まるまで印を付けない。 */
-  marked: boolean;
+  guidance: NurikabeTutorialGuidance;
   spotlitCells: readonly number[];
   /** 手順に無いマスを押したときに返す一言。押したマスに印が付いている手順では返さない。 */
   missMessage: TutorialMessage | null;
   /** 届かないマスを探させる手順では、外した一言に、押したマスへ届く庭の数字を添える。 */
   tellsReachingClue: boolean;
-  /** 手が止まって次に押すマスを指すときに、手順の一言から替える一言。 */
+  /** 手が止まるか決め間違えて、次に押す所を指すときに、手順の一言から替える一言。 */
   idleMessage: TutorialMessage | null;
 };
 
@@ -64,6 +75,7 @@ export type NurikabeTutorialMove = { cellIndex: number; fitsStep: boolean };
 
 export type NurikabeTutorialBoardState = {
   session: NurikabeSession;
+  inputMode: NurikabeInputMode;
   moveCount: number;
   lastMove: NurikabeTutorialMove | null;
 };
@@ -94,7 +106,7 @@ const steps: readonly NurikabeTutorialStep[] = [
     introducedRuleId: null,
     targets: [cellAt(5, 2)],
     targetCell: "sea",
-    marked: true,
+    guidance: "pointed",
     spotlitCells: [],
     missMessage: null,
     tellsReachingClue: false,
@@ -108,7 +120,7 @@ const steps: readonly NurikabeTutorialStep[] = [
     introducedRuleId: "size",
     targets: [cellAt(4, 1), cellAt(6, 1)],
     targetCell: "sea",
-    marked: false,
+    guidance: "searching",
     spotlitCells: [
       cellAt(4, 1),
       cellAt(4, 2),
@@ -132,7 +144,7 @@ const steps: readonly NurikabeTutorialStep[] = [
     introducedRuleId: "connected",
     targets: [cellAt(4, 2), cellAt(6, 2)],
     targetCell: "sea",
-    marked: false,
+    guidance: "searching",
     spotlitCells: [
       cellAt(3, 1),
       cellAt(4, 1),
@@ -159,7 +171,7 @@ const steps: readonly NurikabeTutorialStep[] = [
     introducedRuleId: "single",
     targets: [cellAt(4, 4), cellAt(5, 3)],
     targetCell: "sea",
-    marked: false,
+    guidance: "searching",
     spotlitCells: [
       cellAt(3, 3),
       cellAt(4, 3),
@@ -181,45 +193,56 @@ const steps: readonly NurikabeTutorialStep[] = [
     message: {
       headline: "マスが数字と同じ数になるまで\n庭を広げます",
       detail:
-        "広げられるマスが1つしかない庭は\nそのマスを続けて2回押して庭の印を付けます",
+        "3の庭を広げられるのはこのマスだけです\n盤面の下のボタンをオンにして庭の印を付けます",
     },
     introducedRuleId: null,
     targets: [cellAt(3, 3)],
     targetCell: "island",
-    marked: false,
+    guidance: "pointed",
     spotlitCells: [
       cellAt(3, 3),
       cellAt(4, 2),
       cellAt(4, 3),
       cellAt(4, 4),
       cellAt(5, 3),
-      cellAt(5, 4),
-      cellAt(5, 5),
-      cellAt(6, 4),
     ],
-    missMessage: {
-      headline: "今は広げられるマスが1つしかない\n庭を広げます",
-      detail: null,
+    missMessage: null,
+    tellsReachingClue: false,
+    idleMessage: null,
+  },
+  {
+    message: {
+      headline: "壁を塗るときは\nボタンをオフに戻します",
+      detail: "このマスを残すと2の庭と3の庭がつながるので\n壁を塗ります",
     },
+    introducedRuleId: null,
+    targets: [cellAt(3, 2)],
+    targetCell: "sea",
+    guidance: "pointed",
+    spotlitCells: [cellAt(3, 1), cellAt(3, 2), cellAt(3, 3), cellAt(4, 3)],
+    missMessage: null,
     tellsReachingClue: false,
     idleMessage: null,
   },
   {
     message: {
       headline: "壁が2×2の四角に\nならないように塗ります",
-      detail: "このマスは塗ると四角になるので\n続けて2回押して庭の印を付けます",
+      detail: "このマスに壁を塗るか庭の印を付けるかを\n考えて押します",
     },
     introducedRuleId: "block",
     targets: [cellAt(6, 3)],
     targetCell: "island",
-    marked: true,
+    guidance: "choosing",
     spotlitCells: [cellAt(5, 2), cellAt(5, 3), cellAt(6, 2), cellAt(6, 3)],
     missMessage: {
-      headline: "今はこのマスに\n庭の印を付けます",
-      detail: "続けて2回押すと\n壁から庭の印に変わります",
+      headline: "今はこのマスに壁を塗るか\n庭の印を付けるかを決めます",
+      detail: null,
     },
     tellsReachingClue: false,
-    idleMessage: null,
+    idleMessage: {
+      headline: "このマスは庭として残します",
+      detail: "壁を塗ると2×2の四角になるので\n庭の印を付けます",
+    },
   },
   {
     message: {
@@ -230,7 +253,7 @@ const steps: readonly NurikabeTutorialStep[] = [
     introducedRuleId: null,
     targets: [cellAt(2, 2), cellAt(1, 1)],
     targetCell: "sea",
-    marked: false,
+    guidance: "searching",
     spotlitCells: [
       cellAt(1, 1),
       cellAt(1, 2),
@@ -240,6 +263,7 @@ const steps: readonly NurikabeTutorialStep[] = [
       cellAt(2, 2),
       cellAt(2, 3),
       cellAt(3, 1),
+      cellAt(3, 2),
       cellAt(3, 3),
       cellAt(4, 3),
     ],
@@ -254,6 +278,14 @@ const steps: readonly NurikabeTutorialStep[] = [
     },
   },
 ];
+
+const islandInputStepIndex = steps.findIndex(
+  ({ targetCell }) => targetCell === "island",
+);
+
+export function showsNurikabeTutorialIslandInput(stepIndex: number): boolean {
+  return stepIndex >= islandInputStepIndex;
+}
 
 function findViolations(board: NurikabeBoard): NurikabeRuleViolations {
   return findNurikabeRuleViolations(clueGrid, board);
@@ -271,24 +303,27 @@ function isStepDone(step: NurikabeTutorialStep, board: NurikabeBoard): boolean {
   return step.targets.every((cell) => isTargetReached(step, board, cell));
 }
 
-function isStepMove(
-  { targets, targetCell }: NurikabeTutorialStep,
-  { cells }: NurikabeBoard,
+function isStepPress(
+  { targets, targetCell, guidance }: NurikabeTutorialStep,
+  { session: { puzzleState }, inputMode }: NurikabeTutorialBoardState,
   cellIndex: number,
-  direction: NurikabeCycleDirection,
+  button: PressButton,
 ): boolean {
-  const cell = cells[cellIndex];
-  if (!targets.includes(cellIndex)) {
+  const cell = puzzleState.cells[cellIndex];
+  if (cell === undefined || !targets.includes(cellIndex)) {
     return false;
   }
-  return targetCell === "island"
-    ? cell !== "island"
-    : cell === "blank" && direction === "forward";
+  return (
+    guidance === "choosing" ||
+    // 切り替えを飛ばして進まないよう、右クリックだけで庭の印を付ける手は受け付けない。
+    (inputMode === targetCell &&
+      getNextNurikabeCell(cell, button, inputMode) === targetCell)
+  );
 }
 
 function isActionAccepted(
   step: NurikabeTutorialStep | null,
-  board: NurikabeBoard,
+  state: NurikabeTutorialBoardState,
   action: NurikabeTutorialAction,
 ): boolean {
   if (step === null) {
@@ -296,17 +331,21 @@ function isActionAccepted(
   }
   switch (action.type) {
     case "start":
-      return isStepMove(step, board, action.cellIndex, action.direction);
+      return isStepPress(step, state, action.cellIndex, action.button);
     case "extend":
-      return isStepMove(step, board, action.cellIndex, "forward");
+      return (
+        step.targets.includes(action.cellIndex) &&
+        state.session.stroke?.paint === step.targetCell
+      );
     case "end":
     case "cancel":
+    case "toggle-island-input":
       return true;
   }
 }
 
 function applyAction(
-  session: NurikabeSession,
+  { session, inputMode }: NurikabeTutorialBoardState,
   action: NurikabeTutorialAction,
 ): NurikabeSession {
   switch (action.type) {
@@ -314,8 +353,9 @@ function applyAction(
       return startNurikabeSessionStroke(
         session,
         action.cellIndex,
-        action.direction,
+        action.button,
         action.operatedAt,
+        inputMode,
       );
     case "extend":
       return extendNurikabeSessionStroke(
@@ -326,8 +366,19 @@ function applyAction(
     case "end":
       return endNurikabeSessionStroke(session, action.operatedAt);
     case "cancel":
+    case "toggle-island-input":
       return cancelNurikabeSessionStroke(session);
   }
+}
+
+function getNextInputMode(
+  inputMode: NurikabeInputMode,
+  action: NurikabeTutorialAction,
+): NurikabeInputMode {
+  if (action.type !== "toggle-island-input") {
+    return inputMode;
+  }
+  return inputMode === "island" ? "sea" : "island";
 }
 
 function findChangedCell(
@@ -346,20 +397,22 @@ function performNurikabeTutorialAction(
   action: NurikabeTutorialAction,
 ): { state: NurikabeTutorialBoardState; outcome: TutorialMoveOutcome } {
   const { puzzleState: before } = state.session;
-  if (!isActionAccepted(step, before, action)) {
+  if (!isActionAccepted(step, state, action)) {
     return { state, outcome: "ignored" };
   }
-  const session = applyAction(state.session, action);
-  if (session === state.session) {
+  const session = applyAction(state, action);
+  const inputMode = getNextInputMode(state.inputMode, action);
+  if (session === state.session && inputMode === state.inputMode) {
     return { state, outcome: "ignored" };
   }
   const { puzzleState: after } = session;
   const changedCell = findChangedCell(before, after);
   const next: NurikabeTutorialBoardState =
     changedCell === null
-      ? { ...state, session }
+      ? { ...state, session, inputMode }
       : {
           session,
+          inputMode,
           moveCount: state.moveCount + 1,
           lastMove: {
             cellIndex: changedCell,
@@ -476,20 +529,15 @@ export function findNurikabeTutorialViolationFixCell(
 }
 
 function describeFix(
-  { session: { puzzleState: board }, lastMove }: NurikabeTutorialBoardState,
-  step: NurikabeTutorialStep | null,
+  { session: { puzzleState }, inputMode }: NurikabeTutorialBoardState,
   cellIndex: number,
 ): string {
-  if (step?.targetCell === "island") {
-    return "もう1回押すと庭の印が付きます\n次からは続けて2回押します";
+  if (puzzleState.cells[cellIndex] === "island") {
+    return "このマスを押すと\n庭の印が消えます";
   }
-  const press =
-    cellIndex === lastMove?.cellIndex
-      ? "このマスをもう1回押すと"
-      : "このマスを押すと";
-  return board.cells[cellIndex] === "sea"
-    ? `${press}\n壁が消えて庭の印が付きます`
-    : `${press}\n庭の印が消えて空白に戻ります`;
+  return inputMode === "island"
+    ? "このマスを押すと\n壁が庭の印に変わります"
+    : "このマスを押すと\n壁が消えます";
 }
 
 function findClueIn(cells: readonly number[]): number | null {
@@ -518,7 +566,7 @@ function describeViolationKind({ kind, cells }: ShownViolation): string {
 }
 
 function describeNurikabeTutorialViolation(
-  { step }: NurikabeTutorialSituation,
+  _: NurikabeTutorialSituation,
   state: NurikabeTutorialBoardState,
 ): TutorialMessage {
   const violation = findDescribedViolation(state);
@@ -528,17 +576,26 @@ function describeNurikabeTutorialViolation(
       violation === null
         ? "ルールに合わない所があります"
         : describeViolationKind(violation),
-    detail: fixCell === null ? null : describeFix(state, step, fixCell),
+    detail: fixCell === null ? null : describeFix(state, fixCell),
   };
 }
 
+const turnOffIslandInputMessage: TutorialMessage = {
+  headline: "壁を塗るときは\nボタンをオフに戻します",
+  detail: null,
+};
+
 export function describeNurikabeTutorialMiss(
   step: NurikabeTutorialStep,
-  { session: { puzzleState: board } }: NurikabeTutorialBoardState,
+  { session: { puzzleState: board }, inputMode }: NurikabeTutorialBoardState,
   cellIndex: number,
 ): TutorialMessage {
   if (step.missMessage === null) {
     return step.message;
+  }
+  // 押したマスが正しくても断るので、マスが違うと受け取られないよう、切り替えのことを言う。
+  if (step.guidance === "searching" && inputMode !== step.targetCell) {
+    return turnOffIslandInputMessage;
   }
   const [reachingClue] =
     step.tellsReachingClue && board.cells[cellIndex] === "blank"
@@ -561,6 +618,8 @@ export function findNurikabeTutorialNextTarget(
 
 export type NurikabeTutorialHint = {
   cellIndex: number;
+  /** そのマスを押すときに要る切り替え。どちらでも直せる間違いでは `null`。 */
+  requiredInputMode: NurikabeInputMode | null;
   reasonCellIndices: readonly number[];
   message: TutorialMessage;
 };
@@ -584,39 +643,38 @@ const readingMessages = {
   },
   block: {
     headline: "壁が2×2の四角に\nならないように塗ります",
-    detail: "このマスは塗ると四角になるので\n続けて2回押して庭の印を付けます",
+    detail: "このマスは塗ると四角になるので\n庭の印を付けます",
   },
   growth: {
     headline: "マスが数字と同じ数になるまで\n庭を広げます",
-    detail:
-      "庭を広げられるのはこのマスだけなので\n続けて2回押して庭の印を付けます",
+    detail: "庭を広げられるのはこのマスだけなので\n庭の印を付けます",
   },
 } as const satisfies Record<NurikabeTutorialReading, TutorialMessage>;
 
 function describeMistake(
-  { cells }: NurikabeBoard,
+  state: NurikabeTutorialBoardState,
   cellIndex: number,
 ): TutorialMessage {
-  return cells[cellIndex] === "sea"
-    ? {
-        headline: "このマスは庭として残します",
-        detail: "このマスを押すと\n壁が消えて庭の印が付きます",
-      }
-    : {
-        headline: "このマスには壁を塗ります",
-        detail: "1回押すと空白に戻り\nもう1回押すと壁になります",
-      };
+  return {
+    headline:
+      state.session.puzzleState.cells[cellIndex] === "sea"
+        ? "このマスは庭として残します"
+        : "このマスには壁を塗ります",
+    detail: describeFix(state, cellIndex),
+  };
 }
 
-export function findNurikabeTutorialHint({
-  session: { puzzleState: board },
-}: NurikabeTutorialBoardState): NurikabeTutorialHint | null {
+export function findNurikabeTutorialHint(
+  state: NurikabeTutorialBoardState,
+): NurikabeTutorialHint | null {
+  const { puzzleState: board } = state.session;
   const [mistakenCell] = listMistakenCells(board);
   if (mistakenCell !== undefined) {
     return {
       cellIndex: mistakenCell,
+      requiredInputMode: null,
       reasonCellIndices: [],
-      message: describeMistake(board, mistakenCell),
+      message: describeMistake(state, mistakenCell),
     };
   }
   const [deduction] = deduceNurikabeTutorialCells(clueGrid, board);
@@ -624,6 +682,7 @@ export function findNurikabeTutorialHint({
     ? null
     : {
         cellIndex: deduction.cellIndex,
+        requiredInputMode: deduction.cell,
         reasonCellIndices: deduction.reasonCellIndices,
         message: readingMessages[deduction.reading],
       };
@@ -643,7 +702,7 @@ export function getNurikabeTutorialProgressRatio({
 }
 
 function createState(session: NurikabeSession): NurikabeTutorialBoardState {
-  return { session, moveCount: 0, lastMove: null };
+  return { session, inputMode: "sea", moveCount: 0, lastMove: null };
 }
 
 function getGoalBoard(): NurikabeBoard {
@@ -682,8 +741,7 @@ export const nurikabeTutorial: Tutorial<
   completion: {
     home: {
       headline: completionHeadline,
-      detail:
-        "塗った壁を消さないほど高評価です\n続けて2回押した庭の印は減点しません",
+      detail: "塗った壁を消さないほど高評価です",
     },
     play: {
       headline: completionHeadline,

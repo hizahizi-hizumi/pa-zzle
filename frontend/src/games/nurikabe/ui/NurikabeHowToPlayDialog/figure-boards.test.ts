@@ -1,4 +1,7 @@
-import { parseNurikabePosition } from "@/games/nurikabe/puzzle/board";
+import {
+  type NurikabeBoard,
+  parseNurikabePosition,
+} from "@/games/nurikabe/puzzle/board";
 import {
   findNurikabeRuleViolations,
   isNurikabeSolved,
@@ -16,15 +19,15 @@ import {
   type NurikabeExampleRule,
 } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
 import {
-  backwardCycleOperationExample,
+  alternationOperationExample,
   connectedSeaRuleExamples,
-  cycleOperationExample,
   goalRows,
   islandSizeRuleExamples,
   type NurikabeHowToPlayExample,
   type NurikabeHowToPlayExamplePair,
   numberlessIslandRuleExamples,
   seaBlockRuleExamples,
+  secondaryAlternationOperationExample,
   singleClueRuleExamples,
   traceOperationExample,
   undecidedMistakeExamples,
@@ -41,12 +44,11 @@ function listBrokenKinds(violations: NurikabeRuleViolations): string[] {
   );
 }
 
-/** 手がかりのとおりに押していった盤面ごとに、反したルールを並べる。 */
-function listViolationKindsAlongHints(
+function listBoardsAlongHints(
   example: NurikabeHowToPlayExample,
-): string[][] {
+): NurikabeBoard[] {
   let session = createNurikabeExampleSession(example);
-  const kinds: string[][] = [];
+  const boards: NurikabeBoard[] = [];
   for (let press = 0; press < (example.hint?.cells.length ?? 0); press += 1) {
     const hint = findNurikabeExampleHint(example, session.puzzleState, null);
     if (hint?.kind !== "press") {
@@ -54,51 +56,36 @@ function listViolationKindsAlongHints(
     }
     const pressedAt = press * 1_000;
     session = endNurikabeSessionStroke(
-      startNurikabeSessionStroke(session, hint.cell, hint.direction, pressedAt),
+      startNurikabeSessionStroke(session, hint.cell, hint.button, pressedAt),
       pressedAt,
     );
-    kinds.push(
-      listBrokenKinds(
-        findNurikabeRuleViolations(session.problem, session.puzzleState),
-      ),
-    );
+    boards.push(session.puzzleState);
   }
-  return kinds;
+  return boards;
+}
+
+function listViolationKindsAlongHints(
+  example: NurikabeHowToPlayExample,
+): string[][] {
+  const { clueGrid } = parseNurikabePosition(example.rows);
+  return listBoardsAlongHints(example).map((board) =>
+    listBrokenKinds(findNurikabeRuleViolations(clueGrid, board)),
+  );
 }
 
 const rulePairs: readonly [
   NurikabeExampleRule,
   NurikabeHowToPlayExamplePair,
-  { disallowed: string; hinted: string },
+  string,
 ][] = [
-  [
-    "islandSize",
-    islandSizeRuleExamples,
-    { disallowed: "undersizedIslandCells", hinted: "oversizedIslandCells" },
-  ],
-  [
-    "singleClue",
-    singleClueRuleExamples,
-    { disallowed: "crowdedIslandCells", hinted: "crowdedIslandCells" },
-  ],
-  [
-    "numberlessIsland",
-    numberlessIslandRuleExamples,
-    { disallowed: "numberlessIslandCells", hinted: "numberlessIslandCells" },
-  ],
-  [
-    "connectedSea",
-    connectedSeaRuleExamples,
-    { disallowed: "isolatedSeaCells", hinted: "isolatedSeaCells" },
-  ],
-  [
-    "seaBlock",
-    seaBlockRuleExamples,
-    { disallowed: "seaBlockCorners", hinted: "seaBlockCorners" },
-  ],
+  ["islandSize", islandSizeRuleExamples, "undersizedIslandCells"],
+  ["singleClue", singleClueRuleExamples, "crowdedIslandCells"],
+  ["numberlessIsland", numberlessIslandRuleExamples, "numberlessIslandCells"],
+  ["connectedSea", connectedSeaRuleExamples, "isolatedSeaCells"],
+  ["seaBlock", seaBlockRuleExamples, "seaBlockCorners"],
 ];
 
-describe.each(rulePairs)("ルールの例の対 %s", (rule, pair, expected) => {
+describe.each(rulePairs)("ルールの例の対 %s", (rule, pair, violatedKind) => {
   test("ルールに合う形と合わない形の順に並ぶこと", () => {
     const verdicts = pair.map(({ rows }) => {
       const { clueGrid, board } = parseNurikabePosition(rows);
@@ -119,14 +106,19 @@ describe.each(rulePairs)("ルールの例の対 %s", (rule, pair, expected) => {
   test("ルールに合わない形は、例が教えるルールだけに反すること", () => {
     const kinds = listViolationKinds(pair[1]);
 
-    expect(kinds).toEqual([expected.disallowed]);
+    expect(kinds).toEqual([violatedKind]);
   });
 
-  test("ルールに合う形の手がかりを最後まで押すと、途中では違反が出ず、例が教えるルールだけに反すること", () => {
-    const kinds = listViolationKindsAlongHints(pair[0]);
+  test("ルールに合わない形の手がかりを最後まで押すと、途中で違反が出ずに、ルールに合う形で解き終えること", () => {
+    const { clueGrid } = parseNurikabePosition(pair[1].rows);
+    const boards = listBoardsAlongHints(pair[1]);
+    const kinds = listViolationKindsAlongHints(pair[1]);
+    const lastBoard = boards.at(-1);
+    const solved =
+      lastBoard !== undefined && isNurikabeSolved(clueGrid, lastBoard);
 
-    expect(kinds.slice(0, -1).flat()).toEqual([]);
-    expect(kinds.at(-1)).toEqual([expected.hinted]);
+    expect(kinds.flat()).toEqual([]);
+    expect(solved).toBe(true);
   });
 });
 
@@ -157,14 +149,17 @@ describe("undecidedMistakeExamples", () => {
 
 describe("操作の例", () => {
   test.each([
-    ["cycleOperationExample", cycleOperationExample],
-    ["backwardCycleOperationExample", backwardCycleOperationExample],
+    ["alternationOperationExample", alternationOperationExample],
+    [
+      "secondaryAlternationOperationExample",
+      secondaryAlternationOperationExample,
+    ],
   ])(
-    "%s は、手がかりのとおりに3回押す間、どのルールにも反しないこと",
+    "%s は、手がかりのとおりに2回押す間、どのルールにも反しないこと",
     (_, example) => {
       const kinds = listViolationKindsAlongHints(example);
 
-      expect(kinds).toEqual([[], [], []]);
+      expect(kinds).toEqual([[], []]);
     },
   );
 

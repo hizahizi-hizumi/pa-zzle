@@ -18,9 +18,10 @@ import {
 } from "@/games/light-up/puzzle/rules";
 import {
   getNextLightUpPlacement,
-  type LightUpCycleDirection,
+  type LightUpInputMode,
   placeLightUpPlacement,
 } from "@/games/light-up/puzzle/transitions";
+import type { PressButton } from "@/games/press-button";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
 type LightUpEditingCell = {
@@ -207,11 +208,12 @@ export function placeLightUpSessionCell(
   };
 }
 
-export function cycleLightUpSessionCell(
+export function pressLightUpSessionCell(
   session: LightUpSession,
   cellIndex: number,
-  direction: LightUpCycleDirection,
+  button: PressButton,
   operatedAt: number,
+  inputMode: LightUpInputMode = "bulb",
 ): LightUpSession {
   const placement = session.puzzleState[cellIndex];
   if (placement === undefined) {
@@ -221,7 +223,7 @@ export function cycleLightUpSessionCell(
   return placeLightUpSessionCell(
     session,
     cellIndex,
-    getNextLightUpPlacement(placement, direction),
+    getNextLightUpPlacement(placement, button, inputMode),
     operatedAt,
   );
 }

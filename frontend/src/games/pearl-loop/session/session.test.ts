@@ -7,11 +7,11 @@ import {
   canRestartPearlLoopSession,
   canUndoPearlLoopSession,
   createPearlLoopSession,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   getPearlLoopSessionResult,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
+  pressPearlLoopSessionEdge,
   restartPearlLoopSession,
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
@@ -48,10 +48,10 @@ function trace(
 }
 
 function press(session: PearlLoopSession, edge: number): PearlLoopSession {
-  return cyclePearlLoopSessionEdge(session, edge, "forward", operatedAt);
+  return pressPearlLoopSessionEdge(session, edge, "primary", operatedAt);
 }
 
-describe("cyclePearlLoopSessionEdge", () => {
+describe("pressPearlLoopSessionEdge", () => {
   test("空白の境目に糸を引き、待ったで戻せるようにすること", () => {
     const session = press(initial, 1);
     const canUndo = canUndoPearlLoopSession(session);
@@ -72,18 +72,21 @@ describe("cyclePearlLoopSessionEdge", () => {
       puzzleState: parsePearlLoopThreads(["┌─┐", "│╶┤", "└─┘"]),
     };
 
-    test.each(["thread", "cross"] as const)(
-      "%s の間に余った糸を押して×にすると、操作した時刻でクリアにすること",
-      (inputMode) => {
-        const session = cyclePearlLoopSessionEdge(
+    test.each([
+      ["thread", null],
+      ["cross", "cross"],
+    ] as const)(
+      "%s の間に余った糸を押すと %s にし、操作した時刻でクリアにすること",
+      (inputMode, expected) => {
+        const session = pressPearlLoopSessionEdge(
           drawn,
           3,
-          "forward",
+          "primary",
           operatedAt,
           inputMode,
         );
 
-        expect(session.puzzleState[3]).toBe("cross");
+        expect(session.puzzleState[3]).toBe(expected);
         expect(session.status).toBe("cleared");
         expect(session.clearedAt).toBe(operatedAt);
       },

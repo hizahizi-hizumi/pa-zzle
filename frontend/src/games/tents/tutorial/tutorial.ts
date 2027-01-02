@@ -1,3 +1,4 @@
+import type { PressButton } from "@/games/press-button";
 import {
   createEmptyTentsPlacements,
   getTentsCellPosition,
@@ -16,7 +17,6 @@ import {
   getNextTentsPlacement,
   growTentsGrass,
   placeTentsPlacement,
-  type TentsCycleDirection,
 } from "@/games/tents/puzzle/transitions";
 import {
   createTentsBoardView,
@@ -36,7 +36,7 @@ import type {
 export type TentsTutorialRuleId = "pair" | "spacing" | "count" | "partner";
 
 export type TentsTutorialAction =
-  | { type: "cycle"; cellIndex: number; direction: TentsCycleDirection }
+  | { type: "press"; cellIndex: number; button: PressButton }
   | { type: "place"; cellIndex: number; placement: TentsPlacement }
   | { type: "sweep"; cellIndices: readonly number[] };
 
@@ -483,8 +483,8 @@ function describeFix(
 ): string {
   const target = describePressTarget(state, fixCellIndex);
   return state.placements[fixCellIndex] === "grass"
-    ? `${target}押すと\n張らない印が消えて空き地に戻ります`
-    : `${target}押すとテントが外れて\n張らない印に変わります`;
+    ? `${target}押すと\n張らない印が消えます`
+    : `${target}押すと\nテントが外れます`;
 }
 
 function describeViolation(
@@ -621,14 +621,14 @@ function applyAction(
         action.cellIndex,
         action.placement,
       );
-    case "cycle":
+    case "press":
       return placeTentsPlacement(
         board,
         placements,
         action.cellIndex,
         getNextTentsPlacement(
           placements[action.cellIndex] ?? null,
-          action.direction,
+          action.button,
         ),
       );
   }

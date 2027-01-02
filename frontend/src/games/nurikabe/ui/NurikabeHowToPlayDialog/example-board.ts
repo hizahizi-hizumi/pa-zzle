@@ -11,7 +11,6 @@ import {
 } from "@/games/nurikabe/puzzle/rules";
 import {
   getNextNurikabeCell,
-  type NurikabeCycleDirection,
   paintNurikabeCell,
 } from "@/games/nurikabe/puzzle/transitions";
 import {
@@ -19,6 +18,7 @@ import {
   type NurikabeSession,
 } from "@/games/nurikabe/session/session";
 import type { NurikabeHowToPlayExample } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/figure-boards";
+import type { PressButton } from "@/games/press-button";
 
 type NurikabeViolationKind = keyof NurikabeRuleViolations;
 
@@ -35,7 +35,7 @@ export type NurikabeExampleJudgement = {
 };
 
 export type NurikabeExampleHint =
-  | { kind: "press"; cell: number; direction: NurikabeCycleDirection }
+  | { kind: "press"; cell: number; button: PressButton }
   | { kind: "trace"; cells: readonly number[] };
 
 const ruleViolationKinds = {
@@ -102,19 +102,19 @@ export function judgeNurikabeExample(
 function findPressHint(
   { clueGrid, board: initial }: ReturnType<typeof parseNurikabePosition>,
   cells: readonly number[],
-  direction: NurikabeCycleDirection,
+  button: PressButton,
   board: NurikabeBoard,
 ): NurikabeExampleHint | null {
   let expected = initial;
   for (const cell of cells) {
     if (isSameNurikabeExampleBoard(expected, board)) {
-      return { kind: "press", cell, direction };
+      return { kind: "press", cell, button };
     }
     expected = paintNurikabeCell(
       clueGrid,
       expected,
       cell,
-      getNextNurikabeCell(expected.cells[cell] ?? "blank", direction),
+      getNextNurikabeCell(expected.cells[cell] ?? "blank", button),
     );
   }
   return null;
@@ -150,6 +150,6 @@ export function findNurikabeExampleHint(
   }
   const position = parseNurikabePosition(rows);
   return hint.kind === "press"
-    ? findPressHint(position, hint.cells, hint.direction, board)
+    ? findPressHint(position, hint.cells, hint.button, board)
     : findTraceHint(position, hint.cells, board);
 }

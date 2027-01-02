@@ -177,7 +177,7 @@ describe("TouchableRuleExample", () => {
       expect(marks).toEqual({ violated: true, exact: false });
     });
 
-    test("手がかりのカメラを押すと印に変わり、数字が薄くなるのを待ってから ✓ 数字どおり に替えること", () => {
+    test("手がかりのカメラを押すと消え、数字が薄くなるのを待ってから ✓ 数字どおり に替えること", () => {
       press(/^1行2列/);
       const beforeDelay = readVerdict(clueLabels);
       act(() => {
@@ -186,7 +186,7 @@ describe("TouchableRuleExample", () => {
 
       const afterDelay = readVerdict(clueLabels);
 
-      expect(listPlayedSounds()).toEqual(["mark-placed"]);
+      expect(listPlayedSounds()).toEqual(["emptied"]);
       expect(readClueMarks()).toEqual({ violated: false, exact: true });
       expect([beforeDelay, afterDelay]).toEqual(["数字より多い", "数字どおり"]);
     });

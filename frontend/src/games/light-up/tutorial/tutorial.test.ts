@@ -40,9 +40,17 @@ function begin(): Progress {
 
 function press(progress: Progress, cellIndex: number): Progress {
   return performTutorialAction(lightUpTutorial, progress, {
-    type: "cycle",
+    type: "press",
     cellIndex,
-    direction: "forward",
+    button: "primary",
+  });
+}
+
+function rightClick(progress: Progress, cellIndex: number): Progress {
+  return performTutorialAction(lightUpTutorial, progress, {
+    type: "press",
+    cellIndex,
+    button: "secondary",
   });
 }
 
@@ -271,7 +279,7 @@ describe("lightUpTutorial の手の受け付け", () => {
     expect(next.stepIndex).toBe(1);
   });
 
-  test("映り合うカメラを置いた後、もう一度押して置かない印にすると、違反が消えて手順を続けられること", () => {
+  test("映り合うカメラを置いた後、もう一度押して消すと、違反が消えて手順を続けられること", () => {
     const violated = press(finishSteps(1), cellAt(2, 5));
     const fixed = press(violated, cellAt(2, 5));
 
@@ -279,7 +287,7 @@ describe("lightUpTutorial の手の受け付け", () => {
 
     expect(violated.violated).toBe(true);
     expect(fixed.violated).toBe(false);
-    expect(fixed.boardState.placements[cellAt(2, 5)]).toBe("mark");
+    expect(fixed.boardState.placements[cellAt(2, 5)]).toBeNull();
     expect(done.stepIndex).toBe(2);
   });
 
@@ -293,7 +301,7 @@ describe("lightUpTutorial の手の受け付け", () => {
 
     expect(message).toEqual({
       headline: "映り合うカメラがあります",
-      detail: "もう一度押すと置かない印に変わります",
+      detail: "もう一度押すと消えます",
     });
   });
 
@@ -312,9 +320,9 @@ describe("lightUpTutorial の手の受け付け", () => {
   test("置く所を探させる手順で、ルールに合うが手順の所ではない床に置こうとすると、受け付けずに手順に無い手として扱うこと", () => {
     const progress = finishSteps(3);
     const action = {
-      type: "cycle",
+      type: "press",
       cellIndex: cellAt(4, 2),
-      direction: "forward",
+      button: "primary",
     } as const;
 
     const next = performTutorialAction(lightUpTutorial, progress, action);
@@ -367,9 +375,9 @@ describe("置く所を探させる手順の受け付け", () => {
   test("前の手順で置いたカメラは、押しても外さないこと", () => {
     const progress = finishSteps(3);
     const action = {
-      type: "cycle",
+      type: "press",
       cellIndex: cellAt(2, 2),
-      direction: "forward",
+      button: "primary",
     } as const;
 
     const next = performTutorialAction(lightUpTutorial, progress, action);
@@ -383,14 +391,13 @@ describe("置く所を探させる手順の受け付け", () => {
     expect(offStep).toBe(true);
   });
 
-  test("違反を作ったカメラは、押して置かない印にでき、もう一度押して空白に戻せること", () => {
+  test("違反を作ったカメラは、押して消せること", () => {
     const violated = press(finishSteps(3), cellAt(1, 3));
-    const marked = press(violated, cellAt(1, 3));
 
-    const emptied = press(marked, cellAt(1, 3));
+    const emptied = press(violated, cellAt(1, 3));
 
-    expect(marked.boardState.placements[cellAt(1, 3)]).toBe("mark");
     expect(emptied.boardState.placements[cellAt(1, 3)]).toBeNull();
+    expect(emptied.violated).toBe(false);
   });
 });
 
@@ -416,6 +423,7 @@ describe("findLightUpTutorialHint", () => {
     );
 
     expect(hint?.cellIndex).toBe(cellAt(4, 1));
+    expect(hint?.message.detail).toBe("このカメラを押すと消えます");
   });
 
   test("死角を映せる所が1つの読みの手がかりは、置かない床を決めた数字の壁も決め手として示すこと", () => {
@@ -430,11 +438,8 @@ describe("findLightUpTutorialHint", () => {
     expect(hint?.reasonCellIndices).toEqual([cellAt(4, 3)]);
   });
 
-  test("置かない印の付いた床を示すときは、カメラになるまで押す回数を言うこと", () => {
-    const marked = press(
-      press(finishSteps(steps.length), cellAt(4, 2)),
-      cellAt(4, 2),
-    );
+  test("置かない印の付いた床を示すときは、カメラを置けるまで押す回数を言うこと", () => {
+    const marked = rightClick(finishSteps(steps.length), cellAt(4, 2));
 
     const hint = findLightUpTutorialHint(
       getTutorialSituation(lightUpTutorial, marked),
@@ -445,7 +450,7 @@ describe("findLightUpTutorialHint", () => {
 
     expect(marked.boardState.placements[cellAt(4, 2)]).toBe("mark");
     expect(hint?.cellIndex).toBe(cellAt(4, 2));
-    expect(hint?.message.detail).toBe("この床を2回押すとカメラに変わります");
+    expect(hint?.message.detail).toBe("この床を2回押すとカメラを置けます");
     expect(once.boardState.placements[cellAt(4, 2)]).toBeNull();
     expect(twice.boardState.placements[cellAt(4, 2)]).toBe("bulb");
   });

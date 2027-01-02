@@ -1,3 +1,4 @@
+import type { PressButton } from "@/games/press-button";
 import {
   isTentsTreeCell,
   listTentsAdjacentIndices,
@@ -40,13 +41,17 @@ const stepTargets = tentsTutorial.steps.map(
 );
 const freeTargets = [5, 9, 21] as const;
 
-function press(progress: Progress, cellIndices: readonly number[]): Progress {
+function press(
+  progress: Progress,
+  cellIndices: readonly number[],
+  button: PressButton = "primary",
+): Progress {
   return cellIndices.reduce(
     (current, cellIndex) =>
       performTutorialAction(tentsTutorial, current, {
-        type: "cycle",
+        type: "press",
         cellIndex,
-        direction: "forward",
+        button,
       }),
     progress,
   );
@@ -341,13 +346,10 @@ describe("手順の盤面", () => {
 
 describe("手順のある間の操作", () => {
   const ignoredActions: [string, TentsTutorialAction][] = [
-    [
-      "印の無いマスを押す",
-      { type: "cycle", cellIndex: 1, direction: "forward" },
-    ],
+    ["印の無いマスを押す", { type: "press", cellIndex: 1, button: "primary" }],
     [
       "印のマスを張らない印にする",
-      { type: "cycle", cellIndex: 23, direction: "backward" },
+      { type: "press", cellIndex: 23, button: "secondary" },
     ],
     ["印のマスを通ってなぞる", { type: "sweep", cellIndices: [22, 23] }],
   ];
@@ -372,7 +374,7 @@ describe("手順のある間の操作", () => {
     expect(result).toBe(started);
   });
 
-  test("外れのテントを残したまま正しいマスに張っても進まず、張らない印にすると進むこと", () => {
+  test("外れのテントを残したまま正しいマスに張っても進まず、外すと進むこと", () => {
     const bothPitched = press(progressAtStep(1), [20, 19]);
     const corrected = press(bothPitched, [20]);
 
@@ -416,19 +418,34 @@ describe("手を離した後の操作", () => {
   });
 
   const violationCases = [
-    ["くっつけて張る", [18], "テントがくっついています", 18],
-    ["木の無い所に張る", [2], "隣に木が無いテントがあります", 2],
-    ["同じ木に2つ張る", [8], "1本の木にテントが2つ以上あります", 8],
-    ["数字の0の列に張る", [10], "外の数字よりテントが多い列があります", 10],
+    ["くっつけて張る", press(freePlay, [18]), "テントがくっついています", 18],
+    [
+      "木の無い所に張る",
+      press(freePlay, [2]),
+      "隣に木が無いテントがあります",
+      2,
+    ],
+    [
+      "同じ木に2つ張る",
+      press(freePlay, [8]),
+      "1本の木にテントが2つ以上あります",
+      8,
+    ],
+    [
+      "数字の0の列に張る",
+      press(freePlay, [10]),
+      "外の数字よりテントが多い列があります",
+      10,
+    ],
     [
       "木のまわりを張らない印でふさぐ",
-      [3, 3, 5, 5, 10, 10],
+      press(freePlay, [3, 5, 10], "secondary"),
       "上下左右がふさがって\nテントを張れない木があります",
       10,
     ],
     [
       "前の違反を残したまま、別の違反になる所に張る",
-      [18, 2],
+      press(freePlay, [18, 2]),
       "隣に木が無いテントがあります",
       2,
     ],
@@ -436,9 +453,7 @@ describe("手を離した後の操作", () => {
 
   test.each(violationCases)(
     "%s と、何に当たったかを言い、直すマスを指すこと",
-    (_, cellIndices, expectedHeadline, expectedFix) => {
-      const violated = press(freePlay, cellIndices);
-
+    (_, violated, expectedHeadline, expectedFix) => {
       const message = getTutorialMessage(tentsTutorial, violated, {
         entry: "home",
         violationSettled: true,
@@ -452,6 +467,33 @@ describe("手を離した後の操作", () => {
         expectedHeadline,
         expectedFix,
       ]);
+    },
+  );
+});
+
+describe("ルールに合わない所が残っている場合", () => {
+  const fixCases = [
+    [
+      "間違えたテント",
+      press(freePlay, [18]),
+      "同じマスをもう一度押すと\nテントが外れます",
+    ],
+    [
+      "木をふさいだ張らない印",
+      press(freePlay, [3, 5, 10], "secondary"),
+      "同じマスをもう一度押すと\n張らない印が消えます",
+    ],
+  ] as const;
+
+  test.each(fixCases)(
+    "%s は、押すと空き地に戻ることだけを言うこと",
+    (_, violated, expected) => {
+      const { detail } = getTutorialMessage(tentsTutorial, violated, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(detail).toBe(expected);
     },
   );
 });
@@ -496,17 +538,23 @@ describe("組になるテントが足りない木", () => {
 
 describe("findTentsTutorialHint", () => {
   const cases = [
-    ["何も足していないとき、外の数字で決まるマス", [], 21],
-    ["そのテントを張ったとき、組の読みで決まるマス", [21], 9],
-    ["残りが1つのとき、外の数字で決まるマス", [21, 9], 5],
-    ["赤くならない間違いのテントがあるとき、そのテント", [3], 3],
-    ["答えのマスを張らない印にしたとき、その張らない印", [21, 21], 21],
-    ["手順で張ったテントを外したとき、そのマス", [32, 32], 32],
+    ["何も足していないとき、外の数字で決まるマス", freePlay, 21],
+    ["そのテントを張ったとき、組の読みで決まるマス", press(freePlay, [21]), 9],
+    ["残りが1つのとき、外の数字で決まるマス", press(freePlay, [21, 9]), 5],
+    [
+      "赤くならない間違いのテントがあるとき、そのテント",
+      press(freePlay, [3]),
+      3,
+    ],
+    [
+      "答えのマスを張らない印にしたとき、その張らない印",
+      press(freePlay, [21], "secondary"),
+      21,
+    ],
+    ["手順で張ったテントを外したとき、そのマス", press(freePlay, [32]), 32],
   ] as const;
 
-  test.each(cases)("%s を指すこと", (_, cellIndices, expected) => {
-    const { boardState } = press(freePlay, cellIndices);
-
+  test.each(cases)("%s を指すこと", (_, { boardState }, expected) => {
     const hint = findTentsTutorialHint(boardState);
 
     expect(hint?.cellIndex).toBe(expected);

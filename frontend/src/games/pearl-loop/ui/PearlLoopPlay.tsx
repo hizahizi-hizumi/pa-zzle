@@ -9,10 +9,7 @@ import type {
 import type { PearlLoopBoard as PearlLoopBoardState } from "@/games/pearl-loop/puzzle/board";
 import type { PearlLoopEdgeStates } from "@/games/pearl-loop/puzzle/edge-state";
 import type { PearlLoopBoardStatus } from "@/games/pearl-loop/puzzle/rules";
-import type {
-  PearlLoopCycleDirection,
-  PearlLoopInputMode,
-} from "@/games/pearl-loop/puzzle/transitions";
+import type { PearlLoopInputMode } from "@/games/pearl-loop/puzzle/transitions";
 import {
   getBoardAspectRatio,
   getBoardToPearlWidthRatio,
@@ -32,6 +29,7 @@ import type {
   RestartableGamePlayScreenProps,
   UndoableGamePlayScreenProps,
 } from "@/games/play";
+import type { PressButton } from "@/games/press-button";
 
 type PearlLoopPlayProps = GamePlayScreenProps<
   PearlLoopDifficulty,
@@ -45,7 +43,7 @@ type PearlLoopPlayProps = GamePlayScreenProps<
     boardStatus: PearlLoopBoardStatus;
     inputMode: PearlLoopInputMode;
     onToggleCrossInput: () => void;
-    onCycleEdge: (edge: number, direction: PearlLoopCycleDirection) => void;
+    onPressEdge: (edge: number, button: PressButton) => void;
     onBeginStroke: (cell: number) => void;
     onMoveStroke: (cell: number) => void;
     onEndStroke: () => void;
@@ -75,7 +73,7 @@ export function PearlLoopPlay({
   canUndo,
   canRestart,
   onToggleCrossInput,
-  onCycleEdge,
+  onPressEdge,
   onBeginStroke,
   onMoveStroke,
   onEndStroke,
@@ -144,7 +142,7 @@ export function PearlLoopPlay({
               stage={stageByProgress[progress]}
               inputMode={inputMode}
               interactionDisabled={progress !== "playing"}
-              onCycleEdge={onCycleEdge}
+              onPressEdge={onPressEdge}
               onBeginStroke={onBeginStroke}
               onMoveStroke={onMoveStroke}
               onEndStroke={onEndStroke}

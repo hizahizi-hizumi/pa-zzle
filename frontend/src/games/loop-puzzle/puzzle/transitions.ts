@@ -6,30 +6,22 @@ import {
   findLoopPuzzleEdgeBetween,
   type LoopPuzzleGrid,
 } from "@/games/loop-puzzle/puzzle/grid";
+import type { PressButton } from "@/games/press-button";
 
-export type LoopPuzzleCycleDirection = "forward" | "backward";
-
-/** `cross` の間は線を引かず、× だけを付け外しする。 */
 export type LoopPuzzleInputMode = "line" | "cross";
-
-const cycleOrder = [
-  null,
-  "line",
-  "cross",
-] as const satisfies readonly LoopPuzzleEdgeState[];
 
 export function getNextLoopPuzzleEdgeState(
   state: LoopPuzzleEdgeState,
-  direction: LoopPuzzleCycleDirection,
+  button: PressButton,
   inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleEdgeState {
   if (inputMode === "cross") {
     return state === "cross" ? null : "cross";
   }
-  const step = direction === "forward" ? 1 : cycleOrder.length - 1;
-  return (
-    cycleOrder[(cycleOrder.indexOf(state) + step) % cycleOrder.length] ?? null
-  );
+  if (state !== null) {
+    return null;
+  }
+  return button === "primary" ? "line" : "cross";
 }
 
 function replaceEdgeState(
@@ -40,10 +32,10 @@ function replaceEdgeState(
   return edgeStates[edge] === state ? edgeStates : edgeStates.with(edge, state);
 }
 
-export function cycleLoopPuzzleEdge(
+export function pressLoopPuzzleEdge(
   edgeStates: LoopPuzzleEdgeStates,
   edge: number,
-  direction: LoopPuzzleCycleDirection,
+  button: PressButton,
   inputMode: LoopPuzzleInputMode = "line",
 ): LoopPuzzleEdgeStates {
   const state = edgeStates[edge];
@@ -52,7 +44,7 @@ export function cycleLoopPuzzleEdge(
     : replaceEdgeState(
         edgeStates,
         edge,
-        getNextLoopPuzzleEdgeState(state, direction, inputMode),
+        getNextLoopPuzzleEdgeState(state, button, inputMode),
       );
 }
 

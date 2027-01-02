@@ -252,7 +252,7 @@ export function PearlLoopFigure({
   ) {
     const { radius, width } = rims[rimState];
     const shown = state === rimState;
-    // 糸を足して外れる合った縁取りは、赤が出るまで残す。仕上がった盤面では、× へ進む途中ではないので待たない。
+    // 糸を足して外れる合った縁取りは、赤が出るまで残す。仕上がった盤面では、この後に糸を消さないので待たない。
     const waiting =
       stage === "playing" &&
       (shown || (rimState === "satisfied" && !threadErased));

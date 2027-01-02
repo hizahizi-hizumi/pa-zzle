@@ -229,7 +229,7 @@ function playHint(
         hint.cellIndex,
         getNextTentsPlacement(
           state.placements[hint.cellIndex] ?? null,
-          "forward",
+          "primary",
         ),
       );
 }

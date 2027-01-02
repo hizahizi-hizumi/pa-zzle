@@ -2,11 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
-  backwardCycleFigure,
-  cycleFigure,
-  type LoopPuzzleCycleFigure,
+  alternationFigure,
+  type LoopPuzzleAlternationFigure,
+  secondaryAlternationFigure,
 } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/figure-boards";
-import { TouchableCycleExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableCycleExample";
+import { TouchableAlternationExample } from "@/games/loop-puzzle/ui/LoopPuzzleHowToPlayDialog/TouchableAlternationExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -37,10 +37,10 @@ function getResetButton(): HTMLButtonElement {
 const topLeftEdge = { clientX: 100, clientY: 50 };
 const topRightEdge = { clientX: 200, clientY: 50 };
 
-function renderExample(cycle: LoopPuzzleCycleFigure) {
+function renderExample(alternation: LoopPuzzleAlternationFigure) {
   render(
     <HowToPlayExamplePanel resettable>
-      <TouchableCycleExample cycle={cycle} />
+      <TouchableAlternationExample alternation={alternation} />
     </HowToPlayExamplePanel>,
   );
 }
@@ -69,28 +69,28 @@ function press(
   fireEvent.pointerUp(input, init);
 }
 
-function readCycleDescription(): string | null {
+function readAlternationDescription(): string | null {
   return screen
-    .getByRole("img", { name: /の順に変わる/ })
+    .getByRole("img", { name: /が入れ替わる/ })
     .getAttribute("aria-label");
 }
 
-describe("TouchableCycleExample", () => {
+describe("TouchableAlternationExample", () => {
   describe("押すたびに変わる例の場合", () => {
     beforeEach(() => {
-      renderExample(cycleFigure);
+      renderExample(alternationFigure);
     });
 
-    test("変わる順と今の姿を伝えること", () => {
-      const description = readCycleDescription();
+    test("入れ替わる2つの姿と今の姿を伝えること", () => {
+      const description = readAlternationDescription();
 
-      expect(description).toBe("押すたびに空白、線、×の順に変わる。今は空白");
+      expect(description).toBe("押すたびに空白と線が入れ替わる。今は空白");
     });
 
     test("押すと、図の今の姿が次へ進み、手がかりは残ること", () => {
       press(topLeftEdge);
 
-      const description = readCycleDescription();
+      const description = readAlternationDescription();
       const hints = document.querySelectorAll("[data-how-to-play-press-hint]");
 
       expect(description).toContain("今は線");
@@ -99,22 +99,29 @@ describe("TouchableCycleExample", () => {
 
     test("手がかりの無い辺を押しても、押した辺の姿を図で示すこと", () => {
       press(topLeftEdge);
-      press(topRightEdge);
+      press(topLeftEdge);
       press(topRightEdge);
 
-      const description = readCycleDescription();
+      const description = readAlternationDescription();
+
+      expect(description).toContain("今は線");
+    });
+
+    test("右クリックで図に無い×にしても、今は×と伝えること", () => {
+      press(topLeftEdge, { button: 2 });
+
+      const description = readAlternationDescription();
 
       expect(description).toContain("今は×");
     });
 
-    test("1周押すと、線・×・空白の本番の音を順に鳴らすこと", () => {
-      press(topLeftEdge);
+    test("2回押すと、線を引く音と消す音を順に鳴らすこと", () => {
       press(topLeftEdge);
       press(topLeftEdge);
 
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual(["line-drawn", "cross-marked", "emptied"]);
+      expect(sounds).toEqual(["line-drawn", "emptied"]);
     });
 
     test("元に戻すボタンは押した後だけ押せて、押すと空白に戻ること", () => {
@@ -123,7 +130,7 @@ describe("TouchableCycleExample", () => {
       const pressed = getResetButton().disabled;
       fireEvent.click(getResetButton());
 
-      const description = readCycleDescription();
+      const description = readAlternationDescription();
 
       expect([before, pressed]).toEqual([true, false]);
       expect(description).toContain("今は空白");
@@ -132,15 +139,15 @@ describe("TouchableCycleExample", () => {
 
   describe("右クリックの例の場合", () => {
     beforeEach(() => {
-      renderExample(backwardCycleFigure);
+      renderExample(secondaryAlternationFigure);
     });
 
-    test("逆の順を伝え、右クリックで進むこと", () => {
+    test("空白と×が入れ替わることを伝え、右クリックで変わること", () => {
       press(topLeftEdge, { button: 2 });
 
-      const description = readCycleDescription();
+      const description = readAlternationDescription();
 
-      expect(description).toBe("右クリックでは空白、×、線の順に変わる。今は×");
+      expect(description).toBe("右クリックでは空白と×が入れ替わる。今は×");
     });
   });
 });

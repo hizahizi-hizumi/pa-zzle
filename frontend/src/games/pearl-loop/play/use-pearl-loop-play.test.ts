@@ -12,10 +12,10 @@ import { calculatePearlLoopSpeedScoreRule } from "@/games/pearl-loop/score";
 import {
   beginPearlLoopSessionStroke,
   createPearlLoopSession,
-  cyclePearlLoopSessionEdge,
   endPearlLoopSessionStroke,
   movePearlLoopSessionStroke,
   type PearlLoopSession,
+  pressPearlLoopSessionEdge,
   undoPearlLoopSession,
 } from "@/games/pearl-loop/session/session";
 import { savePlayState } from "@/games/play-state-persistence";
@@ -42,10 +42,10 @@ const pooled: PearlLoopPooledProblem = {
 const lastEdge = 6;
 
 const initialSession = createPearlLoopSession(pooled.problem, startedAt);
-const crossedSession = cyclePearlLoopSessionEdge(
+const crossedSession = pressPearlLoopSessionEdge(
   initialSession,
   3,
-  "backward",
+  "secondary",
   2_000,
 );
 const strokingSession = movePearlLoopSessionStroke(
@@ -134,7 +134,7 @@ describe("usePearlLoopPlay", () => {
     });
 
     test("同じ境目を押すと×を消すこと", () => {
-      act(() => result.current.cycleEdge(3, "forward"));
+      act(() => result.current.pressEdge(3, "primary"));
       const { edgeStates } = result.current;
 
       expect(edgeStates[3]).toBeNull();
@@ -160,7 +160,7 @@ describe("usePearlLoopPlay", () => {
     });
 
     test("押して変えた盤面を、操作した結果とすること", () => {
-      act(() => result.current.cycleEdge(1, "forward"));
+      act(() => result.current.pressEdge(1, "primary"));
       const { boardOrigin } = result.current;
 
       expect(boardOrigin).toBe("operated");
@@ -173,7 +173,7 @@ describe("usePearlLoopPlay", () => {
     ] satisfies [string, (play: HookResult["current"]) => void][])(
       "%s の後の盤面を、前の盤面に戻した結果とすること",
       (_, returnBoard) => {
-        act(() => result.current.cycleEdge(1, "forward"));
+        act(() => result.current.pressEdge(1, "primary"));
         act(() => returnBoard(result.current));
         const { boardOrigin } = result.current;
 
@@ -203,13 +203,13 @@ describe("usePearlLoopPlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(
-        cyclePearlLoopSessionEdge(initialSession, 0, "forward", 2_000),
+        pressPearlLoopSessionEdge(initialSession, 0, "primary", 2_000),
       );
       act(() => result.current.toggleCrossInput());
     });
 
     test("空白の境目を押すと、×を付けること", () => {
-      act(() => result.current.cycleEdge(1, "forward"));
+      act(() => result.current.pressEdge(1, "primary"));
       const { edgeStates } = result.current;
 
       expect(edgeStates[1]).toBe("cross");
@@ -233,13 +233,11 @@ describe("usePearlLoopPlay", () => {
       expect(session.history).toHaveLength(2);
     });
 
-    test("もう一度切り替えると、押した所に糸を引く動きへ戻すこと", () => {
+    test("もう一度切り替えると、オフに戻すこと", () => {
       act(() => result.current.toggleCrossInput());
-      act(() => result.current.cycleEdge(1, "forward"));
-      const { inputMode, edgeStates } = result.current;
+      const { inputMode } = result.current;
 
       expect(inputMode).toBe("thread");
-      expect(edgeStates[1]).toBe("thread");
     });
 
     test("待ったではオンのままにすること", () => {
@@ -328,7 +326,7 @@ describe("usePearlLoopPlay", () => {
     });
 
     test("最後の糸を引くと完成演出へ進み、遊んだ問題の作業の量で結果を作ること", () => {
-      act(() => result.current.cycleEdge(lastEdge, "forward"));
+      act(() => result.current.pressEdge(lastEdge, "primary"));
       const { progress, status, result: playResult } = result.current;
 
       expect(status).toBe("cleared");
@@ -345,11 +343,11 @@ describe("usePearlLoopPlay", () => {
 
     beforeEach(() => {
       result = renderRestoredPlay(lastThreadSession);
-      act(() => result.current.cycleEdge(lastEdge, "forward"));
+      act(() => result.current.pressEdge(lastEdge, "primary"));
     });
 
     test("盤面の操作を受け付けないこと", () => {
-      act(() => result.current.cycleEdge(3, "forward"));
+      act(() => result.current.pressEdge(3, "primary"));
       const { edgeStates } = result.current;
 
       expect(edgeStates[3]).toBeNull();

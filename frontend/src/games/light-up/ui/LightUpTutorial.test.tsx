@@ -63,9 +63,9 @@ const idlePointerDelayMs = 4000;
 
 function tapAction([row, column]: CellPosition): LightUpTutorialAction {
   return {
-    type: "cycle",
+    type: "press",
     cellIndex: (row - 1) * 5 + (column - 1),
-    direction: "forward",
+    button: "primary",
   };
 }
 
@@ -300,7 +300,7 @@ describe("LightUpTutorial", () => {
 
       const label = getCellLabel(2, 5);
 
-      expect(label).toContain("置かない印");
+      expect(label).toContain("空白");
       expect(queryMessage(steps[1]?.message)).not.toBeNull();
       expect(queryText("映り合うカメラがあります")).toBeNull();
     });
