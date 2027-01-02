@@ -61,7 +61,7 @@ export function KanjiCandidates({
             disabled={disabled}
             aria-pressed={kanji === placedKanji}
             className={cn(
-              "relative h-11 min-w-0 snap-start touch-manipulation select-none text-[1.625rem] leading-none focus-visible:-outline-offset-2",
+              "relative h-11 min-w-0 snap-start touch-manipulation select-none text-[1.625rem] leading-none",
               playPartStyles.own,
               ended
                 ? "bg-transparent opacity-50"
@@ -75,6 +75,8 @@ export function KanjiCandidates({
                       ],
                     ],
               keyFocusClassName,
+              // 送る枠の端で切れないように、輪郭を札の内側に引く。
+              "focus-visible:-outline-offset-2",
             )}
             {...getTapHandlers(() => onChoose(kanji))}
           >
