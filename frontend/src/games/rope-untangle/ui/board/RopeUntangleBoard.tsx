@@ -220,6 +220,7 @@ export function RopeUntangleBoard({
           holeCount={holeCount}
           hole={hole}
           name={getHoleName(board, ropes, hole)}
+          pinned={board.pinnedHoles.includes(hole)}
           selected={hole === selectedHole}
           disabled={interactionDisabled}
           focusable={hole === focusableHole}

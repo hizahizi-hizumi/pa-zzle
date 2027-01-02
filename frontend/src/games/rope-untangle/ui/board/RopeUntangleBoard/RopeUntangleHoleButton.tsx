@@ -5,12 +5,15 @@ import {
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
 } from "@/games/rope-untangle/puzzle/board-geometry";
+import { cn } from "@/lib/utils";
 
 type RopeUntangleHoleButtonProps = {
   ref: Ref<HTMLButtonElement>;
   holeCount: number;
   hole: number;
   name: string;
+  /** 四角い板で留めてある。 */
+  pinned: boolean;
   selected: boolean;
   disabled: boolean;
   focusable: boolean;
@@ -28,6 +31,7 @@ export function RopeUntangleHoleButton({
   holeCount,
   hole,
   name,
+  pinned,
   selected,
   disabled,
   focusable,
@@ -47,7 +51,11 @@ export function RopeUntangleHoleButton({
       tabIndex={focusable ? 0 : -1}
       onFocus={() => onFocus(hole)}
       onClick={() => onPress(hole)}
-      className="pointer-events-none absolute aspect-square -translate-1/2 rounded-full outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring"
+      className={cn(
+        "pointer-events-none absolute aspect-square -translate-1/2 outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring",
+        // 板を囲む赤い線の四隅に、フォーカスの枠を重ねない。
+        !pinned && "rounded-full",
+      )}
       style={{
         left: `${(x / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
         top: `${(y / ROPE_UNTANGLE_BOARD_HEIGHT) * 100}%`,
