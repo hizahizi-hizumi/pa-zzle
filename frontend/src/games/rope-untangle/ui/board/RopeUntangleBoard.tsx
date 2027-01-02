@@ -1,0 +1,265 @@
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
+import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
+import { findArrowKeyDirection } from "@/games/arrow-key-direction";
+import { ROPE_UNTANGLE_DISPLAY_NAME } from "@/games/rope-untangle/display-name";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import {
+  findRopeAtHole,
+  listEmptyHoles,
+  listRopeUntangleHoles,
+  type RopeUntangleBoard as RopeUntangleBoardShape,
+  type RopeUntangleRope,
+  type RopeUntangleRopes,
+} from "@/games/rope-untangle/puzzle/board";
+import {
+  findHoleNear,
+  getHolePoints,
+  ROPE_UNTANGLE_BOARD_HEIGHT,
+  ROPE_UNTANGLE_BOARD_WIDTH,
+  type RopeUntanglePoint,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import { listUntangledRopeIds } from "@/games/rope-untangle/puzzle/rules";
+import { getHoleName } from "@/games/rope-untangle/ui/board/hole-name";
+import { findNextHole } from "@/games/rope-untangle/ui/board/keyboard-input";
+import { RopeUntangleHoleButton } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleHoleButton";
+import {
+  type RopeUntangleRopeEnd,
+  RopeUntangleRopeShape,
+} from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleRopeShape";
+import { useBoardInput } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-board-input";
+import { useShownBlock } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
+import type { RopeUntangleRopeTone } from "@/games/rope-untangle/ui/board/rope-untangle-tone";
+
+type RopeUntangleBoardProps = {
+  board: RopeUntangleBoardShape;
+  ropes: RopeUntangleRopes;
+  selectedHole: number | null;
+  blockNotice: RopeUntangleBlockNotice | null;
+  interactionDisabled: boolean;
+  /** キーは穴の番号。 */
+  holeOverlays?: ReadonlyMap<number, ReactNode>;
+  onPressHole: (hole: number) => void;
+  onDropEnd: (fromHole: number, toHole: number | null) => void;
+};
+
+// 長さはどれも盤の座標。
+const EMPTY_HOLE_RADIUS = 9.5;
+const TARGET_RING_RADIUS = 14;
+const TARGET_RING_WIDTH = 1.3;
+
+const viewBox = `0 0 ${ROPE_UNTANGLE_BOARD_WIDTH} ${ROPE_UNTANGLE_BOARD_HEIGHT}`;
+
+function hasModifierKey(event: ReactKeyboardEvent): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
+export function RopeUntangleBoard({
+  board,
+  ropes,
+  selectedHole,
+  blockNotice,
+  interactionDisabled,
+  holeOverlays,
+  onPressHole,
+  onDropEnd,
+}: RopeUntangleBoardProps) {
+  const { holeCount, pinnedHoles } = board;
+  const boardRef = useRef<HTMLDivElement>(null);
+  const holeButtonRefs = useRef(new Map<number, HTMLButtonElement>());
+  const recessFilterId = `rope-untangle-hole-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [focusableHole, setFocusableHole] = useState(0);
+  const { carry, holdsBlockedEnd, handlers } = useBoardInput({
+    board,
+    ropes,
+    interactionDisabled,
+    onPressHole,
+    onDropEnd,
+  });
+  const shownBlock = useShownBlock(blockNotice, holdsBlockedEnd);
+
+  // 運んだ直後に押したボタンの click が届くよう、touchstart の既定の動作を止める。React は touchstart を passive で受けるので、直接受ける。
+  useEffect(() => {
+    const boardElement = boardRef.current;
+    if (boardElement === null) {
+      return;
+    }
+    function preventDefault(event: TouchEvent) {
+      event.preventDefault();
+    }
+    boardElement.addEventListener("touchstart", preventDefault, {
+      passive: false,
+    });
+    return () => boardElement.removeEventListener("touchstart", preventDefault);
+  }, []);
+
+  const holePoints = getHolePoints(holeCount);
+  const emptyHoles = listEmptyHoles(board, ropes);
+  const untangledRopeIds = listUntangledRopeIds(ropes);
+  const blockingRopeIds =
+    shownBlock?.block.reason === "covered"
+      ? shownBlock.block.coveringRopeIds
+      : [];
+  const grippedHole = carry?.fromHole ?? selectedHole;
+  const liftedRope =
+    grippedHole === null ? null : findRopeAtHole(ropes, grippedHole);
+
+  /** 運んでいる端を描く所。離すと入る穴があれば、そこへ吸い付かせる。 */
+  function locateCarriedEnd(
+    fromHole: number,
+    point: RopeUntanglePoint,
+  ): RopeUntanglePoint {
+    const hole = findHoleNear(holeCount, point);
+    return hole !== null && (hole === fromHole || emptyHoles.includes(hole))
+      ? holePoints[hole]!
+      : point;
+  }
+
+  function createEnd(hole: number): RopeUntangleRopeEnd {
+    return {
+      hole,
+      point:
+        carry?.fromHole === hole
+          ? locateCarriedEnd(hole, carry.point)
+          : holePoints[hole]!,
+      pinned: pinnedHoles.includes(hole),
+      selected: hole === grippedHole,
+      blocking:
+        shownBlock?.block.reason === "pinned" && shownBlock.hole === hole,
+    };
+  }
+
+  function getTone(id: number): RopeUntangleRopeTone {
+    if (blockingRopeIds.includes(id)) {
+      return "blocking";
+    }
+    return untangledRopeIds.includes(id) ? "untangled" : "tangled";
+  }
+
+  function renderRope({ id, holes }: RopeUntangleRope) {
+    return (
+      <RopeUntangleRopeShape
+        key={id}
+        ends={[createEnd(holes[0]), createEnd(holes[1])]}
+        tone={getTone(id)}
+      />
+    );
+  }
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (interactionDisabled || hasModifierKey(event)) {
+      return;
+    }
+    // 押し続けた Enter は click を繰り返し起こし、同じ端を選んでは外す。
+    if (event.key === "Enter" && event.repeat) {
+      event.preventDefault();
+      return;
+    }
+    if (event.key === "Escape" && selectedHole !== null) {
+      onPressHole(selectedHole);
+      return;
+    }
+    const direction = findArrowKeyDirection(event.key);
+    if (direction === null) {
+      return;
+    }
+    event.preventDefault();
+    const nextHole = findNextHole(holeCount, focusableHole, direction);
+    setFocusableHole(nextHole);
+    holeButtonRefs.current.get(nextHole)?.focus();
+  }
+
+  return (
+    <div
+      ref={boardRef}
+      role="group"
+      aria-label={`${ROPE_UNTANGLE_DISPLAY_NAME}盤面`}
+      className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
+      {...handlers}
+      onKeyDown={handleKeyDown}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <svg
+        viewBox={viewBox}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 size-full overflow-visible"
+      >
+        <PlayRecessFilter
+          id={recessFilterId}
+          depth="shallow"
+          unitsPerPixel={1}
+        />
+        {holePoints.map(({ x, y }, hole) => (
+          <circle
+            // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
+            key={hole}
+            cx={x}
+            cy={y}
+            r={EMPTY_HOLE_RADIUS}
+            filter={`url(#${recessFilterId})`}
+            className="fill-play-recess"
+          />
+        ))}
+        {liftedRope !== null &&
+          emptyHoles.map((hole) => (
+            <circle
+              key={hole}
+              data-target-hole={hole}
+              cx={holePoints[hole]!.x}
+              cy={holePoints[hole]!.y}
+              r={TARGET_RING_RADIUS}
+              strokeWidth={TARGET_RING_WIDTH}
+              className="fill-none stroke-play-line"
+            />
+          ))}
+        {ropes.filter(({ id }) => id !== liftedRope?.id).map(renderRope)}
+      </svg>
+      {liftedRope !== null && (
+        // 持ち上げた影を画面の画素の長さで落とすため、HTML の要素で囲む。
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{ filter: PLAY_LIFTED_SHADOW }}
+        >
+          <svg
+            viewBox={viewBox}
+            aria-hidden="true"
+            className="size-full overflow-visible"
+          >
+            {renderRope(liftedRope)}
+          </svg>
+        </div>
+      )}
+      {listRopeUntangleHoles(board).map((hole) => (
+        <RopeUntangleHoleButton
+          key={hole}
+          ref={(element) => {
+            if (element === null) {
+              return;
+            }
+            holeButtonRefs.current.set(hole, element);
+            return () => {
+              holeButtonRefs.current.delete(hole);
+            };
+          }}
+          holeCount={holeCount}
+          hole={hole}
+          name={getHoleName(board, ropes, hole)}
+          selected={hole === selectedHole}
+          disabled={interactionDisabled}
+          focusable={hole === focusableHole}
+          overlay={holeOverlays?.get(hole)}
+          onPress={onPressHole}
+          onFocus={setFocusableHole}
+        />
+      ))}
+    </div>
+  );
+}

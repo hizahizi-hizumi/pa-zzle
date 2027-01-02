@@ -21,6 +21,7 @@ import { PlayablePackingPuzzle } from "@/app/game-integration/packing-puzzle/Pla
 import { PlayableParkingJam } from "@/app/game-integration/parking-jam/PlayableParkingJam";
 import { PlayablePearlLoop } from "@/app/game-integration/pearl-loop/PlayablePearlLoop";
 import { PlayableReflection } from "@/app/game-integration/reflection/PlayableReflection";
+import { PlayableRopeUntangle } from "@/app/game-integration/rope-untangle/PlayableRopeUntangle";
 import { PlayableShikaku } from "@/app/game-integration/shikaku/PlayableShikaku";
 import { PlayableShuttleParking } from "@/app/game-integration/shuttle-parking/PlayableShuttleParking";
 import { PlayableSkyscrapers } from "@/app/game-integration/skyscrapers/PlayableSkyscrapers";
@@ -76,6 +77,8 @@ import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPl
 import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
+import { RopeUntangleHowToPlayDialog } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog";
+import { RopeUntangleTutorial } from "@/games/rope-untangle/ui/RopeUntangleTutorial";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
 import { ShikakuTutorial } from "@/games/shikaku/ui/ShikakuTutorial";
 import { ShuttleParkingHowToPlayDialog } from "@/games/shuttle-parking/ui/ShuttleParkingHowToPlayDialog";
@@ -211,6 +214,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableReflection,
     HowToPlay: ReflectionHowToPlayDialog,
     Tutorial: ReflectionTutorial,
+  },
+  "rope-untangle": {
+    Play: PlayableRopeUntangle,
+    HowToPlay: RopeUntangleHowToPlayDialog,
+    Tutorial: RopeUntangleTutorial,
   },
   shikaku: {
     Play: PlayableShikaku,

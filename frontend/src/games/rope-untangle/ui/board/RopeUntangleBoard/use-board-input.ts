@@ -1,0 +1,155 @@
+import {
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  findRopeAtHole,
+  type RopeUntangleBoard,
+  type RopeUntangleRopes,
+} from "@/games/rope-untangle/puzzle/board";
+import {
+  findHoleNear,
+  ROPE_UNTANGLE_BOARD_HEIGHT,
+  ROPE_UNTANGLE_BOARD_WIDTH,
+  type RopeUntanglePoint,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import { findRopeEndBlock } from "@/games/rope-untangle/puzzle/rules";
+
+const CARRY_THRESHOLD_PX = 8;
+
+/** 端を運んでいる指の、いちばん新しい所。 */
+export type RopeUntangleCarry = {
+  fromHole: number;
+  point: RopeUntanglePoint;
+};
+
+type HeldPointer = {
+  pointerId: number;
+  hole: number;
+  clientX: number;
+  clientY: number;
+  carriable: boolean;
+  carrying: boolean;
+};
+
+type BoardInputOptions = {
+  board: RopeUntangleBoard;
+  ropes: RopeUntangleRopes;
+  interactionDisabled: boolean;
+  onPressHole: (hole: number) => void;
+  onDropEnd: (fromHole: number, toHole: number | null) => void;
+};
+
+function toBoardPoint(
+  event: ReactPointerEvent<HTMLElement>,
+): RopeUntanglePoint {
+  const rect = event.currentTarget.getBoundingClientRect();
+  return {
+    x: ((event.clientX - rect.left) / rect.width) * ROPE_UNTANGLE_BOARD_WIDTH,
+    y: ((event.clientY - rect.top) / rect.height) * ROPE_UNTANGLE_BOARD_HEIGHT,
+  };
+}
+
+/** 盤の1要素で指とマウスを受け、端を運ぶ操作と、穴を押す操作に分ける。 */
+export function useBoardInput({
+  board,
+  ropes,
+  interactionDisabled,
+  onPressHole,
+  onDropEnd,
+}: BoardInputOptions) {
+  const heldRef = useRef<HeldPointer | null>(null);
+  const [carry, setCarry] = useState<RopeUntangleCarry | null>(null);
+  const [holdsBlockedEnd, setHoldsBlockedEnd] = useState(false);
+
+  function findPointedHole(event: ReactPointerEvent<HTMLElement>) {
+    return findHoleNear(board.holeCount, toBoardPoint(event));
+  }
+
+  function release(event: ReactPointerEvent<HTMLElement>): HeldPointer | null {
+    const held = heldRef.current;
+    if (held?.pointerId !== event.pointerId) {
+      return null;
+    }
+    heldRef.current = null;
+    setCarry(null);
+    setHoldsBlockedEnd(false);
+    return held;
+  }
+
+  function handlePointerDown(event: ReactPointerEvent<HTMLElement>) {
+    const isMainButton = event.pointerType !== "mouse" || event.button === 0;
+    if (
+      interactionDisabled ||
+      !event.isPrimary ||
+      !isMainButton ||
+      heldRef.current !== null
+    ) {
+      return;
+    }
+    const hole = findPointedHole(event);
+    if (hole === null) {
+      return;
+    }
+    // マウスの選択やドラッグを始めない。
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    const blocked = findRopeEndBlock(board, ropes, hole) !== null;
+    heldRef.current = {
+      pointerId: event.pointerId,
+      hole,
+      clientX: event.clientX,
+      clientY: event.clientY,
+      carriable: !blocked && findRopeAtHole(ropes, hole) !== null,
+      carrying: false,
+    };
+    // 動かせない端は、押しても運ぼうとしても同じことを知らせるので、どちらになるかを待たない。
+    if (blocked) {
+      setHoldsBlockedEnd(true);
+      onPressHole(hole);
+    }
+  }
+
+  function handlePointerMove(event: ReactPointerEvent<HTMLElement>) {
+    const held = heldRef.current;
+    if (held?.pointerId !== event.pointerId || !held.carriable) {
+      return;
+    }
+    held.carrying ||=
+      Math.hypot(event.clientX - held.clientX, event.clientY - held.clientY) >=
+      CARRY_THRESHOLD_PX;
+    if (held.carrying) {
+      setCarry({ fromHole: held.hole, point: toBoardPoint(event) });
+    }
+  }
+
+  function handlePointerUp(event: ReactPointerEvent<HTMLElement>) {
+    const held = release(event);
+    if (held === null) {
+      return;
+    }
+    const hole = findPointedHole(event);
+    if (held.carrying) {
+      onDropEnd(held.hole, hole);
+    } else if (
+      hole === held.hole &&
+      findRopeEndBlock(board, ropes, hole) === null
+    ) {
+      onPressHole(hole);
+    }
+  }
+
+  return {
+    carry: interactionDisabled ? null : carry,
+    holdsBlockedEnd,
+    handlers: {
+      onPointerDown: handlePointerDown,
+      onPointerMove: handlePointerMove,
+      onPointerUp: handlePointerUp,
+      onPointerCancel: release,
+      onLostPointerCapture: release,
+    },
+  };
+}

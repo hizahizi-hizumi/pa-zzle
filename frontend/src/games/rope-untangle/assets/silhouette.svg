@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
+  <path d="M-17 2V-22C-17 -46 17 -46 17 -74" fill="none" stroke="currentColor" stroke-width="9"/>
+  <path d="M17 2V-22C17 -46 -17 -46 -17 -74" fill="none" stroke="var(--game-spine-face)" stroke-width="15"/>
+  <path d="M17 2V-22C17 -46 -17 -46 -17 -74" fill="none" stroke="currentColor" stroke-width="9"/>
+  <circle cx="-17" cy="-77" r="8"/>
+  <circle cx="17" cy="-77" r="8"/>
+</svg>

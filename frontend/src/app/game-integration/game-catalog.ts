@@ -24,6 +24,7 @@ import { packingPuzzleCatalogEntry } from "@/app/game-integration/packing-puzzle
 import { parkingJamCatalogEntry } from "@/app/game-integration/parking-jam/parking-jam-catalog-entry";
 import { pearlLoopCatalogEntry } from "@/app/game-integration/pearl-loop/pearl-loop-catalog-entry";
 import { reflectionCatalogEntry } from "@/app/game-integration/reflection/reflection-catalog-entry";
+import { ropeUntangleCatalogEntry } from "@/app/game-integration/rope-untangle/rope-untangle-catalog-entry";
 import { shikakuCatalogEntry } from "@/app/game-integration/shikaku/shikaku-catalog-entry";
 import { shuttleParkingCatalogEntry } from "@/app/game-integration/shuttle-parking/shuttle-parking-catalog-entry";
 import { skyscrapersCatalogEntry } from "@/app/game-integration/skyscrapers/skyscrapers-catalog-entry";
@@ -66,6 +67,7 @@ const allGames: readonly GameCatalogEntry[] = [
   kotobaAteCatalogEntry,
   fleetPuzzleCatalogEntry,
   lightsOffCatalogEntry,
+  ropeUntangleCatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>

@@ -1,0 +1,303 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import {
+  getHolePoints,
+  ROPE_UNTANGLE_BOARD_HEIGHT,
+  ROPE_UNTANGLE_BOARD_WIDTH,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
+import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
+
+// 下から 0-5・2-7・4-8。4-8 だけが動かせ、8 は留めてある。
+const { board, ropes } = parseRopeUntangleArrangement("10:05-27-48:8");
+const holePoints = getHolePoints(board.holeCount);
+
+const blockNoticeHoldMs = 800;
+
+describe("RopeUntangleBoard", () => {
+  const onPressHole = vi.fn<(hole: number) => void>();
+  const onDropEnd = vi.fn<(fromHole: number, toHole: number | null) => void>();
+
+  type BoardState = {
+    selectedHole?: number | null;
+    blockNotice?: RopeUntangleBlockNotice | null;
+    interactionDisabled?: boolean;
+  };
+
+  function createBoard({
+    selectedHole = null,
+    blockNotice = null,
+    interactionDisabled = false,
+  }: BoardState = {}) {
+    return (
+      <RopeUntangleBoard
+        board={board}
+        ropes={ropes}
+        selectedHole={selectedHole}
+        blockNotice={blockNotice}
+        interactionDisabled={interactionDisabled}
+        onPressHole={onPressHole}
+        onDropEnd={onDropEnd}
+      />
+    );
+  }
+
+  function getBoard(): HTMLElement {
+    return screen.getByRole("group", { name: "ロープほどき盤面" });
+  }
+
+  function getHole(hole: number): HTMLElement {
+    return within(getBoard()).getByRole("button", {
+      name: new RegExp(`^穴${hole + 1} `),
+    });
+  }
+
+  type Shift = { x: number; y: number };
+
+  function fireTouch(
+    type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel",
+    hole: number,
+    shift: Shift = { x: 0, y: 0 },
+  ): void {
+    const { x, y } = holePoints[hole]!;
+    fireEvent[type](getBoard(), {
+      pointerId: 1,
+      pointerType: "touch",
+      isPrimary: true,
+      clientX: x + shift.x,
+      clientY: y + shift.y,
+    });
+  }
+
+  function countTones(tone: string): number {
+    return getBoard().querySelectorAll(`[data-rope-tone="${tone}"]`).length;
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, ROPE_UNTANGLE_BOARD_WIDTH, ROPE_UNTANGLE_BOARD_HEIGHT),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  describe("操作できる場合", () => {
+    beforeEach(() => {
+      render(createBoard());
+    });
+
+    test("端を押して離すと、その穴を知らせること", () => {
+      fireTouch("pointerDown", 4);
+      fireTouch("pointerUp", 4, { x: 5, y: 0 });
+
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(4);
+      expect(onDropEnd).not.toHaveBeenCalled();
+    });
+
+    test("穴から離れた所を押しても、何も知らせないこと", () => {
+      fireTouch("pointerDown", 4, { x: -60, y: -60 });
+      fireTouch("pointerUp", 4, { x: -60, y: -60 });
+
+      expect(onPressHole).not.toHaveBeenCalled();
+    });
+
+    const dropCases = [
+      ["空いた穴", 1, { x: 10, y: 0 }, 1],
+      ["ふさがった穴", 0, { x: 0, y: 0 }, 0],
+      ["どの穴からも離れた所", 1, { x: -100, y: 60 }, null],
+    ] as const;
+
+    test.each(dropCases)(
+      "端を運んで離すと、離した所の穴を1回だけ知らせること: %s",
+      (_, hole, shift, expected) => {
+        fireTouch("pointerDown", 4);
+        fireTouch("pointerMove", 4, { x: -8, y: 0 });
+        fireTouch("pointerMove", hole, shift);
+        fireTouch("pointerUp", hole, shift);
+
+        expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, expected);
+        expect(onPressHole).not.toHaveBeenCalled();
+      },
+    );
+
+    test("運ぶ途中でブラウザに指を取られたら、何も知らせず、空いた穴の印も消すこと", () => {
+      fireTouch("pointerDown", 4);
+      fireTouch("pointerMove", 1);
+      const targetCount =
+        getBoard().querySelectorAll("[data-target-hole]").length;
+      fireTouch("pointerCancel", 1);
+      fireTouch("pointerUp", 1);
+
+      const restTargetCount =
+        getBoard().querySelectorAll("[data-target-hole]").length;
+
+      expect(targetCount).toBe(4);
+      expect(restTargetCount).toBe(0);
+      expect(onDropEnd).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      ["上にロープが乗っている端", 0],
+      ["留めてある端", 8],
+    ])("%sは、運ぼうとしても、押したことを1回だけ知らせること", (_, hole) => {
+      fireTouch("pointerDown", hole);
+      fireTouch("pointerMove", 1);
+      fireTouch("pointerUp", 1);
+
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(hole);
+      expect(onDropEnd).not.toHaveBeenCalled();
+    });
+
+    test("2本目の指は受けないこと", () => {
+      fireTouch("pointerDown", 4);
+      fireEvent.pointerDown(getBoard(), {
+        pointerId: 2,
+        pointerType: "touch",
+        isPrimary: false,
+        clientX: holePoints[0]!.x,
+        clientY: holePoints[0]!.y,
+      });
+
+      expect(onPressHole).not.toHaveBeenCalled();
+    });
+
+    test("キーボードで押した穴を知らせること", () => {
+      fireEvent.click(getHole(1));
+
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(1);
+    });
+
+    test("矢印キーで、隣の穴へフォーカスを移すこと", () => {
+      fireEvent.keyDown(getHole(0), { key: "ArrowDown" });
+
+      const focusedName = document.activeElement?.getAttribute("aria-label");
+
+      expect(focusedName).toBe(getHole(1).getAttribute("aria-label"));
+    });
+  });
+
+  describe("端を選んでいる場合", () => {
+    beforeEach(() => {
+      render(createBoard({ selectedHole: 4 }));
+    });
+
+    test("選んだ端と、動かせる先の空いた穴を全部示すこと", () => {
+      const pressed = within(getBoard())
+        .getAllByRole("button", { pressed: true })
+        .map((button) => button.getAttribute("aria-label"));
+      const targets = Array.from(
+        getBoard().querySelectorAll("[data-target-hole]"),
+        (target) => target.getAttribute("data-target-hole"),
+      );
+
+      expect(pressed).toEqual(["穴5 ロープ3の端 動かせる"]);
+      expect(targets).toEqual(["1", "3", "6", "9"]);
+    });
+
+    test("Escape で選びを外すこと", () => {
+      fireEvent.keyDown(getHole(4), { key: "Escape" });
+
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(4);
+    });
+  });
+
+  describe("動かせない端を知らせる場合", () => {
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      ({ rerender } = render(createBoard()));
+    });
+
+    test("上にロープが乗っている端では、乗っているロープだけを赤くし、しばらくして戻すこと", () => {
+      rerender(
+        createBoard({
+          blockNotice: {
+            id: 0,
+            hole: 0,
+            block: { reason: "covered", coveringRopeIds: [1, 2] },
+          },
+        }),
+      );
+      const blockingCount = countTones("blocking");
+      act(() => {
+        vi.advanceTimersByTime(blockNoticeHoldMs);
+      });
+
+      const restBlockingCount = countTones("blocking");
+
+      expect(blockingCount).toBe(2);
+      expect(restBlockingCount).toBe(0);
+    });
+
+    test("留めてある端では、その板だけを囲み、ロープは赤くしないこと", () => {
+      rerender(
+        createBoard({
+          blockNotice: { id: 0, hole: 8, block: { reason: "pinned" } },
+        }),
+      );
+
+      const blockingPins = Array.from(
+        getBoard().querySelectorAll("[data-blocking-pin]"),
+        (pin) => pin.getAttribute("data-blocking-pin"),
+      );
+
+      expect(blockingPins).toEqual(["8"]);
+      expect(countTones("blocking")).toBe(0);
+    });
+
+    test("押さえている間は消さず、離してから同じ長さだけ残すこと", () => {
+      fireTouch("pointerDown", 8);
+      rerender(
+        createBoard({
+          blockNotice: { id: 0, hole: 8, block: { reason: "pinned" } },
+        }),
+      );
+      act(() => {
+        vi.advanceTimersByTime(blockNoticeHoldMs * 2);
+      });
+      const heldPin = getBoard().querySelector("[data-blocking-pin]");
+      fireTouch("pointerUp", 8);
+      act(() => {
+        vi.advanceTimersByTime(blockNoticeHoldMs - 1);
+      });
+      const releasedPin = getBoard().querySelector("[data-blocking-pin]");
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+
+      const endedPin = getBoard().querySelector("[data-blocking-pin]");
+
+      expect(heldPin).not.toBeNull();
+      expect(releasedPin).not.toBeNull();
+      expect(endedPin).toBeNull();
+    });
+  });
+
+  describe("操作を受け付けない場合", () => {
+    beforeEach(() => {
+      render(createBoard({ interactionDisabled: true }));
+    });
+
+    test("押しても何も知らせないこと", () => {
+      fireTouch("pointerDown", 4);
+      fireTouch("pointerUp", 4);
+      fireEvent.click(getHole(4));
+
+      expect(onPressHole).not.toHaveBeenCalled();
+    });
+  });
+});
