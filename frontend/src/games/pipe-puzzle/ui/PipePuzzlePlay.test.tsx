@@ -27,6 +27,7 @@ describe("PipePuzzlePlay", () => {
   const callbacks = {
     onChangeInputMode: vi.fn(),
     onPressCell: vi.fn(),
+    onToggleLock: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),
     onStartNewProblem: vi.fn(),
@@ -47,6 +48,7 @@ describe("PipePuzzlePlay", () => {
         boardState={createUnlockedPipePuzzleState(
           playing ? turns : solvedTurns,
         )}
+        operation={null}
         inputMode="turn"
         elapsedMs={65_000}
         canRestart

@@ -1,4 +1,10 @@
-import { act, cleanup, render } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import {
@@ -20,59 +26,80 @@ describe("PipePuzzleClearAnimation", () => {
   const onComplete = vi.fn();
   let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
 
-  function renderAnimation(active: boolean) {
+  let animations: { finish: ReturnType<typeof vi.fn<() => void>> }[];
+
+  function renderAnimation(solved: boolean) {
     render(
       <PipePuzzleClearAnimation
-        active={active}
+        solved={solved}
+        clearing={solved}
         board={board}
         turns={turns}
         onComplete={onComplete}
       >
-        {board.pipes.map((_, cellIndex) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: マスは入れ替わらない。
-          <span key={cellIndex} data-water="" />
-        ))}
+        <span>盤面</span>
       </PipePuzzleClearAnimation>,
     );
   }
 
+  function listFlows() {
+    return animate.mock.contexts.map((line, call) => ({
+      path: (line as Element).getAttribute("d"),
+      duration: (
+        animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
+      )?.duration,
+    }));
+  }
+
   beforeEach(() => {
     onComplete.mockClear();
-    animate = vi.fn<Element["animate"]>(
-      () =>
-        ({
-          cancel: vi.fn(),
-          finished: new Promise(() => {}),
-        }) as unknown as Animation,
-    );
+    animations = [];
+    animate = vi.fn<Element["animate"]>(() => {
+      const animation = {
+        cancel: vi.fn(),
+        finish: vi.fn<() => void>(),
+        finished: new Promise(() => {}),
+      };
+      animations.push(animation);
+      return animation as unknown as Animation;
+    });
     Element.prototype.animate = animate;
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("完成したら、水の出る所からパイプをたどって近い順に水を流すこと", () => {
+  test("完成したら、水の出る所から行き止まりまでの線を、どれも同じ速さで流すこと", () => {
     renderAnimation(true);
 
-    const animated = animate.mock.contexts.map((water, call) => ({
-      cellIndex: Array.from(document.querySelectorAll("[data-water]")).indexOf(
-        water as Element,
-      ),
-      delay: (
-        animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
-      )?.delay,
-    }));
-    const cellsInOrder = Object.values(
-      Object.groupBy(
-        animated.toSorted((a, b) => (a.delay ?? 0) - (b.delay ?? 0)),
-        ({ delay }) => `${delay}ms`,
-      ),
-    ).map((cells) => cells?.map(({ cellIndex }) => cellIndex));
+    const flows = listFlows();
+    const [toRight, toLeft, toNeighbor] = flows.map(({ duration }) =>
+      Number(duration),
+    );
 
-    expect(cellsInOrder).toEqual([[4], [1, 5], [0, 2], [3]]);
+    expect(flows.map(({ path }) => path?.split("L")[0])).toEqual([
+      "M1.5 1.5",
+      "M1.5 1.5",
+      "M1.5 1.5",
+    ]);
+    // 曲がりを通る3マスの道は、直角に曲がる2マスの道より長く、隣までの1マスの道はその半分になる。
+    expect(toRight! / toNeighbor!).toBeCloseTo(2);
+    expect(toLeft).toBeGreaterThan(toRight!);
   });
 
-  test("完成していなければ、動かさず完了も知らせないこと", () => {
+  test("流れている間に盤面を押すと、最後まで飛ばすこと", () => {
+    renderAnimation(true);
+    fireEvent.pointerDown(screen.getByText("盤面"));
+
+    const finished = animations.map(({ finish }) => finish.mock.calls.length);
+
+    expect(finished).toEqual([1, 1, 1]);
+  });
+
+  test("完成していなければ、線を描かず完了も知らせないこと", () => {
     renderAnimation(false);
 
+    const lines = document.querySelectorAll("[data-water-flow] path");
+
+    expect(lines).toHaveLength(0);
     expect(animate).not.toHaveBeenCalled();
     expect(onComplete).not.toHaveBeenCalled();
   });
@@ -86,16 +113,20 @@ describe("PipePuzzleClearAnimation", () => {
       renderAnimation(true);
     });
 
-    test("動かさずに、水の届いた盤を見せてから完了を知らせること", () => {
+    test("動かさずに、流れきった線を見せてから完了を知らせること", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
       });
+      const lineCount = document.querySelectorAll(
+        "[data-water-flow] path",
+      ).length;
       const completedEarly = onComplete.mock.calls.length;
       act(() => {
         vi.advanceTimersByTime(1);
       });
 
       expect(animate).not.toHaveBeenCalled();
+      expect(lineCount).toBe(3);
       expect(completedEarly).toBe(0);
       expect(onComplete).toHaveBeenCalledOnce();
     });

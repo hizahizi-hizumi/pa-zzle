@@ -6,9 +6,8 @@ import {
   useState,
 } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
-import { useOverlappingTouchTap } from "@/components/touch-tap";
 import { PIPE_PUZZLE_DISPLAY_NAME } from "@/games/pipe-puzzle/display-name";
+import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
 import {
   getPipePuzzleCellPosition,
   getPipePuzzleSourceCell,
@@ -16,52 +15,66 @@ import {
   type PipePuzzleBoardState,
 } from "@/games/pipe-puzzle/puzzle/board";
 import { listPipePuzzleWaterSteps } from "@/games/pipe-puzzle/puzzle/rules";
+import { getPipePuzzleCellAccessibleName } from "@/games/pipe-puzzle/ui/board/cell-accessible-name";
 import {
   findNextPipePuzzleCell,
+  isPipePuzzleLockKey,
   pipePuzzleArrowKeys,
 } from "@/games/pipe-puzzle/ui/board/keyboard-input";
 import { PipePuzzleCell } from "@/games/pipe-puzzle/ui/board/PipePuzzleBoard/PipePuzzleCell";
-import { cn } from "@/lib/utils";
+import { PipePuzzleFigure } from "@/games/pipe-puzzle/ui/board/PipePuzzleFigure";
+import { useCellPress } from "@/games/pipe-puzzle/ui/board/use-cell-press";
+import { useSettledTurns } from "@/games/pipe-puzzle/ui/board/use-settled-turns";
 
 type PipePuzzleBoardProps = {
   board: PipePuzzleBoardShape;
   boardState: PipePuzzleBoardState;
   interactionDisabled: boolean;
+  operation?: PipePuzzleOperation | null;
+  /** 全部に水が届いた姿を、回し終えるのを待たずに見せるか。 */
+  solved?: boolean;
+  /** 盤の上から指でページをスクロールできるようにするか。 */
+  allowsScroll?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   onPressCell: (cellIndex: number) => void;
+  /** 長押し・右クリック・L キーで知らせる。渡さなければ、どれも受けない。 */
+  onToggleLock?: (cellIndex: number) => void;
 };
 
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-/** 外枠を除いた区切りの線。マスの一辺を1とする。 */
-function createGridPath({ columns, rows }: PipePuzzleBoardShape): string {
-  const columnLines = Array.from(
-    { length: columns - 1 },
-    (_, index) => `M${index + 1} 0v${rows}`,
-  );
-  const rowLines = Array.from(
-    { length: rows - 1 },
-    (_, index) => `M0 ${index + 1}h${columns}`,
-  );
-  return [...columnLines, ...rowLines].join("");
+function listWateredCells(
+  board: PipePuzzleBoardShape,
+  turns: readonly number[],
+): boolean[] {
+  return listPipePuzzleWaterSteps(board, turns).map((step) => step !== null);
 }
 
 export function PipePuzzleBoard({
   board,
   boardState,
   interactionDisabled,
+  operation = null,
+  solved = false,
+  allowsScroll = false,
   cellOverlays,
   onPressCell,
+  onToggleLock,
 }: PipePuzzleBoardProps) {
   const { columns, rows, pipes } = board;
+  const { turns, locks } = boardState;
   const sourceCell = getPipePuzzleSourceCell(board);
-  const waterSteps = listPipePuzzleWaterSteps(board, boardState.turns);
+  const wateredCells = listWateredCells(board, turns);
+  const settledTurns = useSettledTurns(turns);
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
-  const { getTapHandlers } = useOverlappingTouchTap();
+  const { getCellPressHandlers } = useCellPress({
+    onPressCell,
+    onSecondaryPressCell: onToggleLock,
+  });
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -81,6 +94,12 @@ export function PipePuzzleBoard({
     // 押し続けた Enter は click を繰り返し起こし、同じパイプを回し続ける。
     if (event.key === "Enter" && event.repeat) {
       event.preventDefault();
+      return;
+    }
+    if (isPipePuzzleLockKey(event.key)) {
+      if (!event.repeat) {
+        onToggleLock?.(focusableCellIndex);
+      }
       return;
     }
     const move = pipePuzzleArrowKeys.find(({ key }) => key === event.key);
@@ -108,34 +127,32 @@ export function PipePuzzleBoard({
       }}
       onKeyDown={handleKeyDown}
     >
-      <svg
-        viewBox={`0 0 ${columns} ${rows}`}
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0 size-full",
-          playPartStyles.boardEdge,
-        )}
-      >
-        <path d={createGridPath(board)} className={playPartStyles.rule} />
-      </svg>
+      <PipePuzzleFigure
+        board={board}
+        boardState={boardState}
+        wateredCells={
+          solved ? wateredCells : listWateredCells(board, settledTurns)
+        }
+        operation={operation}
+      />
       {pipes.map(function renderCell(kind, cellIndex) {
         const position = getPipePuzzleCellPosition(board, cellIndex);
         return (
           <PipePuzzleCell
             key={`${position.row}:${position.column}`}
             cellIndex={cellIndex}
-            position={position}
-            view={{
+            accessibleName={getPipePuzzleCellAccessibleName(position, {
               kind,
-              turn: boardState.turns[cellIndex] ?? 0,
-              locked: boardState.locks[cellIndex] === true,
-              watered: waterSteps[cellIndex] !== null,
+              turn: turns[cellIndex] ?? 0,
+              locked: locks[cellIndex] === true,
+              watered: wateredCells[cellIndex] === true,
               source: cellIndex === sourceCell,
-            }}
+            })}
             disabled={interactionDisabled}
             focusable={cellIndex === focusableCellIndex}
+            allowsScroll={allowsScroll}
             overlay={cellOverlays?.get(cellIndex)}
-            tapHandlers={getTapHandlers(() => onPressCell(cellIndex))}
+            pressHandlers={getCellPressHandlers(cellIndex)}
             onElementChange={handleCellElementChange}
             onFocus={setFocusableCellIndex}
           />

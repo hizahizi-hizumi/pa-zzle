@@ -55,3 +55,25 @@ export function isPipePuzzleSolved(
 ): boolean {
   return !listPipePuzzleWaterSteps(board, turns).includes(null);
 }
+
+/** 水の出る所から行き止まりまで、水の通るマスを順に並べた道。水の届かない行き止まりの道は無い。 */
+export function listPipePuzzleWaterRoutes(
+  board: PipePuzzleBoard,
+  turns: readonly number[],
+): number[][] {
+  const steps = listPipePuzzleWaterSteps(board, turns);
+  return steps.flatMap((step, endCell) => {
+    if (board.pipes[endCell] !== "end" || !step) {
+      return [];
+    }
+    const route = [endCell];
+    for (let previous = step - 1; previous >= 0; previous -= 1) {
+      route.unshift(
+        listConnectedCells(board, turns, route[0]!).find(
+          (cellIndex) => steps[cellIndex] === previous,
+        )!,
+      );
+    }
+    return [route];
+  });
+}

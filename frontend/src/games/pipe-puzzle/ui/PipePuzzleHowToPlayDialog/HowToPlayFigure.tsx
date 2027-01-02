@@ -14,6 +14,7 @@ type HowToPlayFigureProps = {
   figure: PipePuzzleFigureState;
   size: HowToPlayFigureSize;
   hintCellIndex?: number | null;
+  solved?: boolean;
   /** 渡さなければ、押せない図として描く。 */
   onPressCell?: (cellIndex: number) => void;
 };
@@ -46,6 +47,7 @@ export function HowToPlayFigure({
   figure,
   size,
   hintCellIndex = null,
+  solved = false,
   onPressCell,
 }: HowToPlayFigureProps) {
   const scene = getPlaySceneAttributes(pipePuzzleGroundDesign);
@@ -59,6 +61,8 @@ export function HowToPlayFigure({
         board={figure.board}
         boardState={figure.boardState}
         interactionDisabled={onPressCell === undefined}
+        solved={solved}
+        allowsScroll
         cellOverlays={
           hintCellIndex === null
             ? undefined

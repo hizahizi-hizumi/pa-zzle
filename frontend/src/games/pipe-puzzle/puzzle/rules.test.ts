@@ -9,6 +9,7 @@ import {
 } from "@/games/pipe-puzzle/puzzle/pipe";
 import {
   isPipePuzzleSolved,
+  listPipePuzzleWaterRoutes,
   listPipePuzzleWaterSteps,
 } from "@/games/pipe-puzzle/puzzle/rules";
 import {
@@ -194,6 +195,19 @@ describe("listPipePuzzleWaterSteps", () => {
       expect(watered).toEqual(turned.map(listWateredCellsByPainting));
     },
   );
+});
+
+describe("listPipePuzzleWaterRoutes", () => {
+  const { board, turns } = parsePipePuzzleGrid(["┌┬╷", "╵└╴"]);
+
+  test("水の届いた行き止まりごとに、水の出る所からの道を並べ、届かない行き止まりは除くこと", () => {
+    const routes = listPipePuzzleWaterRoutes(board, turns);
+
+    expect(routes).toEqual([
+      [4, 1, 0, 3],
+      [4, 5],
+    ]);
+  });
 });
 
 describe("isPipePuzzleSolved", () => {

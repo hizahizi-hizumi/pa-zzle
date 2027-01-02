@@ -31,10 +31,11 @@ const goalFigures = listGoalFigures();
 export function GoalPlayback() {
   const [pressCount, setPressCount] = useState(0);
   const [settled, setSettled] = useState(false);
+  const solved = pressCount === goalPressCount;
   const figure = goalFigures[pressCount] ?? goalFigure;
 
   useEffect(() => {
-    if (settled || pressCount === goalPressCount) {
+    if (settled || solved) {
       return;
     }
     const timer = window.setTimeout(
@@ -49,7 +50,7 @@ export function GoalPlayback() {
       pressCount === 0 ? GOAL_START_HOLD_MS : GOAL_PRESS_INTERVAL_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [pressCount, settled]);
+  }, [pressCount, settled, solved]);
 
   const finishClearing = useCallback(() => setSettled(true), []);
 
@@ -68,12 +69,13 @@ export function GoalPlayback() {
       board={
         <div role="img" aria-label="ゴールの盤面">
           <PipePuzzleClearAnimation
-            active={!settled && pressCount === goalPressCount}
+            solved={solved}
+            clearing={solved && !settled}
             board={figure.board}
             turns={figure.boardState.turns}
             onComplete={finishClearing}
           >
-            <HowToPlayFigure figure={figure} size="goal" />
+            <HowToPlayFigure figure={figure} size="goal" solved={solved} />
           </PipePuzzleClearAnimation>
         </div>
       }

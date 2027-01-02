@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { PipePuzzleDifficulty } from "@/games/pipe-puzzle/difficulty";
 import type { PipePuzzleInputMode } from "@/games/pipe-puzzle/play/input-mode";
+import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
 import type { PipePuzzleResult } from "@/games/pipe-puzzle/play/use-pipe-puzzle-play";
 import type {
   PipePuzzleBoard as PipePuzzleBoardShape,
@@ -25,9 +26,11 @@ type PipePuzzlePlayProps = GamePlayScreenProps<
   RestartableGamePlayScreenProps & {
     board: PipePuzzleBoardShape;
     boardState: PipePuzzleBoardState;
+    operation: PipePuzzleOperation | null;
     inputMode: PipePuzzleInputMode;
     onChangeInputMode: (inputMode: PipePuzzleInputMode) => void;
     onPressCell: (cellIndex: number) => void;
+    onToggleLock: (cellIndex: number) => void;
   };
 
 /** 盤と同じ箱に入れる切り替えの高さと、その上下の余白を、箱の高さから引いて求める。 */
@@ -42,9 +45,11 @@ export function PipePuzzlePlay({
   recordFeedback,
   board,
   boardState,
+  operation,
   inputMode,
   onChangeInputMode,
   onPressCell,
+  onToggleLock,
   canRestart,
   onRestart,
   onReplay,
@@ -100,7 +105,8 @@ export function PipePuzzlePlay({
               style={{ width: BOARD_WIDTH }}
             >
               <PipePuzzleClearAnimation
-                active={progress === "clearing"}
+                solved={interactionDisabled}
+                clearing={progress === "clearing"}
                 board={board}
                 turns={boardState.turns}
                 onComplete={onClearAnimationComplete}
@@ -109,7 +115,10 @@ export function PipePuzzlePlay({
                   board={board}
                   boardState={boardState}
                   interactionDisabled={interactionDisabled}
+                  operation={operation}
+                  solved={interactionDisabled}
                   onPressCell={onPressCell}
+                  onToggleLock={onToggleLock}
                 />
               </PipePuzzleClearAnimation>
             </div>

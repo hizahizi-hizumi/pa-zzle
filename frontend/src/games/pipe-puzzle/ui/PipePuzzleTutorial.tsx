@@ -68,6 +68,7 @@ export function PipePuzzleTutorial({
 
   const { boardState } = progress;
   const playing = progress.phase === "playing";
+  const solved = progress.phase === "solved" || progress.phase === "completed";
   const { step } = getTutorialSituation(pipePuzzleTutorial, progress);
   const hintRequestable = playing && step === null;
   const hint =
@@ -148,7 +149,8 @@ export function PipePuzzleTutorial({
     return (
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
         <PipePuzzleClearAnimation
-          active={progress.phase === "solved"}
+          solved={solved}
+          clearing={progress.phase === "solved"}
           board={pipePuzzleTutorialBoard}
           turns={boardState.turns}
           onComplete={handleClearAnimationComplete}
@@ -163,6 +165,7 @@ export function PipePuzzleTutorial({
                 board={pipePuzzleTutorialBoard}
                 boardState={showsGoal ? goalBoardState : boardState}
                 interactionDisabled={showsGoal || !playing}
+                solved={showsGoal || solved}
                 cellOverlays={
                   showsGoal || cuedCellIndex === null
                     ? undefined
@@ -192,7 +195,7 @@ export function PipePuzzleTutorial({
       }
       phase={progress.phase}
       progress={
-        progress.phase === "solved" || progress.phase === "completed"
+        solved
           ? 1
           : progress.stepIndex / PIPE_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT
       }

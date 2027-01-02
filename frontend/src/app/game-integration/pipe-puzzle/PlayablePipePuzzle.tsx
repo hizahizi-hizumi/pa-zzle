@@ -50,9 +50,11 @@ export function PlayablePipePuzzle({
         {...screenProps}
         board={play.board}
         boardState={play.boardState}
+        operation={play.operation}
         inputMode={play.inputMode}
         onChangeInputMode={play.changeInputMode}
         onPressCell={play.pressCell}
+        onToggleLock={play.toggleLock}
         canRestart={play.canRestart}
         onRestart={play.restart}
       />

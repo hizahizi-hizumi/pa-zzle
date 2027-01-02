@@ -29,3 +29,9 @@ export function findNextPipePuzzleCell(
     ? cellIndex
     : row * board.columns + column;
 }
+
+export const PIPE_PUZZLE_LOCK_KEY = "L";
+
+export function isPipePuzzleLockKey(key: string): boolean {
+  return key.toUpperCase() === PIPE_PUZZLE_LOCK_KEY;
+}

@@ -1,69 +1,113 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { PipePuzzleBoard } from "@/games/pipe-puzzle/puzzle/board";
-import { listPipePuzzleWaterSteps } from "@/games/pipe-puzzle/puzzle/rules";
+import { listPipePuzzleWaterRoutes } from "@/games/pipe-puzzle/puzzle/rules";
+import { createRouteLine } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
+import { PIPE_TURN_MS } from "@/games/pipe-puzzle/ui/board/pipe-timing";
 import { playAnimations } from "@/lib/motion";
 
 type PipePuzzleClearAnimationProps = {
-  active: boolean;
+  /** 水の流れた線を見せておく間。演出の後も、盤を見せる間は `true` のままにする。 */
+  solved: boolean;
+  /** 線を流す間。 */
+  clearing: boolean;
   board: PipePuzzleBoard;
   turns: readonly number[];
   onComplete: () => void;
   children: ReactNode;
 };
 
-/** 水が、出る所からいちばん遠いパイプへ届くまで。 */
-const FLOW_MS = 1200;
-const PIPE_FILL_MS = 120;
-const CLEAR_HOLD_MS = 400;
+/** 水が、出る所からいちばん遠い行き止まりへ届くまで。 */
+export const WATER_FLOW_MS = 1200;
+const CLEAR_HOLD_MS = 450;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
 
-const waterSelector = "[data-water]";
-
-const pipeFillKeyframes: Keyframe[] = [{ opacity: 0 }, { opacity: 1 }];
-
-/** 水の出る所から、つながったパイプをたどって、盤面全体へ水を流し直す。 */
+/** 水の出る所から、つながったパイプの中を通って、盤面全体へ白い線が流れる。 */
 export function PipePuzzleClearAnimation({
-  active,
+  solved,
+  clearing,
   board,
   turns,
   onComplete,
   children,
 }: PipePuzzleClearAnimationProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const waterRef = useRef<SVGSVGElement>(null);
+  const flowsRef = useRef<readonly Animation[]>([]);
+  const lines = solved
+    ? listPipePuzzleWaterRoutes(board, turns).map((route) =>
+        createRouteLine(board, route),
+      )
+    : [];
 
+  // 流れきった線を先に1コマも見せないよう、描く前に演出を始める。
   useLayoutEffect(() => {
-    if (!active) {
+    if (!clearing) {
       return;
     }
 
     return playAnimations({
       animate() {
-        const steps = listPipePuzzleWaterSteps(board, turns).map(
-          (step) => step ?? 0,
+        const lineElements = Array.from(
+          waterRef.current?.querySelectorAll("path") ?? [],
         );
-        const farthestStep = Math.max(1, ...steps);
-        const waters =
-          containerRef.current?.querySelectorAll(waterSelector) ?? [];
-        return Array.from(waters).flatMap(
-          (water, cellIndex) =>
-            water.animate?.(pipeFillKeyframes, {
-              duration: PIPE_FILL_MS,
-              delay: ((steps[cellIndex] ?? 0) / farthestStep) * FLOW_MS,
-              fill: "backwards",
-            }) ?? [],
+        const lengths = lineElements.map((line) =>
+          Number(line.getAttribute("stroke-dasharray")),
         );
+        const longest = Math.max(...lengths);
+        flowsRef.current = lineElements.flatMap(
+          (line, index) =>
+            line.animate?.(
+              [{ strokeDashoffset: lengths[index] }, { strokeDashoffset: 0 }],
+              {
+                // 分かれ道まで重なって描く線がそろって進むよう、どの線も同じ速さで流す。
+                duration: ((lengths[index] ?? 0) / longest) * WATER_FLOW_MS,
+                delay: PIPE_TURN_MS,
+                fill: "backwards",
+              },
+            ) ?? [],
+        );
+        return flowsRef.current;
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-  }, [active, board, turns, onComplete]);
+  }, [clearing, onComplete]);
+
+  function skipFlow(): void {
+    for (const flow of flowsRef.current) {
+      flow.finish();
+    }
+  }
 
   return (
-    <div ref={containerRef} className="relative size-full">
+    <div
+      className="relative size-full"
+      onPointerDown={clearing ? skipFlow : undefined}
+    >
       {children}
+      {solved && (
+        <svg
+          ref={waterRef}
+          viewBox={`0 0 ${board.columns} ${board.rows}`}
+          aria-hidden="true"
+          data-water-flow=""
+          className="pointer-events-none absolute inset-0 size-full"
+        >
+          {lines.map(({ path, length }) => (
+            <path
+              key={path}
+              d={path}
+              fill="none"
+              strokeWidth={playFigureProportions.solvedLightWidth}
+              strokeDasharray={length}
+              className="stroke-play-touch"
+            />
+          ))}
+        </svg>
+      )}
     </div>
   );
 }

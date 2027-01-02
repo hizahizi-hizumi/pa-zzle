@@ -1,6 +1,7 @@
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import {
   findNextPipePuzzleCell,
+  isPipePuzzleLockKey,
   pipePuzzleArrowKeys,
 } from "@/games/pipe-puzzle/ui/board/keyboard-input";
 
@@ -22,5 +23,19 @@ describe("findNextPipePuzzleCell", () => {
     const cellIndex = findNextPipePuzzleCell(board, from, move);
 
     expect(cellIndex).toBe(expected);
+  });
+});
+
+describe("isPipePuzzleLockKey", () => {
+  const cases = [
+    ["小文字の l", "l", true],
+    ["Caps Lock 中の L", "L", true],
+    ["ほかのキー", "k", false],
+  ] as const;
+
+  test.each(cases)("%sを判定すること", (_, key, expected) => {
+    const lockKey = isPipePuzzleLockKey(key);
+
+    expect(lockKey).toBe(expected);
   });
 });

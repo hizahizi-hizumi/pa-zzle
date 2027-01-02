@@ -1,7 +1,11 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { PipePuzzleDifficulty } from "@/games/pipe-puzzle/difficulty";
 import type { PipePuzzleInputMode } from "@/games/pipe-puzzle/play/input-mode";
+import {
+  type PipePuzzleOperation,
+  pressPipePuzzleSessionCell,
+} from "@/games/pipe-puzzle/play/operation";
 import type {
   PipePuzzleProblemIdentity,
   PipePuzzleSolveWorkload,
@@ -23,8 +27,6 @@ import {
   type PipePuzzleSession,
   type PipePuzzleSessionResult,
   restartPipePuzzleSession,
-  togglePipePuzzleSessionLock,
-  turnPipePuzzleSessionPipe,
 } from "@/games/pipe-puzzle/session/session";
 import {
   applyPlaySession,
@@ -32,6 +34,7 @@ import {
   type GameProgress,
   type RestartableGamePlay,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -71,9 +74,13 @@ export type PipePuzzlePlay = GamePlay<
   RestartableGamePlay & {
     board: PipePuzzleBoard;
     boardState: PipePuzzleBoardState;
+    operation: PipePuzzleOperation | null;
     inputMode: PipePuzzleInputMode;
     changeInputMode: (inputMode: PipePuzzleInputMode) => void;
+    /** 切り替えに従って、回すか、固定を付け外しする。 */
     pressCell: (cellIndex: number) => void;
+    /** 切り替えによらず、固定を付け外しする。 */
+    toggleLock: (cellIndex: number) => void;
   };
 
 type PipePuzzlePlayState = {
@@ -81,6 +88,7 @@ type PipePuzzlePlayState = {
   problemIdentity: PipePuzzleProblemIdentity;
   workload: PipePuzzleSolveWorkload;
   progress: GameProgress;
+  operation: PipePuzzleOperation | null;
   inputMode: PipePuzzleInputMode;
 };
 
@@ -93,6 +101,7 @@ function createPlayState(
     problemIdentity: identity,
     workload,
     progress: "playing",
+    operation: null,
     inputMode: "turn",
   };
 }
@@ -102,6 +111,7 @@ const pipePuzzlePlayDefinition = defineGamePlay({
   createState: createPlayState,
   createHistoryEntry: null,
   replay: createReplay<PipePuzzlePlayState>(createPipePuzzleSession, {
+    operation: null,
     inputMode: "turn",
   }),
   getSessionResult: getPipePuzzleSessionResult,
@@ -123,19 +133,42 @@ export function usePipePuzzlePlay(
     play,
     setPlay,
   });
-  const { session, inputMode } = play;
+  const { session, inputMode, operation } = play;
+  const nextOperationId = useRef(getNextOperationId(operation));
 
-  const pressCell = useCallback((cellIndex: number) => {
-    const pressedAt = Date.now();
-    setPlay((current) =>
-      applyPlaySession(
-        current,
-        current.inputMode === "lock"
-          ? togglePipePuzzleSessionLock(current.session, cellIndex)
-          : turnPipePuzzleSessionPipe(current.session, cellIndex, pressedAt),
-      ),
-    );
-  }, []);
+  const operateCell = useCallback(
+    (cellIndex: number, requestedMode: PipePuzzleInputMode | null) => {
+      const pressedAt = Date.now();
+      const operationId = nextOperationId.current++;
+      setPlay((current) => {
+        const { session: nextSession, kind } = pressPipePuzzleSessionCell(
+          current.session,
+          {
+            inputMode: requestedMode ?? current.inputMode,
+            cellIndex,
+            pressedAt,
+          },
+        );
+        return kind === null
+          ? current
+          : {
+              ...applyPlaySession(current, nextSession),
+              operation: { id: operationId, kind, cellIndex },
+            };
+      });
+    },
+    [],
+  );
+
+  const pressCell = useCallback(
+    (cellIndex: number) => operateCell(cellIndex, null),
+    [operateCell],
+  );
+
+  const toggleLock = useCallback(
+    (cellIndex: number) => operateCell(cellIndex, "lock"),
+    [operateCell],
+  );
 
   const changeInputMode = useCallback((nextMode: PipePuzzleInputMode) => {
     setPlay((current) =>
@@ -151,7 +184,9 @@ export function usePipePuzzlePlay(
         current,
         restartPipePuzzleSession(current.session),
       );
-      return next === current ? current : { ...next, inputMode: "turn" };
+      return next === current
+        ? current
+        : { ...next, operation: null, inputMode: "turn" };
     });
   }, []);
 
@@ -159,10 +194,12 @@ export function usePipePuzzlePlay(
     ...gamePlay,
     board: session.problem.board,
     boardState: session.puzzleState,
+    operation,
     inputMode,
     canRestart: canRestartPipePuzzleSession(session),
     changeInputMode,
     pressCell,
+    toggleLock,
     restart,
   };
 }

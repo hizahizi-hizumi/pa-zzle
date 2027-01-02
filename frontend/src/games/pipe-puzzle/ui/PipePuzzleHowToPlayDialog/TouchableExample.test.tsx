@@ -29,6 +29,9 @@ function renderExample(example: PipePuzzleHowToPlayExample) {
   );
 }
 
+/** 同じ所を続けて押したとみなす範囲より離れている。 */
+const apartPx = 40;
+
 describe("TouchableExample", () => {
   describe("回す例の場合", () => {
     beforeEach(() => {
@@ -46,13 +49,18 @@ describe("TouchableExample", () => {
     });
 
     test("前の指を離す前に次のマスへ触れても、2つとも回すこと", () => {
-      const touch = { pointerType: "touch", clientX: 0, clientY: 0 };
+      const touch = { pointerType: "touch" };
       const first = getCell("1行3列");
       const second = getCell("2行1列");
       fireEvent.pointerDown(first, { ...touch, pointerId: 1 });
-      fireEvent.pointerDown(second, { ...touch, pointerId: 2 });
+      fireEvent.pointerDown(second, {
+        ...touch,
+        pointerId: 2,
+        clientX: apartPx,
+      });
       fireEvent.pointerUp(first, { ...touch, pointerId: 1 });
-      fireEvent.pointerUp(second, { ...touch, pointerId: 2 });
+      second.getBoundingClientRect = () => new DOMRect(0, 0, apartPx, apartPx);
+      fireEvent.pointerUp(second, { ...touch, pointerId: 2, clientX: apartPx });
 
       const dryCells = screen.queryAllByRole("button", { name: /水なし/ });
 

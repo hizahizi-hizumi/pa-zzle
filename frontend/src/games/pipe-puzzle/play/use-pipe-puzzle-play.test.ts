@@ -89,10 +89,19 @@ describe("usePipePuzzlePlay", () => {
         result.current.changeInputMode("lock");
         result.current.pressCell(0);
       });
-      const { boardState, inputMode } = result.current;
+      const { boardState, inputMode, operation } = result.current;
 
       expect(inputMode).toBe("lock");
       expect(boardState.turns).toEqual(initialTurns);
+      expect(boardState.locks[0]).toBe(true);
+      expect(operation).toMatchObject({ kind: "locked", cellIndex: 0 });
+    });
+
+    test("回す側のままでも、固定を付け外しできること", () => {
+      act(() => result.current.toggleLock(0));
+      const { boardState, inputMode } = result.current;
+
+      expect(inputMode).toBe("turn");
       expect(boardState.locks[0]).toBe(true);
     });
   });
@@ -111,11 +120,24 @@ describe("usePipePuzzlePlay", () => {
       expect(inputMode).toBe("lock");
     });
 
+    test("固定したパイプを回そうとするたびに、盤面を変えずに別の番号で知らせること", () => {
+      act(() => result.current.changeInputMode("turn"));
+      act(() => result.current.pressCell(2));
+      const first = result.current.operation;
+      act(() => result.current.pressCell(2));
+      const { boardState, operation } = result.current;
+
+      expect(boardState).toEqual(lockedSession.puzzleState);
+      expect(operation).toMatchObject({ kind: "blocked", cellIndex: 2 });
+      expect(operation?.id).not.toBe(first?.id);
+    });
+
     test("盤面を戻すと、最初の向きにして固定を外し、回す側に戻すこと", () => {
       act(() => result.current.restart());
-      const { boardState, inputMode, session } = result.current;
+      const { boardState, inputMode, operation, session } = result.current;
 
       expect(boardState).toEqual(initialSession.puzzleState);
+      expect(operation).toBeNull();
       expect(inputMode).toBe("turn");
       expect(session).toMatchObject({ turnCount: 1, restartCount: 1 });
     });
