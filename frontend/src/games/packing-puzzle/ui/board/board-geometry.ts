@@ -50,7 +50,6 @@ export const FIGURE_FRAME_TO_TRAY_GAP_CELLS =
   REFERENCE_FRAME_TO_TRAY_GAP_PX / REFERENCE_FRAME_CELL_PX;
 
 /** 長さはどれも px。座標は盤面の部品（枠と手元の全体）の左上を原点とする。 */
-
 export type BoardPoint = { x: number; y: number };
 
 export type TraySlot = BoardPoint & { size: number };

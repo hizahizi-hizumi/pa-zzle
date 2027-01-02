@@ -65,7 +65,7 @@ function findLengthRange(lengths: readonly ExactLength[]) {
   return { minimum: sorted[0]!, maximum: sorted.at(-1)! };
 }
 
-/** 同じ影がいつも同じ identity になるよう、輪郭の書き方を1つに決める。 */
+/** 同じ影がいつも同じ `seed` になるよう、輪郭の書き方を1つに決める。 */
 function assertOutlineNormalized(outline: TangramPolygon): void {
   const [top, left] = [
     findLengthRange(outline.map(({ y }) => y)).minimum,
