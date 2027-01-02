@@ -17,6 +17,11 @@ describe("getNumberPyramidCellAccessibleName", () => {
       "下から2段目の左から1番目、空き、メモ 9・12・書きかけの1",
     ],
     [
+      "桁の足りないメモを残した空き",
+      { memo: { numbers: [1, 12], draft: null } },
+      "下から2段目の左から1番目、空き、メモ 書きかけの1・12",
+    ],
+    [
       "最初からある数",
       { value: 12, source: "clue" },
       "下から2段目の左から1番目、12、最初からある数",

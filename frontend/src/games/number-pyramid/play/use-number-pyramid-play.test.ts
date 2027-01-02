@@ -220,6 +220,31 @@ describe("useNumberPyramidPlay", () => {
     });
   });
 
+  describe("上の段のマスに、メモを1桁だけ書いた場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(selectedSession);
+      act(() => {
+        result.current.selectCell(upperCell);
+        result.current.toggleMemoInput();
+        result.current.inputDigit(1);
+      });
+    });
+
+    test("メモの入力をやめて入れ直すと、次の数字から新しい数を書くこと", () => {
+      act(() => {
+        result.current.toggleMemoInput();
+        result.current.toggleMemoInput();
+        result.current.inputDigit(9);
+      });
+
+      const { memos } = result.current;
+
+      expect(memos[upperCell]).toEqual({ numbers: [1, 9], draft: null });
+    });
+  });
+
   describe("クリアした盤面を読み戻した場合", () => {
     let result: HookResult;
 

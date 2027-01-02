@@ -9,6 +9,7 @@ import {
   eraseNumberPyramidSessionCell,
   fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
+  finishNumberPyramidSessionWriting,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
@@ -92,6 +93,13 @@ describe("inputNumberPyramidSessionDigit", () => {
       expect(session.puzzleState.cells[top]).toBe(expected);
     });
 
+    test("選んでいるマスをもう一度押すと、次の数字を、書いている数の続きにしないこと", () => {
+      const session = play(reselected, [2, { select: top }, 1, 9]);
+
+      expect(session.puzzleState.cells[top]).toBe(19);
+      expect(session.corrections.count).toBe(0);
+    });
+
     test("同じ数字から書き直した数を、1回の待ったで元の数に戻すこと", () => {
       const session = play(reselected, [2, 1, "undo"]);
 
@@ -99,15 +107,15 @@ describe("inputNumberPyramidSessionDigit", () => {
     });
   });
 
-  test("書きかけのメモのマスを選び直すと、書きかけを捨てて新しい数を始めること", () => {
+  test("選んでいるマスをもう一度押すと、メモの書きかけを残して、次の数字から新しい数を始めること", () => {
     const session = play(
       started,
-      [{ select: top }, 2, { select: upperLeft }, { select: top }, 1, 9],
+      [{ select: top }, 2, { select: top }, 1, 9],
       "memo",
     );
 
     expect(session.puzzleState.memos[top]).toEqual({
-      numbers: [19],
+      numbers: [2, 19],
       draft: null,
     });
   });
@@ -360,6 +368,24 @@ describe("undoNumberPyramidSession", () => {
       });
     });
   });
+
+  test("書きかけのあるメモを消した後は、書きかけも含めて消す直前の姿に戻すこと", () => {
+    const written = play(started, [{ select: upperLeft }, 1, 2, 1], "memo");
+    const undone = undoNumberPyramidSession(
+      eraseNumberPyramidSessionCell(written, 3_000),
+    );
+
+    expect(undone.puzzleState).toEqual(written.puzzleState);
+  });
+});
+
+describe("finishNumberPyramidSessionWriting", () => {
+  test("桁のそろった数を書いた後では、何も変えないこと", () => {
+    const session = play(started, [{ select: top }, 2, 1]);
+    const finished = finishNumberPyramidSessionWriting(session);
+
+    expect(finished).toBe(session);
+  });
 });
 
 describe("restartNumberPyramidSession", () => {
@@ -390,11 +416,21 @@ describe("selectNumberPyramidSessionCell", () => {
   const written = play(started, [{ select: upperLeft }, 1, 2], "memo");
   const halfWritten = play(written, [1], "memo");
 
-  test("書きかけのメモを残したまま移らず、戻せる手にも残さないこと", () => {
+  test("桁の足りないメモを、1つの数として残したまま移ること", () => {
     const moved = play(halfWritten, [{ select: top }]);
 
-    expect(moved.puzzleState).toEqual(written.puzzleState);
-    expect(moved.history).toEqual(written.history);
+    expect(moved.puzzleState.memos[upperLeft]).toEqual({
+      numbers: [1, 12],
+      draft: null,
+    });
+  });
+
+  test("メモが4個でいっぱいなら、消す数を選ぶ途中の書きかけを残さず、戻せる手にも残さないこと", () => {
+    const full = play(written, [1, 4, 1, 5, 1, 6], "memo");
+    const moved = play(play(full, [1], "memo"), [{ select: top }]);
+
+    expect(moved.puzzleState).toEqual(full.puzzleState);
+    expect(moved.history).toEqual(full.history);
   });
 
   test("桁の足りない数は、入れたまま移ること", () => {

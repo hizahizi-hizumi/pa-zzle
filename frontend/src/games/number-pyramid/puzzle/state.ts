@@ -10,7 +10,7 @@ import {
   removeNumberPyramidDigit,
 } from "@/games/number-pyramid/puzzle/number-entry";
 
-/** `numbers` は小さい順。`draft` は桁の足りない、書きかけの数。 */
+/** `numbers` は小さい順。書くのをやめた、桁の足りない数も入る。`draft` は桁の足りない、書きかけの数。 */
 export type NumberPyramidMemo = {
   numbers: readonly number[];
   draft: number | null;
@@ -116,9 +116,54 @@ export function enterNumberPyramidDigit(
   return value === null ? null : replaceCell(state, cellIndex, value);
 }
 
+function isMemoFull(numbers: readonly number[], row: number): boolean {
+  return row > 0 && numbers.length >= NUMBER_PYRAMID_UPPER_MEMO_LIMIT;
+}
+
+/** もう書いてある数をもう一度書くと消す。上の段が4個でいっぱいなら `null` を返す。 */
+function writeMemoNumber(
+  numbers: readonly number[],
+  row: number,
+  value: number,
+): number[] | null {
+  if (numbers.includes(value)) {
+    return numbers.filter((written) => written !== value);
+  }
+  return isMemoFull(numbers, row)
+    ? null
+    : [...numbers, value].sort((left, right) => left - right);
+}
+
+/** 書いたメモが黙って消えないよう、桁が足りなくても1つの数として残す。いっぱいのときの書きかけは、消す数を選ぶ途中なので捨てる。 */
+function finishMemoDraft(
+  { numbers, draft }: NumberPyramidMemo,
+  row: number,
+): NumberPyramidMemo {
+  return {
+    numbers:
+      draft === null
+        ? numbers
+        : (writeMemoNumber(numbers, row, draft) ?? numbers),
+    draft: null,
+  };
+}
+
+/** 書きかけの数をそこで終え、次の数字から新しい数を始められるようにする。 */
+export function finishNumberPyramidMemoDraft(
+  state: NumberPyramidState,
+  cellIndex: number,
+): NumberPyramidState {
+  const { row } = getNumberPyramidCellPosition(state.baseSize, cellIndex);
+  return replaceMemo(
+    state,
+    cellIndex,
+    finishMemoDraft(getNumberPyramidMemo(state, cellIndex), row),
+  );
+}
+
 /**
- * もう書いてある数をもう一度書くと消す。下の段は決まった位置に9個とも書け、上の段は狭いので個数を限る。
- * `continuesWriting` でなければ、書きかけを捨てて新しい数を始める。受けない数字には `null` を返す。
+ * 下の段は決まった位置に9個とも書け、上の段は狭いので個数を限る。
+ * `continuesWriting` でなければ、書きかけをそこで終えて新しい数を始める。受けない数字には `null` を返す。
  */
 export function writeNumberPyramidMemoDigit(
   state: NumberPyramidState,
@@ -127,46 +172,27 @@ export function writeNumberPyramidMemoDigit(
   continuesWriting: boolean,
 ): NumberPyramidState | null {
   const { row } = getNumberPyramidCellPosition(state.baseSize, cellIndex);
-  const { numbers, draft } = getNumberPyramidMemo(state, cellIndex);
-  const value = appendNumberPyramidDigit(
-    row,
-    continuesWriting ? draft : null,
-    digit,
-  );
+  const memo = getNumberPyramidMemo(state, cellIndex);
+  const { numbers, draft } = continuesWriting
+    ? memo
+    : finishMemoDraft(memo, row);
+  const value = appendNumberPyramidDigit(row, draft, digit);
   if (value === null) {
     return null;
   }
-  const full = row > 0 && numbers.length >= NUMBER_PYRAMID_UPPER_MEMO_LIMIT;
-
   if (isPartialNumberPyramidNumber(row, value)) {
     // いっぱいのときも、書いてある数を消すための書きかけは受ける。
     const canFinish =
-      !full ||
+      !isMemoFull(numbers, row) ||
       numbers.some((written) => String(written).startsWith(String(value)));
     return canFinish
       ? replaceMemo(state, cellIndex, { numbers, draft: value })
       : null;
   }
-  if (numbers.includes(value)) {
-    return replaceMemo(state, cellIndex, {
-      numbers: numbers.filter((written) => written !== value),
-      draft: null,
-    });
-  }
-  return full
+  const written = writeMemoNumber(numbers, row, value);
+  return written === null
     ? null
-    : replaceMemo(state, cellIndex, {
-        numbers: [...numbers, value].sort((left, right) => left - right),
-        draft: null,
-      });
-}
-
-export function discardNumberPyramidMemoDraft(
-  state: NumberPyramidState,
-  cellIndex: number,
-): NumberPyramidState {
-  const { numbers } = getNumberPyramidMemo(state, cellIndex);
-  return replaceMemo(state, cellIndex, { numbers, draft: null });
+    : replaceMemo(state, cellIndex, { numbers: written, draft: null });
 }
 
 /** 入れた数は1桁ずつ消す。数が無ければ、書きかけも含めてメモをまとめて消す。 */

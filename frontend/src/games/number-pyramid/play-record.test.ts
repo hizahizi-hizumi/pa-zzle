@@ -104,19 +104,17 @@ describe("isNumberPyramidPlayRecord", () => {
     ],
   ];
 
-  test.each([
-    "readingCount",
-    "triedCount",
-    "sumCount",
-    "keyPressCount",
-  ])("評価の計算に使う %s の欠けた記録を認めないこと", (fact) => {
-    const recognized = isNumberPyramidPlayRecord({
-      ...record,
-      payload: { ...record.payload, workload: { ...workload, [fact]: null } },
-    });
+  test.each(["readingCount", "triedCount", "sumCount", "keyPressCount"])(
+    "評価の計算に使う %s の欠けた記録を認めないこと",
+    (fact) => {
+      const recognized = isNumberPyramidPlayRecord({
+        ...record,
+        payload: { ...record.payload, workload: { ...workload, [fact]: null } },
+      });
 
-    expect(recognized).toBe(false);
-  });
+      expect(recognized).toBe(false);
+    },
+  );
 
   test.each(invalidRecords)(
     "不正な記録を認めないこと: %s",

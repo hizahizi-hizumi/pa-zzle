@@ -24,6 +24,7 @@ import {
   eraseNumberPyramidSessionCell,
   fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
+  finishNumberPyramidSessionWriting,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
@@ -227,6 +228,7 @@ export function useNumberPyramidPlay(
       current.progress === "playing"
         ? {
             ...current,
+            session: finishNumberPyramidSessionWriting(current.session),
             inputMode: current.inputMode === "memo" ? "value" : "memo",
           }
         : current,

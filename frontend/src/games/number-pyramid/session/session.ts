@@ -20,9 +20,9 @@ import {
 } from "@/games/number-pyramid/puzzle/rules";
 import {
   createNumberPyramidInitialState,
-  discardNumberPyramidMemoDraft,
   enterNumberPyramidDigit,
   eraseNumberPyramidCell,
+  finishNumberPyramidMemoDraft,
   getNumberPyramidMemo,
   isSameNumberPyramidState,
   type NumberPyramidState,
@@ -129,15 +129,14 @@ export function findNumberPyramidSessionViolations(
   );
 }
 
-/** 書きかけのメモは、移った後に残すと候補の数に見えるので、書く前に戻す。 */
-function discardSelectedMemoDraft(
+function finishSelectedMemoDraft(
   session: NumberPyramidSession,
 ): NumberPyramidSession {
   const { selectedCellIndex, history } = session;
   if (selectedCellIndex === null) {
     return session;
   }
-  const puzzleState = discardNumberPyramidMemoDraft(
+  const puzzleState = finishNumberPyramidMemoDraft(
     session.puzzleState,
     selectedCellIndex,
   );
@@ -156,19 +155,39 @@ function discardSelectedMemoDraft(
   };
 }
 
+/** 続けて書いている数をそこで終え、次の数字から新しい数を始める。 */
+export function finishNumberPyramidSessionWriting(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  const { editingCell } = session;
+  return editingCell !== null && isWritingNumberPyramidSession(session)
+    ? {
+        ...finishSelectedMemoDraft(session),
+        editingCell: {
+          ...editingCell,
+          writingMode: null,
+          continuesLastMove: false,
+        },
+      }
+    : session;
+}
+
+/** 選んでいるマスをもう一度押すと、次の数字を、書いている数の続きにしない。 */
 export function selectNumberPyramidSessionCell(
   session: NumberPyramidSession,
   cellIndex: number,
 ): NumberPyramidSession {
   if (
     session.status !== "playing" ||
-    !isNumberPyramidCellIndex(session.problem.clues.baseSize, cellIndex) ||
-    session.selectedCellIndex === cellIndex
+    !isNumberPyramidCellIndex(session.problem.clues.baseSize, cellIndex)
   ) {
     return session;
   }
+  if (session.selectedCellIndex === cellIndex) {
+    return finishNumberPyramidSessionWriting(session);
+  }
   return {
-    ...discardSelectedMemoDraft(session),
+    ...finishSelectedMemoDraft(session),
     selectedCellIndex: cellIndex,
     editingCell: null,
   };
@@ -181,7 +200,7 @@ export function deselectNumberPyramidSessionCell(
   return session.selectedCellIndex === null
     ? session
     : {
-        ...discardSelectedMemoDraft(session),
+        ...finishSelectedMemoDraft(session),
         selectedCellIndex: null,
         editingCell: null,
       };
@@ -269,6 +288,8 @@ function editCell(
   const lastMove = session.history.at(-1);
   const continues =
     lastMove !== undefined &&
+    // メモはまとめて消すので、書く前ではなく、消す直前の姿へ戻せるようにする。
+    (edit.entersNumber || inputMode === "value") &&
     session.editingCell?.continuesLastMove === true &&
     isWritingNumber(session, cellIndex, inputMode);
   const cancelled =

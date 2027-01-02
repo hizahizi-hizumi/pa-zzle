@@ -4,6 +4,7 @@ import {
   createNumberPyramidInitialState,
   enterNumberPyramidDigit,
   eraseNumberPyramidCell,
+  finishNumberPyramidMemoDraft,
   isSameNumberPyramidState,
   type NumberPyramidState,
   writeNumberPyramidMemoDigit,
@@ -127,10 +128,36 @@ describe("writeNumberPyramidMemoDigit", () => {
     },
   );
 
-  test("続けて書いていなければ、書きかけを捨てて新しい数を始めること", () => {
+  test("続けて書いていなければ、書きかけを1つの数として残し、新しい数を始めること", () => {
     const next = writeNumberPyramidMemoDigit(draftOnly, upperCell, 9, false);
 
-    expect(next?.memos[upperCell]).toEqual({ numbers: [9], draft: null });
+    expect(next?.memos[upperCell]).toEqual({ numbers: [1, 9], draft: null });
+  });
+});
+
+describe("finishNumberPyramidMemoDraft", () => {
+  const draftOnly = writeMemo(empty, upperCell, [1]);
+  const cases = [
+    ["桁が足りなくても、1つの数として残す", draftOnly, [1]],
+    [
+      "残してある書きかけと同じなら、もう書いてある数と同じく消す",
+      writeMemo(
+        finishNumberPyramidMemoDraft(draftOnly, upperCell),
+        upperCell,
+        [1],
+      ),
+      [],
+    ],
+    ["4個でいっぱいなら捨てる", fullMemoWithDraft, [9, 12, 14, 16]],
+  ] as const;
+
+  test.each(cases)("書きかけを終えると、%sこと", (_, state, expected) => {
+    const finished = finishNumberPyramidMemoDraft(state, upperCell);
+
+    expect(finished.memos[upperCell]).toEqual({
+      numbers: expected,
+      draft: null,
+    });
   });
 });
 

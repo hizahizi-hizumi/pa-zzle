@@ -11,6 +11,7 @@ import {
   eraseNumberPyramidSessionCell,
   fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
+  finishNumberPyramidSessionWriting,
   getNumberPyramidSessionBoard,
   inputNumberPyramidSessionDigit,
   isWritingNumberPyramidSession,
@@ -86,7 +87,10 @@ export function pressNumberPyramidExample(
   const { sessions, inputMode } = state;
   if (press.kind === "memo") {
     return {
-      state: { ...state, inputMode: inputMode === "memo" ? "value" : "memo" },
+      state: {
+        sessions: sessions.map(finishNumberPyramidSessionWriting),
+        inputMode: inputMode === "memo" ? "value" : "memo",
+      },
       operation: null,
     };
   }

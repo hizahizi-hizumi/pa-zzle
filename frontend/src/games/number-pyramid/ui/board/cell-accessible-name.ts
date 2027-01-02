@@ -1,4 +1,5 @@
 import type { NumberPyramidCellPosition } from "@/games/number-pyramid/puzzle/board";
+import { isPartialNumberPyramidNumber } from "@/games/number-pyramid/puzzle/number-entry";
 import {
   isEmptyNumberPyramidMemo,
   type NumberPyramidMemo,
@@ -27,7 +28,11 @@ export function getNumberPyramidCellAccessibleName({
   violating,
 }: NumberPyramidCellAccessibleNameInput): string {
   const written = [
-    ...memo.numbers,
+    ...memo.numbers.map((value) =>
+      isPartialNumberPyramidNumber(row, value)
+        ? `書きかけの${value}`
+        : String(value),
+    ),
     ...(memo.draft === null ? [] : [`書きかけの${memo.draft}`]),
   ];
   const contents =
