@@ -99,7 +99,7 @@ Options:
   --per-level <n>    レベルごとの問題数 (default: ${defaultPerLevel})
   --jobs <n>         並列ワーカー数 (default: 4)
   --max-trees <n>    組ごとの木の数の上限。達してもそろわなければ失敗で終える (default: 5000)
-  --cache-dir <d>    作った結果を組ごとに <d> へ追記し、あれば読んで続きから作る
+  --cache-dir <d>    作った結果を組ごとに <d> へ追記し、同じ版の生成器で作った分があれば読んで続きから作る
   --deadline <s>     この秒数を過ぎたら新しい木を始めず、作った分を残して終える（終わっていなければ終了コード 3）
   --verify           生成せず、同梱の問題集の全問を、種類の並びだけから確かめ直す。答えの数を読みとは別の方法で数え、
                      読み直してレベルと作業の量を比べ、採り方の決まりを全問の組から数え直し、分布・大きさ・選択時間を出す
@@ -411,7 +411,7 @@ function describeEntrySize([
   return describeSize(decodePipePuzzleBoard(encodedPipes));
 }
 
-/** 大きさの順を崩さずに、直前の問題と種類の数が近い問題を後へ送る。 */
+/** 大きさの順を崩さずに、前の `spacedProblemCount` 問のどれかと種類の数が近い問題を後へ送る。 */
 function spaceSimilarPipeCounts(
   entries: readonly PipePuzzleProblemPoolEntry[],
 ): PipePuzzleProblemPoolEntry[] {
@@ -581,7 +581,7 @@ async function generatePool(): Promise<void> {
     mkdirSync(cacheDirectory, { recursive: true });
   }
   function getCachePath(streamKey: string): string {
-    return `${cacheDirectory}/${streamKey}.jsonl`;
+    return `${cacheDirectory}/v${PIPE_PUZZLE_GENERATOR_VERSION}-${streamKey}.jsonl`;
   }
   const attemptsByStream = new Map(
     streams.map(({ key }) => [
@@ -1129,7 +1129,11 @@ function verifyArrangement(
 ): void {
   console.log("\n## 並び（E2）");
   printTable(
-    ["L", "同じ大きさの続きの最長", "直前の問題と種類の数が近い問題"],
+    [
+      "L",
+      "同じ大きさの続きの最長",
+      `前の${spacedProblemCount}問のどれかと種類の数が近い問題`,
+    ],
     [...problemsByLevel].map(([id, problems]) => {
       let longestRun = 0;
       let run = 0;
@@ -1148,7 +1152,9 @@ function verifyArrangement(
             .some((other) => hasSimilarPipeCounts(entry, other.entry))
         ) {
           crowdedCount += 1;
-          failures.push(`${label}: 直前の問題と種類の数が近い`);
+          failures.push(
+            `${label}: 前の${spacedProblemCount}問のどれかと種類の数が近い`,
+          );
         }
       });
       return [id, longestRun, crowdedCount];
