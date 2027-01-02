@@ -39,6 +39,8 @@ type BoardInputOptions = {
   ropes: RopeUntangleRopes;
   interactionDisabled: boolean;
   onPressHole: (hole: number) => void;
+  /** マウスのボタンを、穴の上で押し下げた。 */
+  onMouseDownHole: (hole: number) => void;
   /** どの穴からも離れた所を押した。 */
   onPressGround: () => void;
   onDropEnd: (fromHole: number, toHole: number | null) => void;
@@ -60,6 +62,7 @@ export function useBoardInput({
   ropes,
   interactionDisabled,
   onPressHole,
+  onMouseDownHole,
   onPressGround,
   onDropEnd,
 }: BoardInputOptions) {
@@ -97,8 +100,11 @@ export function useBoardInput({
       onPressGround();
       return;
     }
-    // マウスの選択やドラッグを始めない。
+    // マウスの選択やドラッグを始めない。フォーカスも移らなくなるので、自分で移してもらう。
     event.preventDefault();
+    if (event.pointerType === "mouse") {
+      onMouseDownHole(hole);
+    }
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const blocked = findRopeEndBlock(board, ropes, hole) !== null;
     heldRef.current = {

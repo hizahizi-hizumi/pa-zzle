@@ -52,7 +52,9 @@ export function RopeUntangleHoleButton({
       onFocus={() => onFocus(hole)}
       onClick={() => onPress(hole)}
       className={cn(
-        "pointer-events-none absolute aspect-square -translate-1/2 outline-none focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-solid focus-visible:outline-ring",
+        "pointer-events-none absolute aspect-square -translate-1/2 outline-none focus-visible:z-10",
+        // マウスで押した穴には、選んだ端や動かせる先の印に見えないよう、枠を出さない。
+        "not-in-data-focused-by-mouse:focus-visible:outline-3 not-in-data-focused-by-mouse:focus-visible:outline-solid not-in-data-focused-by-mouse:focus-visible:outline-ring",
         // 板を囲む赤い線の四隅に、フォーカスの枠を重ねない。
         !pinned && "rounded-full",
       )}

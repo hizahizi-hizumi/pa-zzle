@@ -74,6 +74,11 @@ export function RopeUntangleBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const holeButtonRefs = useRef(new Map<number, HTMLButtonElement>());
   const [focusableHole, setFocusableHole] = useState(0);
+  const [focusedByMouse, setFocusedByMouse] = useState(false);
+
+  function focusHole(hole: number): void {
+    holeButtonRefs.current.get(hole)?.focus({ preventScroll: true });
+  }
 
   function releaseSelection(): void {
     if (selectedHole !== null) {
@@ -86,6 +91,11 @@ export function RopeUntangleBoard({
     ropes,
     interactionDisabled,
     onPressHole,
+    // 押した穴から、キーで続けられるようにする。
+    onMouseDownHole: (hole) => {
+      setFocusedByMouse(true);
+      focusHole(hole);
+    },
     onPressGround: releaseSelection,
     onDropEnd,
   });
@@ -163,6 +173,7 @@ export function RopeUntangleBoard({
   }
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    setFocusedByMouse(false);
     if (interactionDisabled || hasModifierKey(event)) {
       return;
     }
@@ -182,7 +193,7 @@ export function RopeUntangleBoard({
     event.preventDefault();
     const nextHole = findNextHole(holeCount, focusableHole, direction);
     setFocusableHole(nextHole);
-    holeButtonRefs.current.get(nextHole)?.focus();
+    focusHole(nextHole);
   }
 
   return (
@@ -190,6 +201,7 @@ export function RopeUntangleBoard({
       ref={boardRef}
       role="group"
       aria-label={`${ROPE_UNTANGLE_DISPLAY_NAME}盤面`}
+      data-focused-by-mouse={focusedByMouse || undefined}
       className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
       {...handlers}
       onPointerDown={handlePointerDown}

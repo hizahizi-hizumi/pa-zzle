@@ -225,6 +225,27 @@ describe("RopeUntangleBoard", () => {
 
       expect(focusedName).toBe(getHole(1).getAttribute("aria-label"));
     });
+
+    test("マウスで押した穴へフォーカスを移し、次にキーを押すまで枠を出さないこと", () => {
+      fireEvent.keyDown(getHole(0), { key: "ArrowDown" });
+
+      fireEvent.pointerDown(getBoard(), {
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "mouse",
+        button: 0,
+        clientX: holePoints[4]!.x,
+        clientY: holePoints[4]!.y,
+      });
+      const focusedName = document.activeElement?.getAttribute("aria-label");
+      const markedByMouse = getBoard().hasAttribute("data-focused-by-mouse");
+      fireEvent.keyDown(getHole(4), { key: "ArrowDown" });
+      const markedByKey = getBoard().hasAttribute("data-focused-by-mouse");
+
+      expect(focusedName).toBe(getHole(4).getAttribute("aria-label"));
+      expect(markedByMouse).toBe(true);
+      expect(markedByKey).toBe(false);
+    });
   });
 
   describe("端を選んでいる場合", () => {
