@@ -179,6 +179,7 @@ export function playPipePuzzleByChasingWater(
   const turnCounts = faces.map(() => 0);
   /** 止めたパイプの向き。まだ止めていなければ 0。 */
   const placed = faces.map(() => 0);
+  // 難易度の調査で数えた条件とそろえ、水の出る所を、画面のしずくのマスではなく乱数で選ぶ。
   const source = Math.floor(random() * grid.cellCount);
   let totalTurnCount = 0;
 
