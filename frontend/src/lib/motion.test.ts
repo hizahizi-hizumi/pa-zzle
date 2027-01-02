@@ -5,9 +5,12 @@ import { fileURLToPath } from "node:url";
 import {
   MOTION_DURATION_MS,
   MOTION_EASING,
+  measureSvgUnitsPerScreenPx,
   playAnimations,
+  playRefusalNudge,
   playRejectionShake,
   prefersReducedMotion,
+  REFUSAL_NUDGE_MS,
   subscribePrefersReducedMotion,
   waitForAnimations,
 } from "@/lib/motion";
@@ -466,6 +469,130 @@ describe("playRejectionShake", () => {
         easing: "ease-out",
         delay: 180,
       });
+    });
+  });
+});
+
+describe("measureSvgUnitsPerScreenPx", () => {
+  describe("画面の 1px が図の座標で 0.02 になる図の図形の場合", () => {
+    let shape: Element;
+
+    beforeEach(() => {
+      const figure = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      figure.getScreenCTM = () => ({ a: 50, b: 0 }) as DOMMatrix;
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      figure.append(shape);
+    });
+
+    test("図の座標での長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(shape);
+
+      expect(units).toBe(0.02);
+    });
+  });
+
+  describe("描かれていない図の図形の場合", () => {
+    let shape: Element;
+
+    beforeEach(() => {
+      const figure = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "svg",
+      );
+      figure.getScreenCTM = () => null;
+      shape = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      figure.append(shape);
+    });
+
+    test("動かさない長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(shape);
+
+      expect(units).toBe(0);
+    });
+  });
+
+  describe("HTML の要素の場合", () => {
+    let element: HTMLElement;
+
+    beforeEach(() => {
+      element = document.createElement("span");
+      document.createElement("div").append(element);
+    });
+
+    test("画面の px のままの長さを返すこと", () => {
+      const units = measureSvgUnitsPerScreenPx(element);
+
+      expect(units).toBe(1);
+    });
+  });
+});
+
+describe("playRefusalNudge", () => {
+  const timing = { duration: REFUSAL_NUDGE_MS };
+  let element: HTMLElement;
+  let animate: ReturnType<typeof vi.fn>;
+
+  function readTranslates(): string[] {
+    const [keyframes] = animate.mock.calls[0] as [Keyframe[]];
+    return keyframes.map(({ translate }) => String(translate));
+  }
+
+  beforeEach(() => {
+    element = document.createElement("div");
+    animate = vi.fn();
+    element.animate = animate as unknown as HTMLElement["animate"];
+  });
+
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      stubReducedMotion(true);
+    });
+
+    test("寄せずに、止める動きが無いと返すこと", () => {
+      const animation = playRefusalNudge(element, { toward: { x: 1, y: 0 } });
+
+      expect(animate).not.toHaveBeenCalled();
+      expect(animation).toBeNull();
+    });
+  });
+
+  describe("動きを減らさない設定の場合", () => {
+    beforeEach(() => {
+      stubReducedMotion(false);
+    });
+
+    test("1回だけ寄せて元の所へ戻すこと", () => {
+      playRefusalNudge(element, { toward: { x: 1, y: 0 } });
+
+      expect(readTranslates()).toEqual(["0px 0px", "5px 0px", "0px 0px"]);
+      expect(animate).toHaveBeenCalledWith(expect.anything(), timing);
+    });
+
+    test("進もうとした向きへ寄せること", () => {
+      playRefusalNudge(element, { toward: { x: 0, y: -1 } });
+
+      expect(readTranslates()[1]).toBe("0px -5px");
+    });
+
+    test("画面の 1px に当たる図の長さで、寄せる幅を決めること", () => {
+      playRefusalNudge(element, {
+        toward: { x: 1, y: 0 },
+        unitsPerScreenPx: 0.5,
+      });
+
+      expect(readTranslates()[1]).toBe("2.5px 0px");
+    });
+
+    test("途中で止められるよう、動きを返すこと", () => {
+      const played = { cancel: vi.fn() };
+      animate.mockReturnValue(played);
+
+      const animation = playRefusalNudge(element, { toward: { x: 1, y: 0 } });
+
+      expect(animation).toBe(played);
     });
   });
 });
