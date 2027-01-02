@@ -6,8 +6,9 @@ import {
   within,
 } from "@testing-library/react";
 
+import { listRopeUntanglePoolEntries } from "@/games/rope-untangle/problem/problem-pool";
 import {
-  ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES,
+  calculateRopeUntangleSpeedScoreRule,
   ROPE_UNTANGLE_SCORE_MAXIMUMS,
 } from "@/games/rope-untangle/score";
 import { RopeUntangleHowToPlayDialog } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog";
@@ -34,12 +35,14 @@ describe("RopeUntangleHowToPlayDialog", () => {
     render(<RopeUntangleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、動かせる条件・完成・上のレベルに出るものの順に並べること", () => {
+  test("ルールを、動かせるロープ・上に乗ること・完成・色の変化・上のレベルに出るものの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "上にほかのロープが乗っているロープは動かせません。動かしたロープはいちばん上に乗ります。",
-      "どのロープも重ならなくなったら完成です。",
+      "上にほかのロープが乗っていないロープを動かせます。",
+      "ロープを動かすといちばん上に乗ります。",
+      "どのロープも重ならない形にすると完成です。",
+      "ほかのロープと重ならなくなったロープは色が変わります。",
       "レベル4と5の問題に出るもの",
     ]);
   });
@@ -60,7 +63,36 @@ describe("RopeUntangleHowToPlayDialog", () => {
       `速さ ${ROPE_UNTANGLE_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `最短より${ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES}手多いと半分になります。`,
+      "最短より1手多いと73点・2手多いと67点です。",
     );
+    expect(panel.textContent).toContain("10手多いと40点です。");
   });
+
+  test.each([
+    ["1", "レベル1の問題では"],
+    ["5", "レベル5の問題では"],
+  ] as const)(
+    "レベル%sの基準時間の幅を、問題集のとおりに言うこと",
+    (level, lead) => {
+      const seconds = listRopeUntanglePoolEntries(level).map(
+        ([, minimumMoveCount, lookaheadMoveCount, setAsideMoveCount]) =>
+          calculateRopeUntangleSpeedScoreRule({
+            minimumMoveCount,
+            lookaheadMoveCount,
+            setAsideMoveCount,
+          }).fullScoreMs / 1_000,
+      );
+
+      const text = openTab("採点").textContent;
+
+      const [shortest, longest] = [
+        Math.min(...seconds),
+        Math.max(...seconds),
+      ].map((value) => {
+        const minutes = Math.floor(value / 60);
+        return `${minutes > 0 ? `${minutes}分` : ""}${value % 60}秒`;
+      });
+      expect(text).toContain(`${lead}${shortest}から${longest}`);
+    },
+  );
 });

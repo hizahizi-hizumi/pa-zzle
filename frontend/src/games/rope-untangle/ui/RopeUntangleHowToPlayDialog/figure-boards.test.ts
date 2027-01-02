@@ -1,69 +1,119 @@
-import { interpretHolePress } from "@/games/rope-untangle/puzzle/hole-press";
-import { isRopeUntangleCleared } from "@/games/rope-untangle/puzzle/rules";
 import {
+  pressPlayHole,
+  type RopeUntangleBoardPlayState,
+} from "@/games/rope-untangle/play/board-play-state";
+import {
+  findRopeEndBlock,
+  isRopeUntangleCleared,
+  listUntangledRopeIds,
+} from "@/games/rope-untangle/puzzle/rules";
+import { createRopeUntangleSession } from "@/games/rope-untangle/session/session";
+import {
+  carryOperationExample,
   coverRuleExample,
   goalFigure,
   goalMoves,
-  moveOperationExample,
   moveRopeUntangleFigure,
   pinRuleExample,
+  pressOperationExample,
   type RopeUntangleHowToPlayExample,
   solvedRuleExample,
+  topRuleExample,
+  untangledRuleExample,
 } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 
-/** 手がかりの穴を順に押したときの、押すたびの受け取り方と、終わりの図。 */
-function followHints({ figure, hintHoles }: RopeUntangleHowToPlayExample) {
-  let current = figure;
-  let selectedHole: number | null = null;
-  const pressTypes: string[] = [];
-  for (const hole of hintHoles) {
-    const press = interpretHolePress(
-      current.board,
-      current.ropes,
-      selectedHole,
-      hole,
-    );
-    pressTypes.push(press.type === "blocked" ? press.block.reason : press.type);
-    if (press.type === "move-requested") {
-      current = moveRopeUntangleFigure(current, [press.fromHole, hole]);
-      selectedHole = null;
-    } else if (press.type === "selected") {
-      selectedHole = hole;
-    }
+function describePress({
+  notice,
+  selectedHole,
+}: RopeUntangleBoardPlayState): string {
+  if (notice === null) {
+    return selectedHole === null ? "none" : "selected";
   }
-  return { pressTypes, cleared: isRopeUntangleCleared(current.ropes) };
+  return notice.type === "blocked" ? notice.block.reason : notice.type;
 }
 
-test.each([
-  [
-    "上に乗っているロープをどける例",
-    coverRuleExample,
-    ["covered", "selected", "move-requested", "selected", "move-requested"],
-  ],
-  ["完成のルールの例", solvedRuleExample, ["selected", "move-requested"]],
-  [
-    "留めてある端の例",
-    pinRuleExample,
-    ["pinned", "selected", "move-requested"],
-  ],
-  ["動かし方の例", moveOperationExample, ["selected", "move-requested"]],
-] as const)(
-  "%sが、手がかりのとおりに押すと、教えることが順に起きてほどけること",
-  (_, example, expected) => {
-    const { pressTypes, cleared } = followHints(example);
+/** 手がかりの穴を順に押したときの、押すたびに起きることと、終わりの盤。 */
+function followHint({
+  figure: { board, ropes },
+  hint,
+}: RopeUntangleHowToPlayExample) {
+  const start: RopeUntangleBoardPlayState = {
+    session: createRopeUntangleSession({ board, initialRopes: ropes }, 0),
+    progress: "playing",
+    selectedHole: null,
+    notice: null,
+  };
+  const holes = hint.gesture === "press" ? hint.holes : hint.move;
+  const plays: RopeUntangleBoardPlayState[] = [];
+  for (const [id, hole] of holes.entries()) {
+    plays.push(pressPlayHole(plays.at(-1) ?? start, hole, 0, id));
+  }
+  const endRopes = plays.at(-1)!.session.puzzleState;
+  return {
+    events: plays.map(describePress),
+    cleared: isRopeUntangleCleared(endRopes),
+    untangledCounts: [ropes, endRopes].map(
+      (shown) => listUntangledRopeIds(shown).length,
+    ),
+    /** 左右に渡したロープの端を、始めと終わりに動かせるか。 */
+    movable: [ropes, endRopes].map(
+      (shown) => findRopeEndBlock(board, shown, 7) === null,
+    ),
+  };
+}
 
-    expect(pressTypes).toEqual(expected);
-    expect(cleared).toBe(true);
+const oneMove = ["selected", "moved"];
+
+test.each([
+  ["上のロープをどける例", coverRuleExample, ["covered", ...oneMove], [0, 1]],
+  ["上に乗る例", topRuleExample, oneMove, [1, 0]],
+  ["完成の例", solvedRuleExample, oneMove, [1, 3]],
+  ["色が変わる例", untangledRuleExample, [...oneMove, ...oneMove], [0, 1]],
+  ["留めてある端の例", pinRuleExample, ["pinned", ...oneMove], [0, 1]],
+  ["運ぶ操作の例", carryOperationExample, oneMove, [0, 1]],
+  ["押して動かす操作の例", pressOperationExample, oneMove, [0, 1]],
+] as const)(
+  "%sが、手がかりのとおりに操作すると、教えることが順に起きること",
+  (_, example, expectedEvents, expectedCounts) => {
+    const { events, untangledCounts } = followHint(example);
+
+    expect(events).toEqual(expectedEvents);
+    expect(untangledCounts).toEqual(expectedCounts);
   },
 );
 
+test("手がかりのとおりに操作して完成するのは、完成の例だけであること", () => {
+  const cleared = [
+    coverRuleExample,
+    topRuleExample,
+    solvedRuleExample,
+    untangledRuleExample,
+    pinRuleExample,
+    carryOperationExample,
+    pressOperationExample,
+  ].filter((example) => followHint(example).cleared);
+
+  expect(cleared).toEqual([solvedRuleExample]);
+});
+
+test("左右に渡したロープが、上のロープをどけると動かせるようになり、上に乗られると動かせなくなること", () => {
+  const [uncovered, covered] = [coverRuleExample, topRuleExample].map(
+    (example) => followHint(example).movable,
+  );
+
+  expect(uncovered).toEqual([false, true]);
+  expect(covered).toEqual([true, false]);
+});
+
 test("ゴールの図が、重なりのある盤から始まり、最後の手で初めて全部ほどけること", () => {
-  let figure = goalFigure;
-  const clearedStates = [isRopeUntangleCleared(figure.ropes)];
+  const figures = [goalFigure];
   for (const move of goalMoves) {
-    figure = moveRopeUntangleFigure(figure, move);
-    clearedStates.push(isRopeUntangleCleared(figure.ropes));
+    figures.push(moveRopeUntangleFigure(figures.at(-1)!, move));
   }
+
+  const clearedStates = figures.map(({ ropes }) =>
+    isRopeUntangleCleared(ropes),
+  );
 
   expect(clearedStates).toEqual([...goalMoves.map(() => false), true]);
 });
