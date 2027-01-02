@@ -7,10 +7,13 @@ import {
   within,
 } from "@testing-library/react";
 
+import { assessTangramDifficulty } from "@/games/tangram/difficulty";
 import { TANGRAM_DISPLAY_NAME } from "@/games/tangram/display-name";
+import { analyzeTangramDifficulty } from "@/games/tangram/problem/difficulty-analysis";
 import {
   _private as _tutorialLogic,
   tangramTutorial,
+  tangramTutorialBoard,
 } from "@/games/tangram/tutorial/tutorial";
 import { _private, TangramTutorial } from "@/games/tangram/ui/TangramTutorial";
 import {
@@ -27,7 +30,7 @@ const turnStep = finishTutorialIntro(startTutorial(tangramTutorial));
 const almostTurned = {
   ...turnStep,
   boardState: {
-    obstacle: null,
+    rejected: null,
     puzzleState: start.with(mediumIndex, {
       turn: 0,
       flipped: false,
@@ -35,11 +38,19 @@ const almostTurned = {
     }),
   },
 };
+const chooseStep = {
+  ...turnStep,
+  stepIndex: tangramTutorial.steps.findIndex(({ kind }) => kind === "choose"),
+  boardState: {
+    rejected: null,
+    puzzleState: start.with(mediumIndex, solution[mediumIndex]!),
+  },
+};
 const freePlay = {
   ...turnStep,
   stepIndex: tangramTutorial.steps.length,
   boardState: {
-    obstacle: null,
+    rejected: null,
     puzzleState: solution.with(parallelogramIndex, {
       ...solution[parallelogramIndex]!,
       position: null,
@@ -68,6 +79,14 @@ beforeEach(() => {
 });
 
 afterEach(cleanup);
+
+test("チュートリアルの影は、どのレベルの問題にも分類されないこと", () => {
+  const { status } = assessTangramDifficulty(
+    analyzeTangramDifficulty(tangramTutorialBoard.outline),
+  );
+
+  expect(status).not.toBe("classified");
+});
 
 describe("TangramTutorial", () => {
   describe("開いた場合", () => {
@@ -122,6 +141,26 @@ describe("TangramTutorial", () => {
       );
 
       expect(message).toBeTruthy();
+    });
+  });
+
+  describe("とがった角に入るピースを選ぶ手順の場合", () => {
+    beforeEach(() => {
+      render(
+        <TangramTutorial open initialProgress={chooseStep} onClose={onClose} />,
+      );
+    });
+
+    test("角だけに印を付け、選ばせるピースと置く形は示さないこと", () => {
+      const cues = ["corner", "target"].map(
+        (name) => getScreen().querySelectorAll(`[data-${name}-cue]`).length,
+      );
+      const hands = getScreen().querySelectorAll(
+        "[data-tutorial-cue='pointer']",
+      );
+
+      expect(cues).toEqual([1, 0]);
+      expect(hands).toHaveLength(0);
     });
   });
 

@@ -22,7 +22,6 @@ import type { TangramAction } from "@/games/tangram/puzzle/transitions";
 import {
   findTangramTutorialHint,
   getTangramTutorialProgressRatio,
-  getTangramTutorialTarget,
   guideTangramTutorialStep,
   TANGRAM_TUTORIAL_PROGRESS_STEP_COUNT,
   type TangramTutorialBoardState,
@@ -35,6 +34,7 @@ import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
 import { solvedViewByProgress } from "@/games/tangram/ui/board/clear/solved-view";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramHowToPlayDialog } from "@/games/tangram/ui/TangramHowToPlayDialog";
+import { CornerCue } from "@/games/tangram/ui/TangramTutorial/CornerCue";
 import { OperationCue } from "@/games/tangram/ui/TangramTutorial/OperationCue";
 import { TargetCue } from "@/games/tangram/ui/TangramTutorial/TargetCue";
 import { tangramGameIdentity } from "@/games/tangram/ui/tangram-game-identity";
@@ -50,6 +50,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type TangramTutorialProgress = TutorialProgress<
   TangramTutorialRuleId,
@@ -79,8 +80,6 @@ const progressByPhase = {
   solved: "clearing",
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
-
-const noHandPieces: readonly number[] = [];
 
 const { puzzleState: goalState } = tangramTutorial.goal();
 
@@ -227,7 +226,13 @@ export function TangramTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="h-[min(100cqh,36rem)] w-[min(100cqw,28rem)] py-2">
+      <div
+        className={cn(
+          "h-[min(100cqh,36rem)] w-[min(100cqw,28rem)] py-4",
+          // 縦に持ったスマホでは、盤面の場所が正方形に近くなる。プレイ画面と同じく、手元が影の下に並ぶ幅にする。
+          "[@container(max-aspect-ratio:13/10)]:max-w-[calc(107cqh-2.25rem)]",
+        )}
+      >
         <TutorialCrossFadeIntroScene
           scene={scene}
           playing={introPlaying}
@@ -242,25 +247,29 @@ export function TangramTutorial({
               operation={showsGoal ? null : operation}
               interactionDisabled={!playing}
               solvedView={solvedViewByProgress[progressByPhase[progress.phase]]}
-              // 解き終えた後は盤面の場所が低くなるので、空の手元を外して影を大きく見せる。
-              handPieces={
-                progress.phase === "completed" ? noHandPieces : undefined
-              }
+              handHidden={progress.phase === "completed"}
               renderOverlay={(layout) =>
                 showsGoal || guide === null ? null : (
                   <>
-                    {guide.showsTarget && (
+                    {guide.target !== null && (
                       <TargetCue
                         layout={layout}
-                        target={getTangramTutorialTarget(guide.pieceIndex)}
+                        target={guide.target}
                         recallId={recallId}
                       />
                     )}
-                    {!holding && (
+                    {guide.corner !== null && (
+                      <CornerCue
+                        layout={layout}
+                        corner={guide.corner}
+                        recallId={recallId}
+                      />
+                    )}
+                    {guide.operation !== null && !holding && (
                       <OperationCue
                         layout={layout}
                         puzzleState={progress.boardState.puzzleState}
-                        guide={guide}
+                        operation={guide.operation}
                         recallId={recallId}
                       />
                     )}

@@ -1,8 +1,14 @@
 import { FlipVertical2 } from "lucide-react";
-import { type ReactNode, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { PlayRoundButton } from "@/components/PlayRoundButton";
-import { useBoardArea } from "@/components/play-board-area";
+import { type BoardArea, useBoardArea } from "@/components/play-board-area";
 import { TANGRAM_DISPLAY_NAME } from "@/games/tangram/display-name";
 import type { TangramOperation } from "@/games/tangram/play/operation";
 import {
@@ -44,6 +50,8 @@ type TangramBoardProps = {
   solvedView?: TangramSolvedView | null;
   /** 手元に置き場所を作るピース。渡さなければ7枚とも作る。影の上にも手元にも無いピースは見せない。 */
   handPieces?: readonly number[];
+  /** 解き終えて手元が要らなくなった後に、手元を外し、影を大きさを変えずに場所の真ん中へ寄せる。 */
+  handHidden?: boolean;
   /** ピースの上に重ねて描く物。 */
   renderOverlay?: (layout: BoardLayout) => ReactNode;
   /** 送る画面の中に並べて使う。指の送りはピースの上でだけ止め、キーは盤面にフォーカスがあるときだけ受ける。 */
@@ -56,6 +64,23 @@ type TangramBoardProps = {
   onDropPiece: (pieceIndex: number, center: DecimalPoint) => void;
 };
 
+function removeHand(layout: BoardLayout): BoardLayout {
+  return { ...layout, traySlots: {}, flipButton: null };
+}
+
+/** 影を `area` の真ん中へ寄せる。場所が影より狭いときだけ縮める。 */
+function getCenteringStyle(
+  { silhouette: { x, y, width, height } }: BoardLayout,
+  area: BoardArea,
+): CSSProperties {
+  const center = { x: x + width / 2, y: y + height / 2 };
+  const scale = Math.min(1, area.width / width, area.height / height);
+  return {
+    transformOrigin: `${center.x}px ${center.y}px`,
+    transform: `translate(${area.width / 2 - center.x}px, ${area.height / 2 - center.y}px) scale(${scale})`,
+  };
+}
+
 function getPositionKey(position: TangramPoint | null): string {
   return position === null ? "" : JSON.stringify(position);
 }
@@ -67,6 +92,7 @@ export function TangramBoard({
   interactionDisabled,
   solvedView = null,
   handPieces,
+  handHidden = false,
   renderOverlay,
   embedded = false,
   onHoldingChange,
@@ -79,10 +105,15 @@ export function TangramBoard({
   // 開き直したプレイが読み戻した知らせには、もう一度反応を返さない。
   const [restoredOperationId] = useState(operation?.id ?? null);
   const area = useBoardArea(areaRef);
-  const layout = useMemo(
+  const fittedLayout = useMemo(
     () => createBoardLayout(outline, area, handPieces),
     [outline, area, handPieces],
   );
+  const [playedLayout, setPlayedLayout] = useState(fittedLayout);
+  if (!handHidden && playedLayout !== fittedLayout) {
+    setPlayedLayout(fittedLayout);
+  }
+  const layout = handHidden ? removeHand(playedLayout) : fittedLayout;
 
   function findLanding(pieceIndex: number, center: DecimalPoint) {
     return findTangramLanding(board, puzzleState, pieceIndex, center);
@@ -150,92 +181,101 @@ export function TangramBoard({
       )}
       {...pointerHandlers}
     >
-      <TangramSilhouette outline={outline} layout={layout} />
-      {puzzleState.map(({ position }, pieceIndex) => (
-        <TangramTrace
-          // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
-          key={pieceIndex}
-          layout={layout}
-          pieceIndex={pieceIndex}
-          shape={getTangramPieceShape(puzzleState, pieceIndex)}
-          shown={position !== null || carried?.pieceIndex === pieceIndex}
-          rejected={
-            newOperation?.type === "rejected" &&
-            newOperation.pieceIndex === pieceIndex
-          }
-        />
-      ))}
-      {carried !== null && carried.landing !== null && (
-        <TangramLandingPreview
-          layout={layout}
-          shape={getTangramPieceShape(puzzleState, carried.pieceIndex)}
-          landing={carried.landing}
-        />
-      )}
-      {layout.flipButton !== null && (
-        <span
-          className="absolute -translate-1/2"
-          style={{ left: layout.flipButton.x, top: layout.flipButton.y }}
-        >
-          <PlayRoundButton
-            icon={FlipVertical2}
-            accessibleName="平行四辺形を裏返す"
-            // 影の上のピースは横のボタンから離れていて、何が裏返るか分からないので、手元にある間だけ押せるようにする。
-            disabled={
-              interactionDisabled ||
-              puzzleState[flippablePieceIndex]!.position !== null
+      <div
+        className={cn(
+          "absolute inset-0",
+          handHidden &&
+            "transition-transform duration-(--duration-slow) ease-standard motion-reduce:transition-none",
+        )}
+        style={handHidden ? getCenteringStyle(layout, area) : undefined}
+      >
+        <TangramSilhouette outline={outline} layout={layout} />
+        {puzzleState.map(({ position }, pieceIndex) => (
+          <TangramTrace
+            // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
+            key={pieceIndex}
+            layout={layout}
+            pieceIndex={pieceIndex}
+            shape={getTangramPieceShape(puzzleState, pieceIndex)}
+            shown={position !== null || carried?.pieceIndex === pieceIndex}
+            rejected={
+              newOperation?.type === "rejected" &&
+              newOperation.pieceIndex === pieceIndex
             }
-            onClick={() => onFlipPiece(flippablePieceIndex)}
           />
-        </span>
-      )}
-      {puzzleState.map(({ position }, pieceIndex) => {
-        const isCarried = carried?.pieceIndex === pieceIndex;
-        const center = isCarried
-          ? carried.center
-          : getPieceCenter(layout, puzzleState, pieceIndex);
-        return (
-          center !== null && (
-            <TangramPieceButton
-              // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
-              key={pieceIndex}
-              pieceIndex={pieceIndex}
-              layout={layout}
-              shape={getTangramPieceShape(puzzleState, pieceIndex)}
-              center={center}
-              positionKey={getPositionKey(position)}
-              slot={
-                position === null && !isCarried
-                  ? (layout.traySlots[pieceIndex] ?? null)
-                  : null
+        ))}
+        {carried !== null && carried.landing !== null && (
+          <TangramLandingPreview
+            layout={layout}
+            shape={getTangramPieceShape(puzzleState, carried.pieceIndex)}
+            landing={carried.landing}
+          />
+        )}
+        {layout.flipButton !== null && (
+          <span
+            className="absolute -translate-1/2"
+            style={{ left: layout.flipButton.x, top: layout.flipButton.y }}
+          >
+            <PlayRoundButton
+              icon={FlipVertical2}
+              accessibleName="平行四辺形を裏返す"
+              // 影の上のピースは横のボタンから離れていて、何が裏返るか分からないので、手元にある間だけ押せるようにする。
+              disabled={
+                interactionDisabled ||
+                puzzleState[flippablePieceIndex]!.position !== null
               }
-              carried={isCarried}
-              pressed={pressedPieceIndex === pieceIndex}
-              lightOrder={lightOrders?.[pieceIndex] ?? null}
-              operation={newOperation}
-              disabled={interactionDisabled}
-              onPress={onTapPiece}
+              onClick={() => onFlipPiece(flippablePieceIndex)}
             />
-          )
-        );
-      })}
-      <TangramSeams
-        outline={outline}
-        puzzleState={puzzleState}
-        layout={layout}
-        carriedPieceIndex={carried?.pieceIndex ?? null}
-        solvedView={solvedView}
-      />
-      {newOperation?.type === "rejected" && (
-        <TangramRejectionCue
-          key={newOperation.id}
-          board={board}
+          </span>
+        )}
+        {puzzleState.map(({ position }, pieceIndex) => {
+          const isCarried = carried?.pieceIndex === pieceIndex;
+          const center = isCarried
+            ? carried.center
+            : getPieceCenter(layout, puzzleState, pieceIndex);
+          return (
+            center !== null && (
+              <TangramPieceButton
+                // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
+                key={pieceIndex}
+                pieceIndex={pieceIndex}
+                layout={layout}
+                shape={getTangramPieceShape(puzzleState, pieceIndex)}
+                center={center}
+                positionKey={getPositionKey(position)}
+                slot={
+                  position === null && !isCarried
+                    ? (layout.traySlots[pieceIndex] ?? null)
+                    : null
+                }
+                carried={isCarried}
+                pressed={pressedPieceIndex === pieceIndex}
+                lightOrder={lightOrders?.[pieceIndex] ?? null}
+                operation={newOperation}
+                disabled={interactionDisabled}
+                onPress={onTapPiece}
+              />
+            )
+          );
+        })}
+        <TangramSeams
+          outline={outline}
           puzzleState={puzzleState}
           layout={layout}
-          rejection={newOperation}
+          carriedPieceIndex={carried?.pieceIndex ?? null}
+          solvedView={solvedView}
         />
-      )}
-      {renderOverlay?.(layout)}
+        {newOperation?.type === "rejected" && (
+          <TangramRejectionCue
+            key={newOperation.id}
+            board={board}
+            puzzleState={puzzleState}
+            layout={layout}
+            rejection={newOperation}
+          />
+        )}
+        {renderOverlay?.(layout)}
+      </div>
     </div>
   );
 }

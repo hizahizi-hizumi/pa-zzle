@@ -69,6 +69,22 @@ function renderBoard(
   );
 }
 
+function renderSolvedBoard(handHidden: boolean) {
+  return (
+    <TangramBoard
+      board={board}
+      puzzleState={solution}
+      interactionDisabled
+      handHidden={handHidden}
+      {...callbacks}
+    />
+  );
+}
+
+function readSilhouettePath(): string | null | undefined {
+  return getBoard().querySelector("clipPath path")?.getAttribute("d");
+}
+
 function getBoard(): HTMLElement {
   return screen.getByRole("group", { name: "タングラム盤面" });
 }
@@ -254,6 +270,21 @@ describe("TangramBoard", () => {
         ?.getAttribute("d");
 
       expect(path?.match(/[LZ]/g)).toHaveLength(lineCount);
+    });
+  });
+
+  describe("解き終えて手元を外した場合", () => {
+    test("手元の跡と裏返すボタンを消し、影の大きさを変えないこと", () => {
+      const { rerender } = render(renderSolvedBoard(false));
+      const before = readSilhouettePath();
+
+      rerender(renderSolvedBoard(true));
+
+      expect(readSilhouettePath()).toBe(before);
+      expect(getBoard().querySelectorAll("[data-trace]")).toHaveLength(0);
+      expect(
+        screen.queryByRole("button", { name: "平行四辺形を裏返す" }),
+      ).toBeNull();
     });
   });
 

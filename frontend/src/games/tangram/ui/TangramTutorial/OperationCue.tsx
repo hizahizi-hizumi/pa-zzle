@@ -14,7 +14,7 @@ import {
 type OperationCueProps = {
   layout: BoardLayout;
   puzzleState: TangramState;
-  guide: Pick<TangramTutorialGuide, "pieceIndex" | "gesture">;
+  operation: NonNullable<TangramTutorialGuide["operation"]>;
   recallId: number | null;
 };
 
@@ -25,7 +25,7 @@ const FINGERTIP_INSET_PX = 10;
 function getCuedRect(
   layout: BoardLayout,
   state: TangramState,
-  { pieceIndex, gesture }: OperationCueProps["guide"],
+  { pieceIndex, gesture }: OperationCueProps["operation"],
 ): BoardRect | null {
   if (gesture === "flip") {
     const { flipButton } = layout;
@@ -61,10 +61,10 @@ function getCuedRect(
 export function OperationCue({
   layout,
   puzzleState,
-  guide,
+  operation,
   recallId,
 }: OperationCueProps) {
-  const rect = getCuedRect(layout, puzzleState, guide);
+  const rect = getCuedRect(layout, puzzleState, operation);
   if (rect === null) {
     return null;
   }
@@ -81,9 +81,9 @@ export function OperationCue({
     >
       <TutorialCue
         kind="pointer"
-        placement={guide.gesture === "carry" ? "center" : "below"}
+        placement={operation.gesture === "carry" ? "center" : "below"}
         outlined={false}
-        swipe={guide.gesture === "carry" ? "up" : undefined}
+        swipe={operation.gesture === "carry" ? "up" : undefined}
         recallId={recallId}
         ground="light"
       />
