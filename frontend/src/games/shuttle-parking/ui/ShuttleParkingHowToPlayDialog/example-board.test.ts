@@ -51,7 +51,7 @@ describe("judgeShuttleParkingExample", () => {
 });
 
 describe("tapShuttleParkingExampleCar", () => {
-  test("前を塞がれた車を押すと、盤面を変えずに揺らす知らせだけを返すこと", () => {
+  test("前を塞がれた車を押すと、盤面を変えずに寄せる知らせだけを返すこと", () => {
     const { state } = createShuttleParkingExampleBoard(exitRuleExamples[1]);
 
     const tapped = tapHint(exitRuleExamples[1]);
@@ -63,7 +63,7 @@ describe("tapShuttleParkingExampleCar", () => {
     });
   });
 
-  test("最後の待機枠を乗れない車で埋め、すぐ手詰まりになる車を押すと、盤面を変えずに揺らす知らせだけを返すこと", () => {
+  test("最後の待機枠を乗れない車で埋め、すぐ手詰まりになる車を押すと、盤面を変えずに寄せる知らせだけを返すこと", () => {
     const { state } = createShuttleParkingExampleBoard(baysRuleExamples[0]);
 
     const tapped = tapHint(baysRuleExamples[0]);
@@ -130,11 +130,5 @@ describe("tapShuttleParkingExampleCar", () => {
       boardedCount: 7,
       departedCount: 3,
     });
-  });
-
-  test("横の車は開いた右の辺から出ること", () => {
-    const tapped = tapHint(boardRuleExample);
-
-    expect(tapped.operation).toMatchObject({ type: "exited", side: "right" });
   });
 });

@@ -1,14 +1,23 @@
-@keyframes shuttle-parking-dead-end-notice {
-  0%,
-  80% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
+@keyframes shuttle-parking-hide {
+  to {
     visibility: hidden;
   }
 }
+@keyframes shuttle-parking-arrived {
+  from {
+    stroke: var(--play-line-color);
+  }
+}
+
+/* 出した車のいた所の跡と、その車が入った枠を、同じ間だけ示す。 */
+.shuttle-parking-vacated {
+  animation: shuttle-parking-hide step-end forwards;
+}
+.shuttle-parking-arrived {
+  animation: shuttle-parking-arrived step-end;
+}
 
 .shuttle-parking-dead-end-notice {
-  animation: shuttle-parking-dead-end-notice 1600ms linear forwards;
+  --dead-end-notice-shown: 1400ms;
+  animation: shuttle-parking-hide var(--dead-end-notice-shown) step-end forwards;
 }

@@ -8,7 +8,7 @@ import { QUEUE_HEIGHT_RATIO } from "@/games/shuttle-parking/ui/board/queue-layou
 import { ShuttleParkingBays } from "@/games/shuttle-parking/ui/board/ShuttleParkingBays";
 import { ShuttleParkingLot } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
 import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttleParkingQueue";
-import { ShuttleParkingTraffic } from "@/games/shuttle-parking/ui/board/ShuttleParkingTraffic";
+import { useShuttleParkingArrival } from "@/games/shuttle-parking/ui/board/use-arrival";
 import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 import { useShuttleParkingExitPlayback } from "@/games/shuttle-parking/ui/board/use-exit-playback";
 import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
@@ -80,19 +80,20 @@ export function ShuttleParkingScene({
   onClearAnimationComplete = ignoreClearAnimationComplete,
   layout = "fill",
 }: ShuttleParkingSceneProps) {
-  const lotRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<HTMLDivElement>(null);
   // 知らせは保存されるので、開き直したときに、前の知らせをもう一度出さない。
   const openedOperationIdRef = useRef(operation?.id ?? null);
-  // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを動きの時刻どおりに進める。
-  const { frame, departure, motions } =
-    useShuttleParkingExitPlayback(operation);
-  const boardingMotion = motions.find(
-    ({ motion }) => motion.type === "boarding",
-  )?.motion;
+  // すぐ次の車を押せるよう駐車場は今の状態で描き、列と待機枠だけを時刻どおりに替える。
+  const playbackFrame = useShuttleParkingExitPlayback(
+    operation,
+    problem.bayCount,
+  );
+  const arrival = useShuttleParkingArrival(operation);
+  const frame = cleared ? null : playbackFrame;
+  const showsClearChange = clearing && frame === null;
   useShuttleParkingClearAnimation(
-    lotRef,
-    clearing,
-    frame === null,
+    sceneRef,
+    showsClearChange,
     onClearAnimationComplete,
   );
 
@@ -100,14 +101,15 @@ export function ShuttleParkingScene({
   const notice = layout === "fill" && frame === null ? lotNotice : null;
 
   const lot = (
-    <div ref={lotRef} className="relative z-1">
+    <div className="relative z-1">
       <ShuttleParkingLot
         lot={problem.lot}
         passengers={problem.passengers}
         parkedCarIds={state.parkedCarIds}
         operation={operation}
+        // 動きを減らす設定では、最後の車を出すとすぐ人を並べるので、跡を重ねない。
+        arrival={showsClearChange || cleared ? null : arrival}
         interactionDisabled={interactionDisabled}
-        cleared={cleared}
         renderCarOverlay={renderCarOverlay}
         onExitCar={onExitCar}
       />
@@ -118,8 +120,8 @@ export function ShuttleParkingScene({
     <ShuttleParkingBays
       cars={problem.lot.cars}
       bayCount={problem.bayCount}
-      waitingCars={frame?.waitingCars ?? state.waitingCars}
-      departure={departure}
+      waitingCars={(frame ?? state).waitingCars}
+      arrival={arrival}
       deadEndNotice={
         operation?.type === "blocked" &&
         operation.reason === "dead-end" &&
@@ -133,10 +135,11 @@ export function ShuttleParkingScene({
 
   const scene = (
     <div
-      data-scene=""
+      ref={sceneRef}
+      data-cleared={showsClearChange || cleared || undefined}
       {...(layout === "figure" && playScene)}
       className={cn(
-        "relative isolate flex flex-col",
+        "group/clear relative isolate flex flex-col",
         layout === "fill"
           ? // 乗客の列・待機枠・駐車場の間を、高さが余るほど同じだけ広げる。
             "h-full justify-center gap-[clamp(0.625rem,(100cqh-var(--scene-content-height))/3,1.5rem)]"
@@ -154,11 +157,7 @@ export function ShuttleParkingScene({
     >
       <ShuttleParkingQueue
         passengers={problem.passengers}
-        boardedCount={
-          boardingMotion?.type === "boarding"
-            ? boardingMotion.passengerIndex + 1
-            : (frame?.boardedCount ?? state.boardedCount)
-        }
+        boardedCount={(frame ?? state).boardedCount}
         layout={layout}
       />
       {layout === "tutorial" ? (
@@ -186,14 +185,6 @@ export function ShuttleParkingScene({
           </div>
         </>
       )}
-      {motions.map(({ key, ...playing }) => (
-        <ShuttleParkingTraffic
-          key={key}
-          lot={problem.lot}
-          passengers={problem.passengers}
-          {...playing}
-        />
-      ))}
     </div>
   );
 

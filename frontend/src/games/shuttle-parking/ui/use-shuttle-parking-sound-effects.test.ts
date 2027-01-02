@@ -1,10 +1,9 @@
 import { renderHook } from "@testing-library/react";
 import type { GameProgress } from "@/games/play";
-import { SHUTTLE_PARKING_CATCH_UP_MS } from "@/games/shuttle-parking/play/exit-schedule";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   createShuttleParkingExitTimeline,
-  SHUTTLE_PARKING_BOARD_MS,
-  SHUTTLE_PARKING_EXIT_MS,
+  SHUTTLE_PARKING_BOARD_DELAY_MS,
 } from "@/games/shuttle-parking/play/exit-timeline";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import { useShuttleParkingSoundEffects } from "@/games/shuttle-parking/ui/use-shuttle-parking-sound-effects";
@@ -39,7 +38,7 @@ function listDelays(): number[] {
     .mock.calls.map(([, options]) => options?.delayMs ?? 0);
 }
 
-// 青の車2を出すと、待っていた赤の車0と青の車2に2人ずつ乗り、2台とも出発する。
+// 青の車2を出すと、待っていた赤の車0と青の車2に1人ずつ乗って赤の車0が出発し、青の車2にもう1人乗って出発する。
 const timeline = createShuttleParkingExitTimeline(
   {
     parkedCarIds: [1, 2],
@@ -57,7 +56,7 @@ const timeline = createShuttleParkingExitTimeline(
 );
 
 function createExit(id: number, startedAt: number): ShuttleParkingOperation {
-  return { id, type: "exited", carId: 2, side: "top", timeline, startedAt };
+  return { id, type: "exited", carId: 2, timeline, startedAt };
 }
 
 /** 本番と同じく、操作の知らせは描いた後から届く。最初の描画で持っている知らせは鳴らさない。 */
@@ -88,9 +87,7 @@ describe("useShuttleParkingSoundEffects", () => {
 
     test("押したときに出る音を鳴らし、乗車と出発は動きの時刻ごとに1つずつ鳴らすこと", () => {
       const atExit = listPlayed();
-      vi.advanceTimersByTime(
-        SHUTTLE_PARKING_EXIT_MS + SHUTTLE_PARKING_BOARD_MS,
-      );
+      vi.advanceTimersByTime(SHUTTLE_PARKING_BOARD_DELAY_MS);
       const afterFirstBoarding = listPlayed();
       vi.advanceTimersByTime(5_000);
 
@@ -99,9 +96,8 @@ describe("useShuttleParkingSoundEffects", () => {
       expect(listPlayed()).toEqual([
         "exited",
         "boarded-1",
-        "boarded-2",
         "departed",
-        "boarded-3",
+        "boarded-2",
         "departed",
       ]);
     });
@@ -111,9 +107,7 @@ describe("useShuttleParkingSoundEffects", () => {
     test("前の出庫は動き続けるので、残りの音も鳴らすこと", () => {
       vi.useFakeTimers({ now: 1_000 });
       const { rerender } = renderSounds(createExit(1, 1_000));
-      vi.advanceTimersByTime(
-        SHUTTLE_PARKING_EXIT_MS + SHUTTLE_PARKING_BOARD_MS,
-      );
+      vi.advanceTimersByTime(SHUTTLE_PARKING_BOARD_DELAY_MS);
       vi.mocked(playSound).mockClear();
 
       rerender({
@@ -124,9 +118,8 @@ describe("useShuttleParkingSoundEffects", () => {
 
       expect(listPlayed()).toEqual([
         "blocked",
-        "boarded-2",
         "departed",
-        "boarded-3",
+        "boarded-2",
         "departed",
       ]);
     });
@@ -136,10 +129,10 @@ describe("useShuttleParkingSoundEffects", () => {
     test("描くのが遅れても、早送りした出発の音を車ごとに1回ずつ鳴らすこと", () => {
       vi.useFakeTimers({ now: 1_000 });
       const { rerender } = renderSounds(createExit(1, 1_000));
-      vi.advanceTimersByTime(SHUTTLE_PARKING_EXIT_MS);
+      vi.advanceTimersByTime(SHUTTLE_PARKING_BOARD_DELAY_MS - 1);
       vi.mocked(playSound).mockClear();
       const pressedAt = Date.now();
-      vi.setSystemTime(pressedAt + SHUTTLE_PARKING_CATCH_UP_MS);
+      vi.setSystemTime(pressedAt + 240);
 
       rerender({ operation: createExit(2, pressedAt), progress: "playing" });
       vi.advanceTimersByTime(5_000);
@@ -151,23 +144,28 @@ describe("useShuttleParkingSoundEffects", () => {
   });
 
   describe("最後の車を出してクリアした場合", () => {
-    test("最後の出発の音の代わりに、その時刻へクリアの音を合わせること", () => {
+    test("最後の車が出発し終え、駐車場に人が現れ始める時刻へクリアの音を合わせること", () => {
       vi.useFakeTimers({ now: 1_000 });
       const { rerender } = renderSounds(null);
 
       rerender({ operation: createExit(1, 1_000), progress: "clearing" });
+
+      expect(listDelays()[listPlayed().indexOf("cleared")]).toBe(
+        timeline.durationMs + CLEAR_LEAD_MS,
+      );
+    });
+  });
+
+  describe("クリア直後に開き直した場合", () => {
+    test("結果の画面に、残りの乗車と出発の音を重ねないこと", () => {
+      vi.useFakeTimers({ now: 1_000 });
+
+      renderHook(() =>
+        useShuttleParkingSoundEffects(createExit(1, 1_000), "result"),
+      );
       vi.advanceTimersByTime(5_000);
 
-      const lastDeparture = timeline.frames.findLast(
-        (frame) => frame.departingCarId !== null,
-      );
-      expect(listPlayed().filter((name) => name === "departed")).toHaveLength(
-        1,
-      );
-      expect(listPlayed()).toContain("cleared");
-      expect(listDelays()[listPlayed().indexOf("cleared")]).toBe(
-        lastDeparture?.atMs,
-      );
+      expect(listPlayed()).toEqual([]);
     });
   });
 

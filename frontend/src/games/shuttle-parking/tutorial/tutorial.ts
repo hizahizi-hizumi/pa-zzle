@@ -7,7 +7,6 @@ import {
 import type {
   ShuttleParkingCarId,
   ShuttleParkingColor,
-  ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
 import {
   createShuttleParkingInitialState,
@@ -46,7 +45,6 @@ export type ShuttleParkingTutorialMove =
       type: "exited";
       id: number;
       carId: ShuttleParkingCarId;
-      side: ShuttleParkingSide;
       before: ShuttleParkingState;
       events: readonly ShuttleParkingBoardingEvent[];
     }
@@ -210,7 +208,6 @@ function perform(
       type: "exited",
       id,
       carId,
-      side: exit.side,
       before: board.state,
       events: exit.events,
     },
