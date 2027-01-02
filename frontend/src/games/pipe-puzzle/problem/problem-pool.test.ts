@@ -1,17 +1,24 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
-import type { PipePuzzleDifficulty } from "@/games/pipe-puzzle/difficulty";
+import {
+  assessPipePuzzleDifficulty,
+  pipePuzzleBoardSizes,
+} from "@/games/pipe-puzzle/difficulty";
+import {
+  analyzePipePuzzleDifficulty,
+  createPipePuzzleSolveWorkload,
+  listPipePuzzleAnswerTurns,
+} from "@/games/pipe-puzzle/problem/difficulty-analysis";
 import {
   decodePipePuzzleBoard,
+  encodePipePuzzleBoard,
   findPipePuzzlePoolProblemFeatures,
   listPipePuzzlePoolEntries,
   listPipePuzzlePoolProblemIds,
   readPipePuzzleProblemFeatures,
   toPipePuzzlePooledProblem,
 } from "@/games/pipe-puzzle/problem/problem-pool";
-import { createUnlockedPipePuzzleState } from "@/games/pipe-puzzle/puzzle/board";
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
-import { turnPipePuzzlePipe } from "@/games/pipe-puzzle/puzzle/transitions";
 
 const pooledProblems = difficultyLevels.flatMap(({ id }) =>
   listPipePuzzlePoolEntries(id).map((entry) =>
@@ -42,39 +49,72 @@ describe("toPipePuzzlePooledProblem", () => {
     });
     expect(workload).toEqual({ requiredTurnCount: 40, trialPipeCount: 6 });
   });
+});
 
-  /** 各マスの答えの向き。問題集は答えを持たないので、ここに置く。 */
-  const answers: [PipePuzzleDifficulty, string][] = [
-    ["1", "1211213320021321331311133"],
-    ["2", "2213113020200300002031311302030012011201331133313"],
-    ["3", "122111220320130320322120320300120322020120020000300312030113003"],
-    ["4", "2131111202120200001333201322220202002020002133020202113213130030"],
-    ["5", "1132131302133132032213122130322001111330121201300013111311311303"],
-  ];
-
-  test.each(answers)(
-    "レベル %s の問題を、必要な回数だけ回すと、全部に水が届く答えの向きになること",
-    (difficulty, answer) => {
-      const [entry] = listPipePuzzlePoolEntries(difficulty);
-      const { problem, workload } = toPipePuzzlePooledProblem(
-        entry!,
-        difficulty,
+describe("listPipePuzzlePoolEntries", () => {
+  test.each(difficultyLevels)(
+    "レベル $id の500問を、そのレベルの盤の大きさごとに同じ数ずつ持つこと",
+    ({ id }) => {
+      const sizes = listPipePuzzlePoolEntries(id).map(
+        (entry) => toPipePuzzlePooledProblem(entry, id).identity.conditions,
       );
-      let state = createUnlockedPipePuzzleState(problem.initialTurns);
-      let turnCount = 0;
-      Array.from(answer, Number).forEach((answerTurn, cellIndex) => {
-        while (state.turns[cellIndex] !== answerTurn) {
-          state = turnPipePuzzlePipe(problem.board, state, cellIndex);
-          turnCount += 1;
-        }
-      });
 
-      const solved = isPipePuzzleSolved(problem.board, state.turns);
+      const counts = pipePuzzleBoardSizes[id].map(
+        ({ columns, rows }) =>
+          sizes.filter((size) => size.columns === columns && size.rows === rows)
+            .length,
+      );
 
-      expect(solved).toBe(true);
-      expect(turnCount).toBe(workload.requiredTurnCount);
+      expect(sizes).toHaveLength(500);
+      expect(counts.reduce((total, count) => total + count, 0)).toBe(500);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
     },
   );
+
+  // 全問は問題集の生成スクリプトの --verify で確かめる。
+  const firstProblems = difficultyLevels.flatMap(({ id }) =>
+    listPipePuzzlePoolEntries(id)
+      .slice(0, 3)
+      .map((entry) => ({ difficulty: id, seed: entry[0], entry })),
+  );
+
+  test.each(firstProblems)(
+    "レベル $difficulty の問題（$seed）が、そのレベルに分類され、必要な回数だけ回すと全部に水が届くこと",
+    ({ difficulty, entry }) => {
+      const { problem, workload } = toPipePuzzlePooledProblem(
+        entry,
+        difficulty,
+      );
+      const { board, initialTurns } = problem;
+      const analysis = analyzePipePuzzleDifficulty(board);
+      const trace =
+        analysis.status === "analyzed"
+          ? analysis.trace
+          : { answer: [], trials: [] };
+
+      const assessment = assessPipePuzzleDifficulty(analysis);
+      const solved = isPipePuzzleSolved(
+        board,
+        listPipePuzzleAnswerTurns(board, trace),
+      );
+
+      expect(assessment).toMatchObject({ status: "classified", difficulty });
+      expect(solved).toBe(true);
+      expect(createPipePuzzleSolveWorkload(board, initialTurns, trace)).toEqual(
+        workload,
+      );
+    },
+  );
+});
+
+describe("encodePipePuzzleBoard", () => {
+  test("読んだ盤を、元の並びに書き戻すこと", () => {
+    const encodedPipes = "ecsc/tees/eete";
+
+    const encoded = encodePipePuzzleBoard(decodePipePuzzleBoard(encodedPipes));
+
+    expect(encoded).toBe(encodedPipes);
+  });
 });
 
 describe("decodePipePuzzleBoard", () => {

@@ -20,7 +20,7 @@ import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 /**
  * 問題集の1問。最初の向きは identity から作るので持たない。
- * - `encodedPipes`: パイプの種類を `pipeKindByCode` の1文字で書き、上の行から `/` でつなぐ。
+ * - `encodedPipes`: パイプの種類を `pipeCodes` の1文字で書き、上の行から `/` でつなぐ。
  * - `requiredTurnCount`・`trialPipeCount`: `PipePuzzleSolveWorkload` の値。
  */
 export type PipePuzzleProblemPoolEntry = readonly [
@@ -43,18 +43,32 @@ const { levels } = problemPoolJson as unknown as PipePuzzleProblemPool;
 
 const rowSeparator = "/";
 
-const pipeKindByCode: Readonly<Record<string, PipeKind>> = {
-  e: "end",
-  s: "straight",
-  c: "curve",
-  t: "tee",
-};
+const pipeCodes = {
+  end: "e",
+  straight: "s",
+  curve: "c",
+  tee: "t",
+} as const satisfies Record<PipeKind, string>;
+
+const pipeKindByCode = new Map<string, PipeKind>(
+  (Object.keys(pipeCodes) as PipeKind[]).map((kind) => [pipeCodes[kind], kind]),
+);
+
+export function encodePipePuzzleBoard({
+  columns,
+  pipes,
+}: PipePuzzleBoard): string {
+  const codes = pipes.map((kind) => pipeCodes[kind]).join("");
+  return Array.from({ length: pipes.length / columns }, (_, row) =>
+    codes.slice(row * columns, (row + 1) * columns),
+  ).join(rowSeparator);
+}
 
 export function decodePipePuzzleBoard(encodedPipes: string): PipePuzzleBoard {
   const rows = encodedPipes.split(rowSeparator);
   const columns = rows[0]?.length ?? 0;
   const pipes = rows.flatMap((row) =>
-    Array.from(row).flatMap((code) => pipeKindByCode[code] ?? []),
+    Array.from(row).flatMap((code) => pipeKindByCode.get(code) ?? []),
   );
   if (
     columns === 0 ||

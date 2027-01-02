@@ -1,0 +1,1022 @@
+[
+  {
+    "pipes": ["ctcce/seecc/ccecs/eccss/csttc", "essce/ctttt/sseet/eccct/escee"],
+    "answers": ["6ec685113c3c2c543c553abb9", "2aac46eebd5512d13c6d2a911"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 14,
+    "jointCount": 5,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": ["cecte/cstce/etcec/ccccs/csccc", "ettce/esett/tccte/eetcc/estee"],
+    "answers": ["686e83ad382e92c696c53a939", "2eec44517d796d112d3c2ab81"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 17,
+    "jointCount": 7,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": ["csccc/ccccs/ccect/tscss/eesce", "eeesc/sscsc/tttcc/setcs/cccee"],
+    "answers": ["6ac6c3c3956946d7a95512a91", "442ac556a97bd6c5479539381"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 12,
+    "jointCount": 5,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": ["eccsc/ctcee/ccctc/etccc/esste", "eeece/stetc/scctc/tctcs/eccec"],
+    "answers": ["2c6ac6b9413c6bc2b9692aab8", "442c45787953c7c7c79513929"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 4,
+    "jointCount": 1,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": ["eccsc/ctcee/ccctc/etccc/esste", "etsse/ctcte/ecccc/eectt/ctcee"],
+    "answers": ["2c6ac6b9413c6bc2b9692aab8", "2eaa86d6e81393c446ed3b911"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 6,
+    "jointCount": 3,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": ["eccsc/ctcee/ccctc/etccc/esste", "csecc/ctces/ccctt/ctcee/eccse"],
+    "answers": ["2c6ac6b9413c6bc2b9692aab8", "6a86c3ec15693ed3ec11293a8"],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 9,
+    "jointCount": 3,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cteetc/ettees/cccsst/sesstt/setsts/eeteee",
+      "cccste/stcetc/esescs/ccccct/tcssee/ecccte"
+    ],
+    "answers": [
+      "6e82ec17e815693aad52aaed52ead512b811",
+      "6c6ae85792bc152ac5696c3d7c55411393b8"
+    ],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 23,
+    "jointCount": 12,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ecesce/escstc/ttttee/sceeet/ctescs/etsstc",
+      "csceec/cectct/ceeses/scttcs/tcccss/eesstc"
+    ],
+    "answers": [
+      "2c2ac4456ab97bbe8456812d3d2ac52baab9",
+      "6ac42c383d6d68451556d7c579395512aab9"
+    ],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 23,
+    "jointCount": 11,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eccctc/tttcse/sstctc/ssssse/ssescc/ececee",
+      "csstsc/cceccs/ctsccs/sssscc/eccsse/essccc"
+    ],
+    "answers": [
+      "46c6ec7d7951557c7c55555155153c138381",
+      "6aaeac3c43c56d56955555691395542aa939"
+    ],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 22,
+    "jointCount": 12,
+    "corePipeCount": 0,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "csceec/cectct/ceeses/scttcs/tcccss/eesstc",
+      "ctssee/esccct/ecttcs/seseec/tctcec/csccsc"
+    ],
+    "answers": [
+      "6ac42c383d6d68451556d7c579395512aab9",
+      "6eaa84156c6d43d795545129797c2c3a93a9"
+    ],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 4,
+    "jointCount": 1,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "csceec/cectct/ceeses/scttcs/tcccss/eesstc",
+      "cssste/cscece/ectstc/sctecc/sesees/cttccc"
+    ],
+    "answers": [
+      "6ac42c383d6d68451556d7c579395512aab9",
+      "6aaae83ac29446bae953e83c5454453bb939"
+    ],
+    "readingKinds": ["neighbor", "neighbor"],
+    "corePipeCounts": [0, 0],
+    "cellCount": 9,
+    "jointCount": 3,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "csceec/cectct/ceeses/scttcs/tcccss/eesstc",
+      "ceecsc/tetcec/setcec/sttttc/sseece/ctssse"
+    ],
+    "answers": [
+      "6ac42c383d6d68451556d7c579395512aab9",
+      "6846ac787929547c2c57d7e95511383baaa8"
+    ],
+    "readingKinds": ["neighbor", "shape"],
+    "corePipeCounts": [0, 4],
+    "cellCount": 10,
+    "jointCount": 4,
+    "corePipeCount": 4,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eeccee/cttctt/cctscs/ectect/ccttes/eeccee",
+      "cstece/sectte/esctse/etttte/ettctc/ecceee"
+    ],
+    "answers": [
+      "42c6843ed3ed697a9516d46d697d15129381",
+      "6ae868543eb8156ba82bbee82ee97c293811"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [27, 23],
+    "cellCount": 19,
+    "jointCount": 13,
+    "corePipeCount": 16,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cstece/sectte/esctse/etttte/ettctc/ecceee",
+      "eteecc/etctce/etttte/eectte/csttce/esccse"
+    ],
+    "answers": [
+      "6ae868543eb8156ba82bbee82ee97c293811",
+      "2e846c2bc7912ed7e8413d783aed382a93a8"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [23, 17],
+    "cellCount": 18,
+    "jointCount": 10,
+    "corePipeCount": 12,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "esttse/csttee/eetces/cstett/tctces/eeecsc",
+      "ececce/ccettc/setttc/tttstc/eseess/etseee"
+    ],
+    "answers": [
+      "2aeea86ad78412d3856ad2ed7c7c151113a9",
+      "2c2c68692bbc52eee97ed57c1511552ba811"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [9, 13],
+    "cellCount": 20,
+    "jointCount": 12,
+    "corePipeCount": 7,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "esttse/csttee/eetces/cstett/tctces/eeecsc",
+      "etecte/esesce/ttttte/ttcecc/seetes/eestsc"
+    ],
+    "answers": [
+      "2aeea86ad78412d3856ad2ed7c7c151113a9",
+      "2e86e84545387bbbe87ec43c51178512aba9"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [9, 9],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "esttse/csttee/eetces/cstett/tctces/eeecsc",
+      "ececte/ssesce/ttttte/ttcete/seccee/eesttc"
+    ],
+    "answers": [
+      "2aeea86ad78412d3856ad2ed7c7c151113a9",
+      "4686e85545387bbbe87ec2b8513c4412abb9"
+    ],
+    "readingKinds": ["shape", "neighbor"],
+    "corePipeCounts": [9, 0],
+    "cellCount": 6,
+    "jointCount": 3,
+    "corePipeCount": 9,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "esttse/csttee/eetces/cstett/tctces/eeecsc",
+      "cststc/teseee/ccecsc/ettces/ecsess/ettstc"
+    ],
+    "answers": [
+      "2aeea86ad78412d3856ad2ed7c7c151113a9",
+      "6aeaec7854113c13ac2bec452c51552bbab9"
+    ],
+    "readingKinds": ["shape", "neighbor"],
+    "corePipeCounts": [9, 0],
+    "cellCount": 14,
+    "jointCount": 5,
+    "corePipeCount": 9,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "csccssc/sctccst/eeettee/eecttce/cttcctt/ctctese/eceeete",
+      "ecceece/ctttttc/teetsee/teetecc/seectts/tttesss/ectscee"
+    ],
+    "answers": [
+      "6ac6aac56b96ad112eb81446bec43bd697d6e9785113812b8",
+      "2c684686bbebbc782ba81782e86c5443ed57d7855513ba911"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [23, 21],
+    "cellCount": 29,
+    "jointCount": 19,
+    "corePipeCount": 15,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eceeete/esctese/tcetttc/tstteee/eeetcct/cttctes/cecstsc",
+      "csccssc/sctccst/eeettee/eecttce/cttcctt/ctctese/eceeete"
+    ],
+    "answers": [
+      "2c442e8453d4547947bb97abd444144793d6bd3e85383aba9",
+      "6ac6aac56b96ad112eb81446bec43bd697d6e9785113812b8"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [21, 23],
+    "cellCount": 24,
+    "jointCount": 16,
+    "corePipeCount": 14,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eceeetc/cttsees/ccttccc/ectsetc/cstcees/ccctctt/ececsce",
+      "etssssc/eteettc/tcecscc/eecttee/ettette/etcettc/eteetce"
+    ],
+    "answers": [
+      "2c442ec6bd54153c7b969297a87c6abc4153c6d3ed2913a91",
+      "2eaaaac4782ee9792c53c146bd412bd2d782e92d7c2b82b91"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [29, 17],
+    "cellCount": 26,
+    "jointCount": 17,
+    "corePipeCount": 21,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cttstce/sstcecc/sescsse/seccece/tcctste/settttc/ceeecce",
+      "eccceec/ctttces/etstcct/ececces/esscses/ccectss/ectsttc"
+    ],
+    "answers": [
+      "6eeaec4557c1395153aa8543c468796d57852d7d7c3811391",
+      "46c682c3d7d6852d5796d2913c152aac5456c43d5513babb9"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [22, 16],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 7,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "cttstce/sstcecc/sescsse/seccece/tcctste/settttc/ceeecce",
+      "eceeecc/cttttes/ctseset/ettcces/etccsst/eeceest/cstsssc"
+    ],
+    "answers": [
+      "6eeaec4557c1395153aa8543c468796d57852d7d7c3811391",
+      "2c4446c6bbbd153ea852d2bec3852e93aad41682ad3abaaa9"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [22, 22],
+    "cellCount": 7,
+    "jointCount": 2,
+    "corePipeCount": 1,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "cttstce/sstcecc/sescsse/seccece/tcctste/settttc/ceeecce",
+      "ecssttc/cceeses/ettcset/etecces/etstccc/cttttce/ecceecc"
+    ],
+    "answers": [
+      "6eeaec4557c1395153aa8543c468796d57852d7d7c3811391",
+      "46aaeec39445152eb952d2d469452d57c396d7d7c41391139"
+    ],
+    "readingKinds": ["shape", "shape"],
+    "corePipeCounts": [22, 22],
+    "cellCount": 12,
+    "jointCount": 4,
+    "corePipeCount": 5,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "etceece/eesttte/settecc/scttetc/ssectte/ttctcte/ececece",
+      "cseeste/seccetc/ttttces/seeetcs/cscestt/cesttss/cstceee"
+    ],
+    "answers": [
+      "2ec44684157bd452d783956bd2ec5543ed17d3e9781383838",
+      "6a82ae852c687c7ed7c1551117c53ac457d6857d553ab9111"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [15, 12],
+    "cellCount": 32,
+    "jointCount": 18,
+    "corePipeCount": 7,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "etstsce/ecetett/ccescce/ettscce/eettctt/cstette/esteece",
+      "esstsse/ecctssc/esseeet/ctccttc/etstctc/ctctess/ecceece"
+    ],
+    "answers": [
+      "2eaeac4292d47d6c4539117d56c4417b97d3ad2ed12ab8138",
+      "2aaeaa82c6baac455442d3d397e947ae97c3d6b8552938291"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [20, 16],
+    "cellCount": 30,
+    "jointCount": 16,
+    "corePipeCount": 13,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cseceee/ctstcss/cteettc/ccettce/ctcctte/settees/ceecssc",
+      "ceeecse/sctttte/ctscese/ettsctt/ctsetes/setccst/ceeceec"
+    ],
+    "answers": [
+      "6a868443eabc556b847b93c2bd686bc6bd452d78153813aa9",
+      "68446a856d7be83d538542d7ac7d6d52d15517c3ad3813829"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [10, 23],
+    "cellCount": 27,
+    "jointCount": 14,
+    "corePipeCount": 17,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eetscee/sctettc/tccccce/teesstt/seettes/sctttes/eececsc",
+      "ecetssc/etcteet/ctcstsc/secstte/ttceetc/ecceece/esttsse"
+    ],
+    "answers": [
+      "42eac4456d47b979393c4782aabd542ee8553ed78512913a9",
+      "2c2eaac2d6d42d6b957a952c57e87e9117c13c42912abbaa8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [17, 15],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 2,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eetscee/sctettc/tccccce/teesstt/seettes/sctttes/eececsc",
+      "ceeccse/ctescce/etesctt/ettsces/cttsctc/seetcte/csstece"
+    ],
+    "answers": [
+      "42eac4456d47b979393c4782aabd542ee8553ed78512913a9",
+      "682c6a83e853c42d456bd2bd53856ed56e951179783aab838"
+    ],
+    "readingKinds": ["trial", "neighbor"],
+    "corePipeCounts": [17, 0],
+    "cellCount": 10,
+    "jointCount": 3,
+    "corePipeCount": 17,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eetscee/sctettc/tccccce/teesstt/seettes/sctttes/eececsc",
+      "cssteec/seetccc/cttscce/cessces/tcsectt/etceese/etsttte"
+    ],
+    "answers": [
+      "42eac4456d47b979393c4782aabd542ee8553ed78512913a9",
+      "6aae82c5447c693bd539468556857c513ed17944512babbb8"
+    ],
+    "readingKinds": ["trial", "neighbor"],
+    "corePipeCounts": [17, 0],
+    "cellCount": 18,
+    "jointCount": 5,
+    "corePipeCount": 17,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ctecssc/ectteec/escstee/eeetttc/sctsste/cttssee/ctettst/etsteet/eteceec",
+      "cssteee/sectetc/ssectte/ttectsc/teettee/sccecte/tctttte/secstsc/ceeceec"
+    ],
+    "answers": [
+      "6e86aac13ed4292a95784442bbe953eaab83ebaa846d2eead17ad12d2b83829",
+      "6aae844546d4795513bb87b86eac782d78156c13e8797eeb852957ac3829129"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [16, 14],
+    "cellCount": 43,
+    "jointCount": 23,
+    "corePipeCount": 11,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ecststc/tcetece/seecetc/ttcecte/scttcte/scceese/ctccttt/esecees/ctseetc",
+      "csstttc/seesess/stcsece/ttcttee/seccces/eeetstc/cttccte/setttee/ceeccsc"
+    ],
+    "answers": [
+      "46aeaec792d29154292ec7d686d153be97856c14543d3c7bd45291453ba82b9",
+      "6aaeeec544515557952917d6be84513c3851447ae96bd3c7852bed1438293a9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [15, 18],
+    "cellCount": 39,
+    "jointCount": 22,
+    "corePipeCount": 12,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cssteee/sectetc/ssectte/ttectsc/teettee/sccecte/tctttte/secstsc/ceeceec",
+      "csstttc/seesess/stcsece/ttcttee/seccces/eeetstc/cttccte/setttee/ceeccsc"
+    ],
+    "answers": [
+      "6aae844546d4795513bb87b86eac782d78156c13e8797eeb852957ac3829129",
+      "6aaeeec544515557952917d6be84513c3851447ae96bd3c7852bed1438293a9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [14, 18],
+    "cellCount": 37,
+    "jointCount": 17,
+    "corePipeCount": 10,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "csstttc/seesess/stcsece/ttcttee/seccces/eeetstc/cttccte/setttee/ceeccsc",
+      "ceeccsc/setttee/cttccte/eeetstc/seccces/ttcttee/stcsece/seesets/csststc"
+    ],
+    "answers": [
+      "6aaeeec544515557952917d6be84513c3851447ae96bd3c7852bed1438293a9",
+      "682c6ac52ebd413ed69784117abc54696857d3eb8157c52c451152d53aabab9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [18, 18],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "csstttc/seesess/stcsece/ttcttee/seccces/eeetstc/cttccte/setttee/ceeccsc",
+      "csccssc/eetttes/etccscc/ctsteee/secccet/settcct/scescts/ssesees/ecttssc"
+    ],
+    "answers": [
+      "6aaeeec544515557952917d6be84513c3851447ae96bd3c7852bed1438293a9",
+      "6ac6aac147be852d3c5696bad11452c3c2d52be96d56856d5554511513bbaa9"
+    ],
+    "readingKinds": ["trial", "neighbor"],
+    "corePipeCounts": [18, 0],
+    "cellCount": 10,
+    "jointCount": 3,
+    "corePipeCount": 18,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "csstttc/seesess/stcsece/ttcttee/seccces/eeetstc/cttccte/setttee/ceeccsc",
+      "cstcesc/cesctes/ecccttc/ctsteee/secctcs/eettctt/ecscccs/sseeeet/cttcesc"
+    ],
+    "answers": [
+      "6aaeeec544515557952917d6be84513c3851447ae96bd3c7852bed1438293a9",
+      "6aec2ac3853e852c3c7e96bad11452c3ec512be97d46a9695554412d3bb92a9"
+    ],
+    "readingKinds": ["trial", "neighbor"],
+    "corePipeCounts": [18, 0],
+    "cellCount": 15,
+    "jointCount": 6,
+    "corePipeCount": 18,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eecectc/setttee/sttetee/cteettc/etsceee/ettcttt/ecteces/tttstsc/eeeetse",
+      "csstece/secsetc/eessccs/etttstc/ctctecc/ctesees/etttttt/ctceese/eceeste"
+    ],
+    "answers": [
+      "42c46ec547bd1157b87843d42be92d568142bd3eed46d29157d7aea91112ba8",
+      "6aae86852c547c145539547bbae93d6e83c6d1544517ebd7d6d381511382ab8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [26, 33],
+    "cellCount": 41,
+    "jointCount": 24,
+    "corePipeCount": 21,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cstseec/setcees/ccescts/eectcss/ccccctt/cttcecc/tecttte/setcect/eecessc",
+      "eescesc/seetect/sttttcs/ctcctee/etttcce/eteeetc/ccecete/scstccc/ctsecsc"
+    ],
+    "answers": [
+      "6aea82c52bc4453c453d5413bc553c6c3bd6bd3869783eed452e913d1292aa9",
+      "42ac2ac544786d57bbe953bc6b812ed7c682d1117c692c2d156abc3c3ba83a9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [23, 24],
+    "cellCount": 40,
+    "jointCount": 23,
+    "corePipeCount": 14,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ctstsce/eeetetc/cstttce/eeteetc/eettese/ttstctc/seecstc/cttttee/eceecse",
+      "cstseec/setcees/ccescts/eectcss/ccccctt/cttcecc/tecttte/setcect/eecessc"
+    ],
+    "answers": [
+      "6eaeac4112d2b96aebec412d417942bd4547eab9795146abc3ed7e8129113a8",
+      "6aea82c52bc4453c453d5413bc553c6c3bd6bd3869783eed452e913d1292aa9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [31, 23],
+    "cellCount": 47,
+    "jointCount": 26,
+    "corePipeCount": 22,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eecccce/tsttete/teetcte/secttse/ettsttc/ecectee/ccetttc/etceete/eccsste",
+      "eecccce/settete/teetcte/secttse/sttsttc/ccectee/ccetttc/etceete/eccsste"
+    ],
+    "answers": [
+      "42c6c687abd178782d6b8546d7a817d57ec2913d116c2ebec17c12d1293aab8",
+      "42c6c6852bd178782d6b8546d7a857d57ec3913d116c2ebec17c12d1293aab8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [33, 26],
+    "cellCount": 4,
+    "jointCount": 1,
+    "corePipeCount": 7,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eecccce/tsttete/teetcte/secttse/ettsttc/ecectee/ccetttc/etceete/eccsste",
+      "eccsste/etceete/ccetttc/ecectee/ettsttc/tccttse/sestcte/settece/eecctse"
+    ],
+    "answers": [
+      "42c6c687abd178782d6b8546d7a817d57ec2913d116c2ebec17c12d1293aab8",
+      "2c6aae847942d4392beb92c46d4447d57b9793d7a852ad3e852ed4381293ba8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [33, 31],
+    "cellCount": 9,
+    "jointCount": 3,
+    "corePipeCount": 2,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eecccce/tsttete/teetcte/secttse/ettsttc/ecectee/ccetttc/etceete/eccsste",
+      "ctssccc/eteecte/etttece/eetcece/cttssse/csttttc/eccteec/etetsst/ecctsee"
+    ],
+    "answers": [
+      "42c6c687abd178782d6b8546d7a817d57ec2913d116c2ebec17c12d1293aab8",
+      "6eaac6c17843d12beb838447c4683bd55546ad7bb9169782c2d47aad293ba81"
+    ],
+    "readingKinds": ["trial", "neighbor"],
+    "corePipeCounts": [33, 0],
+    "cellCount": 15,
+    "jointCount": 6,
+    "corePipeCount": 33,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eceecesc/ctcetees/ettctttt/ectcsses/cttststt/eteecese/cttceetc/eececssc",
+      "eceeccee/ctcttttc/esescete/ettstecc/ctsectcs/etcttttt/ctessess/ecceeece"
+    ],
+    "answers": [
+      "4682c2ac3d6878452bbc7ebd46e955453d7ad57d2d1291516bec42bc12913aa9",
+      "2c42c6846d3ebbe91545687847d5783c3d513ec52d3eed7d6d45515513911291"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [42, 32],
+    "cellCount": 33,
+    "jointCount": 23,
+    "corePipeCount": 27,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eceeccee/ctcttttc/esescete/ettstecc/ctsectcs/etcttttt/ctessess/ecceeece",
+      "cseececc/cscettse/ettcctte/ctecsetc/ectscetc/eeseccte/tcsctttc/cstcecee"
+    ],
+    "answers": [
+      "2c42c6846d3ebbe91545687847d5783c3d513ec52d3eed7d6d45515513911291",
+      "6a82c46c3ac2bd512ebc6bd46d2952b913ea92ec4452c6d17956bd7c3ab92911"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [32, 31],
+    "cellCount": 37,
+    "jointCount": 23,
+    "corePipeCount": 16,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cseececc/cscettse/ettcctte/ctecsetc/ectscetc/eeseccte/tcsctttc/cstcecee",
+      "cseecete/seeetstc/cttttces/etcccsct/eectcces/tcetcett/scstects/eestscee"
+    ],
+    "answers": [
+      "6a82c46c3ac2bd512ebc6bd46d2952b913ea92ec4452c6d17956bd7c3ab92911",
+      "6a82c2e854447abc3bbbd6852ec6956d413d69157c2b92ed53ae86d512aba911"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [31, 26],
+    "cellCount": 42,
+    "jointCount": 24,
+    "corePipeCount": 19,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ececceee/ettccttc/ctccecce/stststtt/steectes/steeteee/ssettccc/ecstecsc",
+      "ecetsecc/etcteecs/etcttecc/ccesecte/ccctsett/etcssees/ctttttsc/eecsssse"
+    ],
+    "answers": [
+      "2c2c68442be93eb96e9683c457abaebd5782c7855782d141552ebc3c13ab83a9",
+      "2c2ea86c2d6d42954797b869394546d46c3d517d17c554156d7bbba9113aaaa8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [26, 8],
+    "cellCount": 4,
+    "jointCount": 1,
+    "corePipeCount": 18,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "ececceee/ettccttc/ctccecce/stststtt/steectes/steeteee/ssettccc/ecstecsc",
+      "ecetsecc/etcteecs/etcttstc/ccesctte/cccteett/etcseeee/ccttttse/eetsssse"
+    ],
+    "answers": [
+      "2c2c68442be93eb96e9683c457abaebd5782c7855782d141552ebc3c13ab83a9",
+      "2c2ea86c2d6d42954797bae939456ed46c3d117d17c54411697bbba812baaaa8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [26, 8],
+    "cellCount": 6,
+    "jointCount": 2,
+    "corePipeCount": 18,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "ececceee/ettccttc/ctccecce/stststtt/steectes/steeteee/ssettccc/ecstecsc",
+      "eceececc/cttcctce/ecccectc/scttssts/cstceets/eceteecs/cccttees/cscetstc"
+    ],
+    "answers": [
+      "2c2c68442be93eb96e9683c457abaebd5782c7855782d141552ebc3c13ab83a9",
+      "4684686c3be93e91469683ec53ebaad53ad682d52c178295696be8453a92bab9"
+    ],
+    "readingKinds": ["trial", "shape"],
+    "corePipeCounts": [26, 6],
+    "cellCount": 17,
+    "jointCount": 6,
+    "corePipeCount": 21,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "estttstc/ectesete/setesetc/cttetcce/eteetctc/ecectces/cstectcs/eccecett/ctetttte/ecsceece",
+      "csecectc/tscseces/tectceet/ccesttes/etccctsc/ctccectc/ettssese/eectcete/csstttts/essceecc"
+    ],
+    "answers": [
+      "2aeeeaec46d152d15178547c3ed2d3912d12d6ec2946b9156ad16ec51692917d6d2eeed113a91138",
+      "6a8686ec7ac52915783bc42d3c2ad7852bc697a96e9383ec17eaa851413ec2d43aad7ed52aa91139"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [32, 31],
+    "cellCount": 51,
+    "jointCount": 31,
+    "corePipeCount": 20,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eteecece/eteettte/sctceste/cstccste/eetcetce/sctcectc/ctctccte/ctctecce/settsctc/ceceette",
+      "estcecec/ecccstct/tceeeses/eettttct/cttcctce/seeeetce/ctttcttc/etcestce/ecettctc/essceece"
+    ],
+    "answers": [
+      "2e82c4684782bd7853ec45783ad3957842d6879456b943e93d6e96b86b9783c452ebac7938382bb8",
+      "2aec2c2c4693ad6d79444515147d7d6d6bd3979154142d683bed6d7c2e915791292ed3ec2aa91291"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [35, 37],
+    "cellCount": 43,
+    "jointCount": 31,
+    "corePipeCount": 21,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "etscecee/esetsttc/ttccettc/eeccetce/ececttee/ettcttsc/ectetttc/tccesses/cststtee/esteecse",
+      "eteecece/eteettte/sctceste/cstccste/eetcetce/sctcectc/ctctccte/ctctecce/settsctc/ceceette"
+    ],
+    "answers": [
+      "2eac2c444547ad797d392d7c116c47912c13d7842bec7ba946d17eec793855153aead7812ab813a8",
+      "2e82c4684782bd7853ec45783ad3957842d6879456b943e93d6e96b86b9783c452ebac7938382bb8"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [29, 35],
+    "cellCount": 44,
+    "jointCount": 33,
+    "corePipeCount": 21,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cttcctse/ssesette/sseeecte/ectcstte/ectcetce/cteccetc/etttscte/ctctttee/etcesect/eccecsce",
+      "cttcctse/ssesette/sseeecte/ectcstte/ectcetce/cteccetc/etttscte/etctttee/etcesect/cccecsce"
+    ],
+    "answers": [
+      "6eec6ea8551517e85541297813d6aeb846b92bc43d2c68792bed56b86e97d78417c1516d29383a91",
+      "6eec6ea8551517e85541297813d6aeb846b92bc43d2c68792bed56b82e97d78447c1516d39383a91"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [30, 30],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 0,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "cttcctse/ssesette/sseeecte/ectcstte/ectcetce/cteccetc/etttscte/ctctttee/etcesect/eccecsce",
+      "cttcctse/ssesette/sseeecte/ectcsttc/ectcetcs/cteccese/etttsete/ctcttcse/etcesctc/eccecsce"
+    ],
+    "answers": [
+      "6eec6ea8551517e85541297813d6aeb846b92bc43d2c68792bed56b86e97d78417c1516d29383a91",
+      "6eec6ea8551517e85541297813d6aebc46b92bc53d2c68512bed52b86e97d6a817c153ec29383a91"
+    ],
+    "readingKinds": ["trial", "shape"],
+    "corePipeCounts": [30, 27],
+    "cellCount": 10,
+    "jointCount": 3,
+    "corePipeCount": 12,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "cttcctse/ssesette/sseeecte/ectcstte/ectcetce/cteccetc/etttscte/ctctttee/etcesect/eccecsce",
+      "estccttc/ettesess/etcesess/ettsctce/eccestce/cteccetc/ettttcce/eettcctc/tcesecse/ecstscce"
+    ],
+    "answers": [
+      "6eec6ea8551517e85541297813d6aeb846b92bc43d2c68792bed56b86e97d78417c1516d29383a91",
+      "2aec6eec2ed151552d3854552bea97914692abc43d2c68792bed7c3842d793ec7c152c5113aba938"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [30, 23],
+    "cellCount": 11,
+    "jointCount": 5,
+    "corePipeCount": 12,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "csceceec/ectetttc/etecsecc/ctccctes/ectstttt/ectccees/ctcttscs/ececeece",
+      "esceecce/cstttctc/tscecete/eecctstc/etscsccs/cteccces/etcccett/eccstsce"
+    ],
+    "answers": [
+      "6ac2c42c16b87be92d2c543c6bc3978516baebed43ec38153e97eac529291291",
+      "2ac446c46abbb9797ac2c4781296d57c2ea953956d2c3c4517c3c17d293aba91"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [40, 38],
+    "cellCount": 33,
+    "jointCount": 21,
+    "corePipeCount": 23,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "esceecce/cstttctc/tscecete/eecctstc/etscsccs/cteccces/etcccett/eccstsce",
+      "esteessc/eetecstc/ctttcese/esecettt/tttcccee/secsstte/ttcttctc/eeeecece"
+    ],
+    "answers": [
+      "2ac446c46abbb9797ac2c4781296d57c2ea953956d2c3c4517c3c17d293aba91",
+      "2ae82aac42d46ae93ebb9454452c47bd7be93941543aaed47d6ee97911113838"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [38, 38],
+    "cellCount": 39,
+    "jointCount": 23,
+    "corePipeCount": 20,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "etsstste/eteecece/cttcetse/eestttte/cttsecte/ecttccte/ctcteete/eceeestc",
+      "ecececee/cccttttt/tststees/secettce/tttcecte/esscsccc/etctcctc/eteeeece"
+    ],
+    "answers": [
+      "2eaaeae82d4294386bd687a81457ebe86bd516b816d7c3e86d3d12d413812ab9",
+      "2c468684693bebed7aead4155292bbc17eec2c781553a93c2d3ec6e92b811138"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [39, 40],
+    "cellCount": 36,
+    "jointCount": 26,
+    "corePipeCount": 25,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "ececstee/ctttettt/eccccese/etcttese/ctetects/etcccect/ccsetece/eetstste",
+      "eceecece/ctctttce/etccecst/ctcttces/sectectt/tteecsce/etsstccc/eteestee"
+    ],
+    "answers": [
+      "2c46ae846bd787ed1693c1512d6eb8546d1786d517c3c13d6952d2c112babab8",
+      "468468683d6bbe942b9683ad6ec7ec45513d13bd7e816ac117aabc3c2b82ab81"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [33, 27],
+    "cellCount": 4,
+    "jointCount": 1,
+    "corePipeCount": 6,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "ececstee/ctttettt/eccccese/etcttese/ctetects/etcccect/ccsetece/eetstste",
+      "ceeceece/setttcss/tscecctc/secttctc/ttcetces/sceeeett/tcctsste/eetseete"
+    ],
+    "answers": [
+      "2c46ae846bd787ed1693c1512d6eb8546d1786d517c3c13d6952d2c112babab8",
+      "682c42c452ebbc557a92c3b9546ed6ec7b917915568412ed796baad112ba82b8"
+    ],
+    "readingKinds": ["trial", "shape"],
+    "corePipeCounts": [33, 21],
+    "cellCount": 9,
+    "jointCount": 3,
+    "corePipeCount": 12,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "ececstee/ctttettt/eccccese/etcttese/ctetects/etcccect/ccsetece/eetstste",
+      "eetssste/ccsecece/ettcccsc/ctstetce/etctcetc/eccccese/ctttettt/ececstee"
+    ],
+    "answers": [
+      "2c46ae846bd787ed1693c1512d6eb8546d1786d517c3c13d6952d2c112babab8",
+      "42eaaae83c52c29447d696a93d5787c42d3bc17943c694543ed787bd2913ab81"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [33, 14],
+    "cellCount": 13,
+    "jointCount": 4,
+    "corePipeCount": 19,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eecsssse/sctteeee/seetettc/ttttetce/tceccctc/escttste/etcccetc/ctcetece/setttttc/ceececee",
+      "eceeceee/ctcttcss/etccctts/etcctecc/ctscteee/ettttstc/eteesete/escccttc/tcettces/eesceetc"
+    ],
+    "answers": [
+      "446aaaa853be8444544787b97bbd2d687c29697c156ebad12b93c2bc6ec2d2c1517ebebc38138381",
+      "468468443d6bbc552d3c6bd52d6978396d56b84417d7eab92d1152e8456c3ebc7917e94512a912b9"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [48, 40],
+    "cellCount": 48,
+    "jointCount": 30,
+    "corePipeCount": 31,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "etecstsc/etttetes/cteecces/etcctstt/etctteee/ctecctte/etsseetc/ctecstce/ettccctc/ecceeece",
+      "csteessc/setetttc/setesete/secttece/ctscctce/ctecsctc/sectette/cttcecce/cttttctc/eeeeeece"
+    ],
+    "answers": [
+      "2e86aeac47eb87853d12c3852bc6baed2e97e8116d293ee817aa817c6d46ae9117d3c3ec29381291",
+      "6ae82aac52d2eee952d451785297d4383ea93bc46b86ac7952c787b83ed383c46d7eec7911111138"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [50, 45],
+    "cellCount": 47,
+    "jointCount": 29,
+    "corePipeCount": 30,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "cssssssc/sescectt/ttctcese/eectcete/eecctctc/cttsctee/etecettc/ctetccce/etttcttc/ececeeee",
+      "cscescce/eeteccte/etttcete/etcseste/ectttccc/cttsecst/etscttee/essestce/cttttctc/eceecece"
+    ],
+    "answers": [
+      "6aaaaaac52ac46ed7ec79151113d687842c3d6bc3eba97812d2c2bec6d2bc69117ee97ec29138111",
+      "6ac2ac68147869782d7e94782b95457846ebb93c3d7a86ad2d56ed41455157943d7ed3e929113838"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [45, 51],
+    "cellCount": 41,
+    "jointCount": 28,
+    "corePipeCount": 32,
+    "similar": false
+  },
+  {
+    "pipes": [
+      "eceestce/ettssctt/ettstcee/ctcesece/ettctete/eecttstc/cttseece/ettecttc/etctteet/ececeesc",
+      "ececeesc/etcttest/ettecstc/cttseece/eecttstc/ettctete/ctcesece/ettstcee/ettssctt/eceestce"
+    ],
+    "answers": [
+      "2c42aec42d7aa97d47baec113d6851682bbc7878446d7abc3bd512c12ed16ebc2d3ed12d292912a9",
+      "2c2c42ac2d6bd2ad2bd43ae96ed54294113d7ae92ee978786d38543817eab9442d7aac7d2912ab91"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [40, 23],
+    "cellCount": 2,
+    "jointCount": 1,
+    "corePipeCount": 17,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eceestce/ettssctt/ettstcee/ctcesece/ettctete/eecttstc/cttseece/ettecttc/etctteet/ececeesc",
+      "cseecece/teettcte/tttcette/eceesttc/etsttcee/etetctte/etesectc/eeetstte/ctcsstte/ettseece"
+    ],
+    "answers": [
+      "2c42aec42d7aa97d47baec113d6851682bbc7878446d7abc3bd512c12ed16ebc2d3ed12d292912a9",
+      "6a8468687847bc787eb947b8138457ec2ead79112d2d3ee82b85297c442baed13d6aad782bba8138"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [40, 23],
+    "cellCount": 6,
+    "jointCount": 3,
+    "corePipeCount": 17,
+    "similar": true
+  },
+  {
+    "pipes": [
+      "eceestce/ettssctt/ettstcee/ctcesece/ettctete/eecttstc/cttseece/ettecttc/etctteet/ececeesc",
+      "cceceesc/esctteet/ettetttc/cttssece/eecttstc/ettcccte/ctceesce/eecstcee/ectseett/ettsstce"
+    ],
+    "answers": [
+      "2c42aec42d7aa97d47baec113d6851682bbc7878446d7abc3bd512c12ed16ebc2d3ed12d292912a9",
+      "6c2c42ac156bd42d2bd47be96ed55294113d7ae92ee93c786d384538116ab9442c7a847d2bbaab91"
+    ],
+    "readingKinds": ["trial", "trial"],
+    "corePipeCounts": [40, 34],
+    "cellCount": 16,
+    "jointCount": 5,
+    "corePipeCount": 10,
+    "similar": true
+  }
+]
