@@ -8,7 +8,7 @@ export function createNumberPyramidPlayAttemptProgress(
 ) {
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
-    correctionCount: session.correctionCount,
+    correctionCount: session.corrections.count,
     undoCount: session.undoCount,
     restartCount: session.restartCount,
   } satisfies PlayAttemptProgress;

@@ -50,11 +50,13 @@ export type NumberPyramidIdentifiedProblem = {
 /**
  * 下の段がそろうと残りが足し算で埋まる形で、問題を解き切るのに要る作業の量。速さの基準時間に使い、難易度の判定には使わない。
  * - `readingCount`: 足し引きで進めず、入る数を絞る回数。
+ * - `triedCount`: その読みで、合う組を見つけるまでに当てはめる数の合計。読みの重さを表す。
  * - `sumCount`: 遊ぶ人が入れるマスのうち、足し引きで決まる数。
  * - `keyPressCount`: マスを選ぶ回数と、押す桁の数の合計。
  */
 export type NumberPyramidSolveWorkload = {
   readingCount: number;
+  triedCount: number;
   sumCount: number;
   enteredCellCount: number;
   keyPressCount: number;

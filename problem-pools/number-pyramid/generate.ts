@@ -250,14 +250,14 @@ function toEntry(
   if (analysis.status !== "analyzed") {
     throw new Error(`${encodedProblem} cannot be read`);
   }
-  const { readingCount, sumCount, enteredCellCount, keyPressCount } =
-    measureNumberPyramidWorkload(clues, analysis.reading);
+  const workload = measureNumberPyramidWorkload(clues, analysis.reading);
   return [
     encodedProblem,
-    readingCount,
-    sumCount,
-    enteredCellCount,
-    keyPressCount,
+    workload.readingCount,
+    workload.triedCount,
+    workload.sumCount,
+    workload.enteredCellCount,
+    workload.keyPressCount,
   ];
 }
 

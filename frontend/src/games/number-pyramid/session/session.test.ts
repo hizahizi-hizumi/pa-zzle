@@ -403,74 +403,161 @@ describe("restartNumberPyramidSession", () => {
   });
 });
 
-describe("correctionCount", () => {
+describe("corrections", () => {
+  const swappedBase = [{ select: 1 }, 1, { select: 2 }, 3] as const;
+
   const cases: readonly [string, readonly Input[], number][] = [
-    ["入れたマスのまま打ち直した数を数えない", [2, 1, 1, 9], 0],
+    ["入れてすぐの打ち直しを、1度は数えない", [{ select: top }, 2, 1, 1, 9], 0],
+    [
+      "入れてすぐの打ち直しも、同じマスで2度目からは数える",
+      [{ select: top }, 2, 1, 1, 9, 2, 1],
+      1,
+    ],
+    ["入れてすぐの待ったを数えない", [{ select: top }, 2, 1, "undo"], 0],
+    [
+      "桁の足りないまま移った数を、戻って打ち終えても数えない",
+      [{ select: top }, 2, { select: upperLeft }, { select: top }, 1],
+      0,
+    ],
+    [
+      "ほかのマスへ移った後でも、同じ数に書き直したときは数えない",
+      [{ select: top }, 2, 1, { select: upperLeft }, { select: top }, 2, 1],
+      0,
+    ],
+    [
+      "消した後に同じ数を入れ直したときは数えない",
+      [{ select: 1 }, 2, { select: 2 }, { select: 1 }, "erase", 2],
+      0,
+    ],
     [
       "ほかのマスへ移った後で変えた数を数える",
-      [2, 1, { select: upperLeft }, { select: top }, 1, 9],
+      [{ select: top }, 2, 1, { select: upperLeft }, { select: top }, 1, 9],
       1,
     ],
     [
       "ほかのマスへ移った後で消した数を、桁の数によらず1回と数える",
-      [2, 1, { select: upperLeft }, { select: top }, "erase", "erase"],
+      [
+        { select: top },
+        2,
+        1,
+        { select: upperLeft },
+        { select: top },
+        "erase",
+        "erase",
+      ],
       1,
     ],
     [
       "ほかのマスへ移った後の待ったで消えた数を数える",
-      [2, 1, { select: upperLeft }, "undo"],
-      1,
-    ],
-    ["入れた直後の待ったを数えない", [2, 1, "undo"], 0],
-    [
-      "桁の足りないまま移った数も、選び直して変えると数える",
-      [2, { select: upperLeft }, { select: top }, 1, 9],
+      [{ select: top }, 2, 1, { select: upperLeft }, "undo"],
       1,
     ],
     [
-      "続けて直した2マスを1回と数える",
+      "次の数を入れるまでに続けて消した数を、まとめて1回と数える",
       [
+        { select: top },
         2,
         1,
         { select: upperLeft },
         7,
         { select: top },
         "erase",
+        "erase",
         { select: upperLeft },
         "erase",
       ],
       1,
     ],
     [
-      "空いたマスに入れてからまた直すと、別に数える",
+      "消した後に入れた数をまた消すと、別に数える",
       [
+        { select: top },
         2,
         1,
         { select: upperLeft },
         "undo",
-        2,
         1,
+        9,
         { select: upperLeft },
         { select: top },
         "erase",
       ],
       2,
     ],
+    [
+      "直した数の真上に積まれる数の直しを、同じ1回に含める",
+      [
+        { select: 1 },
+        2,
+        { select: upperLeft },
+        7,
+        { select: 1 },
+        3,
+        { select: upperLeft },
+        8,
+      ],
+      1,
+    ],
+    [
+      "上の数から直したときは、その下の数の直しを同じ1回に含める",
+      [
+        { select: 1 },
+        2,
+        { select: upperLeft },
+        7,
+        { select: 1 },
+        { select: upperLeft },
+        8,
+        { select: 1 },
+        3,
+      ],
+      1,
+    ],
+    [
+      "下の段の2つの数の入れ替えを、1回と数える",
+      [...swappedBase, { select: 1 }, 3, { select: 2 }, 1],
+      1,
+    ],
+    [
+      "消してから入れ直す入れ替えも、1回と数える",
+      [...swappedBase, { select: 1 }, "erase", 3, { select: 2 }, "erase", 1],
+      1,
+    ],
+    [
+      "同じ数を避けて次々に変えると、入れ替えの2マスより先は別に数える",
+      [
+        ...swappedBase,
+        { select: 3 },
+        4,
+        { select: 1 },
+        3,
+        { select: 2 },
+        4,
+        { select: 3 },
+        6,
+      ],
+      2,
+    ],
+    [
+      "関わりの無い下の段の数を続けて変えると、1つずつ数える",
+      [...swappedBase, { select: 1 }, 2, { select: 2 }, 6],
+      2,
+    ],
   ];
 
   test.each(cases)("%sこと", (_, inputs, expected) => {
-    const { correctionCount } = play(started, [{ select: top }, ...inputs]);
+    const { corrections } = play(started, inputs);
 
-    expect(correctionCount).toBe(expected);
+    expect(corrections.count).toBe(expected);
   });
 
   describe("2マスに数を入れた盤面の場合", () => {
     const entered = play(started, [{ select: top }, 2, 1, { select: 1 }, 2]);
 
     test("盤面を戻して消えた数を、まとめて1回と数えること", () => {
-      const { correctionCount } = restartNumberPyramidSession(entered);
+      const { corrections } = restartNumberPyramidSession(entered);
 
-      expect(correctionCount).toBe(1);
+      expect(corrections.count).toBe(1);
     });
   });
 });

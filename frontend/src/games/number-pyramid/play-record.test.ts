@@ -17,7 +17,13 @@ const performance = {
   undoCount: 4,
   restartCount: 1,
 };
-const workload = { emptyCellCount: 6 };
+const workload = {
+  readingCount: 1,
+  triedCount: 10,
+  sumCount: 3,
+  enteredCellCount: 4,
+  keyPressCount: 30,
+};
 
 const problemIdentity: NumberPyramidProblemIdentity = {
   generatorVersion: "1",
@@ -62,7 +68,7 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
     .find(({ id }) => id === "correction-count")
     ?.getValue(record);
 
-  expect(score).toBe(59);
+  expect(score).toBe(55);
   expect(timeDelta).toBe(100_000);
   expect(correctionCount).toBe(2);
 });
@@ -122,7 +128,7 @@ describe("restoreNumberPyramidRecordedResult", () => {
         ...performance,
         workload,
         timeDeltaMs: 100_000,
-        score: { total: 59 },
+        score: { total: 55 },
       },
     });
   });
@@ -144,7 +150,7 @@ describe("restoreNumberPyramidRecordedResult", () => {
       const score = getNumberPyramidPlayRecordScore(olderRecord);
       const restored = restoreNumberPyramidRecordedResult(olderRecord);
 
-      expect(score).toBe(59);
+      expect(score).toBe(55);
       expect(restored).toBeNull();
     });
   });

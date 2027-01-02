@@ -22,9 +22,9 @@ const pooledProblem: NumberPyramidPooledProblem = {
     seed: "use-number-pyramid-play",
     conditions: { baseSize: 4, clueCount: 7 },
   },
-  emptyCellCount: 3,
   workload: {
-    readingCount: 0,
+    readingCount: 1,
+    triedCount: 2,
     sumCount: 1,
     enteredCellCount: 1,
     keyPressCount: 2,
@@ -133,7 +133,7 @@ describe("useNumberPyramidPlay", () => {
       expect(memos[lastBaseCell]?.numbers).toEqual([7]);
     });
 
-    test("最後の数を入れると、完成演出へ進み、空きの数から結果を作ること", () => {
+    test("最後の数を入れると、完成演出へ進み、問題の作業の量から結果を作ること", () => {
       act(() => result.current.inputDigit(4));
       const { status, progress, result: playResult } = result.current;
 
@@ -141,7 +141,7 @@ describe("useNumberPyramidPlay", () => {
       expect(progress).toBe("clearing");
       expect(playResult).toMatchObject({
         correctionCount: 0,
-        workload: { emptyCellCount: 3 },
+        workload: pooledProblem.workload,
       });
     });
   });

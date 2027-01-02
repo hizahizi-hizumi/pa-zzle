@@ -15,7 +15,7 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 
 describe("toNumberPyramidPooledProblem", () => {
   test("下の段の答えから段を積み、見せるマスの数だけを最初からある数にすること", () => {
-    const pooled = toNumberPyramidPooledProblem(["6513:0,7,9", 1, 2, 3, 8]);
+    const pooled = toNumberPyramidPooledProblem(["6513:0,7,9", 1, 4, 2, 3, 8]);
 
     expect(pooled).toEqual({
       problem: {
@@ -26,9 +26,9 @@ describe("toNumberPyramidPooledProblem", () => {
         seed: "6513:0,7,9",
         conditions: { baseSize: 4, clueCount: 3 },
       },
-      emptyCellCount: 7,
       workload: {
         readingCount: 1,
+        triedCount: 4,
         sumCount: 2,
         enteredCellCount: 3,
         keyPressCount: 8,
@@ -42,7 +42,7 @@ describe("toNumberPyramidPooledProblem", () => {
     ["遊べない大きさ", "651:0"],
   ])("%s問題を拒否すること", (_, encodedProblem) => {
     const act = () =>
-      toNumberPyramidPooledProblem([encodedProblem, 1, 1, 1, 1]);
+      toNumberPyramidPooledProblem([encodedProblem, 1, 1, 1, 1, 1]);
 
     expect(act).toThrow(RangeError);
   });

@@ -24,7 +24,13 @@ const memos = clues.cells.map((_, cellIndex) =>
 );
 const result = createNumberPyramidResult(
   { elapsedMs: 80_000, correctionCount: 2, undoCount: 3, restartCount: 0 },
-  { emptyCellCount: 7 },
+  {
+    readingCount: 1,
+    triedCount: 10,
+    sumCount: 3,
+    enteredCellCount: 4,
+    keyPressCount: 30,
+  },
 );
 
 afterEach(cleanup);
@@ -227,7 +233,7 @@ describe("NumberPyramidPlay", () => {
     });
 
     test("スコアと時間と入れ直しの回数を表示すること", () => {
-      const score = screen.getByText("94点（100点満点）");
+      const score = screen.getByText("90点（100点満点）");
       const elapsedTime = screen.getByText("01:20");
       const correctionCount = screen.getByText("2回");
 

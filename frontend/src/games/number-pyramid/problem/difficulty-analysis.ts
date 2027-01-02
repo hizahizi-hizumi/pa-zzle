@@ -63,11 +63,15 @@ function listStalls({ steps }: NumberPyramidReading) {
   return steps.flatMap(({ stall }) => (stall === null ? [] : [stall]));
 }
 
+/** 空きが1マスだけ残る計算で進む所は、読みに数えない。 */
+function listReadingStalls(reading: NumberPyramidReading) {
+  return listStalls(reading).filter(({ kind }) => kind !== "substitution");
+}
+
 export function countNumberPyramidReadings(
   reading: NumberPyramidReading,
 ): number {
-  return listStalls(reading).filter(({ kind }) => kind !== "substitution")
-    .length;
+  return listReadingStalls(reading).length;
 }
 
 export function analyzeNumberPyramidReading(
@@ -202,6 +206,10 @@ export function measureNumberPyramidWorkload(
   );
   return {
     readingCount: countNumberPyramidReadings(reading),
+    triedCount: listReadingStalls(reading).reduce(
+      (sum, { triedCount }) => sum + triedCount,
+      0,
+    ),
     sumCount: entered.filter((cellIndex) => sumCells.has(cellIndex)).length,
     enteredCellCount: entered.length,
     keyPressCount: entered.reduce(

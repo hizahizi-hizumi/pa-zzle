@@ -1,7 +1,10 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { NumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
-import type { NumberPyramidProblemIdentity } from "@/games/number-pyramid/problem/problem";
+import type {
+  NumberPyramidProblemIdentity,
+  NumberPyramidSolveWorkload,
+} from "@/games/number-pyramid/problem/problem";
 import type { NumberPyramidPooledProblem } from "@/games/number-pyramid/problem/problem-pool";
 import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
@@ -11,7 +14,6 @@ import {
   calculateNumberPyramidPlayScore,
   calculateNumberPyramidSpeedScoreRule,
   type NumberPyramidPlayScore,
-  type NumberPyramidScoredWorkload,
 } from "@/games/number-pyramid/score";
 import {
   canEraseNumberPyramidSessionCell,
@@ -72,7 +74,7 @@ export function createNumberPyramidInputOperation(
 }
 
 export type NumberPyramidResult = NumberPyramidSessionResult & {
-  workload: NumberPyramidScoredWorkload;
+  workload: NumberPyramidSolveWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: NumberPyramidPlayScore;
@@ -80,7 +82,7 @@ export type NumberPyramidResult = NumberPyramidSessionResult & {
 
 export function createNumberPyramidResult(
   sessionResult: NumberPyramidSessionResult,
-  workload: NumberPyramidScoredWorkload,
+  workload: NumberPyramidSolveWorkload,
 ): NumberPyramidResult {
   const speedRule = calculateNumberPyramidSpeedScoreRule(workload);
   return {
@@ -120,20 +122,20 @@ export type NumberPyramidPlay = GamePlay<
 type NumberPyramidPlayState = {
   session: NumberPyramidSession;
   problemIdentity: NumberPyramidProblemIdentity;
-  workload: NumberPyramidScoredWorkload;
+  workload: NumberPyramidSolveWorkload;
   progress: GameProgress;
   inputMode: NumberPyramidInputMode;
   operation: NumberPyramidOperation | null;
 };
 
 function createPlayState(
-  { problem, identity, emptyCellCount }: NumberPyramidPooledProblem,
+  { problem, identity, workload }: NumberPyramidPooledProblem,
   startedAt: number,
 ): NumberPyramidPlayState {
   return {
     session: createNumberPyramidSession(problem, startedAt),
     problemIdentity: identity,
-    workload: { emptyCellCount },
+    workload,
     progress: "playing",
     inputMode: "value",
     operation: null,
@@ -267,7 +269,7 @@ export function useNumberPyramidPlay(
     violations,
     inputMode,
     inputDigits,
-    correctionCount: session.correctionCount,
+    correctionCount: session.corrections.count,
     operation,
     canErase: canEraseNumberPyramidSessionCell(session),
     canUndo: canUndoNumberPyramidSession(session),

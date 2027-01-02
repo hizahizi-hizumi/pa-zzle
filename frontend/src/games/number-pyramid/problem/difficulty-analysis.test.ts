@@ -38,12 +38,20 @@ describe("measureNumberPyramidWorkload", () => {
     );
   });
 
+  test("足し引きで進めない所を読みに数え、そこで当てはめる数の個数を返すこと", () => {
+    // 残る8個の数を1つのマスに当てはめると、もう1つのマスに入る数が残るのは1通りだけ。
+    const workload = measure(parseNumberPyramidBoard(["27", ". .", "1 . ."]));
+
+    expect(workload).toMatchObject({ readingCount: 1, triedCount: 8 });
+  });
+
   test("下の段がそろうと埋まる上の段のマスを、入れるマスにも押す回数にも数えないこと", () => {
     // 読みで真ん中の 2 が決まると下の段がそろい、3 と 5 は足し算で埋まる。
     const workload = measure(parseNumberPyramidBoard(["8", ". .", "1 . 3"]));
 
     expect(workload).toEqual({
       readingCount: 0,
+      triedCount: 0,
       sumCount: 0,
       enteredCellCount: 1,
       keyPressCount: 2,

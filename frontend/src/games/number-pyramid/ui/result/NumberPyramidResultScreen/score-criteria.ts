@@ -10,7 +10,10 @@ import {
   NUMBER_PYRAMID_CORRECTION_PENALTY,
   NUMBER_PYRAMID_SCORE_MAXIMUMS,
   NUMBER_PYRAMID_SPEED_INITIAL_RECOGNITION_MS,
-  NUMBER_PYRAMID_SPEED_PER_EMPTY_CELL_MS,
+  NUMBER_PYRAMID_SPEED_PER_KEY_PRESS_MS,
+  NUMBER_PYRAMID_SPEED_PER_READING_MS,
+  NUMBER_PYRAMID_SPEED_PER_SUM_MS,
+  NUMBER_PYRAMID_SPEED_PER_TRIED_NUMBER_MS,
 } from "@/games/number-pyramid/score";
 
 export function getNumberPyramidScoreCriteria({
@@ -29,13 +32,30 @@ export function getNumberPyramidScoreCriteria({
             durationMs: NUMBER_PYRAMID_SPEED_INITIAL_RECOGNITION_MS,
           },
           {
-            label: "空き",
-            count: workload.emptyCellCount,
-            unit: "マス",
-            durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_EMPTY_CELL_MS,
+            label: "押す操作",
+            count: workload.keyPressCount,
+            unit: "回",
+            durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_KEY_PRESS_MS,
+          },
+          {
+            label: "足し算と引き算",
+            count: workload.sumCount,
+            unit: "回",
+            durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_SUM_MS,
+          },
+          {
+            label: "入る組を考える所",
+            count: workload.readingCount,
+            unit: "か所",
+            durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_READING_MS,
+          },
+          {
+            label: "当てはめる数",
+            count: workload.triedCount,
+            unit: "個",
+            durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_TRIED_NUMBER_MS,
           },
         ],
-        notes: [],
       }),
     ),
     createScoreItemCriterion(
@@ -50,8 +70,7 @@ export function getNumberPyramidScoreCriteria({
           },
         ],
         [
-          `入れ直しは、数を入れてほかのマスを選んだ後で、その数を消すか変えること。${formatOperationName("undo")}・${formatOperationName("restart")}で消えたときも同じ。`,
-          "空いたマスに新しい数を入れるまでに続けて直した分は、まとめて1回と数える。",
+          `入れ直しは、一度入れた数を、後で消すか変えること。${formatOperationName("undo")}・${formatOperationName("restart")}で消えたときも同じ。`,
         ],
       ),
     ),

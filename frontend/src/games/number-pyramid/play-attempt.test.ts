@@ -1,11 +1,12 @@
 import { createNumberPyramidPlayAttemptProgress } from "@/games/number-pyramid/play-attempt";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
+import { noNumberPyramidCorrections } from "@/games/number-pyramid/session/correction";
 import { createNumberPyramidSession } from "@/games/number-pyramid/session/session";
 
 const clues = parseNumberPyramidBoard([".", "12 .", ". . 5", "5 . . ."]);
 const session = {
   ...createNumberPyramidSession({ clues }, 1_000),
-  correctionCount: 3,
+  corrections: { ...noNumberPyramidCorrections, count: 3 },
   undoCount: 2,
   restartCount: 1,
 };

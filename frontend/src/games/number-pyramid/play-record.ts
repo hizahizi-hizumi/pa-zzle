@@ -23,11 +23,11 @@ import {
   isNumberPyramidRecordedProblemIdentity,
   type NumberPyramidProblemIdentity,
   type NumberPyramidRecordedProblemIdentity,
+  type NumberPyramidSolveWorkload,
 } from "@/games/number-pyramid/problem/problem";
 import {
   calculateNumberPyramidPlayScore,
   calculateNumberPyramidTimeDeltaMs,
-  type NumberPyramidScoredWorkload,
 } from "@/games/number-pyramid/score";
 import type { NumberPyramidSessionResult } from "@/games/number-pyramid/session/session";
 
@@ -37,7 +37,7 @@ const NUMBER_PYRAMID_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type NumberPyramidPlayRecordPayload = {
   difficulty: NumberPyramidDifficulty;
   problemIdentity: NumberPyramidRecordedProblemIdentity;
-  workload: NumberPyramidScoredWorkload;
+  workload: NumberPyramidSolveWorkload;
   performance: NumberPyramidSessionResult;
 };
 
@@ -53,14 +53,21 @@ type CreateNumberPyramidPlayRecordInput = {
   startedAt: number;
   completedAt: number;
   result: NumberPyramidSessionResult & {
-    workload: NumberPyramidScoredWorkload;
+    workload: NumberPyramidSolveWorkload;
   };
 };
 
-function isNumberPyramidScoredWorkload(
+function isNumberPyramidSolveWorkload(
   value: unknown,
-): value is NumberPyramidScoredWorkload {
-  return isRecordObject(value) && isPositiveInteger(value.emptyCellCount);
+): value is NumberPyramidSolveWorkload {
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.readingCount) &&
+    isPositiveInteger(value.triedCount) &&
+    isNonNegativeInteger(value.sumCount) &&
+    isPositiveInteger(value.enteredCellCount) &&
+    isPositiveInteger(value.keyPressCount)
+  );
 }
 
 function isNumberPyramidPerformance(
@@ -91,7 +98,7 @@ export function isNumberPyramidPlayRecord(
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isNumberPyramidRecordedProblemIdentity(problemIdentity) &&
-    isNumberPyramidScoredWorkload(workload) &&
+    isNumberPyramidSolveWorkload(workload) &&
     isNumberPyramidPerformance(performance)
   );
 }

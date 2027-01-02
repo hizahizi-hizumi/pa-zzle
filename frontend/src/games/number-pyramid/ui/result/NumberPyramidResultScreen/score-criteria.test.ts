@@ -4,14 +4,20 @@ import { getNumberPyramidScoreCriteria } from "@/games/number-pyramid/ui/result/
 describe("getNumberPyramidScoreCriteria", () => {
   const result = createNumberPyramidResult(
     { elapsedMs: 60_000, correctionCount: 1, undoCount: 0, restartCount: 0 },
-    { emptyCellCount: 7 },
+    {
+      readingCount: 1,
+      triedCount: 10,
+      sumCount: 3,
+      enteredCellCount: 4,
+      keyPressCount: 30,
+    },
   );
 
-  test("速さは、空いたマスの数から基準時間を求める式を言うこと", () => {
+  test("速さは、問題の作業の量から基準時間を求める式を言うこと", () => {
     const [speed] = getNumberPyramidScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面把握10秒 + 空き7マス × 15秒",
+      "基準時間は盤面把握10秒 + 押す操作30回 × 1秒 + 足し算と引き算3回 × 5秒 + 入る組を考える所1か所 × 25秒 + 当てはめる数10個 × 2秒。",
     );
   });
 
@@ -19,7 +25,7 @@ describe("getNumberPyramidScoreCriteria", () => {
     const [, accuracy] = getNumberPyramidScoreCriteria(result);
 
     expect(accuracy?.description).toContain(
-      "30点から、入れ直し1回につき3点を減らす。",
+      "30点から、入れ直し1回につき5点を減らす。",
     );
   });
 });

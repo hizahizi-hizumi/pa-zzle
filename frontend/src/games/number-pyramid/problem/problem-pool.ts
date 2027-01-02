@@ -2,7 +2,6 @@ import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import type { NumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
 import {
   assertNumberPyramidProblem,
-  countNumberPyramidEmptyCells,
   isNumberPyramidBaseSize,
   NUMBER_PYRAMID_GENERATOR_VERSION,
   type NumberPyramidBaseSize,
@@ -32,13 +31,13 @@ import { createProblemPoolIndex } from "@/games/problem-pool-index";
 export type NumberPyramidProblemPoolEntry = readonly [
   encodedProblem: string,
   readingCount: number,
+  triedCount: number,
   sumCount: number,
   enteredCellCount: number,
   keyPressCount: number,
 ];
 
 export type NumberPyramidPooledProblem = NumberPyramidIdentifiedProblem & {
-  emptyCellCount: number;
   workload: NumberPyramidSolveWorkload;
 };
 
@@ -108,6 +107,7 @@ export function toNumberPyramidPooledProblem(
   const [
     encodedProblem,
     readingCount,
+    triedCount,
     sumCount,
     enteredCellCount,
     keyPressCount,
@@ -126,8 +126,13 @@ export function toNumberPyramidPooledProblem(
   return {
     problem,
     identity: toNumberPyramidPoolIdentity(entry),
-    emptyCellCount: countNumberPyramidEmptyCells(problem),
-    workload: { readingCount, sumCount, enteredCellCount, keyPressCount },
+    workload: {
+      readingCount,
+      triedCount,
+      sumCount,
+      enteredCellCount,
+      keyPressCount,
+    },
   };
 }
 
