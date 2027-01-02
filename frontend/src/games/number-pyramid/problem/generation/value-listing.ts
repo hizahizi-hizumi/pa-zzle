@@ -33,11 +33,34 @@ export function listEquationValues(
     minimums: accumulateFromEnd(weights, minimums),
     maximums: accumulateFromEnd(weights, maximums),
   }));
+  const rests = equations.map(({ total }) => total);
   const picked: number[] = [];
   const arrangements: number[][] = [];
   let triedCount = 0;
 
-  function visit(position: number, rests: readonly number[]): boolean {
+  /** 残りのマスで作れる合計に、式の残りが全部入っているか。 */
+  function isReachable(position: number): boolean {
+    for (let index = 0; index < bounds.length; index += 1) {
+      const rest = rests[index]!;
+      const bound = bounds[index]!;
+      if (
+        bound.minimums[position]! > rest ||
+        rest > bound.maximums[position]!
+      ) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // 問題を探す時間の大半を使うので、1つ当てはめるたびに配列を作らず、引いた分を戻して使い回す。
+  function subtract(position: number, value: number): void {
+    for (let index = 0; index < bounds.length; index += 1) {
+      rests[index]! -= bounds[index]!.weights[position]! * value;
+    }
+  }
+
+  function visit(position: number): boolean {
     if (position === candidates.length) {
       arrangements.push([...picked]);
       return arrangements.length <= limit;
@@ -46,21 +69,15 @@ export function listEquationValues(
       if (distinct && picked.includes(value)) {
         continue;
       }
-      const nextRests = rests.map(
-        (rest, index) => rest - bounds[index]!.weights[position]! * value,
-      );
-      const reachable = nextRests.every(
-        (rest, index) =>
-          bounds[index]!.minimums[position + 1]! <= rest &&
-          rest <= bounds[index]!.maximums[position + 1]!,
-      );
-      if (!reachable) {
-        continue;
+      subtract(position, value);
+      let withinLimit = true;
+      if (isReachable(position + 1)) {
+        triedCount += 1;
+        picked.push(value);
+        withinLimit = visit(position + 1);
+        picked.pop();
       }
-      triedCount += 1;
-      picked.push(value);
-      const withinLimit = visit(position + 1, nextRests);
-      picked.pop();
+      subtract(position, -value);
       if (!withinLimit) {
         return false;
       }
@@ -68,10 +85,5 @@ export function listEquationValues(
     return true;
   }
 
-  return visit(
-    0,
-    equations.map(({ total }) => total),
-  )
-    ? { arrangements, triedCount }
-    : null;
+  return visit(0) ? { arrangements, triedCount } : null;
 }

@@ -81,7 +81,7 @@ export type NumberPyramidReading = {
 };
 
 /** 1つの式に残る空きが、これより多ければ並べない。 */
-const OPEN_CELL_LIMIT = 5;
+export const OPEN_CELL_LIMIT = 5;
 
 type Rung = {
   kind: NumberPyramidReadingKind;
@@ -134,7 +134,7 @@ const scopeUses = {
   { rungCount: number; openDepth: number; substitutionDepth: number }
 >;
 
-type Candidates = readonly (readonly number[])[];
+export type Candidates = readonly (readonly number[])[];
 
 /** 1つの読みで、並べた通り数と、当てはめた数の延べの数。 */
 type ReadingEffort = { listingCount: number; triedCount: number };
@@ -190,19 +190,19 @@ function includesSorted(values: readonly number[], value: number): boolean {
     : values.includes(value);
 }
 
-type ReadingState = {
+export type ReadingState = {
   geometry: ReadingGeometry;
   cells: (number | null)[];
   candidates: Candidates;
 };
 
-type OpenEquation = {
+export type OpenEquation = {
   total: number;
   cells: readonly { cellIndex: number; weight: number }[];
 };
 
 /** 分かっているマスを引いて、残りの空きだけの式にする。 */
-function toOpenEquation(
+export function toOpenEquation(
   { cells }: ReadingState,
   total: number,
   opened: OpenedSum,
@@ -483,7 +483,10 @@ function readOpenings(
   return overLimitCount;
 }
 
-function listOpenEquations(state: ReadingState, row: number): OpenEquation[] {
+export function listOpenEquations(
+  state: ReadingState,
+  row: number,
+): OpenEquation[] {
   return state.cells.flatMap((total, cellIndex) => {
     const opened =
       state.geometry.openedSums[cellIndex]![
@@ -617,7 +620,10 @@ function readUntilDecided(
 }
 
 /** 3マス組の2つが分かっている所を、同時に全部決める。 */
-function decideSums({ geometry, cells }: ReadingState): Map<number, number> {
+export function decideSums({
+  geometry,
+  cells,
+}: ReadingState): Map<number, number> {
   const decided = new Map<number, number>();
   for (const {
     totalCellIndex,
@@ -640,7 +646,7 @@ function decideSums({ geometry, cells }: ReadingState): Map<number, number> {
 }
 
 /** 下の段に入った数を、下の段のほかのマスの候補から外す。 */
-function excludeKnownBaseValues({
+export function excludeKnownBaseValues({
   geometry: { baseSize },
   cells,
   candidates,
@@ -653,15 +659,9 @@ function excludeKnownBaseValues({
   );
 }
 
-/** 足し引きを全部してから、進めなければ読む、を繰り返す。 */
-export function readNumberPyramid(
-  clues: NumberPyramidBoard,
-  scope: NumberPyramidReadingScope,
-  limits: NumberPyramidReadingLimits,
-): NumberPyramidReading {
+/** 最初から見えている下の段の数も、ほかのマスの候補から外しておく。 */
+export function createReadingState(clues: NumberPyramidBoard): ReadingState {
   const geometry = getReadingGeometry(clues.baseSize);
-  const steps: NumberPyramidReadingStep[] = [];
-  const sumRuns: number[] = [];
   const state = {
     geometry,
     cells: [...clues.cells],
@@ -670,6 +670,42 @@ export function readNumberPyramid(
       return clue === null ? values : [clue];
     }),
   };
+  return { ...state, candidates: excludeKnownBaseValues(state) };
+}
+
+/** その範囲の中で、いちばん手間の少ない1回の読み。 */
+export function findCheapestReading(
+  state: ReadingState,
+  scope: NumberPyramidReadingScope,
+  limits: NumberPyramidReadingLimits,
+): { found: FoundReading | null; overLimitCount: number } {
+  let best: FoundReading | null = null;
+  let overLimitCount = 0;
+  for (const rung of ladder.slice(0, scopeUses[scope].rungCount)) {
+    const result = readUntilDecided(state, rung, {
+      scope,
+      limits,
+      roundLimit:
+        best === null
+          ? limits.roundCount
+          : Math.min(limits.roundCount, best.cost - rung.penalty - 1),
+    });
+    overLimitCount += result.overLimitCount;
+    best = result.found ?? best;
+  }
+  return { found: best, overLimitCount };
+}
+
+/** 足し引きを全部してから、進めなければ読む、を繰り返す。 */
+export function readNumberPyramid(
+  clues: NumberPyramidBoard,
+  scope: NumberPyramidReadingScope,
+  limits: NumberPyramidReadingLimits,
+): NumberPyramidReading {
+  const steps: NumberPyramidReadingStep[] = [];
+  const sumRuns: number[] = [];
+  const start = createReadingState(clues);
+  const state = { ...start, candidates: [...start.candidates] };
   let overLimitCount = 0;
 
   function decide(cellIndex: number, value: number): void {
@@ -697,33 +733,23 @@ export function readNumberPyramid(
     state.candidates = [...excludeKnownBaseValues(state)];
   }
 
-  function findCheapestReading(): FoundReading | null {
-    let best: FoundReading | null = null;
-    for (const rung of ladder.slice(0, scopeUses[scope].rungCount)) {
-      const result = readUntilDecided(state, rung, {
-        scope,
-        limits,
-        roundLimit:
-          best === null
-            ? limits.roundCount
-            : Math.min(limits.roundCount, best.cost - rung.penalty - 1),
-      });
-      overLimitCount += result.overLimitCount;
-      best = result.found ?? best;
-    }
-    return best;
-  }
-
   decideAllSums();
   while (state.cells.includes(null)) {
-    const found = findCheapestReading();
+    const { found, overLimitCount: skippedCount } = findCheapestReading(
+      state,
+      scope,
+      limits,
+    );
+    overLimitCount += skippedCount;
     if (found === null) {
       break;
     }
     state.candidates = limits.remembersCandidates
       ? [...found.candidates]
       : state.cells.map((value, cellIndex) =>
-          value === null ? geometry.initialCandidates[cellIndex]! : [value],
+          value === null
+            ? state.geometry.initialCandidates[cellIndex]!
+            : [value],
         );
     for (const cellIndex of found.cellIndices) {
       decide(cellIndex, found.candidates[cellIndex]![0]!);

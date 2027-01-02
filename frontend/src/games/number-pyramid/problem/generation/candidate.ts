@@ -1,6 +1,7 @@
 import {
   classifyNumberPyramidReading,
   type NumberPyramidDifficulty,
+  needsNumberPyramidLevelReadings,
 } from "@/games/number-pyramid/difficulty";
 import {
   analyzeNumberPyramidReading,
@@ -161,7 +162,7 @@ type Evaluation = {
   reachesAim: boolean;
 };
 
-/** 狙うレベルへの近さ。読みの回数は、少なく数える、候補を忘れる数え方で数える。 */
+/** 狙うレベルへの近さ。読みの回数は、候補を忘れる読み方で数え、ほかの読み方でレベルの回数を下回るなら、1回足りないとみなす。 */
 function evaluate(
   clues: NumberPyramidBoard,
   difficulty: NumberPyramidDifficulty,
@@ -175,7 +176,15 @@ function evaluate(
   }
   const { targetReadingCount, minimumReadingCount, sumCost } =
     levelAims[difficulty];
-  const readingCount = countNumberPyramidReadings(reading);
+  const needsScope = needsAimedScope(clues, difficulty);
+  const countedReadings = countNumberPyramidReadings(reading);
+  const reachesAim =
+    needsScope &&
+    countedReadings >= minimumReadingCount &&
+    needsNumberPyramidLevelReadings(clues, difficulty);
+  const readingCount = reachesAim
+    ? countedReadings
+    : Math.min(countedReadings, minimumReadingCount - 1);
   const sumCount = reading.sumRuns.reduce((sum, count) => sum + count, 0);
   const emptyValues = reading.cells.filter(
     (_, cellIndex) => clues.cells[cellIndex] === null,
@@ -183,7 +192,6 @@ function evaluate(
   const threeDigitCellCount = emptyValues.filter(
     (value) => value !== null && value >= 100,
   ).length;
-  const needsScope = needsAimedScope(clues, difficulty);
   return {
     score:
       3 * Math.min(readingCount, targetReadingCount) -
@@ -192,7 +200,7 @@ function evaluate(
       (needsScope ? 4 : 0) -
       (emptyValues.length <= clues.baseSize ? 5 : 0) -
       2 * Math.max(0, threeDigitCellCount - 1),
-    reachesAim: needsScope && readingCount >= minimumReadingCount,
+    reachesAim,
   };
 }
 

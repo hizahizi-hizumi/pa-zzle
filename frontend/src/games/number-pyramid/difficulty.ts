@@ -10,6 +10,7 @@ import {
   type NumberPyramidReadingFeatures,
   numberPyramidReadingLimits,
 } from "@/games/number-pyramid/problem/difficulty-analysis";
+import { solvesNumberPyramidWithFewerReadings } from "@/games/number-pyramid/problem/generation/fewest-readings";
 import type {
   NumberPyramidReadingLimits,
   NumberPyramidReadingScope,
@@ -21,7 +22,7 @@ import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 export type NumberPyramidDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v2";
+export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v3";
 
 type LevelStandard = {
   baseSize: NumericRange<NumberPyramidBaseSize>;
@@ -96,15 +97,19 @@ export const numberPyramidLevelStandards = {
 /** 読みと読みの間で、続けて足し引きする数の上限。 */
 const LONGEST_SUM_RUN = 3;
 const THREE_DIGIT_CELL_LIMIT = 1;
+/** 1回の読みで、途中で捨てる組も含めて当てはめる数の上限。 */
+const TRIED_COUNT_LIMIT = 100;
 
 export type NumberPyramidOutOfRangeReason =
   /** 足し引きだけで解ける。 */
   | "too-easy"
   | "calculation-heavy"
   | "three-digit-cells"
+  /** 1回の読みで当てはめる数が多く、総当たりに近い。 */
+  | "too-many-tries"
   /** 空きが下の段のマスの数と同じ問題は、空きの置き方が3通りしか無い。 */
   | "repeated-layout"
-  /** 人によって違う読み方（`alternativeLimits`）でレベルが変わる。 */
+  /** 人によって違う読み方（`alternativeLimits` と `limitsByPatience`）でレベルが変わる。 */
   | "reading-dependent"
   | "unlisted-combination";
 
@@ -118,15 +123,19 @@ export type NumberPyramidDifficultyAssessment = DifficultyAssessment<{
   invalid: { reason: "no-answer" | "multiple-answers" };
 }>;
 
-/** 並べる通り数・絞り直しの回数の上限と、絞った候補を覚えておくか。 */
-const alternativePatience: readonly Partial<NumberPyramidReadingLimits>[] = [
+/** 並べる通り数と、絞り直しの回数の上限。 */
+const patienceLevels: readonly Partial<NumberPyramidReadingLimits>[] = [
   {},
   { listingCount: 8, roundCount: 3 },
   { listingCount: 20, roundCount: 6 },
+];
+
+const alternativePatience: readonly Partial<NumberPyramidReadingLimits>[] = [
+  ...patienceLevels,
   { remembersCandidates: false },
 ];
 
-/** 1マスだけ残る計算と、並べた組の隣どうしの和を、別の1回の読みと感じるか。 */
+/** 1マスだけ残る計算を読みの1つと感じるか、並べた組の隣どうしの和を別の1回の読みと感じるか。 */
 const alternativeCountings: readonly Partial<NumberPyramidReadingLimits>[] = [
   {},
   { calculatesSubstitutions: false },
@@ -146,6 +155,11 @@ const alternativeLimits: readonly NumberPyramidReadingLimits[] =
     )
     // 先頭は、分類そのものに使った読み方。
     .slice(1);
+
+const limitsByPatience = patienceLevels.map((patience) => ({
+  ...numberPyramidReadingLimits,
+  ...patience,
+}));
 
 /** 採る条件を見ずに、読みの範囲と回数だけで決まるレベル。 */
 export function findNumberPyramidReadingLevel({
@@ -184,8 +198,11 @@ function findOutOfRangeReason(
   ) {
     return "calculation-heavy";
   }
-  return features.threeDigitCellCount > THREE_DIGIT_CELL_LIMIT
-    ? "three-digit-cells"
+  if (features.threeDigitCellCount > THREE_DIGIT_CELL_LIMIT) {
+    return "three-digit-cells";
+  }
+  return features.maximumTriedCount > TRIED_COUNT_LIMIT
+    ? "too-many-tries"
     : null;
 }
 
@@ -195,10 +212,34 @@ function keepsLevel(
   difficulty: NumberPyramidDifficulty,
 ): boolean {
   const analysis = analyzeNumberPyramidReading(clues, limits);
-  return (
-    analysis.status === "analyzed" &&
-    findNumberPyramidReadingLevel(analysis.features) === difficulty
+  if (analysis.status === "unsupported") {
+    return false;
+  }
+  const { features } = analysis;
+  const readingCounts = limits.calculatesSubstitutions
+    ? [features.readingCount]
+    : [
+        features.readingCount,
+        features.readingCount + features.substitutionCount,
+      ];
+  return readingCounts.every(
+    (readingCount) =>
+      findNumberPyramidReadingLevel({ ...features, readingCount }) ===
+      difficulty,
   );
+}
+
+/** 広い範囲の読みを使い、並べた組の行を残して別の数で消しても、レベルの読みの回数を下回らないか。 */
+export function needsNumberPyramidLevelReadings(
+  clues: NumberPyramidBoard,
+  difficulty: NumberPyramidDifficulty,
+): boolean {
+  const { readingCount, scopes }: LevelStandard =
+    numberPyramidLevelStandards[difficulty];
+  return !solvesNumberPyramidWithFewerReadings(clues, readingCount.minimum, {
+    limitsByPatience,
+    listsTwoNumbers: scopes.includes("two-numbers"),
+  });
 }
 
 /** 答えが1つだけと分かっている問題を分類する。 */
@@ -220,7 +261,8 @@ export function classifyNumberPyramidReading(
   }
   const reason =
     findOutOfRangeReason(features, difficulty) ??
-    (alternativeLimits.every((limits) => keepsLevel(clues, limits, difficulty))
+    (needsNumberPyramidLevelReadings(clues, difficulty) &&
+    alternativeLimits.every((limits) => keepsLevel(clues, limits, difficulty))
       ? null
       : "reading-dependent");
   return reason === null

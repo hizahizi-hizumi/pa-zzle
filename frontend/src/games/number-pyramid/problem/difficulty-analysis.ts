@@ -28,6 +28,8 @@ export type NumberPyramidReadingFeatures = {
   scope: NumberPyramidReadingScope;
   /** 足し引きで進めずに読む回数。空きが1マスだけ残る計算で進む所は、どのレベルでも数えない。 */
   readingCount: number;
+  /** 空きが1マスだけ残る計算で進む回数。 */
+  substitutionCount: number;
   /** いちばん多く絞り直す読みの、絞り直しの回数。 */
   maximumRoundCount: number;
   /** いちばん多く並べる読みの、通り数。 */
@@ -86,6 +88,8 @@ export function analyzeNumberPyramidReading(
         baseSize: clues.baseSize,
         scope,
         readingCount: countNumberPyramidReadings(reading),
+        substitutionCount: stalls.filter(({ kind }) => kind === "substitution")
+          .length,
         maximumRoundCount: Math.max(
           0,
           ...stalls.map(({ roundCount }) => roundCount),

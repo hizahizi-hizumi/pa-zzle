@@ -1,30 +1,41 @@
-import { assessNumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
+import {
+  assessNumberPyramidDifficulty,
+  type NumberPyramidDifficulty,
+} from "@/games/number-pyramid/difficulty";
 import { stackNumberPyramidBase } from "@/games/number-pyramid/problem/generation/answer-index";
 import {
   generateNumberPyramidCandidate,
   type NumberPyramidCandidate,
   showNumberPyramidClues,
 } from "@/games/number-pyramid/problem/generation/candidate";
+import type { NumberPyramidBaseSize } from "@/games/number-pyramid/problem/problem";
 
 describe("generateNumberPyramidCandidate", () => {
-  const levels = [
-    ["1", 4],
-    ["3", 5],
-  ] as const;
+  const firstIndices = Array.from({ length: 12 }, (_, index) => index);
 
-  function generateFirst(
-    difficulty: (typeof levels)[number][0],
-    baseSize: (typeof levels)[number][1],
+  function generate(
+    difficulty: NumberPyramidDifficulty,
+    baseSize: NumberPyramidBaseSize,
+    indices: readonly number[],
   ): NumberPyramidCandidate[] {
-    return Array.from({ length: 12 }, (_, index) =>
-      generateNumberPyramidCandidate({ difficulty, baseSize, index }),
-    ).filter((candidate) => candidate !== null);
+    return indices
+      .map((index) =>
+        generateNumberPyramidCandidate({ difficulty, baseSize, index }),
+      )
+      .filter((candidate) => candidate !== null);
   }
+
+  // レベル 4・5 は当たる番号が少ないので、当たる番号を1つずつ選んである。
+  const levels = [
+    ["1", 4, firstIndices],
+    ["4", 6, [3881]],
+    ["5", 6, [2296]],
+  ] as const;
 
   test.each(levels)(
     "レベル %s・下の段%iマスを狙った候補は、答えが1つで、そのレベルに分類されること",
-    (difficulty, baseSize) => {
-      const candidates = generateFirst(difficulty, baseSize);
+    (difficulty, baseSize, indices) => {
+      const candidates = generate(difficulty, baseSize, indices);
       const assessed = candidates.map(({ baseValues, clueCellIndices }) => {
         const assessment = assessNumberPyramidDifficulty(
           showNumberPyramidClues(
@@ -43,8 +54,8 @@ describe("generateNumberPyramidCandidate", () => {
   );
 
   test("同じ番号から、いつも同じ候補を作ること", () => {
-    const first = generateFirst("1", 4);
-    const second = generateFirst("1", 4);
+    const first = generate("1", 4, firstIndices);
+    const second = generate("1", 4, firstIndices);
 
     expect(second).toEqual(first);
   });
