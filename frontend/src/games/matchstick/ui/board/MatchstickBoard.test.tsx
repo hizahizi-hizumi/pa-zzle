@@ -56,12 +56,14 @@ type BoardState = {
   board?: typeof startBoard;
   liftedStick?: MatchstickPlace | null;
   interactionDisabled?: boolean;
+  touchLockPlaces?: readonly MatchstickPlace[];
 };
 
 function renderBoard({
   board = startBoard,
   liftedStick = null,
   interactionDisabled = false,
+  touchLockPlaces,
 }: BoardState = {}) {
   render(
     <MatchstickBoard
@@ -69,6 +71,7 @@ function renderBoard({
       board={board}
       liftedStick={liftedStick}
       interactionDisabled={interactionDisabled}
+      touchLockPlaces={touchLockPlaces}
       onLiftStick={onLiftStick}
       onReleaseStick={onReleaseStick}
       onMoveStick={onMoveStick}
@@ -304,6 +307,38 @@ describe("MatchstickBoard", () => {
       fireEvent.click(getTarget("1文字目 上の置き場所"));
 
       expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
+    });
+  });
+
+  describe("指で画面を送れる所がある場合", () => {
+    const { clientX, clientY } = getClientPoint(eightTop);
+
+    beforeEach(() => {
+      renderBoard({ touchLockPlaces: [eightTop] });
+    });
+
+    test("送れる所から指を縦に動かしても、棒を持たないこと", () => {
+      dragTo(eightTop, { clientX, clientY: clientY + 60 });
+
+      expect(onLiftStick).not.toHaveBeenCalled();
+    });
+
+    test("送れる所からでも、指を横に動かすと棒を持つこと", () => {
+      dragTo(eightTop, { clientX: clientX - 60, clientY });
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
+    });
+
+    test("送りを止める所からは、指を縦に動かしても棒を持つこと", () => {
+      const lock = getBoard().querySelector("[data-matchstick-touch-lock]")!;
+      fireEvent.pointerDown(lock, { ...touch, clientX, clientY });
+      fireEvent.pointerMove(lock, {
+        ...touch,
+        clientX,
+        clientY: clientY + 60,
+      });
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
     });
   });
 

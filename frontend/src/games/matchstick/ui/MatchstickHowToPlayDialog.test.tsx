@@ -37,29 +37,27 @@ describe("MatchstickHowToPlayDialog", () => {
     render(<MatchstickHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、字の変わり方・完成・認める数字の形の順に並べること", () => {
+  test("ルールを、完成・記号の変わり方・数字の形・完成しない式の順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "棒を動かすと別の数字や記号に変わります。",
-      "決められた本数を動かして正しい式になったら完成です。",
-      "少し形の違う6・9・7・1も同じ数字として認めます。",
+      "決められた本数の棒を動かして正しい式にします。",
+      "数字だけでなく「＋」「−」「＝」も棒を動かして変えられます。",
+      "数字はこの形に並べます。",
+      "計算が合って見えても完成しない式があります。",
     ]);
   });
 
-  test("完成のルールの例で棒を押すと、置き場所が出ること", () => {
-    const example = within(openTab("ルール")).getByRole("figure", {
-      name: "途中",
+  test("数字の形の一覧を、押せない図にすること", () => {
+    const shapes = within(openTab("ルール")).getByRole("img", {
+      name: "0から9までのふつうの形",
     });
-    fireEvent.click(
-      within(example).getByRole("button", { name: "2文字目 縦の棒" }),
+
+    const touchable = [...shapes.querySelectorAll("button")].filter(
+      (button) => button.closest("[inert]") === null,
     );
 
-    const place = within(example).queryByRole("button", {
-      name: "2文字目 下の横の置き場所",
-    });
-
-    expect(place).not.toBeNull();
+    expect(touchable).toEqual([]);
   });
 
   test("操作のタブに、動かし方・やり直し・キーボードを置き、待ったを置かないこと", () => {
@@ -82,7 +80,7 @@ describe("MatchstickHowToPlayDialog", () => {
       `速さ ${MATCHSTICK_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `ミス1回ごとに${MATCHSTICK_MISSED_PLACEMENT_PENALTY}点下がります。`,
+      `1回 −${MATCHSTICK_MISSED_PLACEMENT_PENALTY}点`,
     );
   });
 });

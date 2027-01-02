@@ -11,7 +11,7 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const GOAL_STEP_INTERVAL_MS = 900;
 
-const startFigure = { board: goalExample.puzzle.startBoard, liftedStick: null };
+const startFigure = { board: goalExample.firstBoard, liftedStick: null };
 const goalFigures = listSolvingFigures(goalExample);
 const lastFigureIndex = goalFigures.length - 1;
 

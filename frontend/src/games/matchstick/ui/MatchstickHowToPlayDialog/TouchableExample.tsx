@@ -14,6 +14,7 @@ import {
 import { isMatchstickSolved } from "@/games/matchstick/puzzle/equation";
 import {
   canLiftMatchstick,
+  countRemainingMatchstickMoves,
   moveMatchstick,
 } from "@/games/matchstick/puzzle/moves";
 import { findNextMatchstickTarget } from "@/games/matchstick/puzzle/next-step";
@@ -26,18 +27,18 @@ import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-
 
 type TouchableExampleProps = {
   example: MatchstickHowToPlayExample;
-  /** 正しい式になったかを、例の下に添える。 */
-  judged?: boolean;
+  /** 触る前の盤面が完成しないわけ。渡すと、動かせる残りの本数の代わりに添える。 */
+  incompleteReason?: string;
 };
 
-const solvedLabels = { allowed: "完成", disallowed: "未完成" };
+const solvedLabels = { allowed: "完成", disallowed: "完成しない" };
 
 export function TouchableExample({
-  example: { puzzle, answerBoard },
-  judged = false,
+  example: { puzzle, firstBoard, answerBoard },
+  incompleteReason,
 }: TouchableExampleProps) {
   const [figure, setFigure] = useState<MatchstickFigureState>({
-    board: puzzle.startBoard,
+    board: firstBoard,
     liftedStick: null,
   });
   const [operation, setOperation] = useState<MatchstickOperation | null>(null);
@@ -70,7 +71,22 @@ export function TouchableExample({
       feedbackIdRef.current += 1;
       setOperation({ id: feedbackIdRef.current, stick, destination });
     }
-    reportChange(!hasSameMatchsticks(board, puzzle.startBoard));
+    reportChange(!hasSameMatchsticks(board, firstBoard));
+  }
+
+  const untouched = hasSameMatchsticks(figure.board, firstBoard);
+  const remainingMoveCount = countRemainingMatchstickMoves(
+    puzzle,
+    figure.board,
+  );
+
+  function getVerdict() {
+    if (isMatchstickSolved(figure.board)) {
+      return "allowed";
+    }
+    return remainingMoveCount > 0 && incompleteReason === undefined
+      ? "incomplete"
+      : "disallowed";
   }
 
   return (
@@ -81,12 +97,16 @@ export function TouchableExample({
           figure={figure}
           size="example"
           refusal={refusal}
-          hintPlace={findNextMatchstickTarget(
-            puzzle,
-            answerBoard,
-            figure.board,
-            figure.liftedStick,
-          )}
+          hintPlace={
+            answerBoard === null
+              ? null
+              : findNextMatchstickTarget(
+                  puzzle,
+                  answerBoard,
+                  figure.board,
+                  figure.liftedStick,
+                )
+          }
           input={{
             onLiftStick: handleLiftStick,
             onReleaseStick: handleReleaseStick,
@@ -95,14 +115,16 @@ export function TouchableExample({
         />
       }
       caption={
-        judged ? (
-          <HowToPlayVerdict
-            verdict={
-              isMatchstickSolved(figure.board) ? "allowed" : "incomplete"
-            }
-            labels={solvedLabels}
-          />
-        ) : undefined
+        <HowToPlayVerdict
+          verdict={getVerdict()}
+          labels={solvedLabels}
+          ruleReason={untouched ? incompleteReason : undefined}
+          aside={
+            incompleteReason === undefined
+              ? `あと${remainingMoveCount}本`
+              : undefined
+          }
+        />
       }
     />
   );

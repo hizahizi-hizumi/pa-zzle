@@ -35,6 +35,8 @@ type Press = {
   clientX: number;
   clientY: number;
   byMouse: boolean;
+  /** 縦に動かした指で、画面を送る所から始めたか。 */
+  scrollable: boolean;
   /** 押すつもりの指のぶれより大きく動かしたか。 */
   movedFar: boolean;
   drag:
@@ -67,6 +69,8 @@ type MatchstickPointerInputOptions = {
   board: MatchstickBoard;
   liftedStick: MatchstickPlace | null;
   interactionDisabled: boolean;
+  /** 縦に動かした指で、棒を引っ張らずに画面を送る所か。 */
+  isScrollable: (target: EventTarget) => boolean;
   /** `getBoardFrame` の外枠と同じ範囲を占める要素。 */
   frameRef: RefObject<HTMLElement | null>;
   onLiftStick: (stick: MatchstickPlace) => void;
@@ -80,6 +84,7 @@ export function useMatchstickPointerInput({
   board,
   liftedStick,
   interactionDisabled,
+  isScrollable,
   frameRef,
   onLiftStick,
   onReleaseStick,
@@ -216,6 +221,8 @@ export function useMatchstickPointerInput({
           clientX: event.clientX,
           clientY: event.clientY,
           byMouse: event.pointerType === "mouse",
+          scrollable:
+            event.pointerType !== "mouse" && isScrollable(event.target),
           movedFar: false,
           drag: { kind: "waiting" },
         };
@@ -228,7 +235,11 @@ export function useMatchstickPointerInput({
         const distance = measureDistance(press, event.clientX, event.clientY);
         press.movedFar ||= distance > PRESS_WOBBLE_PX;
         if (press.drag.kind === "waiting" && distance >= DRAG_THRESHOLD_PX) {
-          press.drag = startDrag(press);
+          const scrolling =
+            press.scrollable &&
+            Math.abs(event.clientY - press.clientY) >
+              Math.abs(event.clientX - press.clientX);
+          press.drag = scrolling ? { kind: "refused" } : startDrag(press);
         }
         if (press.drag.kind === "dragging") {
           setDrag(

@@ -73,6 +73,7 @@ export function HowToPlayFigure({
   return (
     <div
       {...scene}
+      inert={input === undefined}
       className={cn("shrink-0", figureClassNames[size])}
       style={{ ...scene.style, ...getFigureStyle(size, figure.board) }}
     >
@@ -82,6 +83,10 @@ export function HowToPlayFigure({
         liftedStick={figure.liftedStick}
         refusal={refusal}
         interactionDisabled={input === undefined}
+        // 手がかりの棒と持っている棒から引っ張れるよう、その周りだけで送りを止める。
+        touchLockPlaces={[...new Set([hintPlace, figure.liftedStick])].filter(
+          (place) => place !== null,
+        )}
         placeOverlays={
           hintPlace === null
             ? undefined

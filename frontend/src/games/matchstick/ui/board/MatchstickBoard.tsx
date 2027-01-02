@@ -51,6 +51,8 @@ type MatchstickBoardProps = {
   refusal?: MatchstickRefusal | null;
   /** 棒か置き場所に重ねる物。キーは `getMatchstickPlaceKey`。押しを通す物にする。 */
   placeOverlays?: ReadonlyMap<string, ReactNode>;
+  /** 渡すと、この棒と場所の周りのほかでは、指を縦に動かして画面を送れるようにする。渡さなければ、盤の全体で送らない。 */
+  touchLockPlaces?: readonly MatchstickPlace[];
   onLiftStick: (stick: MatchstickPlace) => void;
   onReleaseStick: () => void;
   onMoveStick: (stick: MatchstickPlace, destination: MatchstickPlace) => void;
@@ -89,6 +91,7 @@ export function MatchstickBoard({
   interactionDisabled,
   refusal = null,
   placeOverlays,
+  touchLockPlaces,
   onLiftStick,
   onReleaseStick,
   onMoveStick,
@@ -113,6 +116,15 @@ export function MatchstickBoard({
     board,
     liftedStick,
     interactionDisabled,
+    isScrollable(target) {
+      return (
+        touchLockPlaces !== undefined &&
+        !(
+          target instanceof Element &&
+          target.closest("[data-matchstick-touch-lock]")
+        )
+      );
+    },
     frameRef,
     onLiftStick,
     onReleaseStick,
@@ -225,7 +237,10 @@ export function MatchstickBoard({
     <div
       role="group"
       aria-label={`${MATCHSTICK_DISPLAY_NAME}盤面`}
-      className="flex size-full touch-none select-none items-center justify-center [-webkit-touch-callout:none]"
+      className={cn(
+        "flex size-full select-none items-center justify-center [-webkit-touch-callout:none]",
+        touchLockPlaces === undefined ? "touch-none" : "touch-pan-y",
+      )}
       {...handlers}
       onKeyDown={handleKeyDown}
       onBlur={() => setFocusedByMouse(false)}
@@ -311,6 +326,21 @@ export function MatchstickBoard({
             >
               {placeOverlays?.get(key)}
             </button>
+          );
+        })}
+        {touchLockPlaces?.map((place) => {
+          const { x, y } = getPlacePose(scene, place);
+          return (
+            <span
+              key={getMatchstickPlaceKey(place)}
+              data-matchstick-touch-lock=""
+              aria-hidden="true"
+              className="absolute size-11 -translate-1/2 touch-none"
+              style={{
+                left: `${((x - frame.x) / frame.width) * 100}%`,
+                top: `${((y - frame.y) / frame.height) * 100}%`,
+              }}
+            />
           );
         })}
         {shownLiftedStick !== null && liftedPose !== null && (
