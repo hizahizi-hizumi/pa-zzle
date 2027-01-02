@@ -28,24 +28,37 @@ describe("toMatchstickPooledProblem", () => {
         seed: "12-16=7",
         conditions: { moveLimit: 2 },
       },
-      answerBoard: createMatchstickBoard("12=19-7"),
       workload: { moveLimit: 2, calculationCount: 22.5 },
     });
   });
 
   test("全問の答えの並びが、クリアになること", () => {
-    const unsolved = pooledProblems.filter(
-      ({ answerBoard }) => !isMatchstickSolved(answerBoard),
+    const answerEquations = difficultyLevels.flatMap(({ id }) =>
+      listMatchstickPoolEntries(id).map(([, answerEquation]) => answerEquation),
+    );
+
+    const unsolved = answerEquations.filter(
+      (equation) => !isMatchstickSolved(createMatchstickBoard(equation)),
     );
 
     expect(unsolved).toEqual([]);
   });
 
-  test("決められない本数を動かす問題を拒否すること", () => {
-    const act = () => toMatchstickPooledProblem(["1-1=1", "8-8=0", 1]);
+  const unsupportedEntries = [
+    ["1-1=1", "8-8=0", 1],
+    ["7-1=8", "1-1=8", 1],
+    ["1-1=8", "7-1=8", 1],
+    ["7-1=6", "7-1=6", 1],
+  ] as const;
 
-    expect(act).toThrow(RangeError);
-  });
+  test.each(unsupportedEntries)(
+    "決められない本数を動かす問題を拒否すること: %s → %s",
+    (...entry) => {
+      const act = () => toMatchstickPooledProblem(entry);
+
+      expect(act).toThrow(RangeError);
+    },
+  );
 });
 
 describe("readMatchstickProblemFeatures", () => {

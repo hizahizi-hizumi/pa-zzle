@@ -9,10 +9,7 @@ import {
   type MatchstickProblemIdentity,
   type MatchstickSolveWorkload,
 } from "@/games/matchstick/problem/problem";
-import {
-  countMissingMatchsticks,
-  type MatchstickBoard,
-} from "@/games/matchstick/puzzle/board";
+import { countMissingMatchsticks } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
   readMatchstickEquation,
@@ -32,7 +29,6 @@ export type MatchstickProblemPoolEntry = readonly [
 ];
 
 export type MatchstickPooledProblem = MatchstickIdentifiedProblem & {
-  answerBoard: MatchstickBoard;
   workload: MatchstickSolveWorkload;
 };
 
@@ -71,14 +67,16 @@ function getMoveLimit([
   startEquation,
   answerEquation,
 ]: MatchstickProblemPoolEntry): MatchstickMoveLimit {
-  const moveLimit = countMissingMatchsticks(
-    createMatchstickBoard(startEquation),
-    createMatchstickBoard(answerEquation),
-  );
-  if (!isMatchstickMoveLimit(moveLimit)) {
-    throw new RangeError(`Unsupported matchstick move limit: ${moveLimit}`);
+  const startBoard = createMatchstickBoard(startEquation);
+  const answerBoard = createMatchstickBoard(answerEquation);
+  const removedCount = countMissingMatchsticks(startBoard, answerBoard);
+  const addedCount = countMissingMatchsticks(answerBoard, startBoard);
+  if (removedCount !== addedCount || !isMatchstickMoveLimit(removedCount)) {
+    throw new RangeError(
+      `Unsupported matchstick move: ${startEquation} to ${answerEquation}`,
+    );
   }
-  return moveLimit;
+  return removedCount;
 }
 
 export function toMatchstickPoolIdentity(
@@ -94,13 +92,12 @@ export function toMatchstickPoolIdentity(
 export function toMatchstickPooledProblem(
   entry: MatchstickProblemPoolEntry,
 ): MatchstickPooledProblem {
-  const [, answerEquation, calculationCount] = entry;
+  const [, , calculationCount] = entry;
   const identity = toMatchstickPoolIdentity(entry);
   const { moveLimit } = identity.conditions;
   return {
     problem: createMatchstickProblem(identity),
     identity,
-    answerBoard: createMatchstickBoard(answerEquation),
     workload: { moveLimit, calculationCount },
   };
 }
