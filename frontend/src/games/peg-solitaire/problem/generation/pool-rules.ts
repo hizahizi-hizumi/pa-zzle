@@ -31,7 +31,7 @@ export type PegSolitairePoolCandidate = {
 /** レベルごとの問題の数と、同じ山場の問題を入れてよい数。 */
 export const pegSolitairePoolPlans = {
   "1": { problemCount: 300, sameCruxLimit: 2 },
-  "2": { problemCount: 300, sameCruxLimit: 2 },
+  "2": { problemCount: 240, sameCruxLimit: 2 },
   "3": { problemCount: 300, sameCruxLimit: 2 },
   "4": { problemCount: 500, sameCruxLimit: 1 },
   "5": { problemCount: 500, sameCruxLimit: 1 },
