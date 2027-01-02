@@ -24,14 +24,28 @@ export function createNumberPyramidExampleHints(
   });
 }
 
-/** 手がかりの手を続けられる姿か。マスを選ぶ手は、ほかのマスを選んでいても続けられる。 */
+/** 手がかりの手を続けられる姿か。マスを選ぶ手とメモの切り替えは、どのマスを選んでいても続けられる。 */
 function continuesHint(
   { press, state }: NumberPyramidExampleHint,
   current: NumberPyramidExampleState,
 ): boolean {
-  return press.kind === "cell"
+  return press.kind === "cell" || press.kind === "memo"
     ? isSameNumberPyramidExampleBoards(state, current)
     : isSameNumberPyramidExampleState(state, current);
+}
+
+/** 手がかりのマスをもう選んでいれば、その次の手へ進める。 */
+function skipSelectedCell(
+  hints: readonly NumberPyramidExampleHint[],
+  step: number,
+  { sessions }: NumberPyramidExampleState,
+): number {
+  const press = hints[step]?.press;
+  return press?.kind === "cell" &&
+    sessions[press.board]?.selectedCellIndex === press.cellIndex &&
+    step + 1 < hints.length
+    ? step + 1
+    : step;
 }
 
 /**
@@ -55,7 +69,7 @@ export function findNumberPyramidExampleHintStep(
       return null;
     }
     if (continuesHint(next, current)) {
-      return previousStep + 1;
+      return skipSelectedCell(hints, previousStep + 1, current);
     }
   }
   const sameStep = hints.findIndex(({ state }) =>
@@ -65,7 +79,7 @@ export function findNumberPyramidExampleHintStep(
     sameStep < 0
       ? hints.findIndex((hint) => continuesHint(hint, current))
       : sameStep;
-  return step < 0 ? null : step;
+  return step < 0 ? null : skipSelectedCell(hints, step, current);
 }
 
 function isSamePress(

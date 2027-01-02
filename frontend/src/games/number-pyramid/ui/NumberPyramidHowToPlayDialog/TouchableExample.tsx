@@ -55,9 +55,9 @@ const ruleVerdicts = {
   }
 >;
 
-/** 並べる盤の間は `HowToPlayExamplePanel` の横並びの間と同じ。 */
-const pairedCellSize = "min(4rem, (100cqw - 2rem) / 6)";
-const singleCellSize = "clamp(3.25rem, 18cqw, 4rem)";
+/** 並べる盤の間は、`HowToPlayExamplePanel` の横並びの広い方の間と同じ。 */
+const pairedCellSize = "min(5.5rem, (100cqw - 2.5rem) / 6)";
+const singleCellSize = "clamp(3.25rem, 18cqw, 5.5rem)";
 
 /** 本番と同じく、数字のキーを盤より広げすぎない。 */
 const padStyle = { width: "min(100cqw, 24rem)" } as const;
@@ -85,7 +85,16 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
   const cellSize = sessions.length > 1 ? pairedCellSize : singleCellSize;
   const ruleVerdict = rule === undefined ? null : ruleVerdicts[rule];
 
-  function handleKeyCommand(command: NumberPyramidKeyCommand): void {
+  function handleKeyCommand(
+    board: number,
+    command: NumberPyramidKeyCommand,
+  ): void {
+    // 隣の盤のマスを選んだまま、こちらの盤にフォーカスがあるときは、見えていない方へ入れない。
+    const entersSelected =
+      findSelectedNumberPyramidExampleBoard(state) === board;
+    if (command.type !== "toggle-memo" && !entersSelected) {
+      return;
+    }
     switch (command.type) {
       case "digit":
         press({ kind: "digit", digit: command.digit });
@@ -117,7 +126,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                 onSelectCell={(cellIndex) =>
                   press({ kind: "cell", board, cellIndex })
                 }
-                onCommand={handleKeyCommand}
+                onCommand={(command) => handleKeyCommand(board, command)}
               >
                 <ExampleBoard
                   session={session}
@@ -140,6 +149,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
                 <HowToPlayVerdict
                   verdict={judged.verdict}
                   labels={ruleVerdict.labels}
+                  reason={judged.otherRuleReason ?? undefined}
                   ruleReason={judged.reason ?? undefined}
                 />
               ) : undefined
@@ -153,7 +163,7 @@ export function TouchableExample({ example, rule }: TouchableExampleProps) {
           onSelectCell={(cellIndex) =>
             press({ kind: "cell", board: selectedBoard, cellIndex })
           }
-          onCommand={handleKeyCommand}
+          onCommand={(command) => handleKeyCommand(selectedBoard, command)}
         >
           <div style={padStyle} className="grid gap-play-groups">
             <NumberPyramidDigitPad

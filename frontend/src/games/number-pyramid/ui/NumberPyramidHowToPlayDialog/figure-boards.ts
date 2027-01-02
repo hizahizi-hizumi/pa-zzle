@@ -84,16 +84,24 @@ export const multiDigitOperationExample: NumberPyramidHowToPlayExample = {
   hints: [cell(upperLeft), ...digits(1, 2)],
 };
 
+/** いちばん上が空いているので、上のマスをどの数に変えても、足し算は合わなくならない。 */
+const enteredUpperBoard = {
+  rows: [".", "12 8", "9 . ."],
+  clueRows: [".", ". 8", "9 . ."],
+} as const satisfies NumberPyramidExampleBoard;
+
 export const changeOperationExample: NumberPyramidHowToPlayExample = {
-  boards: [{ rows: [".", "12 8", "9 . ."], clueRows: [".", ". 8", "9 . ."] }],
+  boards: [enteredUpperBoard],
+  arrangement: "stacked",
+  controls: [],
+  hints: [cell(upperLeft), ...digits(5)],
+};
+
+export const eraseOperationExample: NumberPyramidHowToPlayExample = {
+  boards: [enteredUpperBoard],
   arrangement: "stacked",
   controls: ["erase"],
-  hints: [
-    cell(upperLeft),
-    ...digits(1, 3),
-    { kind: "erase" },
-    { kind: "erase" },
-  ],
+  hints: [cell(upperLeft), { kind: "erase" }, { kind: "erase" }],
 };
 
 export const memoOperationExample: NumberPyramidHowToPlayExample = {
@@ -101,24 +109,38 @@ export const memoOperationExample: NumberPyramidHowToPlayExample = {
   arrangement: "stacked",
   controls: ["memo"],
   hints: [
-    cell(baseMiddle),
     { kind: "memo" },
+    cell(baseMiddle),
     ...digits(2, 3, 2),
     { kind: "memo" },
   ],
 };
 
-export const eraseMemoOperationExample: NumberPyramidHowToPlayExample = {
-  boards: [
-    {
-      rows: operationClueRows,
-      clueRows: operationClueRows,
-      memo: { cellIndex: baseMiddle, numbers: [2, 3, 5] },
-    },
-  ],
+export const multiDigitMemoOperationExample: NumberPyramidHowToPlayExample = {
+  boards: [{ rows: operationClueRows, clueRows: operationClueRows }],
+  arrangement: "stacked",
+  controls: ["memo"],
+  hints: [{ kind: "memo" }, cell(upperLeft), ...digits(1, 2, 1, 3)],
+};
+
+const memoBoard = {
+  rows: operationClueRows,
+  clueRows: operationClueRows,
+  memo: { cellIndex: baseMiddle, numbers: [2, 3, 5] },
+} as const satisfies NumberPyramidExampleBoard;
+
+export const hiddenMemoOperationExample: NumberPyramidHowToPlayExample = {
+  boards: [memoBoard],
   arrangement: "stacked",
   controls: ["erase"],
-  hints: [cell(baseMiddle), ...digits(3), { kind: "erase" }, { kind: "erase" }],
+  hints: [cell(baseMiddle), ...digits(3), { kind: "erase" }],
+};
+
+export const eraseMemoOperationExample: NumberPyramidHowToPlayExample = {
+  boards: [memoBoard],
+  arrangement: "stacked",
+  controls: ["erase"],
+  hints: [cell(baseMiddle), { kind: "erase" }],
 };
 
 // 図の中では時刻を使わないので、いつ描いても同じ盤面になる値にする。

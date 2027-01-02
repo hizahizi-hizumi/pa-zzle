@@ -12,8 +12,11 @@ import {
   distinctRuleExample,
   enterOperationExample,
   eraseMemoOperationExample,
+  eraseOperationExample,
   fillRuleExample,
+  hiddenMemoOperationExample,
   memoOperationExample,
+  multiDigitMemoOperationExample,
   multiDigitOperationExample,
   type NumberPyramidHowToPlayExample,
   sumRuleExample,
@@ -85,17 +88,18 @@ function readHinted(): string | null {
   return hinted?.getAttribute("aria-label") ?? hinted?.textContent ?? null;
 }
 
-/** 手がかりを順に押し、押した所の名前を返す。 */
-function followHints(): (string | null)[] {
-  const names: (string | null)[] = [];
+/** 手がかりを順に押し、押した所の名前と、押した後に `readShown` で読んだものを返す。 */
+function followHints<Shown>(readShown: () => Shown): [string | null, Shown][] {
+  const followed: [string | null, Shown][] = [];
   for (let hinted = findHinted(); hinted !== null; hinted = findHinted()) {
-    names.push(readHinted());
+    const name = readHinted();
     fireEvent.click(hinted);
-    if (names.length > 10) {
+    followed.push([name, readShown()]);
+    if (followed.length > 10) {
       throw new Error("手がかりが終わらない");
     }
   }
-  return names;
+  return followed;
 }
 
 // 判定は言葉を全部重ねて持ち、出しているものだけを読み上げに出す。
@@ -131,9 +135,12 @@ describe("足し算のルールの例", () => {
   });
 
   test("手がかりどおりに押すと、本番と同じ3マスが合っていない印になり、手がかりを消すこと", () => {
-    const pressed = followHints();
+    const followed = followHints(() => readCells()[0]);
 
-    expect(pressed).toEqual(["下から3段目の左から1番目、9", "8"]);
+    expect(followed).toEqual([
+      ["下から3段目の左から1番目、9", "9"],
+      ["8", "8、合っていない"],
+    ]);
     expect(readCells()).toEqual([
       "8、合っていない",
       "5、最初からある数、合っていない",
@@ -146,7 +153,7 @@ describe("足し算のルールの例", () => {
   });
 
   test("元の数に直すと、もう一度手がかりを出すこと", () => {
-    followHints();
+    followHints(() => null);
     pressDigit(9);
 
     const hinted = readHinted();
@@ -175,7 +182,7 @@ describe("足し算のルールの例", () => {
   });
 
   test("元に戻すと、触る前の盤と手がかりに戻ること", () => {
-    followHints();
+    followHints(() => null);
     fireEvent.click(getReset());
 
     const hinted = readHinted();
@@ -206,7 +213,7 @@ describe("いちばん下の段のルールの例", () => {
   });
 
   test("手がかりどおりに押すと、重なった数だけが合っていない印になること", () => {
-    followHints();
+    followHints(() => null);
 
     const cells = readCells();
 
@@ -215,10 +222,33 @@ describe("いちばん下の段のルールの例", () => {
   });
 });
 
+describe("いちばん下の段のルールの例で、足し算を合わなくした場合", () => {
+  beforeEach(() => {
+    renderExample(distinctRuleExample, "distinct");
+    fireEvent.click(listCells()[1]!);
+    pressDigit(7);
+  });
+
+  test("判定は変えずに、赤くなったわけを添えること", () => {
+    const [verdict] = readVerdicts();
+
+    expect(verdict).toBe("全部違う数 足し算が合っていない");
+  });
+
+  test("同じ数もあるときは、この例のルールのわけだけを出すこと", () => {
+    fireEvent.click(listCells()[5]!);
+    pressDigit(4);
+
+    const [verdict] = readVerdicts();
+
+    expect(verdict).toBe("同じ数がある 4が2つ");
+  });
+});
+
 describe("残りが自動で埋まるルールの例", () => {
   beforeEach(() => {
     renderExample(fillRuleExample);
-    followHints();
+    followHints(() => null);
   });
 
   test("いちばん下の段を埋めると、上の空いたマスが足し算で埋まること", () => {
@@ -253,59 +283,131 @@ describe("残りが自動で埋まるルールの例", () => {
 });
 
 describe("操作の例", () => {
-  const cases: readonly [
-    string,
-    NumberPyramidHowToPlayExample,
-    readonly string[],
-    number,
-    string,
-  ][] = [
-    [
-      "マスを選んで数字を入れる",
-      enterOperationExample,
-      ["下から1段目の左から2番目、空き", "3"],
-      4,
-      "3",
-    ],
-    [
-      "2桁の数を続けて入れる",
-      multiDigitOperationExample,
-      ["下から2段目の左から1番目、空き", "1", "2"],
-      1,
-      "12",
-    ],
-    [
-      "入れた数を変えてから、1桁ずつ消す",
-      changeOperationExample,
-      ["下から2段目の左から1番目、12", "1", "3", "消す", "消す"],
-      1,
-      "空き",
-    ],
-    [
-      "メモを書いて1つ消し、数の入力に戻す",
-      memoOperationExample,
-      ["下から1段目の左から2番目、空き", "メモ", "2", "3", "2", "メモ"],
-      4,
-      "空き、メモ 3",
-    ],
-    [
-      "数で隠れたメモを、数を消して出してから、全部消す",
-      eraseMemoOperationExample,
-      ["下から1段目の左から2番目、空き、メモ 2・3・5", "3", "消す", "消す"],
-      4,
-      "空き",
-    ],
+  const cases: readonly {
+    name: string;
+    example: NumberPyramidHowToPlayExample;
+    cell: number;
+    steps: readonly (readonly [pressed: string, shown: string])[];
+    sounds: readonly string[];
+  }[] = [
+    {
+      name: "マスを選んで数字を入れる",
+      example: enterOperationExample,
+      cell: 4,
+      steps: [
+        ["下から1段目の左から2番目、空き", "空き"],
+        ["3", "3"],
+      ],
+      sounds: ["placed"],
+    },
+    {
+      name: "2桁の数を続けて入れる",
+      example: multiDigitOperationExample,
+      cell: 1,
+      steps: [
+        ["下から2段目の左から1番目、空き", "空き"],
+        ["1", "1"],
+        ["2", "12"],
+      ],
+      sounds: ["placed", "placed"],
+    },
+    {
+      name: "入れた数を変える",
+      example: changeOperationExample,
+      cell: 1,
+      steps: [
+        ["下から2段目の左から1番目、12", "12"],
+        ["5", "5"],
+      ],
+      sounds: ["placed"],
+    },
+    {
+      name: "入れた数を1桁ずつ、音を鳴らさずに消す",
+      example: eraseOperationExample,
+      cell: 1,
+      steps: [
+        ["下から2段目の左から1番目、12", "12"],
+        ["消す", "1"],
+        ["消す", "空き"],
+      ],
+      sounds: [],
+    },
+    {
+      name: "メモを書いて1つ消し、数の入力に戻す",
+      example: memoOperationExample,
+      cell: 4,
+      steps: [
+        ["メモ", "空き"],
+        ["下から1段目の左から2番目、空き", "空き"],
+        ["2", "空き、メモ 2"],
+        ["3", "空き、メモ 2・3"],
+        ["2", "空き、メモ 3"],
+        ["メモ", "空き、メモ 3"],
+      ],
+      sounds: ["memo-written", "memo-written", "memo-erased"],
+    },
+    {
+      name: "2桁のメモを続けて2つ書く",
+      example: multiDigitMemoOperationExample,
+      cell: 1,
+      steps: [
+        ["メモ", "空き"],
+        ["下から2段目の左から1番目、空き", "空き"],
+        ["1", "空き、メモ 書きかけの1"],
+        ["2", "空き、メモ 12"],
+        ["1", "空き、メモ 12・書きかけの1"],
+        ["3", "空き、メモ 12・13"],
+      ],
+      sounds: ["memo-written", "memo-written", "memo-written", "memo-written"],
+    },
+    {
+      name: "数を入れてメモを隠し、消してまた出す",
+      example: hiddenMemoOperationExample,
+      cell: 4,
+      steps: [
+        ["下から1段目の左から2番目、空き、メモ 2・3・5", "空き、メモ 2・3・5"],
+        ["3", "3"],
+        ["消す", "空き、メモ 2・3・5"],
+      ],
+      sounds: ["placed"],
+    },
+    {
+      name: "メモを全部、音を鳴らさずに消す",
+      example: eraseMemoOperationExample,
+      cell: 4,
+      steps: [
+        ["下から1段目の左から2番目、空き、メモ 2・3・5", "空き、メモ 2・3・5"],
+        ["消す", "空き"],
+      ],
+      sounds: [],
+    },
   ];
 
   test.each(cases)(
-    "%sまでを、手がかりで順に示すこと",
-    (_, example, expected, cell, result) => {
+    "$nameまでを、手がかりで順に示すこと",
+    ({ example, cell, steps, sounds }) => {
       renderExample(example);
 
-      const pressed = followHints();
+      const followed = followHints(() => readCells()[cell]);
 
-      expect(pressed).toEqual(expected);
-      expect(readCells()[cell]).toBe(result);
+      expect(followed).toEqual(steps);
+      expect(readSounds()).toEqual(sounds);
+    },
+  );
+
+  test.each(cases)(
+    "$nameまで進めた後に元に戻すと、最初の姿と手がかりに戻ること",
+    ({ example, steps }) => {
+      renderExample(example);
+      const before = readCells();
+      followHints(() => null);
+      fireEvent.click(getReset());
+
+      const after = readCells();
+
+      expect(after).toEqual(before);
+      expect(readHinted()).toBe(steps[0]?.[0]);
+      expect(getReset().disabled).toBe(true);
     },
   );
 
@@ -324,6 +426,16 @@ describe("操作の例", () => {
 
       expect(cells.slice(3)).toEqual(["9、最初からある数", "空き", "5"]);
     });
+  });
+
+  test("隣の盤のマスを選んだまま、こちらの盤で押した数字のキーを受けないこと", () => {
+    renderExample(distinctRuleExample, "distinct");
+    fireEvent.click(listCells(1)[5]!);
+    fireEvent.keyDown(listCells()[5]!, { key: "6" });
+
+    const entered = [readCells()[5], readCells(1)[5]];
+
+    expect(entered).toEqual(["3", "4、合っていない"]);
   });
 
   test("例の外のキーを受けないこと", () => {

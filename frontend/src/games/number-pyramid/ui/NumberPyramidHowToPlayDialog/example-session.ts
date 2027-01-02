@@ -221,6 +221,8 @@ export function isSameNumberPyramidExampleState(
 export type NumberPyramidExampleVerdict = {
   verdict: "allowed" | "disallowed" | "incomplete";
   reason: string | null;
+  /** 例が教えるルールには合っていて、ほかのルールで赤くなったわけ。 */
+  otherRuleReason: string | null;
 };
 
 /** 全部埋まっていなければ、合っていない所が無い間は `incomplete`。 */
@@ -241,7 +243,8 @@ function toShapeVerdict(
 export function judgeNumberPyramidExampleSums(
   session: NumberPyramidSession,
 ): NumberPyramidExampleVerdict {
-  const { mismatchedSums } = findNumberPyramidSessionViolations(session);
+  const { mismatchedSums, repeatedBaseCellIndices } =
+    findNumberPyramidSessionViolations(session);
   const verdict = toShapeVerdict(session, mismatchedSums.length > 0);
   const { baseSize, cells } = getNumberPyramidSessionBoard(session);
   const topCellIndex = cells.length - 1;
@@ -260,6 +263,10 @@ export function judgeNumberPyramidExampleSums(
       verdict !== "incomplete" && summable
         ? `${left}＋${right}＝${left + right}`
         : null,
+    otherRuleReason:
+      verdict !== "disallowed" && repeatedBaseCellIndices.length > 0
+        ? "同じ数がある"
+        : null,
   };
 }
 
@@ -267,7 +274,7 @@ export function judgeNumberPyramidExampleSums(
 export function judgeNumberPyramidExampleBase(
   session: NumberPyramidSession,
 ): NumberPyramidExampleVerdict {
-  const { repeatedBaseCellIndices } =
+  const { mismatchedSums, repeatedBaseCellIndices } =
     findNumberPyramidSessionViolations(session);
   const [repeated] = repeatedBaseCellIndices;
   const { cells } = getNumberPyramidSessionBoard(session);
@@ -277,5 +284,9 @@ export function judgeNumberPyramidExampleBase(
       repeated === undefined
         ? null
         : `${cells[repeated]}が${repeatedBaseCellIndices.length}つ`,
+    otherRuleReason:
+      repeated === undefined && mismatchedSums.length > 0
+        ? "足し算が合っていない"
+        : null,
   };
 }
