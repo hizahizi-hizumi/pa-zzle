@@ -33,7 +33,7 @@ function returnTangramPiece(
 }
 
 /** 手元のピースは右に45度回し、置いたピースは向きを変えずに手元へ戻す。 */
-export function tapTangramPiece(
+function tapTangramPiece(
   state: TangramState,
   pieceIndex: number,
 ): TangramState {
@@ -48,7 +48,7 @@ export function tapTangramPiece(
 }
 
 /** 見えている形を左右に裏返す。影の上にあれば手元へ戻して裏返す。裏返すと形が変わるピースだけに働く。 */
-export function flipTangramPiece(
+function flipTangramPiece(
   state: TangramState,
   pieceIndex: number,
 ): TangramState {
@@ -64,25 +64,44 @@ export function flipTangramPiece(
       });
 }
 
-/** ピースの中心を `center` に合わせて離す。`center` が無いか、落ち着く所が無ければ手元へ戻す。 */
-export function dropTangramPiece(
+/** ピースの中心を `center` に合わせて離す。落ち着く所が無ければ手元へ戻す。 */
+function dropTangramPiece(
   board: TangramBoard,
   state: TangramState,
   pieceIndex: number,
-  center: DecimalPoint | null,
+  center: DecimalPoint,
 ): TangramState {
   const piece = state[pieceIndex];
   if (piece === undefined) {
     return state;
   }
-  const landing =
-    center === null
-      ? null
-      : findTangramLanding(board, state, pieceIndex, center);
+  const landing = findTangramLanding(board, state, pieceIndex, center);
   if (landing === null) {
     return returnTangramPiece(state, pieceIndex);
   }
   return piece.position !== null && isSamePoint(piece.position, landing)
     ? state
     : changePiece(state, pieceIndex, { position: landing });
+}
+
+export type TangramAction =
+  | { type: "tap"; pieceIndex: number }
+  | { type: "flip"; pieceIndex: number }
+  /** `center` は離したピースの中心。 */
+  | { type: "drop"; pieceIndex: number; center: DecimalPoint };
+
+/** 盤面を変えない操作では、渡した状態をそのまま返す。 */
+export function performTangramAction(
+  board: TangramBoard,
+  state: TangramState,
+  action: TangramAction,
+): TangramState {
+  switch (action.type) {
+    case "tap":
+      return tapTangramPiece(state, action.pieceIndex);
+    case "flip":
+      return flipTangramPiece(state, action.pieceIndex);
+    case "drop":
+      return dropTangramPiece(board, state, action.pieceIndex, action.center);
+  }
 }

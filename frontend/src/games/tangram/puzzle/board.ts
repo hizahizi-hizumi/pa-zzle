@@ -9,11 +9,12 @@ import {
   tangramPieces,
 } from "@/games/tangram/puzzle/pieces";
 
-/** `outline` は影の輪郭で、角だけを並べる。`initialOrientations` は `tangramPieces` と同じ順に並べる。 */
-export type TangramBoard = Readonly<{
-  outline: TangramPolygon;
-  initialOrientations: readonly TangramOrientation[];
-}>;
+/** `outline` は影の輪郭で、角だけを並べる。 */
+export type TangramBoard = Readonly<{ outline: TangramPolygon }>;
+
+/** `initialOrientations` は、手元に並ぶピースの始めの向き。`tangramPieces` と同じ順に並べる。 */
+export type TangramSetup = TangramBoard &
+  Readonly<{ initialOrientations: readonly TangramOrientation[] }>;
 
 /** `position` は、影の座標での先頭の頂点の位置。手元にあれば `null`。 */
 export type TangramPieceState = TangramOrientation &
@@ -24,7 +25,7 @@ export type TangramState = readonly TangramPieceState[];
 
 export function createInitialTangramState({
   initialOrientations,
-}: TangramBoard): TangramState {
+}: TangramSetup): TangramState {
   return initialOrientations.map(({ turn, flipped }) => ({
     turn,
     flipped,
@@ -33,7 +34,7 @@ export function createInitialTangramState({
 }
 
 export function isInitialTangramState(
-  { initialOrientations }: TangramBoard,
+  { initialOrientations }: TangramSetup,
   state: TangramState,
 ): boolean {
   return state.every(

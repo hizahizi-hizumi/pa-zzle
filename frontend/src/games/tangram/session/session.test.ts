@@ -5,12 +5,10 @@ import {
 import {
   canRestartTangramSession,
   createTangramSession,
-  dropTangramSessionPiece,
-  flipTangramSessionPiece,
   getTangramSessionResult,
+  performTangramSessionAction,
   restartTangramSession,
   type TangramSession,
-  tapTangramSessionPiece,
 } from "@/games/tangram/session/session";
 
 const { board: problem, solution } = solvedBoards.square;
@@ -19,7 +17,11 @@ const largeCenter = { x: 2, y: 10 / 3 };
 const farCenter = { x: 20, y: 20 };
 
 const started = createTangramSession(problem, 1_000);
-const placed = dropTangramSessionPiece(started, largeIndex, largeCenter, 2_000);
+const placed = performTangramSessionAction(
+  started,
+  { type: "drop", pieceIndex: largeIndex, center: largeCenter },
+  2_000,
+);
 
 const lastPiece: TangramSession = {
   ...started,
@@ -28,10 +30,9 @@ const lastPiece: TangramSession = {
   returnCount: 2,
   restartCount: 1,
 };
-const cleared = dropTangramSessionPiece(
+const cleared = performTangramSessionAction(
   lastPiece,
-  largeIndex,
-  largeCenter,
+  { type: "drop", pieceIndex: largeIndex, center: largeCenter },
   61_000,
 );
 
@@ -46,37 +47,44 @@ describe("createTangramSession", () => {
   });
 });
 
-describe("tapTangramSessionPiece", () => {
+describe("performTangramSessionAction", () => {
   test("手元のピースを回し、置いた回数も戻した回数も数えないこと", () => {
-    const session = tapTangramSessionPiece(started, largeIndex, 2_000);
+    const session = performTangramSessionAction(
+      started,
+      { type: "tap", pieceIndex: largeIndex },
+      2_000,
+    );
 
     expect(session.puzzleState[largeIndex]?.turn).toBe(2);
     expect([session.placeCount, session.returnCount]).toEqual([0, 0]);
   });
 
   test("置いたピースを手元へ戻し、戻した回数を数えること", () => {
-    const session = tapTangramSessionPiece(placed, largeIndex, 3_000);
+    const session = performTangramSessionAction(
+      placed,
+      { type: "tap", pieceIndex: largeIndex },
+      3_000,
+    );
 
     expect(session.puzzleState[largeIndex]?.position).toBeNull();
     expect([session.placeCount, session.returnCount]).toEqual([1, 1]);
   });
-});
 
-describe("flipTangramSessionPiece", () => {
   test("手元の平行四辺形を裏返し、置いた回数も戻した回数も数えないこと", () => {
-    const session = flipTangramSessionPiece(started, parallelogramIndex, 2_000);
+    const session = performTangramSessionAction(
+      started,
+      { type: "flip", pieceIndex: parallelogramIndex },
+      2_000,
+    );
 
     expect(session.puzzleState[parallelogramIndex]?.flipped).toBe(false);
     expect([session.placeCount, session.returnCount]).toEqual([0, 0]);
   });
-});
 
-describe("dropTangramSessionPiece", () => {
   test("置いたピースを影の中で動かすと、置いた回数に数えること", () => {
-    const session = dropTangramSessionPiece(
+    const session = performTangramSessionAction(
       placed,
-      largeIndex,
-      { x: 2, y: 4 / 3 },
+      { type: "drop", pieceIndex: largeIndex, center: { x: 2, y: 4 / 3 } },
       3_000,
     );
 
@@ -84,10 +92,9 @@ describe("dropTangramSessionPiece", () => {
   });
 
   test("置いたピースを落ち着く所の無い所で離すと、戻した回数に数えること", () => {
-    const session = dropTangramSessionPiece(
+    const session = performTangramSessionAction(
       placed,
-      largeIndex,
-      farCenter,
+      { type: "drop", pieceIndex: largeIndex, center: farCenter },
       3_000,
     );
 
@@ -95,10 +102,9 @@ describe("dropTangramSessionPiece", () => {
   });
 
   test("手元のピースを落ち着く所の無い所で離しても、session を変えないこと", () => {
-    const session = dropTangramSessionPiece(
+    const session = performTangramSessionAction(
       started,
-      largeIndex,
-      farCenter,
+      { type: "drop", pieceIndex: largeIndex, center: farCenter },
       2_000,
     );
 
@@ -106,10 +112,9 @@ describe("dropTangramSessionPiece", () => {
   });
 
   test("最後のピースが入るとクリアにし、その時刻を残すこと", () => {
-    const session = dropTangramSessionPiece(
+    const session = performTangramSessionAction(
       lastPiece,
-      largeIndex,
-      largeCenter,
+      { type: "drop", pieceIndex: largeIndex, center: largeCenter },
       61_000,
     );
 
@@ -119,7 +124,11 @@ describe("dropTangramSessionPiece", () => {
 });
 
 describe("restartTangramSession", () => {
-  const turned = tapTangramSessionPiece(placed, parallelogramIndex, 3_000);
+  const turned = performTangramSessionAction(
+    placed,
+    { type: "tap", pieceIndex: parallelogramIndex },
+    3_000,
+  );
 
   test("置き場所も向きも始めに戻し、時間と計数を引き継ぐこと", () => {
     const session = restartTangramSession(turned);
@@ -129,7 +138,11 @@ describe("restartTangramSession", () => {
 
   test("回しただけのピースがあれば戻せること", () => {
     const restartable = canRestartTangramSession(
-      tapTangramSessionPiece(started, largeIndex, 2_000),
+      performTangramSessionAction(
+        started,
+        { type: "tap", pieceIndex: largeIndex },
+        2_000,
+      ),
     );
 
     expect(restartable).toBe(true);
@@ -152,16 +165,19 @@ describe("restartTangramSession", () => {
 
 describe("クリアした後の場合", () => {
   test("どの操作も受け付けないこと", () => {
-    const tapped = tapTangramSessionPiece(cleared, largeIndex, 62_000);
-    const flipped = flipTangramSessionPiece(
+    const tapped = performTangramSessionAction(
       cleared,
-      parallelogramIndex,
+      { type: "tap", pieceIndex: largeIndex },
       62_000,
     );
-    const dropped = dropTangramSessionPiece(
+    const flipped = performTangramSessionAction(
       cleared,
-      largeIndex,
-      farCenter,
+      { type: "flip", pieceIndex: parallelogramIndex },
+      62_000,
+    );
+    const dropped = performTangramSessionAction(
+      cleared,
+      { type: "drop", pieceIndex: largeIndex, center: farCenter },
       62_000,
     );
 

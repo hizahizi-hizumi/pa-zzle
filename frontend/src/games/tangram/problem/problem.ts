@@ -3,7 +3,7 @@ import {
   isRecordedProblemIdentity,
   type RecordedProblemIdentity,
 } from "@/games/recorded-problem-identity";
-import type { TangramBoard } from "@/games/tangram/puzzle/board";
+import type { TangramSetup } from "@/games/tangram/puzzle/board";
 import { compareLengths } from "@/games/tangram/puzzle/exact-length";
 import {
   getDoubleArea,
@@ -18,7 +18,7 @@ import {
 import { TANGRAM_DOUBLE_AREA } from "@/games/tangram/puzzle/pieces";
 
 /** どの埋め方でもクリアなので、答えの置き方は持たない。 */
-export type TangramProblem = TangramBoard;
+export type TangramProblem = TangramSetup;
 
 /** 同じ identity から別の問題ができるようになったら上げる。問題は影の輪郭と始めの向きだけで決まるので、候補の生成の手順を変えるだけなら上げない。 */
 export const TANGRAM_GENERATOR_VERSION = "1";

@@ -8,12 +8,10 @@ import {
   isInitialTangramState,
   type TangramState,
 } from "@/games/tangram/puzzle/board";
-import type { DecimalPoint } from "@/games/tangram/puzzle/geometry";
 import { isTangramSolved } from "@/games/tangram/puzzle/rules";
 import {
-  dropTangramPiece,
-  flipTangramPiece,
-  tapTangramPiece,
+  performTangramAction,
+  type TangramAction,
 } from "@/games/tangram/puzzle/transitions";
 
 /**
@@ -48,18 +46,25 @@ export function createTangramSession(
   };
 }
 
-function applyPieceChange(
+export function performTangramSessionAction(
   session: TangramSession,
-  pieceIndex: number,
-  puzzleState: TangramState,
+  action: TangramAction,
   operatedAt: number,
 ): TangramSession {
-  if (session.status !== "playing" || puzzleState === session.puzzleState) {
+  if (session.status !== "playing") {
+    return session;
+  }
+  const puzzleState = performTangramAction(
+    session.problem,
+    session.puzzleState,
+    action,
+  );
+  if (puzzleState === session.puzzleState) {
     return session;
   }
 
-  const wasPlaced = session.puzzleState[pieceIndex]!.position !== null;
-  const placed = puzzleState[pieceIndex]!.position !== null;
+  const wasPlaced = session.puzzleState[action.pieceIndex]!.position !== null;
+  const placed = puzzleState[action.pieceIndex]!.position !== null;
   const next = {
     ...session,
     puzzleState,
@@ -69,46 +74,6 @@ function applyPieceChange(
   return isTangramSolved(session.problem, puzzleState)
     ? { ...next, status: "cleared", clearedAt: operatedAt }
     : next;
-}
-
-export function tapTangramSessionPiece(
-  session: TangramSession,
-  pieceIndex: number,
-  operatedAt: number,
-): TangramSession {
-  return applyPieceChange(
-    session,
-    pieceIndex,
-    tapTangramPiece(session.puzzleState, pieceIndex),
-    operatedAt,
-  );
-}
-
-export function flipTangramSessionPiece(
-  session: TangramSession,
-  pieceIndex: number,
-  operatedAt: number,
-): TangramSession {
-  return applyPieceChange(
-    session,
-    pieceIndex,
-    flipTangramPiece(session.puzzleState, pieceIndex),
-    operatedAt,
-  );
-}
-
-export function dropTangramSessionPiece(
-  session: TangramSession,
-  pieceIndex: number,
-  center: DecimalPoint | null,
-  operatedAt: number,
-): TangramSession {
-  return applyPieceChange(
-    session,
-    pieceIndex,
-    dropTangramPiece(session.problem, session.puzzleState, pieceIndex, center),
-    operatedAt,
-  );
 }
 
 export function canRestartTangramSession({

@@ -8,6 +8,7 @@ import {
   type DecimalPoint,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
+import { findTangramLanding } from "@/games/tangram/puzzle/landing";
 import { getTangramPolygonCenter } from "@/games/tangram/puzzle/pieces";
 
 type DecimalPolygon = readonly DecimalPoint[];
@@ -93,18 +94,33 @@ export function measureTangramCoverage(
   };
 }
 
-/** 影へ置こうとしたとみなせるだけ、影に掛かっているか。 */
-export function isTangramPieceAimedAtSilhouette(
+/** 影へ置こうとして置けなかった理由。影からのはみ出し・ほかのピースとの重なり・合わせられる角が近くに無いこと。 */
+export type TangramObstacle = "outside" | "piece" | "no-corner";
+
+/** はみ出しも重なりも、ピースの面積のこの割合に満たなければ、置くのを妨げた理由とみなさない。 */
+const IGNORED_AREA_RATIO = 0.05;
+
+/** ピースの中心を `center` に合わせて離したとき、置くのを妨げる物。置けるときと、半分より多くが影の外にあって、影へ置こうとしたとみなせないときは `null`。 */
+export function findTangramObstacle(
   board: TangramBoard,
   state: TangramState,
   pieceIndex: number,
   center: DecimalPoint,
-): boolean {
-  const { pieceArea, outsideArea } = measureTangramCoverage(
+): TangramObstacle | null {
+  const { pieceArea, outsideArea, overlappedArea } = measureTangramCoverage(
     board,
     state,
     pieceIndex,
     center,
   );
-  return outsideArea * 2 <= pieceArea;
+  if (
+    outsideArea * 2 > pieceArea ||
+    findTangramLanding(board, state, pieceIndex, center) !== null
+  ) {
+    return null;
+  }
+  if (Math.max(outsideArea, overlappedArea) < pieceArea * IGNORED_AREA_RATIO) {
+    return "no-corner";
+  }
+  return outsideArea >= overlappedArea ? "outside" : "piece";
 }

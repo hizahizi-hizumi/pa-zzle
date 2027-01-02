@@ -1,10 +1,10 @@
-import type { TangramBoard, TangramState } from "@/games/tangram/puzzle/board";
+import type { TangramSetup, TangramState } from "@/games/tangram/puzzle/board";
 import {
   parseTangramOutline,
   parseTangramState,
 } from "@/games/tangram/puzzle/notation";
 
-type SolvedBoard = { board: TangramBoard; solution: TangramState };
+type SolvedBoard = { board: TangramSetup; solution: TangramState };
 
 function parseSolvedBoard(outline: string, solution: string): SolvedBoard {
   const state = parseTangramState(solution);

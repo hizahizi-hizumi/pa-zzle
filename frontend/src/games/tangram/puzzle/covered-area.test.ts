@@ -1,12 +1,12 @@
 import { createInitialTangramState } from "@/games/tangram/puzzle/board";
 import { solvedBoards } from "@/games/tangram/puzzle/board.test-support";
 import {
-  isTangramPieceAimedAtSilhouette,
+  findTangramObstacle,
   measureTangramCoverage,
 } from "@/games/tangram/puzzle/covered-area";
 
 const { board, solution } = solvedBoards.square;
-const squareIndex = 4;
+const [squareIndex, smallIndex] = [4, 5] as const;
 const initial = createInitialTangramState(board);
 
 describe("measureTangramCoverage", () => {
@@ -24,18 +24,27 @@ describe("measureTangramCoverage", () => {
   });
 });
 
-describe("isTangramPieceAimedAtSilhouette", () => {
+describe("findTangramObstacle", () => {
+  const onlyLarge = initial.with(0, solution[0]!);
   const cases = [
-    ["半分が影に掛かる所", 4, true],
-    ["半分より多くがはみ出す所", 4.1, false],
+    ["影からのはみ出しのほうが広い所", { x: 4, y: 1 }, "outside"],
+    ["ほかのピースとの重なりのほうが広い所", { x: 2, y: 3.2 }, "piece"],
+    ["半分より多くが影の外にある所", { x: 5, y: 2 }, null],
+    ["角を合わせて置ける所", { x: 1.2, y: 1 }, null],
   ] as const;
 
-  test.each(cases)("%sを判定すること", (_, x, expected) => {
-    const aimed = isTangramPieceAimedAtSilhouette(board, initial, squareIndex, {
-      x,
-      y: 2,
+  test.each(cases)("%sで、妨げた物を返すこと", (_, center, expected) => {
+    const obstacle = findTangramObstacle(board, onlyLarge, squareIndex, center);
+
+    expect(obstacle).toBe(expected);
+  });
+
+  test("影に収まっても、合わせられる角が近くに無い所では、角が無いことを返すこと", () => {
+    const obstacle = findTangramObstacle(board, initial, smallIndex, {
+      x: 2,
+      y: 4 / 3,
     });
 
-    expect(aimed).toBe(expected);
+    expect(obstacle).toBe("no-corner");
   });
 });
