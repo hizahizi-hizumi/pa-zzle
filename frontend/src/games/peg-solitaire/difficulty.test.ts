@@ -16,6 +16,7 @@ function assess(change: Partial<PegSolitaireDifficultyFeatures>) {
       gatherReadingDepth: readingDepth,
       shallowestOtherReadingDepth: readingDepth,
       shallowReaderClearRatio: 1,
+      explainedLossRatio: 1,
       heaviestReadPositionCount: 9,
       trapCount: 1,
       readPositionCount: 9,
@@ -55,8 +56,8 @@ describe("assessPegSolitaireDifficulty", () => {
     ],
     ["3手先まで見比べて気づく", {}, "2"],
     [
-      "4手先まで見比べる所が2回ある",
-      { readingDepth: 4, heaviestReadPositionCount: 20, trapCount: 2 },
+      "4手先まで見比べて気づく",
+      { readingDepth: 4, heaviestReadPositionCount: 20 },
       "3",
     ],
     [
@@ -85,6 +86,10 @@ describe("assessPegSolitaireDifficulty", () => {
     [
       "深く読まなくても、ある見方をすれば解けることの多い",
       { ...hardest, shallowReaderClearRatio: 0.2 },
+    ],
+    [
+      "深く読んでも、間違いの理由を短く言えない",
+      { ...hardest, explainedLossRatio: 0.7 },
     ],
   ] as const;
 

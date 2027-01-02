@@ -1,3 +1,4 @@
+import { measureLeftoverGroupSize } from "@/games/peg-solitaire/problem/generation/leftover-pegs";
 import {
   hasOnePeg,
   listNextPositions,
@@ -14,13 +15,18 @@ import {
   type ReadingStyleId,
   readingStyles,
 } from "@/games/peg-solitaire/problem/generation/reading-styles";
+import {
+  createRescuePlayer,
+  rescuePlanIds,
+} from "@/games/peg-solitaire/problem/generation/rescue-play";
 import type { PegSolitaireProblem } from "@/games/peg-solitaire/problem/problem";
 
 /**
  * - `readingDepth`: 自然に見える手を選ぶ人が、何手先まで読めば必ず1つにできるか。
  * - `gatherReadingDepth`: ペグどうしを近づける手だけを選ぶ人の、同じ深さ。
- * - `shallowestOtherReadingDepth`: 自然な手とは別の見方をする人たちの、同じ深さの最小。
+ * - `shallowestOtherReadingDepth`: 自然な手とは別の見方をする人たちと、助けにくいペグを1つ決めて助けに行く人たちの、同じ深さの最小。
  * - `shallowReaderClearRatio`: 3手先までしか読まない人が、取り消さずに1つにできる割合。手の選び方ごとに測った中の最大。
+ * - `explainedLossRatio`: 読んで捨てる間違いの手のうち、どう跳んでも必ず残るペグを、3つまでの組で言える手の割合。間違いの手が無ければ1。
  * - `randomClearRatio`: 跳べる手から同じ確率で選ぶ人が、取り消さずに1つにできる割合。
  * - `openingJumpCount`: 1手目に跳べる手の数。`losingOpeningJumpCount` は、そのうち1つにできなくなる手の数。
  * どの見方でも `MAXIMUM_READING_DEPTH` まで読んで足りないときは、深さを無限大とする。
@@ -31,6 +37,7 @@ export type PegSolitaireDifficultyFeatures = ReadingBurden & {
   gatherReadingDepth: number;
   shallowestOtherReadingDepth: number;
   shallowReaderClearRatio: number;
+  explainedLossRatio: number;
   randomClearRatio: number;
   openingJumpCount: number;
   losingOpeningJumpCount: number;
@@ -47,6 +54,9 @@ export type PegSolitaireDifficultyAnalysis =
 
 /** 読みの浅い人とみなす、読む手数。 */
 export const SHALLOW_READING_DEPTH = 3;
+
+/** 間違いの理由を短く言えるとみなす、必ずどれかが残るペグの組の大きさ。 */
+export const EXPLAINED_GROUP_SIZE = 3;
 
 const styleIds = Object.keys(readingStyles) as ReadingStyleId[];
 const otherStyleIds = styleIds.filter((styleId) => styleId !== "natural");
@@ -67,22 +77,44 @@ export function analyzePegPosition(
       reader.measureReadingDepth(position, styleId) ?? Number.POSITIVE_INFINITY
     );
   }
+  const rescuePlayer = createRescuePlayer(reader);
+  const rescueDepths = rescuePlanIds.map(
+    (planId) =>
+      rescuePlayer.measureReadingDepth(position, planId) ??
+      Number.POSITIVE_INFINITY,
+  );
   const openings = listNextPositions(position);
+  const { burden, lostPositions } = reader.readThrough(position, readingDepth);
+  const explainedLossCount = lostPositions.filter(
+    (lost) => measureLeftoverGroupSize(lost, EXPLAINED_GROUP_SIZE) !== null,
+  ).length;
   return {
     status: "analyzed",
     features: {
-      ...reader.measureBurden(position, readingDepth),
+      ...burden,
       pegCount: listPegHoles(position).length,
       readingDepth,
       gatherReadingDepth: measureOtherDepth("gather"),
       shallowestOtherReadingDepth: Math.min(
         ...otherStyleIds.map(measureOtherDepth),
+        ...rescueDepths,
       ),
       shallowReaderClearRatio: Math.max(
         ...[...styleIds, null].map((styleId) =>
           reader.measureClearRatio(position, styleId, SHALLOW_READING_DEPTH),
         ),
+        ...rescuePlanIds.map((planId) =>
+          rescuePlayer.measureClearRatio(
+            position,
+            planId,
+            SHALLOW_READING_DEPTH,
+          ),
+        ),
       ),
+      explainedLossRatio:
+        lostPositions.length === 0
+          ? 1
+          : explainedLossCount / lostPositions.length,
       randomClearRatio: reader.measureClearRatio(position, null, 0),
       openingJumpCount: openings.length,
       losingOpeningJumpCount: openings.filter(

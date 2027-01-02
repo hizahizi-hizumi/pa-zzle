@@ -35,6 +35,10 @@ import {
   createPositionReader,
   type PositionReader,
 } from "@/games/peg-solitaire/problem/generation/position-reader";
+import {
+  createRescuePlayer,
+  type RescuePlanId,
+} from "@/games/peg-solitaire/problem/generation/rescue-play";
 import type { PegFigure } from "@/games/peg-solitaire/problem/generation/symmetry";
 import {
   drawPegSolitaireCandidate,
@@ -202,6 +206,8 @@ type VerifiedProblem = {
   features: PegSolitaireDifficultyFeatures;
   /** 取り消さずに1つにできる割合。`playStyles` の順。 */
   clearRatios: number[];
+  /** 助けにくいペグを助けに行く人が、取り消さずに1つにできる割合。`rescueStyles` の順。 */
+  rescueClearRatios: number[];
   /** 読んで残った自然な手で跳んでは戻す人が取り消す手の数。`retractionReadingDepths` の順。 */
   retractionCounts: number[][];
   /** かたまりが届き合わないことに気づかない人の、読みの深さ。 */
@@ -234,6 +240,20 @@ const playStyles = [
   },
   { label: "跳べるペグを多く残す。5手先", styleId: "movers", depth: 5 },
 ] as const;
+
+const rescueLabels: Readonly<Record<RescuePlanId, string>> = {
+  slowest: "助けるのに最も手数のかかるペグ",
+  outermost: "真ん中から最も遠いペグ",
+  isolated: "ほかのペグから最も離れたペグ",
+};
+const rescueStyles = (Object.keys(rescueLabels) as RescuePlanId[]).flatMap(
+  (planId) =>
+    [0, 3, 5].map((depth) => ({
+      label: `${rescueLabels[planId]}を助けに行く。${depth}手先まで読む`,
+      planId,
+      depth,
+    })),
+);
 
 const retractionTrialCount = 5;
 /** 跳んでは戻す人が、跳ぶ前に読む手数。 */
@@ -309,6 +329,7 @@ function verifyEntry({
       `${label}: 生成に使う分析と、数え直しの特徴が違う`,
   ].filter((failure) => failure !== false);
   const stuckReader = createPositionReader({ noticesOnlyWhenStuck: true });
+  const rescuePlayer = createRescuePlayer(reader);
   return {
     failures,
     problem: {
@@ -317,6 +338,9 @@ function verifyEntry({
       features,
       clearRatios: playStyles.map(({ styleId, depth }) =>
         reader.measureClearRatio(position, styleId, depth),
+      ),
+      rescueClearRatios: rescueStyles.map(({ planId, depth }) =>
+        rescuePlayer.measureClearRatio(position, planId, depth),
       ),
       retractionCounts: retractionReadingDepths.map((readingDepth) =>
         Array.from({ length: retractionTrialCount }, (_, trial) =>
@@ -646,6 +670,10 @@ function getAverage(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
+function describeAverageRatio(ratios: readonly number[]): string {
+  return `${(100 * getAverage(ratios)).toFixed(0)}%`;
+}
+
 const featureLabels = {
   readingDepth: "読みの深さ",
   heaviestReadPositionCount: "1か所で読む並び",
@@ -654,6 +682,7 @@ const featureLabels = {
   pegCount: "ペグ",
   openingJumpCount: "1手目に跳べる手",
   shallowReaderClearRatio: "3手先まで読む人が解ける割合の最大",
+  explainedLossRatio: "間違いの理由を3つまでのペグで言える割合",
 } as const satisfies Partial<
   Record<keyof PegSolitaireDifficultyFeatures, string>
 >;
@@ -907,7 +936,6 @@ async function verifyPool(): Promise<void> {
       `- L${id} の中の、ペグの数と1か所で読む並び: ${correlation.toFixed(2)}`,
     );
   }
-  // 間違いになる所の数は、レベル4より下では1つに決まっている。
   for (const [label, group] of [
     ["全体", problems],
     ["L4 の中", problems.filter(({ difficulty }) => difficulty === "4")],
@@ -929,14 +957,22 @@ async function verifyPool(): Promise<void> {
   );
 
   console.log("\n## 取り消さずに1つにできる割合（平均。D1）");
-  printLevelRows(
-    problems,
-    playStyles.map(({ label }, index) => ({
+  printLevelRows(problems, [
+    ...playStyles.map(({ label }, index) => ({
       label,
-      describe: (group) =>
-        `${(100 * getAverage(group.map(({ clearRatios }) => clearRatios[index]!))).toFixed(0)}%`,
+      describe: (group: readonly VerifiedProblem[]) =>
+        describeAverageRatio(
+          group.map(({ clearRatios }) => clearRatios[index]!),
+        ),
     })),
-  );
+    ...rescueStyles.map(({ label }, index) => ({
+      label,
+      describe: (group: readonly VerifiedProblem[]) =>
+        describeAverageRatio(
+          group.map(({ rescueClearRatios }) => rescueClearRatios[index]!),
+        ),
+    })),
+  ]);
   console.log("\n## 跳んでは戻す人・届き合わないことに気づかない人（D1・A3）");
   printLevelRows(problems, [
     ...retractionReadingDepths.map((readingDepth, index) => ({

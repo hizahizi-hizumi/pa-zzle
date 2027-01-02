@@ -3,6 +3,17 @@ import { createPositionReader } from "@/games/peg-solitaire/problem/generation/p
 import { decodePegSolitairePegs } from "@/games/peg-solitaire/problem/problem-pool";
 
 describe("createPositionReader", () => {
+  test("前の所で捨てた間違いの手と同じ手だけが残る所を、数えないこと", () => {
+    // 6か所のどこでも、2行5列のペグを4行5列へ跳ばす手が間違いになる問題。
+    const position = readPegPosition(
+      decodePegSolitairePegs(".../..#/....#../.###..#/.#..#.#/.#./.#."),
+    );
+
+    const { burden } = createPositionReader().readThrough(position, 8);
+
+    expect(burden.trapCount).toBe(2);
+  });
+
   /** 2つのまとまりは届き合わないが、左上のまとまりはまだ1回跳べる。 */
   const splitPosition = readPegPosition(
     decodePegSolitairePegs("##./.../......./......./......./.../#.#"),
@@ -39,10 +50,10 @@ describe("createPositionReader", () => {
 
     test("覚えた並びを忘れても、読みの量を同じに答えること", () => {
       const reader = createPositionReader();
-      const before = reader.measureBurden(position, 2);
+      const before = reader.readThrough(position, 2).burden;
       reader.forgetIfFull();
 
-      const after = reader.measureBurden(position, 2);
+      const after = reader.readThrough(position, 2).burden;
 
       expect(after).toEqual(before);
       expect(after).toEqual({

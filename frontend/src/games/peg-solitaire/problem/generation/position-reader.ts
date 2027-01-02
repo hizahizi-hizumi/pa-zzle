@@ -19,9 +19,9 @@ const MAXIMUM_REMEMBERED_POSITION_COUNT = 250_000;
 
 /** 1問を、ある深さまで読んで解き終えるまでの読みの量。 */
 export type ReadingBurden = {
-  /** 間違いの手を捨てるために1か所で思い描く、違う並びの数の最大。 */
+  /** 新しい間違いの手を捨てるために1か所で思い描く、違う並びの数の最大。 */
   heaviestReadPositionCount: number;
-  /** 読みの要る間違いの手が混ざる所の数。同点の選び方で変わるときは最少。 */
+  /** 読みの要る間違いの手が、新しく混ざる所の数。同点の選び方で変わるときは最少。 */
   trapCount: number;
   /** 1か所で思い描く並びの数の、始めから終わりまでの合計。同点の選び方で変わるときは最多。 */
   readPositionCount: number;
@@ -48,7 +48,6 @@ export function createPositionReader({
   const refutations = new Map<PegPosition, ReadonlySet<PegPosition>>();
   const sureClears = new Map<string, Map<PegPosition, boolean>>();
   const clearRatios = new Map<string, Map<PegPosition, number>>();
-  const burdens = new Map<number, Map<PegPosition, ReadingBurden>>();
 
   function memoOf<Key, Value>(
     memos: Map<Key, Map<PegPosition, Value>>,
@@ -235,35 +234,61 @@ export function createPositionReader({
     return new Set(traps.flatMap((trap) => [...listRefutation(trap)])).size;
   }
 
-  /** 自然な手を選ぶ人が、`depth` 手先まで読んで1つにするまでの読みの量。 */
-  function measureBurden(position: PegPosition, depth: number): ReadingBurden {
-    if (hasOnePeg(position)) {
-      return noBurden;
+  /**
+   * 自然な手を選ぶ人が、`depth` 手先まで読んで1つにするまでの読みの量と、その途中で捨てる間違いの手を跳んだ後の並び。
+   * 前の所で捨てた手と、跳ぶペグも跳ぶ先も同じ手は、もう間違いだと分かっているので、後の所では数えない。
+   */
+  function readThrough(
+    start: PegPosition,
+    depth: number,
+  ): { burden: ReadingBurden; lostPositions: PegPosition[] } {
+    const burdens = new Map<string, ReadingBurden>();
+    const lostPositions = new Set<PegPosition>();
+    // 1回の跳びによる並びの数の変わり方は、跳ぶペグと跳ぶ先ごとに違うので、手の見分けに使う。
+    function measure(
+      position: PegPosition,
+      knownLosingJumps: ReadonlySet<number>,
+    ): ReadingBurden {
+      if (hasOnePeg(position)) {
+        return noBurden;
+      }
+      const key = [position, ...knownLosingJumps].join();
+      const known = burdens.get(key);
+      if (known !== undefined) {
+        return known;
+      }
+      const traps = listTraps(position, depth).filter(
+        (after) => !knownLosingJumps.has(after - position),
+      );
+      for (const trap of traps) {
+        lostPositions.add(trap);
+      }
+      const readPositionCount = countReadPositions(traps);
+      const losingJumps = knownLosingJumps.union(
+        new Set(traps.map((after) => after - position)),
+      );
+      const followings = listChoices(position, "natural", depth).choices.map(
+        (after) => measure(after, losingJumps),
+      );
+      const burden = {
+        heaviestReadPositionCount: Math.max(
+          readPositionCount,
+          ...followings.map((following) => following.heaviestReadPositionCount),
+        ),
+        trapCount:
+          (traps.length > 0 ? 1 : 0) +
+          Math.min(...followings.map(({ trapCount }) => trapCount)),
+        readPositionCount:
+          readPositionCount +
+          Math.max(
+            ...followings.map((following) => following.readPositionCount),
+          ),
+      };
+      burdens.set(key, burden);
+      return burden;
     }
-    const memo = memoOf(burdens, depth);
-    const known = memo.get(position);
-    if (known !== undefined) {
-      return known;
-    }
-    const traps = listTraps(position, depth);
-    const readPositionCount = countReadPositions(traps);
-    const followings = listChoices(position, "natural", depth).choices.map(
-      (after) => measureBurden(after, depth),
-    );
-    const burden = {
-      heaviestReadPositionCount: Math.max(
-        readPositionCount,
-        ...followings.map((following) => following.heaviestReadPositionCount),
-      ),
-      trapCount:
-        (traps.length > 0 ? 1 : 0) +
-        Math.min(...followings.map(({ trapCount }) => trapCount)),
-      readPositionCount:
-        readPositionCount +
-        Math.max(...followings.map((following) => following.readPositionCount)),
-    };
-    memo.set(position, burden);
-    return burden;
+    const burden = measure(start, new Set());
+    return { burden, lostPositions: [...lostPositions] };
   }
 
   /** 覚えた並びが多くなりすぎていたら、全部忘れる。答えは変わらない。 */
@@ -271,13 +296,7 @@ export function createPositionReader({
     if (lossDepths.size <= MAXIMUM_REMEMBERED_POSITION_COUNT) {
       return;
     }
-    for (const memo of [
-      lossDepths,
-      refutations,
-      sureClears,
-      clearRatios,
-      burdens,
-    ]) {
+    for (const memo of [lossDepths, refutations, sureClears, clearRatios]) {
       memo.clear();
     }
   }
@@ -285,12 +304,13 @@ export function createPositionReader({
   return {
     isClearable,
     getLossDepth,
+    listUnrefuted,
     listChoices,
     listTraps,
     countReadPositions,
     measureReadingDepth,
     measureClearRatio,
-    measureBurden,
+    readThrough,
     forgetIfFull,
   };
 }

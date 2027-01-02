@@ -31,7 +31,7 @@ const surroundingMasks = surroundingHoles.map((surrounding) => ({
 }));
 
 /** 縦と横の差の和。 */
-const holeDistances = holes.map(({ row, column }) =>
+export const holeDistances = holes.map(({ row, column }) =>
   holes.map(
     (hole) => Math.abs(hole.row - row) + Math.abs(hole.column - column),
   ),
@@ -74,7 +74,7 @@ function countLonelyPegs(position: PegPosition): number {
   }).length;
 }
 
-function sumPegDistances(position: PegPosition): number {
+export function sumPegDistances(position: PegPosition): number {
   const pegHoles = listPegHoles(position);
   let sum = 0;
   for (let index = 1; index < pegHoles.length; index += 1) {

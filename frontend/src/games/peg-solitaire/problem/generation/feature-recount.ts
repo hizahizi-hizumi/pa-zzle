@@ -1,9 +1,11 @@
 import {
+  EXPLAINED_GROUP_SIZE,
   type PegSolitaireDifficultyFeatures,
   SHALLOW_READING_DEPTH,
 } from "@/games/peg-solitaire/problem/difficulty-analysis";
 import { MAXIMUM_READING_DEPTH } from "@/games/peg-solitaire/problem/generation/position-reader";
 import type { ReadingStyleId } from "@/games/peg-solitaire/problem/generation/reading-styles";
+import type { RescuePlanId } from "@/games/peg-solitaire/problem/generation/rescue-play";
 import type { PegSolitaireProblem } from "@/games/peg-solitaire/problem/problem";
 import {
   findPegSolitaireHole,
@@ -26,12 +28,22 @@ type Naturalness = (before: PegSolitairePegs, move: Move) => readonly number[];
 type Playthrough = Pick<
   PegSolitaireDifficultyFeatures,
   "heaviestReadPositionCount" | "trapCount" | "readPositionCount"
->;
+> & {
+  /** 読んで捨てる間違いの手を跳んだ後の並び。文字にした並びを鍵にする。 */
+  losses: ReadonlyMap<string, PegSolitairePegs>;
+};
+
+/** 助けに行く人の、狙うペグの決め方。跳ぶか消えるまで狙いを変えないのは `slowest` だけ。 */
+type RescueRule = {
+  measureHardship: (pegs: PegSolitairePegs, peg: number) => number;
+  rankAfter: (pegs: PegSolitairePegs) => number;
+};
 
 const noReading: Playthrough = {
   heaviestReadPositionCount: 0,
   trapCount: 0,
   readPositionCount: 0,
+  losses: new Map(),
 };
 
 const directions = [
@@ -41,12 +53,20 @@ const directions = [
   { row: -1, column: 0 },
 ];
 
+function toKey(pegs: PegSolitairePegs): string {
+  return pegs.map(Number).join("");
+}
+
+function nameJump({ from, to }: PegSolitaireJump): string {
+  return `${from}-${to}`;
+}
+
 function memoize<Value>(
   measure: (pegs: PegSolitairePegs) => Value,
 ): (pegs: PegSolitairePegs) => Value {
   const values = new Map<string, Value>();
   return function measureOnce(pegs) {
-    const key = pegs.map(Number).join("");
+    const key = toKey(pegs);
     const known = values.get(key);
     if (known !== undefined) {
       return known;
@@ -250,7 +270,7 @@ export function recountPegSolitaireFeatures({
     const seen = new Set<string>();
     const waiting = traps.map(({ pegs }) => pegs);
     for (let pegs = waiting.pop(); pegs; pegs = waiting.pop()) {
-      const key = pegs.map(Number).join("");
+      const key = toKey(pegs);
       if (!seen.has(key)) {
         seen.add(key);
         waiting.push(
@@ -263,15 +283,18 @@ export function recountPegSolitaireFeatures({
     return seen.size;
   }
 
-  /** `depth` 手先まで読む人の読みの量。必ずは1つにできなければ null。 */
+  /** `depth` 手先まで読む人の読みの量。必ずは1つにできなければ null。前の所で捨てた手と同じ手は、後の所では数えない。 */
   function playThrough(
     styleId: ReadingStyleId,
     depth: number,
   ): Playthrough | null {
     const measureNaturalness = naturalness[styleId];
-    const play = memoize((pegs): { reading: Playthrough | null } => {
+    function play(
+      pegs: PegSolitairePegs,
+      rejected: readonly string[],
+    ): Playthrough | null {
       if (isPegSolitaireCleared(pegs)) {
-        return { reading: noReading };
+        return noReading;
       }
       const moves = listMoves(pegs).map((move) => ({
         ...move,
@@ -286,34 +309,187 @@ export function recountPegSolitaireFeatures({
         ({ rank }) => compareInOrder(rank, best) === 0,
       );
       if (choices.some((choice) => isLost(choice.pegs))) {
-        return { reading: null };
-      }
-      const followings = choices.map((choice) => play(choice.pegs).reading);
-      const readings = followings.filter((reading) => reading !== null);
-      if (readings.length < followings.length) {
-        return { reading: null };
+        return null;
       }
       const traps = moves.filter(
-        ({ loss, rank }) =>
-          loss > 0 && loss < depth && compareInOrder(rank, best) <= 0,
+        ({ jump, loss, rank }) =>
+          loss > 0 &&
+          loss < depth &&
+          compareInOrder(rank, best) <= 0 &&
+          !rejected.includes(nameJump(jump)),
       );
+      const nowRejected = [
+        ...rejected,
+        ...traps.map(({ jump }) => nameJump(jump)),
+      ];
+      const followings = choices.map((choice) =>
+        play(choice.pegs, nowRejected),
+      );
+      const readings = followings.filter((reading) => reading !== null);
+      if (readings.length < followings.length) {
+        return null;
+      }
       const seenCount = countSeenPositions(traps);
       return {
-        reading: {
-          heaviestReadPositionCount: Math.max(
-            seenCount,
-            ...readings.map((reading) => reading.heaviestReadPositionCount),
-          ),
-          trapCount:
-            Number(traps.length > 0) +
-            Math.min(...readings.map((reading) => reading.trapCount)),
-          readPositionCount:
-            seenCount +
-            Math.max(...readings.map((reading) => reading.readPositionCount)),
-        },
+        heaviestReadPositionCount: Math.max(
+          seenCount,
+          ...readings.map((reading) => reading.heaviestReadPositionCount),
+        ),
+        trapCount:
+          Number(traps.length > 0) +
+          Math.min(...readings.map((reading) => reading.trapCount)),
+        readPositionCount:
+          seenCount +
+          Math.max(...readings.map((reading) => reading.readPositionCount)),
+        losses: new Map([
+          ...traps.map((trap) => [toKey(trap.pegs), trap.pegs] as const),
+          ...readings.flatMap((reading) => [...reading.losses]),
+        ]),
       };
-    });
-    return play(initialPegs).reading;
+    }
+    return play(initialPegs, []);
+  }
+
+  /** 1つにできない並びから、3つまでのペグの組で、どう跳んでもそのどれかが触れられずに残るものがあるか。 */
+  function hasLeftoverGroup(pegs: PegSolitairePegs): boolean {
+    const startHoles = [...pegs.keys()].filter((peg) => pegs[peg]);
+    const endings = new Map<string, ReadonlySet<number>>();
+    const visited = new Set<string>();
+    function follow(current: PegSolitairePegs, untouched: readonly number[]) {
+      const key = `${toKey(current)}:${untouched.join()}`;
+      if (visited.has(key)) {
+        return;
+      }
+      visited.add(key);
+      const moves = listMoves(current);
+      if (moves.length === 0) {
+        endings.set(untouched.join(), new Set(untouched));
+      }
+      for (const move of moves) {
+        follow(
+          move.pegs,
+          untouched.filter((peg) => move.pegs[peg]),
+        );
+      }
+    }
+    follow(pegs, startHoles);
+    function covers(group: readonly number[]): boolean {
+      const missed = [...endings.values()].find(
+        (left) => !group.some((peg) => left.has(peg)),
+      );
+      return (
+        missed === undefined ||
+        (group.length < EXPLAINED_GROUP_SIZE &&
+          [...missed].some((peg) => covers([...group, peg])))
+      );
+    }
+    return covers([]);
+  }
+
+  /** ペグが跳ぶか跳び越されるまでの、最も少ない跳びの回数。8回で届かなければ無限大。 */
+  const countRescueJumps = memoize((pegs) => {
+    const counts = new Map<number, number>();
+    let reached = new Map([[toKey(pegs), pegs]]);
+    for (let jumpCount = 1; jumpCount <= 8; jumpCount += 1) {
+      reached = new Map(
+        [...reached.values()].flatMap((current) =>
+          listMoves(current).map((move) => [toKey(move.pegs), move.pegs]),
+        ),
+      );
+      for (const after of reached.values()) {
+        for (const peg of after.keys()) {
+          if (pegs[peg] && !after[peg] && !counts.has(peg)) {
+            counts.set(peg, jumpCount);
+          }
+        }
+      }
+    }
+    return counts;
+  });
+
+  function getRescueJumpCount(pegs: PegSolitairePegs, peg: number): number {
+    return countRescueJumps(pegs).get(peg) ?? Number.POSITIVE_INFINITY;
+  }
+
+  const rescueRules: Record<RescuePlanId, RescueRule> = {
+    slowest: {
+      measureHardship: getRescueJumpCount,
+      rankAfter: (pegs) => -listMoves(pegs).length,
+    },
+    outermost: {
+      measureHardship: (_, peg) =>
+        getDistance(board.holes[peg]!, {
+          row: (board.rowCount - 1) / 2,
+          column: (board.columnCount - 1) / 2,
+        }),
+      rankAfter: sumDistances,
+    },
+    isolated: {
+      measureHardship: (pegs, peg) =>
+        Math.min(
+          ...listPegs(pegs)
+            .filter((cell) => cell !== board.holes[peg])
+            .map((cell) => getDistance(cell, board.holes[peg]!)),
+        ),
+      rankAfter: sumDistances,
+    },
+  };
+
+  /** `depth` 手先まで読み、助けにくいペグを最も少ない跳びで助けに行く人が、1つにできる割合。 */
+  function measureRescueClearRatio(planId: RescuePlanId, depth: number) {
+    const { measureHardship, rankAfter } = rescueRules[planId];
+    const known = new Map<string, number>();
+    function measure(pegs: PegSolitairePegs, kept: number | null): number {
+      if (isPegSolitaireCleared(pegs)) {
+        return 1;
+      }
+      const key = `${toKey(pegs)}:${kept}`;
+      if (!known.has(key)) {
+        known.set(key, measureOnce(pegs, kept));
+      }
+      return known.get(key)!;
+    }
+    function measureOnce(pegs: PegSolitairePegs, kept: number | null): number {
+      const pegHoles = [...pegs.keys()].filter((peg) => pegs[peg]);
+      const hardest = Math.max(
+        ...pegHoles.map((peg) => measureHardship(pegs, peg)),
+      );
+      const aims =
+        kept === null
+          ? pegHoles.filter((peg) => measureHardship(pegs, peg) === hardest)
+          : [kept];
+      const options = listMoves(pegs)
+        .filter((move) => measureLoss(move.pegs) >= depth)
+        .flatMap((move) =>
+          aims.map((aim) => ({
+            pegs: move.pegs,
+            kept: planId === "slowest" && move.pegs[aim] ? aim : null,
+            rank: [
+              move.pegs[aim] ? getRescueJumpCount(move.pegs, aim) : 0,
+              rankAfter(move.pegs),
+            ],
+          })),
+        )
+        // 無限大どうしは引き算で比べられないので、届かない回数を大きな数に替える。
+        .map((option) => ({
+          ...option,
+          rank: option.rank.map((value) => Math.min(value, 1e6)),
+        }))
+        .sort((left, right) => compareInOrder(left.rank, right.rank));
+      const choices = new Map(
+        options
+          .filter(({ rank }) => compareInOrder(rank, options[0]!.rank) === 0)
+          .map((option) => [`${toKey(option.pegs)}:${option.kept}`, option]),
+      );
+      return (
+        sum(
+          [...choices.values()].map((choice) =>
+            isLost(choice.pegs) ? 0 : measure(choice.pegs, choice.kept),
+          ),
+        ) / choices.size
+      );
+    }
+    return measure(initialPegs, null);
   }
 
   function findShallowestPlay(
@@ -371,18 +547,41 @@ export function recountPegSolitaireFeatures({
         findShallowestPlay(styleId)?.depth ?? Number.POSITIVE_INFINITY,
       ]),
   );
+  const rescuePlanIds = Object.keys(rescueRules) as RescuePlanId[];
+  const rescueDepths = rescuePlanIds.map((planId) => {
+    const depth = Array.from(
+      { length: MAXIMUM_READING_DEPTH + 1 },
+      (_, index) => index,
+    ).find(
+      (readingDepth) =>
+        measureRescueClearRatio(planId, readingDepth) > 1 - 1e-9,
+    );
+    return depth ?? Number.POSITIVE_INFINITY;
+  });
   const openings = listMoves(initialPegs);
+  const { losses, ...burden } = natural.reading;
+  const lostPositions = [...losses.values()];
   return {
-    ...natural.reading,
+    ...burden,
     pegCount: listPegs(initialPegs).length,
     readingDepth: natural.depth,
     gatherReadingDepth: otherDepths.get("gather")!,
-    shallowestOtherReadingDepth: Math.min(...otherDepths.values()),
+    shallowestOtherReadingDepth: Math.min(
+      ...otherDepths.values(),
+      ...rescueDepths,
+    ),
     shallowReaderClearRatio: Math.max(
       ...[...styleIds, null].map((styleId) =>
         measureClearRatio(styleId, SHALLOW_READING_DEPTH),
       ),
+      ...rescuePlanIds.map((planId) =>
+        measureRescueClearRatio(planId, SHALLOW_READING_DEPTH),
+      ),
     ),
+    explainedLossRatio:
+      lostPositions.length === 0
+        ? 1
+        : lostPositions.filter(hasLeftoverGroup).length / lostPositions.length,
     randomClearRatio: measureClearRatio(null, 0),
     openingJumpCount: openings.length,
     losingOpeningJumpCount: openings.filter((move) => isLost(move.pegs)).length,

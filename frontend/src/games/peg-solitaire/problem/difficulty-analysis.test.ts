@@ -5,9 +5,10 @@ import { decodePegSolitairePegs } from "@/games/peg-solitaire/problem/problem-po
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 // difficulty-reference.json は、docs/パズル/導入調査/ペグソリティア/調査コード/peg_solitaire_difficulty.expected.json の全105問から、
-// 調査のときのレベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。最後の3つは、調査に無い量で、ゲームのコードを
-// 使わない別のスクリプトで数えた。見方 `nearest` と `movers` の読みの深さ（99 は、上限まで読んでも必ずは解けないこと）と、読みの浅い人が
-// 1つにできる割合。
+// 調査のときのレベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。読む並び・間違いになる所・読む並びの合計の
+// 3つと、最後の7つは、調査と数え方が違うか調査に無い量で、ゲームのコードを使わない別のスクリプトで数えた。最後の7つは、見方
+// `nearest` と `movers`、助けに行く人 `slowest`・`outermost`・`isolated` の読みの深さ（99 は、上限まで読んでも必ずは解けないこと）、
+// 読みの浅い人が1つにできる割合、間違いの理由を短く言える割合。
 
 type ReferenceRow = [
   researchedDifficulty: number | null,
@@ -19,9 +20,9 @@ type ReferenceRow = [
 const problems = (reference as ReferenceRow[]).map(
   ([, encodedPegs, ...numbers]) => {
     const [readingDepth, shallowestOtherReadingDepth, ...features] =
-      numbers.slice(0, -3);
-    const [nearestReadingDepth, moversReadingDepth, shallowReaderClearRatio] =
-      numbers.slice(-3);
+      numbers.slice(0, -7);
+    const addedReadingDepths = numbers.slice(-7, -2);
+    const ratios = numbers.slice(-2);
     return {
       problem: {
         board: pegSolitaireCrossBoard,
@@ -29,13 +30,9 @@ const problems = (reference as ReferenceRow[]).map(
       },
       features: [
         readingDepth,
-        Math.min(
-          shallowestOtherReadingDepth!,
-          nearestReadingDepth!,
-          moversReadingDepth!,
-        ),
+        Math.min(shallowestOtherReadingDepth!, ...addedReadingDepths),
         ...features,
-        shallowReaderClearRatio,
+        ...ratios,
       ],
     };
   },
@@ -60,6 +57,7 @@ function listFeatureValues(
       features.losingOpeningJumpCount,
       roundRatio(features.randomClearRatio),
       roundRatio(features.shallowReaderClearRatio),
+      roundRatio(features.explainedLossRatio),
     ]
   );
 }
