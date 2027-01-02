@@ -1,0 +1,176 @@
+import { createProblemId } from "@pa-zzle/shared/problem-id";
+import { act, cleanup, renderHook } from "@testing-library/react";
+import {
+  _private,
+  useNumberPyramidPlay,
+} from "@/games/number-pyramid/play/use-number-pyramid-play";
+import type { NumberPyramidPooledProblem } from "@/games/number-pyramid/problem/problem-pool";
+import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
+import {
+  createNumberPyramidSession,
+  inputNumberPyramidSessionDigit,
+  type NumberPyramidSession,
+  selectNumberPyramidSessionCell,
+} from "@/games/number-pyramid/session/session";
+import { savePlayState } from "@/games/play-state-persistence";
+
+const clues = parseNumberPyramidBoard([".", "12 .", "8 4 5", "5 3 1 ."]);
+const pooledProblem: NumberPyramidPooledProblem = {
+  problem: { clues },
+  identity: {
+    generatorVersion: "1",
+    seed: "use-number-pyramid-play",
+    conditions: { baseSize: 4, clueCount: 7 },
+  },
+  emptyCellCount: 3,
+};
+const lastBaseCell = 3;
+const upperCell = 8;
+const problemId = createProblemId(pooledProblem.identity);
+const selectedSession = selectNumberPyramidSessionCell(
+  createNumberPyramidSession(pooledProblem.problem, 1_000),
+  lastBaseCell,
+);
+const wrongSession = inputNumberPyramidSessionDigit(
+  selectedSession,
+  "value",
+  7,
+  2_000,
+);
+const clearedSession = inputNumberPyramidSessionDigit(
+  selectedSession,
+  "value",
+  4,
+  3_000,
+);
+
+const { createPlayState } = _private;
+
+type HookResult = { current: ReturnType<typeof useNumberPyramidPlay> };
+
+function renderRestoredPlay(session: NumberPyramidSession): HookResult {
+  savePlayState("number-pyramid", problemId, {
+    ...createPlayState(pooledProblem, session.startedAt),
+    session,
+  } satisfies ReturnType<typeof createPlayState>);
+  return renderHook(() => useNumberPyramidPlay("1", pooledProblem, problemId))
+    .result;
+}
+
+afterEach(() => {
+  cleanup();
+  window.sessionStorage.clear();
+});
+
+describe("useNumberPyramidPlay", () => {
+  describe("始めたばかりの盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      ({ result } = renderHook(() =>
+        useNumberPyramidPlay("1", pooledProblem, problemId),
+      ));
+    });
+
+    test("最初からある数だけを見せ、数字も戻す操作も押せないこと", () => {
+      const { board, inputDigits, canErase, canUndo, canRestart } =
+        result.current;
+
+      expect(board).toEqual(clues);
+      expect(inputDigits).toEqual([]);
+      expect([canErase, canUndo, canRestart]).toEqual([false, false, false]);
+    });
+
+    test("マスを選ぶと、数字を押せるようにすること", () => {
+      act(() => result.current.selectCell(upperCell));
+      const { selectedCellIndex, inputDigits } = result.current;
+
+      expect(selectedCellIndex).toBe(upperCell);
+      expect(inputDigits).toContain(1);
+    });
+  });
+
+  describe("空いたマスを選んだ盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(selectedSession);
+    });
+
+    test("数字を押すと、足し算で埋まった数と合わない所を渡すこと", () => {
+      act(() => result.current.inputDigit(7));
+      const { board, violations, canUndo } = result.current;
+
+      expect(board.cells.slice(lastBaseCell)).toEqual([7, 8, 4, 5, 12, 9, 21]);
+      expect(violations.mismatchedSums).toEqual([
+        { totalCellIndex: 6, addendCellIndices: [2, 3] },
+      ]);
+      expect(canUndo).toBe(true);
+    });
+
+    test("メモに切り替えて数字を押すと、数ではなくメモを書くこと", () => {
+      act(() => {
+        result.current.toggleMemoInput();
+        result.current.inputDigit(7);
+      });
+      const { inputMode, board, memos } = result.current;
+
+      expect(inputMode).toBe("memo");
+      expect(board.cells[lastBaseCell]).toBeNull();
+      expect(memos[lastBaseCell]?.numbers).toEqual([7]);
+    });
+
+    test("最後の数を入れると、完成演出へ進み、空きの数から結果を作ること", () => {
+      act(() => result.current.inputDigit(4));
+      const { status, progress, result: playResult } = result.current;
+
+      expect(status).toBe("cleared");
+      expect(progress).toBe("clearing");
+      expect(playResult).toMatchObject({
+        correctionCount: 0,
+        workload: { emptyCellCount: 3 },
+      });
+    });
+  });
+
+  describe("間違えた数を入れた盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(wrongSession);
+    });
+
+    const withdrawals = [
+      ["消す", "erase"],
+      ["待った", "undo"],
+      ["盤面を戻す", "restart"],
+    ] as const;
+
+    test.each(withdrawals)(
+      "%sと、足し算で埋まった数ごと消えること",
+      (_, operation) => {
+        act(() => result.current[operation]());
+        const { board } = result.current;
+
+        expect(board).toEqual(clues);
+      },
+    );
+  });
+
+  describe("クリアした盤面を読み戻した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(clearedSession);
+    });
+
+    test("同じ問題を新しいプレイとして始め直せること", () => {
+      act(() => result.current.replay());
+      const { board, progress, selectedCellIndex } = result.current;
+
+      expect(board).toEqual(clues);
+      expect(progress).toBe("playing");
+      expect(selectedCellIndex).toBeNull();
+    });
+  });
+});

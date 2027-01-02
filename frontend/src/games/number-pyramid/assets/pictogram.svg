@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect data-tone="accent" x="37.7" y="9" width="24.6" height="24.6"/>
+  <rect data-tone="silver" x="25.4" y="40" width="20" height="20" fill="none" stroke-width="4.6"/>
+  <rect data-tone="silver" x="54.6" y="40" width="20" height="20" fill="none" stroke-width="4.6"/>
+  <rect data-tone="silver" x="11.3" y="68.7" width="20" height="20" fill="none" stroke-width="4.6"/>
+  <rect data-tone="silver" x="40" y="68.7" width="20" height="20" fill="none" stroke-width="4.6"/>
+  <rect data-tone="silver" x="68.7" y="68.7" width="20" height="20" fill="none" stroke-width="4.6"/>
+</svg>

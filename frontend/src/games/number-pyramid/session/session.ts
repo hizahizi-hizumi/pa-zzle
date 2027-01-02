@@ -1,0 +1,369 @@
+import {
+  assertNumberPyramidProblem,
+  type NumberPyramidProblem,
+} from "@/games/number-pyramid/problem/problem";
+import {
+  getNumberPyramidCellPosition,
+  isNumberPyramidCellIndex,
+  type NumberPyramidBoard,
+} from "@/games/number-pyramid/puzzle/board";
+import {
+  isPartialNumberPyramidNumber,
+  NUMBER_PYRAMID_DIGITS,
+  type NumberPyramidDigit,
+} from "@/games/number-pyramid/puzzle/number-entry";
+import {
+  fillNumberPyramidSums,
+  isNumberPyramidSolved,
+} from "@/games/number-pyramid/puzzle/rules";
+import {
+  createNumberPyramidInitialState,
+  enterNumberPyramidDigit,
+  eraseNumberPyramidCell,
+  getNumberPyramidMemo,
+  isSameNumberPyramidState,
+  type NumberPyramidState,
+  writeNumberPyramidMemoDigit,
+} from "@/games/number-pyramid/puzzle/state";
+import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
+
+export type NumberPyramidInputMode = "value" | "memo";
+
+type NumberPyramidSessionHistoryEntry = {
+  puzzleState: NumberPyramidState;
+  cellIndex: number;
+};
+
+/** ほかのマスを選ぶまで、続けて書いているマス。 */
+type NumberPyramidEditingCell = {
+  cellIndex: number;
+  /** 次の桁を、履歴の最後の1手の続きにできるか。 */
+  continuesLastMove: boolean;
+};
+
+export type NumberPyramidSession = GameSession<
+  NumberPyramidProblem,
+  NumberPyramidState
+> & {
+  selectedCellIndex: number | null;
+  history: readonly NumberPyramidSessionHistoryEntry[];
+  editingCell: NumberPyramidEditingCell | null;
+  /** ほかのマスへ移った後で、入れた数を消すか変えた回数。続けて直した分は1回と数える。 */
+  correctionCount: number;
+  /** 直し始めてから、まだ新しい数を入れていないか。 */
+  correcting: boolean;
+  undoCount: number;
+  restartCount: number;
+};
+
+export type NumberPyramidSessionResult = {
+  elapsedMs: number;
+  correctionCount: number;
+  undoCount: number;
+  restartCount: number;
+};
+
+export function createNumberPyramidSession(
+  problem: NumberPyramidProblem,
+  startedAt: number,
+): NumberPyramidSession {
+  assertNumberPyramidProblem(problem);
+
+  return {
+    status: "playing",
+    problem,
+    puzzleState: createNumberPyramidInitialState(problem.clues),
+    startedAt,
+    clearedAt: null,
+    selectedCellIndex: null,
+    history: [],
+    editingCell: null,
+    correctionCount: 0,
+    correcting: false,
+    undoCount: 0,
+    restartCount: 0,
+  };
+}
+
+/** 遊ぶ人が入れた数に、足し算で埋まる数を合わせた、見せて判定する盤面。 */
+export function getNumberPyramidSessionBoard({
+  puzzleState: { baseSize, cells },
+}: Pick<NumberPyramidSession, "puzzleState">): NumberPyramidBoard {
+  return fillNumberPyramidSums({ baseSize, cells });
+}
+
+export function selectNumberPyramidSessionCell(
+  session: NumberPyramidSession,
+  cellIndex: number,
+): NumberPyramidSession {
+  if (
+    session.status !== "playing" ||
+    !isNumberPyramidCellIndex(session.problem.clues.baseSize, cellIndex) ||
+    session.selectedCellIndex === cellIndex
+  ) {
+    return session;
+  }
+  return { ...session, selectedCellIndex: cellIndex, editingCell: null };
+}
+
+/** 桁の足りない数は、入れ終わっていないので、直しても数えない。 */
+function countCorrection(
+  session: NumberPyramidSession,
+  cellIndex: number,
+  puzzleState: NumberPyramidState,
+): Pick<NumberPyramidSession, "correctionCount" | "correcting"> {
+  const departed = session.puzzleState.cells[cellIndex] ?? null;
+  const entered = puzzleState.cells[cellIndex] ?? null;
+  const { correctionCount, correcting } = session;
+  if (departed === entered) {
+    return { correctionCount, correcting };
+  }
+  if (departed === null) {
+    return { correctionCount, correcting: false };
+  }
+  const { row } = getNumberPyramidCellPosition(puzzleState.baseSize, cellIndex);
+  const corrected =
+    session.editingCell?.cellIndex !== cellIndex &&
+    !isPartialNumberPyramidNumber(row, departed);
+  return {
+    correctionCount: correctionCount + (corrected && !correcting ? 1 : 0),
+    correcting: correcting || corrected,
+  };
+}
+
+function isWritingPartially(
+  puzzleState: NumberPyramidState,
+  cellIndex: number,
+  inputMode: NumberPyramidInputMode,
+): boolean {
+  if (inputMode === "memo") {
+    return getNumberPyramidMemo(puzzleState, cellIndex).draft !== null;
+  }
+  const value = puzzleState.cells[cellIndex] ?? null;
+  return (
+    value !== null &&
+    isPartialNumberPyramidNumber(
+      getNumberPyramidCellPosition(puzzleState.baseSize, cellIndex).row,
+      value,
+    )
+  );
+}
+
+/** 1つの数を書き終えるまでに続けて押した桁を、1手にまとめる。 */
+function editCell(
+  session: NumberPyramidSession,
+  cellIndex: number,
+  inputMode: NumberPyramidInputMode,
+  puzzleState: NumberPyramidState,
+  editedAt: number,
+): NumberPyramidSession {
+  if (puzzleState === session.puzzleState) {
+    return session;
+  }
+  const lastMove = session.history.at(-1);
+  const continues =
+    lastMove !== undefined &&
+    session.editingCell?.cellIndex === cellIndex &&
+    session.editingCell.continuesLastMove &&
+    isWritingPartially(session.puzzleState, cellIndex, inputMode);
+  const cancelled =
+    continues && isSameNumberPyramidState(lastMove.puzzleState, puzzleState);
+  const edited: NumberPyramidSession = {
+    ...session,
+    ...countCorrection(session, cellIndex, puzzleState),
+    puzzleState,
+    history: cancelled
+      ? session.history.slice(0, -1)
+      : continues
+        ? session.history
+        : [...session.history, { puzzleState: session.puzzleState, cellIndex }],
+    editingCell: { cellIndex, continuesLastMove: !cancelled },
+  };
+  return isNumberPyramidSolved(getNumberPyramidSessionBoard(edited))
+    ? {
+        ...edited,
+        status: "cleared",
+        clearedAt: editedAt,
+        selectedCellIndex: null,
+        editingCell: null,
+      }
+    : edited;
+}
+
+function findEditableCell({
+  status,
+  selectedCellIndex,
+  problem,
+}: NumberPyramidSession): number | null {
+  return status === "playing" &&
+    selectedCellIndex !== null &&
+    problem.clues.cells[selectedCellIndex] === null
+    ? selectedCellIndex
+    : null;
+}
+
+function inputDigitToCell(
+  session: NumberPyramidSession,
+  cellIndex: number,
+  inputMode: NumberPyramidInputMode,
+  digit: NumberPyramidDigit,
+): NumberPyramidState {
+  const { puzzleState } = session;
+  if (inputMode === "value") {
+    return enterNumberPyramidDigit(puzzleState, cellIndex, digit);
+  }
+  return getNumberPyramidSessionBoard(session).cells[cellIndex] === null
+    ? writeNumberPyramidMemoDigit(puzzleState, cellIndex, digit)
+    : puzzleState;
+}
+
+export function inputNumberPyramidSessionDigit(
+  session: NumberPyramidSession,
+  inputMode: NumberPyramidInputMode,
+  digit: NumberPyramidDigit,
+  inputAt: number,
+): NumberPyramidSession {
+  const cellIndex = findEditableCell(session);
+  return cellIndex === null
+    ? session
+    : editCell(
+        session,
+        cellIndex,
+        inputMode,
+        inputDigitToCell(session, cellIndex, inputMode, digit),
+        inputAt,
+      );
+}
+
+/** 選んだマスに今押せる数字。もう入っている数字を押しても盤面は変わらないが、押せるものとして返す。 */
+export function listNumberPyramidSessionInputDigits(
+  session: NumberPyramidSession,
+  inputMode: NumberPyramidInputMode,
+): NumberPyramidDigit[] {
+  const cellIndex = findEditableCell(session);
+  return cellIndex === null
+    ? []
+    : NUMBER_PYRAMID_DIGITS.filter(
+        (digit) =>
+          inputDigitToCell(session, cellIndex, inputMode, digit) !==
+            session.puzzleState ||
+          (inputMode === "value" &&
+            session.puzzleState.cells[cellIndex] === digit),
+      );
+}
+
+function eraseCell(
+  session: NumberPyramidSession,
+  cellIndex: number,
+): NumberPyramidState {
+  const { puzzleState } = session;
+  // 足し算で埋まった数は消せない。その下に隠れたメモも、見えないまま消さない。
+  const filledBySum =
+    puzzleState.cells[cellIndex] === null &&
+    getNumberPyramidSessionBoard(session).cells[cellIndex] !== null;
+  return filledBySum
+    ? puzzleState
+    : eraseNumberPyramidCell(puzzleState, cellIndex);
+}
+
+export function canEraseNumberPyramidSessionCell(
+  session: NumberPyramidSession,
+): boolean {
+  const cellIndex = findEditableCell(session);
+  return (
+    cellIndex !== null && eraseCell(session, cellIndex) !== session.puzzleState
+  );
+}
+
+/** 間違えて入れた上の段の数を消すと、足し算で埋まって完成することがある。 */
+export function eraseNumberPyramidSessionCell(
+  session: NumberPyramidSession,
+  erasedAt: number,
+): NumberPyramidSession {
+  const cellIndex = findEditableCell(session);
+  return cellIndex === null
+    ? session
+    : editCell(
+        session,
+        cellIndex,
+        session.puzzleState.cells[cellIndex] === null ? "memo" : "value",
+        eraseCell(session, cellIndex),
+        erasedAt,
+      );
+}
+
+export function canUndoNumberPyramidSession({
+  status,
+  history,
+}: NumberPyramidSession): boolean {
+  return status === "playing" && history.length > 0;
+}
+
+export function undoNumberPyramidSession(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  const lastMove = session.history.at(-1);
+  if (!canUndoNumberPyramidSession(session) || lastMove === undefined) {
+    return session;
+  }
+  const { puzzleState, cellIndex } = lastMove;
+  return {
+    ...session,
+    ...countCorrection(session, cellIndex, puzzleState),
+    puzzleState,
+    history: session.history.slice(0, -1),
+    editingCell: { cellIndex, continuesLastMove: false },
+    undoCount: session.undoCount + 1,
+  };
+}
+
+export function canRestartNumberPyramidSession({
+  status,
+  problem,
+  puzzleState,
+}: NumberPyramidSession): boolean {
+  return (
+    status === "playing" &&
+    !isSameNumberPyramidState(
+      puzzleState,
+      createNumberPyramidInitialState(problem.clues),
+    )
+  );
+}
+
+export function restartNumberPyramidSession(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  if (!canRestartNumberPyramidSession(session)) {
+    return session;
+  }
+  const { clues } = session.problem;
+  const removesNumber = session.puzzleState.cells.some(
+    (cell, cellIndex) => cell !== clues.cells[cellIndex],
+  );
+  return {
+    ...session,
+    puzzleState: createNumberPyramidInitialState(clues),
+    selectedCellIndex: null,
+    history: [],
+    editingCell: null,
+    correctionCount:
+      session.correctionCount + (removesNumber && !session.correcting ? 1 : 0),
+    correcting: session.correcting || removesNumber,
+    restartCount: session.restartCount + 1,
+  };
+}
+
+export function getNumberPyramidSessionResult(
+  session: NumberPyramidSession,
+): NumberPyramidSessionResult | null {
+  const elapsedMs = getClearedSessionElapsedMs(session);
+  return elapsedMs === null
+    ? null
+    : {
+        elapsedMs,
+        correctionCount: session.correctionCount,
+        undoCount: session.undoCount,
+        restartCount: session.restartCount,
+      };
+}

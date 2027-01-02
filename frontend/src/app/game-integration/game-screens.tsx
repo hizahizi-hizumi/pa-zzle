@@ -15,6 +15,7 @@ import { PlayableMagicSquare } from "@/app/game-integration/magic-square/Playabl
 import { PlayableMake24 } from "@/app/game-integration/make-24/PlayableMake24";
 import { PlayableMinesweeper } from "@/app/game-integration/minesweeper/PlayableMinesweeper";
 import { PlayableNanpure } from "@/app/game-integration/nanpure/PlayableNanpure";
+import { PlayableNumberPyramid } from "@/app/game-integration/number-pyramid/PlayableNumberPyramid";
 import { PlayableNumberSnake } from "@/app/game-integration/number-snake/PlayableNumberSnake";
 import { PlayableNurikabe } from "@/app/game-integration/nurikabe/PlayableNurikabe";
 import { PlayablePackingPuzzle } from "@/app/game-integration/packing-puzzle/PlayablePackingPuzzle";
@@ -64,6 +65,8 @@ import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHo
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorial } from "@/games/nanpure/ui/NanpureTutorial";
+import { NumberPyramidHowToPlayDialog } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog";
+import { NumberPyramidTutorial } from "@/games/number-pyramid/ui/NumberPyramidTutorial";
 import { NumberSnakeHowToPlayDialog } from "@/games/number-snake/ui/NumberSnakeHowToPlayDialog";
 import { NumberSnakeTutorial } from "@/games/number-snake/ui/NumberSnakeTutorial";
 import { NurikabeHowToPlayDialog } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog";
@@ -181,6 +184,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableNanpure,
     HowToPlay: NanpureHowToPlayDialog,
     Tutorial: NanpureTutorial,
+  },
+  "number-pyramid": {
+    Play: PlayableNumberPyramid,
+    HowToPlay: NumberPyramidHowToPlayDialog,
+    Tutorial: NumberPyramidTutorial,
   },
   "number-snake": {
     Play: PlayableNumberSnake,
