@@ -65,7 +65,7 @@ const adjacentHoles = holes.flatMap(({ row, column }, holeIndex) =>
 );
 
 /** 周り8つの穴にペグが無い、離れたペグの数。 */
-export function countLonelyPegs(position: PegPosition): number {
+function countLonelyPegs(position: PegPosition): number {
   const low = position | 0;
   const hasLast = hasPeg(position, holes.length - 1);
   return listPegHoles(position).filter((holeIndex) => {

@@ -25,6 +25,7 @@ import {
   createPegSolitairePoolCandidate,
   findPegSolitaireSimilarity,
   orientPegSolitairePoolPosition,
+  PEG_SOLITAIRE_SAME_CRUX_GAP,
   type PegSolitairePoolCandidate,
   pegSolitairePoolPlans,
   pickPegSolitairePool,
@@ -643,9 +644,12 @@ function listPoolRuleFailures(problems: readonly VerifiedProblem[]): string[] {
         .map((figure) => `L${id} 山場 ${figure} の問題が多すぎる`),
       ...level.flatMap((candidate, index) =>
         level
-          .slice(Math.max(0, index - 9), index)
+          .slice(Math.max(0, index - PEG_SOLITAIRE_SAME_CRUX_GAP), index)
           .filter((other) => sharesCrux(candidate, other))
-          .map(() => `L${id} ${index + 1}番: 直前の9問に同じ山場の問題がある`),
+          .map(
+            () =>
+              `L${id} ${index + 1}番: 直前の${PEG_SOLITAIRE_SAME_CRUX_GAP}問に同じ山場の問題がある`,
+          ),
       ),
       ...(sameFigureCount > 0
         ? [`L${id} 下のレベルと同じ形の問題が ${sameFigureCount} 問ある`]

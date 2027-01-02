@@ -42,7 +42,7 @@ export const pegSolitairePoolPlans = {
 >;
 
 /** 図鑑の番号の順で、同じ山場の問題を離す幅。 */
-const SAME_CRUX_GAP = 9;
+export const PEG_SOLITAIRE_SAME_CRUX_GAP = 9;
 
 /** 自然な手で進んで出会う、間違いになる所の形と、そこで見比べる並びの数。 */
 function measureTrapFigures(
@@ -299,7 +299,7 @@ export function arrangePegSolitairePool(
           doneCount,
     );
     const queue = queues[lags.indexOf(Math.max(...lags))]!;
-    const recent = arranged.slice(-SAME_CRUX_GAP);
+    const recent = arranged.slice(-PEG_SOLITAIRE_SAME_CRUX_GAP);
     const index = queue.waiting.findIndex(({ cruxFigures }) =>
       recent.every((other) => cruxFigures.isDisjointFrom(other.cruxFigures)),
     );

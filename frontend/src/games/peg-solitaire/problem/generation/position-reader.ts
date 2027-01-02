@@ -288,7 +288,6 @@ export function createPositionReader({
     listChoices,
     listTraps,
     countReadPositions,
-    alwaysClears,
     measureReadingDepth,
     measureClearRatio,
     measureBurden,

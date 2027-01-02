@@ -84,7 +84,7 @@ function getSpan(values: readonly number[]): number {
 
 /**
  * 問題の特徴を、`analyzePegSolitaireDifficulty` とは別の手順で数え直す。盤の行と列と、遊ぶときに使う `puzzle/` だけから求め、
- * 分析の途中の量は使わない。遅いので、問題集の確かめ直しだけに使う。解けない問題は null。
+ * 分析の途中の量は使わない。遅いので、問題集の確かめ直しだけに使う。解けない問題と、読む手数の上限まで読んでも解き切れない問題は null。
  */
 export function recountPegSolitaireFeatures({
   board,
