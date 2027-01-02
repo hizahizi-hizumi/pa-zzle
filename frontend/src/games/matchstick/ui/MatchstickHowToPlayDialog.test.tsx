@@ -33,8 +33,30 @@ function listHeadings(panel: HTMLElement): (string | null)[] {
 }
 
 describe("MatchstickHowToPlayDialog", () => {
+  const onClose = vi.fn<() => void>();
+
   beforeEach(() => {
-    render(<MatchstickHowToPlayDialog open onClose={vi.fn()} />);
+    onClose.mockClear();
+    render(<MatchstickHowToPlayDialog open onClose={onClose} />);
+  });
+
+  test("例で棒を持っているときの Esc は、棒を放すだけで、遊び方を閉じないこと", () => {
+    const panel = openTab("操作");
+    fireEvent.click(
+      within(panel).getAllByRole("button", { name: "3文字目 右下の棒" })[0]!,
+    );
+    const held = within(panel).queryAllByRole("button", {
+      name: /持ち上げた棒$/,
+    });
+    fireEvent.keyDown(document.body, { key: "Escape" });
+
+    const heldAfter = within(panel).queryAllByRole("button", {
+      name: /持ち上げた棒$/,
+    });
+
+    expect(held).toHaveLength(1);
+    expect(heldAfter).toEqual([]);
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   test("ルールを、完成・記号の変わり方・数字の形・完成しない式の順に並べること", () => {
@@ -42,9 +64,9 @@ describe("MatchstickHowToPlayDialog", () => {
 
     expect(headings).toEqual([
       "決められた本数の棒を動かして正しい式にします。",
-      "数字だけでなく「＋」「−」「＝」も棒を動かして変えられます。",
-      "数字はこの形に並べます。",
-      "計算が合って見えても完成しない式があります。",
+      "棒を動かして数字だけでなく「＋」「−」「＝」も変えられます。",
+      "棒をこの形に並べて数字を作ります。",
+      "計算が合っているように見えても完成しない式があります。",
     ]);
   });
 

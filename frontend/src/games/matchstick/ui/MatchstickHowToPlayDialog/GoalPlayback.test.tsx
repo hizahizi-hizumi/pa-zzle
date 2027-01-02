@@ -49,9 +49,15 @@ describe("GoalPlayback", () => {
       }
 
       const skippableAfter = screen.queryByLabelText(skipLabel);
+      const [start, held, solved] = shownSticks;
 
+      expect(shownSticks).toHaveLength(3);
+      expect(start).toContain("1文字目 右上の棒");
+      expect(held).toContain("1文字目 右上の持ち上げた棒");
+      expect(held).toContain("1文字目 左下の置き場所");
+      expect(solved).toContain("1文字目 左下の棒");
+      expect(solved).not.toContain("1文字目 右上の棒");
       expect(skippableBefore).not.toBeNull();
-      expect(shownSticks.at(-1)).not.toEqual(shownSticks[0]);
       expect(skippableAfter).toBeNull();
     });
 

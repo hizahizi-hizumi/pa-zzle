@@ -1,13 +1,17 @@
 import type { CSSProperties } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
-import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
+import {
+  HowToPlayPressHint,
+  type HowToPlayPressHintCorner,
+} from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { MatchstickRefusal } from "@/games/matchstick/play/use-matchstick-play";
 import {
   getMatchstickPlaceKey,
   type MatchstickBoard as MatchstickBoardCells,
   type MatchstickPlace,
+  matchstickDigitSlots,
 } from "@/games/matchstick/puzzle/board";
 import type { MatchstickPuzzle } from "@/games/matchstick/puzzle/moves";
 import { getBoardFrame } from "@/games/matchstick/ui/board/board-geometry";
@@ -55,6 +59,25 @@ function getFigureStyle(
     : { width: `calc(${width})` };
 }
 
+/** 手がかりの指が、隣の棒の頭に重ならない角。 */
+function getHintCorner(
+  board: MatchstickBoardCells,
+  { cellIndex, slot }: MatchstickPlace,
+): HowToPlayPressHintCorner {
+  if (board[cellIndex]?.kind === "operator") {
+    return "bottom-left";
+  }
+  switch (matchstickDigitSlots[slot]) {
+    case "top":
+      return "top-left";
+    case "upper-right":
+    case "lower-right":
+      return "bottom-right";
+    default:
+      return "bottom-left";
+  }
+}
+
 const ignoredInput: FigureInput = {
   onLiftStick() {},
   onReleaseStick() {},
@@ -82,7 +105,8 @@ export function HowToPlayFigure({
         board={figure.board}
         liftedStick={figure.liftedStick}
         refusal={refusal}
-        interactionDisabled={input === undefined}
+        // 操作できない盤は持った棒を見せないので、再生で棒を持っている間だけは、inert で押しを止めた操作できる盤として描く。
+        interactionDisabled={input === undefined && figure.liftedStick === null}
         // 手がかりの棒と持っている棒から引っ張れるよう、その周りだけで送りを止める。
         touchLockPlaces={[...new Set([hintPlace, figure.liftedStick])].filter(
           (place) => place !== null,
@@ -98,6 +122,7 @@ export function HowToPlayFigure({
                     frame="edge"
                     outline="square"
                     pointer="outside-corner"
+                    corner={getHintCorner(figure.board, hintPlace)}
                   />,
                 ],
               ])

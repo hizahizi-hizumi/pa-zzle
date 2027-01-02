@@ -41,7 +41,7 @@ type MatchstickHowToPlayDialogProps = {
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "動かした棒を/全部/もとの場所に/戻します。/時間と/ミスの回数は/戻りません。",
+    text: "動かした棒を/全部/もとの場所に/戻します。/時間と/ミスの回数は/そのままです。",
   },
   {
     item: playMenuOperationItems.replay,
@@ -62,9 +62,10 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter", "Space"],
-    description: "選んだ棒を/持ちます。/持った棒を/選んだ場所に/置きます。",
+    description:
+      "選んだ棒を/持ちます。/棒を/持っている間は/選んだ場所に/置きます。",
   },
-  { keys: ["Esc"], description: "持った棒を/もとの場所に/戻します。" },
+  { keys: ["Esc"], description: "持った棒を/持つ前の場所に/戻します。" },
 ];
 
 const scoreItems = Object.entries(MATCHSTICK_SCORE_MAXIMUMS) as [
@@ -83,13 +84,13 @@ const scoreRows = {
     <HowToPlayScoreRow
       measure="ミス"
       deduction={`1回 −${MATCHSTICK_MISSED_PLACEMENT_PENALTY}点`}
-      text="動かせる本数を/使い切っても/正しい式に/ならなかったら/1回と/数えます。/本数が/残っている間の/置き直しは/数えません。"
+      text="決められた本数を/動かしても/正しい式に/ならないたびに/1回と/数えます。/まだ/動かせる本数が/残っているときは/置き直しても/数えません。"
     />
   ),
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="動かす本数や/答えの/候補になる式が/多い問題ほど/長くなります。"
+      text="動かす本数が/多い問題や/考えられる直し方が/多い問題ほど/長くなります。"
     />
   ),
 } as const satisfies Record<keyof typeof MATCHSTICK_SCORE_MAXIMUMS, ReactNode>;
@@ -111,12 +112,12 @@ export function MatchstickHowToPlayDialog({
         <>
           <HowToPlayRule
             text="決められた本数の/棒を/動かして/正しい式にします。"
-            note="本数は/問題ごとに/1本か/2本です。/残りの本数が/画面の上に/出ます。"
+            note="1本/動かす問題と/2本/動かす問題が/あります。/あと何本/動かせるかは/画面の上に/出ます。"
             arrangement="stacked"
             examples={<TouchableExample example={limitExample} />}
           />
           <HowToPlayRule
-            text="数字だけでなく/「＋」「−」「＝」も/棒を/動かして/変えられます。"
+            text="棒を/動かして/数字だけでなく/「＋」「−」「＝」も/変えられます。"
             arrangement="stacked"
             examples={
               <>
@@ -126,14 +127,14 @@ export function MatchstickHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="数字は/この形に/並べます。"
-            note="1・6・7・9は/下の形でも/かまいません。"
+            text="棒を/この形に/並べて/数字を/作ります。"
+            note="1・6・7・9は/いちばん下の段の/形でも/作れます。/小さい点は/棒の無い/角の/印です。"
             arrangement="stacked"
             resettable={false}
             examples={<DigitShapes />}
           />
           <HowToPlayRule
-            text="計算が/合って見えても/完成しない式が/あります。"
+            text="計算が/合っているように/見えても/完成しない式が/あります。"
             arrangement="stacked"
             examples={incompleteExamples.map(({ reason, example }) => (
               <TouchableExample
@@ -151,8 +152,8 @@ export function MatchstickHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="棒を/押して/持ちます。/へこんだ場所を/押すと/置けます。/引っ張って/置くことも/できます。"
-                note="もとの場所に/戻すと/動かせる本数も/戻ります。"
+                text="棒を/押して/持ちます。/持った棒は/へこんだ場所を/押すと/置けます。"
+                note="へこんだ場所まで/引っ張っても/置けます。/持った棒を/もう一度/押すと/手を/放します。/ほかの棒を/押すと/その棒に/持ち替えます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={moveExample} />}
               />
@@ -160,8 +161,8 @@ export function MatchstickHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="全部/動かしても/完成しないときは/動かした棒を/置き直します。"
-                note="間違っていても/知らせは/出ません。/動かした棒を/もとの場所に/戻すまで/ほかの棒は/持てません。"
+                text="正しい式に/ならなくても/知らせは/出ません。/動かした棒を/ほかの場所に/置き直します。"
+                note="動かした棒には/茶色の縁が/付いて/もとの場所は/へこんだまま/残ります。/あと0本のときは/動かした棒を/そこに/戻すと/ほかの棒を/動かせます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={replaceExample} />}
               />

@@ -1,8 +1,12 @@
 import { useRef, useState } from "react";
 
+import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
+import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
+import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import type {
   MatchstickOperation,
   MatchstickRefusal,
@@ -27,7 +31,7 @@ import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-
 
 type TouchableExampleProps = {
   example: MatchstickHowToPlayExample;
-  /** 触る前の盤面が完成しないわけ。渡すと、動かせる残りの本数の代わりに添える。 */
+  /** 触る前の盤面が完成しないわけ。渡すと、触る前だけ、動かせる残りの本数の代わりに見せる。 */
   incompleteReason?: string;
 };
 
@@ -45,12 +49,14 @@ export function TouchableExample({
   const [refusal, setRefusal] = useState<MatchstickRefusal | null>(null);
   const feedbackIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
+  useHowToPlayExampleSelection(figure.liftedStick !== null, handleReleaseStick);
 
   useMatchstickSoundEffects(operation, refusal, "playing");
 
   function handleLiftStick(stick: MatchstickPlace): void {
     if (canLiftMatchstick(puzzle, figure.board, stick)) {
       setFigure({ ...figure, liftedStick: stick });
+      setRefusal(null);
       return;
     }
     feedbackIdRef.current += 1;
@@ -80,14 +86,41 @@ export function TouchableExample({
     figure.board,
   );
 
-  function getVerdict() {
-    if (isMatchstickSolved(figure.board)) {
-      return "allowed";
-    }
-    return remainingMoveCount > 0 && incompleteReason === undefined
-      ? "incomplete"
-      : "disallowed";
-  }
+  const solved = isMatchstickSolved(figure.board);
+  const incompleteReasonShown = untouched && incompleteReason !== undefined;
+
+  // 本番と同じく、正しい式にならなかったことは知らせず、動かせる残りの本数だけを見せる。
+  const captionLayers = [
+    ...Array.from({ length: puzzle.moveLimit + 1 }, (_, count) => ({
+      id: `remaining-${count}`,
+      shown: !solved && !incompleteReasonShown && count === remainingMoveCount,
+      content: `あと${count}本`,
+    })),
+    {
+      id: "solved",
+      shown: solved,
+      content: (
+        <HowToPlayVerdictLine mark={<HowToPlayVerdictMark verdict="allowed" />}>
+          完成
+        </HowToPlayVerdictLine>
+      ),
+    },
+    ...(incompleteReason === undefined
+      ? []
+      : [
+          {
+            id: "incomplete",
+            shown: incompleteReasonShown,
+            content: (
+              <HowToPlayVerdict
+                verdict="disallowed"
+                labels={solvedLabels}
+                ruleReason={incompleteReason}
+              />
+            ),
+          },
+        ]),
+  ];
 
   return (
     <HowToPlayExample
@@ -98,7 +131,8 @@ export function TouchableExample({
           size="example"
           refusal={refusal}
           hintPlace={
-            answerBoard === null
+            // 弾かれた後は、どの棒を持てるかを自分で選び直すまで出さない。
+            answerBoard === null || refusal !== null
               ? null
               : findNextMatchstickTarget(
                   puzzle,
@@ -114,18 +148,7 @@ export function TouchableExample({
           }}
         />
       }
-      caption={
-        <HowToPlayVerdict
-          verdict={getVerdict()}
-          labels={solvedLabels}
-          ruleReason={untouched ? incompleteReason : undefined}
-          aside={
-            incompleteReason === undefined
-              ? `あと${remainingMoveCount}本`
-              : undefined
-          }
-        />
-      }
+      caption={<HowToPlayCaptionLayers layers={captionLayers} />}
     />
   );
 }

@@ -1,3 +1,4 @@
+import { analyzeMatchstickDifficulty } from "@/games/matchstick/problem/difficulty-analysis";
 import { hasSameMatchsticks } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
@@ -39,6 +40,24 @@ describe("listSolvingFigures", () => {
   );
 });
 
+describe("手がかりの付いた例とゴールの式", () => {
+  test.each([
+    goalExample,
+    limitExample,
+    plusExample,
+    equalsExample,
+    moveExample,
+    replaceExample,
+  ])("答えが1つだけで、例の終わりの盤面と同じこと: %#", (example) => {
+    const analysis = analyzeMatchstickDifficulty(example.puzzle);
+
+    expect(analysis).toMatchObject({
+      status: "analyzed",
+      answerEquation: readMatchstickEquation(example.answerBoard),
+    });
+  });
+});
+
 describe("replaceExample", () => {
   test("本数を使い切って、正しい式になっていない盤面から始めること", () => {
     const { puzzle, firstBoard } = replaceExample;
@@ -52,12 +71,20 @@ describe("replaceExample", () => {
 });
 
 describe("incompleteExamples", () => {
-  test.each(incompleteExamples)(
-    "$reason と見せる形を、本番の判定でも完成にしないこと",
-    ({ example }) => {
-      const solved = isMatchstickSolved(example.firstBoard);
+  const fixedEquations = ["3=3", "5+3=8"];
+  const cases = incompleteExamples.map(
+    ({ reason, example }, index) =>
+      [reason, example.firstBoard, fixedEquations[index]!] as const,
+  );
+
+  test.each(cases)(
+    "%s の例は完成にならず、そのわけを直した式なら正しいこと",
+    (_, firstBoard, fixedEquation) => {
+      const solved = isMatchstickSolved(firstBoard);
+      const fixed = isMatchstickSolved(createMatchstickBoard(fixedEquation));
 
       expect(solved).toBe(false);
+      expect(fixed).toBe(true);
     },
   );
 });
@@ -71,6 +98,12 @@ describe("plainDigitBoards", () => {
 });
 
 describe("variantDigitFigures", () => {
+  test("遊び方の文で挙げる、1・6・7・9を並べること", () => {
+    const digits = variantDigitFigures.map(({ digit }) => digit);
+
+    expect(digits).toEqual(["1", "6", "7", "9"]);
+  });
+
   test.each(variantDigitFigures)(
     "$digit のもう1つの形を、ふつうの形と違う形で見せ、同じ数字と読むこと",
     ({ digit, board }) => {

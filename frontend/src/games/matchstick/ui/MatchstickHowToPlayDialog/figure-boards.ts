@@ -1,7 +1,6 @@
-import {
-  createMatchstickDigitCell,
-  type MatchstickBoard,
-  type MatchstickPlace,
+import type {
+  MatchstickBoard,
+  MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
@@ -66,13 +65,6 @@ function createIncompleteExample(
   };
 }
 
-const smallSquare = createMatchstickDigitCell([
-  "middle",
-  "lower-left",
-  "lower-right",
-  "bottom",
-]);
-
 /** 計算が合って見えても、完成しない形。 */
 export const incompleteExamples = [
   {
@@ -86,14 +78,6 @@ export const incompleteExamples = [
     example: createIncompleteExample(
       createMatchstickBoard(matchstickIncompleteEquations.leadingZero),
     ),
-  },
-  {
-    reason: "小さい四角は0ではない",
-    example: createIncompleteExample([
-      ...createMatchstickBoard("4+"),
-      smallSquare,
-      ...createMatchstickBoard("=4"),
-    ]),
   },
 ] as const;
 
@@ -136,7 +120,9 @@ export function listSolvingFigures({
 export const plainDigitBoards = [..."0123456789"].map(createMatchstickBoard);
 
 /** もう1つの形でも読む数字の、ふつうではない方の形。 */
-export const variantDigitFigures = ["1", "6", "7", "9"].map((digit) => ({
-  digit,
-  board: listMatchstickCharacterCells(digit).slice(1),
-}));
+export const variantDigitFigures = [..."0123456789"]
+  .map((digit) => ({
+    digit,
+    board: listMatchstickCharacterCells(digit).slice(1),
+  }))
+  .filter(({ board }) => board.length > 0);

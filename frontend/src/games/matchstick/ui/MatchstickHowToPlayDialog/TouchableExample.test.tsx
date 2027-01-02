@@ -2,9 +2,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
+  equalsExample,
   incompleteExamples,
+  limitExample,
   type MatchstickHowToPlayExample,
   moveExample,
+  plusExample,
   replaceExample,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/TouchableExample";
@@ -57,50 +60,60 @@ function renderExample(
   );
 }
 
+function hasCaption(name: string): boolean {
+  return screen.queryByRole("figure", { name }) !== null;
+}
+
 describe("TouchableExample", () => {
+  const guidedExamples = [
+    ["決められた本数", limitExample, "あと2本"],
+    ["「＋」に変わる", plusExample, "あと1本"],
+    ["「＝」の場所が変わる", equalsExample, "あと1本"],
+    ["棒の動かし方", moveExample, "あと1本"],
+    ["置き直し", replaceExample, "あと0本"],
+  ] as const;
+
+  test.each(guidedExamples)(
+    "%sの例は、触る前に動かせる本数を見せ、手がかりどおりに押すと完成して手がかりが消えること",
+    (_, example, caption) => {
+      renderExample(example);
+      const startsWithCaption = hasCaption(caption);
+      for (let pressed = 0; pressed < 8; pressed += 1) {
+        const name = getHintedTargetName();
+        if (name === null) {
+          break;
+        }
+        press(name);
+      }
+
+      const solved = hasCaption("完成");
+      const hinted = getHintedTargetName();
+
+      expect(startsWithCaption).toBe(true);
+      expect(solved).toBe(true);
+      expect(hinted).toBeNull();
+    },
+  );
+
   describe("1本動かす例の場合", () => {
     beforeEach(() => {
       renderExample(moveExample);
     });
 
-    test("触る前は途中とし、動かせる本数を添えること", () => {
-      const example = screen.queryByRole("figure", { name: /^途中.*あと1本$/ });
-
-      expect(example).not.toBeNull();
-    });
-
-    test("手がかりの棒をへこんだ場所に置くと、完成とし、置く音だけを鳴らすこと", () => {
+    test("手がかりの棒をへこんだ場所に置くと、置く音だけを鳴らし、クリアの音を鳴らさないこと", () => {
       press("3文字目 右下の棒", "3文字目 左下の置き場所");
 
-      const example = screen.queryByRole("figure", { name: /^完成.*あと0本$/ });
       const sounds = listPlayedSounds();
 
-      expect(example).not.toBeNull();
       expect(sounds).toEqual(["placed"]);
     });
 
-    test("次に押す棒と場所に手がかりを付け、完成したら消すこと", () => {
-      const hinted = [getHintedTargetName()];
-      press("3文字目 右下の棒");
-      hinted.push(getHintedTargetName());
-      press("3文字目 左下の置き場所");
-      hinted.push(getHintedTargetName());
-
-      expect(hinted).toEqual([
-        "3文字目 右下の棒",
-        "3文字目 左下の置き場所",
-        null,
-      ]);
-    });
-
-    test("違う場所に置くと、完成しないとすること", () => {
+    test("違う場所に置いても、正しくないとは言わず、動かせる本数だけを見せること", () => {
       press("3文字目 右下の棒", "3文字目 左上の置き場所");
 
-      const example = screen.queryByRole("figure", {
-        name: /^完成しない.*あと0本$/,
-      });
+      const shown = hasCaption("あと0本");
 
-      expect(example).not.toBeNull();
+      expect(shown).toBe(true);
     });
 
     test("動かした棒をもとの場所に戻すと、動かせる本数も戻ること", () => {
@@ -111,9 +124,24 @@ describe("TouchableExample", () => {
         "3文字目 右下の置き場所",
       );
 
-      const example = screen.queryByRole("figure", { name: /^途中.*あと1本$/ });
+      const shown = hasCaption("あと1本");
 
-      expect(example).not.toBeNull();
+      expect(shown).toBe(true);
+    });
+
+    test("棒を動かした後に元に戻すと、触る前の盤面と手がかりに戻ること", () => {
+      const resetButton = screen.getByRole<HTMLButtonElement>("button", {
+        name: resetLabel,
+      });
+      const disabledBefore = resetButton.disabled;
+      press("3文字目 右下の棒", "3文字目 左下の置き場所", resetLabel);
+
+      const shown = hasCaption("あと1本");
+      const hinted = getHintedTargetName();
+
+      expect(disabledBefore).toBe(true);
+      expect(shown).toBe(true);
+      expect(hinted).toBe("3文字目 右下の棒");
     });
   });
 
@@ -122,30 +150,24 @@ describe("TouchableExample", () => {
       renderExample(replaceExample);
     });
 
-    test("触る前から、完成しないとすること", () => {
-      const example = screen.queryByRole("figure", {
-        name: /^完成しない.*あと0本$/,
-      });
-
-      expect(example).not.toBeNull();
-    });
-
-    test("動かしていない棒を押すと、持たずに、持ち上がらない音を鳴らすこと", () => {
+    test("動かしていない棒を押すと、持たずに、持ち上がらない音を鳴らし、手がかりを消すこと", () => {
       press("1文字目 上の棒");
 
       const sounds = listPlayedSounds();
       const places = screen.queryAllByRole("button", { name: /置き場所$/ });
+      const hinted = getHintedTargetName();
 
       expect(sounds).toEqual(["refused"]);
       expect(places).toEqual([]);
+      expect(hinted).toBeNull();
     });
 
-    test("動かした棒を正しい場所に置き直すと、完成とすること", () => {
-      press("5文字目 左下の棒", "1文字目 左上の置き場所");
+    test("弾かれた後に動かした棒を持つと、置く場所の手がかりを出すこと", () => {
+      press("1文字目 上の棒", "5文字目 左下の棒");
 
-      const example = screen.queryByRole("figure", { name: /^完成.*あと0本$/ });
+      const hinted = getHintedTargetName();
 
-      expect(example).not.toBeNull();
+      expect(hinted).toBe("1文字目 左上の置き場所");
     });
   });
 
@@ -156,42 +178,20 @@ describe("TouchableExample", () => {
       renderExample(twoEquals, reason);
     });
 
-    test("触る前から完成しないとし、わけを添えること", () => {
-      const example = screen.queryByRole("figure", {
-        name: `完成しない・${reason}`,
-      });
+    test("触る前は、完成しないこととわけを見せ、手がかりを付けないこと", () => {
+      const shown = hasCaption(`完成しない・${reason}`);
+      const hinted = getHintedTargetName();
 
-      expect(example).not.toBeNull();
+      expect(shown).toBe(true);
+      expect(hinted).toBeNull();
     });
 
-    test("棒を動かすと、触る前の形のわけを消すこと", () => {
+    test("棒を動かすと、触る前の形のわけを消し、動かせる本数を見せること", () => {
       press("1文字目 右下の棒", "1文字目 左下の置き場所");
 
-      const shownReason = screen.queryByText(reason);
+      const shown = hasCaption("あと0本");
 
-      expect(shownReason).toBeNull();
-    });
-  });
-
-  describe("元に戻すボタン", () => {
-    beforeEach(() => {
-      renderExample(moveExample);
-    });
-
-    test("棒を動かす前は押せないこと", () => {
-      const resetButton = screen.getByRole<HTMLButtonElement>("button", {
-        name: resetLabel,
-      });
-
-      expect(resetButton.disabled).toBe(true);
-    });
-
-    test("棒を動かした後に押すと、触る前の盤面に戻すこと", () => {
-      press("3文字目 右下の棒", "3文字目 左下の置き場所", resetLabel);
-
-      const example = screen.queryByRole("figure", { name: /^途中.*あと1本$/ });
-
-      expect(example).not.toBeNull();
+      expect(shown).toBe(true);
     });
   });
 });
