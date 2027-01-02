@@ -48,7 +48,7 @@ describe("GoalPlayback", () => {
         pegCounts.push(countPegs());
       }
 
-      expect(pegCounts).toEqual([5, 4, 3, 2, 1]);
+      expect(pegCounts).toEqual([4, 3, 2, 1]);
     });
 
     test("途中で盤面を押すと最後の姿へ飛ばし、見せ直すボタンで始めに戻ること", () => {
@@ -61,7 +61,7 @@ describe("GoalPlayback", () => {
       const replayedCount = countPegs();
 
       expect(skippedCount).toBe(1);
-      expect(replayedCount).toBe(5);
+      expect(replayedCount).toBe(4);
     });
   });
 

@@ -34,13 +34,12 @@ describe("PegSolitaireHowToPlayDialog", () => {
     render(<PegSolitaireHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、跳び方・完成・解き方のコツの順に並べること", () => {
+  test("ルールを、跳び方・完成の順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "ペグは縦か横に隣のペグを1つ跳び越えてその先の空いた穴へ移ります。",
-      "最後の1つになったら完成です。",
-      "解き方のコツ",
+      "ペグは縦か横の隣のペグを1つ跳び越えてその先の空いた穴へ跳べます。",
+      "離れたペグを残さないように跳ばして最後の1つにします。",
     ]);
   });
 
@@ -53,6 +52,14 @@ describe("PegSolitaireHowToPlayDialog", () => {
       "どのペグも跳べない",
       "キーボード",
     ]);
+  });
+
+  test("どのペグも跳べない図を、押せなくすること", () => {
+    const notice = within(openTab("操作")).getByRole("status");
+
+    const inertFigure = notice.closest("[inert]");
+
+    expect(inertFigure).not.toBeNull();
   });
 
   test("採点のタブに、満点と減点を score.ts の値で出すこと", () => {

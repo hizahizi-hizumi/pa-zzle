@@ -21,12 +21,14 @@ import {
   PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/peg-solitaire/score";
 import {
+  connectedExample,
   dragExample,
-  goalRuleExample,
   jumpRuleExample,
+  pressExample,
   strandedExample,
 } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/GoalPlayback";
+import { StuckNoticeFigure } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/StuckNoticeFigure";
 import { TouchableExample } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/TouchableExample";
 import { pegSolitaireGameIdentity } from "@/games/peg-solitaire/ui/peg-solitaire-game-identity";
 import { PEG_SOLITAIRE_RETRACTED_JUMP_LABEL } from "@/games/peg-solitaire/ui/score-vocabulary";
@@ -108,34 +110,31 @@ export function PegSolitaireHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={pegSolitaireGameIdentity}
-      description="ペグを/跳ばして/消していき/最後の/1つに/する/パズルです。"
+      description="ペグを/跳ばして/消していき/最後の1つに/する/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="ペグは/縦か横に/隣のペグを/1つ/跳び越えて/その先の/空いた穴へ/移ります。"
-            note="跳び越された/ペグは/消えます。/斜めには/跳べません。"
+            text="ペグは/縦か横の/隣のペグを/1つ/跳び越えて/その先の/空いた穴へ/跳べます。"
+            note="跳び越えたペグは/消えます。"
             arrangement="stacked"
-            examples={<TouchableExample example={jumpRuleExample} />}
+            examples={
+              <TouchableExample example={jumpRuleExample} judges="target" />
+            }
           />
           <HowToPlayRule
-            text="最後の/1つに/なったら/完成です。"
-            note="どの穴に/残っても/かまいません。"
+            text="離れたペグを/残さないように/跳ばして/最後の1つに/します。"
+            note="跳ばした後の並びを/思い描いて/ペグを/選びます。/最後の1つは/どの穴でも/完成です。"
             arrangement="stacked"
-            examples={<TouchableExample example={goalRuleExample} judged />}
+            examples={
+              <>
+                <TouchableExample example={connectedExample} judges="ending" />
+                <TouchableExample example={strandedExample} judges="ending" />
+              </>
+            }
           />
-          <HowToPlaySection title="解き方のコツ">
-            <li>
-              <HowToPlayRule
-                headingLevel={4}
-                text="離れたペグが/残ると/跳べなくなります。"
-                arrangement="stacked"
-                examples={<TouchableExample example={strandedExample} judged />}
-              />
-            </li>
-          </HowToPlaySection>
         </>
       }
       operations={
@@ -144,16 +143,16 @@ export function PegSolitaireHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="ペグを/押して/選んでから/跳ぶ先の穴を/押します。"
+                text="ペグを/押してから/2つ先の穴を/押します。"
                 note="選んだペグを/もう一度/押すと/選ぶのを/やめます。"
                 arrangement="stacked"
-                examples={<TouchableExample example={jumpRuleExample} />}
+                examples={<TouchableExample example={pressExample} />}
               />
             </li>
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="ペグを/跳ぶ先の穴まで/引っ張っても/跳ばせます。"
+                text="ペグを/2つ先の穴まで/引いても/跳ばせます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={dragExample} />}
               />
@@ -172,8 +171,12 @@ export function PegSolitaireHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection
             title={PEG_SOLITAIRE_STUCK_NOTICE_LABEL}
-            lead={`どのペグも/跳べなくなると/盤面の下に/出ます。/「${undo}」で/何手か/取り消すか/「${restart}」を/押すと/続けられます。`}
-          />
+            lead={`跳べるペグが/無くなると/盤面の下に/出ます。/「${undo}」か/「${restart}」で/戻って/続けます。`}
+          >
+            <li>
+              <StuckNoticeFigure />
+            </li>
+          </HowToPlaySection>
           <HowToPlaySection title="キーボード" availability="fine-pointer">
             <li>
               <HowToPlayKeyTable keys={keyboardKeys} />

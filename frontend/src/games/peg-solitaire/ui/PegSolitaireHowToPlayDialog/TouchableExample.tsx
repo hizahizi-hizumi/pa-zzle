@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
@@ -15,23 +16,24 @@ import {
   isPegSolitaireStuck,
 } from "@/games/peg-solitaire/puzzle/rules";
 import {
+  listPegSolitaireJumpTargets,
   operatePegSolitaireFigure,
   type PegSolitaireFigure,
   type PegSolitaireHowToPlayExample,
 } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/HowToPlayFigure";
 import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck-notice";
+import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-solitaire-sound-effects";
 
 type TouchableExampleProps = {
   example: PegSolitaireHowToPlayExample;
-  /** 完成したか、行き詰まったかを、例の下に添える。 */
-  judged?: boolean;
+  /** `target` は跳べる穴と跳べない穴に印を付け、`ending` は跳ばした後の盤でまだ跳べるかを例の下に添える。 */
+  judges?: "target" | "ending";
 };
 
-const endingLabels = {
-  allowed: "完成",
-  disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
-};
+const targetLabels = { allowed: "跳べる", disallowed: "跳べない" };
+
+const noJumpTargets: ReadonlyMap<number, boolean> = new Map();
 
 function isSameState(
   left: PegSolitaireBoardState,
@@ -53,26 +55,64 @@ function findHintAction(
     if (isSameState(state, followed.state)) {
       return action;
     }
+    // 引く手がかりの例で、ペグを押して選んだときは、跳ぶ先の穴を続けて指す。
+    if (
+      action.type === "drop" &&
+      action.to !== null &&
+      isSameState(state, {
+        ...followed.state,
+        selectedHoleIndex: action.from,
+      })
+    ) {
+      return { type: "press", holeIndex: action.to };
+    }
     followed = operatePegSolitaireFigure(followed, action);
   }
   return null;
 }
 
-function getVerdict({ board, state: { pegs } }: PegSolitaireFigure) {
-  if (isPegSolitaireCleared(pegs)) {
-    return "allowed";
-  }
-  return isPegSolitaireStuck(board, pegs) ? "disallowed" : "incomplete";
+/** 触る前は、手がかりの手を跳ばした後の盤で判定する。 */
+function createEndingVerdict(
+  { figure: initialFigure, hintActions }: PegSolitaireHowToPlayExample,
+  figure: PegSolitaireFigure,
+) {
+  const jumped = figure.state.pegs !== initialFigure.state.pegs;
+  const { board, state } = jumped
+    ? figure
+    : operatePegSolitaireFigure(initialFigure, hintActions[0]!);
+  return (
+    <HowToPlayVerdict
+      verdict={
+        isPegSolitaireStuck(board, state.pegs) ? "disallowed" : "allowed"
+      }
+      labels={{
+        allowed: isPegSolitaireCleared(state.pegs) ? "完成" : "まだ跳べる",
+        disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
+      }}
+    />
+  );
 }
 
-export function TouchableExample({
-  example,
-  judged = false,
-}: TouchableExampleProps) {
+/** 選んだペグか、触る前に指しているペグが、どの穴へ跳べるか。 */
+function findJumpTargets(
+  example: PegSolitaireHowToPlayExample,
+  figure: PegSolitaireFigure,
+): ReadonlyMap<number, boolean> {
+  const hintAction = findHintAction(example, figure);
+  const from =
+    figure.state.selectedHoleIndex ??
+    (hintAction?.type === "press" ? hintAction.holeIndex : null);
+  return from === null
+    ? noJumpTargets
+    : listPegSolitaireJumpTargets(figure, from);
+}
+
+export function TouchableExample({ example, judges }: TouchableExampleProps) {
   const [figure, setFigure] = useState(example.figure);
   const [operation, setOperation] = useState<PegSolitaireOperation | null>(
     null,
   );
+  usePegSolitaireSoundEffects(operation, "playing");
   const operationIdRef = useRef(0);
   // 前の指を離す前に触れた穴は、描き直す前の関数で知らされるので、描いた図ではなく最新の図から進める。
   const latestFigureRef = useRef(figure);
@@ -101,6 +141,23 @@ export function TouchableExample({
     update({ board, state: change.state });
   }
 
+  const jumpTargets =
+    judges === "target" ? findJumpTargets(example, figure) : noJumpTargets;
+  const jumpables = [...jumpTargets.values()];
+
+  const captions = {
+    target: (
+      <HowToPlayMarkLegend
+        labels={targetLabels}
+        shownMarks={{
+          allowed: jumpables.includes(true),
+          disallowed: jumpables.includes(false),
+        }}
+      />
+    ),
+    ending: createEndingVerdict(example, figure),
+  };
+
   return (
     <HowToPlayExample
       figure={
@@ -109,17 +166,11 @@ export function TouchableExample({
           size="example"
           operation={operation}
           hintAction={findHintAction(example, figure)}
+          jumpTargets={jumpTargets}
           onOperate={handleOperate}
         />
       }
-      caption={
-        judged ? (
-          <HowToPlayVerdict
-            verdict={getVerdict(figure)}
-            labels={endingLabels}
-          />
-        ) : undefined
-      }
+      caption={judges && captions[judges]}
     />
   );
 }
