@@ -12,24 +12,34 @@ import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { ROPE_UNTANGLE_DISPLAY_NAME } from "@/games/rope-untangle/display-name";
 import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import {
+  findRopeAtHole,
   listEmptyHoles,
   listRopeUntangleHoles,
   type RopeUntangleBoard as RopeUntangleBoardShape,
   type RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
-import { getHolePoints } from "@/games/rope-untangle/puzzle/board-geometry";
+import {
+  getHolePoints,
+  ROPE_UNTANGLE_BOARD_HEIGHT,
+  ROPE_UNTANGLE_BOARD_WIDTH,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import { findRopeEndBlock } from "@/games/rope-untangle/puzzle/rules";
 import { getHoleName } from "@/games/rope-untangle/ui/board/hole-name";
 import { findNextHole } from "@/games/rope-untangle/ui/board/keyboard-input";
 import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
 import { RopeUntangleFigure } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleFigure";
 import { RopeUntangleHoleButton } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleHoleButton";
 import {
+  isTouchLockTarget,
   type RopeUntangleCarry,
+  type RopeUntangleTouchScrollLock,
+  touchLockAttributes,
   useBoardInput,
 } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-board-input";
 import { useClearRipple } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-clear-ripple";
 import { useRopeMotions } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-rope-motions";
 import { useShownBlock } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
+import { cn } from "@/lib/utils";
 
 type RopeUntangleBoardProps = {
   board: RopeUntangleBoardShape;
@@ -39,6 +49,7 @@ type RopeUntangleBoardProps = {
   interactionDisabled: boolean;
   /** クリア演出を見せるか。 */
   clearing?: boolean;
+  touchScrollLock?: RopeUntangleTouchScrollLock;
   /** キーは穴の番号。 */
   holeOverlays?: ReadonlyMap<number, ReactNode>;
   onPressHole: (hole: number) => void;
@@ -63,6 +74,7 @@ export function RopeUntangleBoard({
   blockNotice,
   interactionDisabled,
   clearing = false,
+  touchScrollLock = "board",
   holeOverlays,
   onPressHole,
   onDropEnd,
@@ -90,6 +102,7 @@ export function RopeUntangleBoard({
     board,
     ropes,
     interactionDisabled,
+    touchScrollLock,
     onPressHole,
     // 押した穴から、キーで続けられるようにする。
     onMouseDownHole: (hole) => {
@@ -108,13 +121,15 @@ export function RopeUntangleBoard({
       return;
     }
     function preventDefault(event: TouchEvent) {
-      event.preventDefault();
+      if (touchScrollLock === "board" || isTouchLockTarget(event.target)) {
+        event.preventDefault();
+      }
     }
     boardElement.addEventListener("touchstart", preventDefault, {
       passive: false,
     });
     return () => boardElement.removeEventListener("touchstart", preventDefault);
-  }, []);
+  }, [touchScrollLock]);
 
   // 盤の端は目に見えないので、盤の外を押したときも、盤の中の穴から離れた所を押したときと同じに扱う。
   const releasableOutside = selectedHole !== null && !interactionDisabled;
@@ -196,13 +211,25 @@ export function RopeUntangleBoard({
     focusHole(nextHole);
   }
 
+  const touchLockHoles =
+    touchScrollLock === "ends" && !interactionDisabled
+      ? listRopeUntangleHoles(board).filter(
+          (hole) =>
+            findRopeAtHole(ropes, hole) !== null &&
+            findRopeEndBlock(board, ropes, hole) === null,
+        )
+      : [];
+
   return (
     <div
       ref={boardRef}
       role="group"
       aria-label={`${ROPE_UNTANGLE_DISPLAY_NAME}盤面`}
       data-focused-by-mouse={focusedByMouse || undefined}
-      className="relative size-full touch-none select-none [-webkit-touch-callout:none]"
+      className={cn(
+        "relative size-full select-none [-webkit-touch-callout:none]",
+        touchScrollLock === "board" && "touch-none",
+      )}
       {...handlers}
       onPointerDown={handlePointerDown}
       onKeyDown={handleKeyDown}
@@ -217,6 +244,21 @@ export function RopeUntangleBoard({
         motions={motions}
         ripple={ripple}
       />
+      {touchLockHoles.map((hole) => {
+        const { x, y } = getHolePoints(holeCount)[hole]!;
+        return (
+          <span
+            key={hole}
+            {...touchLockAttributes}
+            aria-hidden="true"
+            className="absolute size-11 -translate-1/2 touch-none rounded-full"
+            style={{
+              left: `${(x / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
+              top: `${(y / ROPE_UNTANGLE_BOARD_HEIGHT) * 100}%`,
+            }}
+          />
+        );
+      })}
       {listRopeUntangleHoles(board).map((hole) => (
         <RopeUntangleHoleButton
           key={hole}

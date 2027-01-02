@@ -47,6 +47,7 @@ describe("RopeUntangleBoard", () => {
     selectedHole?: number | null;
     blockNotice?: RopeUntangleBlockNotice | null;
     interactionDisabled?: boolean;
+    touchScrollLock?: "ends";
   };
 
   function createBoard({
@@ -54,6 +55,7 @@ describe("RopeUntangleBoard", () => {
     selectedHole = null,
     blockNotice = null,
     interactionDisabled = false,
+    touchScrollLock,
   }: BoardState = {}) {
     return (
       <RopeUntangleBoard
@@ -62,6 +64,7 @@ describe("RopeUntangleBoard", () => {
         selectedHole={selectedHole}
         blockNotice={blockNotice}
         interactionDisabled={interactionDisabled}
+        touchScrollLock={touchScrollLock}
         onPressHole={onPressHole}
         onDropEnd={onDropEnd}
         onReleaseSelection={onReleaseSelection}
@@ -441,6 +444,68 @@ describe("RopeUntangleBoard", () => {
     const blockingCount = countTones("blocking");
 
     expect(blockingCount).toBe(0);
+  });
+
+  describe("動かせる端の上だけで画面の送りを止める場合", () => {
+    beforeEach(() => {
+      render(createBoard({ touchScrollLock: "ends" }));
+    });
+
+    function listTouchLocks(): Element[] {
+      return Array.from(
+        getBoard().querySelectorAll("[data-touch-scroll-lock]"),
+      );
+    }
+
+    function fireTouchAt(
+      target: Element,
+      type: "pointerDown" | "pointerMove" | "pointerUp" | "pointerCancel",
+      hole: number,
+    ): void {
+      const { x, y } = holePoints[hole]!;
+      fireEvent[type](target, {
+        pointerId: 1,
+        pointerType: "touch",
+        isPrimary: true,
+        clientX: x,
+        clientY: y,
+      });
+    }
+
+    test("画面の送りを、留めてなく上に何も乗っていない端の上でだけ止めること", () => {
+      const locks = listTouchLocks();
+      const prevented = [getBoard(), ...locks].map(
+        (target) => !fireEvent.touchStart(target),
+      );
+
+      expect(prevented).toEqual([false, true]);
+    });
+
+    test("動かせる端の上からは、そのまま運べること", () => {
+      const [lock] = listTouchLocks();
+
+      fireTouchAt(lock!, "pointerDown", 4);
+      fireTouchAt(lock!, "pointerMove", 6);
+      fireTouchAt(lock!, "pointerUp", 6);
+
+      expect(onDropEnd).toHaveBeenCalledWith(4, 6);
+    });
+
+    test("ほかの穴は、指を離したときに押したとみなすこと", () => {
+      fireTouchAt(getBoard(), "pointerDown", 0);
+      const pressedCountBeforeRelease = onPressHole.mock.calls.length;
+      fireTouchAt(getBoard(), "pointerUp", 0);
+
+      expect(pressedCountBeforeRelease).toBe(0);
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(0);
+    });
+
+    test("画面を送り始めた指では、何も押さないこと", () => {
+      fireTouchAt(getBoard(), "pointerDown", 0);
+      fireTouchAt(getBoard(), "pointerCancel", 0);
+
+      expect(onPressHole).not.toHaveBeenCalled();
+    });
   });
 
   describe("操作を受け付けない場合", () => {

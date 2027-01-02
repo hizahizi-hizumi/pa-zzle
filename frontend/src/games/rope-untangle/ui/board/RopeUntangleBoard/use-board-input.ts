@@ -19,6 +19,21 @@ import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
 
 const CARRY_THRESHOLD_PX = 8;
 
+/** 指で画面を送れないようにする範囲。`ends` では、動かせる端の上から始めた指だけが端を運び、ほかの所から始めた指は画面を送る。 */
+export type RopeUntangleTouchScrollLock = "board" | "ends";
+
+const TOUCH_LOCK_ATTRIBUTE = "data-touch-scroll-lock";
+
+/** 指で画面を送れないようにする所に付ける印。 */
+export const touchLockAttributes = { [TOUCH_LOCK_ATTRIBUTE]: "" };
+
+export function isTouchLockTarget(target: EventTarget | null): boolean {
+  return (
+    target instanceof Element &&
+    target.closest(`[${TOUCH_LOCK_ATTRIBUTE}]`) !== null
+  );
+}
+
 /** 端を運んでいる指の、いちばん新しい所。 */
 export type RopeUntangleCarry = {
   fromHole: number;
@@ -34,10 +49,14 @@ type HeldPointer = {
   carrying: boolean;
 };
 
+/** 画面を送るかもしれず、離すまで押したとみなさない指。 */
+type PendingTouch = { pointerId: number; hole: number | null };
+
 type BoardInputOptions = {
   board: RopeUntangleBoard;
   ropes: RopeUntangleRopes;
   interactionDisabled: boolean;
+  touchScrollLock: RopeUntangleTouchScrollLock;
   onPressHole: (hole: number) => void;
   /** マウスのボタンを、穴の上で押し下げた。 */
   onMouseDownHole: (hole: number) => void;
@@ -61,17 +80,30 @@ export function useBoardInput({
   board,
   ropes,
   interactionDisabled,
+  touchScrollLock,
   onPressHole,
   onMouseDownHole,
   onPressGround,
   onDropEnd,
 }: BoardInputOptions) {
   const heldRef = useRef<HeldPointer | null>(null);
+  const pendingTouchRef = useRef<PendingTouch | null>(null);
   const [carry, setCarry] = useState<RopeUntangleCarry | null>(null);
   const [holdsBlockedEnd, setHoldsBlockedEnd] = useState(false);
 
   function readPointedHole(event: ReactPointerEvent<HTMLElement>) {
     return findPointedHole(board.holeCount, toBoardPoint(event));
+  }
+
+  function takePendingTouch(
+    event: ReactPointerEvent<HTMLElement>,
+  ): PendingTouch | null {
+    const pending = pendingTouchRef.current;
+    if (pending?.pointerId !== event.pointerId) {
+      return null;
+    }
+    pendingTouchRef.current = null;
+    return pending;
   }
 
   function release(event: ReactPointerEvent<HTMLElement>): HeldPointer | null {
@@ -96,6 +128,14 @@ export function useBoardInput({
       return;
     }
     const hole = readPointedHole(event);
+    if (
+      event.pointerType === "touch" &&
+      touchScrollLock === "ends" &&
+      !isTouchLockTarget(event.target)
+    ) {
+      pendingTouchRef.current = { pointerId: event.pointerId, hole };
+      return;
+    }
     if (hole === null) {
       onPressGround();
       return;
@@ -136,6 +176,15 @@ export function useBoardInput({
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLElement>) {
+    const pending = takePendingTouch(event);
+    if (pending !== null) {
+      if (pending.hole === null) {
+        onPressGround();
+      } else if (readPointedHole(event) === pending.hole) {
+        onPressHole(pending.hole);
+      }
+      return;
+    }
     const held = release(event);
     if (held === null) {
       return;
@@ -151,6 +200,12 @@ export function useBoardInput({
     }
   }
 
+  // 画面を送り始めると、ブラウザが指を取って pointercancel を送る。
+  function handlePointerCancel(event: ReactPointerEvent<HTMLElement>) {
+    takePendingTouch(event);
+    release(event);
+  }
+
   return {
     carry: interactionDisabled ? null : carry,
     holdsBlockedEnd,
@@ -158,7 +213,7 @@ export function useBoardInput({
       onPointerDown: handlePointerDown,
       onPointerMove: handlePointerMove,
       onPointerUp: handlePointerUp,
-      onPointerCancel: release,
+      onPointerCancel: handlePointerCancel,
       onLostPointerCapture: release,
     },
   };
