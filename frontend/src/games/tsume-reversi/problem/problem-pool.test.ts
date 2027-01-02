@@ -18,7 +18,7 @@ describe("toTsumeReversiPooledProblem", () => {
   const notation = "BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.";
 
   test("始めの盤を、問題と identity の両方に写すこと", () => {
-    const pooled = toTsumeReversiPooledProblem([340, notation, 5]);
+    const pooled = toTsumeReversiPooledProblem([340, notation, 5, 1, 9]);
 
     expect(pooled).toEqual({
       problem: { initialBoard: parseTsumeReversiBoard(notation) },
@@ -27,7 +27,7 @@ describe("toTsumeReversiPooledProblem", () => {
         seed: notation,
         conditions: { emptyCount: 9 },
       },
-      blackTurnCount: 5,
+      workload: { blackTurnCount: 5, whiteReplyCount: 1, readMoveCount: 9 },
     });
   });
 
@@ -47,7 +47,7 @@ describe("toTsumeReversiPooledProblem", () => {
       );
 
       expect(counted).toEqual(
-        pooled.map(({ blackTurnCount }) => blackTurnCount),
+        pooled.map(({ workload }) => workload.blackTurnCount),
       );
     },
   );

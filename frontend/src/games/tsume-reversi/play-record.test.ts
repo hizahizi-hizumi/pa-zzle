@@ -11,8 +11,9 @@ import type { TsumeReversiProblemIdentity } from "@/games/tsume-reversi/problem/
 const { getTsumeReversiPlayRecordScore, getTsumeReversiPlayRecordTimeDelta } =
   _private;
 
-const performance = { elapsedMs: 105_000, wrongMoveCount: 1 };
-const workload = { blackTurnCount: 5 };
+const performance = { elapsedMs: 174_000, wrongMoveCount: 1 };
+/** 基準時間は 10 + 5×3 + 1×2 + √25×12 = 87秒。 */
+const workload = { blackTurnCount: 5, whiteReplyCount: 1, readMoveCount: 25 };
 
 const problemIdentity: TsumeReversiProblemIdentity = {
   generatorVersion: "1",
@@ -24,7 +25,7 @@ const record = createTsumeReversiPlayRecord({
   difficulty: "3",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 106_000,
+  completedAt: 175_000,
   result: { ...performance, workload },
 });
 
@@ -32,7 +33,7 @@ test("評価値を保存せず、評価元の事実だけを保存用記録へ�
   const { id, payloadVersion, payload } = record;
 
   expect(id).toBe(
-    "tsume-reversi:1000:106000:BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.",
+    "tsume-reversi:1000:175000:BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.",
   );
   expect(payloadVersion).toBe(1);
   expect(payload).toEqual({
@@ -50,8 +51,8 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
     .find(({ id }) => id === "wrong-move-count")
     ?.getValue(record);
 
-  expect(score).toBe(75);
-  expect(timeDelta).toBe(35_000);
+  expect(score).toBe(65);
+  expect(timeDelta).toBe(87_000);
   expect(wrongMoveCount).toBe(1);
 });
 
@@ -62,7 +63,7 @@ test("難易度を自己ベストの比較単位にし、はずれの手をク�
     tsumeReversiPlayRecordDefinition.getClearPerformance(record);
 
   expect(comparisonKey).toBe("3");
-  expect(clearPerformance).toEqual({ elapsedMs: 105_000, mistakeCount: 1 });
+  expect(clearPerformance).toEqual({ elapsedMs: 174_000, mistakeCount: 1 });
 });
 
 describe("isTsumeReversiPlayRecord", () => {
@@ -97,6 +98,16 @@ describe("isTsumeReversiPlayRecord", () => {
       "問題の量の欠落",
       { ...record, payload: { ...record.payload, workload: null } },
     ],
+    [
+      "頭の中で打ってみる手の数の欠落",
+      {
+        ...record,
+        payload: {
+          ...record.payload,
+          workload: { blackTurnCount: 5, whiteReplyCount: 1 },
+        },
+      },
+    ],
   ];
 
   test.each(invalidRecords)(
@@ -121,8 +132,8 @@ describe("restoreTsumeReversiRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        timeDeltaMs: 35_000,
-        score: { total: 75 },
+        timeDeltaMs: 87_000,
+        score: { total: 65 },
       },
     });
   });
@@ -144,7 +155,7 @@ describe("restoreTsumeReversiRecordedResult", () => {
       const score = getTsumeReversiPlayRecordScore(olderRecord);
       const restored = restoreTsumeReversiRecordedResult(olderRecord);
 
-      expect(score).toBe(75);
+      expect(score).toBe(65);
       expect(restored).toBeNull();
     });
   });

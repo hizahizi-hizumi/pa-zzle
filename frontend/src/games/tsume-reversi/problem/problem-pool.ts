@@ -11,6 +11,7 @@ import {
   type TsumeReversiIdentifiedProblem,
   type TsumeReversiProblem,
   type TsumeReversiProblemIdentity,
+  type TsumeReversiSolvingWork,
 } from "@/games/tsume-reversi/problem/problem";
 import problemPoolJson from "@/games/tsume-reversi/problem/problem-pool.json";
 import {
@@ -27,16 +28,18 @@ import { countTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
  * 問題集の1問。
  * - `gameIndex`: 始めの盤が現れる対局の番号。`playTsumeReversiGame` で、その盤まで実際に打ち進められる。
  * - `encodedBoard`: 始めの盤。`parseTsumeReversiBoard` の文字列。
- * - `blackTurnCount`: 白がいちばん長く粘るときに、全部黒にするまでに黒が打つ、最も少ない回数。
+ * - `blackTurnCount`・`whiteReplyCount`・`readMoveCount`: `TsumeReversiSolvingWork` の値。
  */
 export type TsumeReversiProblemPoolEntry = readonly [
   gameIndex: number,
   encodedBoard: string,
   blackTurnCount: number,
+  whiteReplyCount: number,
+  readMoveCount: number,
 ];
 
 export type TsumeReversiPooledProblem = TsumeReversiIdentifiedProblem & {
-  blackTurnCount: number;
+  workload: TsumeReversiSolvingWork;
 };
 
 export type TsumeReversiProblemPool = {
@@ -72,13 +75,14 @@ export function toTsumeReversiPoolIdentity([
 export function toTsumeReversiPooledProblem(
   entry: TsumeReversiProblemPoolEntry,
 ): TsumeReversiPooledProblem {
-  const [, encodedBoard, blackTurnCount] = entry;
+  const [, encodedBoard, blackTurnCount, whiteReplyCount, readMoveCount] =
+    entry;
   const problem = { initialBoard: parseTsumeReversiBoard(encodedBoard) };
   assertTsumeReversiProblem(problem);
   return {
     problem,
     identity: toTsumeReversiPoolIdentity(entry),
-    blackTurnCount,
+    workload: { blackTurnCount, whiteReplyCount, readMoveCount },
   };
 }
 

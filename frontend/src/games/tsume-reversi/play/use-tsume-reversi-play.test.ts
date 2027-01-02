@@ -21,6 +21,8 @@ const pooledProblem = toTsumeReversiPooledProblem([
   0,
   "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
   2,
+  0,
+  2,
 ]);
 const problemId = createProblemId(pooledProblem.identity);
 const initialSession = createTsumeReversiSession(pooledProblem.problem, 1_000);
@@ -320,7 +322,7 @@ describe("useTsumeReversiPlay", () => {
       result = renderRestoredPlay(passedSession);
     });
 
-    test("最後の白を返すと、完成演出へ進み、問題の手数で結果を作ること", () => {
+    test("最後の白を返すと、完成演出へ進み、問題の作業の量で結果を作ること", () => {
       act(() => result.current.placeStone(23));
       const { status, progress, result: playResult } = result.current;
 
@@ -328,7 +330,7 @@ describe("useTsumeReversiPlay", () => {
       expect(progress).toBe("clearing");
       expect(playResult).toMatchObject({
         wrongMoveCount: 0,
-        workload: { blackTurnCount: 2 },
+        workload: { blackTurnCount: 2, whiteReplyCount: 0, readMoveCount: 2 },
       });
     });
   });

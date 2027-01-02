@@ -22,7 +22,7 @@ const clearedBoard = parseTsumeReversiBoard(
 );
 const result = createTsumeReversiResult(
   { elapsedMs: 80_000, wrongMoveCount: 2 },
-  { blackTurnCount: 5 },
+  { blackTurnCount: 5, whiteReplyCount: 1, readMoveCount: 9 },
 );
 
 afterEach(cleanup);

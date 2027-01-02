@@ -3,21 +3,24 @@ import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notat
 import {
   createTsumeReversiSession,
   placeTsumeReversiSessionStone,
+  playTsumeReversiSessionWhiteMove,
   undoTsumeReversiSession,
 } from "@/games/tsume-reversi/session/session";
 
 const session = undoTsumeReversiSession(
-  placeTsumeReversiSessionStone(
-    createTsumeReversiSession(
-      {
-        initialBoard: parseTsumeReversiBoard(
-          "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
-        ),
-      },
-      1_000,
+  playTsumeReversiSessionWhiteMove(
+    placeTsumeReversiSessionStone(
+      createTsumeReversiSession(
+        {
+          initialBoard: parseTsumeReversiBoard(
+            "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
+          ),
+        },
+        1_000,
+      ),
+      23,
+      2_000,
     ),
-    23,
-    2_000,
   ),
 );
 

@@ -58,7 +58,12 @@ type CreateTsumeReversiPlayRecordInput = {
 function isTsumeReversiScoredWorkload(
   value: unknown,
 ): value is TsumeReversiScoredWorkload {
-  return isRecordObject(value) && isPositiveInteger(value.blackTurnCount);
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.blackTurnCount) &&
+    isNonNegativeInteger(value.whiteReplyCount) &&
+    isPositiveInteger(value.readMoveCount)
+  );
 }
 
 function isTsumeReversiPerformance(

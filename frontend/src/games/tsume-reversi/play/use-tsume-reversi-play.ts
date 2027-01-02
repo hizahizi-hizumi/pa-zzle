@@ -104,13 +104,13 @@ type TsumeReversiPlayState = {
 };
 
 function createPlayState(
-  { problem, identity, blackTurnCount }: TsumeReversiPooledProblem,
+  { problem, identity, workload }: TsumeReversiPooledProblem,
   startedAt: number,
 ): TsumeReversiPlayState {
   return {
     session: createTsumeReversiSession(problem, startedAt),
     problemIdentity: identity,
-    workload: { blackTurnCount },
+    workload,
     progress: "playing",
     operation: null,
   };

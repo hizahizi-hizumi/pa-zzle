@@ -21,6 +21,7 @@ import {
   type TsumeReversiProblemShape,
 } from "@/games/tsume-reversi/problem/generation/pool-rules";
 import { playTsumeReversiGame } from "@/games/tsume-reversi/problem/generation/self-play";
+import { measureTsumeReversiSolvingWork } from "@/games/tsume-reversi/problem/generation/solving-work";
 import { listTsumeReversiOrientations } from "@/games/tsume-reversi/problem/generation/symmetry";
 import {
   listTsumeReversiCandidates,
@@ -83,7 +84,6 @@ type Hit = {
   difficulty: TsumeReversiDifficulty;
   gameIndex: number;
   encodedBoard: string;
-  blackTurnCount: number;
   forcesReply: boolean;
 };
 
@@ -123,7 +123,6 @@ function scanBlock({
               difficulty: candidate.difficulty,
               gameIndex,
               encodedBoard: formatTsumeReversiBoard(candidate.board),
-              blackTurnCount: candidate.features.blackTurnCount,
               forcesReply: candidate.features.forcedReplyCount > 0,
             },
           ]
@@ -149,16 +148,15 @@ function verifyEntry({ difficulty, entry }: PoolProblem): {
   failures: string[];
   problem: VerifiedProblem | null;
 } {
-  const [gameIndex, encodedBoard, blackTurnCount] = entry;
+  const [gameIndex, encodedBoard, ...recordedWork] = entry;
   const label = `L${difficulty} ${encodedBoard}`;
   const board = parseTsumeReversiBoard(encodedBoard);
-  const assessments = listTsumeReversiOrientations(board)
-    .slice(1)
-    .map((initialBoard) =>
-      assessTsumeReversiDifficulty(
-        analyzeTsumeReversiDifficulty({ initialBoard }),
-      ),
-    );
+  const orientations = listTsumeReversiOrientations(board).slice(1);
+  const assessments = orientations.map((initialBoard) =>
+    assessTsumeReversiDifficulty(
+      analyzeTsumeReversiDifficulty({ initialBoard }),
+    ),
+  );
   const classified = assessments.flatMap((assessment) =>
     assessment.status === "classified" ? [assessment] : [],
   );
@@ -167,9 +165,14 @@ function verifyEntry({ difficulty, entry }: PoolProblem): {
       `${label}: 向きによって、難易度が決まらない`,
     classified.some((assessment) => assessment.difficulty !== difficulty) &&
       `${label}: レベルが ${classified.map((assessment) => assessment.difficulty)}`,
-    classified.some(
-      ({ features }) => features.blackTurnCount !== blackTurnCount,
-    ) && `${label}: 黒の手数が違う`,
+    orientations.some((initialBoard) => {
+      const { blackTurnCount, whiteReplyCount, readMoveCount } =
+        measureTsumeReversiSolvingWork(initialBoard);
+      return (
+        recordedWork.join() !==
+        [blackTurnCount, whiteReplyCount, readMoveCount].join()
+      );
+    }) && `${label}: 基準時間を決める量が違う`,
     !playTsumeReversiGame(gameIndex).some(
       (played) => formatTsumeReversiBoard(played) === encodedBoard,
     ) && `${label}: 対局 ${gameIndex} に現れない`,
@@ -291,7 +294,16 @@ async function generatePool(): Promise<void> {
     difficulty: TsumeReversiDifficulty,
   ): TsumeReversiProblemPoolEntry[] {
     return arrangeTsumeReversiPool(difficulty, picked[difficulty]).map(
-      ({ hit }) => [hit.gameIndex, hit.encodedBoard, hit.blackTurnCount],
+      ({ hit: { gameIndex, encodedBoard }, board }) => {
+        const workload = measureTsumeReversiSolvingWork(board);
+        return [
+          gameIndex,
+          encodedBoard,
+          workload.blackTurnCount,
+          workload.whiteReplyCount,
+          workload.readMoveCount,
+        ];
+      },
     );
   }
   const levels: TsumeReversiProblemPool["levels"] = {
@@ -339,6 +351,7 @@ const measures = {
   多く返す: ({ features }) => features.mostFlipsClearRate,
   読む局面: ({ features }) => features.readPositionCount,
   手数: ({ features }) => features.blackTurnCount,
+  頭の中で打つ手: ({ entry }) => entry[4],
   空き: ({ features }) => features.emptyCellCount,
   白い石: countWhites,
   始めに置ける所: ({ features }) => features.firstMoveCount,

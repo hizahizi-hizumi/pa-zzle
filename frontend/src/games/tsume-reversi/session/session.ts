@@ -42,7 +42,8 @@ export type TsumeReversiSession = GameSession<
   lastPlacement: TsumeReversiPlacement | null;
   history: readonly TsumeReversiHistoryEntry[];
   /**
-   * 黒が打った全部の手。待ったと盤面を戻すで戻した手も残す。
+   * 黒が打った全部の手。待ったと盤面を戻すで戻した手も残す。ただし、白が打ち返すのを見ないうちに戻した最後の手は、
+   * 打ち返しを試して確かめたのではなく、押し間違いの直しとみなして残さない。
    * はずれの手かどうかは、解き終えるまで遊ぶ人に伝えないので、判定の結果は持たず、解き終えてからこの並びで求める。
    */
   blackTurns: readonly TsumeReversiBlackTurn[];
@@ -50,7 +51,7 @@ export type TsumeReversiSession = GameSession<
 
 export type TsumeReversiSessionResult = {
   elapsedMs: number;
-  /** 全部黒にできた盤を、白の打ち返しによってはできなくなる盤に変えた手の数。同じ盤で同じ手を打ち直しても、1回と数える。 */
+  /** 全部黒にできた盤を、白の打ち返しによってはできなくなる盤に変えた手の数。同じ盤で同じ手を打ち直しても、1つの読み違いなので1回と数える。 */
   wrongMoveCount: number;
 };
 
@@ -147,6 +148,17 @@ export function canUndoTsumeReversiSession({
   return status === "playing" && history.length > 0;
 }
 
+function listBlackTurnsKeptOnRewind(
+  session: TsumeReversiSession,
+): readonly TsumeReversiBlackTurn[] {
+  const awaitsFirstReply =
+    getTsumeReversiSessionPhase(session) === "white" &&
+    session.lastPlacement?.side === "black";
+  return awaitsFirstReply
+    ? session.blackTurns.slice(0, -1)
+    : session.blackTurns;
+}
+
 /** 黒の1手と、その後に白が打った手をまとめて戻す。 */
 export function undoTsumeReversiSession(
   session: TsumeReversiSession,
@@ -158,6 +170,7 @@ export function undoTsumeReversiSession(
         puzzleState: restored.board,
         lastPlacement: restored.lastPlacement,
         history: session.history.slice(0, -1),
+        blackTurns: listBlackTurnsKeptOnRewind(session),
       }
     : session;
 }
@@ -177,6 +190,7 @@ export function restartTsumeReversiSession(
         puzzleState: session.problem.initialBoard,
         lastPlacement: null,
         history: [],
+        blackTurns: listBlackTurnsKeptOnRewind(session),
       }
     : session;
 }

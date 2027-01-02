@@ -173,7 +173,8 @@ describe("undoTsumeReversiSession", () => {
 
 describe("restartTsumeReversiSession", () => {
   const cases = [
-    ["白の番の途中", awaitingWhite],
+    ["白が打ち返した後", afterReply],
+    ["白が続けて打つ途中", whiteContinuing],
     ["どちらも打てなくなった後", stuck],
   ] as const;
 
@@ -204,6 +205,9 @@ describe("getTsumeReversiSessionResult", () => {
   function clearFrom(session: TsumeReversiSession): TsumeReversiSession {
     return place(place(session, rightCell), clearingCell);
   }
+  function undoAfterReply(session: TsumeReversiSession): TsumeReversiSession {
+    return undoTsumeReversiSession(playTsumeReversiSessionWhiteMove(session));
+  }
   const undoneWrong = undoTsumeReversiSession(afterReply);
   const undoneBeforeReply = undoTsumeReversiSession(awaitingWhite);
   const restartedAfterStuck = restartTsumeReversiSession(stuck);
@@ -211,15 +215,25 @@ describe("getTsumeReversiSessionResult", () => {
     ["はずれの手を打たなかった", initial, 0],
     ["正しい手を戻して打ち直した", undoTsumeReversiSession(afterRight), 0],
     ["はずれの手を、白が打った後に戻した", undoneWrong, 1],
-    ["はずれの手を、白が打つ前に戻した", undoneBeforeReply, 1],
+    ["はずれの手を、白が打つ前に待ったで戻した", undoneBeforeReply, 0],
+    [
+      "はずれの手を、白が打つ前に盤面を戻して消した",
+      restartTsumeReversiSession(awaitingWhite),
+      0,
+    ],
+    [
+      "はずれの手を、白が続けて打つ途中に戻した",
+      undoTsumeReversiSession(undoTsumeReversiSession(whiteContinuing)),
+      1,
+    ],
     [
       "同じ盤で同じはずれの手を打ち直した",
-      undoTsumeReversiSession(place(undoneWrong, wrongCell)),
+      undoAfterReply(place(undoneWrong, wrongCell)),
       1,
     ],
     [
       "同じ盤で別のはずれの手も打った",
-      undoTsumeReversiSession(place(undoneWrong, otherWrongCell)),
+      undoAfterReply(place(undoneWrong, otherWrongCell)),
       2,
     ],
     [
