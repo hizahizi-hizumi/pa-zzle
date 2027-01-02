@@ -10,12 +10,16 @@
   python3 peg_solitaire_supply.py wider        L2・L3 のペグの数を1つ広げると、問題の中身が増えるか
   python3 peg_solitaire_supply.py counts       件数の候補ごとに、同じ山場をいくつまで許せばそろうか
   python3 peg_solitaire_supply.py final        採る案で問題集を作り、全問を別の手順で測り直す
+  python3 peg_solitaire_supply.py expected     採る案の問題集と、採った・除いた数を、移植の期待値として書き出す
+  python3 peg_solitaire_supply.py remeasure 4  採る案のレベル4を、難易度の調査と同じ量で測る（1〜5 を測ったら、数を付けずに呼ぶと表を出す）
   python3 peg_solitaire_supply.py order        並べ方ごとの偏り
   python3 peg_solitaire_supply.py bytes        1問の持ち方と件数ごとのファイルサイズ
   python3 peg_solitaire_supply.py play         件数ごとの日数・次の1問が新しい確率・台紙の高さ
 
 whole と gather の結果は、一時ディレクトリの peg_solitaire_supply/ に置き、ほかの命令はそれを読む。
 問題の作り方・レベルの分け方は peg_solitaire_difficulty.py をそのまま使う。
+採る案の候補の順と番号の順は、ほかの言語でも同じ順になるように、ハッシュの値で決める（key_of）。
+Python の random は、候補の作り方や並べ方を比べる計測だけに使い、採る案には使わない。
 """
 
 import gzip
@@ -34,6 +38,17 @@ import peg_solitaire_difficulty as base
 WORKERS = 2
 STORE = os.path.join(tempfile.gettempdir(), "peg_solitaire_supply")
 LEVELS = base.LEVELS
+
+
+def key_of(text):
+    """文字列から 0〜2**32-1 の数を決める。frontend/src/games/problem-seed.ts の createProblemSeededRandom(text)() の 2**32 倍と同じ。"""
+    full, h = 0xFFFFFFFF, 0x811C9DC5
+    for c in text:
+        h = (h ^ ord(c)) * 0x01000193 & full
+    v = h = h + 0x6D2B79F5 & full
+    v = (v ^ v >> 15) * (v | 1) & full
+    v ^= v + ((v ^ v >> 7) * (v | 61) & full) & full
+    return v ^ v >> 14
 
 
 # --- 分類。当てはまらないと分かった所で止めるだけで、答えは base.level_of(base.measure) と同じ
@@ -161,21 +176,27 @@ def whole(most, first=6, limit=10**9):
         if pegs < first:
             continue
         begin = time.time()
-        states = [(x, sum(m for i, m in enumerate(masks) if x >> i & 1)) for x in sorted(now)]
-        random.Random(base.SEED).shuffle(states)
-        hits, tried = [], 0
+        order_ = sorted(now, key=lambda x: (key_of(f"{base.SEED}:{x}"), x))
+        try:
+            data = load(f"whole{pegs}")
+        except FileNotFoundError:
+            data = {"tried": 0, "seconds": 0, "hits": []}
+        hits, tried = data["hits"], data["tried"]  # 途中まで調べてあれば、続きから足す
+        states = [(x, sum(m for i, m in enumerate(masks) if x >> i & 1)) for x in order_[tried:limit]]
+        place = {x: i for i, x in enumerate(order_[:limit])}
         with Pool(WORKERS) as pool:
             for part in pool.imap(_classify, [states[i : i + 200] for i in range(0, len(states), 200)]):
-                hits += part
-                tried = min(tried + 200, len(states))
+                hits += [[*hit, place[hit[0]]] for hit in part]
+                tried = min(tried + 200, len(now))
                 if tried >= limit:
                     break
             pool.terminate()
-        save(f"whole{pegs}", {"all": len(states), "tried": tried, "seconds": time.time() - begin, "hits": hits})
+        seconds = data["seconds"] + time.time() - begin
+        save(f"whole{pegs}", {"all": len(now), "tried": tried, "seconds": seconds, "first": order_[:5], "hits": hits})
         print(
             f"  調べた {tried:,} 当たり "
             + " ".join(f"L{k} {sum(h[2] == k for h in hits):,}" for k in LEVELS)
-            + f"（{time.time() - begin:.0f}秒、{WORKERS}本）",
+            + f"（{seconds:.0f}秒、{WORKERS}本）",
             flush=True,
         )
 
@@ -207,7 +228,8 @@ class Problem:
     """当たりの1問と、似た問題を見つけるための形。"""
 
     def __init__(self, hit, reader):
-        self.key, self.state, self.level, self.depth, self.read, self.traps, self.total, self.first, self.losing = hit
+        self.key, self.state, self.level, self.depth, self.read, self.traps, self.total, self.first, self.losing = hit[:9]
+        self.place = hit[-1]  # 候補を見る順の、先頭から何番目か
         self.pegs = self.state.bit_count()
         self.figure = figure(self.state)
         self.removed = {code(f) for f in base.one_removed(self.state)}
@@ -233,7 +255,8 @@ class Problem:
         look = reader.styles["natural"]
         wrong = [n for n in reader.jumps(s) if reader.notice(n) and reader.notice(n) < self.depth and look(s, n) <= best]
         if wrong:
-            self.spots[figure(s)] = len(frozenset().union(*map(reader.refute, wrong)))
+            read = len(frozenset().union(*map(reader.refute, wrong)))
+            self.spots[figure(s)] = max(read, self.spots.get(figure(s), 0))
         return any([self.ahead(n) for n in chosen]) or bool(wrong)
 
     def tags(self, rule):
@@ -300,8 +323,26 @@ def thin(group, rule, most=10**9, same_crux=10**9):
     return out
 
 
-def select(cells, level, want=10**9, rule="今の決まり", same_crux=10**9):
-    """ペグの数を順に回し、どのペグの数も同じ数ずつ採る。尽きたペグの数の分は、残りのペグの数で埋める。"""
+def why_not(p, taken, count, same_crux):
+    """除いた理由のうち、上から順に見て最初に当たるもの。"""
+    if any(p.figure == q.figure for q in taken):
+        return "sameFigure"
+    if any(p.removed & q.removed for q in taken):
+        return "onePegMoved"
+    if any(p.figure in q.removed or q.figure in p.removed for q in taken):
+        return "onePegAdded"
+    near = set().union(*p.route[:2])
+    if any(near & set().union(*q.route[:2]) for q in taken):
+        return "joinedWithinOneJump"
+    assert any(count.get(x, 0) >= same_crux for x in p.crux)
+    return "sameCrux"
+
+
+def select(cells, level, want=10**9, rule="今の決まり", same_crux=10**9, log=None):
+    """ペグの数を順に回し、どのペグの数も同じ数ずつ採る。尽きたペグの数の分は、残りのペグの数で埋める。
+
+    log を渡すと、見た当たりを (ペグの数, 採ったら "taken"・除いたら理由, 候補を見る順の番号) で残す。
+    """
     groups = {pegs: iter(g) for (k, pegs), g in cells.items() if k == level}
     taken, used, count, out = dict.fromkeys(groups, 0), set(), {}, []
     while groups and len(out) < want:
@@ -314,7 +355,11 @@ def select(cells, level, want=10**9, rule="今の決まり", same_crux=10**9):
                     count[x] = count.get(x, 0) + 1
                 taken[pegs] += 1
                 out.append(p)
+                if log is not None:
+                    log.append((pegs, "taken", p.place))
                 break
+            if log is not None:
+                log.append((pegs, why_not(p, out, count, same_crux), p.place))
         else:
             del groups[pegs]
     return out
@@ -466,14 +511,13 @@ SAME_CRUX = {1: 10**9, 2: 3, 3: 2, 4: 2, 5: 1}
 
 def arrange(group):
     """ペグの数を件数の割合どおりに混ぜ、同じ山場の問題は番号を離す。"""
-    rng = random.Random(base.SEED)
     total, kinds = {}, {}
     for p in group:
         total[p.pegs] = total.get(p.pegs, 0) + 1
         kinds.setdefault(min(p.crux, default=p.figure), []).append(p)
     wait = {pegs: [] for pegs in total}
-    for same in kinds.values():  # 同じ山場の m 問を、全体を m 等分した所に1問ずつ置く
-        shift = rng.random()
+    for crux, same in kinds.items():  # 同じ山場の m 問を、全体を m 等分した所に1問ずつ置く
+        shift = key_of(f"{base.SEED}:crux:{crux}") / 2**32
         for j, p in enumerate(same):
             wait[p.pegs].append(((j + shift) / len(same), p.key, p))
     for w in wait.values():
@@ -490,12 +534,17 @@ def arrange(group):
     return out
 
 
-def final_pool(cells, counts=None):
-    """レベルごとに採って並べる。レベルをまたいで同じ形は入れない。"""
+def final_pool(cells, logs=None):
+    """レベルごとに採って並べる。下のレベルで採った問題と同じ形は入れない。"""
     out, figures = {}, set()
-    for level, want in (counts or COUNTS).items():
+    for level, want in COUNTS.items():
         rest = {k: [p for p in g if p.figure not in figures] for k, g in cells.items() if k[0] == level}
-        group = select(rest, level, want, RULE, SAME_CRUX[level])
+        log = [] if logs is not None else None
+        group = select(rest, level, want, RULE, SAME_CRUX[level], log)
+        if logs is not None:
+            last = {pegs: max(at for k, _, at in log if k == pegs) for pegs, _, _ in log}
+            log += [(k[1], "sameFigureInLowerLevel", p.place) for k, g in cells.items() if k[0] == level for p in g if p.figure in figures and p.place <= last[k[1]]]
+            logs[level] = log
         figures |= {p.figure for p in group}
         out[level] = arrange(group)
     return out
@@ -558,6 +607,99 @@ def final():
         print(f"  L{level} 要る数{want}: {min(got)}・{statistics.median(got):g}・{max(got)}（{2 * want}問で打ち切り）", flush=True)
 
 
+EXPECTED = os.path.splitext(os.path.abspath(__file__))[0] + ".expected.json"
+REASONS = ("sameFigureInLowerLevel", "sameFigure", "onePegMoved", "onePegAdded", "joinedWithinOneJump", "sameCrux")
+
+
+def board_text(p):
+    return "/".join(r.replace(" ", "") for r in base.draw(p.state, base.BOARD))
+
+
+def expected():
+    cells, tried = problems()
+    logs = {}
+    plan = final_pool(cells, logs)
+    supply = []
+    for level, log in logs.items():
+        for pegs in sorted({k for k, _, _ in log}):
+            mine = [(why, at) for k, why, at in log if k == pegs]
+            supply.append({
+                "level": level, "pegs": pegs, "lookedThrough": max(at for _, at in mine) + 1, "matched": len(mine),
+                "taken": sum(why == "taken" for why, _ in mine),
+                "rejected": {reason: sum(why == reason for why, _ in mine) for reason in REASONS},
+            })
+    data = {
+        "notes": {
+            "hole": "穴の番号は、十字33穴の盤を上の行から、行の中は左から数えて 0〜32。並びは、ペグのある穴 i の 2**i を足した数",
+            "candidates": "ペグ1つの並び全部から逆向きに跳んで出会う並び。盤の回転・反転8通りの数のうち最も小さいものを、その並びの数とする",
+            "order": "候補を見る順。key(seed + ':' + 並びの数) の小さい順、同じなら並びの数の小さい順。key は frontend/src/games/problem-seed.ts の createProblemSeededRandom(文字列)() と同じ大小",
+            "figure": "ペグの (行, 列) を回転・反転8通りで左上へ寄せ、行・列の順に並べた列のうち、辞書順で最も小さいもの。その形の数は 2**(7*行+列) の和",
+            "onePegMoved": "2問からペグを1つずつ除いた形に、同じものがある。onePegAdded は、片方からペグを1つ除いた形が、もう片方の形と同じ",
+            "route": "その問題の読みの深さまで読む人が選ぶ自然な手（同点は全部）で跳び進めた並び",
+            "crux": "route の上の外れる所のうち、読む並びが最も多い所の形。複数あれば全部。レベル1には無い",
+            "select": "レベルごとに、採った数が最も少ないペグの数（同じなら小さいほう）から1問ずつ採る。見る順に、除く決まりに当たらない最初の候補を採る",
+            "rejected": "除いた数は、rejected に書いた順に見て、最初に当たった決まりに数える",
+            "joinedWithinOneJump": "route を0回と1回跳んだ所の形のうち、その先（その並びも含む）に外れる所が残るものが、2問で1つでも同じ。レベル1は、外れる所が残るかを問わない",
+            "arrange": "同じ山場（形の数が最も小さいもの。レベル1は問題の形）の m 問に、採った順に (j + key(seed + ':crux:' + 形の数) / 2**32) / m を付け、ペグの数ごとに小さい順（同じなら並びの数の小さい順）に待たせる。番号 n（0から）では、(n + 1) * そのペグの数の問題数 / 全体の問題数 - 出した数 が最も大きいペグの数（同じなら小さいほう）から出す。直前の9問と山場の形が1つでも重なる問題は飛ばして次を出し、全部重なるなら先頭を出す",
+            "problems": "図鑑の番号順。[盤の文字列, 読みの深さ, 1か所で読む並び, 外れる所, 読む並びの合計]",
+        },
+        "seed": base.SEED, "board": base.BOARD, "counts": COUNTS, "levels": LEVELS, "easyRandom": base.EASY_RANDOM,
+        "rules": {
+            "sameFigure": "drop", "onePegMoved": "drop", "onePegAdded": "drop", "joinedWithinJumps": 1,
+            "sameCruxLimit": {k: v if v < 10**9 else None for k, v in SAME_CRUX.items()}, "sameCruxGap": 9,
+        },
+        "candidates": [
+            {
+                "pegs": pegs, "all": tried[pegs][1], "examined": tried[pegs][0], "firstInOrder": load(f"whole{pegs}")["first"],
+                "matched": {level: len(g) for (level, k), g in cells.items() if k == pegs},
+            }
+            for pegs in sorted(tried)
+        ],
+        "keys": {text: key_of(text) for text in (f"{base.SEED}:1", f"{base.SEED}:8589934591", f"{base.SEED}:crux:387")},
+        "supply": supply,
+    }
+    # 問題は1問を1行に書く
+    text = json.dumps(data, ensure_ascii=False, indent=1)[:-2]
+    rows = ",\n".join(
+        f'  "{level}": [\n'
+        + ",\n".join("   " + json.dumps([board_text(p), p.depth, p.read, p.traps, p.total], separators=(",", ":")) for p in g)
+        + "\n  ]"
+        for level, g in plan.items()
+    )
+    with open(EXPECTED, "w", encoding="utf-8") as out:
+        out.write(text + ',\n "problems": {\n' + rows + "\n }\n}\n")
+    print({level: len(g) for level, g in plan.items()}, EXPECTED)
+    for row in supply:
+        print("  ", row)
+
+
+def remeasure(level=None):
+    """難易度の調査の levels と examples を、採る案の問題集に当てる。"""
+    begin, plan = time.time(), final_pool(problems()[0])
+    reader = base.Reader(base.BOARD)
+    chosen = {
+        k: [{**reader.measure(p.state), "id": p.place, "state": p.state, "level": k, "board": base.BOARD} for p in g]
+        for k, g in plan.items() if level in (None, k)
+    }
+    with Pool(WORKERS) as pool:
+        if level:
+            base.level_rows(chosen, pool)
+            save(f"rows{level}", [{k: v for k, v in f.items()} for f in chosen[level]])
+            print(f"L{level} {len(chosen[level])}問（{time.time() - begin:.0f}秒）")
+            return
+        for k, group in chosen.items():
+            rows = load(f"rows{k}")
+            assert [f["state"] for f in rows] == [f["state"] for f in group]
+            chosen[k] = rows
+        base.report(chosen, {})
+        mean = lambda g, key: f"{100 * statistics.fmean(f[key] for f in g):.0f}"
+        print("難易度の資料 §8 に載せた、ほかの解き方（平均%）")
+        for k, g in chosen.items():
+            print(f"  L{k} 2手先・囲む四角 {mean(g, 'frame2')} 1手先・外側 {mean(g, 'outer1')} 1手先・同じペグ {mean(g, 'same1')} 1手先・真ん中 {mean(g, 'middle1')}")
+        base.collect = lambda _pool, _count: (chosen, {})
+        base.examples(pool)
+
+
 def order():
     cells, _ = problems()
     plan = final_pool(cells)
@@ -595,8 +737,8 @@ def bytes_():
     number = lambda s: sum(1 << hole[c] for c in base.cells(s))
     ints = lambda p: [p.depth, p.read, p.traps, p.total]
     forms = {
-        "行を / で区切った文字列": lambda p: ["/".join(r.replace(" ", "") for r in base.draw(p.state, base.BOARD))],
-        "行を / で区切った文字列＋整数4つ": lambda p: ["/".join(r.replace(" ", "") for r in base.draw(p.state, base.BOARD)), *ints(p)],
+        "行を / で区切った文字列": lambda p: [board_text(p)],
+        "行を / で区切った文字列＋整数4つ": lambda p: [board_text(p), *ints(p)],
         "33文字の文字列＋整数4つ": lambda p: ["".join(r.replace(" ", "") for r in base.draw(p.state, base.BOARD)), *ints(p)],
         "16進の数＋整数4つ": lambda p: [f"{number(p.state):x}", *ints(p)],
     }
@@ -655,7 +797,7 @@ def main():
     commands = {
         "whole": lambda: whole(*map(int, args[1:])), "gather": lambda: gather(int(args[1]), int(args[2])), "check": check,
         "growth": growth, "similar": similar, "sizes": sizes, "wider": wider, "counts": counts, "final": final,
-        "order": order, "bytes": bytes_, "play": play,
+        "expected": expected, "remeasure": lambda: remeasure(*map(int, args[1:])), "order": order, "bytes": bytes_, "play": play,
     }
     if not args or args[0] not in commands:
         sys.exit(__doc__)
