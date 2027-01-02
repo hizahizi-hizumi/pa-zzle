@@ -146,7 +146,7 @@ export function RopeUntangleRopeShape({
   lifted,
 }: RopeUntangleRopeShapeProps) {
   const edge =
-    lifted && tone === "untangled"
+    lifted && tone !== "tangled"
       ? ropeEdges.liftedOnDarkFace
       : ropeEdges.outline;
   const faceStyle = {

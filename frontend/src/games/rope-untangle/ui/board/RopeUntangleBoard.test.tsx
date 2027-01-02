@@ -367,6 +367,22 @@ describe("RopeUntangleBoard", () => {
       expect(countTones("blocking")).toBe(0);
     });
 
+    test("赤いロープを運び始めたら、濃い面に引く白い線で囲むこと", () => {
+      rerender(createBoard({ blockNotice: coveredNotice }));
+      const restOutline = getBoard().querySelector(
+        '[data-rope-tone="blocking"] path.stroke-play-touch',
+      );
+      fireTouch("pointerDown", 4);
+      fireTouch("pointerMove", 1);
+
+      const liftedOutline = getBoard().querySelector(
+        '[data-rope-tone="blocking"] path.stroke-play-touch',
+      );
+
+      expect(restOutline).toBeNull();
+      expect(liftedOutline).not.toBeNull();
+    });
+
     test("押さえている間は消さず、離してから同じ長さだけ残すこと", () => {
       fireTouch("pointerDown", 8);
       rerender(createBoard({ blockNotice: pinnedNotice }));
