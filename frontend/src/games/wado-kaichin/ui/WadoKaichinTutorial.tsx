@@ -1,0 +1,162 @@
+import { useCallback, useState } from "react";
+import { TutorialCue } from "@/components/TutorialCue";
+import {
+  type TutorialFinish,
+  TutorialOverlay,
+  type TutorialPlayStart,
+} from "@/components/TutorialOverlay";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  getTutorialMessage,
+  getTutorialSituation,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+import type { WadoKaichinReadingDraft } from "@/games/wado-kaichin/puzzle/reading-draft";
+import {
+  findWadoKaichinTutorialTarget,
+  WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT,
+  type WadoKaichinTutorialAction,
+  type WadoKaichinTutorialBoardState,
+  type WadoKaichinTutorialRuleId,
+  wadoKaichinTutorial,
+  wadoKaichinTutorialRecap,
+} from "@/games/wado-kaichin/tutorial/tutorial";
+import { useClearHold } from "@/games/wado-kaichin/ui/board/use-clear-hold";
+import { WadoKaichinHowToPlayDialog } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog";
+import { TutorialBoard } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/TutorialBoard";
+import { wadoKaichinGameIdentity } from "@/games/wado-kaichin/ui/wado-kaichin-game-identity";
+
+type WadoKaichinTutorialProgress = TutorialProgress<
+  WadoKaichinTutorialRuleId,
+  WadoKaichinTutorialBoardState
+>;
+
+type WadoKaichinTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: WadoKaichinTutorialProgress;
+  onClose: () => void;
+};
+
+export function WadoKaichinTutorial({
+  open,
+  playStart,
+  initialProgress,
+  onClose,
+}: WadoKaichinTutorialProps) {
+  const [progress, setProgress] = useState<WadoKaichinTutorialProgress>(
+    () => initialProgress ?? startTutorial(wadoKaichinTutorial),
+  );
+  /** 示した所のほかを押した回数。印を濃くし直す。 */
+  const [recallId, setRecallId] = useState<number | null>(null);
+  const { phase, stepIndex, boardState } = progress;
+  const solved = phase === "solved" || phase === "completed";
+
+  const handleClearHoldEnd = useCallback(
+    () => setProgress(completeTutorial),
+    [],
+  );
+  useClearHold(open && phase === "solved", handleClearHoldEnd);
+
+  function act(action: WadoKaichinTutorialAction): void {
+    const moved = performTutorialAction(wadoKaichinTutorial, progress, action);
+    setRecallId((current) => (moved === progress ? (current ?? -1) + 1 : null));
+    setProgress(moved);
+  }
+
+  function editDraft(
+    edit: (draft: WadoKaichinReadingDraft) => WadoKaichinReadingDraft,
+  ): void {
+    const draft = edit(boardState.draft);
+    if (draft !== boardState.draft) {
+      act({ type: "write-reading", draft });
+    }
+  }
+
+  function restart(): void {
+    setRecallId(null);
+    setProgress(startTutorial(wadoKaichinTutorial));
+  }
+
+  function handleRestart(): void {
+    restart();
+    setProgress(finishTutorialIntro);
+  }
+
+  function handleClose(): void {
+    restart();
+    onClose();
+  }
+
+  function handleStartPlay(): void {
+    restart();
+    playStart?.onStart();
+  }
+
+  const finish: TutorialFinish = playStart
+    ? {
+        entry: "home",
+        difficulty: playStart.difficulty,
+        onStartPlay: handleStartPlay,
+      }
+    : { entry: "play", onReturnToPlay: handleClose };
+  const target =
+    phase === "playing"
+      ? findWadoKaichinTutorialTarget(
+          getTutorialSituation(wadoKaichinTutorial, progress),
+          boardState,
+        )
+      : null;
+
+  return (
+    <TutorialOverlay
+      open={open}
+      game={wadoKaichinGameIdentity}
+      intro={wadoKaichinTutorial.intro}
+      recap={wadoKaichinTutorialRecap}
+      message={getTutorialMessage(wadoKaichinTutorial, progress, {
+        entry: finish.entry,
+        violationSettled: true,
+      })}
+      phase={phase}
+      progress={
+        solved ? 1 : stepIndex / WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT
+      }
+      progressStepCount={WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT}
+      finish={finish}
+      renderBoard={(intro) => (
+        <TutorialBoard
+          intro={intro}
+          boardState={boardState}
+          interactionDisabled={!open || phase !== "playing"}
+          cue={
+            target && {
+              target,
+              content: (
+                <>
+                  <TutorialCue kind="mark" recallId={recallId} />
+                  <TutorialCue
+                    kind="pointer"
+                    placement="center"
+                    recallId={recallId}
+                  />
+                </>
+              ),
+            }
+          }
+          onEditDraft={editDraft}
+          onChooseKanji={(kanji) => act({ type: "place-kanji", kanji })}
+        />
+      )}
+      onIntroEnd={() => setProgress(finishTutorialIntro)}
+      onRestart={handleRestart}
+      renderHowToPlayDialog={(control) => (
+        <WadoKaichinHowToPlayDialog {...control} />
+      )}
+      onClose={handleClose}
+    />
+  );
+}

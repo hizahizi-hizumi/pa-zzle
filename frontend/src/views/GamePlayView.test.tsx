@@ -5,10 +5,13 @@ import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog
 import type { PlayDataStatus } from "@/app/game-integration/use-play-data-loading";
 import { tsumeShogiProblemPoolFile } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
+import wadoKaichinDictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
+import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
 import { GamePlayView } from "@/views/GamePlayView";
 
-// 詰将棋の問題集の本体は画面を開いたときに読み込むので、ファイルの内容を先に置いておく。
+// 詰将棋の問題集の本体と、和同開珎の熟語と読みの一覧は、画面を開いたときに読み込むので、ファイルの内容を先に置いておく。
 tsumeShogiProblemPoolFile.store(problemPoolJson);
+wadoKaichinDictionaryFile.store(wadoKaichinDictionaryJson);
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,

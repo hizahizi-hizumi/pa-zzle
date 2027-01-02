@@ -1,0 +1,66 @@
+import { difficultyLevels } from "@/games/difficulty";
+import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
+import {
+  wadoKaichinGuideDictionary,
+  wadoKaichinGuideDictionaryFile,
+  wadoKaichinGuideExamples,
+} from "@/games/wado-kaichin/problem/guide-examples";
+import { formatWadoKaichinSurroundings } from "@/games/wado-kaichin/problem/problem";
+import { listWadoKaichinPoolEntries } from "@/games/wado-kaichin/problem/problem-pool";
+import { createWadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
+import { listWadoKaichinMatchedPlaces } from "@/games/wado-kaichin/puzzle/rules";
+
+const { practice, solved } = wadoKaichinGuideExamples;
+
+describe("wadoKaichinGuideDictionary", () => {
+  const dictionary = createWadoKaichinDictionary(dictionaryJson);
+
+  test.each([
+    ["練習の硬貨に「大」", practice, "大", ["bottom"]],
+    ["練習の硬貨に「生」", practice, "生", ["left", "top", "right", "bottom"]],
+    [
+      "解き終えた硬貨に「日」",
+      solved,
+      "日",
+      ["left", "top", "right", "bottom"],
+    ],
+  ])(
+    "%sを入れたときに熟語になる位置が、本番の一覧と同じであること",
+    (_, surroundings, center, expected) => {
+      const guidePlaces = listWadoKaichinMatchedPlaces(
+        surroundings,
+        center,
+        wadoKaichinGuideDictionary,
+      );
+      const playPlaces = listWadoKaichinMatchedPlaces(
+        surroundings,
+        center,
+        dictionary,
+      );
+
+      expect(guidePlaces).toEqual(expected);
+      expect(playPlaces).toEqual(expected);
+    },
+  );
+
+  test("読みの漢字の並びが、本番の一覧と同じであること", () => {
+    const missing = wadoKaichinGuideDictionaryFile.readings.filter(
+      (line) => !dictionaryJson.readings.includes(line),
+    );
+
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("wadoKaichinGuideExamples", () => {
+  test("問題集と重ならないこと", () => {
+    const poolSurroundings = difficultyLevels.flatMap(({ id }) =>
+      listWadoKaichinPoolEntries(id).map(([surroundings]) => surroundings),
+    );
+    const overlapping = Object.values(wadoKaichinGuideExamples)
+      .map(formatWadoKaichinSurroundings)
+      .filter((surroundings) => poolSurroundings.includes(surroundings));
+
+    expect(overlapping).toEqual([]);
+  });
+});

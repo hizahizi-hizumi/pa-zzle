@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" fill-rule="evenodd" d="M50 9A41 41 0 1 1 50 91A41 41 0 1 1 50 9ZM35 35V65H65V35Z"/>
+  <path data-tone="accent" d="M43 43H57V57H43Z"/>
+</svg>

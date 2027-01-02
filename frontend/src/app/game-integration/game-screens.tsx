@@ -30,6 +30,8 @@ import { PlayableTakuzu } from "@/app/game-integration/takuzu/PlayableTakuzu";
 import { PlayableTents } from "@/app/game-integration/tents/PlayableTents";
 import { PlayableTsumeShogi } from "@/app/game-integration/tsume-shogi/PlayableTsumeShogi";
 import { TsumeShogiProblemPoolGate } from "@/app/game-integration/tsume-shogi/TsumeShogiProblemPoolGate";
+import { PlayableWadoKaichin } from "@/app/game-integration/wado-kaichin/PlayableWadoKaichin";
+import { WadoKaichinDictionaryGate } from "@/app/game-integration/wado-kaichin/WadoKaichinDictionaryGate";
 import { PlayableWaterSort } from "@/app/game-integration/water-sort/PlayableWaterSort";
 import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
@@ -92,6 +94,8 @@ import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { TentsTutorial } from "@/games/tents/ui/TentsTutorial";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorial } from "@/games/tsume-shogi/ui/TsumeShogiTutorial";
+import { WadoKaichinHowToPlayDialog } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog";
+import { WadoKaichinTutorial } from "@/games/wado-kaichin/ui/WadoKaichinTutorial";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
 import { WaterSortTutorial } from "@/games/water-sort/ui/WaterSortTutorial";
 
@@ -252,6 +256,12 @@ const gameScreens: Record<string, GameScreens> = {
     PlayDataGate: TsumeShogiProblemPoolGate,
     HowToPlay: TsumeShogiHowToPlayDialog,
     Tutorial: TsumeShogiTutorial,
+  },
+  "wado-kaichin": {
+    Play: PlayableWadoKaichin,
+    PlayDataGate: WadoKaichinDictionaryGate,
+    HowToPlay: WadoKaichinHowToPlayDialog,
+    Tutorial: WadoKaichinTutorial,
   },
   "water-sort": {
     Play: PlayableWaterSort,

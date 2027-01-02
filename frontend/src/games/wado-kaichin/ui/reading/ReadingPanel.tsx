@@ -1,0 +1,96 @@
+import { Eraser } from "lucide-react";
+import type { RefObject } from "react";
+import { PlayToolButton } from "@/components/PlayToolButton";
+import type { Kana } from "@/games/kana";
+import { ERASE_INPUT_LABEL } from "@/games/play-vocabulary";
+import {
+  canEraseWadoKaichinDraft,
+  getChangeableWadoKaichinKana,
+  type WadoKaichinReadingDraft,
+} from "@/games/wado-kaichin/puzzle/reading-draft";
+import { KanaKeys } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanaKeys";
+import { KanjiCandidates } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanjiCandidates";
+import { ReadingLine } from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
+import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
+import { cn } from "@/lib/utils";
+
+type ReadingPanelProps = {
+  draft: WadoKaichinReadingDraft;
+  candidates: readonly string[];
+  /** 硬貨の真ん中に入っている漢字。 */
+  placedKanji: string | null;
+  disabled: boolean;
+  /** 背の低い置き場所に収める形。読みを直すボタンを省き、候補の漢字を1段だけ見せる。 */
+  compact?: boolean;
+  cue?: ReadingCue | null;
+  candidatesRef: RefObject<HTMLDivElement | null>;
+  onPressKana: (kana: Kana) => void;
+  onChangeKanaForm: () => void;
+  onErase: () => void;
+  onChooseKanji: (kanji: string) => void;
+};
+
+/** 読みを打つキーと、その読みの漢字を選ぶ所。 */
+export function ReadingPanel({
+  draft,
+  candidates,
+  placedKanji,
+  disabled,
+  compact = false,
+  cue = null,
+  candidatesRef,
+  onPressKana,
+  onChangeKanaForm,
+  onErase,
+  onChooseKanji,
+}: ReadingPanelProps) {
+  const readingLine = (
+    <ReadingLine draft={draft} found={candidates.length > 0} />
+  );
+  return (
+    <div className={cn("grid w-full", compact ? "gap-2" : "gap-play-groups")}>
+      {compact ? (
+        readingLine
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)_3rem_3rem] items-center gap-play-groups">
+          {readingLine}
+          <PlayToolButton
+            round
+            accessibleName="゛゜小"
+            disabled={disabled}
+            unavailable={getChangeableWadoKaichinKana(draft) === null}
+            onClick={onChangeKanaForm}
+          >
+            <span className="whitespace-nowrap text-[0.6875rem]">゛゜小</span>
+          </PlayToolButton>
+          <PlayToolButton
+            round
+            accessibleName={ERASE_INPUT_LABEL}
+            disabled={disabled}
+            unavailable={!canEraseWadoKaichinDraft(draft)}
+            onClick={onErase}
+          >
+            <Eraser aria-hidden="true" className="size-6" strokeWidth={1.5} />
+          </PlayToolButton>
+        </div>
+      )}
+      <KanjiCandidates
+        ref={candidatesRef}
+        // 読みが変わったら、送った所から始めず、いちばん上の段から見せる。
+        key={candidates.join("")}
+        candidates={candidates}
+        placedKanji={placedKanji}
+        disabled={disabled}
+        compact={compact}
+        cue={cue}
+        onChoose={onChooseKanji}
+      />
+      <KanaKeys
+        disabled={disabled}
+        compact={compact}
+        cue={cue}
+        onPress={onPressKana}
+      />
+    </div>
+  );
+}
