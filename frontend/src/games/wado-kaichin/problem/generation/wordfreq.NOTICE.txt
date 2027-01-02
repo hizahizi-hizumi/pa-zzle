@@ -1,0 +1,6 @@
+recall-words.txt（人の頭に浮かびそうな熟語）の並び順は、wordfreq 3.1.1（Robyn Speer。https://github.com/rspeer/wordfreq ）の
+頻度の値が高い順。値は載せていない。
+
+wordfreq のデータは CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/ ）で、並び順を使った recall-words.txt も
+同じ条件で提供する。recall-words.txt は問題集を作るときと確かめるときだけに読み、アプリの配信物には入れない。
+配信物に入る ../problem-pool.json のレベル分けと、答えが何番目に思い浮かぶかなどの値は、この並びから数えた。

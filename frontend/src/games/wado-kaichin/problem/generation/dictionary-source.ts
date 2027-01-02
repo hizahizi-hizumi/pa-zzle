@@ -1,14 +1,11 @@
 import { isKana } from "@/games/kana";
+import { parseWadoKaichinWordList } from "@/games/wado-kaichin/problem/generation/word-list";
 import type { WadoKaichinDictionaryFile } from "@/games/wado-kaichin/puzzle/dictionary";
 
 /** 1行に1語、2字の熟語を文字コード順に並べた一覧を読む。 */
 export function parseWadoKaichinAcceptedWords(text: string): string[] {
-  const words = text.trimEnd().split("\n");
+  const words = parseWadoKaichinWordList(text);
   words.forEach((word, index) => {
-    const [first, second, ...rest] = word;
-    if (second === undefined || first === second || rest.length > 0) {
-      throw new RangeError(`Invalid Wado Kaichin word: ${word}`);
-    }
     if (index > 0 && words[index - 1]! >= word) {
       throw new RangeError(`Wado Kaichin words are out of order: ${word}`);
     }

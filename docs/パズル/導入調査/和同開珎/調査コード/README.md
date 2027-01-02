@@ -9,3 +9,4 @@
 - `wado_kaichin_accepted_words.txt`: 正解と認める 17,529語。上の 9,128語から同じ字を重ねた語を除いたものに、頻度の値2.0以上3.0未満の 8,476語を1語ずつ読んで残した語を足した。外した74語と理由は `wado_kaichin_rejected_words.tsv`。判定したのは AI。
 - `wado_kaichin_kanji_readings.tsv`: アプリに入れる漢字の読みの一覧の案。SudachiDict から作り、足りない読みを手で足した。
 - `wado_kaichin_ten_strokes.tsv`: 常用漢字の画数が10以上か。Unicode 15.1 の Unihan の kTotalStrokes（Unicode License）から作った。kTotalStrokes は中国の字形で数えた値があるので、10画の境目で日本の画数とずれる20字（院・勉・庭・残・骨・鬼・差・修・既・除・降・将・陣・姫・陛・郡・陥は10画、海・臭・悔は9画）を直した。
+- `wado_kaichin_product.py`: 製品の生成が読む一覧と、製品のテストが読む期待値を、上のデータから書き出す。頻度の値は書き出さない。製品の問題集を、頻度の値を使う量で測る。

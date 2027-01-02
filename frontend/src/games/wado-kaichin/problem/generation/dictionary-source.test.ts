@@ -11,14 +11,8 @@ describe("parseWadoKaichinAcceptedWords", () => {
     expect(words).toEqual(["人生", "人間", "学生"]);
   });
 
-  test.each([
-    ["3字の言葉がある", "人生\n人生観\n"],
-    ["1字の言葉がある", "人\n"],
-    ["同じ字を重ねた言葉がある", "人人\n"],
-    ["順に並んでいない", "学生\n人生\n"],
-    ["同じ言葉が2つある", "人生\n人生\n"],
-  ])("%s一覧を拒むこと", (_, text) => {
-    const act = () => parseWadoKaichinAcceptedWords(text);
+  test("順に並んでいない一覧を拒むこと", () => {
+    const act = () => parseWadoKaichinAcceptedWords("学生\n人生\n");
 
     expect(act).toThrow(RangeError);
   });
