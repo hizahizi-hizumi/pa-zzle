@@ -13,6 +13,7 @@ import {
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
 import {
   hasPipePuzzleShapeFlaw,
+  isMismatchedWithNeighbors,
   type PipePuzzleShapeFlaw,
 } from "@/games/pipe-puzzle/puzzle/shape-flaws";
 import { PipePuzzleClearAnimation } from "@/games/pipe-puzzle/ui/board/clear/PipePuzzleClearAnimation";
@@ -27,24 +28,30 @@ import { PipePuzzleInputModeToggle } from "@/games/pipe-puzzle/ui/PipePuzzleInpu
 import { pipePuzzleGroundDesign } from "@/games/pipe-puzzle/ui/pipe-puzzle-ground-design";
 import { usePipePuzzleSoundEffects } from "@/games/pipe-puzzle/ui/use-pipe-puzzle-sound-effects";
 
+/** `settled-neighbor`: 手がかりで回すパイプが、向きの決まった隣のパイプと合っていない。 */
+type ExampleFlaw = PipePuzzleShapeFlaw | "settled-neighbor";
+
 type TouchableExampleProps = {
   example: PipePuzzleHowToPlayExample;
   /** 例の下に判定を添えるか。 */
   judged?: boolean;
   /** 例が見せる、当てはまらない形。どの例でも見る形より先に言う。 */
-  shownFlaw?: PipePuzzleShapeFlaw;
+  shownFlaw?: ExampleFlaw;
   showsInputModeToggle?: boolean;
   hintGesture?: HowToPlayPressHintGesture;
 };
 
 const flawLabels = {
   outside: "外を向いている",
-  unanswered: "隣の口と向き合っていない",
+  "settled-neighbor": "決まったパイプと合っていない",
   "facing-ends": "ほかとつながらない",
   loop: "輪になっている",
-} as const satisfies Record<PipePuzzleShapeFlaw, string>;
+} as const satisfies Record<ExampleFlaw, string>;
 
-/** 同じ形を、ある例では ✕、別の例では途中と言わないよう、どの例でも見る形。 */
+/**
+ * 同じ形を、ある例では ✕、別の例では途中と言わないよう、どの例でも見る形。
+ * `settled-neighbor` は、どのパイプの向きが決まっているかが例によって違うので、それを見せる例だけで見る。
+ */
 const commonFlaws = [
   "outside",
   "facing-ends",
@@ -58,6 +65,26 @@ function hasSameState(
   return (
     left.turns.every((turn, index) => turn === right.turns[index]) &&
     left.locks.every((locked, index) => locked === right.locks[index])
+  );
+}
+
+/** 手がかりで回すパイプのほかは、始めの図で向きが決まっているものとして見る。 */
+function hasExampleFlaw(
+  { figure: initialFigure, hintedPresses }: PipePuzzleHowToPlayExample,
+  { board, boardState: { turns } }: PipePuzzleFigureState,
+  flaw: ExampleFlaw,
+): boolean {
+  if (flaw !== "settled-neighbor") {
+    return hasPipePuzzleShapeFlaw(board, turns, flaw);
+  }
+  const undecidedCells = hintedPresses.map(({ cellIndex }) => cellIndex);
+  const settledCells = [...turns.keys()].filter(
+    (cellIndex) =>
+      !undecidedCells.includes(cellIndex) &&
+      turns[cellIndex] === initialFigure.boardState.turns[cellIndex],
+  );
+  return undecidedCells.some((cellIndex) =>
+    isMismatchedWithNeighbors(board, turns, cellIndex, settledCells),
   );
 }
 
@@ -145,8 +172,7 @@ export function TouchableExample({
   const solved = isPipePuzzleSolved(figure.board, figure.boardState.turns);
   const flaw = [shownFlaw, ...commonFlaws].find(
     (candidate) =>
-      candidate !== undefined &&
-      hasPipePuzzleShapeFlaw(figure.board, figure.boardState.turns, candidate),
+      candidate !== undefined && hasExampleFlaw(example, figure, candidate),
   );
   const nextPress =
     followedCount === null ? undefined : example.hintedPresses[followedCount];

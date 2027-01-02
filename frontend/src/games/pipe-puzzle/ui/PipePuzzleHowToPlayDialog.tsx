@@ -141,7 +141,7 @@ export function PipePuzzleHowToPlayDialog({
                   <TouchableExample
                     example={settledNeighborExample}
                     judged
-                    shownFlaw="unanswered"
+                    shownFlaw="settled-neighbor"
                   />
                 }
               />
