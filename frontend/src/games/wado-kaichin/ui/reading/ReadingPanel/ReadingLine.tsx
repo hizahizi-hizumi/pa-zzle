@@ -12,7 +12,8 @@ export function ReadingLine({
   draft: { kana, pendingRomaji },
   found,
 }: ReadingLineProps) {
-  const empty = kana === "" && pendingRomaji === "";
+  // 英字を打っている途中は、次の字で漢字が並ぶことがある。
+  const missing = !found && kana !== "" && pendingRomaji === "";
   return (
     <div
       role="status"
@@ -30,7 +31,7 @@ export function ReadingLine({
         {kana}
         {pendingRomaji}
       </span>
-      {!empty && !found ? (
+      {missing ? (
         <span className="text-[0.8125rem] text-play-given">漢字なし</span>
       ) : null}
     </div>
