@@ -19,7 +19,7 @@ export type RopeUntangleRopeEnd = {
   pinned: boolean;
   selected: boolean;
   lifted: boolean;
-  /** クリアで弾むときの大きさ。ふだんは 1。 */
+  /** ほどけたときとクリアで弾むときの大きさ。ふだんは 1。 */
   scale: number;
   /** 留めてあって動かせなかったことを知らせる。 */
   blocking: boolean;
@@ -27,8 +27,10 @@ export type RopeUntangleRopeEnd = {
 
 type RopeUntangleRopeShapeProps = {
   path: string;
-  /** クリアで走る光の線。 */
+  /** ほどけたときとクリアで走る光の線。 */
   lightPaths: readonly string[];
+  /** 全部ほどけた盤で、明るくしておく所。 */
+  litPaths: readonly string[];
   /** 下になる所を切り取るマスク。上を通るロープが無ければ `null`。 */
   gapMaskId: string | null;
   ends: readonly [RopeUntangleRopeEnd, RopeUntangleRopeEnd];
@@ -40,6 +42,8 @@ type RopeUntangleRopeShapeProps = {
 const END_RADIUS = 9.5;
 const LIFTED_END_RADIUS = 13;
 const PIN_SIZE = 24;
+/** 完成して残す光の太さの、ロープの太さに対する割合。ほどけた色を両脇に残し、重なりのあるロープの白と見分けられるようにする。 */
+const LIT_WIDTH_SHARE = 0.5;
 const PIN_NAIL_RADIUS = 3.5;
 
 type RopeEdge = { className: string; width: string };
@@ -145,6 +149,7 @@ function renderEnd(
 export function RopeUntangleRopeShape({
   path,
   lightPaths,
+  litPaths,
   gapMaskId,
   ends,
   tone,
@@ -170,6 +175,17 @@ export function RopeUntangleRopeShape({
           className={cn(ropeLineClassName, ropeUntangleRopeTones[tone])}
           style={faceStyle}
         />
+        {litPaths.map((litPath) => (
+          <path
+            key={litPath}
+            data-rope-lit=""
+            d={litPath}
+            className={cn(ropeLineClassName, "stroke-play-touch")}
+            style={{
+              strokeWidth: `calc(${ropeScreenWidth} * ${LIT_WIDTH_SHARE})`,
+            }}
+          />
+        ))}
         {lightPaths.map((lightPath) => (
           <path
             key={lightPath}

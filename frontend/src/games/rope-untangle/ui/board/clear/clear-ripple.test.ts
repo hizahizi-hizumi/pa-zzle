@@ -48,13 +48,41 @@ describe("rippleRope", () => {
   const curve = createRopeCurve({ x: 40, y: 60 }, { x: 300, y: 120 });
   const bounceStartMs = [RIPPLE_START_MS, CLEAR_FINISH_MS] as const;
 
-  test.each([
-    ["弾みが届く前", RIPPLE_START_MS],
-    ["波が走り終えた後", CLEAR_MOTION_MS],
-  ])("%sは、波を作らないこと", (_, elapsedMs) => {
-    const rippled = rippleRope(curve, bounceStartMs, elapsedMs);
+  test("弾みが届く前は、形を作らないこと", () => {
+    const rippled = rippleRope(curve, bounceStartMs, RIPPLE_START_MS);
 
     expect(rippled).toBeNull();
+  });
+
+  test("波が走り終えた後は、走る光を消し、ロープの全体を明るく残すこと", () => {
+    const rippled = rippleRope(curve, bounceStartMs, CLEAR_MOTION_MS);
+
+    expect(rippled?.lightPaths).toEqual([]);
+    expect(rippled?.passedPaths).toEqual([rippled?.path]);
+  });
+
+  test("両端から来た波がすれ違う所で、ロープを折らないこと", () => {
+    const rippled = rippleRope(
+      curve,
+      [RIPPLE_START_MS, RIPPLE_START_MS],
+      RIPPLE_START_MS + 175,
+    );
+    const points = rippled!.path
+      .slice(1)
+      .split("L")
+      .map((point) => point.split(" ").map(Number));
+    const headings = points
+      .slice(1)
+      .map(([x, y], index) =>
+        Math.atan2(y! - points[index]![1]!, x! - points[index]![0]!),
+      );
+    const sharpestTurn = Math.max(
+      ...headings
+        .slice(1)
+        .map((heading, index) => Math.abs(heading - headings[index]!)),
+    );
+
+    expect(sharpestTurn).toBeLessThan(0.3);
   });
 
   test("波が走る間も、両端は穴から動かさないこと", () => {

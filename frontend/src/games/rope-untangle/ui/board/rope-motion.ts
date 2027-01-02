@@ -2,6 +2,7 @@ import type { RopeUntanglePoint } from "@/games/rope-untangle/puzzle/board-geome
 import {
   createRopeCurve,
   getDirection,
+  getDistance,
   type RopeCurve,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
@@ -32,7 +33,7 @@ export type RopeMotion = { ropeId: number; startedAt: number } & (
 /** 行き先へ滑る間に次の操作をしても待たせないよう、目で追えるいちばん短い長さにする。 */
 export const SLIDE_MS = 180;
 const TUG_MS = 380;
-const LOOSEN_MS = 520;
+const LOOSEN_MS = 760;
 
 const motionDurations = {
   slide: SLIDE_MS,
@@ -46,7 +47,15 @@ const TUG_END_SHIFT = 5;
 /** 張ったとき、曲がりを両端を結ぶ線へ近づける割合。 */
 const TUG_STRAIGHTENING = 0.55;
 const TUG_QUIVER = 12;
-const LOOSEN_SAG = 46;
+const LOOSEN_SAG = 110;
+/** 短いロープが折れて見えないよう、両端の間の長さに対する割合の上限を付ける。 */
+const LOOSEN_SAG_SHARE = 0.75;
+
+/** ほどけた光が、ロープの真ん中から両端へ届くまでの、動き全体に対する割合。 */
+const LOOSEN_LIGHT_SHARE = 0.6;
+/** 光の長さの半分。ロープの長さに対する割合。 */
+const LOOSEN_LIGHT_REACH = 0.16;
+const LOOSEN_END_GROWTH = 0.35;
 
 function getProgress({ type, startedAt }: RopeMotion, now: number): number {
   return Math.min(1, Math.max(0, now - startedAt) / motionDurations[type]);
@@ -136,7 +145,10 @@ function applyMotion(
         control: movePoint(
           curve.control,
           getSagDirection(curve),
-          LOOSEN_SAG * swing(progress, 1.5),
+          Math.min(
+            LOOSEN_SAG,
+            getDistance(curve.from, curve.to) * LOOSEN_SAG_SHARE,
+          ) * swing(progress, 1.5),
         ),
         to: curve.to,
       };
@@ -157,6 +169,55 @@ export function shapeRope(
       (curve, motion) => applyMotion(curve, motion, now),
       createRopeCurve(from, to),
     );
+}
+
+function findLoosening(
+  ropeId: number,
+  motions: readonly RopeMotion[],
+): RopeMotion | undefined {
+  return motions.find(
+    (motion) => motion.type === "loosen" && motion.ropeId === ropeId,
+  );
+}
+
+/** ほどけたロープの真ん中から両端へ走る光の、始まりと終わり。ロープの `from` で 0、`to` で 1。 */
+export function listLooseningLights(
+  ropeId: number,
+  motions: readonly RopeMotion[],
+  now: number,
+): (readonly [start: number, end: number])[] {
+  const motion = findLoosening(ropeId, motions);
+  const progress =
+    motion === undefined ? 1 : getProgress(motion, now) / LOOSEN_LIGHT_SHARE;
+  if (progress >= 1) {
+    return [];
+  }
+  const shift = progress * (0.5 + LOOSEN_LIGHT_REACH);
+  const start = Math.max(0, shift - LOOSEN_LIGHT_REACH);
+  const end = Math.min(0.5, shift + LOOSEN_LIGHT_REACH);
+  return start === 0
+    ? [[0.5 - end, 0.5 + end]]
+    : [
+        [0.5 - end, 0.5 - start],
+        [0.5 + start, 0.5 + end],
+      ];
+}
+
+/** ほどけたロープの、光が届いて弾む端の大きさ。ふだんは 1。 */
+export function getLooseningEndScale(
+  ropeId: number,
+  motions: readonly RopeMotion[],
+  now: number,
+): number {
+  const motion = findLoosening(ropeId, motions);
+  if (motion === undefined) {
+    return 1;
+  }
+  const arrival = LOOSEN_LIGHT_SHARE / 2;
+  const progress = (getProgress(motion, now) - arrival) / (1 - arrival);
+  return progress <= 0 || progress >= 1
+    ? 1
+    : 1 + LOOSEN_END_GROWTH * Math.sin(Math.PI * progress);
 }
 
 export const _private = { TUG_MS, LOOSEN_MS };

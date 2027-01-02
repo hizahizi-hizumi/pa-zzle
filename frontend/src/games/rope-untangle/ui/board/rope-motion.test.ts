@@ -1,6 +1,8 @@
 import {
   _private,
+  getLooseningEndScale,
   isRopeMotionFinished,
+  listLooseningLights,
   locateSlidingEnd,
   type RopeMotion,
   SLIDE_MS,
@@ -47,6 +49,48 @@ describe("locateSlidingEnd", () => {
     const point = locateSlidingEnd([slide], 0, 1, to, 1_050);
 
     expect(point).toBe(to);
+  });
+});
+
+describe("listLooseningLights", () => {
+  const cases = [
+    ["ほどけた瞬間", 0, 1],
+    ["両端へ走る途中", 0.4, 2],
+    ["両端へ届いた後", 0.8, 0],
+  ] as const;
+
+  test.each(cases)("%sの光の数を答えること", (_, progress, expected) => {
+    const lights = listLooseningLights(
+      0,
+      [loosen],
+      1_000 + LOOSEN_MS * progress,
+    );
+
+    expect(lights).toHaveLength(expected);
+  });
+
+  test("ほどけていないロープには、光を走らせないこと", () => {
+    const lights = listLooseningLights(1, [loosen], 1_000);
+
+    expect(lights).toEqual([]);
+  });
+});
+
+describe("getLooseningEndScale", () => {
+  const cases = [
+    ["光が届く前", 0.1, false],
+    ["光が届いた時", 0.6, true],
+    ["動き終えた後", 1, false],
+  ] as const;
+
+  test.each(cases)("%sの端の大きさを答えること", (_, progress, enlarged) => {
+    const scale = getLooseningEndScale(
+      0,
+      [loosen],
+      1_000 + LOOSEN_MS * progress,
+    );
+
+    expect(scale > 1).toBe(enlarged);
   });
 });
 

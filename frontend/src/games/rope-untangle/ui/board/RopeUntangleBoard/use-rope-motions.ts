@@ -15,7 +15,9 @@ import {
 import { listNewlyUntangledRopeIds } from "@/games/rope-untangle/puzzle/rules";
 import { useFrameClock } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-frame-clock";
 import {
+  getLooseningEndScale,
   isRopeMotionFinished,
+  listLooseningLights,
   locateSlidingEnd,
   type RopeEndIndex,
   type RopeMotion,
@@ -79,6 +81,14 @@ export function useRopeMotions({
       motions,
       now,
     );
+  }
+
+  function getEndScale(ropeId: number): number {
+    return getLooseningEndScale(ropeId, motions, now);
+  }
+
+  function listRopeLights(ropeId: number) {
+    return listLooseningLights(ropeId, motions, now);
   }
 
   /** 前に描いた所から、今の穴まで離れている端。 */
@@ -169,6 +179,8 @@ export function useRopeMotions({
 
   return {
     getRopeCurve,
+    getEndScale,
+    listRopeLights,
     slidingRopeIds,
     /** 色を決めるロープの並び。 */
     coloredRopes: slidingRopeIds.length > 0 ? landedRopes : ropes,

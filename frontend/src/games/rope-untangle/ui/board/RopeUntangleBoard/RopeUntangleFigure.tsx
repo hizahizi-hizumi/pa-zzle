@@ -31,7 +31,10 @@ import {
 } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleRopeShape";
 import type { ClearRipple } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-clear-ripple";
 import type { RopeMotions } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-rope-motions";
-import { getRopeCurvePath } from "@/games/rope-untangle/ui/board/rope-curve";
+import {
+  getRopeCurvePath,
+  getRopeCurveSectionPath,
+} from "@/games/rope-untangle/ui/board/rope-curve";
 import {
   type RopeUntangleRopeTone,
   ropeUntangleToneClassNames,
@@ -58,6 +61,7 @@ type DrawnRope = {
   ends: readonly [RopeUntangleRopeEnd, RopeUntangleRopeEnd];
   path: string;
   lightPaths: readonly string[];
+  litPaths: readonly string[];
 };
 
 const viewBox = `0 0 ${ROPE_UNTANGLE_BOARD_WIDTH} ${ROPE_UNTANGLE_BOARD_HEIGHT}`;
@@ -69,7 +73,13 @@ export function RopeUntangleFigure({
   grippedHole,
   snappedHole,
   blockNotice,
-  motions: { getRopeCurve, slidingRopeIds, coloredRopes },
+  motions: {
+    getRopeCurve,
+    getEndScale,
+    listRopeLights,
+    slidingRopeIds,
+    coloredRopes,
+  },
   ripple,
 }: RopeUntangleFigureProps) {
   const { holeCount, pinnedHoles } = board;
@@ -80,6 +90,7 @@ export function RopeUntangleFigure({
       ? blockNotice.block.coveringRopeIds
       : [];
   const untangledRopeIds = listUntangledRopeIds(coloredRopes);
+  const isCleared = untangledRopeIds.length === ropes.length;
   const grippedRope =
     grippedHole === null ? null : findRopeAtHole(ropes, grippedHole);
 
@@ -117,17 +128,24 @@ export function RopeUntangleFigure({
           (slidingRopeIds.includes(rope.id) && point !== holePoints[hole]),
         scale:
           ripple === null
-            ? 1
+            ? getEndScale(rope.id)
             : getBounceScale(getBounceMs(hole), ripple.elapsedMs),
         blocking:
           blockNotice?.block.reason === "pinned" && blockNotice.hole === hole,
       };
     }
+    const path = rippled?.path ?? getRopeCurvePath(curve);
     return {
       rope,
       ends: [createEnd(first, curve.from), createEnd(second, curve.to)],
-      path: rippled?.path ?? getRopeCurvePath(curve),
-      lightPaths: rippled?.lightPaths ?? [],
+      path,
+      lightPaths:
+        rippled?.lightPaths ??
+        listRopeLights(rope.id).map(([start, end]) =>
+          getRopeCurveSectionPath(curve, start, end),
+        ),
+      litPaths:
+        rippled?.passedPaths ?? (isCleared && ripple === null ? [path] : []),
     };
   }
 
@@ -144,7 +162,7 @@ export function RopeUntangleFigure({
     ...ropes.filter(isLifted),
   ].map(drawRope);
 
-  function renderRope({ rope, ends, path, lightPaths }: DrawnRope) {
+  function renderRope({ rope, ends, path, lightPaths, litPaths }: DrawnRope) {
     const upperPaths = drawnRopes
       .slice(drawnRopes.findIndex((drawn) => drawn.rope === rope) + 1)
       .filter((upper) => isLifted(upper.rope) || doRopesCross(rope, upper.rope))
@@ -158,6 +176,7 @@ export function RopeUntangleFigure({
         <RopeUntangleRopeShape
           path={path}
           lightPaths={lightPaths}
+          litPaths={litPaths}
           gapMaskId={upperPaths.length > 0 ? gapMaskId : null}
           ends={ends}
           tone={getTone(rope.id)}

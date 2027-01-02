@@ -11,7 +11,7 @@ import {
 import { SLIDE_MS } from "@/games/rope-untangle/ui/board/rope-motion";
 
 /** 最後の手の、端が滑る動きと、差す音とほどける音が終わるまで。 */
-const RIPPLE_START_MS = SLIDE_MS + 340;
+const RIPPLE_START_MS = SLIDE_MS + 460;
 /** 最後に差した穴から、輪の反対側の穴まで弾みが伝わる長さ。 */
 const RIPPLE_MS = 640;
 /** 弾んだ端から、反対の端までロープを波が走る長さ。 */
@@ -29,6 +29,8 @@ const WAVE_REACH = 34;
 /** 短いロープで波が折れて見えないよう、ロープの長さに対する割合の上限を付ける。 */
 const WAVE_HEIGHT_SHARE = 0.07;
 const WAVE_REACH_SHARE = 0.26;
+/** 大きいほど、すれ違う2つの波の、高いほうの形に近づく。 */
+const WAVE_BLEND = 2;
 const SEGMENT_COUNT = 40;
 
 /** 輪を近いほうへ回ったときに、起点の穴から離れている割合。反対側の穴で 1。 */
@@ -58,19 +60,34 @@ export function getBounceScale(bounceStartMs: number, elapsedMs: number) {
     : 1 + PEG_BOUNCE_RATIO * Math.sin(Math.PI * progress) * (1 - progress / 2);
 }
 
-type Wave = { crest: number };
-
-/** 波の頂の位置。波が走り出す前と、走り終えた後は無い。 */
-function listWaves(
+/** 両端から走る波が、反対の端までのどこまで進んだか。走り出す前は 0、走り終えた後は 1。 */
+function getWaveProgresses(
   bounceStartMs: readonly [number, number],
   elapsedMs: number,
-): Wave[] {
-  return bounceStartMs.flatMap((startMs, endIndex) => {
-    const progress = (elapsedMs - startMs) / WAVE_MS;
-    return progress <= 0 || progress >= 1
-      ? []
-      : [{ crest: endIndex === 0 ? progress : 1 - progress }];
-  });
+): readonly [number, number] {
+  const [first, second] = bounceStartMs.map((startMs) =>
+    Math.min(1, Math.max(0, (elapsedMs - startMs) / WAVE_MS)),
+  );
+  return [first!, second!];
+}
+
+function isRunning(progress: number): boolean {
+  return progress > 0 && progress < 1;
+}
+
+/** 波が通り過ぎた範囲。両側から来た波がすれ違うと、1本につながる。 */
+function listPassedSections([first, second]: readonly [
+  number,
+  number,
+]): (readonly [start: number, end: number])[] {
+  return first + second >= 1
+    ? [[0, 1]]
+    : (
+        [
+          [0, first],
+          [1 - second, 1],
+        ] as const
+      ).filter(([start, end]) => end > start);
 }
 
 function toPath(points: readonly RopeUntanglePoint[]): string {
@@ -83,29 +100,33 @@ export type RippledRope = {
   path: string;
   /** 波の頂に乗って走る光の線。 */
   lightPaths: readonly string[];
+  /** 波が通り過ぎて、明るく残る所。 */
+  passedPaths: readonly string[];
 };
 
-/** 両端の弾みがロープを走る途中の形。波が無ければ `null`。 */
+/** 両端の弾みがロープを走る途中と、走り終えた後の形。波が走り出す前は `null`。 */
 export function rippleRope(
   curve: RopeCurve,
   bounceStartMs: readonly [number, number],
   elapsedMs: number,
 ): RippledRope | null {
-  const waves = listWaves(bounceStartMs, elapsedMs);
-  if (waves.length === 0) {
+  const progresses = getWaveProgresses(bounceStartMs, elapsedMs);
+  const passedSections = listPassedSections(progresses);
+  if (passedSections.length === 0) {
     return null;
   }
+  const crests = [progresses[0], 1 - progresses[1]].filter(isRunning);
   const direction = getSagDirection(curve);
   const length = getDistance(curve.from, curve.to);
   const waveHeight = Math.min(WAVE_HEIGHT, length * WAVE_HEIGHT_SHARE);
   const reach = Math.min(WAVE_REACH / length, WAVE_REACH_SHARE);
   function locate(position: number): RopeUntanglePoint {
-    // すれ違う2つの波を足すと尖るので、高いほうに従わせる。
-    const height = Math.max(
-      ...waves.map(({ crest }) =>
-        Math.exp(-(((position - crest) / reach) ** 2)),
-      ),
-    );
+    // すれ違う2つの波は、足すと高くなりすぎ、高いほうだけを採ると境目で折れるので、間をなめらかにつなぐ。
+    const height =
+      crests
+        .map((crest) => Math.exp(-(((position - crest) / reach) ** 2)))
+        .reduce((sum, share) => sum + share ** WAVE_BLEND, 0) **
+      (1 / WAVE_BLEND);
     // 端は穴に差してあるので、端に近いほど揺れを小さくする。
     const held = Math.sin(Math.PI * position);
     return movePoint(
@@ -124,9 +145,10 @@ export function rippleRope(
   }
   return {
     path: trace(0, 1),
-    lightPaths: waves.map(({ crest }) =>
+    lightPaths: crests.map((crest) =>
       trace(Math.max(0, crest - reach), Math.min(1, crest + reach)),
     ),
+    passedPaths: passedSections.map(([start, end]) => trace(start, end)),
   };
 }
 

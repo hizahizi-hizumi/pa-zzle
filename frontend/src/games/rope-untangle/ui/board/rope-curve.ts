@@ -1,5 +1,6 @@
 import {
   getDirection,
+  getRopeCurvePoint,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
   type RopeCurve,
@@ -8,6 +9,24 @@ import {
 
 export function getRopeCurvePath({ from, control, to }: RopeCurve): string {
   return `M${from.x} ${from.y}Q${control.x} ${control.y} ${to.x} ${to.y}`;
+}
+
+/** ロープの `start` から `end` までの部分。どちらも、`from` で 0、`to` で 1。 */
+export function getRopeCurveSectionPath(
+  curve: RopeCurve,
+  start: number,
+  end: number,
+): string {
+  const { from, control, to } = curve;
+  return getRopeCurvePath({
+    from: getRopeCurvePoint(curve, start),
+    control: mixPoints(
+      mixPoints(from, control, start),
+      mixPoints(control, to, start),
+      end,
+    ),
+    to: getRopeCurvePoint(curve, end),
+  });
 }
 
 export function movePoint(
