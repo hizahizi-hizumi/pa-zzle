@@ -16,7 +16,14 @@ import {
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
-import type { PipePuzzleBoardState } from "@/games/pipe-puzzle/puzzle/board";
+import {
+  findPipePuzzleNeighborCell,
+  type PipePuzzleBoardState,
+} from "@/games/pipe-puzzle/puzzle/board";
+import {
+  type PipeDirection,
+  pipeDirections,
+} from "@/games/pipe-puzzle/puzzle/pipe";
 import {
   findPipePuzzleTutorialHint,
   PIPE_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT,
@@ -40,6 +47,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type PipePuzzleTutorialProgress = TutorialProgress<
   PipePuzzleTutorialRuleId,
@@ -64,6 +72,35 @@ const soundProgressByPhase = {
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = pipePuzzleTutorial.goal();
+
+/** 薄めた隣のマスの口は、つなぎ目を隠すために境目をわずかに越えて描かれる。その先だけが濃いまま残らないよう、その側を縮めて抜く。 */
+const spotlightSideClassNames = {
+  up: "top-[1.5%]",
+  right: "right-[1.5%]",
+  down: "bottom-[1.5%]",
+  left: "left-[1.5%]",
+} as const satisfies Record<PipeDirection, string>;
+
+function getSpotlightClassName(
+  cellIndex: number,
+  spotlitCellIndices: readonly number[],
+): string {
+  return cn(
+    "inset-0",
+    pipeDirections.map((direction) => {
+      const neighbor = findPipePuzzleNeighborCell(
+        pipePuzzleTutorialBoard,
+        cellIndex,
+        direction,
+      );
+      return (
+        neighbor !== null &&
+        !spotlitCellIndices.includes(neighbor) &&
+        spotlightSideClassNames[direction]
+      );
+    }),
+  );
+}
 
 export function PipePuzzleTutorial({
   open,
@@ -98,6 +135,7 @@ export function PipePuzzleTutorial({
   const [operation, setOperation] = useState<PipePuzzleOperation | null>(null);
   // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
   const operationIdRef = useRef(0);
+  const [attempt, setAttempt] = useState(0);
 
   usePipePuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
@@ -195,6 +233,7 @@ export function PipePuzzleTutorial({
 
   function handleRestart(): void {
     reset();
+    setAttempt((current) => current + 1);
     setProgress(finishTutorialIntro);
   }
 
@@ -255,7 +294,7 @@ export function PipePuzzleTutorial({
       >
         <TutorialSpotlight
           active={spotlitCellIndices.includes(cellIndex)}
-          className="inset-0"
+          className={getSpotlightClassName(cellIndex, spotlitCellIndices)}
         />
         {renderCue(cellIndex)}
       </span>,
@@ -283,8 +322,8 @@ export function PipePuzzleTutorial({
           >
             {(showsGoal) => (
               <PipePuzzleBoard
-                // 始まりの盤面へ替えるときに、全部のパイプを回す動きを流さない。
-                key={showsGoal ? "goal" : "playing"}
+                // 始まりの盤面へ替えるときに、全部のパイプを回す動きと、解けた盤面の水の色を残さない。
+                key={showsGoal ? "goal" : `playing-${attempt}`}
                 board={pipePuzzleTutorialBoard}
                 boardState={showsGoal ? goalBoardState : boardState}
                 interactionDisabled={showsGoal || !playing}

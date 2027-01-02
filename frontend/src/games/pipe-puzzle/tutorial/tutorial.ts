@@ -99,7 +99,8 @@ const steps: readonly PipePuzzleTutorialStep[] = [
   {
     message: {
       headline: "向きが決まったパイプを見て\n隣のパイプの向きを決めます",
-      detail: "上のパイプは下に口があり\n右のパイプは左に口がありません",
+      detail:
+        "上のパイプとは口を向き合わせて\n右のパイプには口の無い側を向けます",
     },
     midwayMessage: {
       headline: "まだ口が右のパイプを向いています",
@@ -210,11 +211,11 @@ export function findPipePuzzleTutorialHint(
     message: hasOpening(state, cellIndex, mismatched)
       ? {
           headline: `このパイプは口が${neighborName}を向いています`,
-          detail: `${neighborName}は${facingSide}に口がありません`,
+          detail: `${neighborName}は${facingSide}に口が無いので\n口の無い側を${directionNames[mismatched]}へ向けます`,
         }
       : {
           headline: `このパイプは${neighborName}と\n口が向き合っていません`,
-          detail: `${neighborName}は${facingSide}に口があります`,
+          detail: `${neighborName}は${facingSide}に口があるので\n口を${directionNames[mismatched]}へ向けます`,
         },
   };
 }
@@ -222,8 +223,8 @@ export function findPipePuzzleTutorialHint(
 export const PIPE_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 const freePlay: TutorialMessage = {
-  headline: "残りも盤面の端から順に決めます",
-  detail: "水が届いていなくても\n決まったパイプの隣へ進みます",
+  headline: "残りのパイプも\n盤面の端から順に向きを決めます",
+  detail: "水が届いていないパイプも\n向きが決まったパイプの隣から回します",
 };
 
 const howToPlayGuide = "迷ったら「遊び方」の解き方のコツを見ます";
@@ -248,11 +249,11 @@ export const pipePuzzleTutorial: Tutorial<
   completion: {
     home: {
       headline: "全部のパイプに\n水が届いて完成です",
-      detail: `本番では向きが決まったパイプを長押しで固定できます\n${howToPlayGuide}`,
+      detail: `本番ではパイプを長押しで固定すると回らなくなります\n${howToPlayGuide}`,
     },
     play: {
       headline: "全部のパイプに\n水が届いて完成です",
-      detail: `プレイ中は向きが決まったパイプを長押しで固定できます\n${howToPlayGuide}`,
+      detail: `プレイ中はパイプを長押しで固定すると回らなくなります\n${howToPlayGuide}`,
     },
   },
   start: () => createUnlockedPipePuzzleState(start.turns),

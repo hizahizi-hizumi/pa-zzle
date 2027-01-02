@@ -298,6 +298,21 @@ describe("PipePuzzleTutorial", () => {
       expect(rules).not.toContain(null);
       expect(playStart.onStart).toHaveBeenCalledOnce();
     });
+
+    test("もう一度始めると、解けた盤面の水の色を残さずに、始まりの盤面を見せること", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "もう一度" }),
+      );
+
+      const dryCells = within(getScreen()).getAllByRole("button", {
+        name: /水なし/,
+      });
+      const dryPipes = getScreen().querySelectorAll(
+        "[data-pipe] .text-play-touch",
+      );
+
+      expect(dryPipes.length).toBe(dryCells.length);
+    });
   });
 
   describe("プレイ中のメニューから開いて解き終えた場合", () => {

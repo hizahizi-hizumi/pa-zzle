@@ -203,6 +203,29 @@ describe("pipePuzzleTutorial", () => {
     expect(unansweredDirections).toEqual([]);
   });
 
+  test("盤面の外へ向けないと伝えるより前に、新しく盤面の外を向くのは、右へ回すと必ず上を通る左上の行き止まりだけであること", () => {
+    const beforeEdgeRule = steps.slice(0, 2);
+    const midwayBoards = beforeEdgeRule.flatMap(({ cellIndex }, stepIndex) => {
+      const stepStart = stepStarts[stepIndex]!;
+      return Array.from(
+        { length: countNeededPresses(stepStart, cellIndex) },
+        (_, press) =>
+          pressCells(stepStart, Array<number>(press + 1).fill(cellIndex)),
+      );
+    });
+
+    const startTurns = playing.boardState.turns;
+    const newlyOutsideCells = midwayBoards.map(({ boardState: { turns } }) =>
+      turns.flatMap((turn, cellIndex) =>
+        turn !== startTurns[cellIndex] && pointsOutside(cellIndex, turn)
+          ? [cellIndex]
+          : [],
+      ),
+    );
+
+    expect(newlyOutsideCells).toEqual([[], [steps[1]!.cellIndex], []]);
+  });
+
   test("盤面の外へ向けないと伝えるより前の途中の向きで、盤面の外を向いていると言わないこと", () => {
     const messages = steps
       .slice(0, 2)
@@ -311,7 +334,7 @@ describe("findPipePuzzleTutorialHint", () => {
         decidingCellIndices: [6],
         message: {
           headline: "このパイプは口が右のパイプを向いています",
-          detail: "右のパイプは左に口がありません",
+          detail: "右のパイプは左に口が無いので\n口の無い側を右へ向けます",
         },
       },
     ],
@@ -322,7 +345,7 @@ describe("findPipePuzzleTutorialHint", () => {
         decidingCellIndices: [1],
         message: {
           headline: "このパイプは上のパイプと\n口が向き合っていません",
-          detail: "上のパイプは下に口があります",
+          detail: "上のパイプは下に口があるので\n口を上へ向けます",
         },
       },
     ],

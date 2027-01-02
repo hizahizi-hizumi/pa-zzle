@@ -122,7 +122,6 @@ export function PipePuzzleBoard({
 
   return (
     <div
-      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${PIPE_PUZZLE_DISPLAY_NAME}盤面`}
       className="relative grid w-full"
@@ -140,6 +139,14 @@ export function PipePuzzleBoard({
         }
         operation={operation}
       />
+      {spotlighting && (
+        // 盤面の外を向いた口は外枠の線の外側まではみ出すので、その先だけが濃いまま残らないよう、盤面より広く覆う。
+        <span
+          aria-hidden="true"
+          {...{ [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" }}
+          className="pointer-events-none absolute -inset-0.5"
+        />
+      )}
       {pipes.map(function renderCell(kind, cellIndex) {
         const position = getPipePuzzleCellPosition(board, cellIndex);
         return (
