@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useEffectEvent, useState } from "react";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   listKotobaAteCarriedKana,
   listKotobaAteMarkedWords,
@@ -50,7 +50,7 @@ function getReplyMs(guessCount: number): number {
 }
 
 /** 場所まで分かっている文字を除いた、入れる文字。 */
-function listTypedKana(wordIndex: number): KotobaAteKana[] {
+function listTypedKana(wordIndex: number): Kana[] {
   const knownKana = listKotobaAteCarriedKana(problem, {
     guesses: guesses.slice(0, wordIndex),
   });

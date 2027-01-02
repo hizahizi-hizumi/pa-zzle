@@ -1,4 +1,4 @@
-export type KotobaAteKana = string;
+export type Kana = string;
 
 // 1つの組は、元の文字を先頭に、切り替えで巡る順に並べる。巡る順は言葉に多く出る順。
 const kanaCycles = [
@@ -51,35 +51,30 @@ const kanaCycles = [
   "ー",
 ] as const;
 
-const cycleByKana: ReadonlyMap<KotobaAteKana, readonly KotobaAteKana[]> =
-  new Map(
-    kanaCycles.flatMap((cycle) => {
-      const forms = [...cycle];
-      return forms.map((kana) => [kana, forms] as const);
-    }),
-  );
+const cycleByKana: ReadonlyMap<Kana, readonly Kana[]> = new Map(
+  kanaCycles.flatMap((cycle) => {
+    const forms = [...cycle];
+    return forms.map((kana) => [kana, forms] as const);
+  }),
+);
 
-export const kotobaAteKanaList: readonly KotobaAteKana[] = [
-  ...cycleByKana.keys(),
-].toSorted();
+export const kanaList: readonly Kana[] = [...cycleByKana.keys()].toSorted();
 
-export function isKotobaAteKana(value: string): boolean {
+export function isKana(value: string): boolean {
   return cycleByKana.has(value);
 }
 
-export function getKotobaAteKanaForms(
-  kana: KotobaAteKana,
-): readonly KotobaAteKana[] {
+export function getKanaForms(kana: Kana): readonly Kana[] {
   return cycleByKana.get(kana) ?? [kana];
 }
 
-const smallKana: ReadonlySet<KotobaAteKana> = new Set("ぁぃぅぇぉっゃゅょ");
+const smallKana: ReadonlySet<Kana> = new Set("ぁぃぅぇぉっゃゅょ");
 
-export function isSmallKotobaAteKana(kana: KotobaAteKana): boolean {
+export function isSmallKana(kana: Kana): boolean {
   return smallKana.has(kana);
 }
 
-export function getNextKotobaAteKanaForm(kana: KotobaAteKana): KotobaAteKana {
-  const forms = getKotobaAteKanaForms(kana);
+export function getNextKanaForm(kana: Kana): Kana {
+  const forms = getKanaForms(kana);
   return forms[(forms.indexOf(kana) + 1) % forms.length] ?? kana;
 }

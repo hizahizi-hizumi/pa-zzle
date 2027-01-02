@@ -1,3 +1,4 @@
+import type { Kana } from "@/games/kana";
 import {
   changeKanaFormInKotobaAteDraft,
   chooseKotobaAteDraftSlot,
@@ -7,7 +8,6 @@ import {
   type KotobaAteKanaSource,
   placeKanaInKotobaAteDraft,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteOpenedAnswer,
   listKotobaAteCarriedKana,
@@ -25,7 +25,7 @@ function replaceDraft(
 export function placeKotobaAteKana(
   openedAnswer: KotobaAteOpenedAnswer,
   state: KotobaAteState,
-  kana: KotobaAteKana,
+  kana: Kana,
   source: KotobaAteKanaSource,
 ): KotobaAteState {
   const knownKana = listKotobaAteCarriedKana(openedAnswer, state);

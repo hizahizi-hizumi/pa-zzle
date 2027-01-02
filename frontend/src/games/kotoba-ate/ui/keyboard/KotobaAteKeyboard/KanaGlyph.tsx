@@ -1,11 +1,11 @@
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { kotobaAteKeyMarkAppearances } from "@/games/kotoba-ate/ui/mark-appearance";
 import { cn } from "@/lib/utils";
 
 type KanaGlyphProps = {
-  kana: KotobaAteKana;
+  kana: Kana;
   mark: KotobaAteMark | undefined;
   className?: string;
 };

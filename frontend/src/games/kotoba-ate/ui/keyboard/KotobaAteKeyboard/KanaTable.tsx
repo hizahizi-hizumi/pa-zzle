@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  getKotobaAteKanaForms,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
+import { getKanaForms, type Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KanaGlyph } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaGlyph";
 import { KanaKeyButton } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKeyButton";
@@ -12,12 +9,12 @@ import { cn } from "@/lib/utils";
 
 type KanaTableProps = {
   columns: typeof kotobaAteKeyColumns;
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   disabled: boolean;
   faded: boolean;
   pressTiming: KeyPressTiming;
-  onPressKana: (kana: KotobaAteKana) => void;
-  renderHint: (kana: KotobaAteKana) => ReactNode;
+  onPressKana: (kana: Kana) => void;
+  renderHint: (kana: Kana) => ReactNode;
 };
 
 // 一部の列だけを出すときも、1つずつの幅を全部並べたときと同じにする。
@@ -67,7 +64,7 @@ export function KanaTable({
                   />
                   {/* 下の段の文字と間違えないよう、元の文字にすぐ続けて、キーの下へはみ出させる。 */}
                   <span className="absolute top-[calc(50%+0.675em)] flex h-[0.75em] gap-px">
-                    {getKotobaAteKanaForms(kana)
+                    {getKanaForms(kana)
                       .slice(1)
                       .filter((form) => kanaMarks.has(form))
                       .map((form) => (

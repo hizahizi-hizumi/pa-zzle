@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  getNextKotobaAteKanaForm,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
+import { getNextKanaForm, type Kana } from "@/games/kana";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
 import {
@@ -11,7 +8,7 @@ import {
 } from "@/games/kotoba-ate/ui/keyboard/key-press";
 
 type ChangeFormKeyProps = {
-  changeableKana: KotobaAteKana | null;
+  changeableKana: Kana | null;
   idle: boolean;
   disabled: boolean;
   onPress: () => void;
@@ -29,7 +26,7 @@ export function ChangeFormKey({
 }: ChangeFormKeyProps) {
   const changeable =
     changeableKana !== null &&
-    getNextKotobaAteKanaForm(changeableKana) !== changeableKana;
+    getNextKanaForm(changeableKana) !== changeableKana;
   function changeForm() {
     if (changeable) {
       onPress();

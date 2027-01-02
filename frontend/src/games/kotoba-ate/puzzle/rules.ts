@@ -1,8 +1,8 @@
+import type { Kana } from "@/games/kana";
 import {
   type KotobaAteSlots,
   readKotobaAteDraftSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteState } from "@/games/kotoba-ate/puzzle/state";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 
@@ -29,7 +29,7 @@ export function markKotobaAteWord(
 ): KotobaAteMark[] {
   const answerKana = [...answer];
   const wordKana = [...word];
-  const unmatchedCounts = new Map<KotobaAteKana, number>();
+  const unmatchedCounts = new Map<Kana, number>();
   answerKana.forEach((kana, index) => {
     if (wordKana[index] !== kana) {
       unmatchedCounts.set(kana, (unmatchedCounts.get(kana) ?? 0) + 1);
@@ -71,8 +71,8 @@ export function listKotobaAteOpenedKana({
 export function collectKotobaAteKanaMarks(
   markedWords: readonly KotobaAteMarkedWord[],
   openedKana: KotobaAteSlots,
-): ReadonlyMap<KotobaAteKana, KotobaAteMark> {
-  const bestMarks = new Map<KotobaAteKana, KotobaAteMark>(
+): ReadonlyMap<Kana, KotobaAteMark> {
+  const bestMarks = new Map<Kana, KotobaAteMark>(
     openedKana
       .filter((kana) => kana !== null)
       .map((kana) => [kana, "exact"] as const),
@@ -106,10 +106,8 @@ export function listKotobaAteKnownKana(
   );
 }
 
-function countKana(
-  kanaList: readonly KotobaAteKana[],
-): Map<KotobaAteKana, number> {
-  const counts = new Map<KotobaAteKana, number>();
+function countKana(kanaList: readonly Kana[]): Map<Kana, number> {
+  const counts = new Map<Kana, number>();
   for (const kana of kanaList) {
     counts.set(kana, (counts.get(kana) ?? 0) + 1);
   }
@@ -120,8 +118,8 @@ function countKana(
 export function listKotobaAteUnlocatedKana(
   markedWords: readonly KotobaAteMarkedWord[],
   openedKana: KotobaAteSlots,
-): KotobaAteKana[] {
-  const includedCounts = new Map<KotobaAteKana, number>();
+): Kana[] {
+  const includedCounts = new Map<Kana, number>();
   for (const { word, marks } of markedWords) {
     const included = [...word].filter((_, index) => marks[index] !== "absent");
     for (const [kana, count] of countKana(included)) {
@@ -134,9 +132,7 @@ export function listKotobaAteUnlocatedKana(
     ),
   );
   return [...includedCounts].flatMap(([kana, count]) =>
-    Array<KotobaAteKana>(
-      Math.max(0, count - (knownCounts.get(kana) ?? 0)),
-    ).fill(kana),
+    Array<Kana>(Math.max(0, count - (knownCounts.get(kana) ?? 0))).fill(kana),
   );
 }
 

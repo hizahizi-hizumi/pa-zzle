@@ -1,21 +1,18 @@
-import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
-import {
-  finishKotobaAteRomaji,
-  readKotobaAteRomaji,
-} from "@/games/kotoba-ate/puzzle/romaji";
+import { kanaList } from "@/games/kana";
+import { finishRomaji, readRomaji } from "@/games/romaji";
 
 function typeRomaji(keys: string): string {
   const typed = [...keys].reduce(
     ({ kana, pending }, letter) => {
-      const reading = readKotobaAteRomaji(pending, letter);
+      const reading = readRomaji(pending, letter);
       return { kana: kana + reading.kana, pending: reading.pending };
     },
     { kana: "", pending: "" },
   );
-  return typed.kana + finishKotobaAteRomaji(typed.pending);
+  return typed.kana + finishRomaji(typed.pending);
 }
 
-describe("readKotobaAteRomaji", () => {
+describe("readRomaji", () => {
   test.each([
     ["拗音", "syuukan", "しゅうかん"],
     ["もう一方のつづり", "shuukan", "しゅうかん"],
@@ -32,7 +29,7 @@ describe("readKotobaAteRomaji", () => {
   });
 
   test("まだ決まらない英字を打ちかけとして残すこと", () => {
-    const reading = readKotobaAteRomaji("k", "y");
+    const reading = readRomaji("k", "y");
 
     expect(reading).toEqual({ kana: "", pending: "ky" });
   });
@@ -58,17 +55,17 @@ describe("readKotobaAteRomaji", () => {
       ),
     );
 
-    expect(kotobaAteKanaList.filter((kana) => !typed.has(kana))).toEqual([]);
+    expect(kanaList.filter((kana) => !typed.has(kana))).toEqual([]);
   });
 });
 
-describe("finishKotobaAteRomaji", () => {
+describe("finishRomaji", () => {
   test.each([
     ["n", "ん"],
     ["ky", ""],
     ["", ""],
   ])("打ちかけの「%s」を「%s」に決めること", (pending, expected) => {
-    const kana = finishKotobaAteRomaji(pending);
+    const kana = finishRomaji(pending);
 
     expect(kana).toBe(expected);
   });

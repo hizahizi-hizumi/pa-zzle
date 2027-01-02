@@ -1,4 +1,5 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import {
   createKotobaAteProblemIdentity,
@@ -8,7 +9,6 @@ import {
   type KotobaAteProblemIdentity,
 } from "@/games/kotoba-ate/problem/problem";
 import problemPoolJson from "@/games/kotoba-ate/problem/problem-pool.json";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
 export type KotobaAteProblemPoolEntry = KotobaAteProblem & {
@@ -109,7 +109,7 @@ export function listKotobaAtePoolProblemIds(
 
 export type KotobaAteProblemFeatures = {
   openedIndex: number;
-  openedKana: KotobaAteKana;
+  openedKana: Kana;
 };
 
 export function findKotobaAtePoolProblemFeatures(

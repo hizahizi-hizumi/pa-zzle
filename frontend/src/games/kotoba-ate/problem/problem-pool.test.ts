@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { difficultyLevels } from "@/games/difficulty";
+import { getKanaForms } from "@/games/kana";
 import {
   findKotobaAteLevel,
   kotobaAteLevelCriteria,
@@ -13,7 +14,6 @@ import {
   listKotobaAtePoolEntries,
   listKotobaAtePoolProblemIds,
 } from "@/games/kotoba-ate/problem/problem-pool";
-import { getKotobaAteKanaForms } from "@/games/kotoba-ate/puzzle/kana";
 
 const levelEntries = difficultyLevels.map(
   ({ id }) => [id, listKotobaAtePoolEntries(id)] as const,
@@ -62,7 +62,7 @@ describe("listKotobaAtePoolEntries", () => {
       ({ answer, openedIndex }) => answer[openedIndex]!,
     );
     const otherKana = openedKana.filter(
-      (kana) => kana === "ー" || getKotobaAteKanaForms(kana)[0] !== kana,
+      (kana) => kana === "ー" || getKanaForms(kana)[0] !== kana,
     );
 
     expect(otherKana).toEqual([]);

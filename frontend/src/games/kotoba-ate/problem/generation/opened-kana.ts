@@ -1,17 +1,14 @@
+import { getKanaForms, type Kana } from "@/games/kana";
 import {
   isInKotobaAteOpenedPlace,
   type KotobaAteOpenedPlace,
 } from "@/games/kotoba-ate/difficulty";
 import { listKotobaAteSlotIndexes } from "@/games/kotoba-ate/puzzle/draft";
-import {
-  getKotobaAteKanaForms,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 
 /** 形を変えずに入る、「ー」でない文字か。 */
-function isOpenableKana(kana: KotobaAteKana): boolean {
-  return kana !== "ー" && getKotobaAteKanaForms(kana)[0] === kana;
+function isOpenableKana(kana: Kana): boolean {
+  return kana !== "ー" && getKanaForms(kana)[0] === kana;
 }
 
 export function listOpenableKotobaAteIndexes(

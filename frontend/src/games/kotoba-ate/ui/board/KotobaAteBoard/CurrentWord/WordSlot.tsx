@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import { usePassedKanaTint } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord/WordSlot/use-passed-kana-tint";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
 import type {
@@ -88,9 +88,7 @@ function getVacatedClassName(content: KotobaAteWordSlotContent): string | null {
 }
 
 /** 返事で文字が消えた跡に戻る、別の文字を置いて隠れていた文字。 */
-function getReturningKana(
-  content: KotobaAteWordSlotContent,
-): KotobaAteKana | null {
+function getReturningKana(content: KotobaAteWordSlotContent): Kana | null {
   return content.type === "waiting" || content.type === "replied"
     ? content.coveredKana
     : null;

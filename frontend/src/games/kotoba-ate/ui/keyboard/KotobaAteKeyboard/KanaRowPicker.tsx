@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import {
-  getKotobaAteKanaForms,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
+import { getKanaForms, type Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KanaGlyph } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaGlyph";
 import { KanaKeyButton } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKeyButton";
@@ -21,17 +18,17 @@ import type { KeyPressTiming } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 export type KanaRowPickerHint = {
-  answer: KotobaAteKana;
-  choices: readonly KotobaAteKana[];
+  answer: Kana;
+  choices: readonly Kana[];
   content: ReactNode;
 };
 
 type KanaRowPickerProps = KotobaAteRowSelection & {
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   disabled: boolean;
   faded: boolean;
   pressTiming: KeyPressTiming;
-  onPressKana: (kana: KotobaAteKana) => void;
+  onPressKana: (kana: Kana) => void;
   hint: KanaRowPickerHint | null;
 };
 
@@ -110,7 +107,7 @@ export function KanaRowPicker({
                     row[position - 1] !== null &&
                     kanaKeyDividerClassName,
                   // 小さい文字は元の文字より軽く見えるので、組を少し右へ寄せて左右の余白をそろえて見せる。
-                  getKotobaAteKanaForms(kana).length > 1 &&
+                  getKanaForms(kana).length > 1 &&
                     "pl-[4.5px] @max-[20.5rem]:pl-0",
                 )}
               >
@@ -120,9 +117,9 @@ export function KanaRowPicker({
                   mark={kanaMarks.get(kana)}
                   className="size-8 @max-[18rem]:size-6.5 @max-[20.5rem]:size-7.5 text-[1.5625rem] @max-[18rem]:text-[1.25rem] @max-[20.5rem]:text-[1.4375rem]"
                 />
-                {getKotobaAteKanaForms(kana).length > 1 ? (
+                {getKanaForms(kana).length > 1 ? (
                   <span className="grid gap-1">
-                    {getKotobaAteKanaForms(kana)
+                    {getKanaForms(kana)
                       .slice(1)
                       .map((form) => (
                         <KanaGlyph

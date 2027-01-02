@@ -1,7 +1,4 @@
-import {
-  getKotobaAteKanaForms,
-  kotobaAteKanaList,
-} from "@/games/kotoba-ate/puzzle/kana";
+import { getKanaForms, kanaList } from "@/games/kana";
 import {
   findKotobaAteRowIndex,
   kotobaAteKeyColumns,
@@ -12,10 +9,10 @@ describe("kotobaAteKeyColumns", () => {
     const reachable = kotobaAteKeyColumns
       .flat()
       .filter((kana) => kana !== null)
-      .flatMap(getKotobaAteKanaForms)
+      .flatMap(getKanaForms)
       .toSorted();
 
-    expect(reachable).toEqual(kotobaAteKanaList);
+    expect(reachable).toEqual(kanaList);
   });
 });
 

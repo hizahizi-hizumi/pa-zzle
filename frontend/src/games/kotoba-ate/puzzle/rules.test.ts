@@ -1,5 +1,5 @@
+import { kanaList } from "@/games/kana";
 import { createKotobaAteDraft } from "@/games/kotoba-ate/puzzle/draft";
-import { kotobaAteKanaList } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
   findKotobaAteDraftRejection,
@@ -63,7 +63,7 @@ describe("markKotobaAteWord", () => {
 
   describe("同じ文字が何度も出る無作為な言葉どうしの場合", () => {
     const caseCount = 500;
-    const fewKana = kotobaAteKanaList.slice(0, 4);
+    const fewKana = kanaList.slice(0, 4);
     const random = createProblemSeededRandom("kotoba-ate-marks");
     const pairs = Array.from({ length: caseCount }, () => {
       const [word, answer] = Array.from({ length: 2 }, () =>
@@ -224,7 +224,7 @@ describe("readKotobaAteDraftWord", () => {
 });
 
 const words = { answer: repeatKana("か"), openedIndex: 0 };
-const wrongGuesses = kotobaAteKanaList
+const wrongGuesses = kanaList
   .map(repeatKana)
   .filter((word) => word !== words.answer);
 const guessesWithOneLeft = wrongGuesses.slice(0, KOTOBA_ATE_GUESS_LIMIT - 1);

@@ -1,5 +1,6 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useMemo, useState } from "react";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import { canReplaceKotobaAteDraft } from "@/games/kotoba-ate/play/draft-input";
 import {
@@ -18,7 +19,6 @@ import type {
   KotobaAteDraft,
   KotobaAteSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteMarkedWord,
   listKotobaAteMarkedWords,
@@ -69,8 +69,8 @@ export type KotobaAtePlay = GamePlay<
   answerSpelling: string;
   operation: KotobaAteOperation | null;
   draftReplaceable: boolean;
-  selectedRowKana: KotobaAteKana;
-  selectRow: (rowKana: KotobaAteKana) => void;
+  selectedRowKana: Kana;
+  selectRow: (rowKana: Kana) => void;
   draftInput: KotobaAteDraftInput;
 };
 
@@ -151,7 +151,7 @@ export function useKotobaAtePlay(
   const { problem, puzzleState } = session;
   const draftInput = useKotobaAteDraftInput(play.operation, setPlay);
 
-  const selectRow = useCallback((selectedRowKana: KotobaAteKana) => {
+  const selectRow = useCallback((selectedRowKana: Kana) => {
     setPlay((current) => ({ ...current, selectedRowKana }));
   }, []);
 

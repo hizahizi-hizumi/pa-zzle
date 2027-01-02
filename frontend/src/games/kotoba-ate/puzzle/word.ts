@@ -1,4 +1,4 @@
-import { isKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import { isKana } from "@/games/kana";
 
 const kotobaAteWordLengths = [4, 5, 6, 7] as const;
 
@@ -14,6 +14,6 @@ export function isKotobaAteWord(value: unknown): value is KotobaAteWord {
   return (
     typeof value === "string" &&
     isKotobaAteWordLength(value.length) &&
-    [...value].every(isKotobaAteKana)
+    [...value].every(isKana)
   );
 }

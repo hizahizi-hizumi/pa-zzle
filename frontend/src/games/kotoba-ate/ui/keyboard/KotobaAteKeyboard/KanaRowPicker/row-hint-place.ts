@@ -1,4 +1,4 @@
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import {
   findKotobaAteRowIndex,
   kotobaAteKeyColumns,
@@ -14,8 +14,8 @@ export type RowHintPlace =
  * 選ばせる文字が別々の行にあれば行を選ばせ、同じ行に並んでいればその中から選ばせる。
  */
 export function findRowHintPlace(
-  answer: KotobaAteKana,
-  choices: readonly KotobaAteKana[],
+  answer: Kana,
+  choices: readonly Kana[],
   selectedRowIndex: number,
 ): RowHintPlace {
   const rowIndex = findKotobaAteRowIndex(answer);

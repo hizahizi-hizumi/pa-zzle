@@ -1,21 +1,21 @@
 import {
-  getKotobaAteKanaForms,
-  getNextKotobaAteKanaForm,
-  isKotobaAteKana,
-  isSmallKotobaAteKana,
-  kotobaAteKanaList,
-} from "@/games/kotoba-ate/puzzle/kana";
+  getKanaForms,
+  getNextKanaForm,
+  isKana,
+  isSmallKana,
+  kanaList,
+} from "@/games/kana";
 
-describe("kotobaAteKanaList", () => {
+describe("kanaList", () => {
   test("清音・濁音・半濁音・小さい文字・のばす音を重なりなく持つこと", () => {
-    const uniqueCount = new Set(kotobaAteKanaList).size;
+    const uniqueCount = new Set(kanaList).size;
 
-    expect(uniqueCount).toBe(kotobaAteKanaList.length);
-    expect(kotobaAteKanaList).toHaveLength(81);
+    expect(uniqueCount).toBe(kanaList.length);
+    expect(kanaList).toHaveLength(81);
   });
 });
 
-describe("isKotobaAteKana", () => {
+describe("isKana", () => {
   test.each([
     ["濁音", "が", true],
     ["小さい文字", "ょ", true],
@@ -23,21 +23,21 @@ describe("isKotobaAteKana", () => {
     ["入れられない文字", "ゔ", false],
     ["片仮名", "ア", false],
   ])("%s を見分けること", (_, kana, expected) => {
-    const accepted = isKotobaAteKana(kana);
+    const accepted = isKana(kana);
 
     expect(accepted).toBe(expected);
   });
 });
 
-describe("isSmallKotobaAteKana", () => {
+describe("isSmallKana", () => {
   test("小さい文字だけを選ぶこと", () => {
-    const smallKana = kotobaAteKanaList.filter(isSmallKotobaAteKana);
+    const smallKana = kanaList.filter(isSmallKana);
 
     expect(smallKana).toEqual([..."ぁぃぅぇぉっゃゅょ"]);
   });
 });
 
-describe("getNextKotobaAteKanaForm", () => {
+describe("getNextKanaForm", () => {
   test.each([
     ["濁音と半濁音を持つ文字", "は", ["ば", "ぱ", "は"]],
     ["小さい文字を先に回る文字", "つ", ["っ", "づ", "つ"]],
@@ -45,17 +45,17 @@ describe("getNextKotobaAteKanaForm", () => {
     ["小さい文字だけを持つ文字", "や", ["ゃ", "や", "ゃ"]],
     ["ほかの形が無い文字", "ん", ["ん", "ん", "ん"]],
   ])("%s を巡る順に変えること", (_, start, expected) => {
-    const first = getNextKotobaAteKanaForm(start);
-    const second = getNextKotobaAteKanaForm(first);
-    const third = getNextKotobaAteKanaForm(second);
+    const first = getNextKanaForm(start);
+    const second = getNextKanaForm(first);
+    const third = getNextKanaForm(second);
 
     expect([first, second, third]).toEqual(expected);
   });
 });
 
-describe("getKotobaAteKanaForms", () => {
+describe("getKanaForms", () => {
   test("どの形からも、元の文字を先頭にした同じ組を返すこと", () => {
-    const forms = ["は", "ば", "ぱ"].map(getKotobaAteKanaForms);
+    const forms = ["は", "ば", "ぱ"].map(getKanaForms);
 
     expect(forms).toEqual([
       ["は", "ば", "ぱ"],

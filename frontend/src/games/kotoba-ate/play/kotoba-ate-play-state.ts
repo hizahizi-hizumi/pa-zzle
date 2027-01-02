@@ -1,14 +1,11 @@
 import { isFiniteNumber, isRecordObject } from "@pa-zzle/shared/type-guards";
+import { isKana, type Kana } from "@/games/kana";
 import type { KotobaAteProblemIdentity } from "@/games/kotoba-ate/problem/problem";
 import {
   type KotobaAteDraft,
   type KotobaAteSlotSelection,
   listKotobaAteSlotIndexes,
 } from "@/games/kotoba-ate/puzzle/draft";
-import {
-  isKotobaAteKana,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteDraftRejection,
@@ -54,10 +51,10 @@ export type KotobaAtePlayState = {
   /** 返事を見せている決定の時刻。 */
   repliedSubmittedAt: number | null;
   /** 文字のキーで選んでいる行の、いちばん上の文字。 */
-  selectedRowKana: KotobaAteKana;
+  selectedRowKana: Kana;
 };
 
-export const KOTOBA_ATE_FIRST_ROW_KANA: KotobaAteKana = "あ";
+export const KOTOBA_ATE_FIRST_ROW_KANA: Kana = "あ";
 
 function isSlotSelection(
   value: unknown,
@@ -80,8 +77,7 @@ function readDraft(value: unknown, wordLength: number): KotobaAteDraft | null {
     !Array.isArray(placed) ||
     placed.length !== wordLength ||
     !placed.every(
-      (kana) =>
-        kana === null || (typeof kana === "string" && isKotobaAteKana(kana)),
+      (kana) => kana === null || (typeof kana === "string" && isKana(kana)),
     ) ||
     !Array.isArray(placedOrder) ||
     placedOrder.toSorted().join() !==
@@ -174,8 +170,8 @@ function restoreRejection(
     : null;
 }
 
-function restoreRowKana(value: unknown): KotobaAteKana {
-  return typeof value === "string" && isKotobaAteKana(value)
+function restoreRowKana(value: unknown): Kana {
+  return typeof value === "string" && isKana(value)
     ? value
     : KOTOBA_ATE_FIRST_ROW_KANA;
 }

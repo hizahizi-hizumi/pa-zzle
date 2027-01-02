@@ -1,14 +1,14 @@
+import type { Kana } from "@/games/kana";
 import type { KotobaAteSlots } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 
 export type KotobaAteUnlocatedKanaView = {
   id: string;
-  kana: KotobaAteKana;
+  kana: Kana;
   placedInCurrentWord: boolean;
 };
 
 export function listUnlocatedKanaViews(
-  unlocatedKana: readonly KotobaAteKana[],
+  unlocatedKana: readonly Kana[],
   placed: KotobaAteSlots,
 ): KotobaAteUnlocatedKanaView[] {
   return unlocatedKana.map((kana, index) => {

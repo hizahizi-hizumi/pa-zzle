@@ -1,3 +1,4 @@
+import type { Kana } from "@/games/kana";
 import { kotobaAteTutorialExamples } from "@/games/kotoba-ate/problem/guide-examples";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import {
@@ -12,7 +13,6 @@ import {
   listKotobaAteSlotIndexes,
   readKotobaAteDraftSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
   findKotobaAteDraftRejection,
@@ -51,7 +51,7 @@ import type {
 export type KotobaAteTutorialRuleId = KotobaAteMark;
 
 export type KotobaAteTutorialAction =
-  | { type: "kana"; kana: KotobaAteKana; source: KotobaAteKanaSource }
+  | { type: "kana"; kana: Kana; source: KotobaAteKanaSource }
   | { type: "changeForm" }
   | { type: "erase" }
   | { type: "chooseSlot"; index: number }
@@ -66,7 +66,7 @@ export type KotobaAteTutorialAction =
 export type KotobaAteTutorialPlace = { rowIndex: number; kanaIndex: number };
 
 export type KotobaAteTutorialKey =
-  | { type: "kana"; kana: KotobaAteKana }
+  | { type: "kana"; kana: Kana }
   | { type: "erase" | "submit" };
 
 /** 手順の中で、キーを1つ押す所。 */
@@ -93,7 +93,7 @@ export type KotobaAteTutorialMove =
   | { type: "erased" }
   | { type: "submitted" }
   /** 手順の手ではないので、盤面へ入れなかった。 */
-  | { type: "outside-step"; kana: KotobaAteKana | null }
+  | { type: "outside-step"; kana: Kana | null }
   | { type: "rejected"; reason: KotobaAteTutorialRejection }
   | { type: "exhausted" }
   | { type: "returned" };
@@ -121,13 +121,13 @@ export const KOTOBA_ATE_TUTORIAL_ANSWER_SPELLING = "雷";
 const wordLength = problem.answer.length;
 const slotIndexes = listKotobaAteSlotIndexes(wordLength);
 
-function kanaKey(kana: KotobaAteKana): KotobaAteTutorialKey {
+function kanaKey(kana: Kana): KotobaAteTutorialKey {
   return { type: "kana", kana };
 }
 
 const submitKey = { type: "submit" } as const satisfies KotobaAteTutorialKey;
 
-function describeRowPress(rowKana: KotobaAteKana): string {
+function describeRowPress(rowKana: Kana): string {
   return `上の段の「${rowKana}」を押すと\n下の段に${rowKana}行の文字が並びます`;
 }
 
@@ -269,7 +269,7 @@ function readDraft({
 
 type KotobaAteClue = {
   mark: KotobaAteMark;
-  kana: KotobaAteKana;
+  kana: Kana;
   place: KotobaAteTutorialPlace;
 };
 
@@ -325,7 +325,7 @@ function findUnusedClue(
 /** 印から見て、その文字がまだ入りうる場所。 */
 function listOpenPositions(
   clues: readonly KotobaAteClue[],
-  kana: KotobaAteKana,
+  kana: Kana,
   slots: KotobaAteSlots,
 ): number[] {
   return slotIndexes.filter(
@@ -469,7 +469,7 @@ function clearReplaceableDraft(
 
 function typeKana(
   state: KotobaAteTutorialBoardState,
-  kana: KotobaAteKana,
+  kana: Kana,
   source: KotobaAteKanaSource,
 ): MoveResult {
   const before = clearReplaceableDraft(state);
@@ -624,7 +624,7 @@ function describeOutsideStep(
   { detail }: KotobaAteTutorialPress,
   earnedRuleIds: readonly KotobaAteTutorialRuleId[],
   state: KotobaAteTutorialBoardState,
-  outsideKana: KotobaAteKana | null,
+  outsideKana: Kana | null,
 ): TutorialMessage {
   const { slots, cursor } = readDraft(state);
   // まだ伝えていないルールを、わけに使わない。
@@ -782,7 +782,7 @@ function listContradictedIndexes(
 function listVacatableIndexes(
   clues: readonly KotobaAteClue[],
   { placed }: KotobaAteDraft,
-  missingKana: KotobaAteKana | null,
+  missingKana: Kana | null,
 ): number[] {
   const openIndexes =
     missingKana === null

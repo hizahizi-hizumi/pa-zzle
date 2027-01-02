@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { kanaKeyDividerClassName } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/key-divider";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 
 type KanaRowTabProps = {
-  kana: KotobaAteKana;
+  kana: Kana;
   selected: boolean;
   first: boolean;
   /** 回数を使い切って、もう押せないか。 */

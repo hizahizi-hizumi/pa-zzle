@@ -1,9 +1,9 @@
+import type { Kana } from "@/games/kana";
 import {
   assertKotobaAteProblem,
   type KotobaAteProblem,
 } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAteKanaSource } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   findKotobaAteDraftRejection,
   isKotobaAteExhausted,
@@ -85,7 +85,7 @@ function editDraft(
 /** 文字の入る場所が無ければ、同じ session を返す。 */
 export function placeKotobaAteSessionKana(
   session: KotobaAteSession,
-  kana: KotobaAteKana,
+  kana: Kana,
   source: KotobaAteKanaSource,
 ): KotobaAteSession {
   return editDraft(session, (state) =>

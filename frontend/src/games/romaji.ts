@@ -109,15 +109,12 @@ const spellingPrefixes: ReadonlySet<string> = new Set(
   ),
 );
 
-export type KotobaAteRomajiReading = {
+export type RomajiReading = {
   kana: string;
   pending: string;
 };
 
-export function readKotobaAteRomaji(
-  pending: string,
-  letter: string,
-): KotobaAteRomajiReading {
+export function readRomaji(pending: string, letter: string): RomajiReading {
   let kana = "";
   let rest = pending + letter;
   while (rest !== "") {
@@ -138,6 +135,6 @@ export function readKotobaAteRomaji(
   return { kana, pending: rest };
 }
 
-export function finishKotobaAteRomaji(pending: string): string {
+export function finishRomaji(pending: string): string {
   return pending === "n" ? "ん" : "";
 }

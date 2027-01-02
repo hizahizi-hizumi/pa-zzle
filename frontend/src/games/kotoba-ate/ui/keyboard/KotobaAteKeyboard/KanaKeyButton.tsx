@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  getKotobaAteKanaForms,
-  type KotobaAteKana,
-} from "@/games/kotoba-ate/puzzle/kana";
+import { getKanaForms, type Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
 import {
@@ -13,10 +10,10 @@ import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { cn } from "@/lib/utils";
 
 type KanaKeyButtonProps = {
-  kana: KotobaAteKana;
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  kana: Kana;
+  kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   disabled: boolean;
-  onPress: (kana: KotobaAteKana) => void;
+  onPress: (kana: Kana) => void;
   pressTiming: KeyPressTiming;
   className: string;
   children: ReactNode;
@@ -36,7 +33,7 @@ export function KanaKeyButton({
     <button
       type="button"
       disabled={disabled}
-      aria-label={getKotobaAteKanaForms(kana)
+      aria-label={getKanaForms(kana)
         .filter((form) => form === kana || kanaMarks.has(form))
         .map((form) => describeKotobaAteKana(form, kanaMarks.get(form)))
         .join("。")}

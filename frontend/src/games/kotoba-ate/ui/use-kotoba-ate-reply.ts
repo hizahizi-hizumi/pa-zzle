@@ -1,7 +1,7 @@
 import { useMemo } from "react";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteSlots } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   collectKotobaAteKanaMarks,
   type KotobaAteMark,
@@ -27,7 +27,7 @@ type KotobaAteReplyOptions = {
 
 export type KotobaAteReply = KotobaAteWordRevealControl & {
   /** 返事の出た文字だけの、キーに付ける結果。 */
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
 };
 
 /** 決定した言葉への返事を、1文字ずつ、音と一緒に見せる。 */

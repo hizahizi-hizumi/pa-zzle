@@ -1,5 +1,5 @@
+import type { Kana } from "@/games/kana";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import type { KotobaAteKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import type { KotobaAteActionKeyName } from "@/games/kotoba-ate/ui/keyboard/key-labels";
@@ -9,7 +9,7 @@ import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 export type KotobaAteExampleStep =
   | KotobaAteKey
   | { type: "slot"; index: number }
-  | { type: "unlocatedKana"; kana: KotobaAteKana };
+  | { type: "unlocatedKana"; kana: Kana };
 
 export type KotobaAteHowToPlayExample = {
   problem: KotobaAteProblem;
@@ -20,10 +20,10 @@ export type KotobaAteHowToPlayExample = {
   /** 初めの分も合わせて、この回数だけ決定したら、続けて入れられないようにする。 */
   guessLimit: number;
   /** 広い画面で出す列の、いちばん上の文字。空なら、どの画面でも文字のキーを出さない。 */
-  columns: readonly KotobaAteKana[];
+  columns: readonly Kana[];
   actions: readonly KotobaAteActionKeyName[];
   /** 初めに選んでおく行にある文字。省くと、入っている最後の文字の行にする。 */
-  initialRowKana?: KotobaAteKana;
+  initialRowKana?: Kana;
   /** 手がかりで示す、押す順の手。 */
   steps: readonly KotobaAteExampleStep[];
   /** 答えを決定できる例で、当てた後に見せる表記。 */

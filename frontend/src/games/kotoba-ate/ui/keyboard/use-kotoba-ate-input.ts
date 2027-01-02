@@ -10,11 +10,8 @@ import {
   placeKanaInKotobaAteDraft,
   readKotobaAteDraftSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import {
-  finishKotobaAteRomaji,
-  readKotobaAteRomaji,
-} from "@/games/kotoba-ate/puzzle/romaji";
 import { useReleasedButtonFocus } from "@/games/kotoba-ate/ui/keyboard/use-released-button-focus";
+import { finishRomaji, readRomaji } from "@/games/romaji";
 
 type KotobaAteInputOptions = {
   draft: KotobaAteDraft;
@@ -97,7 +94,7 @@ function isBlockedByRomaji(
 ): boolean {
   return (
     pendingRomaji !== "" &&
-    finishKotobaAteRomaji(pendingRomaji) === "" &&
+    finishRomaji(pendingRomaji) === "" &&
     findKotobaAteDraftCursor(draft, knownKana) !== null
   );
 }
@@ -109,7 +106,7 @@ function completesWord(
 ): boolean {
   const finished = placeRomajiKana(
     draft,
-    finishKotobaAteRomaji(pendingRomaji),
+    finishRomaji(pendingRomaji),
     knownKana,
   );
   return (
@@ -170,7 +167,7 @@ export function useKotobaAteInput({
       onSubmitUnfinished();
       return;
     }
-    const kana = finishKotobaAteRomaji(pendingRomaji);
+    const kana = finishRomaji(pendingRomaji);
     discardPending();
     if (placeRomajiKana(draft, kana, knownKana) !== draft) {
       onPlaceKana(kana, "romaji");
@@ -179,7 +176,7 @@ export function useKotobaAteInput({
   }
 
   function typeRomaji(letter: string) {
-    const { kana, pending } = readKotobaAteRomaji(pendingRomaji, letter);
+    const { kana, pending } = readRomaji(pendingRomaji, letter);
     if (kana === "" && pending === "") {
       discardPending();
       return;

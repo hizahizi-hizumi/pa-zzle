@@ -5,12 +5,12 @@ import {
   useRef,
 } from "react";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type {
   KotobaAteDraft,
   KotobaAteSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMarkedWord,
@@ -41,7 +41,7 @@ export type KotobaAteBoardFigure = {
   /** 今の言葉は、前の言葉のいちばん下の次の行として渡す。 */
   renderKanaOverlay?: (rowIndex: number, kanaIndex: number) => ReactNode;
   /** 場所の決まらない文字のうち、まだ今の言葉に置いていないものに重ねる。 */
-  renderUnlocatedKanaOverlay?: (kana: KotobaAteKana) => ReactNode;
+  renderUnlocatedKanaOverlay?: (kana: Kana) => ReactNode;
 };
 
 type KotobaAteBoardProps = {
@@ -56,7 +56,7 @@ type KotobaAteBoardProps = {
   notice: string | null;
   clearedAnswerSpelling: string | null;
   onPressSlot: (index: number) => void;
-  onPressUnlocatedKana: (kana: KotobaAteKana) => void;
+  onPressUnlocatedKana: (kana: Kana) => void;
   figure?: KotobaAteBoardFigure;
 };
 

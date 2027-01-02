@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import {
   clearedSurroundingsClassName,
@@ -30,7 +30,7 @@ import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { cn } from "@/lib/utils";
 
 export type KotobaAteKey =
-  | { type: "kana"; kana: KotobaAteKana }
+  | { type: "kana"; kana: Kana }
   | { type: KotobaAteActionKeyName };
 
 export type KotobaAteKeyHint = {
@@ -43,7 +43,7 @@ export type KotobaAteKeyHint = {
 
 export type KotobaAteKeyboardFigure = {
   /** 広い画面で出す列の、いちばん上の文字。空なら、どの画面でも文字のキーを出さない。 */
-  columns: readonly KotobaAteKana[];
+  columns: readonly Kana[];
   actions: readonly KotobaAteActionKeyName[];
   hint: KotobaAteKeyHint | null;
   /** 遊び方は指で送って読むので、送り始めた指で文字を入れないよう、離した時に受ける。 */
@@ -54,9 +54,9 @@ export type KotobaAteKeyboardFigure = {
 };
 
 type KotobaAteKeyboardProps = {
-  kanaMarks: ReadonlyMap<KotobaAteKana, KotobaAteMark>;
+  kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   /** 「゛゜小」が効く文字。 */
-  changeableKana: KotobaAteKana | null;
+  changeableKana: Kana | null;
   rowSelection: KotobaAteRowSelection;
   /** 「消す」で消せる文字があるか。 */
   erasable: boolean;
@@ -67,7 +67,7 @@ type KotobaAteKeyboardProps = {
   ended: boolean;
   /** 当てた言葉だけを残すために、キーを引かせる。 */
   cleared: boolean;
-  onPressKana: (kana: KotobaAteKana) => void;
+  onPressKana: (kana: Kana) => void;
   onChangeForm: () => void;
   onErase: () => void;
   onSubmit: () => void;

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import { KotobaAteKanaText } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/KotobaAteKanaText";
 import { kanaAppearClassName } from "@/games/kotoba-ate/ui/board/kana-change-motion";
 import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
@@ -8,7 +8,7 @@ import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 type UnlocatedKanaButtonProps = {
-  kana: KotobaAteKana;
+  kana: Kana;
   placedInCurrentWord: boolean;
   disabled: boolean;
   onPress: () => void;

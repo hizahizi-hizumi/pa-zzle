@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import type { Kana } from "@/games/kana";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import type { KotobaAteResult } from "@/games/kotoba-ate/play/use-kotoba-ate-play";
@@ -9,7 +10,6 @@ import {
   type KotobaAteKanaSource,
   type KotobaAteSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   KOTOBA_ATE_GUESS_LIMIT,
   type KotobaAteMarkedWord,
@@ -42,8 +42,8 @@ type KotobaAtePlayProps = GamePlayScreenProps<
   operation: KotobaAteOperation | null;
   latestSubmissionId: number | null;
   draftReplaceable: boolean;
-  selectedRowKana: KotobaAteKana;
-  onSelectRow: (rowKana: KotobaAteKana) => void;
+  selectedRowKana: Kana;
+  onSelectRow: (rowKana: Kana) => void;
   onPrepareForKana: () => void;
   onPlaceKana: (kana: string, source: KotobaAteKanaSource) => void;
   onEraseKana: () => void;

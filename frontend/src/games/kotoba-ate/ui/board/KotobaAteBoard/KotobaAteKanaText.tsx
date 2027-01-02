@@ -1,4 +1,4 @@
-import { isSmallKotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import { isSmallKana } from "@/games/kana";
 import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,7 @@ export function KotobaAteKanaText({ kana }: KotobaAteKanaTextProps) {
     <span
       className={cn(
         kanaCenteringClassName,
-        isSmallKotobaAteKana(kana) && "text-[0.76em]",
+        isSmallKana(kana) && "text-[0.76em]",
       )}
     >
       {kana}

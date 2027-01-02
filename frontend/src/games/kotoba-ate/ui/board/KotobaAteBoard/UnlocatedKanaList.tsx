@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
+import type { Kana } from "@/games/kana";
 import {
   clearedSurroundingsClassName,
   markClearPart,
@@ -13,8 +13,8 @@ type UnlocatedKanaListProps = {
   kanaViews: readonly KotobaAteUnlocatedKanaView[];
   disabled: boolean;
   cleared: boolean;
-  onPress: (kana: KotobaAteKana) => void;
-  renderKanaOverlay?: (kana: KotobaAteKana) => ReactNode;
+  onPress: (kana: Kana) => void;
+  renderKanaOverlay?: (kana: Kana) => ReactNode;
 };
 
 export function UnlocatedKanaList({

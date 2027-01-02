@@ -1,10 +1,10 @@
+import type { Kana } from "@/games/kana";
 import {
   findKotobaAteDraftCursor,
   findKotobaAtePendingRomajiIndex,
   type KotobaAteDraft,
   type KotobaAteSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import type { KotobaAteKana } from "@/games/kotoba-ate/puzzle/kana";
 import {
   type KotobaAteMark,
   type KotobaAteMarkedWord,
@@ -14,25 +14,25 @@ import type { KotobaAteWordReveal } from "@/games/kotoba-ate/ui/board/use-word-r
 
 export type KotobaAteWordSlotContent =
   | { type: "empty" }
-  | { type: "known"; kana: KotobaAteKana }
+  | { type: "known"; kana: Kana }
   | {
       type: "placed";
-      kana: KotobaAteKana;
+      kana: Kana;
       /** 別の文字を置いて隠れた、場所まで分かった文字。 */
-      coveredKana: KotobaAteKana | null;
+      coveredKana: Kana | null;
     }
   | { type: "pending"; romaji: string }
   | {
       type: "waiting";
-      kana: KotobaAteKana;
+      kana: Kana;
       known: boolean;
-      coveredKana: KotobaAteKana | null;
+      coveredKana: Kana | null;
     }
   | {
       type: "replied";
-      kana: KotobaAteKana;
+      kana: Kana;
       mark: KotobaAteMark;
-      coveredKana: KotobaAteKana | null;
+      coveredKana: Kana | null;
     };
 
 /** 今の言葉の1つの場所に見せるもの。 */
