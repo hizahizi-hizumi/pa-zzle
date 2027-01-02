@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import type { RopeUntangleEndBlock } from "@/games/rope-untangle/puzzle/rules";
 
 /**

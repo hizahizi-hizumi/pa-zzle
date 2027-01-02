@@ -1,7 +1,7 @@
 import { cleanup, renderHook } from "@testing-library/react";
 
 import type { GameProgress } from "@/games/play";
-import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/board-play-state";
 import { CLEAR_FINISH_MS } from "@/games/rope-untangle/ui/board/clear/clear-ripple";
 import { SLIDE_MS } from "@/games/rope-untangle/ui/board/rope-motion";
 import { useRopeUntangleSoundEffects } from "@/games/rope-untangle/ui/use-rope-untangle-sound-effects";

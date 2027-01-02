@@ -11,7 +11,7 @@ import clearPegSoundUrl from "@/games/rope-untangle/assets/sounds/clear-peg.flac
 import ropeHeldSoundUrl from "@/games/rope-untangle/assets/sounds/rope-held.flac";
 import ropePluggedSoundUrl from "@/games/rope-untangle/assets/sounds/rope-plugged.flac";
 import ropeUntangledSoundUrl from "@/games/rope-untangle/assets/sounds/rope-untangled.flac";
-import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/board-play-state";
 import {
   CLEAR_FINISH_MS,
   getRippleMs,

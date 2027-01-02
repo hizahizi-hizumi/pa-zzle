@@ -1,7 +1,7 @@
 import { Fragment, useId } from "react";
 
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
-import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import {
   findRopeAtHole,
   listEmptyHoles,

@@ -10,7 +10,7 @@ import {
 
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { ROPE_UNTANGLE_DISPLAY_NAME } from "@/games/rope-untangle/display-name";
-import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import {
   listEmptyHoles,
   listRopeUntangleHoles,

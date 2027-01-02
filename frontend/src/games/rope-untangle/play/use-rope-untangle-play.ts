@@ -1,14 +1,20 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
 import { useCallback, useRef, useState } from "react";
-import {
-  applyPlaySession,
-  type GamePlay,
-  type GameProgress,
-  type RestartableGamePlay,
-  type UndoableGamePlay,
+import type {
+  GamePlay,
+  RestartableGamePlay,
+  UndoableGamePlay,
 } from "@/games/play";
 import { getNextOperationId } from "@/games/play-sound-effects";
 import type { RopeUntangleDifficulty } from "@/games/rope-untangle/difficulty";
+import {
+  applySession,
+  dropPlayEnd,
+  pressPlayHole,
+  type RopeUntangleBoardPlayState,
+  type RopeUntanglePlayNotice,
+  releasePlaySelection,
+} from "@/games/rope-untangle/play/board-play-state";
 import type { RopeUntangleProblemIdentity } from "@/games/rope-untangle/problem/problem";
 import type {
   RopeUntanglePooledProblem,
@@ -18,11 +24,6 @@ import type {
   RopeUntangleBoard,
   RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
-import { interpretHolePress } from "@/games/rope-untangle/puzzle/hole-press";
-import {
-  listNewlyUntangledRopeIds,
-  type RopeUntangleEndBlock,
-} from "@/games/rope-untangle/puzzle/rules";
 import {
   calculateRopeUntanglePlayScore,
   calculateRopeUntangleSpeedScoreRule,
@@ -34,7 +35,6 @@ import {
   canUndoRopeUntangleSession,
   createRopeUntangleSession,
   getRopeUntangleSessionResult,
-  moveRopeUntangleSessionEnd,
   type RopeUntangleSession,
   type RopeUntangleSessionResult,
   restartRopeUntangleSession,
@@ -47,26 +47,6 @@ import {
   restoreGamePlay,
   useGamePlay,
 } from "@/games/use-game-play";
-
-/** 動かせない端を押したか運ぼうとしたときの知らせ。 */
-export type RopeUntangleBlockNotice = {
-  id: number;
-  hole: number;
-  block: RopeUntangleEndBlock;
-};
-
-/** 操作で起きたこと。 */
-export type RopeUntanglePlayNotice =
-  | ({ type: "blocked" } & RopeUntangleBlockNotice)
-  | {
-      type: "moved";
-      id: number;
-      /** 端を運んで差したか。穴を押して動かしたときは `false`。 */
-      carried: boolean;
-      untangled: boolean;
-    }
-  /** 運んだ端を、ふさがった穴へ差そうとした。 */
-  | { type: "refused"; id: number };
 
 export type RopeUntangleResult = RopeUntangleSessionResult & {
   workload: RopeUntangleWorkload;
@@ -110,13 +90,9 @@ export type RopeUntanglePlay = GamePlay<
     releaseSelection: () => void;
   };
 
-type RopeUntanglePlayState = {
-  session: RopeUntangleSession;
+type RopeUntanglePlayState = RopeUntangleBoardPlayState & {
   problemIdentity: RopeUntangleProblemIdentity;
   workload: RopeUntangleWorkload;
-  progress: GameProgress;
-  selectedHole: number | null;
-  notice: RopeUntanglePlayNotice | null;
 };
 
 function createPlayState(
@@ -145,112 +121,6 @@ const ropeUntanglePlayDefinition = defineGamePlay({
   createResult: (sessionResult, { workload }) =>
     createRopeUntangleResult(sessionResult, workload),
 });
-
-function applySession(
-  current: RopeUntanglePlayState,
-  session: RopeUntangleSession,
-): RopeUntanglePlayState {
-  return session === current.session
-    ? current
-    : {
-        ...applyPlaySession(current, session),
-        selectedHole: null,
-        notice: null,
-      };
-}
-
-/** 動かせない先なら、受け取った状態をそのまま返す。 */
-function movePlayEnd(
-  current: RopeUntanglePlayState,
-  fromHole: number,
-  toHole: number,
-  movedAt: number,
-  movedNotice: { id: number; carried: boolean },
-): RopeUntanglePlayState {
-  const before = current.session.puzzleState;
-  const session = moveRopeUntangleSessionEnd(
-    current.session,
-    fromHole,
-    toHole,
-    movedAt,
-  );
-  return session === current.session
-    ? current
-    : {
-        ...applySession(current, session),
-        notice: {
-          type: "moved",
-          ...movedNotice,
-          untangled:
-            listNewlyUntangledRopeIds(before, session.puzzleState).length > 0,
-        },
-      };
-}
-
-function pressPlayHole(
-  current: RopeUntanglePlayState,
-  hole: number,
-  pressedAt: number,
-  noticeId: number,
-): RopeUntanglePlayState {
-  const { session, selectedHole } = current;
-  if (session.status !== "playing") {
-    return current;
-  }
-  const press = interpretHolePress(
-    session.problem.board,
-    session.puzzleState,
-    selectedHole,
-    hole,
-  );
-  switch (press.type) {
-    case "ignored":
-      return current;
-    case "selected":
-      return { ...current, selectedHole: hole, notice: null };
-    case "deselected":
-      return { ...current, selectedHole: null, notice: null };
-    case "blocked":
-      return {
-        ...current,
-        selectedHole: null,
-        notice: { type: "blocked", id: noticeId, hole, block: press.block },
-      };
-    case "move-requested":
-      return movePlayEnd(current, press.fromHole, hole, pressedAt, {
-        id: noticeId,
-        carried: false,
-      });
-  }
-}
-
-function releasePlaySelection(
-  current: RopeUntanglePlayState,
-): RopeUntanglePlayState {
-  return current.selectedHole === null
-    ? current
-    : { ...current, selectedHole: null };
-}
-
-function dropPlayEnd(
-  current: RopeUntanglePlayState,
-  fromHole: number,
-  toHole: number | null,
-  droppedAt: number,
-  noticeId: number,
-): RopeUntanglePlayState {
-  const deselected = releasePlaySelection(current);
-  if (toHole === null || toHole === fromHole) {
-    return deselected;
-  }
-  const moved = movePlayEnd(deselected, fromHole, toHole, droppedAt, {
-    id: noticeId,
-    carried: true,
-  });
-  return moved === deselected
-    ? { ...deselected, notice: { type: "refused", id: noticeId } }
-    : moved;
-}
 
 export function useRopeUntanglePlay(
   difficulty: RopeUntangleDifficulty,
@@ -317,4 +187,4 @@ export function useRopeUntanglePlay(
   };
 }
 
-export const _private = { createPlayState, pressPlayHole, dropPlayEnd };
+export const _private = { createPlayState };

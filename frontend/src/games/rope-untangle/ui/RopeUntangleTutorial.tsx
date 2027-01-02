@@ -16,7 +16,7 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { getFittedBoardStyle } from "@/games/fitted-board-style";
-import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import type { RopeUntangleRopes } from "@/games/rope-untangle/puzzle/board";
 import {
   ROPE_UNTANGLE_BOARD_HEIGHT,

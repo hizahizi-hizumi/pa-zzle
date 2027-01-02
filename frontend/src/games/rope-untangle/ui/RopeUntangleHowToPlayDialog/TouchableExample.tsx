@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import type { RopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 import { interpretHolePress } from "@/games/rope-untangle/puzzle/hole-press";
 import { isRopeUntangleCleared } from "@/games/rope-untangle/puzzle/rules";

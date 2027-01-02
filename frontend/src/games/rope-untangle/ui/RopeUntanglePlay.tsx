@@ -7,10 +7,8 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { RopeUntangleDifficulty } from "@/games/rope-untangle/difficulty";
-import type {
-  RopeUntanglePlayNotice,
-  RopeUntangleResult,
-} from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/board-play-state";
+import type { RopeUntangleResult } from "@/games/rope-untangle/play/use-rope-untangle-play";
 import type {
   RopeUntangleBoard as RopeUntangleBoardShape,
   RopeUntangleRopes,
