@@ -1,5 +1,5 @@
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 
 /** 次に打つ石として見せる側。どちらも打てなくなると、残った白を囲むのと同時に消す。 */

@@ -1,9 +1,9 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
 import type { GameProgress } from "@/games/play";
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import { useTsumeReversiSoundEffects } from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
 import { playSound } from "@/lib/audio/sound-effects";
 

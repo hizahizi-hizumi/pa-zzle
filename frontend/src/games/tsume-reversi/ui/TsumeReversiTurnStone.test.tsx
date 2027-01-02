@@ -1,8 +1,7 @@
 import { cleanup, render } from "@testing-library/react";
-
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 
 function createPlacement(

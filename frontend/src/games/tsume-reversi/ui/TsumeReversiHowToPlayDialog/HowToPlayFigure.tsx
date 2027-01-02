@@ -4,12 +4,12 @@ import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoa
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import {
   TSUME_REVERSI_BOARD_SIZE,
   type TsumeReversiBoard as TsumeReversiBoardStones,
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import { REJECTION_MS } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";

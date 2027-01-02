@@ -1,9 +1,9 @@
 import type { TsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import {
   createTsumeReversiSession,
   placeTsumeReversiSessionStone,
   playTsumeReversiSessionWhiteMove,
-  type TsumeReversiPlacement,
   type TsumeReversiSession,
   undoTsumeReversiSession,
 } from "@/games/tsume-reversi/session/session";
@@ -12,12 +12,7 @@ import {
 export type TsumeReversiUntimedPlay = {
   session: TsumeReversiSession;
   /** 今の盤へ進めた操作。待ったで戻した後は null。 */
-  operation:
-    | ({ id: number } & (
-        | { type: "placed"; placement: TsumeReversiPlacement }
-        | { type: "rejected"; cellIndex: number }
-      ))
-    | null;
+  operation: TsumeReversiOperation | null;
   /** 待ったで戻した後の操作に、戻す前と同じ番号を付けないための数。 */
   operationCount: number;
 };

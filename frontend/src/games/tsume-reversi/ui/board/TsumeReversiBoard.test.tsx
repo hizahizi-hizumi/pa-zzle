@@ -5,11 +5,10 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 

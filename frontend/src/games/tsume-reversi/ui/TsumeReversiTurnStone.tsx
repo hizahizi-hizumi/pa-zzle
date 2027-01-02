@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import {
   animateStoneFlip,
   animateStoneShake,

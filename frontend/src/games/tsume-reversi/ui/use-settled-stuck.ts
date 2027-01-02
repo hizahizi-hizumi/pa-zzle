@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 

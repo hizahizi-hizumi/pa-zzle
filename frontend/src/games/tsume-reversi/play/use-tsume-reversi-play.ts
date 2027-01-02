@@ -25,6 +25,7 @@ import {
   type TsumeReversiPlayScore,
   type TsumeReversiScoredWorkload,
 } from "@/games/tsume-reversi/score";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import {
   canRestartTsumeReversiSession,
   canUndoTsumeReversiSession,
@@ -36,7 +37,6 @@ import {
   placeTsumeReversiSessionStone,
   playTsumeReversiSessionWhiteMove,
   restartTsumeReversiSession,
-  type TsumeReversiPlacement,
   type TsumeReversiSession,
   type TsumeReversiSessionPhase,
   type TsumeReversiSessionResult,
@@ -51,12 +51,6 @@ import {
 
 /** 黒の石が置かれて色が変わったのを見届けてから、白が打つまで。 */
 export const TSUME_REVERSI_WHITE_MOVE_DELAY_MS = 800;
-
-export type TsumeReversiOperation = { id: number } & (
-  | { type: "placed"; placement: TsumeReversiPlacement }
-  /** 石を置けない空きマスを押した。 */
-  | { type: "rejected"; cellIndex: number }
-);
 
 export type TsumeReversiResult = TsumeReversiSessionResult & {
   workload: TsumeReversiScoredWorkload;

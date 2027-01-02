@@ -1,7 +1,6 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
-
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";

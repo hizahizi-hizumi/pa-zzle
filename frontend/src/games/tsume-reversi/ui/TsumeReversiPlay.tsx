@@ -6,14 +6,12 @@ import type {
   UndoableGamePlayScreenProps,
 } from "@/games/play";
 import type { TsumeReversiDifficulty } from "@/games/tsume-reversi/difficulty";
-import type {
-  TsumeReversiOperation,
-  TsumeReversiResult,
-} from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import type { TsumeReversiResult } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type {
   TsumeReversiBoard as TsumeReversiBoardStones,
   TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 import { TsumeReversiClearAnimation } from "@/games/tsume-reversi/ui/board/clear/TsumeReversiClearAnimation";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";

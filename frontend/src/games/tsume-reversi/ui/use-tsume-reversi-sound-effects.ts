@@ -14,8 +14,8 @@ import placed1SoundUrl from "@/games/tsume-reversi/assets/sounds/placed-1.flac";
 import placed2SoundUrl from "@/games/tsume-reversi/assets/sounds/placed-2.flac";
 import rejectedSoundUrl from "@/games/tsume-reversi/assets/sounds/rejected.flac";
 import whitesRemainedSoundUrl from "@/games/tsume-reversi/assets/sounds/whites-remained.flac";
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiPlacement } from "@/games/tsume-reversi/session/session";
 import {
   CLEAR_TURN_MS,

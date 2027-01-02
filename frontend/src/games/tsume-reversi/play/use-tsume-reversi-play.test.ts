@@ -4,10 +4,10 @@ import { savePlayState } from "@/games/play-state-persistence";
 import {
   _private,
   TSUME_REVERSI_WHITE_MOVE_DELAY_MS,
-  type TsumeReversiOperation,
   useTsumeReversiPlay,
 } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import { toTsumeReversiPooledProblem } from "@/games/tsume-reversi/problem/problem-pool";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import {
   createTsumeReversiSession,
   placeTsumeReversiSessionStone,

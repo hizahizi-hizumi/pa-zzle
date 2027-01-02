@@ -10,7 +10,6 @@ import {
 import { playPartStyles } from "@/components/play-part-styles";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import { TSUME_REVERSI_DISPLAY_NAME } from "@/games/tsume-reversi/display-name";
-import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import {
   getTsumeReversiStone,
   TSUME_REVERSI_BOARD_SIZE,
@@ -19,6 +18,7 @@ import {
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
 import { listTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import {
   findNextTsumeReversiCell,
   tsumeReversiArrowKeys,

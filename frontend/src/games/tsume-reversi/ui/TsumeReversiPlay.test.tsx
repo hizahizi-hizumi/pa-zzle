@@ -9,13 +9,11 @@ import {
 import { MemoryRouter } from "react-router";
 
 import type { GameProgress } from "@/games/play";
-import {
-  createTsumeReversiResult,
-  type TsumeReversiOperation,
-} from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import { createTsumeReversiResult } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/session/operation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiPlay } from "@/games/tsume-reversi/ui/TsumeReversiPlay";
