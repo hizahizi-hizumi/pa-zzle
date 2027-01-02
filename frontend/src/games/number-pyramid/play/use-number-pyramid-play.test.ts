@@ -23,6 +23,12 @@ const pooledProblem: NumberPyramidPooledProblem = {
     conditions: { baseSize: 4, clueCount: 7 },
   },
   emptyCellCount: 3,
+  workload: {
+    readingCount: 0,
+    sumCount: 1,
+    enteredCellCount: 1,
+    keyPressCount: 2,
+  },
 };
 const lastBaseCell = 3;
 const upperCell = 8;

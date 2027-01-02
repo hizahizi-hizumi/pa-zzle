@@ -9,7 +9,9 @@ import {
   type NumberPyramidIdentifiedProblem,
   type NumberPyramidProblem,
   type NumberPyramidProblemIdentity,
+  type NumberPyramidSolveWorkload,
 } from "@/games/number-pyramid/problem/problem";
+import problemPoolJson from "@/games/number-pyramid/problem/problem-pool.json";
 import {
   countNumberPyramidCells,
   isNumberPyramidCellIndex,
@@ -23,23 +25,33 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex } from "@/games/problem-pool-index";
 
-/** `encodedProblem` は、下の段の答えの数字と、最初から見せるマスの番号を `:` でつないだもの（例: `6513:0,7,9`）。 */
-export type NumberPyramidProblemPoolEntry = readonly [encodedProblem: string];
+/**
+ * 問題集の1問。作業の量は、生成時の分析結果（`NumberPyramidSolveWorkload`）。
+ * `encodedProblem` は、下の段の答えの数字と、最初から見せるマスの番号を `:` でつないだもの（例: `6513:0,7,9`）。
+ */
+export type NumberPyramidProblemPoolEntry = readonly [
+  encodedProblem: string,
+  readingCount: number,
+  sumCount: number,
+  enteredCellCount: number,
+  keyPressCount: number,
+];
 
 export type NumberPyramidPooledProblem = NumberPyramidIdentifiedProblem & {
   emptyCellCount: number;
+  workload: NumberPyramidSolveWorkload;
 };
 
-const levels: Record<
-  NumberPyramidDifficulty,
-  readonly NumberPyramidProblemPoolEntry[]
-> = {
-  "1": [["6513:0,7,9"]],
-  "2": [["16798:2,4,5,13"]],
-  "3": [["85176:0,7,8,11,14"]],
-  "4": [["795832:5,14,15,20"]],
-  "5": [["463258:10,13,18,19,20"]],
+export type NumberPyramidProblemPool = {
+  generatorVersion: typeof NUMBER_PYRAMID_GENERATOR_VERSION;
+  difficultyModelVersion: string;
+  levels: Record<
+    NumberPyramidDifficulty,
+    readonly NumberPyramidProblemPoolEntry[]
+  >;
 };
+
+const { levels } = problemPoolJson as unknown as NumberPyramidProblemPool;
 
 type DecodedNumberPyramidProblem = {
   baseSize: NumberPyramidBaseSize;
@@ -93,7 +105,14 @@ export function toNumberPyramidPoolIdentity([
 export function toNumberPyramidPooledProblem(
   entry: NumberPyramidProblemPoolEntry,
 ): NumberPyramidPooledProblem {
-  const decoded = decodeNumberPyramidProblem(entry[0]);
+  const [
+    encodedProblem,
+    readingCount,
+    sumCount,
+    enteredCellCount,
+    keyPressCount,
+  ] = entry;
+  const decoded = decodeNumberPyramidProblem(encodedProblem);
   const { baseSize, cells } = solveFromBase(decoded);
   const problem: NumberPyramidProblem = {
     clues: {
@@ -108,6 +127,7 @@ export function toNumberPyramidPooledProblem(
     problem,
     identity: toNumberPyramidPoolIdentity(entry),
     emptyCellCount: countNumberPyramidEmptyCells(problem),
+    workload: { readingCount, sumCount, enteredCellCount, keyPressCount },
   };
 }
 
