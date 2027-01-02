@@ -40,7 +40,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
         {
           limitsByPatience: [numberPyramidReadingLimits],
           widestScope: "two-numbers",
-          looksAtTwoNumbers: false,
+          listsTwoNumbers: false,
           worksOnRows: false,
         },
       );
@@ -67,7 +67,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
       const solves = solvesNumberPyramidWithFewerReadings(clues, 3, {
         limitsByPatience: [numberPyramidReadingLimits],
         widestScope: "two-numbers",
-        looksAtTwoNumbers: listsTwoNumbers,
+        listsTwoNumbers,
         worksOnRows: false,
       });
 
@@ -95,7 +95,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
       const solves = solvesNumberPyramidWithFewerReadings(clues, 3, {
         limitsByPatience: [numberPyramidReadingLimits],
         widestScope: "two-numbers",
-        looksAtTwoNumbers: false,
+        listsTwoNumbers: false,
         worksOnRows,
       });
 
@@ -125,7 +125,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
         {
           limitsByPatience: [numberPyramidReadingLimits],
           widestScope: "three-rows",
-          looksAtTwoNumbers: false,
+          listsTwoNumbers: false,
           worksOnRows: true,
         },
       );

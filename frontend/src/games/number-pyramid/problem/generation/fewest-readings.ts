@@ -28,8 +28,8 @@ export type FewestReadingOptions = {
   limitsByPatience: readonly NumberPyramidReadingLimits[];
   /** 使ってよい、いちばん広い範囲。1つの数を何段下まで直して並べるかも、これで決まる。 */
   widestScope: NumberPyramidReadingScope;
-  /** 1回の読みで、1つの数だけでなく、2つの数を見て、組を書き出すか消すか。 */
-  looksAtTwoNumbers: boolean;
+  /** 1つの数に合う組だけでなく、2つの数の両方に合う組も、1回の読みで書き出すか。書いてある行に当てるのは、いつも1つの数ずつ。 */
+  listsTwoNumbers: boolean;
   /**
    * 書き出した行に残る数だけを次の読みの候補にし、行ごとの引き算で消す読みも使うか。
    * 使わなければ、足し算だけで確かめられる行を消す。
@@ -204,19 +204,15 @@ function settle(
 
 type EquationGroup = { row: number; equations: readonly OpenEquation[] };
 
-/** 1つの数の式と、`looksAtTwoNumbers` なら、同じ段まで直して重なるマスがある2つの数の式の組。 */
+/** 1つの数の式と、`listsTwoNumbers` なら、同じ段まで直して重なるマスがある2つの数の式の組。 */
 function listEquationGroups(
   state: ReadingState,
-  { widestScope, looksAtTwoNumbers }: FewestReadingOptions,
-  openCellLimit: number,
+  { widestScope, listsTwoNumbers }: FewestReadingOptions,
 ): EquationGroup[] {
   const openDepth = getNumberPyramidOpenDepth(widestScope);
   return Array.from({ length: state.geometry.baseSize - 1 }, (_, row) => {
-    const equations = listOpenEquations(state, row, {
-      openCellLimit,
-      openDepth,
-    });
-    const combined = looksAtTwoNumbers ? equations : [];
+    const equations = listOpenEquations(state, row, { openDepth });
+    const combined = listsTwoNumbers ? equations : [];
     const pairs = combined.flatMap((first, index) =>
       combined.slice(index + 1).flatMap((second) => {
         const cellIndices = new Set(
@@ -224,7 +220,7 @@ function listEquationGroups(
         );
         const isShared =
           cellIndices.size < first.cells.length + second.cells.length;
-        return isShared && cellIndices.size <= openCellLimit
+        return isShared && cellIndices.size <= OPEN_CELL_LIMIT
           ? [[first, second]]
           : [];
       }),
@@ -313,7 +309,7 @@ function advanceByListing(
   const listingLimit = Math.max(
     ...options.limitsByPatience.map(({ listingCount }) => listingCount),
   );
-  const groups = listEquationGroups(state, options, OPEN_CELL_LIMIT);
+  const groups = listEquationGroups(state, options);
   return groups.flatMap((group) => {
     const rows = listRows(state, group, listingLimit);
     return rows === null || state.notes.some(({ key }) => key === rows.key)
@@ -357,18 +353,15 @@ function extendBoard(
     : null;
 }
 
-/** 書き出してある組の行ごとに、見た数から残りの1マスを引き算で出し、合わない行を消す。 */
-function crossWithEquations(
+/** 書き出してある組の行ごとに、1つの数から残りの1マスを引き算で出し、合わない行を消す。 */
+function crossWithEquation(
   state: NotedState,
   rows: ListedRows,
-  { equations }: EquationGroup,
+  equation: OpenEquation,
 ): ListedRows | null {
   const boards = rows.arrangements.flatMap((arrangement) => {
-    let board = fillArrangement(state, rows.cellIndices, arrangement);
-    // 1つ目の数で埋まったマスは、2つ目の数を見るときにも使う。
-    for (const equation of [...equations, ...equations]) {
-      board = board && extendBoard(state, board, equation);
-    }
+    const filled = fillArrangement(state, rows.cellIndices, arrangement);
+    const board = filled && extendBoard(state, filled, equation);
     return board === null ? [] : [board];
   });
   const cellIndices = state.cells.flatMap((value, cellIndex) =>
@@ -383,7 +376,7 @@ function crossWithEquations(
     cellIndices.length === rows.cellIndices.length
     ? null
     : {
-        key: JSON.stringify([rows.key, equations]),
+        key: JSON.stringify([rows.key, equation]),
         cellIndices,
         arrangements,
       };
@@ -391,12 +384,19 @@ function crossWithEquations(
 
 function advanceByCrossing(
   state: NotedState,
-  options: FewestReadingOptions,
+  { widestScope }: FewestReadingOptions,
 ): NotedState[] {
-  const groups = listEquationGroups(state, options, Number.POSITIVE_INFINITY);
+  const equations = Array.from(
+    { length: state.geometry.baseSize - 1 },
+    (_, row) =>
+      listOpenEquations(state, row, {
+        openCellLimit: Number.POSITIVE_INFINITY,
+        openDepth: getNumberPyramidOpenDepth(widestScope),
+      }),
+  ).flat();
   return state.notes.flatMap((rows, index) =>
-    groups.flatMap((group) => {
-      const crossed = crossWithEquations(state, rows, group);
+    equations.flatMap((equation) => {
+      const crossed = crossWithEquation(state, rows, equation);
       return crossed === null
         ? []
         : [{ ...state, notes: state.notes.with(index, crossed) }];

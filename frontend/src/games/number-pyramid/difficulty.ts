@@ -25,7 +25,7 @@ import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 export type NumberPyramidDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v4";
+export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v5";
 
 type LevelStandard = {
   baseSize: NumericRange<NumberPyramidBaseSize>;
@@ -85,7 +85,7 @@ export const numberPyramidLevelStandards = {
     sumCount: limitSumsByReading,
   },
   "4": {
-    baseSize: { minimum: 5, maximum: 6 },
+    baseSize: { minimum: 6, maximum: 6 },
     scopes: ["four-rows", "all-rows"],
     readingCount: atLeast(3),
     insufficientScope: "three-rows",
@@ -96,6 +96,7 @@ export const numberPyramidLevelStandards = {
     baseSize: { minimum: 5, maximum: 6 },
     scopes: ["two-numbers"],
     readingCount: atLeast(3),
+    insufficientScope: "all-rows",
     maximumRoundCount: unbounded,
     sumCount: limitSumsByReading,
   },
@@ -247,7 +248,7 @@ export function needsNumberPyramidLevelReadings(
   return !solvesNumberPyramidWithFewerReadings(clues, readingCount.minimum, {
     limitsByPatience,
     widestScope: "two-numbers",
-    looksAtTwoNumbers: scopes.includes("two-numbers"),
+    listsTwoNumbers: scopes.includes("two-numbers"),
     worksOnRows,
   });
 }
@@ -264,7 +265,7 @@ function needsLevelScope(
     !solvesNumberPyramidWithFewerReadings(clues, readingCount.minimum + 1, {
       limitsByPatience,
       widestScope: insufficientScope,
-      looksAtTwoNumbers: false,
+      listsTwoNumbers: false,
       worksOnRows: true,
     })
   );
