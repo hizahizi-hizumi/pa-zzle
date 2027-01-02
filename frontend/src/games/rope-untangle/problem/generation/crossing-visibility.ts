@@ -1,6 +1,5 @@
 import {
   createRopeCurve,
-  getDirection,
   getDistance,
   getHolePoints,
   getRopeCurvePoint,
@@ -10,28 +9,23 @@ import {
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import type { RopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 
-/** 上のロープの縁が、続けてこの長さだけ見えれば、どちらが上かを見分けられるとみなす。 */
-const DISTINCT_EDGE_LENGTH = 4;
-/** さらに上に重なるロープは、太さの半分と、下のロープを切る隙間の分を隠す。 */
+/** 下のロープが、上のロープの両わきで、少なくともこの長さだけ続けて見えれば、上下を見分けられるとみなす。短い切れ端は、どちらへ続くか読めない。 */
+const DISTINCT_STRAND_LENGTH = ROPE_UNTANGLE_ROPE_WIDTH;
+/** 上に重なるロープは、太さの半分と、下のロープを切る隙間の分を隠す。 */
 const HIDDEN_BY_ROPE_DISTANCE =
   ROPE_UNTANGLE_ROPE_WIDTH / 2 + ROPE_UNTANGLE_ROPE_GAP;
 const HIDDEN_BY_END_DISTANCE = 10;
-/** 浅い角度で交わると、重なりの範囲と縁のずれが際限なく長くなるので、そこで切る。 */
-const LONGEST_REACH = 40;
 
 const CURVE_SEGMENT_COUNT = 80;
-const EDGE_STEP_COUNT = 12;
+/** 見える長さを測るときに、下のロープを分ける数。 */
+const STRAND_STEP_COUNT = 240;
 
 type RopeLine = {
   ends: readonly [RopeUntanglePoint, RopeUntanglePoint];
   /** 曲線を細かく分けた折れ線。 */
   points: readonly RopeUntanglePoint[];
-};
-
-type Crossing = {
-  point: RopeUntanglePoint;
-  lowerDirection: RopeUntanglePoint;
-  upperDirection: RopeUntanglePoint;
+  /** 見える長さを測る点。 */
+  strandPoints: readonly RopeUntanglePoint[];
 };
 
 function createRopeLine(
@@ -41,11 +35,15 @@ function createRopeLine(
   const from = holePoints[Math.min(...holes)]!;
   const to = holePoints[Math.max(...holes)]!;
   const curve = createRopeCurve(from, to);
+  function divide(count: number): RopeUntanglePoint[] {
+    return Array.from({ length: count + 1 }, (_, step) =>
+      getRopeCurvePoint(curve, step / count),
+    );
+  }
   return {
     ends: [from, to],
-    points: Array.from({ length: CURVE_SEGMENT_COUNT + 1 }, (_, step) =>
-      getRopeCurvePoint(curve, step / CURVE_SEGMENT_COUNT),
-    ),
+    points: divide(CURVE_SEGMENT_COUNT),
+    strandPoints: divide(STRAND_STEP_COUNT),
   };
 }
 
@@ -58,7 +56,10 @@ function getSide(
   return (to.x - from.x) * (at.y - from.y) - (to.y - from.y) * (at.x - from.x);
 }
 
-function findCrossing(lower: RopeLine, upper: RopeLine): Crossing | null {
+function findCrossing(
+  lower: RopeLine,
+  upper: RopeLine,
+): RopeUntanglePoint | null {
   for (let step = 0; step < CURVE_SEGMENT_COUNT; step += 1) {
     const from = lower.points[step]!;
     const to = lower.points[step + 1]!;
@@ -75,12 +76,8 @@ function findCrossing(lower: RopeLine, upper: RopeLine): Crossing | null {
       }
       const share = fromSide / (fromSide - toSide);
       return {
-        point: {
-          x: from.x + (to.x - from.x) * share,
-          y: from.y + (to.y - from.y) * share,
-        },
-        lowerDirection: getDirection(from, to),
-        upperDirection: getDirection(otherFrom, otherTo),
+        x: from.x + (to.x - from.x) * share,
+        y: from.y + (to.y - from.y) * share,
       };
     }
   }
@@ -92,69 +89,71 @@ function isNearLine(
   { points }: RopeLine,
   distance: number,
 ): boolean {
-  return points.slice(1).some((to, index) => {
-    const from = points[index]!;
-    const along = { x: to.x - from.x, y: to.y - from.y };
+  for (let step = 0; step < CURVE_SEGMENT_COUNT; step += 1) {
+    const from = points[step]!;
+    const to = points[step + 1]!;
+    const alongX = to.x - from.x;
+    const alongY = to.y - from.y;
     const share = Math.min(
       1,
       Math.max(
         0,
-        ((point.x - from.x) * along.x + (point.y - from.y) * along.y) /
-          (along.x ** 2 + along.y ** 2),
+        ((point.x - from.x) * alongX + (point.y - from.y) * alongY) /
+          (alongX ** 2 + alongY ** 2),
       ),
     );
-    return (
-      getDistance(point, {
-        x: from.x + along.x * share,
-        y: from.y + along.y * share,
-      }) <= distance
-    );
-  });
-}
-
-/** 上のロープの2本の縁のうち、下のロープの上を通る所が、`covering` に隠れずに続けて見える長さ。長いほうの縁で測る。 */
-function measureVisibleEdge(
-  { point, lowerDirection, upperDirection }: Crossing,
-  covering: readonly RopeLine[],
-): number {
-  const sine = Math.abs(
-    lowerDirection.x * upperDirection.y - lowerDirection.y * upperDirection.x,
-  );
-  const halfWidth = ROPE_UNTANGLE_ROPE_WIDTH / 2;
-  const halfLength = Math.min(halfWidth / sine, LONGEST_REACH);
-  const normal = { x: -upperDirection.y, y: upperDirection.x };
-  // 斜めに交わると、下のロープの上を通る所は、左右の縁で前後にずれる。
-  const slide = Math.max(
-    -LONGEST_REACH,
-    Math.min(
-      LONGEST_REACH,
-      (halfWidth *
-        (lowerDirection.x * upperDirection.x +
-          lowerDirection.y * upperDirection.y)) /
-        (lowerDirection.x * normal.x + lowerDirection.y * normal.y),
-    ),
-  );
-  const stepLength = (2 * halfLength) / EDGE_STEP_COUNT;
-  let longest = 0;
-  for (const side of [1, -1]) {
-    let visibleStepCount = 0;
-    for (let step = 0; step <= EDGE_STEP_COUNT; step += 1) {
-      const along = -halfLength + stepLength * step + side * slide;
-      const edgePoint = {
-        x: point.x + normal.x * side * halfWidth + upperDirection.x * along,
-        y: point.y + normal.y * side * halfWidth + upperDirection.y * along,
-      };
-      const isHidden = covering.some(
-        (line) =>
-          line.ends.some(
-            (end) => getDistance(edgePoint, end) <= HIDDEN_BY_END_DISTANCE,
-          ) || isNearLine(edgePoint, line, HIDDEN_BY_ROPE_DISTANCE),
-      );
-      visibleStepCount = isHidden ? 0 : visibleStepCount + 1;
-      longest = Math.max(longest, (visibleStepCount - 1) * stepLength);
+    const awayX = point.x - from.x - alongX * share;
+    const awayY = point.y - from.y - alongY * share;
+    if (awayX ** 2 + awayY ** 2 <= distance ** 2) {
+      return true;
     }
   }
-  return longest;
+  return false;
+}
+
+/**
+ * 下のロープを、上のロープとの重なりから両側へたどり、次に隠れるまで続けて見える長さ。短いほうの側で測る。
+ * 端まで隠れない側は、限りなく長く見えるとする。`covering` は、下のロープより上にあるロープの全部。
+ */
+function measureVisibleStrand(
+  lower: RopeLine,
+  upper: RopeLine,
+  crossing: RopeUntanglePoint,
+  covering: readonly RopeLine[],
+): number {
+  const { strandPoints } = lower;
+  const distances = strandPoints.map((point) => getDistance(point, crossing));
+  const middle = distances.indexOf(Math.min(...distances));
+  function isOnStrand(step: number): boolean {
+    return step > 0 && step < STRAND_STEP_COUNT;
+  }
+  return Math.min(
+    ...[1, -1].map((side) => {
+      let step = middle;
+      while (
+        isOnStrand(step) &&
+        isNearLine(strandPoints[step]!, upper, HIDDEN_BY_ROPE_DISTANCE)
+      ) {
+        step += side;
+      }
+      let length = 0;
+      while (isOnStrand(step)) {
+        const point = strandPoints[step]!;
+        const isHidden = covering.some(
+          (line) =>
+            line.ends.some(
+              (end) => getDistance(point, end) <= HIDDEN_BY_END_DISTANCE,
+            ) || isNearLine(point, line, HIDDEN_BY_ROPE_DISTANCE),
+        );
+        if (isHidden) {
+          return length;
+        }
+        length += getDistance(point, strandPoints[step + side]!);
+        step += side;
+      }
+      return Number.POSITIVE_INFINITY;
+    }),
+  );
 }
 
 /** どの重なりも、どちらのロープが上かを見分けられるか。 */
@@ -164,14 +163,15 @@ export function hasDistinctCrossings({
 }: RopeUntangleArrangement): boolean {
   const holePoints = getHolePoints(holeCount);
   const lines = ropes.map(({ holes }) => createRopeLine(holePoints, holes));
-  return lines.every((lower, lowerIndex) =>
-    lines.slice(lowerIndex + 1).every((upper, offset) => {
+  return lines.every((lower, index) => {
+    const covering = lines.slice(index + 1);
+    return covering.every((upper) => {
       const crossing = findCrossing(lower, upper);
       return (
         crossing === null ||
-        measureVisibleEdge(crossing, lines.slice(lowerIndex + offset + 2)) >=
-          DISTINCT_EDGE_LENGTH
+        measureVisibleStrand(lower, upper, crossing, covering) >=
+          DISTINCT_STRAND_LENGTH
       );
-    }),
-  );
+    });
+  });
 }

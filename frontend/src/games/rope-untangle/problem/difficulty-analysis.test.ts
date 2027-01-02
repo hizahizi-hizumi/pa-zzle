@@ -32,6 +32,11 @@ describe("analyzeRopeUntangleDifficulty", () => {
             byCrossings: features.setAside[0],
             byCrossingsAndRopes: features.setAside[1],
           },
+          lookaheadByObstruction: features.lookaheadByObstruction,
+          twoMoveTrialSolvedShare:
+            features.twoMoveTrialSolvedShare === null
+              ? null
+              : expect.closeTo(features.twoMoveTrialSolvedShare, 9),
           solvedByFreeing: features.freeing[0],
           solvedByAnyFreeingOrder: features.freeing[1],
           minimumMoveCount: features.minimumMoveCount,
@@ -43,6 +48,7 @@ describe("analyzeRopeUntangleDifficulty", () => {
             byCrossings: effort.lookahead[0],
             byCrossingsAndRopes: effort.lookahead[1],
           },
+          lookaheadByObstruction: effort.lookaheadByObstruction,
           setAside: {
             byCrossings: effort.setAside[0],
             byCrossingsAndRopes: effort.setAside[1],

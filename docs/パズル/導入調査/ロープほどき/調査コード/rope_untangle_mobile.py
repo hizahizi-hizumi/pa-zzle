@@ -353,11 +353,8 @@ def random_ropes(rng, holes, empty):
     return [(ends[2 * k], ends[2 * k + 1]) for k in range((holes - empty) // 2)]
 
 
-def visible_edge(board, ropes, lower, upper, cross, width, plug, gap=0):
-    """上のロープの2本のふちのうち、下のロープの上を通る所が、ほかのロープと端に隠れずに続けて見える長さ（長い方）。
-
-    gap: 重なりで、下のロープを上のロープのふちの手前で切る長さ。その幅も隠れる。
-    """
+def visible_edge(board, ropes, lower, upper, cross, width, plug):
+    """上のロープの2本のふちのうち、下のロープの上を通る所が、ほかのロープと端に隠れずに続けて見える長さ（長い方）。"""
     point, t_low, t_up = cross
     sin = abs(t_low[0] * t_up[1] - t_low[1] * t_up[0]) or 1e-6
     half = min(width / 2 / sin, 40)
@@ -371,10 +368,45 @@ def visible_edge(board, ropes, lower, upper, cross, width, plug, gap=0):
         for s in range(count + 1):
             along = -half + 2 * half * s / count + side * max(-40, min(40, slide))
             p = (point[0] + normal[0] * side * width / 2 + t_up[0] * along, point[1] + normal[1] * side * width / 2 + t_up[1] * along)
-            hidden = any(math.dist(p, c) <= plug for c in plugs) or any(distance_to_path(p, q) <= width / 2 + gap for q in above)
+            hidden = any(math.dist(p, c) <= plug for c in plugs) or any(distance_to_path(p, q) <= width / 2 for q in above)
             run = 0 if hidden else run + 1
             best = max(best, (run - 1) * 2 * half / count if run else 0.0)
     return best
+
+
+STRAND_STEPS = 240
+
+
+def visible_strand(board, ropes, lower, upper, point, width, gap, plug):
+    """下のロープが、上のロープの両わきで、次に隠れるまで続けて見える長さ（短い方）。端まで見えていれば限りなく長いとする。
+
+    gap: 重なりで、下のロープを上のロープのふちの手前で切る長さ。plug: 上のロープの端の丸が隠す半径。
+    """
+    p, q = board.points[min(ropes[lower])], board.points[max(ropes[lower])]
+    pull = 1 - float(board.kind[1:]) / 100
+    c = ((p[0] + q[0]) / 2 * pull, (p[1] + q[1]) / 2 * pull)
+    line = []
+    for k in range(STRAND_STEPS + 1):
+        t = k / STRAND_STEPS
+        u, v, w = (1 - t) ** 2, 2 * t * (1 - t), t * t
+        line.append((u * p[0] + v * c[0] + w * q[0], u * p[1] + v * c[1] + w * q[1]))
+    paths = [board.path(*ropes[k]) for k in range(lower + 1, len(ropes))]
+    plugs = [board.points[h] for k in range(lower + 1, len(ropes)) for h in ropes[k]]
+    reach = width / 2 + gap
+    middle = min(range(STRAND_STEPS + 1), key=lambda k: math.dist(line[k], point))
+    shortest = math.inf
+    for side in (1, -1):
+        k = middle
+        while 0 < k < STRAND_STEPS and distance_to_path(line[k], board.path(*ropes[upper])) <= reach:
+            k += side
+        length = 0.0
+        while 0 < k < STRAND_STEPS:
+            if any(distance_to_path(line[k], path) <= reach for path in paths) or any(math.dist(line[k], h) <= plug for h in plugs):
+                shortest = min(shortest, length)
+                break
+            length += math.dist(line[k], line[k + side])
+            k += side
+    return shortest
 
 
 def cmd_legible(curve, empty, *widths):

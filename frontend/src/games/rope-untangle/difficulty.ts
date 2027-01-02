@@ -23,6 +23,10 @@ export type RopeUntangleLevelCombination = {
    */
   lookaheadMoveCount: NumericRange;
   setAsideMoveCount: NumericRange;
+  /** じゃまなロープの上が空いただけで良くなったと見る人にも、これだけの手数の先を読ませる。 */
+  lookaheadByObstruction: NumericRange;
+  /** 2手先までを試して進む人が、最短手数の2倍以内で解く確率の上限。これより低い問題だけを入れる。`null` なら問わない。 */
+  twoMoveTrialSolvedShareLimit: number | null;
   solvedByFreeing: boolean;
   pinnedEndCount: NumericRange;
   /** 強さの根拠にはせず、短すぎる問題と長すぎる問題を外すのに使う。 */
@@ -58,6 +62,8 @@ export const ropeUntangleLevelCombinations = {
   "1": {
     lookaheadMoveCount: exactly(1),
     setAsideMoveCount: exactly(0),
+    lookaheadByObstruction: atLeast(1),
+    twoMoveTrialSolvedShareLimit: null,
     solvedByFreeing: true,
     pinnedEndCount: exactly(0),
     minimumMoveCount: { minimum: 3, maximum: 4 },
@@ -66,6 +72,8 @@ export const ropeUntangleLevelCombinations = {
   "2": {
     lookaheadMoveCount: exactly(1),
     setAsideMoveCount: exactly(0),
+    lookaheadByObstruction: atLeast(1),
+    twoMoveTrialSolvedShareLimit: null,
     solvedByFreeing: false,
     pinnedEndCount: exactly(0),
     minimumMoveCount: { minimum: 4, maximum: 6 },
@@ -74,6 +82,8 @@ export const ropeUntangleLevelCombinations = {
   "3": {
     lookaheadMoveCount: exactly(2),
     setAsideMoveCount: exactly(1),
+    lookaheadByObstruction: atLeast(1),
+    twoMoveTrialSolvedShareLimit: null,
     solvedByFreeing: false,
     pinnedEndCount: exactly(0),
     minimumMoveCount: { minimum: 4, maximum: 7 },
@@ -82,6 +92,8 @@ export const ropeUntangleLevelCombinations = {
   "4": {
     lookaheadMoveCount: exactly(3),
     setAsideMoveCount: atLeast(2),
+    lookaheadByObstruction: atLeast(3),
+    twoMoveTrialSolvedShareLimit: 0.7,
     solvedByFreeing: false,
     pinnedEndCount: { minimum: 1, maximum: 2 },
     minimumMoveCount: { minimum: 5, maximum: 9 },
@@ -90,6 +102,8 @@ export const ropeUntangleLevelCombinations = {
   "5": {
     lookaheadMoveCount: { minimum: 4, maximum: 5 },
     setAsideMoveCount: atLeast(2),
+    lookaheadByObstruction: atLeast(4),
+    twoMoveTrialSolvedShareLimit: 0.7,
     solvedByFreeing: false,
     pinnedEndCount: { minimum: 1, maximum: 3 },
     minimumMoveCount: { minimum: 6, maximum: 12 },
@@ -104,6 +118,16 @@ const LIGHTEST_MINIMUM_MOVE_COUNT = 3;
 const HEAVIEST_MINIMUM_MOVE_COUNT = 12;
 const DEEPEST_LOOKAHEAD_MOVE_COUNT = 5;
 
+function resistsTwoMoveTrial(
+  { twoMoveTrialSolvedShare }: RopeUntangleDifficultyFeatures,
+  limit: number | null,
+): boolean {
+  return (
+    limit === null ||
+    (twoMoveTrialSolvedShare !== null && twoMoveTrialSolvedShare < limit)
+  );
+}
+
 function matchesCombination(
   features: RopeUntangleDifficultyFeatures,
   combination: RopeUntangleLevelCombination,
@@ -115,6 +139,11 @@ function matchesCombination(
         features.holeCount === holeCount &&
         features.emptyHoleCount === emptyHoleCount,
     ) &&
+    isInNumericRange(
+      features.lookaheadByObstruction,
+      combination.lookaheadByObstruction,
+    ) &&
+    resistsTwoMoveTrial(features, combination.twoMoveTrialSolvedShareLimit) &&
     isInNumericRange(features.pinnedEndCount, combination.pinnedEndCount) &&
     isInNumericRange(features.minimumMoveCount, combination.minimumMoveCount) &&
     Object.values(features.lookaheadMoveCounts).every((count) =>

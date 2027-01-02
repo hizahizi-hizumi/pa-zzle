@@ -5,6 +5,7 @@ import { type DifficultyLevel, difficultyLevels } from "@/games/difficulty";
 import {
   assessRopeUntangleDifficulty,
   listRopeUntangleGenerationConditions,
+  type RopeUntangleDifficultyAssessment,
 } from "@/games/rope-untangle/difficulty";
 import { analyzeRopeUntangleDifficulty } from "@/games/rope-untangle/problem/difficulty-analysis";
 import { hasDistinctCrossings } from "@/games/rope-untangle/problem/generation/crossing-visibility";
@@ -48,7 +49,7 @@ import {
 
 const defaultPerLevel = 500;
 /** 1つの作る条件で調べる候補の上限。要る見込み（最も多いレベル5の穴15）の2倍ほど。 */
-const candidateLimit = 40_000;
+const candidateLimit = 160_000;
 
 const usage = `Usage: bun run --cwd problem-pools generate rope-untangle [options]
 
@@ -106,7 +107,7 @@ function describeStream({ difficulty, conditions }: Stream): string {
 }
 
 /** 穴10は、条件に合う問題が少なく、ほかの大きさと同じ数を採れない。 */
-const scarceQuota = { holeCount: 10, perLevelShare: 14 / 500 } as const;
+const scarceQuota = { holeCount: 10, perLevelShare: 12 / 500 } as const;
 
 /** レベルの中の作る条件に、同じ数ずつ配る。割り切れない分は、始めの条件から1問ずつ足す。 */
 function shareQuotas(difficulty: DifficultyLevel, perLevel: number): number[] {
@@ -132,6 +133,19 @@ type Candidate = {
   encodedArrangement?: string;
 };
 
+function describeAssessment(
+  assessment: RopeUntangleDifficultyAssessment,
+): string {
+  switch (assessment.status) {
+    case "classified":
+      return `level-${assessment.difficulty}`;
+    case "out-of-range":
+      return assessment.reason;
+    default:
+      return assessment.status;
+  }
+}
+
 function evaluateCandidate(
   { difficulty, conditions, conditionIndex, conditionCount }: Stream,
   index: number,
@@ -144,28 +158,20 @@ function evaluateCandidate(
     ),
     conditions,
   );
-  const assessment = assessRopeUntangleDifficulty(
-    analyzeRopeUntangleDifficulty(problem),
-  );
   const arrangement = { board: problem.board, ropes: problem.initialRopes };
-  const isRightLevel =
-    assessment.status === "classified" && assessment.difficulty === difficulty;
-  const isDistinct = isRightLevel && hasDistinctCrossings(arrangement);
+  // 見分けやすさは、難易度の分析よりずっと速く確かめられる。
+  const outcome = hasDistinctCrossings(arrangement)
+    ? describeAssessment(
+        assessRopeUntangleDifficulty(analyzeRopeUntangleDifficulty(problem)),
+      )
+    : "indistinct";
   return {
     index,
     milliseconds: performance.now() - startedAt,
-    outcome:
-      assessment.status === "classified"
-        ? isRightLevel && !isDistinct
-          ? "indistinct"
-          : `level-${assessment.difficulty}`
-        : assessment.status === "out-of-range"
-          ? assessment.reason
-          : assessment.status,
-    ...(isRightLevel &&
-      isDistinct && {
-        encodedArrangement: formatRopeUntangleArrangement(arrangement),
-      }),
+    outcome,
+    ...(outcome === `level-${difficulty}` && {
+      encodedArrangement: formatRopeUntangleArrangement(arrangement),
+    }),
   };
 }
 
@@ -436,15 +442,24 @@ function listEntryFailures({ difficulty, entry }: PooledEntry): string[] {
     ],
     [
       "別の解き方で、先読みの手数かどける手の回数が違う",
-      (["byCrossings", "byCrossingsAndRopes"] as const).every(
-        (progress) =>
-          measured.lookaheadMoveCounts[progress] ===
-            features.lookaheadMoveCounts[progress] &&
-          Math.min(
-            measured.setAsideMoveCounts[progress],
-            ropeSearchCeilings.setAsideMoveCount,
-          ) === features.setAsideMoveCounts[progress],
-      ),
+      measured.lookaheadByObstruction === features.lookaheadByObstruction &&
+        (["byCrossings", "byCrossingsAndRopes"] as const).every(
+          (progress) =>
+            measured.lookaheadMoveCounts[progress] ===
+              features.lookaheadMoveCounts[progress] &&
+            Math.min(
+              measured.setAsideMoveCounts[progress],
+              ropeSearchCeilings.setAsideMoveCount,
+            ) === features.setAsideMoveCounts[progress],
+        ),
+    ],
+    [
+      "別の解き方で、2手先までを試す人が解く確率が違う",
+      features.twoMoveTrialSolvedShare === null ||
+        Math.abs(
+          measured.measureTwoMoveTrialSolvedShare() -
+            features.twoMoveTrialSolvedShare,
+        ) < 1e-9,
     ],
     [
       "書いてある読みの量が、測り直した値と違う",

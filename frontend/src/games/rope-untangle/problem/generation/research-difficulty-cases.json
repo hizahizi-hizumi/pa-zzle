@@ -1,5 +1,5 @@
 {
-  "about": "導入調査の調査コード rope_untangle_difficulty.py の移植の期待値（rope_untangle_difficulty.expected.json）。outcome は分類。lookahead・setAside の組は、盤の良さを重なりの数だけで見た値と、ほどけたロープの数も見た値。freeing の組は、外す手だけで解けるかと、どの順で外しても解けるか。effort は探索ごとに調べた盤の数。",
+  "about": "導入調査の調査コード rope_untangle_difficulty.py の移植の期待値（rope_untangle_difficulty.expected.json）。outcome は分類。評価できない候補は、レベルごとに始めの3つだけを載せる。lookahead・setAside の組は、盤の良さを重なりの数だけで見た値と、ほどけたロープの数も見た値。freeing の組は、外す手だけで解けるかと、どの順で外しても解けるか。effort は探索ごとに調べた盤の数。",
   "candidates": [
     {
       "level": "1",
@@ -15,6 +15,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -22,6 +24,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -34,6 +37,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -41,6 +46,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [27, 0],
+        "lookaheadByObstruction": 27,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -53,6 +59,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -60,6 +68,7 @@
         "solvable": 0,
         "freeing": 5,
         "lookahead": [39, 0],
+        "lookaheadByObstruction": 39,
         "setAside": [0, 0],
         "shortest": 4
       }
@@ -72,6 +81,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -79,6 +90,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [13, 0],
+        "lookaheadByObstruction": 13,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -91,6 +103,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -98,6 +112,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -110,6 +125,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -117,6 +134,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [27, 0],
+        "lookaheadByObstruction": 27,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -129,6 +147,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -136,6 +156,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [299, 299],
+        "lookaheadByObstruction": 299,
         "setAside": [31, 31],
         "shortest": 24
       }
@@ -148,6 +169,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -155,6 +178,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [13, 0],
+        "lookaheadByObstruction": 13,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -167,6 +191,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -174,6 +200,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [30, 0],
+        "lookaheadByObstruction": 47,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -186,6 +213,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -193,6 +222,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -205,6 +235,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -212,6 +244,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [68, 0],
+        "lookaheadByObstruction": 55,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -236,6 +269,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -243,6 +278,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [53, 0],
+        "lookaheadByObstruction": 53,
         "setAside": [0, 0],
         "shortest": 37
       }
@@ -261,6 +297,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -268,6 +306,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [45, 0],
+        "lookaheadByObstruction": 45,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -280,6 +319,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -287,6 +328,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [30, 0],
+        "lookaheadByObstruction": 30,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -299,6 +341,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -306,6 +350,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [52, 0],
+        "lookaheadByObstruction": 52,
         "setAside": [0, 0],
         "shortest": 37
       }
@@ -318,6 +363,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 4
       },
@@ -325,6 +372,7 @@
         "solvable": 0,
         "freeing": 10,
         "lookahead": [90, 0],
+        "lookaheadByObstruction": 90,
         "setAside": [0, 0],
         "shortest": 7
       }
@@ -337,6 +385,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -344,6 +394,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [22, 0],
+        "lookaheadByObstruction": 22,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -356,6 +407,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -363,6 +416,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -375,6 +429,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -382,6 +438,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [329, 329],
+        "lookaheadByObstruction": 324,
         "setAside": [66, 66],
         "shortest": 10
       }
@@ -394,6 +451,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, false],
         "minimumMoveCount": 4
       },
@@ -401,6 +460,7 @@
         "solvable": 0,
         "freeing": 13,
         "lookahead": [128, 0],
+        "lookaheadByObstruction": 94,
         "setAside": [0, 0],
         "shortest": 29
       }
@@ -419,6 +479,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -426,6 +488,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [13, 0],
+        "lookaheadByObstruction": 13,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -438,6 +501,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -445,6 +510,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -457,6 +523,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, false],
         "minimumMoveCount": 4
       },
@@ -464,6 +532,7 @@
         "solvable": 0,
         "freeing": 15,
         "lookahead": [94, 0],
+        "lookaheadByObstruction": 77,
         "setAside": [0, 0],
         "shortest": 12
       }
@@ -476,6 +545,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -483,6 +554,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [22, 0],
+        "lookaheadByObstruction": 22,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -495,6 +567,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -502,6 +576,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [52, 0],
+        "lookaheadByObstruction": 52,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -514,6 +589,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -521,6 +598,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [148, 148],
+        "lookaheadByObstruction": 148,
         "setAside": [10, 10],
         "shortest": 9
       }
@@ -533,6 +611,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -540,6 +620,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [27, 0],
+        "lookaheadByObstruction": 27,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -552,6 +633,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -559,6 +642,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [430, 430],
+        "lookaheadByObstruction": 73,
         "setAside": [8, 8],
         "shortest": 7
       }
@@ -571,6 +655,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -578,6 +664,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [49, 0],
+        "lookaheadByObstruction": 49,
         "setAside": [0, 0],
         "shortest": 7
       }
@@ -590,6 +677,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 4
       },
@@ -597,6 +686,7 @@
         "solvable": 0,
         "freeing": 4,
         "lookahead": [52, 0],
+        "lookaheadByObstruction": 52,
         "setAside": [0, 0],
         "shortest": 7
       }
@@ -609,6 +699,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -616,6 +708,7 @@
         "solvable": 0,
         "freeing": 10,
         "lookahead": [63, 0],
+        "lookaheadByObstruction": 63,
         "setAside": [0, 0],
         "shortest": 11
       }
@@ -628,6 +721,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 4
       },
@@ -635,6 +730,7 @@
         "solvable": 0,
         "freeing": 8,
         "lookahead": [44, 0],
+        "lookaheadByObstruction": 44,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -647,6 +743,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -654,6 +752,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [83, 83],
+        "lookaheadByObstruction": 36,
         "setAside": [9, 9],
         "shortest": 11
       }
@@ -666,6 +765,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, false],
         "minimumMoveCount": 3
       },
@@ -673,6 +774,7 @@
         "solvable": 0,
         "freeing": 4,
         "lookahead": [56, 0],
+        "lookaheadByObstruction": 56,
         "setAside": [0, 0],
         "shortest": 4
       }
@@ -685,6 +787,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -692,6 +796,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -704,6 +809,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -711,6 +818,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -723,6 +831,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -730,6 +840,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [341, 341],
+        "lookaheadByObstruction": 60,
         "setAside": [13, 18],
         "shortest": 5
       }
@@ -742,6 +853,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 2
       },
@@ -749,6 +862,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [118, 118],
+        "lookaheadByObstruction": 118,
         "setAside": [26, 26],
         "shortest": 5
       }
@@ -761,6 +875,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -768,6 +884,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [22, 0],
+        "lookaheadByObstruction": 22,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -780,6 +897,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -787,6 +906,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [21, 0],
+        "lookaheadByObstruction": 21,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -805,6 +925,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -812,6 +934,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -824,6 +947,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -831,6 +956,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [55, 0],
+        "lookaheadByObstruction": 59,
         "setAside": [0, 0],
         "shortest": 15
       }
@@ -843,6 +969,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -850,6 +978,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [52, 0],
+        "lookaheadByObstruction": 69,
         "setAside": [0, 0],
         "shortest": 24
       }
@@ -862,6 +991,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -869,6 +1000,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [28, 0],
+        "lookaheadByObstruction": 28,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -881,6 +1013,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -888,6 +1022,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [21, 0],
+        "lookaheadByObstruction": 21,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -900,6 +1035,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -907,6 +1044,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [9, 0],
+        "lookaheadByObstruction": 9,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -919,6 +1057,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 2
       },
@@ -926,6 +1066,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [88, 88],
+        "lookaheadByObstruction": 88,
         "setAside": [1, 1],
         "shortest": 4
       }
@@ -938,6 +1079,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -945,6 +1088,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [662, 662],
+        "lookaheadByObstruction": 662,
         "setAside": [90, 90],
         "shortest": 21
       }
@@ -957,6 +1101,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -964,6 +1110,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [27, 0],
+        "lookaheadByObstruction": 70,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -976,6 +1123,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -983,6 +1132,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [12, 0],
+        "lookaheadByObstruction": 12,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -995,6 +1145,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1002,6 +1154,7 @@
         "solvable": 0,
         "freeing": 5,
         "lookahead": [51, 0],
+        "lookaheadByObstruction": 72,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -1014,6 +1167,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1021,6 +1176,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [60, 0],
+        "lookaheadByObstruction": 60,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -1033,6 +1189,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -1040,6 +1198,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [159, 323],
+        "lookaheadByObstruction": 219,
         "setAside": [20, 29],
         "shortest": 127
       }
@@ -1052,6 +1211,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1059,6 +1220,7 @@
         "solvable": 0,
         "freeing": 4,
         "lookahead": [55, 0],
+        "lookaheadByObstruction": 55,
         "setAside": [0, 0],
         "shortest": 6
       }
@@ -1071,6 +1233,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1078,6 +1242,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [56, 0],
+        "lookaheadByObstruction": 56,
         "setAside": [0, 0],
         "shortest": 164
       }
@@ -1090,6 +1255,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1097,6 +1264,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [59, 0],
+        "lookaheadByObstruction": 59,
         "setAside": [0, 0],
         "shortest": 8
       }
@@ -1109,6 +1277,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, false],
         "minimumMoveCount": 4
       },
@@ -1116,6 +1286,7 @@
         "solvable": 0,
         "freeing": 6,
         "lookahead": [57, 0],
+        "lookaheadByObstruction": 48,
         "setAside": [0, 0],
         "shortest": 12
       }
@@ -1128,6 +1299,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 4
       },
@@ -1135,6 +1308,7 @@
         "solvable": 0,
         "freeing": 7,
         "lookahead": [42, 0],
+        "lookaheadByObstruction": 42,
         "setAside": [0, 0],
         "shortest": 17
       }
@@ -1153,6 +1327,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1160,6 +1336,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [265, 265],
+        "lookaheadByObstruction": 265,
         "setAside": [13, 13],
         "shortest": 85
       }
@@ -1172,6 +1349,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 2
       },
@@ -1179,6 +1358,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [92, 92],
+        "lookaheadByObstruction": 92,
         "setAside": [15, 16],
         "shortest": 5
       }
@@ -1191,6 +1371,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1198,6 +1380,7 @@
         "solvable": 0,
         "freeing": 6,
         "lookahead": [51, 0],
+        "lookaheadByObstruction": 51,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -1210,6 +1393,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -1217,6 +1402,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [216, 216],
+        "lookaheadByObstruction": 216,
         "setAside": [48, 53],
         "shortest": 18
       }
@@ -1229,6 +1415,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -1236,6 +1424,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [38, 0],
+        "lookaheadByObstruction": 38,
         "setAside": [0, 0],
         "shortest": 11
       }
@@ -1248,6 +1437,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -1255,6 +1446,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [177, 0],
+        "lookaheadByObstruction": 125,
         "setAside": [0, 0],
         "shortest": 101
       }
@@ -1267,6 +1459,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1274,6 +1468,7 @@
         "solvable": 0,
         "freeing": 3,
         "lookahead": [29, 0],
+        "lookaheadByObstruction": 29,
         "setAside": [0, 0],
         "shortest": 4
       }
@@ -1286,6 +1481,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -1293,6 +1490,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [38, 0],
+        "lookaheadByObstruction": 38,
         "setAside": [0, 0],
         "shortest": 11
       }
@@ -1305,6 +1503,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1312,6 +1512,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [76, 0],
+        "lookaheadByObstruction": 38,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -1324,6 +1525,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -1331,6 +1534,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [197, 197],
+        "lookaheadByObstruction": 197,
         "setAside": [14, 14],
         "shortest": 18
       }
@@ -1343,6 +1547,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1350,6 +1556,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [16, 0],
+        "lookaheadByObstruction": 16,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -1362,6 +1569,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1369,6 +1578,7 @@
         "solvable": 0,
         "freeing": 7,
         "lookahead": [55, 0],
+        "lookaheadByObstruction": 55,
         "setAside": [0, 0],
         "shortest": 6
       }
@@ -1381,6 +1591,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 6
       },
@@ -1388,6 +1600,7 @@
         "solvable": 0,
         "freeing": 12,
         "lookahead": [62, 0],
+        "lookaheadByObstruction": 62,
         "setAside": [0, 0],
         "shortest": 47
       }
@@ -1400,6 +1613,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -1407,6 +1622,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [174, 174],
+        "lookaheadByObstruction": 174,
         "setAside": [120, 131],
         "shortest": 96
       }
@@ -1419,6 +1635,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, false],
         "minimumMoveCount": 3
       },
@@ -1426,6 +1644,7 @@
         "solvable": 0,
         "freeing": 10,
         "lookahead": [51, 0],
+        "lookaheadByObstruction": 51,
         "setAside": [0, 0],
         "shortest": 6
       }
@@ -1438,6 +1657,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1445,6 +1666,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [230, 379],
+        "lookaheadByObstruction": 379,
         "setAside": [27, 35],
         "shortest": 8
       }
@@ -1457,6 +1679,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1464,6 +1688,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -1476,6 +1701,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -1483,6 +1710,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -1495,6 +1723,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 10
       },
@@ -1502,6 +1732,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [480, 480],
+        "lookaheadByObstruction": 97,
         "setAside": [45, 45],
         "shortest": 397
       }
@@ -1514,6 +1745,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1521,6 +1754,7 @@
         "solvable": 0,
         "freeing": 1,
         "lookahead": [61, 0],
+        "lookaheadByObstruction": 61,
         "setAside": [0, 0],
         "shortest": 35
       }
@@ -1533,6 +1767,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -1540,6 +1776,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [133, 0],
+        "lookaheadByObstruction": 205,
         "setAside": [0, 0],
         "shortest": 9
       }
@@ -1552,6 +1789,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1559,6 +1798,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [330, 330],
+        "lookaheadByObstruction": 330,
         "setAside": [19, 19],
         "shortest": 155
       }
@@ -1571,6 +1811,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1578,6 +1820,7 @@
         "solvable": 0,
         "freeing": 2,
         "lookahead": [20, 0],
+        "lookaheadByObstruction": 20,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -1590,6 +1833,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -1597,6 +1842,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [17, 0],
+        "lookaheadByObstruction": 17,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -1609,6 +1855,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1616,6 +1864,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [343, 265],
+        "lookaheadByObstruction": 1173,
         "setAside": [81, 88],
         "shortest": 403
       }
@@ -1628,6 +1877,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1635,6 +1886,7 @@
         "solvable": 396,
         "freeing": 0,
         "lookahead": [444, 201],
+        "lookaheadByObstruction": 201,
         "setAside": [109, 180],
         "shortest": 55
       }
@@ -1647,6 +1899,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -1654,6 +1908,7 @@
         "solvable": 649,
         "freeing": 0,
         "lookahead": [315, 357],
+        "lookaheadByObstruction": 562,
         "setAside": [77, 77],
         "shortest": 123
       }
@@ -1666,6 +1921,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1673,6 +1930,7 @@
         "solvable": 673,
         "freeing": 0,
         "lookahead": [335, 335],
+        "lookaheadByObstruction": 335,
         "setAside": [14, 14],
         "shortest": 49
       }
@@ -1685,6 +1943,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -1692,6 +1952,7 @@
         "solvable": 734,
         "freeing": 0,
         "lookahead": [391, 391],
+        "lookaheadByObstruction": 324,
         "setAside": [62, 62],
         "shortest": 108
       }
@@ -1704,6 +1965,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -1711,6 +1974,7 @@
         "solvable": 466,
         "freeing": 0,
         "lookahead": [224, 786],
+        "lookaheadByObstruction": 572,
         "setAside": [30, 30],
         "shortest": 68
       }
@@ -1729,6 +1993,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 9
       },
@@ -1736,6 +2002,7 @@
         "solvable": 1687,
         "freeing": 0,
         "lookahead": [466, 366],
+        "lookaheadByObstruction": 104,
         "setAside": [39, 41],
         "shortest": 263
       }
@@ -1754,6 +2021,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1761,6 +2030,7 @@
         "solvable": 29,
         "freeing": 0,
         "lookahead": [136, 136],
+        "lookaheadByObstruction": 136,
         "setAside": [9, 9],
         "shortest": 9
       }
@@ -1773,6 +2043,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -1780,6 +2052,7 @@
         "solvable": 22,
         "freeing": 3,
         "lookahead": [22, 0],
+        "lookaheadByObstruction": 22,
         "setAside": [0, 0],
         "shortest": 8
       }
@@ -1798,6 +2071,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 9
       },
@@ -1805,6 +2080,7 @@
         "solvable": 3864,
         "freeing": 0,
         "lookahead": [635, 326],
+        "lookaheadByObstruction": 464,
         "setAside": [113, 113],
         "shortest": 688
       }
@@ -1817,6 +2093,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1824,6 +2102,7 @@
         "solvable": 44,
         "freeing": 0,
         "lookahead": [124, 169],
+        "lookaheadByObstruction": 169,
         "setAside": [17, 23],
         "shortest": 7
       }
@@ -1836,6 +2115,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1843,6 +2124,7 @@
         "solvable": 42,
         "freeing": 0,
         "lookahead": [109, 109],
+        "lookaheadByObstruction": 109,
         "setAside": [11, 11],
         "shortest": 7
       }
@@ -1867,6 +2149,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1874,6 +2158,7 @@
         "solvable": 46,
         "freeing": 1,
         "lookahead": [36, 0],
+        "lookaheadByObstruction": 36,
         "setAside": [0, 0],
         "shortest": 6
       }
@@ -1886,6 +2171,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 2
       },
@@ -1893,6 +2180,7 @@
         "solvable": 9,
         "freeing": 0,
         "lookahead": [59, 59],
+        "lookaheadByObstruction": 59,
         "setAside": [9, 9],
         "shortest": 3
       }
@@ -1905,6 +2193,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -1912,6 +2202,7 @@
         "solvable": 872,
         "freeing": 0,
         "lookahead": [823, 823],
+        "lookaheadByObstruction": 1017,
         "setAside": [275, 279],
         "shortest": 145
       }
@@ -1924,6 +2215,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -1931,6 +2224,7 @@
         "solvable": 54,
         "freeing": 1,
         "lookahead": [31, 0],
+        "lookaheadByObstruction": 31,
         "setAside": [0, 0],
         "shortest": 4
       }
@@ -1943,6 +2237,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -1950,6 +2246,7 @@
         "solvable": 8,
         "freeing": 2,
         "lookahead": [18, 0],
+        "lookaheadByObstruction": 18,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -1968,6 +2265,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1975,6 +2274,7 @@
         "solvable": 1193,
         "freeing": 0,
         "lookahead": [380, 491],
+        "lookaheadByObstruction": 321,
         "setAside": [55, 55],
         "shortest": 105
       }
@@ -1987,6 +2287,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -1994,6 +2296,7 @@
         "solvable": 296,
         "freeing": 1,
         "lookahead": [56, 0],
+        "lookaheadByObstruction": 56,
         "setAside": [0, 0],
         "shortest": 21
       }
@@ -2006,6 +2309,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -2013,6 +2318,7 @@
         "solvable": 40,
         "freeing": 1,
         "lookahead": [32, 0],
+        "lookaheadByObstruction": 32,
         "setAside": [0, 0],
         "shortest": 6
       }
@@ -2021,10 +2327,12 @@
       "level": "4",
       "index": 25,
       "board": "13:0c-1b-36-49-7a-58:3a",
-      "outcome": "level-4",
+      "outcome": "unlisted-combination",
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2032,6 +2340,7 @@
         "solvable": 383,
         "freeing": 0,
         "lookahead": [291, 291],
+        "lookaheadByObstruction": 139,
         "setAside": [33, 33],
         "shortest": 144
       }
@@ -2044,6 +2353,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2051,6 +2362,7 @@
         "solvable": 912,
         "freeing": 0,
         "lookahead": [1009, 300],
+        "lookaheadByObstruction": 300,
         "setAside": [177, 194],
         "shortest": 109
       }
@@ -2063,6 +2375,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -2070,6 +2384,7 @@
         "solvable": 12,
         "freeing": 2,
         "lookahead": [24, 0],
+        "lookaheadByObstruction": 24,
         "setAside": [0, 0],
         "shortest": 3
       }
@@ -2082,6 +2397,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -2089,6 +2406,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [9, 0],
+        "lookaheadByObstruction": 9,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -2101,6 +2419,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 3
       },
@@ -2108,6 +2428,7 @@
         "solvable": 37,
         "freeing": 3,
         "lookahead": [26, 0],
+        "lookaheadByObstruction": 26,
         "setAside": [0, 0],
         "shortest": 5
       }
@@ -2120,6 +2441,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.22766953433510673,
         "freeing": [false, false],
         "minimumMoveCount": 8
       },
@@ -2127,6 +2450,7 @@
         "solvable": 973,
         "freeing": 0,
         "lookahead": [494, 494],
+        "lookaheadByObstruction": 1022,
         "setAside": [90, 93],
         "shortest": 267
       }
@@ -2136,25 +2460,6 @@
       "index": 50,
       "board": "15:05-3e-2d-1b-4a-68-79:7",
       "outcome": "unsupported"
-    },
-    {
-      "level": "4",
-      "index": 60,
-      "board": "13:02-6b-17-4c-35-8a:6",
-      "outcome": "level-4",
-      "features": {
-        "lookahead": [3, 3],
-        "setAside": [2, 2],
-        "freeing": [false, false],
-        "minimumMoveCount": 7
-      },
-      "effort": {
-        "solvable": 284,
-        "freeing": 0,
-        "lookahead": [427, 583],
-        "setAside": [57, 57],
-        "shortest": 103
-      }
     },
     {
       "level": "4",
@@ -2170,6 +2475,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.2857142857142857,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2177,58 +2484,10 @@
         "solvable": 257,
         "freeing": 0,
         "lookahead": [334, 334],
+        "lookaheadByObstruction": 334,
         "setAside": [57, 57],
         "shortest": 26
       }
-    },
-    {
-      "level": "4",
-      "index": 107,
-      "board": "15:12-35-4a-06-8b-9c-de:14",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "4",
-      "index": 136,
-      "board": "13:09-13-4b-6c-2a-78:2",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "4",
-      "index": 182,
-      "board": "15:59-26-4e-ad-3c-07-8b:7",
-      "outcome": "level-4",
-      "features": {
-        "lookahead": [3, 3],
-        "setAside": [2, 2],
-        "freeing": [false, false],
-        "minimumMoveCount": 7
-      },
-      "effort": {
-        "solvable": 28,
-        "freeing": 0,
-        "lookahead": [219, 219],
-        "setAside": [10, 10],
-        "shortest": 24
-      }
-    },
-    {
-      "level": "4",
-      "index": 191,
-      "board": "15:13-57-26-4a-8b-ce-0d:25",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "4",
-      "index": 193,
-      "board": "13:1c-02-35-68-47-9a:14",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "4",
-      "index": 199,
-      "board": "15:12-3d-04-5b-79-68-ae:8e",
-      "outcome": "unsupported"
     },
     {
       "level": "5",
@@ -2238,6 +2497,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -2245,6 +2506,7 @@
         "solvable": 23,
         "freeing": 0,
         "lookahead": [166, 194],
+        "lookaheadByObstruction": 226,
         "setAside": [16, 18],
         "shortest": 8
       }
@@ -2257,6 +2519,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2264,6 +2528,7 @@
         "solvable": 500,
         "freeing": 0,
         "lookahead": [301, 523],
+        "lookaheadByObstruction": 149,
         "setAside": [125, 145],
         "shortest": 73
       }
@@ -2282,6 +2547,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -2289,6 +2556,7 @@
         "solvable": 97,
         "freeing": 0,
         "lookahead": [74, 74],
+        "lookaheadByObstruction": 34,
         "setAside": [8, 8],
         "shortest": 10
       }
@@ -2301,6 +2569,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -2308,6 +2578,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [11, 0],
+        "lookaheadByObstruction": 11,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -2320,6 +2591,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [3, 3],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 12
       },
@@ -2327,6 +2600,7 @@
         "solvable": 1315,
         "freeing": 0,
         "lookahead": [930, 930],
+        "lookaheadByObstruction": 332,
         "setAside": [46, 46],
         "shortest": 219
       }
@@ -2339,6 +2613,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.2760524749755859,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2346,6 +2622,7 @@
         "solvable": 495,
         "freeing": 0,
         "lookahead": [963, 766],
+        "lookaheadByObstruction": 766,
         "setAside": [114, 117],
         "shortest": 93
       }
@@ -2358,6 +2635,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 9
       },
@@ -2365,6 +2644,7 @@
         "solvable": 889,
         "freeing": 0,
         "lookahead": [290, 374],
+        "lookaheadByObstruction": 280,
         "setAside": [99, 100],
         "shortest": 215
       }
@@ -2377,6 +2657,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 3
       },
@@ -2384,6 +2666,7 @@
         "solvable": 19,
         "freeing": 0,
         "lookahead": [133, 133],
+        "lookaheadByObstruction": 133,
         "setAside": [12, 12],
         "shortest": 5
       }
@@ -2396,6 +2679,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -2403,6 +2688,7 @@
         "solvable": 203,
         "freeing": 0,
         "lookahead": [220, 220],
+        "lookaheadByObstruction": 250,
         "setAside": [36, 36],
         "shortest": 9
       }
@@ -2415,6 +2701,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2422,6 +2710,7 @@
         "solvable": 341,
         "freeing": 4,
         "lookahead": [55, 0],
+        "lookaheadByObstruction": 55,
         "setAside": [0, 0],
         "shortest": 21
       }
@@ -2440,6 +2729,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 1
       },
@@ -2447,6 +2738,7 @@
         "solvable": 0,
         "freeing": 0,
         "lookahead": [10, 0],
+        "lookaheadByObstruction": 10,
         "setAside": [0, 0],
         "shortest": 1
       }
@@ -2459,6 +2751,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2466,6 +2760,7 @@
         "solvable": 140,
         "freeing": 0,
         "lookahead": [231, 378],
+        "lookaheadByObstruction": 378,
         "setAside": [25, 28],
         "shortest": 38
       }
@@ -2478,6 +2773,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2485,6 +2782,7 @@
         "solvable": 121,
         "freeing": 0,
         "lookahead": [137, 137],
+        "lookaheadByObstruction": 137,
         "setAside": [31, 31],
         "shortest": 49
       }
@@ -2497,6 +2795,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2504,6 +2804,7 @@
         "solvable": 814,
         "freeing": 0,
         "lookahead": [232, 330],
+        "lookaheadByObstruction": 330,
         "setAside": [240, 280],
         "shortest": 34
       }
@@ -2516,6 +2817,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 4
       },
@@ -2523,6 +2826,7 @@
         "solvable": 144,
         "freeing": 1,
         "lookahead": [39, 0],
+        "lookaheadByObstruction": 117,
         "setAside": [0, 0],
         "shortest": 12
       }
@@ -2535,6 +2839,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2542,6 +2848,7 @@
         "solvable": 483,
         "freeing": 0,
         "lookahead": [232, 285],
+        "lookaheadByObstruction": 275,
         "setAside": [33, 34],
         "shortest": 51
       }
@@ -2560,6 +2867,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 2
       },
@@ -2567,6 +2876,7 @@
         "solvable": 9,
         "freeing": 0,
         "lookahead": [54, 54],
+        "lookaheadByObstruction": 54,
         "setAside": [9, 9],
         "shortest": 3
       }
@@ -2579,6 +2889,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.04976326530612246,
         "freeing": [false, false],
         "minimumMoveCount": 5
       },
@@ -2586,6 +2898,7 @@
         "solvable": 190,
         "freeing": 0,
         "lookahead": [544, 544],
+        "lookaheadByObstruction": 386,
         "setAside": [72, 72],
         "shortest": 94
       }
@@ -2598,6 +2911,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 8
       },
@@ -2605,6 +2920,7 @@
         "solvable": 1759,
         "freeing": 0,
         "lookahead": [306, 306],
+        "lookaheadByObstruction": 351,
         "setAside": [26, 26],
         "shortest": 205
       }
@@ -2623,6 +2939,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [4, 4],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.24688466607102103,
         "freeing": [false, false],
         "minimumMoveCount": 8
       },
@@ -2630,6 +2948,7 @@
         "solvable": 4477,
         "freeing": 0,
         "lookahead": [1292, 1742],
+        "lookaheadByObstruction": 898,
         "setAside": [1651, 1729],
         "shortest": 853
       }
@@ -2642,6 +2961,8 @@
       "features": {
         "lookahead": [1, 1],
         "setAside": [0, 0],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [true, true],
         "minimumMoveCount": 2
       },
@@ -2649,6 +2970,7 @@
         "solvable": 6,
         "freeing": 2,
         "lookahead": [14, 0],
+        "lookaheadByObstruction": 14,
         "setAside": [0, 0],
         "shortest": 2
       }
@@ -2661,6 +2983,8 @@
       "features": {
         "lookahead": [3, 2],
         "setAside": [4, 3],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -2668,6 +2992,7 @@
         "solvable": 883,
         "freeing": 0,
         "lookahead": [1115, 660],
+        "lookaheadByObstruction": 660,
         "setAside": [409, 236],
         "shortest": 231
       }
@@ -2680,6 +3005,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [3, 3],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.14781934122666668,
         "freeing": [false, false],
         "minimumMoveCount": 9
       },
@@ -2687,15 +3014,10 @@
         "solvable": 1097,
         "freeing": 0,
         "lookahead": [1194, 995],
+        "lookaheadByObstruction": 981,
         "setAside": [162, 163],
         "shortest": 383
       }
-    },
-    {
-      "level": "5",
-      "index": 27,
-      "board": "15:13-57-06-8e-2b-9a-cd:6",
-      "outcome": "unsupported"
     },
     {
       "level": "5",
@@ -2705,6 +3027,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [1, 1],
+        "lookaheadByObstruction": 1,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2712,6 +3036,7 @@
         "solvable": 1283,
         "freeing": 0,
         "lookahead": [452, 452],
+        "lookaheadByObstruction": 62,
         "setAside": [32, 32],
         "shortest": 87
       }
@@ -2724,6 +3049,8 @@
       "features": {
         "lookahead": [2, 2],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 6
       },
@@ -2731,64 +3058,10 @@
         "solvable": 670,
         "freeing": 0,
         "lookahead": [502, 502],
+        "lookaheadByObstruction": 426,
         "setAside": [116, 120],
         "shortest": 103
       }
-    },
-    {
-      "level": "5",
-      "index": 35,
-      "board": "15:5c-38-04-2e-1d-6b-9a:46a",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 47,
-      "board": "15:4a-26-05-39-78-bd-1c:9cd",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 61,
-      "board": "13:1c-06-2a-49-35-78:5a",
-      "outcome": "level-5",
-      "features": {
-        "lookahead": [4, 4],
-        "setAside": [2, 2],
-        "freeing": [false, false],
-        "minimumMoveCount": 7
-      },
-      "effort": {
-        "solvable": 105,
-        "freeing": 0,
-        "lookahead": [413, 413],
-        "setAside": [24, 24],
-        "shortest": 94
-      }
-    },
-    {
-      "level": "5",
-      "index": 97,
-      "board": "13:01-3b-69-47-25-8c:78",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 106,
-      "board": "15:1c-2e-6d-59-08-37-ab:0e",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 113,
-      "board": "15:67-8a-19-2d-3c-04-be:269",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 122,
-      "board": "13:0c-15-3b-46-8a-29:24b",
-      "outcome": "unsupported"
     },
     {
       "level": "5",
@@ -2798,6 +3071,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [2, 2],
+        "lookaheadByObstruction": 3,
+        "twoMoveTrialSolvedShare": 0.09045094515604389,
         "freeing": [false, false],
         "minimumMoveCount": 7
       },
@@ -2805,88 +3080,10 @@
         "solvable": 966,
         "freeing": 0,
         "lookahead": [2040, 2252],
+        "lookaheadByObstruction": 2429,
         "setAside": [64, 64],
         "shortest": 414
       }
-    },
-    {
-      "level": "5",
-      "index": 131,
-      "board": "15:1c-3e-08-24-59-67-ad:04d",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 136,
-      "board": "15:0e-1d-27-56-9b-4a-38:7a",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 137,
-      "board": "15:06-12-48-79-ad-3c-5b:157",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 147,
-      "board": "15:18-23-46-7d-09-5b-ac:b",
-      "outcome": "level-4",
-      "features": {
-        "lookahead": [3, 3],
-        "setAside": [3, 3],
-        "freeing": [false, false],
-        "minimumMoveCount": 7
-      },
-      "effort": {
-        "solvable": 975,
-        "freeing": 0,
-        "lookahead": [1630, 907],
-        "setAside": [132, 133],
-        "shortest": 115
-      }
-    },
-    {
-      "level": "5",
-      "index": 154,
-      "board": "15:12-3e-09-46-5a-7b-8c:59",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 162,
-      "board": "13:0b-14-2c-3a-69-58:c",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 168,
-      "board": "13:01-35-6c-47-8a-9b:9",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 179,
-      "board": "15:13-24-5c-7a-8b-09-de:389",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 189,
-      "board": "15:24-03-ae-6d-5c-17-8b:3",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 194,
-      "board": "13:4b-19-03-57-6c-8a:06b",
-      "outcome": "unsupported"
-    },
-    {
-      "level": "5",
-      "index": 196,
-      "board": "15:0e-39-17-46-8b-2a-cd:8a",
-      "outcome": "unsupported"
     },
     {
       "level": "5",
@@ -2896,6 +3093,8 @@
       "features": {
         "lookahead": [3, 3],
         "setAside": [4, 4],
+        "lookaheadByObstruction": 2,
+        "twoMoveTrialSolvedShare": null,
         "freeing": [false, false],
         "minimumMoveCount": 13
       },
@@ -2903,6 +3102,7 @@
         "solvable": 5913,
         "freeing": 0,
         "lookahead": [1606, 2126],
+        "lookaheadByObstruction": 2199,
         "setAside": [190, 190],
         "shortest": 2276
       }

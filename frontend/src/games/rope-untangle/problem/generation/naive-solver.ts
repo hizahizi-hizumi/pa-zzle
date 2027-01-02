@@ -2,6 +2,10 @@ import type {
   RopeStateId,
   RopeStateSpace,
 } from "@/games/rope-untangle/problem/generation/rope-state-space";
+import {
+  createTrialMoveLister,
+  listOnwardMoves,
+} from "@/games/rope-untangle/problem/generation/trial-solver";
 
 /**
  * 先を読み切らずに動かす人の模型。どれも、直前の盤へ戻る手は打たない。
@@ -17,56 +21,33 @@ export type NaiveRopeStrategy =
 
 export type NaiveRopeAttempt = { solved: boolean; moveCount: number };
 
-/** 道の良さ。小さいほど良い。着いた盤の重なりの数を先に比べ、同じなら早く着く道を良いとする。 */
-type PathScore = number;
-
-const STEP_WEIGHT = 1;
-const CROSSING_WEIGHT = 16;
-
 /** 盤ごとの道の良さを覚えておき、同じ問題を何度解かせても数え直さない。 */
 export function createNaiveRopeSolver(space: RopeStateSpace) {
   const { start, countCrossings, countUntangledRopes, listMoves } = space;
-  const scores = [1, 2].map(() => new Map<RopeStateId, PathScore>());
+  const listTrialMoves = createTrialMoveLister(space);
 
-  function scoreBestPath(state: RopeStateId, moveCount: number): PathScore {
-    const standing = countCrossings(state) * CROSSING_WEIGHT;
-    if (moveCount === 0 || standing === 0) {
-      return standing;
-    }
-    const known = scores[moveCount - 1]!.get(state);
-    if (known !== undefined) {
-      return known;
-    }
-    let best = standing;
-    for (const next of listMoves(state).nexts) {
-      best = Math.min(best, scoreBestPath(next, moveCount - 1) + STEP_WEIGHT);
-    }
-    scores[moveCount - 1]!.set(state, best);
-    return best;
-  }
-
-  /** その人の目に、今より良くなると映る手のうち、いちばん良い手。無ければ打てる手の全部。 */
-  function listAppealingNexts(
-    strategy: NaiveRopeStrategy,
+  function listUntanglingMoves(
     state: RopeStateId,
     nexts: readonly RopeStateId[],
   ): readonly RopeStateId[] {
-    if (strategy.kind === "random") {
-      return nexts;
-    }
-    const nextScores = nexts.map((next) =>
-      strategy.kind === "untangling"
-        ? -countUntangledRopes(next)
-        : scoreBestPath(next, strategy.moveCount - 1),
-    );
-    const best = Math.min(...nextScores);
-    const improves =
-      strategy.kind === "untangling"
-        ? best < -countUntangledRopes(state)
-        : Math.floor(best / CROSSING_WEIGHT) < countCrossings(state);
-    return improves
-      ? nexts.filter((_, index) => nextScores[index] === best)
+    const most = Math.max(...nexts.map(countUntangledRopes));
+    return most > countUntangledRopes(state)
+      ? nexts.filter((next) => countUntangledRopes(next) === most)
       : nexts;
+  }
+
+  function listChoices(
+    strategy: NaiveRopeStrategy,
+    state: RopeStateId,
+    previous: RopeStateId | null,
+  ): readonly RopeStateId[] {
+    if (strategy.kind === "lookahead") {
+      return listTrialMoves(state, previous, strategy.moveCount);
+    }
+    const nexts = listOnwardMoves(listMoves(state).nexts, previous);
+    return strategy.kind === "random"
+      ? nexts
+      : listUntanglingMoves(state, nexts);
   }
 
   return function solve(
@@ -78,13 +59,7 @@ export function createNaiveRopeSolver(space: RopeStateSpace) {
     let state = start;
     let moveCount = 0;
     while (countCrossings(state) > 0 && moveCount < moveLimit) {
-      const { nexts } = listMoves(state);
-      const onward = nexts.filter((next) => next !== previous);
-      const choices = listAppealingNexts(
-        strategy,
-        state,
-        onward.length > 0 ? onward : nexts,
-      );
+      const choices = listChoices(strategy, state, previous);
       previous = state;
       state = choices[Math.floor(random() * choices.length)]!;
       moveCount += 1;

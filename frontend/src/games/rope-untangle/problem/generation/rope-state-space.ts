@@ -119,6 +119,11 @@ export type RopeStateSpace = {
   countCrossings: (state: RopeStateId) => number;
   /** 重なりの数を先に比べ、同じなら、ほどけていないロープの数を比べる測り方。全部ほどけた盤で 0。 */
   measureTangle: (state: RopeStateId) => number;
+  /**
+   * 重なり・ほどけていないロープ・上に何か乗っているロープの数を、同じ重さで足す測り方。全部ほどけた盤で 0。
+   * じゃまなロープをどけて下のロープが動かせるようになっただけでも、良くなったと見る。
+   */
+  measureObstruction: (state: RopeStateId) => number;
   listMoves: (state: RopeStateId) => RopeStateMoves;
   /** 必ず動かすロープの最少の本数。重なる2本は、どちらかを動かさないと離れない。 */
   countNecessaryMoves: (state: RopeStateId) => number;
@@ -136,6 +141,7 @@ export function createRopeStateSpace(
   const ropesById: (readonly RopeCode[])[] = [];
   const crossingCounts: number[] = [];
   const untangledCounts: number[] = [];
+  const coveredCounts: number[] = [];
   const movesById: (RopeStateMoves | undefined)[] = [];
   const necessaryCounts: (number | undefined)[] = [];
 
@@ -156,18 +162,24 @@ export function createRopeStateSpace(
     const state = ropesById.length;
     let crossingCount = 0;
     let untangledCount = 0;
-    for (const rope of ordered) {
-      let ropeCrossingCount = 0;
-      for (const other of ordered) {
-        ropeCrossingCount += crossings[rope * codeCount + other]!;
+    let coveredCount = 0;
+    for (const [index, rope] of ordered.entries()) {
+      let lowerCount = 0;
+      let upperCount = 0;
+      for (const [otherIndex, other] of ordered.entries()) {
+        const crossing = crossings[rope * codeCount + other]!;
+        lowerCount += otherIndex < index ? crossing : 0;
+        upperCount += otherIndex > index ? crossing : 0;
       }
-      crossingCount += ropeCrossingCount;
-      untangledCount += ropeCrossingCount === 0 ? 1 : 0;
+      crossingCount += upperCount;
+      untangledCount += lowerCount + upperCount === 0 ? 1 : 0;
+      coveredCount += upperCount === 0 ? 0 : 1;
     }
     idsByKey.set(key, state);
     ropesById.push(ordered);
-    crossingCounts.push(crossingCount / 2);
+    crossingCounts.push(crossingCount);
     untangledCounts.push(untangledCount);
+    coveredCounts.push(coveredCount);
     return state;
   }
 
@@ -270,6 +282,11 @@ export function createRopeStateSpace(
       100 * crossingCounts[state]! +
       ropesById[state]!.length -
       untangledCounts[state]!,
+    measureObstruction: (state) =>
+      crossingCounts[state]! +
+      ropesById[state]!.length -
+      untangledCounts[state]! +
+      coveredCounts[state]!,
     listMoves(state) {
       const moves = movesById[state] ?? createMoves(state);
       movesById[state] = moves;

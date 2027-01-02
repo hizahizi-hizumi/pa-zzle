@@ -65,6 +65,7 @@ type MeasuredProblem = {
     pinnedEndCount: number;
     holeCount: number;
     lookahead: number;
+    lookaheadByObstruction: number;
     setAside: number;
     minimumMoveCount: number;
     firstMoveCount: number;
@@ -102,8 +103,12 @@ function measureProblem({ difficulty, entry, attempts }: Job): MeasuredProblem {
   }
   const space = createRopeStateSpace(problem.board, problem.initialRopes);
   const solve = createNaiveRopeSolver(space);
-  const { holeCount, lookaheadMoveCounts, setAsideMoveCounts } =
-    analysis.features;
+  const {
+    holeCount,
+    lookaheadMoveCounts,
+    lookaheadByObstruction,
+    setAsideMoveCounts,
+  } = analysis.features;
   return {
     difficulty,
     text,
@@ -111,6 +116,7 @@ function measureProblem({ difficulty, entry, attempts }: Job): MeasuredProblem {
       ...readRopeUntangleProblemFeatures(problem),
       holeCount,
       lookahead: lookaheadMoveCounts.byCrossings,
+      lookaheadByObstruction,
       setAside: setAsideMoveCounts.byCrossings,
       minimumMoveCount,
       firstMoveCount: space.listMoves(space.start).nexts.length,
@@ -148,6 +154,7 @@ const featureLabels = {
   pinnedEndCount: "動かせない端",
   holeCount: "穴",
   lookahead: "先読みの手数",
+  lookaheadByObstruction: "先読みの手数（上が空いても良いと見る）",
   setAside: "どける手",
   minimumMoveCount: "最短手数",
   firstMoveCount: "始めに打てる手",

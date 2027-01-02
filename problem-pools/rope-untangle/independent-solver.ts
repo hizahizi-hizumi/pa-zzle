@@ -60,10 +60,18 @@ const countCrossings: Progress = ({ over }) =>
 
 const measureTangle: Progress = (board) =>
   countCrossings(board) * 100 +
-  board.over.filter(
-    (bits, rope) =>
-      bits > 0 || board.over.some((other) => (other & (1 << rope)) > 0),
-  ).length;
+  board.over.filter((bits, rope) => bits > 0 || isCovering(board, rope)).length;
+
+function isCovering(board: LayeredBoard, rope: number): boolean {
+  return board.over.some((other) => (other & (1 << rope)) > 0);
+}
+
+/** 重なり・ほどけていないロープ・上に何か乗っているロープの数の和。 */
+const measureObstruction: Progress = (board) =>
+  countCrossings(board) +
+  board.over.filter((bits, rope) => bits > 0 || isCovering(board, rope))
+    .length +
+  board.over.filter((bits) => bits > 0).length;
 
 function listNextBoards(
   { ropes, over }: LayeredBoard,
@@ -252,11 +260,75 @@ function isSolvedByLookahead(
   return false;
 }
 
+const TRIAL_DEPTH = 2;
+
+/**
+ * 2手先までを試す人が、`moveLimit` 手以内に解く確率。盤と、直前の盤と、残りの手数ごとに、解ける確率を終わりの側から求める。
+ * 2手で着く盤を直に並べて、選びうる手を決める。
+ */
+function findTrialSolvedShare(graph: BoardGraph, moveLimit: number): number {
+  const known = new Map<string, number>();
+  function count(id: number): number {
+    return countCrossings(graph.getBoard(id));
+  }
+  /** この手を打ったときに、2手までで着ける、いちばん重なりの少ない盤と、そこまでの手数。 */
+  function judge(next: number): readonly [crossings: number, steps: number] {
+    const direct = count(next);
+    if (direct === 0) {
+      return [0, 1];
+    }
+    const further = Math.min(...graph.listNexts(next).map(count));
+    return further < direct ? [further, TRIAL_DEPTH] : [direct, 1];
+  }
+  function solveWithin(id: number, previous: number, rest: number): number {
+    if (count(id) === 0) {
+      return 1;
+    }
+    if (countSeparatePairs(graph.getBoard(id)) > rest) {
+      return 0;
+    }
+    const key = `${id},${previous},${rest}`;
+    const share = known.get(key);
+    if (share !== undefined) {
+      return share;
+    }
+    const nexts = graph.listNexts(id);
+    const onward = nexts.filter((next) => next !== previous);
+    const options = (onward.length > 0 ? onward : nexts).map((next) => {
+      const [crossings, steps] = judge(next);
+      return { next, crossings, steps };
+    });
+    const fewest = Math.min(...options.map(({ crossings }) => crossings));
+    const soonest = Math.min(
+      ...options
+        .filter(({ crossings }) => crossings === fewest)
+        .map(({ steps }) => steps),
+    );
+    const choices =
+      fewest < count(id)
+        ? options.filter(
+            ({ crossings, steps }) => crossings === fewest && steps === soonest,
+          )
+        : options;
+    const solved =
+      choices.reduce(
+        (sum, { next }) => sum + solveWithin(next, id, rest - 1),
+        0,
+      ) / choices.length;
+    known.set(key, solved);
+    return solved;
+  }
+  return solveWithin(graph.start, -1, moveLimit);
+}
+
 export type IndependentMeasurement = {
   /** 手数の上限までに解けなければ `null`。 */
   minimumMoveCount: number | null;
   setAsideMoveCounts: { byCrossings: number; byCrossingsAndRopes: number };
   lookaheadMoveCounts: { byCrossings: number; byCrossingsAndRopes: number };
+  lookaheadByObstruction: number;
+  /** 2手先までを試す人が、手数の上限の2倍以内で解く確率。 */
+  measureTwoMoveTrialSolvedShare: () => number;
 };
 
 /** この値は「この手数以上」を表す。 */
@@ -287,5 +359,8 @@ export function measureIndependently(
       byCrossings: findLookahead(countCrossings),
       byCrossingsAndRopes: findLookahead(measureTangle),
     },
+    lookaheadByObstruction: findLookahead(measureObstruction),
+    measureTwoMoveTrialSolvedShare: () =>
+      findTrialSolvedShare(graph, moveLimit * 2),
   };
 }

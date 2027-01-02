@@ -8,6 +8,7 @@ import {
   searchFreeingSolution,
 } from "@/games/rope-untangle/problem/generation/rope-solvers";
 import { createRopeStateSpace } from "@/games/rope-untangle/problem/generation/rope-state-space";
+import { calculateTrialSolvedShare } from "@/games/rope-untangle/problem/generation/trial-solver";
 import type { RopeUntangleProblem } from "@/games/rope-untangle/problem/problem";
 
 /** 盤が良くなったかを、重なりの数だけで見たときと、ほどけたロープの数も見たときの、2通りの値。 */
@@ -24,6 +25,16 @@ export type RopeUntangleDifficultyFeatures = {
   lookaheadMoveCounts: RopeUntangleReadingCounts;
   /** 盤が良くならない「どける手」が、どんな解き方でも最低何回要るか。5 は5回以上。 */
   setAsideMoveCounts: RopeUntangleReadingCounts;
+  /**
+   * 重なり・ほどけていないロープ・上に何か乗っているロープの数の和で盤の良さを見たときの、先読みの手数。
+   * じゃまなロープの上が空いただけでも良くなったと見る人の読みを表す。
+   */
+  lookaheadByObstruction: number;
+  /**
+   * 2手先までを試す人が、最短手数の2倍以内で解く確率。先読みの手数のどれかが2手以内なら、確かめるまでもなく
+   * 2手先までで進めるので、測らずに `null` とする。
+   */
+  twoMoveTrialSolvedShare: number | null;
   /** 重なりのあるロープを、どのロープとも重ならない穴へ外す手だけで解けるか。 */
   solvedByFreeing: boolean;
   /** 外す手を、どの順で、どの穴へ打っても解けるか。 */
@@ -36,6 +47,7 @@ export type RopeUntangleSearchEffort = {
   solvable: number;
   freeing: number;
   lookahead: RopeUntangleReadingCounts;
+  lookaheadByObstruction: number;
   setAside: RopeUntangleReadingCounts;
   shortest: number;
 };
@@ -50,6 +62,9 @@ export type RopeUntangleDifficultyAnalysis =
   | { status: "unsupported" }
   | { status: "invalid"; reason: "no-crossing" | "unsolvable" };
 
+const TRIAL_DEPTH = 2;
+const TRIAL_MOVE_LIMIT_RATIO = 2;
+
 const noSearch: RopeSearchResult = { value: 0, openedCount: 0 };
 
 export function analyzeRopeUntangleDifficulty({
@@ -57,7 +72,7 @@ export function analyzeRopeUntangleDifficulty({
   initialRopes,
 }: RopeUntangleProblem): RopeUntangleDifficultyAnalysis {
   const space = createRopeStateSpace(board, initialRopes);
-  const { countCrossings, measureTangle, start } = space;
+  const { countCrossings, measureTangle, measureObstruction, start } = space;
   if (countCrossings(start) === 0) {
     return { status: "invalid", reason: "no-crossing" };
   }
@@ -77,6 +92,7 @@ export function analyzeRopeUntangleDifficulty({
   }
   // ほどけたロープの数も見ると、先読みの手数は増えない。先読みが1手なら、どける手は要らない。
   const isShallow = lookahead.value === 1;
+  const lookaheadByObstruction = countLookaheadMoves(space, measureObstruction);
   const fineLookahead = isShallow
     ? { value: 1, openedCount: 0 }
     : countLookaheadMoves(space, measureTangle);
@@ -89,6 +105,7 @@ export function analyzeRopeUntangleDifficulty({
       : countSetAsideMoves(space, measureTangle);
   if (
     fineLookahead.value === null ||
+    lookaheadByObstruction.value === null ||
     setAside.value === null ||
     fineSetAside.value === null
   ) {
@@ -101,6 +118,11 @@ export function analyzeRopeUntangleDifficulty({
   if (shortest.value === null) {
     return { status: "unsupported" };
   }
+  const shallowestLookahead = Math.min(
+    lookahead.value,
+    fineLookahead.value,
+    lookaheadByObstruction.value,
+  );
   return {
     status: "analyzed",
     features: {
@@ -115,6 +137,15 @@ export function analyzeRopeUntangleDifficulty({
         byCrossings: setAside.value,
         byCrossingsAndRopes: fineSetAside.value,
       },
+      lookaheadByObstruction: lookaheadByObstruction.value,
+      twoMoveTrialSolvedShare:
+        shallowestLookahead <= TRIAL_DEPTH
+          ? null
+          : calculateTrialSolvedShare(
+              space,
+              TRIAL_DEPTH,
+              shortest.value * TRIAL_MOVE_LIMIT_RATIO,
+            ),
       solvedByFreeing,
       solvedByAnyFreeingOrder:
         solvedByFreeing && isSolvedByAnyFreeingOrder(space),
@@ -127,6 +158,7 @@ export function analyzeRopeUntangleDifficulty({
         byCrossings: lookahead.openedCount,
         byCrossingsAndRopes: fineLookahead.openedCount,
       },
+      lookaheadByObstruction: lookaheadByObstruction.openedCount,
       setAside: {
         byCrossings: setAside.openedCount,
         byCrossingsAndRopes: fineSetAside.openedCount,

@@ -30,7 +30,7 @@ from rope_untangle_difficulty import LEVELS, OUT, Board, analyze, classify, symm
 from rope_untangle_difficulty_pool import candidate, conditions
 from rope_untangle_difficulty_verify import moves as other_moves, start as other_start
 
-WIDTH, GAP, EDGE = 10, 3, 4  # ロープの太さ 10px、重なりで下のロープを切る隙間 3px、上のロープのふちが続けて 4px 以上見えること
+WIDTH, GAP = 10, 3  # ロープの太さ 10px、重なりで下のロープを切る隙間 3px
 _ring: dict = {}
 
 
@@ -41,7 +41,7 @@ def legible(holes, s) -> bool:
     for i, j in itertools.combinations(range(len(ropes)), 2):
         if mobile.interleaved(ropes[i], ropes[j]):
             hit = mobile.crossings(ring.path(*ropes[i]), ring.path(*ropes[j]))[0]
-            if mobile.visible_edge(ring, ropes, i, j, hit, WIDTH, 10, GAP) < EDGE:
+            if mobile.visible_strand(ring, ropes, i, j, hit[0], WIDTH, GAP, 10) < WIDTH:
                 return False
     return True
 
@@ -59,6 +59,9 @@ def admit(board: Board, s, level):
     f["horizon"] = f["horizon_x"] if f["horizon_x"] == 1 else core.horizon(board, s, board.tangle)
     if not fits("horizon", f["horizon"]):
         return None
+    f["horizon_open"] = core.horizon(board, s, board.obstruction) if band["open"] > 1 else 1
+    if f["horizon_open"] < band["open"]:
+        return None
     f["detour_x"] = 0 if f["horizon_x"] == 1 else core.detours(board, s, board.crossings)
     f["detour"] = 0 if f["horizon"] == 1 else core.detours(board, s, board.tangle)
     if not (fits("detour", f["detour"]) and fits("detour", f["detour_x"])):
@@ -73,6 +76,10 @@ def admit(board: Board, s, level):
         return None
     if not fits("moves", f["moves"]) or board.pins and core.solvable(board, s, core.ANY, core.SOLVE_CAP) <= 0:
         return None
+    if band["trial"] is not None:
+        f["trial"] = core.trial_share(board, s, 2, 2 * f["moves"])
+        if f["trial"] >= band["trial"]:
+            return None
     return f
 
 
@@ -437,7 +444,7 @@ def expected(mode=""):
     out = {"note": "番号 i は rope_untangle_difficulty.expected.json と同じ候補の番号。used はレベルと条件の順に引き継ぐ。"
                    "admitted = レベルに合う、dim = そのうち見分けられない重なりがある、near = 残りのうち前の問題とロープ1本以内しか違わない（strict）",
            "legible": {"ringWidthPx": mobile.board_box("iphone-6")[0], "ringHeightPx": mobile.board_box("iphone-6")[1],
-                       "insetPx": 22, "ropeWidthPx": WIDTH, "ropeGapPx": GAP, "minEdgePx": EDGE}, "conditions": []}
+                       "insetPx": 22, "ropeWidthPx": WIDTH, "ropeGapPx": GAP, "minStrandPx": WIDTH}, "conditions": []}
     used = set()
     for level in LEVELS:
         conds = conditions(level)

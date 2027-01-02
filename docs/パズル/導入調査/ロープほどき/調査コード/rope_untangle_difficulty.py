@@ -138,6 +138,12 @@ class Board:
             v = self._tangle[s] = 100 * self.crossings(s) + len(s) - self.loose(s)
         return v
 
+    def obstruction(self, s) -> int:
+        """重なり・ほどけていないロープ・上に何か乗っているロープの数の和。"""
+        X = self.X
+        covered = sum(any(X[r][q] for q in s[i + 1:]) for i, r in enumerate(s))
+        return self.crossings(s) + len(s) - self.loose(s) + covered
+
     def loose(self, s) -> int:
         """どのロープとも重ならないロープの数（色が変わって見える）。"""
         X = self.X
@@ -413,6 +419,26 @@ def pressed_depth(board: Board, s) -> int:
     return max(depth)
 
 
+def trial_share(board: Board, s, k: int, limit: int) -> float:
+    """k 手先までを試す人（naive の look）が、limit 手以内に解く確率。乱数を使わず、盤ごとに着く確率を1手ずつ送って求める。"""
+    reader, standing, solved = Reader(board), {(s, None): 1.0}, 0.0
+    for rest in range(limit - 1, -1, -1):
+        ahead = {}
+        for (now, prev), share in standing.items():
+            options = [t for t in board.moves(now) if t != prev] or list(board.moves(now))
+            scored = [(reader.value(t, k - 1), t) for t in options]
+            best = min(v for v, _ in scored)
+            if best[0] < board.crossings(now):
+                options = [t for v, t in scored if v == best]
+            for t in options:
+                if board.crossings(t) == 0:
+                    solved += share / len(options)
+                elif board.cover(t) <= rest:
+                    ahead[t, now] = ahead.get((t, now), 0.0) + share / len(options)
+        standing = ahead
+    return solved
+
+
 def out_any_order(board: Board, s) -> bool:
     """重ならない穴へ外す手だけを、どの順で、どの穴へ打っても解けるか。"""
     X, memo = board.X, {}
@@ -600,18 +626,20 @@ def _plain(holes: int) -> Board:
 
 # horizon = 先読みの手数、detour = どける手の回数。どちらも、進み具合を重なりの数だけで測った値（_x）と、ほどけたロープの数も
 # 見て測った値の両方が範囲に入る問題だけを採る（人がどちらで進み具合を見ていても、レベルの一言が成り立つように）。moves = 最短手数、pins = 動かせない端の数、sizes = (穴, 空いた穴)
+# open = 進み具合を「重なり＋ほどけていないロープ＋上に何か乗っているロープ」の数で見たときの先読みの手数の下限（じゃまなロープの上が
+# 空いただけで良くなったと見る人にも、それだけ先を読ませる）。trial = 2手先までを試す人が最短の2倍以内で解く確率の上限（これ未満だけを採る。None は問わない）
 # out = 重ならない穴へ外す手だけで解けるか（L1 は解ける、L2 は解けない、L3 以上は horizon から必ず解けない）
 LEVELS = {
-    1: {"out": True, "horizon": (1, 1), "detour": (0, 0), "moves": (3, 4), "pins": (0, 0), "sizes": ((10, 2), (12, 2), (13, 1), (14, 2))},
-    2: {"out": False, "horizon": (1, 1), "detour": (0, 0), "moves": (4, 6), "pins": (0, 0), "sizes": ((12, 2), (13, 1), (14, 2))},
-    3: {"out": False, "horizon": (2, 2), "detour": (1, 1), "moves": (4, 7), "pins": (0, 0), "sizes": ((13, 1), (14, 2), (15, 1))},
-    4: {"out": False, "horizon": (3, 3), "detour": (2, 9), "moves": (5, 9), "pins": (1, 2), "sizes": ((13, 1), (15, 1))},
-    5: {"out": False, "horizon": (4, 5), "detour": (2, 9), "moves": (6, 12), "pins": (1, 3), "sizes": ((13, 1), (15, 1))},
+    1: {"out": True, "horizon": (1, 1), "open": 1, "trial": None, "detour": (0, 0), "moves": (3, 4), "pins": (0, 0), "sizes": ((10, 2), (12, 2), (13, 1), (14, 2))},
+    2: {"out": False, "horizon": (1, 1), "open": 1, "trial": None, "detour": (0, 0), "moves": (4, 6), "pins": (0, 0), "sizes": ((12, 2), (13, 1), (14, 2))},
+    3: {"out": False, "horizon": (2, 2), "open": 1, "trial": None, "detour": (1, 1), "moves": (4, 7), "pins": (0, 0), "sizes": ((13, 1), (14, 2), (15, 1))},
+    4: {"out": False, "horizon": (3, 3), "open": 3, "trial": 0.7, "detour": (2, 9), "moves": (5, 9), "pins": (1, 2), "sizes": ((13, 1), (15, 1))},
+    5: {"out": False, "horizon": (4, 5), "open": 4, "trial": 0.7, "detour": (2, 9), "moves": (6, 12), "pins": (1, 3), "sizes": ((13, 1), (15, 1))},
 }
 # 2番手の案（動かせない端を足さない）。レベル1〜3は同じ
 SECOND = {
-    4: {"out": False, "horizon": (2, 2), "detour": (2, 9), "moves": (5, 9), "pins": (0, 0), "sizes": ((13, 1), (15, 1))},
-    5: {"out": False, "horizon": (3, 5), "detour": (2, 9), "moves": (6, 12), "pins": (0, 0), "sizes": ((13, 1), (15, 1))},
+    4: {"out": False, "horizon": (2, 2), "open": 1, "trial": None, "detour": (2, 9), "moves": (5, 9), "pins": (0, 0), "sizes": ((13, 1), (15, 1))},
+    5: {"out": False, "horizon": (3, 5), "open": 1, "trial": None, "detour": (2, 9), "moves": (6, 12), "pins": (0, 0), "sizes": ((13, 1), (15, 1))},
 }
 SOLVE_CAP = 20_000
 
@@ -631,7 +659,8 @@ def analyze(board: Board, s):
     f["horizon"] = f["horizon_x"] if f["horizon_x"] <= 1 else horizon(board, s, board.tangle)
     f["detour_x"] = 0 if f["horizon_x"] == 1 else detours(board, s, board.crossings)
     f["detour"] = 0 if f["horizon"] == 1 else detours(board, s, board.tangle)
-    if min(f["horizon"], f["horizon_x"], f["detour"], f["detour_x"]) < 0:
+    f["horizon_open"] = horizon(board, s, board.obstruction)
+    if min(f["horizon"], f["horizon_x"], f["horizon_open"], f["detour"], f["detour_x"]) < 0:
         return "unsupported", f
     f["out"] = f["horizon_x"] == 1 and solvable(board, s, OUT) > 0
     f["any"] = f["out"] and out_any_order(board, s)
@@ -639,6 +668,9 @@ def analyze(board: Board, s):
         f["moves"] = board.distance(s)
     except TooHeavy:
         return "unsupported", f
+    # どれかの見方で2手先までに良くなるなら、この人を分けるまでもなく L4・L5 にならないので測らない
+    deep = min(f["horizon"], f["horizon_x"], f["horizon_open"]) >= 3
+    f["trial"] = trial_share(board, s, 2, 2 * f["moves"]) if deep else None
     return "analyzed", f
 
 
@@ -651,7 +683,9 @@ def classify(f: dict):
     for level, band in LEVELS.items():
         if (f["out"] == band["out"] and (f["holes"], f["empty"]) in band["sizes"]
                 and all(band[k][0] <= f[k] <= band[k][1] for k in ("horizon", "detour", "moves", "pins"))
-                and all(band[k][0] <= f[k + "_x"] <= band[k][1] for k in ("horizon", "detour"))):
+                and all(band[k][0] <= f[k + "_x"] <= band[k][1] for k in ("horizon", "detour"))
+                and f["horizon_open"] >= band["open"]
+                and (band["trial"] is None or f["trial"] is not None and f["trial"] < band["trial"])):
             return level
     return "unlisted-combination"
 

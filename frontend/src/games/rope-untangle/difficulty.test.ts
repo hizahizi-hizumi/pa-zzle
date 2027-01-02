@@ -43,10 +43,11 @@ describe("ropeUntangleLevelCombinations", () => {
     .map(({ id }, index) => [difficultyLevels[index]!.id, id] as const);
 
   test.each(pairs)(
-    "レベル %s よりレベル %s で、先読み・どける手・動かせない端・最短手数の範囲を下げないこと",
+    "レベル %s よりレベル %s で、先読み・どける手・動かせない端・最短手数の範囲を下げず、2手先までの試しに強くすること",
     (lower, upper) => {
       const keys = [
         "lookaheadMoveCount",
+        "lookaheadByObstruction",
         "setAsideMoveCount",
         "pinnedEndCount",
         "minimumMoveCount",
@@ -61,7 +62,13 @@ describe("ropeUntangleLevelCombinations", () => {
         );
       });
 
+      const [lowerLimit, upperLimit] = [lower, upper].map(
+        (id) =>
+          ropeUntangleLevelCombinations[id].twoMoveTrialSolvedShareLimit ?? 1,
+      );
+
       expect(lowered).toEqual([]);
+      expect(upperLimit).toBeLessThanOrEqual(lowerLimit!);
     },
   );
 });
