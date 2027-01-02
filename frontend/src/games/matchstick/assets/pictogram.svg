@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M12 58H52V66H12Z"/>
+  <ellipse data-tone="silver" cx="52" cy="62" rx="8" ry="7"/>
+  <path data-tone="silver" d="M12 78H52V86H12Z"/>
+  <ellipse data-tone="silver" cx="52" cy="82" rx="8" ry="7"/>
+  <path data-tone="accent" transform="rotate(35 72 38)" d="M68 20H76V62H68Z"/>
+  <ellipse data-tone="accent" transform="rotate(35 72 38)" cx="72" cy="18" rx="7" ry="9"/>
+</svg>

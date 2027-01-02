@@ -1,0 +1,242 @@
+import {
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  isSameMatchstickPlace,
+  type MatchstickBoard,
+  type MatchstickPlace,
+} from "@/games/matchstick/puzzle/board";
+import type { MatchstickPuzzle } from "@/games/matchstick/puzzle/moves";
+import { canLiftMatchstick } from "@/games/matchstick/puzzle/moves";
+import {
+  type BoardPoint,
+  getBoardFrame,
+} from "@/games/matchstick/ui/board/board-geometry";
+import {
+  findDropPlace,
+  findLiftedPress,
+  findPressedStick,
+} from "@/games/matchstick/ui/board/press-target";
+
+export type MatchstickDrag = {
+  stick: MatchstickPlace;
+  /** 引っ張っている棒の中心。 */
+  center: BoardPoint;
+  /** 今離したら置く場所。 */
+  dropPlace: MatchstickPlace | null;
+};
+
+type Press = {
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+  byMouse: boolean;
+  drag:
+    | { kind: "waiting" }
+    | { kind: "refused" }
+    | { kind: "dragging"; stick: MatchstickPlace };
+};
+
+const DRAG_THRESHOLD_PX = 8;
+/** 指で棒が隠れないよう、引っ張る棒を指より上に見せる高さ。 */
+const TOUCH_DRAG_LIFT_PX = 56;
+
+type MatchstickPointerInputOptions = {
+  puzzle: MatchstickPuzzle;
+  board: MatchstickBoard;
+  liftedStick: MatchstickPlace | null;
+  interactionDisabled: boolean;
+  /** `getBoardFrame` の外枠と同じ範囲を占める要素。 */
+  frameRef: RefObject<HTMLElement | null>;
+  onLiftStick: (stick: MatchstickPlace) => void;
+  onReleaseStick: () => void;
+  onMoveStick: (stick: MatchstickPlace, destination: MatchstickPlace) => void;
+  onPressTarget: (target: MatchstickPlace, byMouse: boolean) => void;
+};
+
+export function useMatchstickPointerInput({
+  puzzle,
+  board,
+  liftedStick,
+  interactionDisabled,
+  frameRef,
+  onLiftStick,
+  onReleaseStick,
+  onMoveStick,
+  onPressTarget,
+}: MatchstickPointerInputOptions) {
+  const pressRef = useRef<Press | null>(null);
+  const [drag, setDrag] = useState<MatchstickDrag | null>(null);
+
+  function toBoardPoint(
+    clientX: number,
+    clientY: number,
+  ): { point: BoardPoint; pixelsPerUnit: number } {
+    const frame = getBoardFrame(board);
+    const rect = frameRef.current?.getBoundingClientRect();
+    const pixelsPerUnit = (rect?.width ?? 0) / frame.width;
+    return {
+      point: {
+        x: frame.x + (clientX - (rect?.left ?? 0)) / pixelsPerUnit,
+        y: frame.y + (clientY - (rect?.top ?? 0)) / pixelsPerUnit,
+      },
+      pixelsPerUnit,
+    };
+  }
+
+  function pressBoard({ clientX, clientY, byMouse }: Press): void {
+    const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY);
+    if (liftedStick === null) {
+      const stick = findPressedStick(board, point, pixelsPerUnit);
+      if (stick !== null) {
+        onLiftStick(stick);
+        onPressTarget(stick, byMouse);
+      }
+      return;
+    }
+    const press = findLiftedPress(board, liftedStick, point, pixelsPerUnit);
+    switch (press.kind) {
+      case "place":
+        onMoveStick(liftedStick, press.place);
+        onPressTarget(press.place, byMouse);
+        return;
+      case "switch":
+        onLiftStick(press.stick);
+        onPressTarget(press.stick, byMouse);
+        return;
+      case "release":
+        onReleaseStick();
+        onPressTarget(liftedStick, byMouse);
+        return;
+    }
+  }
+
+  /** 引っ張り始めた所にある棒。棒を持っていれば、ほかの棒の上から引っ張り始めない限り、持っている棒。 */
+  function findDraggedStick({
+    clientX,
+    clientY,
+  }: Press): MatchstickPlace | null {
+    const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY);
+    if (liftedStick === null) {
+      return findPressedStick(board, point, pixelsPerUnit);
+    }
+    const press = findLiftedPress(board, liftedStick, point, pixelsPerUnit);
+    return press.kind === "switch" ? press.stick : liftedStick;
+  }
+
+  function startDrag(press: Press): Press["drag"] {
+    const stick = findDraggedStick(press);
+    if (stick === null) {
+      return { kind: "refused" };
+    }
+    if (liftedStick === null || !isSameMatchstickPlace(stick, liftedStick)) {
+      onLiftStick(stick);
+    }
+    return canLiftMatchstick(puzzle, board, stick)
+      ? { kind: "dragging", stick }
+      : { kind: "refused" };
+  }
+
+  function createDrag(
+    { byMouse }: Press,
+    stick: MatchstickPlace,
+    clientX: number,
+    clientY: number,
+  ): MatchstickDrag {
+    const { point, pixelsPerUnit } = toBoardPoint(
+      clientX,
+      clientY - (byMouse ? 0 : TOUCH_DRAG_LIFT_PX),
+    );
+    return {
+      stick,
+      center: point,
+      dropPlace: findDropPlace(board, stick, point, pixelsPerUnit),
+    };
+  }
+
+  function drop({ stick, dropPlace }: MatchstickDrag, byMouse: boolean): void {
+    if (dropPlace === null) {
+      onReleaseStick();
+      onPressTarget(stick, byMouse);
+      return;
+    }
+    // 押すつもりの指が少し動いただけでも持ち直さずに済むよう、もとの場所で離したら持ったままにする。
+    if (!isSameMatchstickPlace(stick, dropPlace)) {
+      onMoveStick(stick, dropPlace);
+    }
+    onPressTarget(dropPlace, byMouse);
+  }
+
+  return {
+    drag: interactionDisabled ? null : drag,
+    handlers: {
+      onPointerDown(event: ReactPointerEvent<HTMLElement>): void {
+        if (interactionDisabled || !event.isPrimary || event.button !== 0) {
+          return;
+        }
+        event.currentTarget.setPointerCapture?.(event.pointerId);
+        pressRef.current = {
+          pointerId: event.pointerId,
+          clientX: event.clientX,
+          clientY: event.clientY,
+          byMouse: event.pointerType === "mouse",
+          drag: { kind: "waiting" },
+        };
+      },
+      onPointerMove(event: ReactPointerEvent<HTMLElement>): void {
+        const press = pressRef.current;
+        if (interactionDisabled || press?.pointerId !== event.pointerId) {
+          return;
+        }
+        if (
+          press.drag.kind === "waiting" &&
+          Math.hypot(
+            event.clientX - press.clientX,
+            event.clientY - press.clientY,
+          ) >= DRAG_THRESHOLD_PX
+        ) {
+          press.drag = startDrag(press);
+        }
+        if (press.drag.kind === "dragging") {
+          setDrag(
+            createDrag(press, press.drag.stick, event.clientX, event.clientY),
+          );
+        }
+      },
+      onPointerUp(event: ReactPointerEvent<HTMLElement>): void {
+        const press = pressRef.current;
+        if (press?.pointerId !== event.pointerId) {
+          return;
+        }
+        pressRef.current = null;
+        setDrag(null);
+        if (interactionDisabled) {
+          return;
+        }
+        if (press.drag.kind === "waiting") {
+          pressBoard(press);
+        } else if (press.drag.kind === "dragging") {
+          drop(
+            createDrag(press, press.drag.stick, event.clientX, event.clientY),
+            press.byMouse,
+          );
+        }
+      },
+      onPointerCancel(event: ReactPointerEvent<HTMLElement>): void {
+        const press = pressRef.current;
+        if (press?.pointerId !== event.pointerId) {
+          return;
+        }
+        pressRef.current = null;
+        setDrag(null);
+        if (press.drag.kind === "dragging") {
+          onReleaseStick();
+        }
+      },
+    },
+  };
+}

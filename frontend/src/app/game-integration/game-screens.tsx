@@ -13,6 +13,7 @@ import { PlayableLineConnect } from "@/app/game-integration/line-connect/Playabl
 import { PlayableLoopPuzzle } from "@/app/game-integration/loop-puzzle/PlayableLoopPuzzle";
 import { PlayableMagicSquare } from "@/app/game-integration/magic-square/PlayableMagicSquare";
 import { PlayableMake24 } from "@/app/game-integration/make-24/PlayableMake24";
+import { PlayableMatchstick } from "@/app/game-integration/matchstick/PlayableMatchstick";
 import { PlayableMinesweeper } from "@/app/game-integration/minesweeper/PlayableMinesweeper";
 import { PlayableNanpure } from "@/app/game-integration/nanpure/PlayableNanpure";
 import { PlayableNumberSnake } from "@/app/game-integration/number-snake/PlayableNumberSnake";
@@ -60,6 +61,8 @@ import { MagicSquareHowToPlayDialog } from "@/games/magic-square/ui/MagicSquareH
 import { MagicSquareTutorial } from "@/games/magic-square/ui/MagicSquareTutorial";
 import { Make24HowToPlayDialog } from "@/games/make-24/ui/Make24HowToPlayDialog";
 import { Make24Tutorial } from "@/games/make-24/ui/Make24Tutorial";
+import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
+import { MatchstickTutorial } from "@/games/matchstick/ui/MatchstickTutorial";
 import { MinesweeperHowToPlayDialog } from "@/games/minesweeper/ui/MinesweeperHowToPlayDialog";
 import { MinesweeperTutorial } from "@/games/minesweeper/ui/MinesweeperTutorial";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
@@ -171,6 +174,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableMake24,
     HowToPlay: Make24HowToPlayDialog,
     Tutorial: Make24Tutorial,
+  },
+  matchstick: {
+    Play: PlayableMatchstick,
+    HowToPlay: MatchstickHowToPlayDialog,
+    Tutorial: MatchstickTutorial,
   },
   minesweeper: {
     Play: PlayableMinesweeper,

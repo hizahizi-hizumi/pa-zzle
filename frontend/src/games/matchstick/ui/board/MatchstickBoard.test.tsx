@@ -1,0 +1,301 @@
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import {
+  type MatchstickPlace,
+  matchstickDigitSlots,
+  matchstickOperatorSlots,
+} from "@/games/matchstick/puzzle/board";
+import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
+import { moveMatchstick } from "@/games/matchstick/puzzle/moves";
+import {
+  getBoardFrame,
+  getPlacePose,
+} from "@/games/matchstick/ui/board/board-geometry";
+import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
+
+const PIXELS_PER_UNIT = 40;
+const TOUCH_DRAG_LIFT_PX = 56;
+
+const puzzle = {
+  startBoard: createMatchstickBoard("1-1=8"),
+  moveLimit: 1,
+} as const;
+const { startBoard } = puzzle;
+const firstTop: MatchstickPlace = {
+  cellIndex: 0,
+  slot: matchstickDigitSlots.indexOf("top"),
+};
+const eightTop: MatchstickPlace = {
+  cellIndex: 4,
+  slot: matchstickDigitSlots.indexOf("top"),
+};
+const eightUpperRight: MatchstickPlace = {
+  cellIndex: 4,
+  slot: matchstickDigitSlots.indexOf("upper-right"),
+};
+const minusStick: MatchstickPlace = {
+  cellIndex: 1,
+  slot: matchstickOperatorSlots.indexOf("center"),
+};
+const movedBoard = moveMatchstick(puzzle, startBoard, eightTop, firstTop);
+
+const onLiftStick = vi.fn<(stick: MatchstickPlace) => void>();
+const onReleaseStick = vi.fn<() => void>();
+const onMoveStick =
+  vi.fn<(stick: MatchstickPlace, destination: MatchstickPlace) => void>();
+
+type BoardState = {
+  board?: typeof startBoard;
+  liftedStick?: MatchstickPlace | null;
+  interactionDisabled?: boolean;
+};
+
+function renderBoard({
+  board = startBoard,
+  liftedStick = null,
+  interactionDisabled = false,
+}: BoardState = {}) {
+  render(
+    <MatchstickBoard
+      puzzle={puzzle}
+      board={board}
+      liftedStick={liftedStick}
+      interactionDisabled={interactionDisabled}
+      onLiftStick={onLiftStick}
+      onReleaseStick={onReleaseStick}
+      onMoveStick={onMoveStick}
+    />,
+  );
+}
+
+function getBoard(): HTMLElement {
+  return screen.getByRole("group", { name: "マッチ棒パズル盤面" });
+}
+
+function getTarget(name: string): HTMLElement {
+  return within(getBoard()).getByRole("button", { name });
+}
+
+function getClientPoint(place: MatchstickPlace) {
+  const { x, y } = getPlacePose(startBoard, place);
+  return { clientX: x * PIXELS_PER_UNIT, clientY: y * PIXELS_PER_UNIT };
+}
+
+const touch = {
+  pointerId: 1,
+  pointerType: "touch",
+  isPrimary: true,
+  button: 0,
+} as const;
+
+function tap(place: MatchstickPlace): void {
+  const point = { ...touch, ...getClientPoint(place) };
+  fireEvent.pointerDown(getBoard(), point);
+  fireEvent.pointerUp(getBoard(), point);
+}
+
+function dragTo(
+  stick: MatchstickPlace,
+  end: { clientX: number; clientY: number },
+): void {
+  const pressed = { ...touch, ...getClientPoint(stick) };
+  const moved = { ...touch, ...end };
+  fireEvent.pointerDown(getBoard(), pressed);
+  fireEvent.pointerMove(getBoard(), moved);
+  fireEvent.pointerUp(getBoard(), moved);
+}
+
+/** 引っ張る棒は指より上に見えるので、その分だけ下に指を置く。 */
+function getFingerPoint(place: MatchstickPlace) {
+  const { clientX, clientY } = getClientPoint(place);
+  return { clientX, clientY: clientY + TOUCH_DRAG_LIFT_PX };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  const frame = getBoardFrame(startBoard);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(
+      frame.x * PIXELS_PER_UNIT,
+      frame.y * PIXELS_PER_UNIT,
+      frame.width * PIXELS_PER_UNIT,
+      frame.height * PIXELS_PER_UNIT,
+    ),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("MatchstickBoard", () => {
+  describe("棒を持っていない場合", () => {
+    beforeEach(() => {
+      renderBoard();
+    });
+
+    test("持てる棒を1本ずつボタンにし、最初の棒だけを Tab の止まり先にすること", () => {
+      const targets = within(getBoard()).getAllByRole("button");
+      const tabStops = targets.filter(({ tabIndex }) => tabIndex === 0);
+
+      expect(targets).toHaveLength(2 + 1 + 2 + 1 + 7);
+      expect(
+        tabStops.map((target) => target.getAttribute("aria-label")),
+      ).toEqual(["1文字目 右上の棒"]);
+    });
+
+    test("棒を押すと、その棒を持つこと", () => {
+      tap(eightTop);
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("2本目の指では、棒を持たないこと", () => {
+      const point = {
+        ...touch,
+        ...getClientPoint(eightTop),
+        pointerId: 2,
+        isPrimary: false,
+      };
+      fireEvent.pointerDown(getBoard(), point);
+      fireEvent.pointerUp(getBoard(), point);
+
+      expect(onLiftStick).not.toHaveBeenCalled();
+    });
+
+    test("棒を引っ張って置き場所の上で離すと、持って、そこに置くこと", () => {
+      dragTo(eightTop, getFingerPoint(firstTop));
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
+    });
+
+    test("棒を引っ張って、置き場所の無い所で離すと、棒を放すこと", () => {
+      dragTo(eightTop, { clientX: 0, clientY: 900 });
+
+      expect(onReleaseStick).toHaveBeenCalledOnce();
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("棒を引っ張って、もとの場所で離すと、持ったままにすること", () => {
+      dragTo(eightTop, getFingerPoint(eightTop));
+
+      expect(onLiftStick).toHaveBeenCalledOnce();
+      expect(onReleaseStick).not.toHaveBeenCalled();
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("押しただけで指が離れなければ、何も起きないこと", () => {
+      fireEvent.pointerDown(getBoard(), {
+        ...touch,
+        ...getClientPoint(eightTop),
+      });
+
+      expect(onLiftStick).not.toHaveBeenCalled();
+    });
+
+    test("選んだ棒を Enter で押すと、その棒を持つこと", () => {
+      fireEvent.click(getTarget("2文字目 横の棒"));
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(minusStick);
+    });
+
+    test("右矢印で、右にある棒へフォーカスを移すこと", () => {
+      const minus = getTarget("2文字目 横の棒");
+      act(() => minus.focus());
+      fireEvent.keyDown(minus, { key: "ArrowRight" });
+
+      const focused = document.activeElement?.getAttribute("aria-label");
+
+      expect(focused).toBe("3文字目 右上の棒");
+    });
+  });
+
+  describe("棒を持っている場合", () => {
+    beforeEach(() => {
+      renderBoard({ liftedStick: eightTop });
+    });
+
+    test("置ける場所だけをボタンにし、持った棒の元の場所も選べること", () => {
+      const names = within(getBoard())
+        .getAllByRole("button")
+        .map((target) => target.getAttribute("aria-label"));
+
+      expect(names).toHaveLength(5 + 2 + 5 + 1);
+      expect(names.every((name) => !name?.endsWith("文字目 上の棒"))).toBe(
+        true,
+      );
+      expect(names).toContain("5文字目 上の持ち上げた棒");
+    });
+
+    test("置き場所を押すと、持った棒をそこに置くこと", () => {
+      tap(firstTop);
+
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
+    });
+
+    test("ほかの棒を押すと、その棒に持ち替えること", () => {
+      tap(eightUpperRight);
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightUpperRight);
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("Escape で、持った棒を放すこと", () => {
+      fireEvent.keyDown(getTarget("5文字目 上の持ち上げた棒"), {
+        key: "Escape",
+      });
+
+      expect(onReleaseStick).toHaveBeenCalledOnce();
+    });
+
+    test("選んだ置き場所を Enter で押すと、持った棒をそこに置くこと", () => {
+      fireEvent.click(getTarget("1文字目 上の置き場所"));
+
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
+    });
+  });
+
+  describe("決められた本数を動かし終えた場合", () => {
+    beforeEach(() => {
+      renderBoard({ board: movedBoard });
+    });
+
+    test("まだ動かしていない棒を引っ張っても、置かないこと", () => {
+      dragTo(eightUpperRight, getFingerPoint(eightTop));
+
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("動かした棒は、引っ張って元の場所に戻せること", () => {
+      dragTo(firstTop, getFingerPoint(eightTop));
+
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(firstTop, eightTop);
+    });
+  });
+
+  describe("操作できない場合", () => {
+    beforeEach(() => {
+      renderBoard({ interactionDisabled: true });
+    });
+
+    test("棒を押しても持たず、ボタンも押せないこと", () => {
+      tap(eightTop);
+      const targets = within(getBoard()).getAllByRole<HTMLButtonElement>(
+        "button",
+      );
+
+      expect(onLiftStick).not.toHaveBeenCalled();
+      expect(targets.every(({ disabled }) => disabled)).toBe(true);
+    });
+  });
+});

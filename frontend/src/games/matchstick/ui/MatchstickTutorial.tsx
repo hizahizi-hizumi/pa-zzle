@@ -1,0 +1,221 @@
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
+
+import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
+import { TutorialCue } from "@/components/TutorialCue";
+import {
+  type TutorialFinish,
+  TutorialOverlay,
+  type TutorialPlayStart,
+  type TutorialStageBoardIntro,
+} from "@/components/TutorialOverlay";
+import type { MatchstickPlace } from "@/games/matchstick/puzzle/board";
+import {
+  findMatchstickTutorialHint,
+  MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT,
+  type MatchstickTutorialAction,
+  type MatchstickTutorialBoardState,
+  type MatchstickTutorialRuleId,
+  matchstickTutorial,
+  matchstickTutorialPuzzle,
+} from "@/games/matchstick/tutorial/tutorial";
+import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/MatchstickClearAnimation";
+import {
+  getMatchstickPlaceKey,
+  MatchstickBoard,
+} from "@/games/matchstick/ui/board/MatchstickBoard";
+import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
+import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
+import {
+  completeTutorial,
+  finishTutorialIntro,
+  getTutorialMessage,
+  getTutorialSituation,
+  performTutorialAction,
+  startTutorial,
+  type TutorialProgress,
+} from "@/games/tutorial";
+
+type MatchstickTutorialProgress = TutorialProgress<
+  MatchstickTutorialRuleId,
+  MatchstickTutorialBoardState
+>;
+
+type MatchstickTutorialProps = {
+  open: boolean;
+  playStart?: TutorialPlayStart;
+  initialProgress?: MatchstickTutorialProgress;
+  onClose: () => void;
+};
+
+const goalBoardState = matchstickTutorial.goal();
+
+export function MatchstickTutorial({
+  open,
+  playStart,
+  initialProgress,
+  onClose,
+}: MatchstickTutorialProps) {
+  const [progress, setProgress] = useState<MatchstickTutorialProgress>(
+    () => initialProgress ?? startTutorial(matchstickTutorial),
+  );
+  // 引っ張る1つの動きの中で棒を持つ操作と置く操作が続くので、描いた進み具合ではなく最新の進み具合から進める。
+  const latestProgressRef = useRef(progress);
+  useLayoutEffect(() => {
+    latestProgressRef.current = progress;
+  }, [progress]);
+  const [hintRequestedProgress, setHintRequestedProgress] =
+    useState<MatchstickTutorialProgress | null>(null);
+  const [recall, setRecall] = useState<{
+    progress: MatchstickTutorialProgress;
+    id: number;
+  } | null>(null);
+  const recallIdRef = useRef(0);
+
+  const { boardState } = progress;
+  const { step } = getTutorialSituation(matchstickTutorial, progress);
+  const playing = progress.phase === "playing";
+  const hintRequestable = playing && step === null;
+  const hint =
+    hintRequestable && hintRequestedProgress === progress
+      ? findMatchstickTutorialHint(boardState)
+      : null;
+  const cuedPlace: MatchstickPlace | null = playing
+    ? (step?.target ?? hint?.target ?? null)
+    : null;
+
+  const handleClearAnimationComplete = useCallback(() => {
+    setProgress(completeTutorial);
+  }, []);
+
+  function perform(action: MatchstickTutorialAction): void {
+    const current = latestProgressRef.current;
+    const next = performTutorialAction(matchstickTutorial, current, action);
+    if (next === current) {
+      if (getTutorialSituation(matchstickTutorial, current).step !== null) {
+        recallIdRef.current += 1;
+        setRecall({ progress: current, id: recallIdRef.current });
+      }
+      return;
+    }
+    latestProgressRef.current = next;
+    setProgress(next);
+  }
+
+  function reset(): void {
+    setHintRequestedProgress(null);
+    setRecall(null);
+    setProgress(startTutorial(matchstickTutorial));
+  }
+
+  function handleRestart(): void {
+    reset();
+    setProgress(finishTutorialIntro);
+  }
+
+  function handleClose(): void {
+    reset();
+    onClose();
+  }
+
+  const finish: TutorialFinish = playStart
+    ? {
+        entry: "home",
+        difficulty: playStart.difficulty,
+        onStartPlay() {
+          reset();
+          playStart.onStart();
+        },
+      }
+    : { entry: "play", onReturnToPlay: handleClose };
+
+  function renderBoard({
+    scene,
+    playing: introPlaying,
+    onSceneEnd,
+  }: TutorialStageBoardIntro) {
+    return (
+      <div className="w-full max-w-120 px-2 py-8">
+        <MatchstickClearAnimation
+          active={progress.phase === "solved"}
+          onComplete={handleClearAnimationComplete}
+        >
+          <TutorialCrossFadeIntroScene
+            scene={scene}
+            playing={introPlaying}
+            onSceneEnd={onSceneEnd}
+          >
+            {(showsGoal) => {
+              const shown = showsGoal ? goalBoardState : boardState;
+              return (
+                <MatchstickBoard
+                  puzzle={matchstickTutorialPuzzle}
+                  board={shown.board}
+                  liftedStick={shown.liftedStick}
+                  interactionDisabled={showsGoal || !playing}
+                  placeOverlays={
+                    showsGoal || cuedPlace === null
+                      ? undefined
+                      : new Map([
+                          [
+                            getMatchstickPlaceKey(cuedPlace),
+                            <TutorialCue
+                              key="cue"
+                              kind="pointer"
+                              recallId={
+                                recall?.progress === progress ? recall.id : null
+                              }
+                              ground="light"
+                            />,
+                          ],
+                        ])
+                  }
+                  onLiftStick={(stick) => perform({ kind: "lift", stick })}
+                  onReleaseStick={() => perform({ kind: "release" })}
+                  onMoveStick={(stick, destination) =>
+                    perform({ kind: "move", stick, destination })
+                  }
+                />
+              );
+            }}
+          </TutorialCrossFadeIntroScene>
+        </MatchstickClearAnimation>
+      </div>
+    );
+  }
+
+  return (
+    <TutorialOverlay
+      open={open}
+      game={matchstickGameIdentity}
+      intro={matchstickTutorial.intro}
+      recap={matchstickTutorial.rules.map((rule) => rule.label)}
+      message={
+        hint?.message ??
+        getTutorialMessage(matchstickTutorial, progress, {
+          entry: finish.entry,
+          violationSettled: true,
+        })
+      }
+      phase={progress.phase}
+      progress={
+        progress.phase === "solved" || progress.phase === "completed"
+          ? 1
+          : progress.stepIndex / MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT
+      }
+      progressStepCount={MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT}
+      finish={finish}
+      renderBoard={renderBoard}
+      onIntroEnd={() => setProgress(finishTutorialIntro)}
+      onRestart={handleRestart}
+      renderHowToPlayDialog={(control) => (
+        <MatchstickHowToPlayDialog {...control} />
+      )}
+      onRequestHint={
+        hintRequestable && hint === null
+          ? () => setHintRequestedProgress(progress)
+          : null
+      }
+      onClose={handleClose}
+    />
+  );
+}
