@@ -19,7 +19,7 @@ import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
 
 const CARRY_THRESHOLD_PX = 8;
 
-/** 指で画面を送れないようにする範囲。`ends` では、動かせる端の上から始めた指だけが端を運び、ほかの所から始めた指は画面を送る。 */
+/** 指で画面を送れないようにする範囲。`ends` では、端の上から始めた指だけを盤が受け、ほかの所から始めた指は画面を送る。 */
 export type RopeUntangleTouchScrollLock = "board" | "ends";
 
 const TOUCH_LOCK_ATTRIBUTE = "data-touch-scroll-lock";

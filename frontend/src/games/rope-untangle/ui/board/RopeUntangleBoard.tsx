@@ -23,7 +23,6 @@ import {
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
 } from "@/games/rope-untangle/puzzle/board-geometry";
-import { findRopeEndBlock } from "@/games/rope-untangle/puzzle/rules";
 import { getHoleName } from "@/games/rope-untangle/ui/board/hole-name";
 import { findNextHole } from "@/games/rope-untangle/ui/board/keyboard-input";
 import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
@@ -214,9 +213,7 @@ export function RopeUntangleBoard({
   const touchLockHoles =
     touchScrollLock === "ends" && !interactionDisabled
       ? listRopeUntangleHoles(board).filter(
-          (hole) =>
-            findRopeAtHole(ropes, hole) !== null &&
-            findRopeEndBlock(board, ropes, hole) === null,
+          (hole) => findRopeAtHole(ropes, hole) !== null,
         )
       : [];
 

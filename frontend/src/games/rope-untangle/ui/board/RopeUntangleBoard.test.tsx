@@ -446,15 +446,17 @@ describe("RopeUntangleBoard", () => {
     expect(blockingCount).toBe(0);
   });
 
-  describe("動かせる端の上だけで画面の送りを止める場合", () => {
+  describe("端の上だけで画面の送りを止める場合", () => {
     beforeEach(() => {
       render(createBoard({ touchScrollLock: "ends" }));
     });
 
-    function listTouchLocks(): Element[] {
-      return Array.from(
-        getBoard().querySelectorAll("[data-touch-scroll-lock]"),
-      );
+    const endHoles = ropes.flatMap(({ holes }) => holes).toSorted();
+
+    function getTouchLock(hole: number): Element {
+      return getBoard().querySelectorAll("[data-touch-scroll-lock]")[
+        endHoles.indexOf(hole)
+      ]!;
     }
 
     function fireTouchAt(
@@ -472,37 +474,42 @@ describe("RopeUntangleBoard", () => {
       });
     }
 
-    test("画面の送りを、留めてなく上に何も乗っていない端の上でだけ止めること", () => {
-      const locks = listTouchLocks();
-      const prevented = [getBoard(), ...locks].map(
-        (target) => !fireEvent.touchStart(target),
-      );
+    test("画面の送りを、動かせるかに関わらず、端の上でだけ止めること", () => {
+      const targets = [getBoard(), ...endHoles.map(getTouchLock)];
 
-      expect(prevented).toEqual([false, true]);
+      const prevented = targets.map((target) => !fireEvent.touchStart(target));
+
+      expect(prevented).toEqual([false, ...endHoles.map(() => true)]);
     });
 
     test("動かせる端の上からは、そのまま運べること", () => {
-      const [lock] = listTouchLocks();
+      const lock = getTouchLock(4);
 
-      fireTouchAt(lock!, "pointerDown", 4);
-      fireTouchAt(lock!, "pointerMove", 6);
-      fireTouchAt(lock!, "pointerUp", 6);
+      fireTouchAt(lock, "pointerDown", 4);
+      fireTouchAt(lock, "pointerMove", 6);
+      fireTouchAt(lock, "pointerUp", 6);
 
       expect(onDropEnd).toHaveBeenCalledWith(4, 6);
     });
 
-    test("ほかの穴は、指を離したときに押したとみなすこと", () => {
-      fireTouchAt(getBoard(), "pointerDown", 0);
-      const pressedCountBeforeRelease = onPressHole.mock.calls.length;
-      fireTouchAt(getBoard(), "pointerUp", 0);
+    test("動かせない端は、押さえたときに、離すのを待たずに知らせること", () => {
+      fireTouchAt(getTouchLock(0), "pointerDown", 0);
 
-      expect(pressedCountBeforeRelease).toBe(0);
       expect(onPressHole).toHaveBeenCalledExactlyOnceWith(0);
     });
 
+    test("空いた穴は、指を離したときに押したとみなすこと", () => {
+      fireTouchAt(getBoard(), "pointerDown", 6);
+      const pressedCountBeforeRelease = onPressHole.mock.calls.length;
+      fireTouchAt(getBoard(), "pointerUp", 6);
+
+      expect(pressedCountBeforeRelease).toBe(0);
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(6);
+    });
+
     test("画面を送り始めた指では、何も押さないこと", () => {
-      fireTouchAt(getBoard(), "pointerDown", 0);
-      fireTouchAt(getBoard(), "pointerCancel", 0);
+      fireTouchAt(getBoard(), "pointerDown", 6);
+      fireTouchAt(getBoard(), "pointerCancel", 6);
 
       expect(onPressHole).not.toHaveBeenCalled();
     });
