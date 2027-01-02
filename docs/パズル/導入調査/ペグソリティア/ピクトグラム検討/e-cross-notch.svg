@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle data-tone="silver" cx="60.8" cy="17.5" r="4.2" fill="none" stroke-width="3.1"/>
+  <circle data-tone="silver" cx="82.5" cy="17.5" r="8.5"/>
+  <circle data-tone="silver" cx="60.8" cy="39.2" r="8.5"/>
+  <circle data-tone="silver" cx="82.5" cy="39.2" r="4.2" fill="none" stroke-width="3.1"/>
+  <circle data-tone="accent" cx="17.5" cy="60.8" r="8.5"/>
+  <circle data-tone="silver" cx="39.2" cy="60.8" r="8.5"/>
+  <circle data-tone="silver" cx="60.8" cy="60.8" r="4.2" fill="none" stroke-width="3.1"/>
+  <circle data-tone="silver" cx="82.5" cy="60.8" r="8.5"/>
+  <circle data-tone="silver" cx="17.5" cy="82.5" r="4.2" fill="none" stroke-width="3.1"/>
+  <circle data-tone="silver" cx="39.2" cy="82.5" r="8.5"/>
+  <circle data-tone="silver" cx="60.8" cy="82.5" r="4.2" fill="none" stroke-width="3.1"/>
+  <circle data-tone="silver" cx="82.5" cy="82.5" r="4.2" fill="none" stroke-width="3.1"/>
+</svg>

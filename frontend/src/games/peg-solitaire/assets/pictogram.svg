@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <circle data-tone="silver" cx="20" cy="68" r="10" fill="none" stroke-width="4.6"/>
-  <circle data-tone="silver" cx="50" cy="68" r="14"/>
-  <circle data-tone="silver" cx="80" cy="68" r="10" fill="none" stroke-width="4.6"/>
-  <circle data-tone="accent" cx="50" cy="26" r="14"/>
+  <path data-tone="silver" d="M9 69H17.55V84.1H32.45V69H42.55V84.1H57.45V69H67.55V84.1H82.45V69H91V91H9Z"/>
+  <path data-tone="silver" d="M21.55 80.1V55.4A11 11 0 1 1 28.45 55.4V80.1Z"/>
+  <path data-tone="accent" d="M46.55 60V30.4A11 11 0 1 1 53.45 30.4V60Z"/>
+  <path data-tone="silver" d="M71.55 80.1V55.4A11 11 0 1 1 78.45 55.4V80.1Z"/>
 </svg>
