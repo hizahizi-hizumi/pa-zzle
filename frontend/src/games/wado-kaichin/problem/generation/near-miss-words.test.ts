@@ -17,7 +17,11 @@ describe("listWadoKaichinNearMisses", () => {
       [{ kanji: "在", word: "決在" }],
     ],
     ["2つの漢字と熟語にならない字を数えないこと", ["決在", "在住"], []],
-    ["残り1つの漢字と同じ字を数えないこと", ["決住", "限住", "住着"], []],
+    [
+      "残り1つの漢字と同じ字なら、字を重ねた言葉を返すこと",
+      ["決住", "限住", "住着"],
+      [{ kanji: "住", word: "住住" }],
+    ],
   ])("%s", (_, words, expected) => {
     const nearMisses = listWadoKaichinNearMisses(
       surroundings,

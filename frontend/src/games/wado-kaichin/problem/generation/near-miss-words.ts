@@ -15,7 +15,7 @@ export type WadoKaichinNearMiss = {
 
 /**
  * 3つの漢字とだけ熟語になる字と、残り1つの漢字と作る言葉。その言葉を遊ぶ人が熟語だと思うと、答えがもう1つあるように見える。
- * 残り1つの漢字と同じ字になるものは、同じ字を重ねた言葉が熟語の一覧に無いので数えない。
+ * 残り1つの漢字と同じ字なら、「年年」のように同じ字を重ねた言葉になる。「年々」を思い浮かべる人がいるので、これも数える。
  */
 export function listWadoKaichinNearMisses(
   surroundings: WadoKaichinSurroundings,
@@ -36,11 +36,7 @@ export function listWadoKaichinNearMisses(
     );
   }
   return [...missingPlacesByKanji].flatMap(([kanji, [place, ...others]]) => {
-    if (
-      place === undefined ||
-      others.length > 0 ||
-      surroundings[place] === kanji
-    ) {
+    if (place === undefined || others.length > 0) {
       return [];
     }
     const shown = surroundings[place];

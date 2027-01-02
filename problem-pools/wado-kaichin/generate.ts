@@ -97,6 +97,7 @@ const wideWords = parseWadoKaichinWordList(
 /**
  * 3つの漢字と熟語になる字が、残り1つの漢字と作る言葉のうち、熟語ではないと読んで確かめたもの。
  * 遊ぶ人が熟語だと思う言葉が残らないよう、そういう言葉がすべてここにある問題だけを採る。
+ * 同じ字を重ねた言葉はここに無いので、それが出る問題は採らない。
  */
 const rejectedWords = new Set(
   parseWadoKaichinWordList(readProblemFile("generation/rejected-words.txt")),
@@ -507,7 +508,7 @@ function verifyPool(): string[] {
       );
     }
     const unreadWords = listNearMissWordsByTrying(surroundings).filter(
-      (word) => word[0] !== word[1] && !rejectedWords.has(word),
+      (word) => !rejectedWords.has(word),
     );
     if (unreadWords.length > 0) {
       failures.push(
