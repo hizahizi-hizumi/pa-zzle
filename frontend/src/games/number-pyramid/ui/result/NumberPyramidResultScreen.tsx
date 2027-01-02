@@ -49,6 +49,7 @@ export function NumberPyramidResultScreen({
           NUMBER_PYRAMID_SCORE_MAXIMUMS,
         ),
         createSpeedFullScoreMetric(result.speedRule),
+        createCountMetric("入れ直し", result.correctionCount, "回"),
         createOperationCountMetric("undo", result.undoCount),
         createOperationCountMetric("restart", result.restartCount),
       ]}
