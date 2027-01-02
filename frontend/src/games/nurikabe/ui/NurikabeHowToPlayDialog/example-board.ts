@@ -1,5 +1,6 @@
 import type { NurikabeOperation } from "@/games/nurikabe/play/stroke-operation";
 import {
+  isSameNurikabeBoard,
   type NurikabeBoard,
   type NurikabeClueGrid,
   parseNurikabePosition,
@@ -67,13 +68,6 @@ export function keepNurikabeExamplePlaying(
     : { ...session, status: "playing", clearedAt: null };
 }
 
-export function isSameNurikabeExampleBoard(
-  left: NurikabeBoard,
-  right: NurikabeBoard,
-): boolean {
-  return left.cells.every((cell, index) => cell === right.cells[index]);
-}
-
 export function judgeNurikabeExample(
   clueGrid: NurikabeClueGrid,
   noticedBoard: NurikabeBoard,
@@ -107,7 +101,7 @@ function findPressHint(
 ): NurikabeExampleHint | null {
   let expected = initial;
   for (const cell of cells) {
-    if (isSameNurikabeExampleBoard(expected, board)) {
+    if (isSameNurikabeBoard(expected, board)) {
       return { kind: "press", cell, button };
     }
     expected = paintNurikabeCell(
@@ -131,7 +125,7 @@ function findTraceHint(
     if (initial.cells[cell] !== "blank") {
       continue;
     }
-    if (isSameNurikabeExampleBoard(expected, board)) {
+    if (isSameNurikabeBoard(expected, board)) {
       return { kind: "trace", cells: cells.slice(start) };
     }
     expected = paintNurikabeCell(clueGrid, expected, cell, "sea");

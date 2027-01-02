@@ -18,11 +18,10 @@ type SeaErasureExamplesProps = {
 };
 
 const stepNames = {
-  press: "押す",
-  pressSoon: "すぐ/押す",
-  pressLater: "後で/押す",
-  undo: PLAY_OPERATION_PHRASES.undo,
-} as const satisfies Record<NurikabeSeaErasureStep["kind"], string>;
+  pressOther: "ほかを/押す",
+  pressAgain: "また/押す",
+  undoTwice: `${PLAY_OPERATION_PHRASES.undo}/2回`,
+} as const satisfies Record<NurikabeSeaErasureStep, string>;
 
 export function SeaErasureExamples({ examples }: SeaErasureExamplesProps) {
   return (
@@ -40,7 +39,7 @@ export function SeaErasureExamples({ examples }: SeaErasureExamplesProps) {
         )}
         figures={examples.map(({ flow, caption }) => ({
           frames: flow.frames,
-          steps: flow.steps.map(({ kind }) => stepNames[kind]),
+          steps: flow.steps.map((step) => stepNames[step]),
           caption,
           count: {
             label: NURIKABE_SEA_ERASURE_LABEL,

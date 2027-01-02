@@ -17,7 +17,7 @@ import {
 import {
   createNurikabeSession,
   endNurikabeSessionStroke,
-  NURIKABE_CONSECUTIVE_PRESS_MS,
+  NURIKABE_NOTICE_DELAY_MS,
   type NurikabeSession,
   startNurikabeSessionStroke,
 } from "@/games/nurikabe/session/session";
@@ -178,12 +178,12 @@ describe("useNurikabePlay", () => {
       expect(operation).toEqual(painted);
     });
 
-    test("待ったでなぞりを取り消し、消した壁を数えて操作の知らせを消すこと", () => {
+    test("待ったで、塗ったばかりの壁を数えずに取り消し、操作の知らせを消すこと", () => {
       act(() => result.current.undo());
       const { cells, seaErasureCount, operation } = result.current;
 
       expect(cells[blankCellIndex]?.cell).toBe("blank");
-      expect(seaErasureCount).toBe(1);
+      expect(seaErasureCount).toBe(0);
       expect(operation).toBeNull();
     });
 
@@ -308,6 +308,75 @@ describe("useNurikabePlay", () => {
     });
   });
 
+  describe("塗ってあった壁を消したことを、前の形で持つ保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const {
+        lastTouchedCell: _lastTouchedCell,
+        settledStepCount: _settledStepCount,
+        ...session
+      } = initialSession;
+      const painted = tap(initialSession, blankCellIndex, startedAt);
+      savePlayState("nurikabe", problemId, {
+        ...createPlayState(pooled, startedAt),
+        session: {
+          ...session,
+          history: [initialSession.puzzleState, painted.puzzleState],
+          editingCell: {
+            cellIndex: blankCellIndex,
+            cellBeforeEditing: "sea",
+            lastPressedAt: startedAt,
+            undoable: true,
+          },
+        },
+      });
+      ({ result } = renderHook(() =>
+        useNurikabePlay(difficulty, pooled, problemId),
+      ));
+    });
+
+    test("消した壁の数を保って続けること", () => {
+      const { cells, seaErasureCount } = result.current;
+
+      expect(cells[blankCellIndex]?.cell).toBe("blank");
+      expect(seaErasureCount).toBe(1);
+    });
+
+    test("待ったで壁に戻すと、数から外すこと", () => {
+      act(() => result.current.undo());
+      const { cells, seaErasureCount } = result.current;
+
+      expect(cells[blankCellIndex]?.cell).toBe("sea");
+      expect(seaErasureCount).toBe(0);
+    });
+  });
+
+  describe("なぞった後の、続けて押したマスを前の形で持たない保存を開き直した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      const {
+        lastTouchedCell: _lastTouchedCell,
+        settledStepCount: _settledStepCount,
+        ...session
+      } = tap(initialSession, blankCellIndex, startedAt);
+      savePlayState("nurikabe", problemId, {
+        ...createPlayState(pooled, startedAt),
+        session: { ...session, editingCell: null },
+      });
+      ({ result } = renderHook(() =>
+        useNurikabePlay(difficulty, pooled, problemId),
+      ));
+    });
+
+    test("盤面を捨てずに続けること", () => {
+      const { cells } = result.current;
+
+      expect(cells[blankCellIndex]?.cell).toBe("sea");
+    });
+  });
+
   describe("空白を壁にしたばかりのマスで、2を1マスに閉じ込めた場合", () => {
     const pressedAt = 10_000;
     let result: HookResult;
@@ -326,11 +395,11 @@ describe("useNurikabePlay", () => {
       vi.useRealTimers();
     });
 
-    test("操作しなくても、続けて押す間合いが明けたらルールの違反を知らせること", () => {
+    test("操作しなくても、知らせを控える時間が過ぎたらルールの違反を知らせること", () => {
       const violatingBefore = result.current.cells.map(
         ({ violating }) => violating,
       );
-      act(() => vi.advanceTimersByTime(NURIKABE_CONSECUTIVE_PRESS_MS));
+      act(() => vi.advanceTimersByTime(NURIKABE_NOTICE_DELAY_MS));
       const violatingAfter = result.current.cells.map(
         ({ violating }) => violating,
       );

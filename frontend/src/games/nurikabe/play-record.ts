@@ -32,7 +32,9 @@ import {
 import type { NurikabeSessionResult } from "@/games/nurikabe/session/session";
 
 const NURIKABE_GAME_ID = "nurikabe";
-const NURIKABE_PLAY_RECORD_PAYLOAD_VERSION = 1;
+const NURIKABE_PLAY_RECORD_PAYLOAD_VERSION = 2;
+/** ほかのマスを触る前に消した壁も、0.5秒以内に押し直した分を除いて、消した壁に数えていた版。今の数え方での数が分からないので、評価と自己ベストに使わない。 */
+const STRICTER_ERASURE_PAYLOAD_VERSION = 1;
 
 type NurikabePlayRecordPayload = {
   difficulty: NurikabeDifficulty;
@@ -46,6 +48,12 @@ export type NurikabePlayRecord = PlayRecord & {
   payloadVersion: typeof NURIKABE_PLAY_RECORD_PAYLOAD_VERSION;
   payload: NurikabePlayRecordPayload;
 };
+
+type RecognizedNurikabePlayRecord =
+  | NurikabePlayRecord
+  | (Omit<NurikabePlayRecord, "payloadVersion"> & {
+      payloadVersion: typeof STRICTER_ERASURE_PAYLOAD_VERSION;
+    });
 
 type CreateNurikabePlayRecordInput = {
   difficulty: NurikabeDifficulty;
@@ -70,10 +78,11 @@ function isNurikabePerformance(value: unknown): value is NurikabeSessionResult {
 
 export function isNurikabePlayRecord(
   record: PlayRecord,
-): record is NurikabePlayRecord {
+): record is RecognizedNurikabePlayRecord {
   if (
     record.gameId !== NURIKABE_GAME_ID ||
-    record.payloadVersion !== NURIKABE_PLAY_RECORD_PAYLOAD_VERSION ||
+    (record.payloadVersion !== STRICTER_ERASURE_PAYLOAD_VERSION &&
+      record.payloadVersion !== NURIKABE_PLAY_RECORD_PAYLOAD_VERSION) ||
     !isRecordObject(record.payload)
   ) {
     return false;
@@ -89,6 +98,15 @@ export function isNurikabePlayRecord(
   );
 }
 
+function isCurrentNurikabePlayRecord(
+  record: PlayRecord,
+): record is NurikabePlayRecord {
+  return (
+    isNurikabePlayRecord(record) &&
+    record.payloadVersion === NURIKABE_PLAY_RECORD_PAYLOAD_VERSION
+  );
+}
+
 export type NurikabeRecordedResult = {
   difficulty: NurikabeDifficulty;
   problemIdentity: NurikabeProblemIdentity;
@@ -99,7 +117,7 @@ export function restoreNurikabeRecordedResult(
   record: PlayRecord,
 ): NurikabeRecordedResult | null {
   if (
-    !isNurikabePlayRecord(record) ||
+    !isCurrentNurikabePlayRecord(record) ||
     !isCurrentNurikabeProblemIdentity(record.payload.problemIdentity)
   ) {
     return null;
@@ -155,13 +173,13 @@ export function createNurikabePlayRecord({
 }
 
 const getNurikabePlayRecordScore = createPlayRecordValueReader(
-  isNurikabePlayRecord,
+  isCurrentNurikabePlayRecord,
   ({ payload: { workload, performance } }) =>
     calculateNurikabePlayScore({ ...performance, workload }).total,
 );
 
 const getNurikabePlayRecordTimeDelta = createPlayRecordValueReader(
-  isNurikabePlayRecord,
+  isCurrentNurikabePlayRecord,
   ({ payload: { workload, performance } }) =>
     calculateNurikabeTimeDeltaMs({
       elapsedMs: performance.elapsedMs,
@@ -179,7 +197,7 @@ export const nurikabePlayRecordDefinition = createPlayRecordDefinition({
       id: "sea-erasure-count",
       direction: "lower",
       getValue: createPlayRecordValueReader(
-        isNurikabePlayRecord,
+        isCurrentNurikabePlayRecord,
         ({ payload }) => payload.performance.seaErasureCount,
       ),
     },

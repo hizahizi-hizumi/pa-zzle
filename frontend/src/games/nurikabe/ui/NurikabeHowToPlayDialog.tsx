@@ -19,7 +19,6 @@ import {
   NURIKABE_SEA_ERASURE_PENALTY,
   NURIKABE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/nurikabe/score";
-import { NURIKABE_CONSECUTIVE_PRESS_MS } from "@/games/nurikabe/session/session";
 import { NURIKABE_ISLAND_INPUT_LABEL } from "@/games/nurikabe/ui/input-labels";
 import type { NurikabeExampleRule } from "@/games/nurikabe/ui/NurikabeHowToPlayDialog/example-board";
 import {
@@ -53,8 +52,6 @@ type NurikabeHowToPlayDialogProps = {
 };
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
-
-const consecutivePressSeconds = NURIKABE_CONSECUTIVE_PRESS_MS / 1_000;
 
 /** 画面の上に出る数を指すとき。 */
 const seaErasure = `「${NURIKABE_SEA_ERASURE_LABEL}」`;
@@ -136,21 +133,21 @@ function renderScoreRows(item: keyof typeof NURIKABE_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure={NURIKABE_SEA_ERASURE_LABEL}
         deduction={`1マス −${NURIKABE_SEA_ERASURE_PENALTY}点`}
-        text={`塗った壁を/庭の印か/空白に/変えると/数えます。/押して/塗った壁を/${consecutivePressSeconds}秒以内に/もう一度/押して/消したマスと/「${undo}」で/壁に/戻したマスは/数えません。`}
+        text={`壁を/塗って/ほかのマスを/触った後に/庭の印か/空白に/変えると/数えます。/触る前に/消せば/数えません。/「${undo}」で/消しても/同じです。/消した後/ほかのマスを/触る前に/塗り直せば/数えません。/「${undo}」で/壁に/戻しても/同じです。`}
         figure={
           <SeaErasureExamples
             examples={[
               {
-                flow: seaErasureFlows.pressSoon,
-                caption: `${consecutivePressSeconds}秒以内に/もう一度/押して/消す`,
+                flow: seaErasureFlows.beforeOther,
+                caption: "塗って/もう一度/押して/消す",
               },
               {
-                flow: seaErasureFlows.pressLater,
-                caption: `${consecutivePressSeconds}秒を/過ぎてから/押して/消す`,
+                flow: seaErasureFlows.afterOther,
+                caption: "ほかのマスを/押した後に/押して/消す",
               },
               {
-                flow: seaErasureFlows.undo,
-                caption: `「${undo}」で/壁を/空白に戻す`,
+                flow: seaErasureFlows.undoAfterOther,
+                caption: `ほかのマスを/押した後に/「${undo}」で/消す`,
               },
             ]}
           />
@@ -271,7 +268,7 @@ export function NurikabeHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection
             title="やり直し"
-            lead={`塗った壁を/庭の印か/空白に/変えると/画面の上の${seaErasure}が/増えます。`}
+            lead={`壁を/塗って/ほかのマスを/触った後に/庭の印か/空白に/変えると/画面の上の${seaErasure}が/増えます。`}
           >
             <HowToPlayOperationRow
               visual={
@@ -279,8 +276,8 @@ export function NurikabeHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/最後に/変えたマスが/元に戻ります。/なぞって/変えたマスは/まとめて/戻ります。`}
-              note={`時間は/そのままです。/塗った壁を/取り消すと/${seaErasure}が/増えます。/庭の印や/空白を/壁に/戻すと/${seaErasure}が/減ります。`}
+              text={`「${undo}」を/押すと/最後に/変えたマスが/元に戻ります。/1回で/なぞった分や/同じマスを/続けて/押した分は/まとめて/戻ります。`}
+              note={`時間は/そのままです。/取り消して/消えた壁も/同じように/${seaErasure}に/数えます。/庭の印や/空白を/壁に/戻すと/${seaErasure}が/減ります。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

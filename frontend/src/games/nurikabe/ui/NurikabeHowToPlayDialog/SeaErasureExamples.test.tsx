@@ -9,7 +9,9 @@ describe("SeaErasureExamples", () => {
   beforeEach(() => {
     render(
       <SeaErasureExamples
-        examples={[{ flow: seaErasureFlows.undo, caption: "待ったで戻す" }]}
+        examples={[
+          { flow: seaErasureFlows.undoAfterOther, caption: "待ったで戻す" },
+        ]}
       />,
     );
   });
@@ -19,9 +21,11 @@ describe("SeaErasureExamples", () => {
       name: /^ぬりかべ盤面/,
       hidden: true,
     });
-    const steps = ["押す", "待った"].map((name) => screen.getByText(name));
+    const stepLines = screen
+      .getAllByText(/^(押す|ほかを|待った|2回)$/)
+      .map(({ textContent }) => textContent);
 
-    expect(steps).toHaveLength(2);
+    expect(stepLines).toEqual(["ほかを", "押す", "待った", "2回"]);
     expect(frames.map((frame) => frame.closest("[inert]") !== null)).toEqual([
       true,
       true,
@@ -41,7 +45,7 @@ describe("SeaErasureExamples", () => {
         ) !== null,
     );
 
-    expect(pressed).toEqual([false, true, false]);
+    expect(pressed).toEqual([true, true, false]);
     expect(
       screen.getByRole("figure").querySelector("figcaption")?.textContent,
     ).toBe("待ったで戻す → 消した壁 1マス");
