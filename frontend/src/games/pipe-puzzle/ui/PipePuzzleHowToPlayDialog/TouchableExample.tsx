@@ -15,6 +15,7 @@ import {
   hasPipePuzzleShapeFlaw,
   type PipePuzzleShapeFlaw,
 } from "@/games/pipe-puzzle/puzzle/shape-flaws";
+import { PipePuzzleClearAnimation } from "@/games/pipe-puzzle/ui/board/clear/PipePuzzleClearAnimation";
 import {
   type PipePuzzleExamplePress,
   type PipePuzzleFigureState,
@@ -59,6 +60,8 @@ function hasSameState(
     left.locks.every((locked, index) => locked === right.locks[index])
   );
 }
+
+function ignoreFlowEnd() {}
 
 /** 手がかりから外れた後に、手がかりのとおりに押していく途中と同じ図に戻ったら、そこから続ける。 */
 function findFollowedCount(
@@ -161,6 +164,17 @@ export function TouchableExample({
       hintGesture={hintGesture}
       onPressCell={(cellIndex) => pressCell({ cellIndex, inputMode })}
       onToggleLock={(cellIndex) => pressCell({ cellIndex, inputMode: "lock" })}
+      renderAroundBoard={(shownBoard) => (
+        <PipePuzzleClearAnimation
+          solved={solved}
+          clearing={solved}
+          board={figure.board}
+          turns={figure.boardState.turns}
+          onComplete={ignoreFlowEnd}
+        >
+          {shownBoard}
+        </PipePuzzleClearAnimation>
+      )}
     />
   );
 

@@ -80,15 +80,21 @@ describe("TouchableExample", () => {
       expect(hintsAfterReturn).toEqual(["2行1列"]);
     });
 
-    test("最後のマスを押すと、回し終えるのを待たずに、全部のパイプを水の届いた色にすること", () => {
+    test("最後のマスを押すと、本番と同じ完成の線を通し、回して崩すと消すこと", () => {
+      const countLines = () =>
+        document.querySelectorAll("[data-water-flow] path[stroke-dasharray]")
+          .length;
       fireEvent.click(getCell("2行1列"));
-      const dryBefore = document.querySelectorAll(".text-play-touch").length;
+      const linesBefore = countLines();
+      fireEvent.click(getCell("2行3列"));
+      const linesAtGoal = countLines();
       fireEvent.click(getCell("2行3列"));
 
-      const dryAfter = document.querySelectorAll(".text-play-touch").length;
+      const linesAfterBreaking = countLines();
 
-      expect(dryBefore).toBeGreaterThan(0);
-      expect(dryAfter).toBe(0);
+      expect(linesBefore).toBe(0);
+      expect(linesAtGoal).toBeGreaterThan(0);
+      expect(linesAfterBreaking).toBe(0);
     });
 
     test("全部に水が届いても、回す音だけを鳴らし、クリア音を鳴らさないこと", () => {
@@ -230,16 +236,21 @@ describe("TouchableExample", () => {
       });
     });
 
-    test("右クリックでも、固定を付け外しすること", () => {
-      renderExample(secondaryLockExample);
-      fireEvent.contextMenu(getCell("1行1列"));
-      const locked = getCell("1行1列").getAttribute("aria-label");
-      fireEvent.contextMenu(getCell("1行1列"));
+    describe("右クリックの例のとき", () => {
+      beforeEach(() => {
+        renderExample(secondaryLockExample);
+      });
 
-      const unlocked = getCell("1行1列").getAttribute("aria-label");
+      test("右クリックで、固定を付け外しすること", () => {
+        fireEvent.contextMenu(getCell("1行1列"));
+        const locked = getCell("1行1列").getAttribute("aria-label");
+        fireEvent.contextMenu(getCell("1行1列"));
 
-      expect(locked).toMatch(/固定$/);
-      expect(unlocked).not.toMatch(/固定$/);
+        const unlocked = getCell("1行1列").getAttribute("aria-label");
+
+        expect(locked).toMatch(/固定$/);
+        expect(unlocked).not.toMatch(/固定$/);
+      });
     });
   });
 });
