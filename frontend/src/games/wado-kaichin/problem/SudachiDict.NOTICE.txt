@@ -2,7 +2,9 @@
 small_lex.csv と core_lex.csv から選んだ表記と読みに、辞書に無い言葉と読みを足し、形式を変えて作った。
 
 - generation/accepted-words.txt（熟語と認める2字の言葉）
+- generation/recall-words.txt（人の頭に浮かびそうな熟語。並び順は generation/wordfreq.NOTICE.txt）
+- generation/problem-words.txt（問題に使う熟語）
 - generation/kanji-readings.tsv（常用漢字の読み）
-- dictionary.json（上の2つを、遊ぶときに引く形に直したもの）
+- dictionary.json（熟語と認める言葉と読みを、遊ぶときに引く形に直したもの）
 
 SudachiDict の許諾文は SudachiDict.LEGAL.txt と SudachiDict.Apache-2.0.txt にある。

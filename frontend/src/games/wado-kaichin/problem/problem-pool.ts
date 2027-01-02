@@ -5,6 +5,7 @@ import {
 } from "@/games/problem-feature";
 import { createProblemPoolIndex } from "@/games/problem-pool-index";
 import type { WadoKaichinDifficulty } from "@/games/wado-kaichin/difficulty";
+import type { WadoKaichinLevelFeatures } from "@/games/wado-kaichin/problem/difficulty-analysis";
 import {
   createWadoKaichinProblemIdentity,
   parseWadoKaichinSurroundings,
@@ -14,10 +15,14 @@ import {
 } from "@/games/wado-kaichin/problem/problem";
 import problemPoolJson from "@/games/wado-kaichin/problem/problem-pool.json";
 
-/** 問題集の1問。まわりの漢字を左・上・右・下の順に並べた4字と、そのうち10画以上の漢字の数。 */
+/** 問題集の1問。まわりの漢字を左・上・右・下の順に並べた4字と、そのうち10画以上の漢字の数と、分類に使った特徴。 */
 export type WadoKaichinProblemPoolEntry = readonly [
   surroundings: string,
   manyStrokeKanjiCount: number,
+  earliestRank: number,
+  secondRank: number,
+  fewestContinuationCount: number,
+  twoPlaceDecoyCount: number,
 ];
 
 export type WadoKaichinProblemPool = {
@@ -32,6 +37,22 @@ export function toWadoKaichinPooledProblem([
 ]: WadoKaichinProblemPoolEntry): WadoKaichinIdentifiedProblem {
   const problem = { surroundings: parseWadoKaichinSurroundings(surroundings) };
   return { problem, identity: createWadoKaichinProblemIdentity(problem) };
+}
+
+export function getWadoKaichinPoolLevelFeatures([
+  ,
+  ,
+  earliestRank,
+  secondRank,
+  fewestContinuationCount,
+  twoPlaceDecoyCount,
+]: WadoKaichinProblemPoolEntry): WadoKaichinLevelFeatures {
+  return {
+    earliestRank,
+    secondRank,
+    fewestContinuationCount,
+    twoPlaceDecoyCount,
+  };
 }
 
 function toPoolIdentity(

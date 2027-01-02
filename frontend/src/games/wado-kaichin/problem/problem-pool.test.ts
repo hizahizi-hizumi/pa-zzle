@@ -1,10 +1,12 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
+import { findWadoKaichinLevel } from "@/games/wado-kaichin/difficulty";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
 import { createWadoKaichinProblemIdentity } from "@/games/wado-kaichin/problem/problem";
 import {
   findWadoKaichinPoolEntry,
   findWadoKaichinPoolProblemFeatures,
+  getWadoKaichinPoolLevelFeatures,
   listWadoKaichinPoolEntries,
   listWadoKaichinPoolProblemIds,
   toWadoKaichinPooledProblem,
@@ -36,6 +38,18 @@ describe("問題集", () => {
 
     expect(answerCounts.length).toBeGreaterThan(0);
     expect(answerCounts.filter((count) => count !== 1)).toEqual([]);
+  });
+
+  test("どの問題も、持っている特徴で分けたレベルに入っていること", () => {
+    const misplaced = difficulties.flatMap((difficulty) =>
+      listWadoKaichinPoolEntries(difficulty).filter(
+        (entry) =>
+          findWadoKaichinLevel(getWadoKaichinPoolLevelFeatures(entry)) !==
+          difficulty,
+      ),
+    );
+
+    expect(misplaced).toEqual([]);
   });
 
   test("全難易度を通して同じ問題 ID を含まないこと", () => {
