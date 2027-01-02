@@ -127,7 +127,7 @@ describe("端を運ぶ例", () => {
     ["ふさがった穴", 7, false, false],
     ["穴の無い所", null, false, true],
   ] as const)(
-    "%sで離したときの、盤の変化と手がかりの有無",
+    "%sで離すと、盤が変わるかと手がかりを残すかが、離した所で決まること",
     (_, toHole, expectedMoved, expectedHinted) => {
       const state = dropExampleEnd(carryOperationExample, start, 5, toHole, 0);
 

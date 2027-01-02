@@ -6,6 +6,7 @@ import {
   assertRopeUntangleBoard,
   listEmptyHoles,
   listRopeUntangleHoles,
+  type RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 import {
@@ -48,30 +49,43 @@ describe("moveRopeEnd", () => {
     },
   );
 
-  test("どの盤でどの手を打っても、正しい盤のままで、逆の手で打つ前に戻せること", () => {
-    const random = createProblemSeededRandom("rope-untangle:transitions");
+  describe("でたらめに200手打った場合", () => {
     const start = parseRopeUntangleArrangement("15:01-2e-48-5b-6c-7d-9a:07");
-    let current = start.ropes;
-    const violations: unknown[] = [];
+    let random: ReturnType<typeof createProblemSeededRandom>;
 
-    for (let count = 0; count < 200; count += 1) {
-      const emptyHoles = listEmptyHoles(start.board, current);
+    beforeEach(() => {
+      random = createProblemSeededRandom("rope-untangle:transitions");
+    });
+
+    function pickMove(ropes: RopeUntangleRopes): [number, number] {
+      const emptyHoles = listEmptyHoles(start.board, ropes);
       const movableHoles = listRopeUntangleHoles(start.board).filter(
         (hole) =>
           !emptyHoles.includes(hole) &&
-          findRopeEndBlock(start.board, current, hole) === null,
+          findRopeEndBlock(start.board, ropes, hole) === null,
       );
-      const fromHole = pickProblemValue(movableHoles, random);
-      const toHole = pickProblemValue(emptyHoles, random);
-      const moved = moveRopeEnd(start.board, current, fromHole, toHole)!;
-      assertRopeUntangleBoard(start.board, moved);
-      const returned = moveRopeEnd(start.board, moved, toHole, fromHole)!;
-      if (!isSameRopeArrangement(returned, current)) {
-        violations.push({ current, fromHole, toHole });
-      }
-      current = moved;
+      return [
+        pickProblemValue(movableHoles, random),
+        pickProblemValue(emptyHoles, random),
+      ];
     }
 
-    expect(violations).toEqual([]);
+    test("どの手の後も正しい盤のままで、逆の手で打つ前に戻せること", () => {
+      let current = start.ropes;
+      const violations: unknown[] = [];
+
+      for (let count = 0; count < 200; count += 1) {
+        const [fromHole, toHole] = pickMove(current);
+        const moved = moveRopeEnd(start.board, current, fromHole, toHole)!;
+        assertRopeUntangleBoard(start.board, moved);
+        const returned = moveRopeEnd(start.board, moved, toHole, fromHole)!;
+        if (!isSameRopeArrangement(returned, current)) {
+          violations.push({ current, fromHole, toHole });
+        }
+        current = moved;
+      }
+
+      expect(violations).toEqual([]);
+    });
   });
 });

@@ -79,7 +79,7 @@ describe("listLooseningLights", () => {
 describe("getLooseningEndScale", () => {
   const cases = [
     ["光が届く前", 0.1, false],
-    ["光が届いた時", 0.6, true],
+    ["光が届いた後", 0.6, true],
     ["動き終えた後", 1, false],
   ] as const;
 
@@ -106,12 +106,13 @@ describe("shapeRope", () => {
     (_, motion, durationMs) => {
       const moving = shapeRope(from, to, 0, [motion], 1_000 + durationMs * 0.2);
       const ended = shapeRope(from, to, 0, [motion], 1_000 + durationMs);
+      const finished = isRopeMotionFinished(motion, 1_000 + durationMs);
 
       expect(moving.control).not.toEqual(still.control);
       expect(ended.from).toEqual(still.from);
       expect(ended.control.x).toBeCloseTo(still.control.x);
       expect(ended.control.y).toBeCloseTo(still.control.y);
-      expect(isRopeMotionFinished(motion, 1_000 + durationMs)).toBe(true);
+      expect(finished).toBe(true);
     },
   );
 

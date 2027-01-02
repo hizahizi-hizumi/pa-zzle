@@ -95,23 +95,29 @@ function createCandidateArrangement(
 }
 
 describe("looksSimilarRopeProblem", () => {
-  const cases = [
-    ["回して3本中2本が重なる2問", "10:05-27-34:", "10:16-38-90:", true],
-    ["3本中1本だけが重なる2問", "10:05-27-34:", "10:05-14-69:", false],
-    ["ロープの数が違う2問", "10:05-27-34:", "10:05-27-34-89:", false],
+  const base = parseRopeUntangleArrangement("10:05-27-34:");
+
+  test("回して3本中2本が重なる2問を、似て見えると答えること", () => {
+    const turned = parseRopeUntangleArrangement("10:16-38-90:");
+
+    const isSimilar = looksSimilarRopeProblem(base, turned);
+
+    expect(isSimilar).toBe(true);
+  });
+
+  const differentCases = [
+    ["3本中1本だけが重なる2問", "10:05-14-69:"],
+    ["ロープの数が違う2問", "10:05-27-34-89:"],
   ] as const;
 
-  test.each(cases)(
-    "%sは、似て見えるかが %s %s %s",
-    (_, first, second, expected) => {
-      const isSimilar = looksSimilarRopeProblem(
-        parseRopeUntangleArrangement(first),
-        parseRopeUntangleArrangement(second),
-      );
+  test.each(differentCases)("%sを、似て見えないと答えること", (_, other) => {
+    const isSimilar = looksSimilarRopeProblem(
+      base,
+      parseRopeUntangleArrangement(other),
+    );
 
-      expect(isSimilar).toBe(expected);
-    },
-  );
+    expect(isSimilar).toBe(false);
+  });
 });
 
 describe("arrangeRopeUntanglePool", () => {

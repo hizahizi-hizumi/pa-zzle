@@ -6,6 +6,8 @@ import {
 import { createRopeStateSpace } from "@/games/rope-untangle/problem/generation/rope-state-space";
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 
+const threeMoveBoard = "13:1c-24-03-6b-59-8a:ab";
+
 function createSolver(text: string) {
   const { board, ropes } = parseRopeUntangleArrangement(text);
   return createNaiveRopeSolver(createRopeStateSpace(board, ropes));
@@ -21,10 +23,12 @@ describe("createNaiveRopeSolver", () => {
   ];
 
   test.each(strategies)("同じ乱数なら、同じ結果になること: %o", (strategy) => {
-    const text = "13:1c-24-03-6b-59-8a:ab";
-
     const attempts = [1, 2].map(() =>
-      createSolver(text)(strategy, 18, createProblemSeededRandom("seed")),
+      createSolver(threeMoveBoard)(
+        strategy,
+        18,
+        createProblemSeededRandom("seed"),
+      ),
     );
 
     expect(attempts[1]).toEqual(attempts[0]);
@@ -43,7 +47,7 @@ describe("createNaiveRopeSolver", () => {
   });
 
   describe("重なりを減らすまでに3手かかる盤の場合", () => {
-    const solve = createSolver("13:1c-24-03-6b-59-8a:ab");
+    const solve = createSolver(threeMoveBoard);
     const attemptCount = 20;
 
     function countSolved(moveCount: 1 | 3): number {

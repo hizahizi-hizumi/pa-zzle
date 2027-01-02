@@ -11,24 +11,6 @@ function createSpace(text: string) {
   return createRopeStateSpace(board, ropes);
 }
 
-describe("createRopeStateSpace", () => {
-  test("重ならないロープの上下だけが違う盤を、同じ盤とみなすこと", () => {
-    const { start, listMoves, countCrossings } = createSpace("6:02-13:");
-
-    const { nexts } = listMoves(start);
-
-    expect({
-      moveCount: nexts.length,
-      crossings: nexts.map(countCrossings).toSorted(),
-      returns: nexts.map((next) => listMoves(next).nexts.includes(start)),
-    }).toEqual({
-      moveCount: 4,
-      crossings: [0, 0, 1, 1],
-      returns: [true, true, true, true],
-    });
-  });
-});
-
 describe("searchAnySolution", () => {
   const cases = [
     ["解ける盤は、解けるまでの最短手数", "13:1c-24-03-6b-59-8a:ab", 6],

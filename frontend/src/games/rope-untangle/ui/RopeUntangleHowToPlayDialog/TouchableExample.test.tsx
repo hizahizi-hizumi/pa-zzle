@@ -169,14 +169,19 @@ describe("TouchableExample", () => {
     });
   });
 
-  test("手がかりから外れて全部ほどけたら、印と凡例の代わりに完成と言うこと", () => {
-    renderExample(solvedRuleExample, "marks");
-    pressHoles(4, 1);
+  describe("端ごとの印を見せる例が、手がかりから外れて全部ほどけた場合", () => {
+    beforeEach(() => {
+      renderExample(solvedRuleExample, "marks");
+      pressHoles(4, 1);
+    });
 
-    const figure = screen.getByRole("figure", { name: "完成" });
+    test("印と凡例の代わりに完成と言うこと", () => {
+      const figure = screen.getByRole("figure", { name: "完成" });
+      const verdictCount = countVerdicts();
 
-    expect(figure).toBeTruthy();
-    expect(countVerdicts()).toBe(0);
+      expect(figure).toBeTruthy();
+      expect(verdictCount).toBe(0);
+    });
   });
 
   describe("留めてある端の例の場合", () => {
@@ -196,12 +201,16 @@ describe("TouchableExample", () => {
     });
   });
 
-  test("色が変わる例が、触る前から、ほどけたロープとほどけていないロープの両方を見せること", () => {
-    renderExample(untangledRuleExample);
+  describe("色が変わる例の場合", () => {
+    beforeEach(() => {
+      renderExample(untangledRuleExample);
+    });
 
-    const counts = [countTones("untangled"), countTones("tangled")];
+    test("触る前から、ほどけたロープとほどけていないロープの両方を見せること", () => {
+      const counts = [countTones("untangled"), countTones("tangled")];
 
-    expect(counts).toEqual([1, 3]);
+      expect(counts).toEqual([1, 3]);
+    });
   });
 
   describe("完成の例の場合", () => {

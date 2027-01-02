@@ -17,18 +17,28 @@ describe("calculateTrialSolvedShare", () => {
     expect(share).toBe(0);
   });
 
-  test("同じ人の模型に何度も解かせた割合に近いこと", () => {
-    const solve = createNaiveRopeSolver(space);
-    const random = createProblemSeededRandom("seed");
+  describe("同じ人の模型に何度も解かせた場合", () => {
     const attemptCount = 2_000;
-    const solvedCount = Array.from({ length: attemptCount }, () =>
-      solve({ kind: "lookahead", moveCount: 2 }, minimumMoveCount * 2, random),
-    ).filter(({ solved }) => solved).length;
+    let solvedCount: number;
 
-    const share = calculateTrialSolvedShare(space, 2, minimumMoveCount * 2);
+    beforeAll(() => {
+      const solve = createNaiveRopeSolver(space);
+      const random = createProblemSeededRandom("seed");
+      solvedCount = Array.from({ length: attemptCount }, () =>
+        solve(
+          { kind: "lookahead", moveCount: 2 },
+          minimumMoveCount * 2,
+          random,
+        ),
+      ).filter(({ solved }) => solved).length;
+    });
 
-    expect(share).toBeGreaterThan(0.1);
-    expect(share).toBeLessThan(0.9);
-    expect(share).toBeCloseTo(solvedCount / attemptCount, 1);
+    test("解けた割合に近いこと", () => {
+      const share = calculateTrialSolvedShare(space, 2, minimumMoveCount * 2);
+
+      expect(share).toBeGreaterThan(0.1);
+      expect(share).toBeLessThan(0.9);
+      expect(share).toBeCloseTo(solvedCount / attemptCount, 1);
+    });
   });
 });

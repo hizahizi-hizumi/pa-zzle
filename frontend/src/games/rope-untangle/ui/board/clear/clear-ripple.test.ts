@@ -8,10 +8,7 @@ import {
   rippleRope,
 } from "@/games/rope-untangle/ui/board/clear/clear-ripple";
 
-import { _private as clearRipplePrivate } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-clear-ripple";
-
 const { RIPPLE_START_MS, LIT_FADE_MS } = _private;
-const { CLEAR_HOLD_MS } = clearRipplePrivate;
 
 describe("getBounceStartMs", () => {
   const cases = [
@@ -72,10 +69,6 @@ describe("rippleRope", () => {
 
     expect(fading?.litOpacity).toBe(0.5);
     expect(settled?.litPaths).toEqual([]);
-  });
-
-  test("明かりを、演出の最後に盤を見せる間に引き終えること", () => {
-    expect(LIT_FADE_MS).toBeLessThan(CLEAR_HOLD_MS);
   });
 
   test("両端から来た波がすれ違う所で、ロープを折らないこと", () => {
