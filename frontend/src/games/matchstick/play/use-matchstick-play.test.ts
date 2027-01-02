@@ -193,6 +193,44 @@ describe("useMatchstickPlay", () => {
     });
   });
 
+  describe("決められた本数を動かし終えた盤面の場合", () => {
+    const usedUpSession = moveMatchstickInSession(
+      halfMovedSession,
+      twoUpperRight,
+      { cellIndex: 0, slot: matchstickDigitSlots.indexOf("lower-left") },
+      3_000,
+    );
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(usedUpSession);
+    });
+
+    test("まだ動かしていない棒を持とうとすると、持たずに、押すたびに別の番号でその棒を知らせること", () => {
+      const stillStick = {
+        cellIndex: 0,
+        slot: matchstickDigitSlots.indexOf("top"),
+      };
+      act(() => result.current.liftStick(stillStick));
+      const first = result.current;
+      act(() => result.current.liftStick(stillStick));
+      const second = result.current;
+
+      expect(first.liftedStick).toBeNull();
+      expect(first.refusal?.stick).toEqual(stillStick);
+      expect(second.refusal?.stick).toEqual(stillStick);
+      expect(second.refusal?.id).not.toBe(first.refusal?.id);
+    });
+
+    test("動かした棒は、持ち上がらなかった知らせを出さずに持てること", () => {
+      act(() => result.current.liftStick(twoUpperLeft));
+      const { liftedStick, refusal } = result.current;
+
+      expect(liftedStick).toEqual(twoUpperLeft);
+      expect(refusal).toBeNull();
+    });
+  });
+
   describe("クリアした盤面を読み戻した場合", () => {
     let result: HookResult;
 

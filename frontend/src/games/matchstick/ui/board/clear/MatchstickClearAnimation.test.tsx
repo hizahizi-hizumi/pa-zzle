@@ -26,7 +26,7 @@ describe("MatchstickClearAnimation", () => {
             <circle
               // biome-ignore lint/suspicious/noArrayIndexKey: 並びの変わらないテストデータなので、番号で見分けられる。
               key={index}
-              data-stick-glow={cellIndex}
+              data-matchstick-flame={cellIndex}
             />
           ))}
         </svg>
@@ -47,7 +47,7 @@ describe("MatchstickClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("完成したら、左の字の棒から順に頭を光らせること", () => {
+  test("完成したら、左の字の棒から順に火をともすこと", () => {
     renderAnimation(true);
 
     const delays = animate.mock.calls.map(([, options]) =>

@@ -1,5 +1,9 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
+import {
+  FLAME_SPREAD_MS,
+  FLAME_START_DELAY_MS,
+} from "@/games/matchstick/ui/board/clear/clear-timing";
 import { playAnimations } from "@/lib/motion";
 
 type MatchstickClearAnimationProps = {
@@ -8,18 +12,20 @@ type MatchstickClearAnimationProps = {
   children: ReactNode;
 };
 
-const CELL_INTERVAL_MS = 90;
-const GLOW_MS = 360;
-const CLEAR_HOLD_MS = 400;
+const FLAME_MS = 900;
+const CLEAR_HOLD_MS = 450;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
 
-const glowKeyframes: Keyframe[] = [
-  { opacity: 0 },
-  { opacity: 1, offset: 0.35 },
-  { opacity: 0 },
+const flameKeyframes: Keyframe[] = [
+  { opacity: 1, transform: "scale(0)", easing: "ease-out" },
+  { opacity: 1, transform: "scale(1.1, 1)", offset: 0.16 },
+  { opacity: 1, transform: "scale(0.94, 0.9)", offset: 0.34 },
+  { opacity: 1, transform: "scale(1.04, 1)", offset: 0.52 },
+  { opacity: 1, transform: "scale(0.96, 0.92)", offset: 0.72 },
+  { opacity: 1, transform: "scale(0)" },
 ];
 
-/** 式の左の字から順に、棒の頭を光らせる。 */
+/** 式の左の字から順に棒の頭へ火がともり、消えた後に、直した式をそのまま見せる。 */
 export function MatchstickClearAnimation({
   active,
   onComplete,
@@ -34,16 +40,26 @@ export function MatchstickClearAnimation({
 
     return playAnimations({
       animate() {
-        const glows = Array.from(
+        const flames = Array.from(
           containerRef.current?.querySelectorAll<SVGElement>(
-            "[data-stick-glow]",
+            "[data-matchstick-flame]",
           ) ?? [],
+          (element) => ({
+            element,
+            cellIndex: Number(element.dataset.matchstickFlame),
+          }),
         );
-        return glows.flatMap(
-          (glow) =>
-            glow.animate?.(glowKeyframes, {
-              duration: GLOW_MS,
-              delay: Number(glow.dataset.stickGlow) * CELL_INTERVAL_MS,
+        const lastCellIndex = Math.max(
+          1,
+          ...flames.map(({ cellIndex }) => cellIndex),
+        );
+        return flames.flatMap(
+          ({ element, cellIndex }) =>
+            element.animate?.(flameKeyframes, {
+              duration: FLAME_MS,
+              delay:
+                FLAME_START_DELAY_MS +
+                (cellIndex / lastCellIndex) * FLAME_SPREAD_MS,
             }) ?? [],
         );
       },

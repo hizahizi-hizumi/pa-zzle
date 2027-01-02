@@ -1,6 +1,9 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { MatchstickDifficulty } from "@/games/matchstick/difficulty";
-import type { MatchstickResult } from "@/games/matchstick/play/use-matchstick-play";
+import type {
+  MatchstickRefusal,
+  MatchstickResult,
+} from "@/games/matchstick/play/use-matchstick-play";
 import type {
   MatchstickBoard as MatchstickBoardCells,
   MatchstickPlace,
@@ -26,6 +29,7 @@ type MatchstickPlayProps = GamePlayScreenProps<
     puzzle: MatchstickPuzzle;
     board: MatchstickBoardCells;
     liftedStick: MatchstickPlace | null;
+    refusal: MatchstickRefusal | null;
     onLiftStick: (stick: MatchstickPlace) => void;
     onReleaseStick: () => void;
     onMoveStick: (stick: MatchstickPlace, destination: MatchstickPlace) => void;
@@ -40,6 +44,7 @@ export function MatchstickPlay({
   puzzle,
   board,
   liftedStick,
+  refusal,
   onLiftStick,
   onReleaseStick,
   onMoveStick,
@@ -65,6 +70,7 @@ export function MatchstickPlay({
           label: "あと",
           count: countRemainingMatchstickMoves(puzzle, board),
           unit: "本",
+          attentionId: refusal?.id,
           reservedDigits: 1,
         },
         { type: "elapsed-time", elapsedMs },
@@ -99,6 +105,7 @@ export function MatchstickPlay({
             puzzle={puzzle}
             board={board}
             liftedStick={liftedStick}
+            refusal={refusal}
             interactionDisabled={progress !== "playing"}
             onLiftStick={onLiftStick}
             onReleaseStick={onReleaseStick}

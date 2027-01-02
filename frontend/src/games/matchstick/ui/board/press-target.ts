@@ -10,6 +10,7 @@ import {
   getDistanceToOperatorCell,
   getDistanceToStick,
   getPlacePose,
+  type MatchstickScene,
 } from "@/games/matchstick/ui/board/board-geometry";
 
 /** 棒や置き場所から、ここまで離れた押しを受ける。 */
@@ -35,15 +36,15 @@ function findNearest(candidates: readonly Candidate[]): Candidate | null {
  * 記号の字は、棒と置き場所が重なって線までの距離では押し分けられないので、字の全体で押しを受け、高さのいちばん近い1つだけを選べるようにする。
  */
 function measurePlaces(
-  board: MatchstickBoard,
-  liftedStick: MatchstickPlace | null,
+  scene: MatchstickScene,
   places: readonly MatchstickPlace[],
   point: BoardPoint,
 ): Candidate[] {
+  const { board } = scene;
   const operatorPlaces = new Map<number, Candidate>();
   const digitPlaces: Candidate[] = [];
   for (const place of places) {
-    const pose = getPlacePose(board, liftedStick, place);
+    const pose = getPlacePose(scene, place);
     if (board[place.cellIndex]?.kind === "digit") {
       digitPlaces.push({ place, distance: getDistanceToStick(pose, point) });
       continue;
@@ -77,12 +78,12 @@ function findWithinReach(
 
 /** 棒を持っていないときに、押した棒。 */
 export function findPressedStick(
-  board: MatchstickBoard,
+  scene: MatchstickScene,
   point: BoardPoint,
   pixelsPerUnit: number,
 ): MatchstickPlace | null {
   return findWithinReach(
-    findNearest(measurePlaces(board, null, listMatchstickSticks(board), point)),
+    findNearest(measurePlaces(scene, listMatchstickSticks(scene.board), point)),
     pixelsPerUnit,
   );
 }
@@ -94,24 +95,22 @@ export type LiftedPress =
 
 /** 棒を持っているときに、押した所ですること。 */
 export function findLiftedPress(
-  board: MatchstickBoard,
+  scene: MatchstickScene,
   liftedStick: MatchstickPlace,
   point: BoardPoint,
   pixelsPerUnit: number,
 ): LiftedPress {
   const nearestPlace = findNearest(
     measurePlaces(
-      board,
-      liftedStick,
-      listMatchstickDestinations(board, liftedStick),
+      { ...scene, liftedStick },
+      listMatchstickDestinations(scene.board, liftedStick),
       point,
     ),
   );
   const nearestStick = findNearest(
     measurePlaces(
-      board,
-      liftedStick,
-      listMatchstickSticks(board).filter(
+      { ...scene, liftedStick },
+      listMatchstickSticks(scene.board).filter(
         (stick) => !isSameMatchstickPlace(stick, liftedStick),
       ),
       point,
@@ -134,7 +133,7 @@ export function findLiftedPress(
 
 /** 引っ張っている棒を `point` で離したときに、置く場所。持ち上げる前の場所も返す。 */
 export function findDropPlace(
-  board: MatchstickBoard,
+  scene: MatchstickScene,
   liftedStick: MatchstickPlace,
   point: BoardPoint,
   pixelsPerUnit: number,
@@ -142,9 +141,8 @@ export function findDropPlace(
   return findWithinReach(
     findNearest(
       measurePlaces(
-        board,
-        liftedStick,
-        listMatchstickDestinations(board, liftedStick),
+        { ...scene, liftedStick },
+        listMatchstickDestinations(scene.board, liftedStick),
         point,
       ),
     ),

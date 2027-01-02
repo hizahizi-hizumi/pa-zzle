@@ -51,6 +51,7 @@ export function PlayableMatchstick({
         puzzle={play.problem}
         board={play.board}
         liftedStick={play.liftedStick}
+        refusal={play.refusal}
         onLiftStick={play.liftStick}
         onReleaseStick={play.releaseStick}
         onMoveStick={play.moveStick}

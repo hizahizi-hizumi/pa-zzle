@@ -46,10 +46,13 @@ type Press = {
 const DRAG_THRESHOLD_PX = 8;
 /** 押すつもりの指のぶれとみなす距離。ここまでは、どこで離しても棒を持ったままにする。 */
 const PRESS_WOBBLE_PX = 16;
-/** 指で棒が隠れないよう、引っ張る棒を指より上に見せる高さ。 */
-const TOUCH_DRAG_LIFT_PX = 56;
-/** 指がここまで離れる間に、だんだん高く見せる。始めから高く見せると、もとの場所で離したのに、その上の置き場所に置いてしまう。 */
-const TOUCH_DRAG_LIFT_DISTANCE_PX = 40;
+/**
+ * 引っ張る棒の中心を、指より上に見せる高さ。高いほど見やすいが、指で合わせる人と棒で合わせる人の狙いが離れる。
+ * いちばん小さい盤でも、「−」の下の置き場所に指を重ねて離したときに、上の置き場所に入らないいちばん高い値にする。
+ */
+const TOUCH_DRAG_LIFT_PX = 24;
+/** 指がここまで離れる間に、だんだん高く見せる。高くなる速さを指より遅くし、下へ引っ張っても棒が上へ動かないようにする。 */
+const TOUCH_DRAG_LIFT_DISTANCE_PX = 48;
 
 function measureDistance(
   press: Pick<Press, "clientX" | "clientY">,
@@ -83,6 +86,7 @@ export function useMatchstickPointerInput({
   onMoveStick,
   onPressTarget,
 }: MatchstickPointerInputOptions) {
+  const scene = { startBoard: puzzle.startBoard, board, liftedStick };
   const pressRef = useRef<Press | null>(null);
   const [drag, setDrag] = useState<MatchstickDrag | null>(null);
 
@@ -105,14 +109,14 @@ export function useMatchstickPointerInput({
   function pressBoard({ clientX, clientY, byMouse }: Press): void {
     const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY);
     if (liftedStick === null) {
-      const stick = findPressedStick(board, point, pixelsPerUnit);
+      const stick = findPressedStick(scene, point, pixelsPerUnit);
       if (stick !== null) {
         onLiftStick(stick);
         onPressTarget(stick, byMouse);
       }
       return;
     }
-    const press = findLiftedPress(board, liftedStick, point, pixelsPerUnit);
+    const press = findLiftedPress(scene, liftedStick, point, pixelsPerUnit);
     switch (press.kind) {
       case "place":
         onMoveStick(liftedStick, press.place);
@@ -136,9 +140,9 @@ export function useMatchstickPointerInput({
   }: Press): MatchstickPlace | null {
     const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY);
     if (liftedStick === null) {
-      return findPressedStick(board, point, pixelsPerUnit);
+      return findPressedStick(scene, point, pixelsPerUnit);
     }
-    const press = findLiftedPress(board, liftedStick, point, pixelsPerUnit);
+    const press = findLiftedPress(scene, liftedStick, point, pixelsPerUnit);
     return press.kind === "switch" ? press.stick : liftedStick;
   }
 
@@ -169,12 +173,17 @@ export function useMatchstickPointerInput({
           measureDistance(press, clientX, clientY) /
             TOUCH_DRAG_LIFT_DISTANCE_PX,
         );
-    const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY - liftPx);
+    const { point: center, pixelsPerUnit } = toBoardPoint(
+      clientX,
+      clientY - liftPx,
+    );
+    // 指を置き場所に合わせる人と、棒を合わせる人のどちらも狙った所に置けるよう、指と棒の真ん中で選ぶ。
+    const { point: aim } = toBoardPoint(clientX, clientY - liftPx / 2);
     return {
       stick,
-      center: point,
+      center,
       dropPlace: press.movedFar
-        ? findDropPlace(board, stick, point, pixelsPerUnit)
+        ? findDropPlace(scene, stick, aim, pixelsPerUnit)
         : stick,
     };
   }

@@ -7,9 +7,10 @@ import type {
   MatchstickSolveWorkload,
 } from "@/games/matchstick/problem/problem";
 import type { MatchstickPooledProblem } from "@/games/matchstick/problem/problem-pool";
-import type {
-  MatchstickBoard,
-  MatchstickPlace,
+import {
+  hasMatchstickAt,
+  type MatchstickBoard,
+  type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
 import { canLiftMatchstick } from "@/games/matchstick/puzzle/moves";
 import {
@@ -49,6 +50,12 @@ export type MatchstickOperation = {
   destination: MatchstickPlace;
 };
 
+/** 決められた本数を動かし終えた後に、まだ動かしていない棒を持とうとした操作。 */
+export type MatchstickRefusal = {
+  id: number;
+  stick: MatchstickPlace;
+};
+
 export type MatchstickResult = MatchstickSessionResult & {
   workload: MatchstickSolveWorkload;
   speedRule: SpeedScoreRule;
@@ -81,6 +88,7 @@ export type MatchstickPlay = GamePlay<
     board: MatchstickBoard;
     liftedStick: MatchstickPlace | null;
     operation: MatchstickOperation | null;
+    refusal: MatchstickRefusal | null;
     liftStick: (stick: MatchstickPlace) => void;
     releaseStick: () => void;
     moveStick: (stick: MatchstickPlace, destination: MatchstickPlace) => void;
@@ -93,6 +101,7 @@ type MatchstickPlayState = {
   progress: GameProgress;
   liftedStick: MatchstickPlace | null;
   operation: MatchstickOperation | null;
+  refusal: MatchstickRefusal | null;
 };
 
 function createPlayState(
@@ -106,6 +115,7 @@ function createPlayState(
     progress: "playing",
     liftedStick: null,
     operation: null,
+    refusal: null,
   };
 }
 
@@ -116,6 +126,7 @@ const matchstickPlayDefinition = defineGamePlay({
   replay: createReplay<MatchstickPlayState>(createMatchstickSession, {
     liftedStick: null,
     operation: null,
+    refusal: null,
   }),
   getSessionResult: getMatchstickSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -140,15 +151,21 @@ export function useMatchstickPlay(
     play,
     setPlay,
   });
-  const { session, liftedStick, operation } = play;
-  const nextOperationId = useRef(getNextOperationId(operation));
+  const { session, liftedStick, operation, refusal } = play;
+  const nextOperationId = useRef(getNextOperationId(operation, refusal));
 
   const liftStick = useCallback((stick: MatchstickPlace) => {
+    const refusalId = nextOperationId.current++;
     setPlay((current) => {
       const { status, problem, puzzleState } = current.session;
-      return status === "playing" &&
-        canLiftMatchstick(problem, puzzleState, stick)
-        ? { ...current, liftedStick: stick }
+      if (status !== "playing") {
+        return current;
+      }
+      if (canLiftMatchstick(problem, puzzleState, stick)) {
+        return { ...current, liftedStick: stick };
+      }
+      return hasMatchstickAt(puzzleState, stick)
+        ? { ...current, refusal: { id: refusalId, stick } }
         : current;
     });
   }, []);
@@ -186,14 +203,16 @@ export function useMatchstickPlay(
       );
       return next === current
         ? current
-        : { ...next, liftedStick: null, operation: null };
+        : { ...next, liftedStick: null, operation: null, refusal: null };
     });
   }, []);
 
   const completeClearAnimation = useCallback(() => {
     setPlay((current) => {
       const next = completePlayClearAnimation(current);
-      return next === current ? current : { ...next, operation: null };
+      return next === current
+        ? current
+        : { ...next, operation: null, refusal: null };
     });
   }, []);
 
@@ -203,6 +222,7 @@ export function useMatchstickPlay(
     board: session.puzzleState,
     liftedStick,
     operation,
+    refusal,
     canRestart: canRestartMatchstickSession(session),
     liftStick,
     releaseStick,

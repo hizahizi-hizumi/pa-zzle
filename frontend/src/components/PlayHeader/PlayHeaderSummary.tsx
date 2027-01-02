@@ -79,6 +79,7 @@ export function PlayHeaderSummary({ title, metrics }: PlayHeaderSummaryProps) {
                     label={metric.label}
                     value={String(metric.count)}
                     unit={metric.unit}
+                    attentionId={metric.attentionId}
                     reservedDigits={
                       metric.reservedDigits ?? defaultCountReservedDigits
                     }

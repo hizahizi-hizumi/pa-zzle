@@ -16,6 +16,13 @@ export type BoardPoint = { x: number; y: number };
 /** 棒の中心と傾き。傾きが0の棒は横に寝て、頭が右にある。 */
 export type StickPose = BoardPoint & { angle: 0 | -90 };
 
+/** 棒と置き場所の位置を決めるもの。`board` は、持ち上げている棒を、元の場所にあるものとして持つ。 */
+export type MatchstickScene = {
+  startBoard: MatchstickBoard;
+  board: MatchstickBoard;
+  liftedStick: MatchstickPlace | null;
+};
+
 export type BoardFrame = {
   x: number;
   y: number;
@@ -101,8 +108,7 @@ function operatorPlace(
  * 押し分けるために空ける分は、もう片方の置き場所をずらして作る。
  */
 function getOperatorOffsets(
-  board: MatchstickBoard,
-  liftedStick: MatchstickPlace | null,
+  { startBoard, board, liftedStick }: MatchstickScene,
   cellIndex: number,
 ): Record<MatchstickOperatorSlot, number> {
   if (hasMatchstickAt(board, operatorPlace(cellIndex, "parallel"))) {
@@ -119,7 +125,10 @@ function getOperatorOffsets(
         : lower - OPERATOR_PLACE_GAP,
     };
   }
-  return hasMatchstickAt(board, operatorPlace(cellIndex, "vertical"))
+  const verticalPlace = operatorPlace(cellIndex, "vertical");
+  // 始めが「＋」の字では、縦の棒を取った後も、もとの場所の跡を縦の棒のあった所に見せる。
+  return hasMatchstickAt(board, verticalPlace) ||
+    hasMatchstickAt(startBoard, verticalPlace)
     ? { center: 0, vertical: 0, parallel: OPERATOR_PLACE_GAP }
     : {
         center: 0,
@@ -128,15 +137,12 @@ function getOperatorOffsets(
       };
 }
 
-/**
- * 棒と置き場所の位置。
- * @param board 持ち上げている棒を、元の場所にあるものとして持つ盤面。
- */
+/** 棒と置き場所の位置。 */
 export function getPlacePose(
-  board: MatchstickBoard,
-  liftedStick: MatchstickPlace | null,
+  scene: MatchstickScene,
   { cellIndex, slot }: MatchstickPlace,
 ): StickPose {
+  const { board } = scene;
   const left = getCellLeft(board, cellIndex);
   if (board[cellIndex]?.kind === "digit") {
     const pose = digitStickPoses[matchstickDigitSlots[slot] ?? "middle"];
@@ -145,11 +151,54 @@ export function getPlacePose(
   const slotName = matchstickOperatorSlots[slot] ?? "center";
   return {
     x: left + OPERATOR_WIDTH / 2,
-    y:
-      CELL_HEIGHT / 2 +
-      getOperatorOffsets(board, liftedStick, cellIndex)[slotName],
+    y: CELL_HEIGHT / 2 + getOperatorOffsets(scene, cellIndex)[slotName],
     angle: slotName === "vertical" ? -90 : 0,
   };
+}
+
+/** 棒の中心から頭の中心まで。 */
+export const HEAD_DISTANCE = 0.29;
+
+export function getHeadPoint({ x, y, angle }: StickPose): BoardPoint {
+  return angle === 0
+    ? { x: x + HEAD_DISTANCE, y }
+    : { x, y: y - HEAD_DISTANCE };
+}
+
+const digitCorners: readonly (BoardPoint & {
+  touchedBy: readonly MatchstickDigitSlot[];
+})[] = [
+  { x: 0, y: 0, touchedBy: ["top", "upper-left"] },
+  { x: 1, y: 0, touchedBy: ["top", "upper-right"] },
+  { x: 0, y: 1, touchedBy: ["upper-left", "middle", "lower-left"] },
+  { x: 1, y: 1, touchedBy: ["upper-right", "middle", "lower-right"] },
+  { x: 0, y: 2, touchedBy: ["lower-left", "bottom"] },
+  { x: 1, y: 2, touchedBy: ["lower-right", "bottom"] },
+];
+
+/** 数字の字の角のうち、`board` と `startBoard` のどちらの棒の端にも当たらない所。 */
+export function listEmptyDigitCorners(
+  board: MatchstickBoard,
+  startBoard: MatchstickBoard,
+): BoardPoint[] {
+  return board.flatMap((cell, cellIndex) =>
+    cell.kind === "digit"
+      ? digitCorners
+          .filter(({ touchedBy }) =>
+            touchedBy.every((slotName) => {
+              const place = {
+                cellIndex,
+                slot: matchstickDigitSlots.indexOf(slotName),
+              };
+              return (
+                !hasMatchstickAt(board, place) &&
+                !hasMatchstickAt(startBoard, place)
+              );
+            }),
+          )
+          .map(({ x, y }) => ({ x: getCellLeft(board, cellIndex) + x, y }))
+      : [],
+  );
 }
 
 function getDistanceToInterval(value: number, center: number, half: number) {

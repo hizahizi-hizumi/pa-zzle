@@ -39,7 +39,9 @@ describe("findNextTargetIndex", () => {
   test.each(targetCases)(
     "左端から矢印だけで、どの%sにも着けること",
     (_, targets) => {
-      const poses = targets.map((target) => getPlacePose(board, null, target));
+      const poses = targets.map((target) =>
+        getPlacePose({ startBoard: board, board, liftedStick: null }, target),
+      );
       const reached = new Set([0]);
       for (const index of reached) {
         for (const direction of ["up", "right", "down", "left"] as const) {

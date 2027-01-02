@@ -230,4 +230,45 @@ describe("PlayHeader", () => {
       expect(metric?.textContent).toBe("あと2本");
     });
   });
+
+  describe("回数へ目を向けさせる番号を渡した場合", () => {
+    const animate = vi.fn<Element["animate"]>();
+
+    function createHeader(attentionId: number | undefined) {
+      return (
+        <PlayHeader
+          {...createProps()}
+          metrics={[{ type: "count", label: "あと", count: 0, attentionId }]}
+        />
+      );
+    }
+
+    beforeEach(() => {
+      animate.mockClear();
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("番号が変わるたびに、1度だけ動かすこと", () => {
+      const { rerender } = render(createHeader(undefined));
+      for (const attentionId of [1, 1, 2]) {
+        rerender(createHeader(attentionId));
+      }
+
+      const animationCount = animate.mock.calls.length;
+
+      expect(animationCount).toBe(2);
+    });
+
+    test("開き直したときは、前の番号では動かさないこと", () => {
+      render(createHeader(1));
+
+      const animationCount = animate.mock.calls.length;
+
+      expect(animationCount).toBe(0);
+    });
+  });
 });

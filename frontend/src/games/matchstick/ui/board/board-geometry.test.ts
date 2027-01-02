@@ -6,6 +6,7 @@ import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 import {
   getBoardFrame,
   getPlacePose,
+  listEmptyDigitCorners,
 } from "@/games/matchstick/ui/board/board-geometry";
 
 /** 左右の余白 14px ずつを除いた、幅 375px の画面の盤の幅。 */
@@ -30,7 +31,9 @@ describe("getBoardFrame", () => {
     const frame = getBoardFrame(board);
 
     const outside = listPlacedMatchsticks(board)
-      .map((place) => getPlacePose(board, null, place))
+      .map((place) =>
+        getPlacePose({ startBoard: board, board, liftedStick: null }, place),
+      )
       .filter(
         ({ x, y }) =>
           x < frame.x ||
@@ -54,12 +57,16 @@ describe("getPlacePose", () => {
   function getHeights(
     sign: string,
     liftedSlot: keyof typeof places | null,
+    startSign = sign,
   ): Record<keyof typeof places, number> {
     const board = createMatchstickBoard(sign);
-    const lifted =
+    const liftedStick =
       liftedSlot === null ? null : { cellIndex: 0, slot: places[liftedSlot] };
     function getHeight(slot: number): number {
-      return getPlacePose(board, lifted, { cellIndex: 0, slot }).y;
+      return getPlacePose(
+        { startBoard: createMatchstickBoard(startSign), board, liftedStick },
+        { cellIndex: 0, slot },
+      ).y;
     }
     return {
       center: getHeight(places.center),
@@ -88,6 +95,13 @@ describe("getPlacePose", () => {
     );
   });
 
+  test("「＋」から縦の棒を取った後も、もとの場所を縦の棒のあった高さに見せること", () => {
+    const plus = getHeights("+", null);
+    const minusFromPlus = getHeights("-", null, "+");
+
+    expect(minusFromPlus.vertical).toBe(plus.vertical);
+  });
+
   const liftedCases = [
     ["=", "center"],
     ["=", "parallel"],
@@ -107,4 +121,26 @@ describe("getPlacePose", () => {
       ]);
     },
   );
+});
+
+describe("listEmptyDigitCorners", () => {
+  const one = createMatchstickBoard("1");
+  const seven = createMatchstickBoard("7");
+
+  const cornerCases = [
+    ["「1」では、左の3つの角を返す", one, one, [0, 1, 2]],
+    [
+      "始めに「7」だった「1」では、もとの棒に当たる左上を除く",
+      one,
+      seven,
+      [1, 2],
+    ],
+    ["「8」では、何も返さない", createMatchstickBoard("8"), one, []],
+  ] as const;
+
+  test.each(cornerCases)("%sこと", (_, board, startBoard, expectedHeights) => {
+    const corners = listEmptyDigitCorners(board, startBoard);
+
+    expect(corners).toEqual(expectedHeights.map((y) => ({ x: 0, y })));
+  });
 });

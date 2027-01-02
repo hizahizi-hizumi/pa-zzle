@@ -5,11 +5,14 @@ import {
   useState,
 } from "react";
 
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { MATCHSTICK_DISPLAY_NAME } from "@/games/matchstick/display-name";
+import type { MatchstickRefusal } from "@/games/matchstick/play/use-matchstick-play";
 import {
   getMatchstickPlaceKey,
+  hasMatchstickAt,
   isSameMatchstickPlace,
   listPlacedMatchsticks,
   type MatchstickBoard as MatchstickBoardCells,
@@ -24,15 +27,18 @@ import {
   type BoardFrame,
   getBoardFrame,
   getPlacePose,
+  listEmptyDigitCorners,
+  type MatchstickScene,
   STICK_LENGTH,
   type StickPose,
 } from "@/games/matchstick/ui/board/board-geometry";
 import { findNextTargetIndex } from "@/games/matchstick/ui/board/keyboard-input";
 import { Matchstick } from "@/games/matchstick/ui/board/MatchstickBoard/Matchstick";
+import { MatchstickFlame } from "@/games/matchstick/ui/board/MatchstickBoard/MatchstickFlame";
 import { getMatchstickTargetLabel } from "@/games/matchstick/ui/board/place-label";
 import { listKeyboardTargets } from "@/games/matchstick/ui/board/press-target";
 import { useMatchstickPointerInput } from "@/games/matchstick/ui/board/use-matchstick-pointer-input";
-import { useMatchstickSlide } from "@/games/matchstick/ui/board/use-matchstick-slide";
+import { useStickMotion } from "@/games/matchstick/ui/board/use-stick-motion";
 import { cn } from "@/lib/utils";
 
 type MatchstickBoardProps = {
@@ -41,6 +47,8 @@ type MatchstickBoardProps = {
   /** 持ち上げている棒。`board` には、元の場所にあるものとして入っている。 */
   liftedStick: MatchstickPlace | null;
   interactionDisabled: boolean;
+  /** 最後に、決められた本数を超えて持とうとした棒。 */
+  refusal?: MatchstickRefusal | null;
   /** 棒か置き場所に重ねる物。キーは `getMatchstickPlaceKey`。押しを通す物にする。 */
   placeOverlays?: ReadonlyMap<string, ReactNode>;
   onLiftStick: (stick: MatchstickPlace) => void;
@@ -79,6 +87,7 @@ export function MatchstickBoard({
   board,
   liftedStick,
   interactionDisabled,
+  refusal = null,
   placeOverlays,
   onLiftStick,
   onReleaseStick,
@@ -121,11 +130,31 @@ export function MatchstickBoard({
   const shownBoard =
     shownLiftedStick === null ? board : liftMatchstick(board, shownLiftedStick);
   const frame = getBoardFrame(board);
-  const getSlideRef = useMatchstickSlide(board, shownLiftedStick);
-  const targets = listKeyboardTargets(board, shownLiftedStick);
-  const targetPoses = targets.map((target) =>
-    getPlacePose(board, shownLiftedStick, target),
+  const scene: MatchstickScene = {
+    startBoard: puzzle.startBoard,
+    board,
+    liftedStick: shownLiftedStick,
+  };
+  const getStickRef = useStickMotion(scene, refusal);
+  const movedSticks = listPlacedMatchsticks(board).filter(
+    (place) => !hasMatchstickAt(puzzle.startBoard, place),
   );
+  // 解き終えたら、もとの場所はもう要らない。
+  const tracedBoard = interactionDisabled ? board : puzzle.startBoard;
+  const traces = listPlacedMatchsticks(tracedBoard).filter(
+    (place) => !hasMatchstickAt(board, place),
+  );
+  // 棒が右に寄る「1」でも、どこからどこまでが1つの字かが分かるよう、空いた角に点を置く。持っている間は、置き場所の形で分かる。
+  const cornerDots =
+    shownLiftedStick === null ? listEmptyDigitCorners(board, tracedBoard) : [];
+
+  function getStickAppearance(place: MatchstickPlace): "given" | "moved" {
+    return movedSticks.some((stick) => isSameMatchstickPlace(stick, place))
+      ? "moved"
+      : "given";
+  }
+  const targets = listKeyboardTargets(board, shownLiftedStick);
+  const targetPoses = targets.map((target) => getPlacePose(scene, target));
   const cursorIndex = Math.max(
     0,
     targets.findIndex(
@@ -179,7 +208,7 @@ export function MatchstickBoard({
     if (shownLiftedStick === null) {
       return null;
     }
-    const pose = getPlacePose(board, shownLiftedStick, shownLiftedStick);
+    const pose = getPlacePose(scene, shownLiftedStick);
     return drag === null
       ? pose
       : {
@@ -187,7 +216,7 @@ export function MatchstickBoard({
           angle:
             drag.dropPlace === null
               ? pose.angle
-              : getPlacePose(board, shownLiftedStick, drag.dropPlace).angle,
+              : getPlacePose(scene, drag.dropPlace).angle,
         };
   }
 
@@ -214,11 +243,27 @@ export function MatchstickBoard({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 size-full overflow-visible"
         >
+          {cornerDots.map(({ x, y }) => (
+            <circle
+              key={`${x}:${y}`}
+              cx={x}
+              cy={y}
+              r={playFigureProportions.dotRadius}
+              className="fill-play-dot"
+            />
+          ))}
+          {traces.map((place) => (
+            <Matchstick
+              key={getMatchstickPlaceKey(place)}
+              pose={getPlacePose(scene, place)}
+              appearance="trace"
+            />
+          ))}
           {shownLiftedStick !== null &&
             listMatchstickDestinations(board, shownLiftedStick).map((place) => (
               <Matchstick
                 key={getMatchstickPlaceKey(place)}
-                pose={getPlacePose(board, shownLiftedStick, place)}
+                pose={getPlacePose(scene, place)}
                 appearance={
                   drag?.dropPlace &&
                   isSameMatchstickPlace(place, drag.dropPlace)
@@ -230,10 +275,16 @@ export function MatchstickBoard({
           {listPlacedMatchsticks(shownBoard).map((place) => (
             <Matchstick
               key={getMatchstickPlaceKey(place)}
-              ref={getSlideRef(getMatchstickPlaceKey(place))}
-              pose={getPlacePose(board, shownLiftedStick, place)}
-              appearance="stick"
-              glowCellIndex={place.cellIndex}
+              ref={getStickRef(getMatchstickPlaceKey(place))}
+              pose={getPlacePose(scene, place)}
+              appearance={getStickAppearance(place)}
+            />
+          ))}
+          {listPlacedMatchsticks(shownBoard).map((place) => (
+            <MatchstickFlame
+              key={getMatchstickPlaceKey(place)}
+              pose={getPlacePose(scene, place)}
+              cellIndex={place.cellIndex}
             />
           ))}
         </svg>
@@ -275,7 +326,7 @@ export function MatchstickBoard({
             </button>
           );
         })}
-        {liftedPose !== null && (
+        {shownLiftedStick !== null && liftedPose !== null && (
           <div
             className="-translate-y-1.5 pointer-events-none absolute inset-0"
             style={{ filter: PLAY_LIFTED_SHADOW }}
@@ -285,7 +336,11 @@ export function MatchstickBoard({
               aria-hidden="true"
               className="absolute inset-0 size-full overflow-visible"
             >
-              <Matchstick pose={liftedPose} appearance="stick" />
+              <Matchstick
+                pose={liftedPose}
+                appearance={getStickAppearance(shownLiftedStick)}
+                lifted
+              />
             </svg>
           </div>
         )}

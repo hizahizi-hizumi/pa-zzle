@@ -1,5 +1,6 @@
 import {
   listMatchstickSticks,
+  type MatchstickBoard,
   type MatchstickPlace,
   matchstickDigitSlots,
   matchstickOperatorSlots,
@@ -9,14 +10,25 @@ import {
   listMatchstickDestinations,
   moveMatchstick,
 } from "@/games/matchstick/puzzle/moves";
-import { getPlacePose } from "@/games/matchstick/ui/board/board-geometry";
+import {
+  getPlacePose,
+  type MatchstickScene,
+} from "@/games/matchstick/ui/board/board-geometry";
 import {
   findDropPlace,
   findLiftedPress,
   findPressedStick,
 } from "@/games/matchstick/ui/board/press-target";
 
+function createScene(
+  board: MatchstickBoard,
+  liftedStick: MatchstickPlace | null = null,
+): MatchstickScene {
+  return { startBoard: board, board, liftedStick };
+}
+
 const board = createMatchstickBoard("8-1=2");
+const scene = createScene(board);
 const pixelsPerUnit = 40;
 
 function digitPlace(
@@ -34,7 +46,7 @@ function operatorPlace(
 }
 
 function getPose(place: MatchstickPlace) {
-  return getPlacePose(board, null, place);
+  return getPlacePose(scene, place);
 }
 
 const eightTop = digitPlace(0, "top");
@@ -44,7 +56,7 @@ describe("findPressedStick", () => {
     const sticks = listMatchstickSticks(board);
 
     const pressed = sticks.map((stick) =>
-      findPressedStick(board, getPose(stick), pixelsPerUnit),
+      findPressedStick(scene, getPose(stick), pixelsPerUnit),
     );
 
     expect(pressed).toEqual(sticks);
@@ -52,9 +64,16 @@ describe("findPressedStick", () => {
 
   test("「＋」は、横の棒の端を押しても、縦の棒を選ぶこと", () => {
     const plus = createMatchstickBoard("1+1=1");
-    const { x, y } = getPlacePose(plus, null, operatorPlace(1, "center"));
+    const { x, y } = getPlacePose(
+      createScene(plus),
+      operatorPlace(1, "center"),
+    );
 
-    const pressed = findPressedStick(plus, { x: x + 0.4, y }, pixelsPerUnit);
+    const pressed = findPressedStick(
+      createScene(plus),
+      { x: x + 0.4, y },
+      pixelsPerUnit,
+    );
 
     expect(pressed).toEqual(operatorPlace(1, "vertical"));
   });
@@ -68,7 +87,7 @@ describe("findPressedStick", () => {
     const { x, y } = getPose(eightTop);
 
     const pressed = findPressedStick(
-      board,
+      scene,
       { x, y: y - distancePx / pixelsPerUnit },
       pixelsPerUnit,
     );
@@ -85,7 +104,7 @@ describe("findLiftedPress", () => {
     );
 
     const presses = places.map((place) =>
-      findLiftedPress(board, eightTop, getPose(place), pixelsPerUnit),
+      findLiftedPress(scene, eightTop, getPose(place), pixelsPerUnit),
     );
 
     expect(presses).toEqual(places.map((place) => ({ kind: "place", place })));
@@ -118,7 +137,7 @@ describe("findLiftedPress", () => {
   ] as const;
 
   test.each(pressCases)("%sこと", (_, point, expected) => {
-    const press = findLiftedPress(board, eightTop, point, pixelsPerUnit);
+    const press = findLiftedPress(scene, eightTop, point, pixelsPerUnit);
 
     expect(press).toEqual(expected);
   });
@@ -138,7 +157,7 @@ describe("記号の字の押し分け", () => {
   test("「−」に棒を足した後、置くときに押した所をもう一度押すと、足した棒を持つこと", () => {
     const pressedAgain = listCellPoints(1).map((point) => {
       const press = findLiftedPress(
-        board,
+        scene,
         eightTop,
         point,
         smallestDigitWidthPx,
@@ -152,7 +171,11 @@ describe("記号の字の押し分け", () => {
       );
       return [
         destination,
-        findPressedStick(placed, point, smallestDigitWidthPx),
+        findPressedStick(
+          { ...scene, board: placed },
+          point,
+          smallestDigitWidthPx,
+        ),
       ];
     });
 
@@ -167,9 +190,9 @@ describe("記号の字の押し分け", () => {
 
   test("「＝」から棒を取って、同じ所をもう一度押すと、どこを押していても元に戻ること", () => {
     const presses = listCellPoints(3).map((point) => {
-      const stick = findPressedStick(board, point, smallestDigitWidthPx);
+      const stick = findPressedStick(scene, point, smallestDigitWidthPx);
       return (
-        stick && findLiftedPress(board, stick, point, smallestDigitWidthPx)
+        stick && findLiftedPress(scene, stick, point, smallestDigitWidthPx)
       );
     });
 
@@ -178,11 +201,11 @@ describe("記号の字の押し分け", () => {
 
   test("「＋」の縦の棒を取って、縦の棒の上の同じ所をもう一度押すと、元に戻ること", () => {
     const stick = operatorPlace(1, "vertical");
-    const { x, y } = getPlacePose(plusEquation, null, stick);
+    const { x, y } = getPlacePose(createScene(plusEquation), stick);
 
     const presses = [-0.35, 0, 0.35].map((offset) =>
       findLiftedPress(
-        plusEquation,
+        createScene(plusEquation),
         stick,
         { x, y: y + offset },
         smallestDigitWidthPx,
@@ -205,7 +228,10 @@ describe("記号の字の押し分け", () => {
       const aims = listMatchstickDestinations(equation, liftedStick)
         .filter((place) => place.cellIndex === cellIndex)
         .flatMap((place) => {
-          const { x, y } = getPlacePose(equation, liftedStick, place);
+          const { x, y } = getPlacePose(
+            createScene(equation, liftedStick),
+            place,
+          );
           return [-14, 14].map((wobblePx) => ({
             place,
             point: { x, y: y + wobblePx / smallestDigitWidthPx },
@@ -213,7 +239,12 @@ describe("記号の字の押し分け", () => {
         });
 
       const chosen = aims.map(({ point }) =>
-        findDropPlace(equation, liftedStick, point, smallestDigitWidthPx),
+        findDropPlace(
+          createScene(equation),
+          liftedStick,
+          point,
+          smallestDigitWidthPx,
+        ),
       );
 
       expect(aims).toHaveLength(4);
@@ -232,7 +263,7 @@ describe("findDropPlace", () => {
     const { x, y } = getPose(place);
 
     const dropPlace = findDropPlace(
-      board,
+      scene,
       eightTop,
       { x: x + 0.1, y: y - 0.2 },
       pixelsPerUnit,

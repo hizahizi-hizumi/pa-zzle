@@ -21,7 +21,8 @@ import {
 import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
 
 const PIXELS_PER_UNIT = 40;
-const TOUCH_DRAG_LIFT_PX = 56;
+/** 引っ張る棒は指の 24px 上に見え、置き場所は指と棒の真ん中で選ぶ。 */
+const TOUCH_AIM_OFFSET_PX = 12;
 
 const puzzle = {
   startBoard: createMatchstickBoard("1-1=8"),
@@ -84,7 +85,10 @@ function getTarget(name: string): HTMLElement {
 }
 
 function getClientPoint(place: MatchstickPlace) {
-  const { x, y } = getPlacePose(startBoard, null, place);
+  const { x, y } = getPlacePose(
+    { startBoard, board: startBoard, liftedStick: null },
+    place,
+  );
   return { clientX: x * PIXELS_PER_UNIT, clientY: y * PIXELS_PER_UNIT };
 }
 
@@ -112,10 +116,9 @@ function dragTo(
   fireEvent.pointerUp(getBoard(), moved);
 }
 
-/** 引っ張る棒は指より上に見えるので、その分だけ下に指を置く。 */
 function getFingerPoint(place: MatchstickPlace) {
   const { clientX, clientY } = getClientPoint(place);
-  return { clientX, clientY: clientY + TOUCH_DRAG_LIFT_PX };
+  return { clientX, clientY: clientY + TOUCH_AIM_OFFSET_PX };
 }
 
 beforeEach(() => {
@@ -178,6 +181,21 @@ describe("MatchstickBoard", () => {
       expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
       expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
     });
+
+    const minusPlaces = ["parallel", "vertical"] as const;
+
+    test.each(minusPlaces)(
+      "棒を引っ張って、指を「−」の %s の置き場所に重ねて離すと、そこに置くこと",
+      (slotName) => {
+        const place = {
+          cellIndex: 1,
+          slot: matchstickOperatorSlots.indexOf(slotName),
+        };
+        dragTo(eightTop, getClientPoint(place));
+
+        expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, place);
+      },
+    );
 
     test("棒を引っ張って、置き場所の無い所で離すと、棒を放すこと", () => {
       dragTo(eightTop, { clientX: 0, clientY: 900 });
@@ -304,6 +322,57 @@ describe("MatchstickBoard", () => {
       dragTo(firstTop, getFingerPoint(eightTop));
 
       expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(firstTop, eightTop);
+    });
+  });
+
+  describe("本数を使い切った後に、ほかの棒を持とうとした場合", () => {
+    const animate = vi.fn<Element["animate"]>(
+      () => ({ cancel: vi.fn() }) as unknown as Animation,
+    );
+
+    function renderRefusals(refusalIds: readonly (number | null)[]) {
+      const [first, ...rest] = refusalIds.map((id) => (
+        <MatchstickBoard
+          key="board"
+          puzzle={puzzle}
+          board={movedBoard}
+          liftedStick={null}
+          refusal={id === null ? null : { id, stick: eightUpperRight }}
+          interactionDisabled={false}
+          onLiftStick={onLiftStick}
+          onReleaseStick={onReleaseStick}
+          onMoveStick={onMoveStick}
+        />
+      ));
+      const { rerender } = render(first);
+      for (const board of rest) {
+        rerender(board);
+      }
+    }
+
+    beforeEach(() => {
+      animate.mockClear();
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("押すたびに、その棒を1度揺らすこと", () => {
+      renderRefusals([null, 1, 2]);
+
+      const shakeCount = animate.mock.calls.length;
+
+      expect(shakeCount).toBe(2);
+    });
+
+    test("開き直したときは、前に押した棒を揺らさないこと", () => {
+      renderRefusals([1]);
+
+      const shakeCount = animate.mock.calls.length;
+
+      expect(shakeCount).toBe(0);
     });
   });
 
