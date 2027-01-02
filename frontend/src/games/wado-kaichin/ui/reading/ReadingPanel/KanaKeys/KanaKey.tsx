@@ -1,6 +1,9 @@
 import type { ReactNode } from "react";
 import { keyFocusClassName } from "@/components/key-focus";
-import { useTimedPressHandlers } from "@/components/key-press";
+import {
+  type KeyPressTiming,
+  useTimedPressHandlers,
+} from "@/components/key-press";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { Kana } from "@/games/kana";
 import { cn } from "@/lib/utils";
@@ -19,6 +22,7 @@ type KanaKeyProps = {
   /** 解き終えた後のキーか。押せない物として面を消し、字だけを薄く残す。 */
   ended: boolean;
   cue: ReactNode;
+  pressTiming: KeyPressTiming;
   onPress: () => void;
 };
 
@@ -32,9 +36,10 @@ export function KanaKey({
   disabled,
   ended,
   cue,
+  pressTiming,
   onPress,
 }: KanaKeyProps) {
-  const pressHandlers = useTimedPressHandlers(onPress, "touch");
+  const pressHandlers = useTimedPressHandlers(onPress, pressTiming);
   return (
     <button
       type="button"

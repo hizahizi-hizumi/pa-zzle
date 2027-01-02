@@ -1,45 +1,88 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
-import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/tutorial/guide-examples";
+import { goalFigure } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
 import { FigureCoin } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/FigureCoin";
+import { prefersReducedMotion } from "@/lib/motion";
 
-const GOAL_FRAME_MS = 1_200;
-const goalCenters = [null, "大", "生"] as const;
-const lastFrameIndex = goalCenters.length - 1;
+const GOAL_START_HOLD_MS = 1_200;
+/** 太くなった矢印をたどって、できた熟語を読む間。 */
+const GOAL_READ_MS = 1_500;
 
-/** 穴の空いた硬貨から、一部だけ熟語になる字、4つとも熟語になる字の順に見せる。 */
+const { surroundings, centers } = goalFigure;
+const lastFrameIndex = centers.length - 1;
+
+type GoalScene = {
+  /** 見せ直すたびに硬貨を描き直し、前の演出を残さないための番号。 */
+  playId: number;
+  frameIndex: number;
+  /** クリア演出まで見せ終えたか。 */
+  settled: boolean;
+};
+
+/** 真ん中の空いた硬貨に、一部だけ熟語になる漢字を入れ替え、4つとも熟語になってクリアするまでを見せる。 */
 export function GoalPlayback() {
-  const [frameIndex, setFrameIndex] = useState(0);
-  const settled = frameIndex === lastFrameIndex;
+  const [{ playId, frameIndex, settled }, setScene] = useState<GoalScene>({
+    playId: 0,
+    frameIndex: 0,
+    settled: false,
+  });
+  const reached = frameIndex === lastFrameIndex;
+
+  function settle(): void {
+    setScene((scene) => ({
+      playId: scene.playId + 1,
+      frameIndex: lastFrameIndex,
+      settled: true,
+    }));
+  }
+
+  const showNext = useEffectEvent(() => {
+    if (prefersReducedMotion()) {
+      settle();
+      return;
+    }
+    setScene((scene) => ({ ...scene, frameIndex: scene.frameIndex + 1 }));
+  });
 
   useEffect(() => {
-    if (settled) {
+    if (reached) {
       return;
     }
     const timer = window.setTimeout(
-      () => setFrameIndex(frameIndex + 1),
-      GOAL_FRAME_MS,
+      () => showNext(),
+      frameIndex === 0 ? GOAL_START_HOLD_MS : GOAL_READ_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [frameIndex, settled]);
+  }, [frameIndex, reached]);
 
   return (
     <HowToPlayGoalFrame
       board={
         <div className="p-4">
           <FigureCoin
-            surroundings={wadoKaichinGuideExamples.practice}
-            center={goalCenters[frameIndex] ?? null}
+            key={playId}
+            surroundings={surroundings}
+            center={centers[frameIndex] ?? null}
+            clearing={reached && !settled}
+            onClearAnimationComplete={() =>
+              setScene((scene) => ({ ...scene, settled: true }))
+            }
           />
         </div>
       }
       skippable={!settled}
       skipLabel="4つとも熟語になった姿まで飛ばす"
-      onSkip={() => setFrameIndex(lastFrameIndex)}
+      onSkip={settle}
       replayable={settled}
-      onReplay={() => setFrameIndex(0)}
+      onReplay={() =>
+        setScene((scene) => ({
+          playId: scene.playId + 1,
+          frameIndex: 0,
+          settled: false,
+        }))
+      }
     />
   );
 }
 
-export const _private = { GOAL_FRAME_MS };
+export const _private = { GOAL_START_HOLD_MS, GOAL_READ_MS };

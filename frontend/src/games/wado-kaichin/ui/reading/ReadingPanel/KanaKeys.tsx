@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
+import type { KeyPressTiming } from "@/components/key-press";
 import { useWideScreen } from "@/components/wide-screen";
 import type { Kana } from "@/games/kana";
 import { KanaKey } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanaKeys/KanaKey";
@@ -11,6 +12,7 @@ type KanaKeysProps = {
   ended: boolean;
   compact: boolean;
   cue: ReadingCue | null;
+  pressTiming: KeyPressTiming;
   onPress: (kana: Kana) => void;
 };
 
@@ -24,6 +26,7 @@ export function KanaKeys({
   ended,
   compact,
   cue,
+  pressTiming,
   onPress,
 }: KanaKeysProps) {
   const wide = useWideScreen();
@@ -48,6 +51,7 @@ export function KanaKeys({
                   }}
                   place={{ row: row + 1 }}
                   disabled={disabled}
+                  pressTiming={pressTiming}
                   ended={ended}
                   cue={kana === cuedKana ? cue?.content : null}
                   onPress={() => onPress(kana)}
@@ -77,6 +81,7 @@ export function KanaKeys({
             divided={{ left: rowIndex > 0 }}
             selected={rowIndex === selectedRowIndex}
             disabled={disabled}
+            pressTiming={pressTiming}
             ended={ended}
             cue={
               cuedRowIndex === rowIndex && cuedRowIndex !== selectedRowIndex
@@ -98,6 +103,7 @@ export function KanaKeys({
               divided={{ left: isKey(row[position - 1]) }}
               place={{ column: position + 1 }}
               disabled={disabled}
+              pressTiming={pressTiming}
               ended={ended}
               cue={kana === cuedKana ? cue?.content : null}
               onPress={() => onPress(kana)}

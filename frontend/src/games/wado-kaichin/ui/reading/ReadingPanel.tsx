@@ -1,6 +1,7 @@
 import { Eraser } from "lucide-react";
 import type { RefObject } from "react";
 import { KanaFormMark } from "@/components/KanaFormMark";
+import type { KeyPressTiming } from "@/components/key-press";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { Kana } from "@/games/kana";
 import { ERASE_INPUT_LABEL } from "@/games/play-vocabulary";
@@ -25,7 +26,11 @@ type ReadingPanelProps = {
   /** 背の低い置き場所に収める形。読みを直すボタンを省き、候補の漢字を1段だけ見せる。 */
   compact?: boolean;
   cue?: ReadingCue | null;
-  candidatesRef: RefObject<HTMLDivElement | null>;
+  /** 文字のキーを並べるか。 */
+  keysShown?: boolean;
+  /** 文字のキーを受ける時。指で送る画面の中では、送り始めた指で入らないように離した時に受ける。 */
+  pressTiming?: KeyPressTiming;
+  candidatesRef?: RefObject<HTMLDivElement | null>;
   onPressKana: (kana: Kana) => void;
   onChangeKanaForm: () => void;
   onErase: () => void;
@@ -41,6 +46,8 @@ export function ReadingPanel({
   ended,
   compact = false,
   cue = null,
+  keysShown = true,
+  pressTiming = "touch",
   candidatesRef,
   onPressKana,
   onChangeKanaForm,
@@ -63,6 +70,7 @@ export function ReadingPanel({
             accessibleName="゛゜小"
             disabled={disabled}
             unavailable={getChangeableWadoKaichinKana(draft) === null}
+            overlay={cue?.target.type === "change-form" ? cue.content : null}
             onClick={onChangeKanaForm}
           >
             <KanaFormMark />
@@ -72,6 +80,7 @@ export function ReadingPanel({
             accessibleName={ERASE_INPUT_LABEL}
             disabled={disabled}
             unavailable={!canEraseWadoKaichinDraft(draft)}
+            overlay={cue?.target.type === "erase" ? cue.content : null}
             onClick={onErase}
           >
             <Eraser aria-hidden="true" className="size-6" strokeWidth={1.5} />
@@ -90,13 +99,16 @@ export function ReadingPanel({
         cue={cue}
         onChoose={onChooseKanji}
       />
-      <KanaKeys
-        disabled={disabled}
-        ended={ended}
-        compact={compact}
-        cue={cue}
-        onPress={onPressKana}
-      />
+      {keysShown ? (
+        <KanaKeys
+          disabled={disabled}
+          ended={ended}
+          compact={compact}
+          cue={cue}
+          pressTiming={pressTiming}
+          onPress={onPressKana}
+        />
+      ) : null}
     </div>
   );
 }

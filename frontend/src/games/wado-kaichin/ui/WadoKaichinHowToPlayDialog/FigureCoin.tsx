@@ -10,12 +10,28 @@ import { wadoKaichinGroundDesign } from "@/games/wado-kaichin/ui/wado-kaichin-gr
 type FigureCoinProps = {
   surroundings: WadoKaichinSurroundings;
   center: string | null;
+  size?: keyof typeof sizeClassNames;
+  clearing?: boolean;
+  onClearAnimationComplete?: () => void;
 };
 
-export function FigureCoin({ surroundings, center }: FigureCoinProps) {
+const sizeClassNames = {
+  example: "size-52",
+  // 3つを矢印でつないでも、いちばん狭い画面の面に収まる大きさ。
+  flow: "size-16",
+} as const;
+
+/** 押せない硬貨。見せる硬貨と漢字は決まっているので、本番の一覧は読み込まない。 */
+export function FigureCoin({
+  surroundings,
+  center,
+  size = "example",
+  clearing,
+  onClearAnimationComplete,
+}: FigureCoinProps) {
   return (
-    <div {...getPlaySceneAttributes(wadoKaichinGroundDesign)}>
-      <div className="size-56">
+    <div {...getPlaySceneAttributes(wadoKaichinGroundDesign)} inert>
+      <div className={sizeClassNames[size]}>
         <WadoKaichinCoin
           surroundings={surroundings}
           center={center}
@@ -24,6 +40,8 @@ export function FigureCoin({ surroundings, center }: FigureCoinProps) {
             center,
             wadoKaichinGuideDictionary,
           )}
+          clearing={clearing}
+          onClearAnimationComplete={onClearAnimationComplete}
         />
       </div>
     </div>

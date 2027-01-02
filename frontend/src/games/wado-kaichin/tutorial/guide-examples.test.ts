@@ -43,6 +43,33 @@ describe("wadoKaichinGuideDictionary", () => {
     },
   );
 
+  test("どの読みのどの漢字を見せる硬貨に入れても、熟語になる位置が本番の一覧と同じであること", () => {
+    const kanji = new Set(
+      wadoKaichinGuideDictionaryFile.readings.flatMap((line) =>
+        [...line].filter((character) => /\p{Script=Han}/u.test(character)),
+      ),
+    );
+    const different = Object.values(wadoKaichinGuideExamples).flatMap(
+      (surroundings) =>
+        [...kanji].filter(
+          (center) =>
+            listWadoKaichinMatchedPlaces(
+              surroundings,
+              center,
+              wadoKaichinGuideDictionary,
+            ).join() !==
+            listWadoKaichinMatchedPlaces(
+              surroundings,
+              center,
+              dictionary,
+            ).join(),
+        ),
+    );
+
+    expect(kanji.size).toBeGreaterThan(0);
+    expect(different).toEqual([]);
+  });
+
   test("読みの漢字の並びが、本番の一覧と同じであること", () => {
     const missing = wadoKaichinGuideDictionaryFile.readings.filter(
       (line) => !dictionaryJson.readings.includes(line),

@@ -15,7 +15,7 @@ type KanjiCandidatesProps = {
   /** 1段だけ見せるか。 */
   compact: boolean;
   cue: ReadingCue | null;
-  ref: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement>;
   onChoose: (kanji: string) => void;
 };
 
