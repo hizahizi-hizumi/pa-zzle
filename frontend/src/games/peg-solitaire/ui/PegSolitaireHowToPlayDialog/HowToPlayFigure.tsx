@@ -2,14 +2,14 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
-import { HowToPlayTraceHint } from "@/components/HowToPlayTraceHint";
-import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import type { PegSolitaireBoard as PegSolitaireBoardShape } from "@/games/peg-solitaire/puzzle/board";
 import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
 import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBoard";
 import type { PegSolitaireFigure } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/figure-boards";
+import { DragHint } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/HowToPlayFigure/DragHint";
+import { JumpTargetMark } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/HowToPlayFigure/JumpTargetMark";
 import { pegSolitaireGroundDesign } from "@/games/peg-solitaire/ui/peg-solitaire-ground-design";
 import { cn } from "@/lib/utils";
 
@@ -74,20 +74,6 @@ function createHint(
       ];
 }
 
-/** 引く例の盤は1行なので、元の穴から跳び先の穴までの3つ分を横に囲む。 */
-function DragHint({ toRight }: { toRight: boolean }) {
-  return (
-    <span
-      className={cn(
-        "pointer-events-none absolute inset-y-0 w-[300%] [container-type:size]",
-        toRight ? "left-0" : "right-0",
-      )}
-    >
-      <HowToPlayTraceHint direction={toRight ? "right" : "left"} />
-    </span>
-  );
-}
-
 function createHoleOverlays(
   hintAction: PegSolitaireAction | null,
   jumpTargets: ReadonlyMap<number, boolean>,
@@ -109,17 +95,6 @@ function createHoleOverlays(
     );
   }
   return overlays;
-}
-
-function JumpTargetMark({ jumpable }: { jumpable: boolean }) {
-  return (
-    <span className="pointer-events-none absolute inset-[28%]">
-      <HowToPlayVerdictMark
-        verdict={jumpable ? "allowed" : "disallowed"}
-        placement="board-halo"
-      />
-    </span>
-  );
 }
 
 const noJumpTargets: ReadonlyMap<number, boolean> = new Map();
