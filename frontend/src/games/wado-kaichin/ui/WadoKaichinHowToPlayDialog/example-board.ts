@@ -94,6 +94,15 @@ export function findExampleHint(
   return followedStepCount === null ? null : (steps[followedStepCount] ?? null);
 }
 
+/** 手がかりが示す操作か。 */
+export function isHintedStep(
+  example: WadoKaichinHowToPlayExample,
+  state: WadoKaichinExampleState,
+  step: WadoKaichinExampleStep,
+): boolean {
+  return isSameStep(step, findExampleHint(example, state));
+}
+
 function isSameStep(
   left: WadoKaichinExampleStep,
   right: WadoKaichinExampleStep | null,
@@ -133,7 +142,7 @@ export function performExampleStep(
   if (state.session.status !== "playing") {
     return state;
   }
-  const followed = isSameStep(step, findExampleHint(example, state));
+  const followed = isHintedStep(example, state, step);
   const performed = {
     ...state,
     ...(step.type === "kanji"

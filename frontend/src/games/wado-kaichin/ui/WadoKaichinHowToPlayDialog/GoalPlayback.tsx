@@ -1,5 +1,8 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
+import {
+  HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
+  HowToPlayGoalFrame,
+} from "@/components/HowToPlayGoalFrame";
 import { goalFigure } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
 import { FigureCoin } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/FigureCoin";
 import { prefersReducedMotion } from "@/lib/motion";
@@ -10,6 +13,9 @@ const GOAL_READ_MS = 1_500;
 
 const { surroundings, centers } = goalFigure;
 const lastFrameIndex = centers.length - 1;
+
+/** 見せ直すボタンの段と、遊び方の層が盤面の下に置くボタンの段を、置き場所の高さから除く。 */
+const goalBoardWidth = `min(100cqw, 24rem, var(--how-to-play-goal-board-max, 100cqw), 100cqh - ${HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX}px - var(--how-to-play-goal-below, 0px))`;
 
 type GoalScene = {
   /** 見せ直すたびに硬貨を描き直し、前の演出を残さないための番号。 */
@@ -58,11 +64,12 @@ export function GoalPlayback() {
   return (
     <HowToPlayGoalFrame
       board={
-        <div className="p-4">
+        <div className="aspect-square p-4" style={{ width: goalBoardWidth }}>
           <FigureCoin
             key={playId}
             surroundings={surroundings}
             center={centers[frameIndex] ?? null}
+            size="goal"
             clearing={reached && !settled}
             onClearAnimationComplete={() =>
               setScene((scene) => ({ ...scene, settled: true }))

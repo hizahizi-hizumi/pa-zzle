@@ -13,32 +13,30 @@ function readReading(): string | null {
   return screen.getByRole("status", { name: "読み" }).textContent;
 }
 
+function pressKey(name: string): void {
+  fireEvent.click(screen.getByRole("button", { name }));
+}
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
 });
 
 describe("useExampleDictionary", () => {
-  test.each([
-    ["読み込んでいる間", () => new Promise<void>(() => {}), "読み込み中"],
-    [
-      "読み込めなかったとき",
-      () => Promise.reject(new Error("offline")),
-      "読み込み失敗",
-    ],
-  ])(
-    "一覧を%sは、手がかりと違う読みを、漢字の無い読みと区別して示すこと",
-    async (_, load, expected) => {
-      vi.spyOn(wadoKaichinDictionaryFile, "load").mockImplementation(load);
-      await act(async () => {
-        render(<TouchableExample example={okuriganaOperationExample} />);
-      });
-      const initial = readReading();
-      fireEvent.click(screen.getByRole("button", { name: "あ" }));
-      const typed = readReading();
+  test("本番の一覧を読み込めないときは、手がかりのとおりにだけ打てて、ほかの読みを「漢字なし」と見せないこと", async () => {
+    vi.spyOn(wadoKaichinDictionaryFile, "load").mockRejectedValue(
+      new Error("offline"),
+    );
+    await act(async () => {
+      render(<TouchableExample example={okuriganaOperationExample} />);
+    });
+    pressKey("あ");
+    const afterOther = readReading();
+    pressKey("か行");
+    pressKey("く");
+    const afterHinted = readReading();
 
-      expect(initial).toBe("うご漢字なし");
-      expect(typed).toBe(`うごあ${expected}`);
-    },
-  );
+    expect(afterOther).toBe("うご漢字なし");
+    expect(afterHinted).toBe("うごく");
+  });
 });

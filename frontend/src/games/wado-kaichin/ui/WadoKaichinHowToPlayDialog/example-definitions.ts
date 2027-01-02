@@ -31,7 +31,7 @@ export const solvedFigure = { surroundings: solved, center: "日" } as const;
 export const missingWordRuleExample: WadoKaichinHowToPlayExample = {
   surroundings: practice,
   center: "大",
-  reading: "せい",
+  reading: "いきる",
   steps: [{ type: "kanji", kanji: "生" }],
   input: "candidates",
   candidateRows: 1,
@@ -40,10 +40,10 @@ export const missingWordRuleExample: WadoKaichinHowToPlayExample = {
 export const arrowRuleExample: WadoKaichinHowToPlayExample = {
   surroundings: practice,
   center: null,
-  reading: "めい",
+  reading: "な",
   steps: [
     { type: "kanji", kanji: "名" },
-    { type: "kanji", kanji: "明" },
+    { type: "kanji", kanji: "菜" },
   ],
   input: "candidates",
   candidateRows: 1,
@@ -100,7 +100,7 @@ export const changeFormOperationExample: WadoKaichinHowToPlayExample = {
 export const eraseOperationExample: WadoKaichinHowToPlayExample = {
   surroundings: null,
   center: null,
-  reading: "かか",
+  reading: "いぬぬ",
   steps: [{ type: "erase" }],
   input: "buttons",
   candidateRows: 1,

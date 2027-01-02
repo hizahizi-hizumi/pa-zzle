@@ -17,6 +17,8 @@ type FigureCoinProps = {
 
 const sizeClassNames = {
   example: "size-52",
+  // ゴールの盤面の枠いっぱい。
+  goal: "size-full",
   // 3つを矢印でつないでも、面に収まる大きさ。
   flow: "size-16 lg:size-32",
 } as const;
@@ -30,7 +32,11 @@ export function FigureCoin({
   onClearAnimationComplete,
 }: FigureCoinProps) {
   return (
-    <div {...getPlaySceneAttributes(wadoKaichinGroundDesign)} inert>
+    <div
+      {...getPlaySceneAttributes(wadoKaichinGroundDesign)}
+      inert
+      className="size-full"
+    >
       <div className={sizeClassNames[size]}>
         <WadoKaichinCoin
           surroundings={surroundings}

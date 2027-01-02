@@ -2,24 +2,22 @@ import { useEffect, useState } from "react";
 import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
 import type { WadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
-import type { KanjiLookupStatus } from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
 
 type ExampleDictionary = {
-  /** 本番の一覧。読み込めるまでは、例の手がかりのとおりに押せるだけの一覧で代える。 */
   dictionary: WadoKaichinDictionary;
-  status: KanjiLookupStatus;
+  /** 本番の一覧か。読み込めるまでは、手がかりのとおりに打つ読みだけが載った一覧で代える。 */
+  complete: boolean;
 };
 
 export function useExampleDictionary(): ExampleDictionary {
-  const [status, setStatus] = useState<KanjiLookupStatus>(() =>
-    wadoKaichinDictionaryFile.isLoaded() ? "ready" : "loading",
-  );
+  const [loaded, setLoaded] = useState(wadoKaichinDictionaryFile.isLoaded);
 
   useEffect(() => {
     let active = true;
     wadoKaichinDictionaryFile.load().then(
-      () => active && setStatus("ready"),
-      () => active && setStatus("failed"),
+      () => active && setLoaded(true),
+      // 読み込めなくても、手がかりのとおりには触れるので知らせない。
+      () => {},
     );
     return () => {
       active = false;
@@ -27,10 +25,9 @@ export function useExampleDictionary(): ExampleDictionary {
   }, []);
 
   return {
-    dictionary:
-      status === "ready"
-        ? wadoKaichinDictionaryFile.get()
-        : wadoKaichinGuideDictionary,
-    status,
+    dictionary: loaded
+      ? wadoKaichinDictionaryFile.get()
+      : wadoKaichinGuideDictionary,
+    complete: loaded,
   };
 }

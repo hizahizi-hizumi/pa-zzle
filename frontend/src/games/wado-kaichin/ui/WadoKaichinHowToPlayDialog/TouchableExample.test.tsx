@@ -104,6 +104,13 @@ describe("TouchableExample", () => {
       expect(candidates.every(({ disabled }) => disabled)).toBe(true);
     });
 
+    test("1つも熟語にならない漢字を押すと、熟語は無いと判定すること", () => {
+      pressKey("活");
+      const verdict = readVerdict();
+
+      expect(verdict).toBe("熟語は無い");
+    });
+
     test("元に戻すと、始めの漢字と手がかりに戻ること", () => {
       pressKey("生");
       fireEvent.click(getResetButton());
@@ -148,6 +155,16 @@ describe("TouchableExample", () => {
     });
   });
 
+  test("文字のキーの上から指で画面を送り始めても、文字を打たないこと", () => {
+    renderExample(okuriganaOperationExample);
+    const key = screen.getByRole("button", { name: "あ" });
+    fireEvent.pointerDown(key, { pointerId: 1, pointerType: "touch" });
+    fireEvent.pointerCancel(key, { pointerId: 1, pointerType: "touch" });
+    const reading = screen.getByRole("status", { name: "読み" }).textContent;
+
+    expect(reading).toBe("うご漢字なし");
+  });
+
   test("違う文字を打ってから消して始めの形に戻すと、手がかりを出し直し、元に戻すボタンを押せなくすること", () => {
     renderExample(okuriganaOperationExample);
     pressKey("あ");
@@ -177,6 +194,6 @@ describe("TouchableExample", () => {
     pressKey(readHintTarget() ?? "");
     const after = screen.getByRole("status", { name: "読み" }).textContent;
 
-    expect([before, after]).toEqual(["かか漢字なし", "か"]);
+    expect([before, after]).toEqual(["いぬぬ漢字なし", "いぬ"]);
   });
 });

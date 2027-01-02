@@ -38,6 +38,7 @@ import {
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
 import { FigureCoin } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/FigureCoin";
 import { GoalPlayback } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/GoalPlayback";
+import { MadeWords } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/MadeWords";
 import { RepeatedKanjiFigure } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/RepeatedKanjiFigure";
 import { TouchableExample } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/TouchableExample";
 import { WordsVerdict } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/WordsVerdict";
@@ -77,10 +78,8 @@ const scrollKanjiCount = wadoKaichinGuideDictionary.listKanjiByReading(
   scrollOperationExample.reading,
 ).length;
 
-function renderMadeWords(words: readonly string[] | null): ReactNode {
-  return words === null || words.length === 0
-    ? "熟語は無い"
-    : `熟語は${words.join("・")}`;
+function renderMadeWords(words: readonly string[]): ReactNode {
+  return <MadeWords words={words} />;
 }
 
 function renderOperation(
@@ -120,7 +119,7 @@ export function WadoKaichinHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="真ん中に/漢字を/1つ/入れます。/矢印の向きに/読んで/2字の熟語を/4つ/作ります。"
+            text="真ん中に/漢字を/1つ/入れて/まわりの4つの漢字と/2字の熟語を/4つ/作ります。/どの熟語も/矢印の向きに/読みます。"
             note="4つとも/熟語になれば/どの漢字でも/クリアです。"
             arrangement="stacked"
             examples={
@@ -155,7 +154,7 @@ export function WadoKaichinHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="音読みの「人物」だけでなく/「なつもの」と読む/「夏物」のような/訓読みの言葉も/熟語に/なります。"
+            text="「人物」のような/音読みの熟語だけでなく/「夏物（なつもの）」のような/訓読みの熟語も/作れます。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -165,8 +164,8 @@ export function WadoKaichinHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="「人人」のように/同じ漢字を/重ねた言葉は/熟語に/なりません。"
-            note="あまり/使われない言葉も/熟語に/ならないことが/あります。"
+            text="「人人」のように/同じ漢字を/重ねても/熟語は/作れません。"
+            note="辞書にある言葉でも/あまり/使われないと/熟語に/数えないことが/あります。/そのときは/矢印が/太く/なりません。"
             arrangement="stacked"
             examples={
               <TouchableExample
@@ -188,14 +187,14 @@ export function WadoKaichinHowToPlayDialog({
               }/その読みの漢字が/並ぶので/1つを/押して/真ん中に/入れます。`,
               placeOperationExample,
               {
-                note: "漢字は/何度でも/入れ替えられます。/入れた後に/文字のキーを/押すと/前の読みが/消えて/新しい読みに/なります。",
+                note: "漢字は/何度でも/入れ替えられます。/入れた後に/次の文字を/打つと/前の読みが/消えて/新しい読みに/なります。",
               },
             )}
             {renderOperation(
               "送りがなの付く言葉は/送りがなまで/打ちます。/「うごく」と/打つと/「動く」の「動」が/並びます。",
               okuriganaOperationExample,
               {
-                note: "「うご」のように/打った読みの漢字が/無い間は/「漢字なし」と/出ます。",
+                note: "「うご」までだと/その読みの漢字が/無いので/「漢字なし」と/出ます。/並ぶ漢字は/常用漢字だけです。",
               },
             )}
             {renderOperation(
@@ -209,11 +208,11 @@ export function WadoKaichinHowToPlayDialog({
               `${ERASE_BUTTON_NAME}を/押すと/最後に/打った文字が/消えます。`,
               eraseOperationExample,
               {
-                note: "漢字を/入れた後に/押すと/前の読みの続きを/打てます。/真ん中の漢字は/そのままです。",
+                note: "漢字を/入れた後に/押すと/前の読みの最後の文字だけが/消えて/残った読みの続きを/打てます。/真ん中の漢字は/消えません。",
               },
             )}
             {renderOperation(
-              "漢字が/多い読みでは/並んだ漢字を/上へ/動かすと/続きが/見えます。",
+              "漢字が/多い読みでは/並んだ漢字を/スクロールすると/続きが/見えます。",
               scrollOperationExample,
               {
                 caption: `「${scrollOperationExample.reading}」と読む漢字は${scrollKanjiCount}字`,

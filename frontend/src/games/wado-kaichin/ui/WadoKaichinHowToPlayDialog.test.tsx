@@ -51,9 +51,9 @@ describe("WadoKaichinHowToPlayDialog", () => {
   });
 
   test.each([
-    ["熟語になった2つの漢字", "名", "熟語は人名・学名・名物"],
-    ["訓読みの言葉", "夏", "熟語は夏物"],
-    ["同じ漢字を重ねた言葉", "人", "熟語は人命・人物"],
+    ["熟語になった2つの漢字", "名", "熟語は3つ 人名・学名・名物"],
+    ["訓読みの熟語", "夏", "熟語は1つ 夏物"],
+    ["同じ漢字を重ねても", "人", "熟語は2つ 人命・人物"],
   ])(
     "「%s」の例で、漢字を押す前と後に、できている熟語を例の下に出すこと",
     (rule, kanji, expected) => {
@@ -68,7 +68,7 @@ describe("WadoKaichinHowToPlayDialog", () => {
       );
       const after = caption?.textContent;
 
-      expect(before).toBe("熟語は無い");
+      expect(before?.trim()).toBe("熟語は無い");
       expect(after).toBe(expected);
     },
   );

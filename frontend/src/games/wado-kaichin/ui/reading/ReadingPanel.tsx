@@ -13,17 +13,13 @@ import {
 } from "@/games/wado-kaichin/puzzle/reading-draft";
 import { KanaKeys } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanaKeys";
 import { KanjiCandidates } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanjiCandidates";
-import {
-  type KanjiLookupStatus,
-  ReadingLine,
-} from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
+import { ReadingLine } from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
 import { cn } from "@/lib/utils";
 
 type ReadingPanelProps = {
   draft: WadoKaichinReadingDraft;
   candidates: readonly string[];
-  lookupStatus?: KanjiLookupStatus;
   /** 硬貨の真ん中に入っている漢字。 */
   placedKanji: string | null;
   disabled: boolean;
@@ -50,7 +46,6 @@ type ReadingPanelProps = {
 export function ReadingPanel({
   draft,
   candidates,
-  lookupStatus = "ready",
   placedKanji,
   disabled,
   ended,
@@ -67,11 +62,7 @@ export function ReadingPanel({
   onChooseKanji,
 }: ReadingPanelProps) {
   const readingLine = (
-    <ReadingLine
-      draft={draft}
-      found={candidates.length > 0}
-      lookupStatus={lookupStatus}
-    />
+    <ReadingLine draft={draft} found={candidates.length > 0} />
   );
   return (
     <div className={cn("grid w-full", compact ? "gap-2" : "gap-play-groups")}>

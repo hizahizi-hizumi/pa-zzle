@@ -14,6 +14,7 @@ import {
   createExampleState,
   findExampleHint,
   isExampleChanged,
+  isHintedStep,
   listMadeWords,
   performExampleStep,
   selectExampleRow,
@@ -28,8 +29,8 @@ import { wadoKaichinGroundDesign } from "@/games/wado-kaichin/ui/wado-kaichin-gr
 
 type TouchableExampleProps = {
   example: WadoKaichinHowToPlayExample;
-  /** `words` は、できている熟語。真ん中が空いている間は null。 */
-  renderCaption?: (words: readonly string[] | null) => ReactNode;
+  /** `words` は、できている熟語。 */
+  renderCaption?: (words: readonly string[]) => ReactNode;
 };
 
 // 文字と漢字を指で隠さない置き方にする。
@@ -67,7 +68,7 @@ export function TouchableExample({
   const [operation, setOperation] = useState<WadoKaichinOperation | null>(null);
   const nextOperationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
-  const { dictionary, status } = useExampleDictionary();
+  const { dictionary, complete } = useExampleDictionary();
   // 例は解き終える問題ではないので、4つそろえてもクリアの音は鳴らさない。
   useWadoKaichinSoundEffects(operation, "playing");
   const { session, draft } = state;
@@ -81,6 +82,14 @@ export function TouchableExample({
   }
 
   function perform(step: WadoKaichinExampleStep): void {
+    // 代わりの一覧に無い読みを打たせると、本番では漢字の並ぶ読みにも「漢字なし」と出してしまう。
+    if (
+      !complete &&
+      step.type !== "kanji" &&
+      !isHintedStep(example, state, step)
+    ) {
+      return;
+    }
     const performed = performExampleStep(example, state, step, dictionary);
     if (performed === state) {
       return;
@@ -127,8 +136,6 @@ export function TouchableExample({
             candidates={dictionary.listKanjiByReading(
               getWadoKaichinDraftReading(draft),
             )}
-            // 代わりの一覧でも、手がかりのとおりに打つ読みの漢字は分かる。
-            lookupStatus={state.followedStepCount === null ? status : "ready"}
             placedKanji={center}
             disabled={cleared}
             ended={cleared}
@@ -147,11 +154,7 @@ export function TouchableExample({
           />
         </div>
       }
-      caption={renderCaption?.(
-        center === null
-          ? null
-          : listMadeWords(surroundings, center, dictionary),
-      )}
+      caption={renderCaption?.(listMadeWords(surroundings, center, dictionary))}
     />
   );
 }
