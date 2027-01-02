@@ -169,7 +169,7 @@ export function discardNumberPyramidMemoDraft(
   return replaceMemo(state, cellIndex, { numbers, draft: null });
 }
 
-/** 入れた数は1桁ずつ消す。数が無ければメモを、書きかけは1桁ずつ、書き終えた数はまとめて消す。 */
+/** 入れた数は1桁ずつ消す。数が無ければ、書きかけも含めてメモをまとめて消す。 */
 export function eraseNumberPyramidCell(
   state: NumberPyramidState,
   cellIndex: number,
@@ -178,15 +178,5 @@ export function eraseNumberPyramidCell(
   if (value !== null) {
     return replaceCell(state, cellIndex, removeNumberPyramidDigit(value));
   }
-  const memo = getNumberPyramidMemo(state, cellIndex);
-  if (isEmptyNumberPyramidMemo(memo)) {
-    return state;
-  }
-  return replaceMemo(
-    state,
-    cellIndex,
-    memo.draft === null
-      ? emptyMemo
-      : { ...memo, draft: removeNumberPyramidDigit(memo.draft) },
-  );
+  return replaceMemo(state, cellIndex, emptyMemo);
 }

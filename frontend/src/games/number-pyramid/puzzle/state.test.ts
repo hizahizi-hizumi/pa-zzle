@@ -146,7 +146,7 @@ describe("eraseNumberPyramidCell", () => {
       enterNumber(fullMemo, upperCell, [1]),
       fullMemo,
     ],
-    ["書きかけのメモを1桁だけ消す", fullMemoWithDraft, fullMemo],
+    ["書きかけも含めて、メモをまとめて消す", fullMemoWithDraft, empty],
     ["書き終えたメモをまとめて消す", fullMemo, empty],
   ] as const;
 
