@@ -166,7 +166,7 @@ export function TouchableExample({
     <HowToPlayExample
       figure={
         showsInputModeToggle ? (
-          <span className="flex flex-col items-center gap-5">
+          <span className="flex flex-col items-center gap-6">
             {board}
             <ExampleInputModeToggle
               inputMode={inputMode}
