@@ -70,6 +70,25 @@ describe("PegSolitaireClearAnimation", () => {
     expect(order).toEqual([0, 100, 300, 400]);
   });
 
+  test("空いた穴のペグが全部消えてから、残ったペグを跳ねさせること", () => {
+    renderAnimation(true);
+
+    const motions = animate.mock.calls.map(([, options], index) => {
+      const { delay = 0, duration = 0 } = options as KeyframeAnimationOptions;
+      return {
+        last: (animate.mock.contexts[index] as Element).matches("[data-peg]"),
+        startMs: Number(delay),
+        endMs: Number(delay) + Number(duration),
+      };
+    });
+    const gatheredMs = Math.max(
+      ...motions.filter(({ last }) => !last).map(({ endMs }) => endMs),
+    );
+    const hopStartMs = motions.find(({ last }) => last)?.startMs;
+
+    expect(hopStartMs).toBeGreaterThanOrEqual(gatheredMs);
+  });
+
   test("完成していなければ、動かさず完了も知らせないこと", () => {
     renderAnimation(false);
 

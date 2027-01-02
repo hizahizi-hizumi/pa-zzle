@@ -68,19 +68,20 @@ function animateGathering(
     const { x, y } = getHoleCenter(lostPeg);
     return Math.hypot(x - goal.x, y - goal.y);
   });
-  const farthest = Math.max(1, ...distances);
+  const nearest = Math.min(...distances);
+  const range = Math.max(1, Math.max(...distances) - nearest);
   return lostPegs.flatMap(
     (lostPeg, index) =>
       lostPeg.animate?.(gatherKeyframes, {
         duration: GATHER_PEG_MS,
         delay:
           GATHER_START_MS +
-          (1 - distances[index]! / farthest) * GATHER_SPREAD_MS,
+          (1 - (distances[index]! - nearest) / range) * GATHER_SPREAD_MS,
       }) ?? [],
   );
 }
 
-/** 空いた穴のペグが、残った1つから遠い順に顔を出しては消え、最後の1つへ集まると、そのペグが高く跳ねる。 */
+/** 空いた穴のペグが、残った1つから遠い順に顔を出しては消え、全部消えると、残ったペグが高く跳ねる。 */
 export function PegSolitaireClearAnimation({
   active,
   onComplete,
