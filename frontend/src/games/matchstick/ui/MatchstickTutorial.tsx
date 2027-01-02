@@ -1,5 +1,4 @@
 import {
-  type ReactNode,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -11,13 +10,16 @@ import {
 import { PlayAttention } from "@/components/PlayAttention";
 import { playGroundTextClassName } from "@/components/play-ground-text";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
-import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import {
+  TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE,
+  TutorialSpotlight,
+} from "@/components/TutorialSpotlight";
 import type {
   MatchstickOperation,
   MatchstickRefusal,
@@ -40,7 +42,7 @@ import {
 } from "@/games/matchstick/tutorial/tutorial";
 import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/MatchstickClearAnimation";
 import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
-import { getMatchstickTargetLabel } from "@/games/matchstick/ui/board/place-label";
+import type { MatchstickMark } from "@/games/matchstick/ui/board/MatchstickBoard/MatchstickPlaceMark";
 import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
 import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
 import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-sound-effects";
@@ -235,49 +237,6 @@ export function MatchstickTutorial({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [holding]);
 
-  const releaseStickOnEscape = useEffectEvent((event: KeyboardEvent) => {
-    // 遊び方はチュートリアルのダイアログの外へ描かれる。そこでの Esc は遊び方を閉じる操作なので、持っている棒には効かせない。
-    const { target } = event;
-    const boardArea = boardAreaRef.current;
-    const targetsTutorial =
-      target === document.body ||
-      (target instanceof Node &&
-        boardArea?.closest("[role=dialog]")?.contains(target));
-    if (
-      !targetsTutorial ||
-      event.key !== "Escape" ||
-      event.defaultPrevented ||
-      liftedStick === null
-    ) {
-      return;
-    }
-    event.preventDefault();
-    event.stopPropagation();
-    perform({ kind: "release" });
-    if (boardArea?.contains(document.activeElement)) {
-      const label = getMatchstickTargetLabel(
-        boardState.board,
-        liftedStick,
-        "lifted-stick",
-      );
-      boardArea
-        .querySelector<HTMLElement>(`[aria-label="${label}"]`)
-        ?.focus({ preventScroll: true });
-    }
-  });
-
-  useEffect(() => {
-    if (!holding) {
-      return;
-    }
-    // Esc でチュートリアルを閉じる操作は document で受けられるので、それより先に window で受ける。
-    window.addEventListener("keydown", releaseStickOnEscape, { capture: true });
-    return () =>
-      window.removeEventListener("keydown", releaseStickOnEscape, {
-        capture: true,
-      });
-  }, [holding]);
-
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -346,20 +305,17 @@ export function MatchstickTutorial({
     onClose();
   }
 
-  function createPlaceOverlays(): ReadonlyMap<string, ReactNode> {
-    return new Map([
+  function createPlaceMarks(): ReadonlyMap<string, MatchstickMark> {
+    return new Map<string, MatchstickMark>([
       ...(cuedPlace === null
         ? []
         : [
             [
               getMatchstickPlaceKey(cuedPlace),
-              // 指は、細い棒の下に続く棒や、持っている棒を隠すので出さない。
-              <TutorialCue
-                key="mark"
-                kind="mark"
-                recallId={recall?.progress === progress ? recall.id : null}
-                ground="light"
-              />,
+              {
+                kind: "next",
+                recallId: recall?.progress === progress ? recall.id : null,
+              },
             ] as const,
           ]),
       ...(reading === null
@@ -367,16 +323,22 @@ export function MatchstickTutorial({
         : [
             [
               getMatchstickPlaceKey(reading.step.destination),
-              <TutorialCue
-                key="acknowledgement"
-                kind="acknowledgement"
-                id={operation?.id ?? 0}
-                ground="light"
-              />,
+              { kind: "placed", id: operation?.id ?? 0 },
             ] as const,
           ]),
     ]);
   }
+
+  // 手順では動かす棒のある字を、ヒントでは示す棒か場所のある字と、持っている棒のある字を見せる。自分で考える間は、式の全体を見比べられるよう薄めない。
+  const spotlitPlaces = [
+    (reading?.step ?? step)?.stick,
+    hint?.target,
+    hint === null ? null : liftedStick,
+  ];
+  const spotlitCellIndices = playing
+    ? new Set(spotlitPlaces.flatMap((place) => place?.cellIndex ?? []))
+    : new Set<number>();
+  const spotlighting = spotlitCellIndices.size > 0;
 
   function renderBoard({
     scene,
@@ -384,7 +346,7 @@ export function MatchstickTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="w-full max-w-120 px-2 py-8">
+      <div className="-mx-4 w-[calc(100%+2rem)] max-w-128 pt-8 [--matchstick-board-inset:--spacing(4)_--spacing(6)_--spacing(8)]">
         <MatchstickClearAnimation
           active={progress.phase === "solved"}
           onComplete={handleClearAnimationComplete}
@@ -400,20 +362,24 @@ export function MatchstickTutorial({
                 <>
                   <p
                     className={cn(
-                      "mb-4 text-center text-muted-foreground text-play-meta",
+                      "text-center text-muted-foreground text-play-meta",
                       playGroundTextClassName,
                       showsGoal && "invisible",
                     )}
                   >
                     あと
-                    <PlayAttention
-                      attentionId={refusal?.id}
-                      className="ml-1 inline-flex font-medium font-ui text-foreground/80"
-                    >
-                      {`${countRemainingMatchstickMoves(matchstickTutorialPuzzle, shown.board)}本`}
-                    </PlayAttention>
+                    <span className="ml-1 font-medium font-ui text-foreground/80">
+                      <PlayAttention attentionId={refusal?.id}>
+                        {`${countRemainingMatchstickMoves(matchstickTutorialPuzzle, shown.board)}本`}
+                      </PlayAttention>
+                    </span>
                   </p>
-                  <div ref={showsGoal ? undefined : boardAreaRef}>
+                  <div
+                    ref={showsGoal ? undefined : boardAreaRef}
+                    {...(showsGoal
+                      ? {}
+                      : { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
+                  >
                     <MatchstickBoard
                       puzzle={matchstickTutorialPuzzle}
                       board={shown.board}
@@ -421,8 +387,20 @@ export function MatchstickTutorial({
                       refusal={showsGoal ? null : refusal}
                       interactionDisabled={showsGoal || !playing}
                       onlyDraggableStick={step?.stick ?? null}
-                      placeOverlays={
-                        showsGoal ? undefined : createPlaceOverlays()
+                      placeMarks={showsGoal ? undefined : createPlaceMarks()}
+                      cellOverlays={
+                        showsGoal
+                          ? undefined
+                          : new Map(
+                              [...spotlitCellIndices].map((cellIndex) => [
+                                cellIndex,
+                                <TutorialSpotlight
+                                  key="spotlight"
+                                  active
+                                  className="inset-0"
+                                />,
+                              ]),
+                            )
                       }
                       onLiftStick={(stick) => perform({ kind: "lift", stick })}
                       onReleaseStick={() => perform({ kind: "release" })}
@@ -454,6 +432,9 @@ export function MatchstickTutorial({
           : progress.stepIndex / MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT
       }
       progressStepCount={MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT}
+      spotlighting={spotlighting}
+      // 一言の行数が変わっても、ヒントの位置を動かさない。
+      hintPlacement="screen-bottom"
       finish={finish}
       renderBoard={renderBoard}
       onIntroEnd={() => setProgress(finishTutorialIntro)}

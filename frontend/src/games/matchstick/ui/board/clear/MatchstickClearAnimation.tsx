@@ -25,7 +25,10 @@ const flameKeyframes: Keyframe[] = [
   { opacity: 1, transform: "scale(0)" },
 ];
 
-/** 式の左の字から順に棒の頭へ火がともり、消えた後に、直した式をそのまま見せる。 */
+/**
+ * 式の左の字から順に棒の頭へ火がともり、消えた後に、直した式をそのまま見せる。
+ * 動きを減らす設定では、全部の棒の頭に火がともった姿を、結果へ進むまで動かさずに見せる。
+ */
 export function MatchstickClearAnimation({
   active,
   onComplete,
@@ -71,7 +74,11 @@ export function MatchstickClearAnimation({
   }, [active, onComplete]);
 
   return (
-    <div ref={containerRef} className="size-full">
+    <div
+      ref={containerRef}
+      data-matchstick-clearing={active || undefined}
+      className="size-full"
+    >
       {children}
     </div>
   );

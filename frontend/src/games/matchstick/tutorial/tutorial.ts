@@ -313,7 +313,7 @@ function toShownEquation(equation: string): string {
 const completion: TutorialMessage = {
   headline: "正しい式になって完成です",
   detail:
-    "問題を解くときは\n式が間違っていても何も出ません\nあと0本で正しい式でなければミスに数えます",
+    "問題を解くときは間違っていても何も出ません\nあと0本で正しい式でなければミスに数えます",
 };
 
 export const matchstickTutorial: Tutorial<

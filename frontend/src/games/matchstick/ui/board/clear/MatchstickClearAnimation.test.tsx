@@ -77,6 +77,12 @@ describe("MatchstickClearAnimation", () => {
       renderAnimation(true);
     });
 
+    test("完了を知らせるまで、火がともった姿を見せる印を付けること", () => {
+      const clearing = document.querySelector("[data-matchstick-clearing]");
+
+      expect(clearing).not.toBeNull();
+    });
+
     test("動かさずに、完成した式を見せてから完了を知らせること", () => {
       act(() => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);

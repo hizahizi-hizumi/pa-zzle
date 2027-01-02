@@ -17,12 +17,15 @@ const outerPath =
 const innerPath =
   "M0.01 -0.22C0.02 -0.18 0.06 -0.14 0.06 -0.08A0.06 0.06 0 0 1 -0.06 -0.08C-0.06 -0.13 -0.01 -0.16 0.01 -0.22Z";
 
-/** クリア演出が動かすまでは見えない。 */
+/** クリア演出が動かすまでは見えない。動きを減らす設定では、クリア演出の間だけ、動かさずに見せる。 */
 export function MatchstickFlame({ pose, cellIndex }: MatchstickFlameProps) {
   const { x, y } = getHeadPoint(pose);
   return (
     <g transform={`translate(${x} ${y})`}>
-      <g data-matchstick-flame={cellIndex} className="opacity-0">
+      <g
+        data-matchstick-flame={cellIndex}
+        className="opacity-0 motion-reduce:in-data-matchstick-clearing:opacity-100"
+      >
         <path d={outerPath} fill={matchstickColors.flame} />
         <path d={innerPath} className="fill-play-touch" />
       </g>

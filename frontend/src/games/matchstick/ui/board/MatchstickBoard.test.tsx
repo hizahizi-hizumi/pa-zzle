@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { useState } from "react";
 
 import {
   type MatchstickPlace,
@@ -98,6 +99,13 @@ function getClientPoint(place: MatchstickPlace) {
   return { clientX: x * PIXELS_PER_UNIT, clientY: y * PIXELS_PER_UNIT };
 }
 
+const mouse = {
+  pointerId: 1,
+  pointerType: "mouse",
+  isPrimary: true,
+  button: 0,
+} as const;
+
 const touch = {
   pointerId: 1,
   pointerType: "touch",
@@ -146,6 +154,91 @@ afterEach(() => {
 });
 
 describe("MatchstickBoard", () => {
+  describe("マウスで遊ぶ場合", () => {
+    /** 持った棒と持ち替えを、盤の外の状態と同じように返す。 */
+    function StatefulBoard() {
+      const [liftedStick, setLiftedStick] = useState<MatchstickPlace | null>(
+        null,
+      );
+      return (
+        <MatchstickBoard
+          puzzle={puzzle}
+          board={startBoard}
+          liftedStick={liftedStick}
+          interactionDisabled={false}
+          onLiftStick={setLiftedStick}
+          onReleaseStick={() => setLiftedStick(null)}
+          onMoveStick={onMoveStick}
+        />
+      );
+    }
+
+    function click(place: MatchstickPlace): void {
+      const point = { ...mouse, ...getClientPoint(place) };
+      fireEvent.pointerDown(getBoard(), point);
+      fireEvent.pointerUp(getBoard(), point);
+    }
+
+    test("引っ張ると、指の上に浮かせずに、離した所に置くこと", () => {
+      renderBoard();
+      const pressed = { ...mouse, ...getClientPoint(eightTop) };
+      const moved = { ...mouse, ...getClientPoint(firstTop) };
+      fireEvent.pointerDown(getBoard(), pressed);
+      fireEvent.pointerMove(getBoard(), moved);
+      fireEvent.pointerUp(getBoard(), moved);
+
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
+    });
+
+    test("ほかの棒に持ち替えると、その棒にフォーカスを移すこと", () => {
+      render(<StatefulBoard />);
+      click(eightTop);
+      click(eightUpperRight);
+
+      const focusedLabel = document.activeElement?.getAttribute("aria-label");
+
+      expect(focusedLabel).toBe("5文字目 右上の持っている棒");
+    });
+  });
+
+  describe("引っ張っている途中で、指の動きを取り上げられた場合", () => {
+    test("どこにも置かずに、棒を放すこと", () => {
+      renderBoard();
+      const moved = { ...touch, ...getFingerPoint(firstTop) };
+      fireEvent.pointerDown(getBoard(), {
+        ...touch,
+        ...getClientPoint(eightTop),
+      });
+      fireEvent.pointerMove(getBoard(), moved);
+      fireEvent.pointerCancel(getBoard(), moved);
+
+      expect(onReleaseStick).toHaveBeenCalledOnce();
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("フォーカスが盤の外にあるまま、棒を持っている場合", () => {
+    beforeEach(() => {
+      renderBoard({ liftedStick: eightTop });
+    });
+
+    test("Esc を押すと、棒を放すこと", () => {
+      fireEvent.keyDown(document.body, { key: "Escape" });
+
+      expect(onReleaseStick).toHaveBeenCalledOnce();
+    });
+
+    test.each(["dialog", "menu"])(
+      "上に %s が開いていれば、Esc を押しても棒を放さないこと",
+      (role) => {
+        render(<div role={role} />);
+        fireEvent.keyDown(document.body, { key: "Escape" });
+
+        expect(onReleaseStick).not.toHaveBeenCalled();
+      },
+    );
+  });
+
   describe("引っ張れる棒を1本に決めた場合", () => {
     beforeEach(() => {
       renderBoard({ onlyDraggableStick: eightUpperRight });

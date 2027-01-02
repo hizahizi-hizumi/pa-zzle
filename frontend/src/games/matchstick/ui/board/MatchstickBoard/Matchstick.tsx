@@ -22,11 +22,11 @@ type MatchstickProps = {
   lifted?: boolean;
 };
 
-// 今の式を白い棒だけで読めるよう、動かした棒も面は変えず、輪郭だけを足す。輪郭は、軸を細くしないよう外側にだけ見せる。
+// 今の式を白い棒だけで読めるよう、動かした棒も面は変えず、輪郭だけを足す。輪郭は、軸を細くしないよう外側にだけ見せる。外側の半分が `border-width-play-line` の太さに見えるよう、倍の太さで引く。
 const outlineClassNames = {
   given: undefined,
   moved:
-    "stroke-play-own stroke-(length:--border-width-play-barrier) [paint-order:stroke] [vector-effect:non-scaling-stroke]",
+    "stroke-play-own [stroke-width:calc(var(--border-width-play-line)*2)] [paint-order:stroke] [vector-effect:non-scaling-stroke]",
 } as const;
 
 export function Matchstick({

@@ -102,7 +102,7 @@ export function MatchstickPlay({
         />
       )}
     >
-      <main className="min-h-0 flex-1 px-3.5 pb-5.25 sm:px-6">
+      <main className="min-h-0 flex-1 pb-5.25 [--matchstick-board-inset:0_--spacing(3.5)] sm:[--matchstick-board-inset:0_--spacing(6)]">
         <MatchstickClearAnimation
           active={progress === "clearing"}
           onComplete={onClearAnimationComplete}

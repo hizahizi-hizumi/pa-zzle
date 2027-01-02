@@ -8,6 +8,12 @@ import {
 } from "@testing-library/react";
 
 import {
+  getMatchstickPlaceKey,
+  type MatchstickDigitSlot,
+  matchstickDigitSlots,
+  matchstickOperatorSlots,
+} from "@/games/matchstick/puzzle/board";
+import {
   type MatchstickTutorialBoardState,
   type MatchstickTutorialRuleId,
   matchstickTutorial,
@@ -60,11 +66,26 @@ function renderTutorial(progress: Progress, fromHome = true) {
   );
 }
 
-function listCues(kind: "mark" | "acknowledgement"): (string | null)[] {
-  return [...document.querySelectorAll(`[data-tutorial-cue="${kind}"]`)].map(
-    (cue) => cue.closest("button")!.getAttribute("aria-label"),
-  );
+function listMarkedPlaces(kind: "next" | "placed"): (string | undefined)[] {
+  return [
+    ...document.querySelectorAll<SVGElement>(
+      `[data-matchstick-mark="${kind}"]`,
+    ),
+  ].map(({ dataset }) => dataset.place);
 }
+
+function digitKey(cellIndex: number, slot: MatchstickDigitSlot): string {
+  return getMatchstickPlaceKey({
+    cellIndex,
+    slot: matchstickDigitSlots.indexOf(slot),
+  });
+}
+
+const firstDestinationKey = digitKey(0, "upper-right");
+const plusStickKey = getMatchstickPlaceKey({
+  cellIndex: 1,
+  slot: matchstickOperatorSlots.indexOf("vertical"),
+});
 
 function pressTarget(name: string): void {
   fireEvent.click(
@@ -99,7 +120,7 @@ describe("MatchstickTutorial", () => {
       pressTarget("1文字目 左下の棒");
 
       const shown = hasMessage("6が9になる場所に置きます");
-      const marks = listCues("mark");
+      const marks = listMarkedPlaces("next");
 
       expect(shown).toBe(true);
       expect(marks).toEqual([]);
@@ -116,7 +137,7 @@ describe("MatchstickTutorial", () => {
 
   describe("始めの棒を持った場合", () => {
     beforeEach(() => {
-      vi.useFakeTimers();
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderTutorial(lifted);
     });
 
@@ -130,18 +151,18 @@ describe("MatchstickTutorial", () => {
       const shown = hasMessage(
         "6の右上のへこんだ場所を押して棒を置くと9になります",
       );
-      const marks = listCues("mark");
+      const marks = listMarkedPlaces("next");
 
       expect(shown).toBe(true);
-      expect(marks).toEqual(["1文字目 右上のへこんだ場所"]);
+      expect(marks).toEqual([firstDestinationKey]);
     });
 
     test("手が止まると、置く場所を示すこと", () => {
       act(() => vi.advanceTimersByTime(6000));
 
-      const marks = listCues("mark");
+      const marks = listMarkedPlaces("next");
 
-      expect(marks).toEqual(["1文字目 右上のへこんだ場所"]);
+      expect(marks).toEqual([firstDestinationKey]);
     });
 
     test("盤の外を押すと、棒を放して、始めの一言に戻ること", () => {
@@ -169,13 +190,13 @@ describe("MatchstickTutorial", () => {
 
     test("示した場所を押すと、変わった数字を読む間を置いてから、残りの1本を任せること", () => {
       pressTarget("1文字目 右上のへこんだ場所");
-      const acknowledged = listCues("acknowledgement");
+      const acknowledged = listMarkedPlaces("placed");
       const shownBefore = hasMessage("あと1本動かして正しい式にします");
       act(() => vi.advanceTimersByTime(900));
 
       const shownAfter = hasMessage("あと1本動かして正しい式にします");
 
-      expect(acknowledged).toEqual(["1文字目 右上の棒"]);
+      expect(acknowledged).toEqual([firstDestinationKey]);
       expect(shownBefore).toBe(false);
       expect(shownAfter).toBe(true);
     });
@@ -189,18 +210,18 @@ describe("MatchstickTutorial", () => {
     test("ヒントを押すと、次に動かす棒を指すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
 
-      const marks = listCues("mark");
+      const marks = listMarkedPlaces("next");
 
-      expect(marks).toEqual(["2文字目 縦の棒"]);
+      expect(marks).toEqual([plusStickKey]);
     });
 
     test("違う棒を持ってヒントを押すと、その棒を放して、動かす棒を指すこと", () => {
       pressTarget("3文字目 右上の棒");
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
 
-      const marks = listCues("mark");
+      const marks = listMarkedPlaces("next");
 
-      expect(marks).toEqual(["2文字目 縦の棒"]);
+      expect(marks).toEqual([plusStickKey]);
     });
 
     test("正しい式にならない場所へ動かした後に、動かしていない棒を押すと、もとの場所に戻すことを伝えること", () => {

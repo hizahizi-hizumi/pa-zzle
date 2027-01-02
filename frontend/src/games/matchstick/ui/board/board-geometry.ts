@@ -99,6 +99,20 @@ export function getBoardFrame(board: MatchstickBoard): BoardFrame {
   };
 }
 
+/** 棒の太さまで含めて、1つの字を囲む四角。 */
+export function getCellBox(
+  board: MatchstickBoard,
+  cellIndex: number,
+): BoardFrame {
+  const cell = board[cellIndex];
+  return {
+    x: getCellLeft(board, cellIndex) - BOARD_MARGIN,
+    y: -BOARD_MARGIN,
+    width: (cell === undefined ? 0 : getCellWidth(cell)) + BOARD_MARGIN * 2,
+    height: CELL_HEIGHT + BOARD_MARGIN * 2,
+  };
+}
+
 function operatorPlace(
   cellIndex: number,
   slotName: MatchstickOperatorSlot,
@@ -141,7 +155,6 @@ function getOperatorOffsets(
       };
 }
 
-/** 棒と置き場所の位置。 */
 export function getPlacePose(
   scene: MatchstickScene,
   { cellIndex, slot }: MatchstickPlace,
