@@ -4,7 +4,6 @@ import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import {
   operatePegSolitaireBoard,
@@ -14,7 +13,10 @@ import {
 import {
   isPegSolitaireCleared,
   isPegSolitaireStuck,
+  listPegSolitaireJumpsFrom,
 } from "@/games/peg-solitaire/puzzle/rules";
+import { applyPegSolitaireJump } from "@/games/peg-solitaire/puzzle/transitions";
+import { useRejectionFlash } from "@/games/peg-solitaire/ui/board/use-rejection-flash";
 import {
   listPegSolitaireJumpTargets,
   operatePegSolitaireFigure,
@@ -27,11 +29,16 @@ import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-so
 
 type TouchableExampleProps = {
   example: PegSolitaireHowToPlayExample;
-  /** `target` は跳べる穴と跳べない穴に印を付け、`ending` は跳ばした後の盤でまだ跳べるかを例の下に添える。 */
+  /** `target` は跳べる穴と跳べない穴に印を付け、`ending` は跳ばした後の盤でも跳べるかを例の下に添える。 */
   judges?: "target" | "ending";
 };
 
 const targetLabels = { allowed: "跳べる", disallowed: "跳べない" };
+
+const jumpResultLabels = {
+  allowed: "跳ばした後も跳べる",
+  disallowed: "跳ばした後は跳べない",
+};
 
 const noJumpTargets: ReadonlyMap<number, boolean> = new Map();
 
@@ -71,37 +78,70 @@ function findHintAction(
   return null;
 }
 
-/** 触る前は、手がかりの手を跳ばした後の盤で判定する。 */
-function createEndingVerdict(
+function isRefused(operation: PegSolitaireOperation | null): boolean {
+  return (
+    operation?.type === "rejected" ||
+    (operation?.type === "returned" && operation.refusedBy !== null)
+  );
+}
+
+/** 選んだペグ。何も触っていない間は、手がかりが指すペグ。 */
+function findJumpingPeg(
   { figure: initialFigure, hintActions }: PegSolitaireHowToPlayExample,
+  { state: { pegs, selectedHoleIndex } }: PegSolitaireFigure,
+): number | null {
+  if (selectedHoleIndex !== null || pegs !== initialFigure.state.pegs) {
+    return selectedHoleIndex;
+  }
+  const hintAction = hintActions[0]!;
+  return hintAction.type === "press" ? hintAction.holeIndex : hintAction.from;
+}
+
+function createEndingVerdict(
+  example: PegSolitaireHowToPlayExample,
   figure: PegSolitaireFigure,
 ) {
-  const jumped = figure.state.pegs !== initialFigure.state.pegs;
-  const { board, state } = jumped
-    ? figure
-    : operatePegSolitaireFigure(initialFigure, hintActions[0]!);
+  const {
+    board,
+    state: { pegs },
+  } = figure;
+  if (pegs !== example.figure.state.pegs) {
+    return (
+      <HowToPlayVerdict
+        verdict={isPegSolitaireStuck(board, pegs) ? "disallowed" : "allowed"}
+        labels={{
+          allowed: isPegSolitaireCleared(pegs) ? "完成" : "まだ跳べる",
+          disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
+        }}
+      />
+    );
+  }
+  const from = findJumpingPeg(example, figure);
+  // この例のペグは、跳べる先を多くても1つしか持たない。
+  const jump =
+    from === null ? undefined : listPegSolitaireJumpsFrom(board, pegs, from)[0];
+  const stuckAfterJump =
+    jump !== undefined &&
+    isPegSolitaireStuck(board, applyPegSolitaireJump(pegs, jump));
   return (
     <HowToPlayVerdict
       verdict={
-        isPegSolitaireStuck(board, state.pegs) ? "disallowed" : "allowed"
+        jump === undefined
+          ? "incomplete"
+          : stuckAfterJump
+            ? "disallowed"
+            : "allowed"
       }
-      labels={{
-        allowed: isPegSolitaireCleared(state.pegs) ? "完成" : "まだ跳べる",
-        disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
-      }}
+      labels={jumpResultLabels}
     />
   );
 }
 
-/** 選んだペグか、触る前に指しているペグが、どの穴へ跳べるか。 */
 function findJumpTargets(
   example: PegSolitaireHowToPlayExample,
   figure: PegSolitaireFigure,
 ): ReadonlyMap<number, boolean> {
-  const hintAction = findHintAction(example, figure);
-  const from =
-    figure.state.selectedHoleIndex ??
-    (hintAction?.type === "press" ? hintAction.holeIndex : null);
+  const from = findJumpingPeg(example, figure);
   return from === null
     ? noJumpTargets
     : listPegSolitaireJumpTargets(figure, from);
@@ -124,12 +164,6 @@ export function TouchableExample({ example, judges }: TouchableExampleProps) {
     reportChange(!isSameState(next.state, example.figure.state));
   }
 
-  const { selectedHoleIndex } = figure.state;
-  useHowToPlayExampleSelection(selectedHoleIndex !== null, () => {
-    const { board, state } = latestFigureRef.current;
-    update({ board, state: { ...state, selectedHoleIndex: null } });
-  });
-
   function handleOperate(action: PegSolitaireAction): void {
     const { board, state } = latestFigureRef.current;
     const change = operatePegSolitaireBoard(board, state, action);
@@ -141,6 +175,7 @@ export function TouchableExample({ example, judges }: TouchableExampleProps) {
     update({ board, state: change.state });
   }
 
+  const refusingHoleIndex = useRejectionFlash(operation);
   const jumpTargets =
     judges === "target" ? findJumpTargets(example, figure) : noJumpTargets;
   const jumpables = [...jumpTargets.values()];
@@ -165,8 +200,17 @@ export function TouchableExample({ example, judges }: TouchableExampleProps) {
           figure={figure}
           size="example"
           operation={operation}
-          hintAction={findHintAction(example, figure)}
-          jumpTargets={jumpTargets}
+          hintAction={
+            isRefused(operation) ? null : findHintAction(example, figure)
+          }
+          // 本番の、跳べなかった穴の印と重ねない。
+          jumpTargets={
+            new Map(
+              [...jumpTargets].filter(
+                ([holeIndex]) => holeIndex !== refusingHoleIndex,
+              ),
+            )
+          }
           onOperate={handleOperate}
         />
       }

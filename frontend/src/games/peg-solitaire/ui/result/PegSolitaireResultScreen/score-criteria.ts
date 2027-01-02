@@ -16,7 +16,7 @@ import {
 } from "@/games/peg-solitaire/score";
 import { PEG_SOLITAIRE_RETRACTED_JUMP_LABEL } from "@/games/peg-solitaire/ui/score-vocabulary";
 
-const READ_POSITION_LABEL = "見比べる並び";
+const READ_POSITION_LABEL = "考える並び";
 
 export function getPegSolitaireScoreCriteria({
   speedRule,
@@ -36,7 +36,7 @@ export function getPegSolitaireScoreCriteria({
           },
         ],
         [
-          `取り消した手は、${formatOperationName("undo")}で取り消した手と、${formatOperationName("restart")}でなくなった手。`,
+          `${formatOperationName("undo")}は1手、${formatOperationName("restart")}は最初の並びまで戻した手をすべて数える。`,
         ],
       ),
     ),
@@ -69,7 +69,7 @@ export function getPegSolitaireScoreCriteria({
         ],
         notes: hasTraps
           ? [
-              `${READ_POSITION_LABEL}は、間違いの手だと気づくまでに、頭の中で思い描くペグの並びの数。`,
+              `${READ_POSITION_LABEL}は、間違いの手だと気づくまでに、頭の中で考えるペグの並びの数。`,
             ]
           : [],
       }),

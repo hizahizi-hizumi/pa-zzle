@@ -38,9 +38,9 @@ export function operatePegSolitaireFigure(
   return change === null ? figure : { ...figure, state: change.state };
 }
 
-/** 左下のペグは、上のペグを越えて跳べる。斜めへと、間にペグの無い右へは跳べない。 */
+/** 左下のペグは、上のペグを越えて跳べる。斜めへと、間にペグの無い右へは跳べない。上の段のペグは、跳んだ後の盤を行き詰まらせない。 */
 export const jumpRuleExample: PegSolitaireHowToPlayExample = {
-  figure: createFigure(["...", "##.", "#.."]),
+  figure: createFigure([".#.", "##.", "#.."]),
   hintActions: [press(6), press(0)],
 };
 

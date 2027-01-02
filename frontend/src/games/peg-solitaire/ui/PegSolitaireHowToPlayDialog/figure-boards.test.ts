@@ -30,7 +30,7 @@ describe("遊び方の例", () => {
     [
       "跳び方の例は、上のペグを越えて跳び、そのペグが消える",
       jumpRuleExample,
-      ["#..", ".#.", "..."],
+      ["##.", ".#.", "..."],
     ],
     ["押す操作の例は、ペグが2つ先の穴へ移る", pressExample, ["..#."]],
     ["引く操作の例は、ペグが2つ先の穴へ移る", dragExample, ["..#."]],
@@ -57,6 +57,17 @@ describe("遊び方の例", () => {
       [2, false],
       [8, false],
     ]);
+  });
+
+  test("跳び方の例は、跳んだ後も行き詰まらないこと", () => {
+    const { board, state } = follow(
+      jumpRuleExample.figure,
+      jumpRuleExample.hintActions,
+    );
+
+    const stuck = isPegSolitaireStuck(board, state.pegs);
+
+    expect(stuck).toBe(false);
   });
 
   test("2つの例は、同じ並びから始まること", () => {

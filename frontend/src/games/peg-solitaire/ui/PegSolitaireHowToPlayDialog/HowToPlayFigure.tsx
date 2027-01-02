@@ -31,7 +31,7 @@ const GOAL_GROUND_PADDING_PX = 12;
 const figureClassNames = {
   // 指で引いている間のペグは指の上に浮くので、面の上の文に重ならない余白を足す。
   example:
-    "mt-3 [--peg-solitaire-figure-interval:48px] lg:[--peg-solitaire-figure-interval:64px]",
+    "mt-5 [--peg-solitaire-figure-interval:48px] lg:[--peg-solitaire-figure-interval:64px]",
   // 広い画面では、ペグを例のペグと同じ物に見える大きさまでにとどめる。
   goal: "box-content lg:[--peg-solitaire-goal-interval-max:72px]",
 } as const satisfies Record<HowToPlayFigureSize, string>;

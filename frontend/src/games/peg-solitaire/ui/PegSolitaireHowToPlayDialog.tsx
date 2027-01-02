@@ -49,11 +49,11 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "始めの並びに/戻します。/時間は/戻りません。",
+    text: `最初の並びに/戻します。/時間と/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の数は/戻りません。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: "同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: `同じ問題を/最初から/やり直します。/時間と/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の数は/0に/戻ります。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -64,10 +64,11 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
 // Tab と Enter・Space は、盤面の穴がボタンなのでブラウザが受ける。
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["Tab"], description: "盤面まで/進みます。" },
-  { keys: ["↑", "↓", "←", "→"], description: "穴を/移ります。" },
+  { keys: ["↑", "↓", "←", "→"], description: "穴から穴へ/移ります。" },
   {
     keys: ["Enter", "Space"],
-    description: "ペグを/選びます。/空いた穴では/選んだペグを/跳ばします。",
+    description:
+      "ペグの上で/押すと/そのペグを/選びます。/空いた穴の上で/押すと/選んだペグを/跳ばします。",
   },
 ];
 
@@ -77,21 +78,22 @@ const scoreItems = Object.entries(PEG_SOLITAIRE_SCORE_MAXIMUMS) as [
 ][];
 
 const scoreLeads = {
-  stability: `${PEG_SOLITAIRE_SCORE_MAXIMUMS.stability}点から/1手/取り消すごとに/${PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY}点/下がります。`,
-  speed: `問題ごとの基準時間/以内なら/満点です。/基準時間の${PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
+  stability: `${PEG_SOLITAIRE_SCORE_MAXIMUMS.stability}点から/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の分を/引きます。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/下がります。/基準時間の${PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
 } as const satisfies Record<keyof typeof PEG_SOLITAIRE_SCORE_MAXIMUMS, string>;
 
 const scoreRows = {
   stability: (
     <HowToPlayScoreRow
       measure={PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}
-      text={`「${undo}」で/取り消した手と/「${restart}」で/なくなった手を/数えます。`}
+      deduction={`1手 −${PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY}点`}
+      text={`「${undo}」は/1手と/数えます。/「${restart}」は/最初の並びまで/戻した手を/すべて/数えます。`}
     />
   ),
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="ペグが/多い問題と/先の並びを/たくさん/見比べる問題ほど/長くなります。"
+      text="ペグが/多い問題ほど/長くなります。/間違いの手だと/気づくまでに/考える並びが/多い問題も/長くなります。"
     />
   ),
 } as const satisfies Record<
@@ -110,23 +112,23 @@ export function PegSolitaireHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={pegSolitaireGameIdentity}
-      description="ペグを/跳ばして/消していき/最後の1つに/する/パズルです。"
+      description="ペグを/跳ばして/減らしていき/最後の1つに/する/パズルです。/どの穴に/残っても/完成です。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="ペグは/縦か横の/隣のペグを/1つ/跳び越えて/その先の/空いた穴へ/跳べます。"
-            note="跳び越えたペグは/消えます。"
+            text="ペグは/隣のペグを/縦か横に/1つ/跳び越えて/先の空いた穴へ/跳ばせます。"
+            note="跳び越された/ペグは/消えます。"
             arrangement="stacked"
             examples={
               <TouchableExample example={jumpRuleExample} judges="target" />
             }
           />
           <HowToPlayRule
-            text="離れたペグを/残さないように/跳ばして/最後の1つに/します。"
-            note="跳ばした後の並びを/思い描いて/ペグを/選びます。/最後の1つは/どの穴でも/完成です。"
+            text="ペグどうしが/離れないように/跳ばして/最後の1つに/します。"
+            note="跳ばした後の並びを/考えて/ペグが/隣り合う手を/選びます。"
             arrangement="stacked"
             examples={
               <>
@@ -143,8 +145,8 @@ export function PegSolitaireHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="ペグを/押してから/2つ先の穴を/押します。"
-                note="選んだペグを/もう一度/押すと/選ぶのを/やめます。"
+                text="ペグを/押してから/2つ先の空いた穴を/押して/跳ばします。"
+                note="選んだペグを/もう一度/押すと/選ぶ前に/戻ります。"
                 arrangement="stacked"
                 examples={<TouchableExample example={pressExample} />}
               />
@@ -152,7 +154,7 @@ export function PegSolitaireHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="ペグを/2つ先の穴まで/引いても/跳ばせます。"
+                text="ペグを/押さえたまま/2つ先の空いた穴まで/動かして/離しても/跳ばせます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={dragExample} />}
               />
@@ -165,13 +167,13 @@ export function PegSolitaireHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text="最後に/跳ばした/1手を/取り消します。"
+              text={`「${undo}」を/押すと/最後の1手を/取り消します。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           <HowToPlaySection
             title={PEG_SOLITAIRE_STUCK_NOTICE_LABEL}
-            lead={`跳べるペグが/無くなると/盤面の下に/出ます。/「${undo}」か/「${restart}」で/戻って/続けます。`}
+            lead={`跳べるペグが/無くなると/盤面の下に/知らせが/出ます。/「${undo}」か/「${restart}」で/跳べる並びまで/戻して/続けます。`}
           >
             <li>
               <StuckNoticeFigure />

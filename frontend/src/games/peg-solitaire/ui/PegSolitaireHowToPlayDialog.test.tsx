@@ -38,8 +38,8 @@ describe("PegSolitaireHowToPlayDialog", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "ペグは縦か横の隣のペグを1つ跳び越えてその先の空いた穴へ跳べます。",
-      "離れたペグを残さないように跳ばして最後の1つにします。",
+      "ペグは隣のペグを縦か横に1つ跳び越えて先の空いた穴へ跳ばせます。",
+      "ペグどうしが離れないように跳ばして最後の1つにします。",
     ]);
   });
 
@@ -54,12 +54,17 @@ describe("PegSolitaireHowToPlayDialog", () => {
     ]);
   });
 
-  test("どのペグも跳べない図を、押せなくすること", () => {
-    const notice = within(openTab("操作")).getByRole("status");
+  test("待ったのボタンとどのペグも跳べない図を、押せなくすること", () => {
+    const panel = openTab("操作");
+    const notice = within(panel).getByRole("status");
+    const undoButtons = within(panel).getAllByLabelText("待った");
 
-    const inertFigure = notice.closest("[inert]");
+    const figures = [notice, ...undoButtons];
 
-    expect(inertFigure).not.toBeNull();
+    expect(undoButtons).toHaveLength(2);
+    expect(figures.map((figure) => figure.closest("[inert]"))).not.toContain(
+      null,
+    );
   });
 
   test("採点のタブに、満点と減点を score.ts の値で出すこと", () => {
@@ -72,7 +77,7 @@ describe("PegSolitaireHowToPlayDialog", () => {
       `速さ ${PEG_SOLITAIRE_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `1手取り消すごとに${PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY}点下がります。`,
+      `1手 −${PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY}点`,
     );
   });
 });
