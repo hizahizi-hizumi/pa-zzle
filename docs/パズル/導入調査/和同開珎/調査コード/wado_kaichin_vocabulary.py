@@ -151,6 +151,7 @@ def accept():
     pairs = {w for w, _, _ in words if w[0] != w[1]}
     for name, ok in (
         ("判定した語だけ", thought),
+        ("1語ずつ読んで選んだ語", set((Path(__file__).parent / "wado_kaichin_accepted_words.txt").read_text(encoding="utf-8").split())),
         ("頻度の値が0より大きい語", {w for w, z, _ in words if z > 0 and w in pairs} | added),
         ("辞書の全部", pairs | added),
     ):

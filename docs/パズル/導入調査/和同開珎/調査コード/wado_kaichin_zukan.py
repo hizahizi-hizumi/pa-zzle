@@ -10,7 +10,8 @@ leak      図鑑で漢字を何字見せると、始める前に答えがどこ�
 expected  移植の期待値 wado_kaichin_zukan.expected.json を書く
 
 問題は wado_kaichin_difficulty.py の決めた分け方で、各レベル300問（同じ答えは5問まで）。
-画数の表は kanji-data の kanji.json（{"漢字": {"strokes": 画数}}）。利用条件を確かめていないので、リポジトリには置かない。
+画数の表は kanji-data の kanji.json（{"漢字": {"strokes": 画数}}）。リポジトリには置かない。取得元は https://github.com/davidluzgouveia/kanji-data 。
+採った特徴（10画以上）だけなら、同じ値を wado_kaichin_ten_strokes.tsv に持つ。
 """
 import collections
 import itertools
