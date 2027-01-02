@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M36.52 63.39L17.29 44.16L17.29 82.62Z" fill="none" stroke-width="4.6"/>
+  <path data-tone="silver" d="M42.6 66.22L17.82 91L67.38 91Z"/>
+  <path data-tone="silver" d="M70.21 65.39L47.43 65.39L70.21 88.17Z"/>
+  <path data-tone="accent" d="M74.21 88.17L85.01 77.37L85.01 53.41L74.21 64.22Z"/>
+  <path data-tone="silver" d="M27.79 21.8L15.82 33.78L27.79 45.76L39.77 33.78Z"/>
+  <path data-tone="silver" d="M24.96 18.98L14.99 9L14.99 28.95Z"/>
+  <path data-tone="silver" d="M30.62 18.98L40.6 28.95L40.6 9Z"/>
+</svg>
