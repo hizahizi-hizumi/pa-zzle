@@ -6,6 +6,7 @@ import {
   useState,
 } from "react";
 
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { PIPE_PUZZLE_DISPLAY_NAME } from "@/games/pipe-puzzle/display-name";
 import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
 import {
@@ -37,6 +38,8 @@ type PipePuzzleBoardProps = {
   allowsScroll?: boolean;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
+  /** チュートリアルで、`cellOverlays` の中で示したマスのほかを覆うか。 */
+  spotlighting?: boolean;
   onPressCell: (cellIndex: number) => void;
   /** 長押し・右クリック・L キーで知らせる。渡さなければ、どれも受けない。 */
   onToggleLock?: (cellIndex: number) => void;
@@ -61,6 +64,7 @@ export function PipePuzzleBoard({
   solved = false,
   allowsScroll = false,
   cellOverlays,
+  spotlighting = false,
   onPressCell,
   onToggleLock,
 }: PipePuzzleBoardProps) {
@@ -118,6 +122,7 @@ export function PipePuzzleBoard({
 
   return (
     <div
+      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${PIPE_PUZZLE_DISPLAY_NAME}盤面`}
       className="relative grid w-full"

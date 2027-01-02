@@ -43,7 +43,7 @@ const stepPresses = [[6], [0, 0], [3, 3, 3], [5, 5]] as const;
 const releasedProgress = pressCells(playingProgress, stepPresses.flat());
 const lastPressProgress = pressCells(
   releasedProgress,
-  [4, 7, 8, 9, 11, 12, 12, 13, 13, 13, 14, 14, 15, 15],
+  [4, 7, 8, 11, 12, 12, 13, 13, 13, 14, 14, 15, 15],
 );
 const completedProgress = completeTutorial(pressCells(lastPressProgress, [15]));
 
@@ -66,6 +66,13 @@ function getCuedCells(): (string | undefined)[] {
   return within(getScreen())
     .getAllByRole("button")
     .filter((button) => button.querySelector("[data-cell-cue]"))
+    .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
+}
+
+function listSpotlitCells(): (string | undefined)[] {
+  return within(getScreen())
+    .getAllByRole("button")
+    .filter((button) => button.querySelector("[data-tutorial-spotlight]"))
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
@@ -162,6 +169,39 @@ describe("PipePuzzleTutorial", () => {
       const pressedAgain = getCell("2行3列").getAttribute("aria-label");
 
       expect(pressedAgain).toBe(settled);
+    });
+
+    test("結果を見せている間に次のパイプを押すと、待たずに回して次の手順へ進むこと", () => {
+      fireEvent.click(getCell("2行3列"));
+      const before = getCell("1行1列").getAttribute("aria-label");
+      fireEvent.click(getCell("1行1列"));
+
+      const midwayHeadline = queryShownText(steps[1]?.midwayMessage?.headline);
+
+      expect(getCell("1行1列").getAttribute("aria-label")).not.toBe(before);
+      expect(midwayHeadline).not.toBeNull();
+      expect(getCuedCells()).toEqual(["1行1列"]);
+    });
+
+    test("結果を見せている間に関係の無いパイプを押すと、待たずに次のパイプを指すこと", () => {
+      fireEvent.click(getCell("2行3列"));
+      fireEvent.click(getCell("4行4列"));
+
+      const nextHeadline = queryShownText(steps[1]?.message.headline);
+
+      expect(nextHeadline).not.toBeNull();
+      expect(getCuedCells()).toEqual(["1行1列"]);
+    });
+
+    test("向きを決めるのに見る隣のある手順でだけ、そのパイプと隣を浮かび上がらせること", () => {
+      const spotlitAtFirst = listSpotlitCells();
+      fireEvent.click(getCell("2行3列"));
+      waitForNextStep();
+
+      const spotlit = listSpotlitCells();
+
+      expect(spotlitAtFirst).toEqual([]);
+      expect(spotlit).toEqual(["1行1列", "1行2列"]);
     });
 
     test("まだ合っていない向きのときは、合っていない所を言い、同じパイプを指し続けること", () => {

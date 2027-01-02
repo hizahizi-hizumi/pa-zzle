@@ -5,7 +5,12 @@ import {
   type PipePuzzleBoardState,
 } from "@/games/pipe-puzzle/puzzle/board";
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
-import { listPipeOpenings } from "@/games/pipe-puzzle/puzzle/pipe";
+import {
+  getOppositePipeDirection,
+  listPipeOpenings,
+  type PipeDirection,
+  pipeDirections,
+} from "@/games/pipe-puzzle/puzzle/pipe";
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
 import { turnPipePuzzlePipe } from "@/games/pipe-puzzle/puzzle/transitions";
 import type {
@@ -23,12 +28,16 @@ export type PipePuzzleTutorialAction = { cellIndex: number };
 export type PipePuzzleTutorialStep = TutorialStep<PipePuzzleTutorialRuleId> & {
   /** この手順で答えの向きまで回すマス。 */
   cellIndex: number;
+  /** 向きを決めるのに見る、隣のパイプのマス。 */
+  decidingCellIndices: readonly number[];
   /** 回したがまだ答えの向きでないときに、今の盤面から言う一言。1回で答えの向きになる手順では `null`。 */
   midwayMessage: TutorialMessage | null;
 };
 
 export type PipePuzzleTutorialHint = {
   cellIndex: number;
+  /** 口の合っていない隣のマス。盤面の外を向いているときは空。 */
+  decidingCellIndices: readonly number[];
   message: TutorialMessage;
 };
 
@@ -38,7 +47,7 @@ type PipePuzzleTutorialSituation = TutorialSituation<
 >;
 
 const answer = parsePipePuzzleGrid(["╶┬┬┐", "┌┤││", "│╵│╵", "└╴└╴"]);
-const start = parsePipePuzzleGrid(["╴┬┬┘", "└├──", "─╴│╴", "┐╵┐╵"]);
+const start = parsePipePuzzleGrid(["╴┬┬┘", "└├──", "─╵│╴", "┐╵┐╵"]);
 
 /** 盤面の端と、先に決まった隣の口だけで、1つずつ向きが決まっていく順のマス。 */
 const readingOrder = [
@@ -47,7 +56,8 @@ const readingOrder = [
 
 export const pipePuzzleTutorialBoard: PipePuzzleBoard = answer.board;
 
-const flowDetail = "右のパイプの口に合わせて回します";
+const flowRule = "隣どうしのパイプの口が向き合うと";
+const edgeRule = "口は盤面の内側へ向けます";
 
 const steps: readonly PipePuzzleTutorialStep[] = [
   {
@@ -58,42 +68,46 @@ const steps: readonly PipePuzzleTutorialStep[] = [
     midwayMessage: null,
     introducedRuleId: null,
     cellIndex: 6,
+    decidingCellIndices: [],
   },
   {
     message: {
-      headline: "口が向き合うと水が流れます",
-      detail: flowDetail,
+      headline: `${flowRule}\n水が流れます`,
+      detail: "印のパイプを回して\n右のパイプの口と向き合わせます",
     },
     midwayMessage: {
       headline: "まだ右のパイプと口が向き合っていません",
-      detail: flowDetail,
+      detail: "向き合うまで続けて回します",
     },
     introducedRuleId: "flow",
     cellIndex: 0,
+    decidingCellIndices: [1],
   },
   {
     message: {
-      headline: "口は盤面の内側へ向けます",
-      detail: "水が届いていても\n外を向いた口が残っています",
+      headline: edgeRule,
+      detail: "水が届いていても\n口が盤面の外を向いていたら回します",
     },
     midwayMessage: {
       headline: "まだ口が盤面の外を向いています",
-      detail: "口を2つとも内側へ向けます",
+      detail: "口が2つとも内側を向くまで回します",
     },
     introducedRuleId: "edge",
     cellIndex: 3,
+    decidingCellIndices: [],
   },
   {
     message: {
-      headline: "口は隣の口がある側へだけ向けます",
-      detail: "右のパイプはこちらに口がありません",
+      headline: "向きが決まったパイプを見て\n隣のパイプの向きを決めます",
+      detail: "上のパイプは下に口があり\n右のパイプは左に口がありません",
     },
     midwayMessage: {
-      headline: "まだ右のパイプへ口が向いています",
-      detail: "口の無い側を右へ向けます",
+      headline: "まだ口が右のパイプを向いています",
+      detail: "口の無い側が右を向くまで回します",
     },
     introducedRuleId: "neighbor",
     cellIndex: 5,
+    decidingCellIndices: [1, 6],
   },
 ];
 
@@ -124,18 +138,32 @@ function performPipePuzzleTutorialAction(
   };
 }
 
-function pointsOutsideBoard(
+const directionNames = {
+  up: "上",
+  right: "右",
+  down: "下",
+  left: "左",
+} as const satisfies Record<PipeDirection, string>;
+
+function hasOpening(
   { turns }: PipePuzzleBoardState,
   cellIndex: number,
+  direction: PipeDirection,
 ): boolean {
-  const { pipes } = pipePuzzleTutorialBoard;
-  return listPipeOpenings(pipes[cellIndex]!, turns[cellIndex]!).some(
-    (direction) =>
-      findPipePuzzleNeighborCell(
-        pipePuzzleTutorialBoard,
-        cellIndex,
-        direction,
-      ) === null,
+  return listPipeOpenings(
+    pipePuzzleTutorialBoard.pipes[cellIndex]!,
+    turns[cellIndex]!,
+  ).includes(direction);
+}
+
+function findNeighbor(
+  cellIndex: number,
+  direction: PipeDirection,
+): number | null {
+  return findPipePuzzleNeighborCell(
+    pipePuzzleTutorialBoard,
+    cellIndex,
+    direction,
   );
 }
 
@@ -143,20 +171,50 @@ function pointsOutsideBoard(
 export function findPipePuzzleTutorialHint(
   state: PipePuzzleBoardState,
 ): PipePuzzleTutorialHint | null {
-  const cellIndex = readingOrder.find((index) => !isAnswerTurn(state, index));
+  const order = readingOrder.findIndex((index) => !isAnswerTurn(state, index));
+  const cellIndex = readingOrder[order];
   if (cellIndex === undefined) {
     return null;
   }
+  const pointsOutside = pipeDirections.some(
+    (direction) =>
+      hasOpening(state, cellIndex, direction) &&
+      findNeighbor(cellIndex, direction) === null,
+  );
+  // 順のうち前のマスは、どれも答えの向きになっている。
+  const settledCells: readonly number[] = readingOrder.slice(0, order);
+  const mismatched = pipeDirections.find((direction) => {
+    const neighbor = findNeighbor(cellIndex, direction);
+    return (
+      neighbor !== null &&
+      settledCells.includes(neighbor) &&
+      hasOpening(state, neighbor, getOppositePipeDirection(direction)) !==
+        hasOpening(state, cellIndex, direction)
+    );
+  });
+  if (pointsOutside || mismatched === undefined) {
+    return {
+      cellIndex,
+      decidingCellIndices: [],
+      message: {
+        headline: "このパイプは口が盤面の外を向いています",
+        detail: edgeRule,
+      },
+    };
+  }
+  const neighborName = `${directionNames[mismatched]}のパイプ`;
+  const facingSide = directionNames[getOppositePipeDirection(mismatched)];
   return {
     cellIndex,
-    message: pointsOutsideBoard(state, cellIndex)
+    decidingCellIndices: [findNeighbor(cellIndex, mismatched)!],
+    message: hasOpening(state, cellIndex, mismatched)
       ? {
-          headline: "このパイプは口が盤面の外を向いています",
-          detail: "口は盤面の内側へ向けます",
+          headline: `このパイプは口が${neighborName}を向いています`,
+          detail: `${neighborName}は${facingSide}に口がありません`,
         }
       : {
-          headline: "このパイプは隣のパイプと口が合っていません",
-          detail: "口は隣の口がある側へだけ向けます",
+          headline: `このパイプは${neighborName}と\n口が向き合っていません`,
+          detail: `${neighborName}は${facingSide}に口があります`,
         },
   };
 }
@@ -164,8 +222,8 @@ export function findPipePuzzleTutorialHint(
 export const PIPE_PUZZLE_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 const freePlay: TutorialMessage = {
-  headline: "残りのパイプも回します",
-  detail: "盤面の端と隣の口を見ると\n向きが1つに決まります",
+  headline: "残りも盤面の端から順に決めます",
+  detail: "水が届いていなくても\n決まったパイプの隣へ進みます",
 };
 
 const howToPlayGuide = "迷ったら「遊び方」の解き方のコツを見ます";
@@ -177,24 +235,24 @@ export const pipePuzzleTutorial: Tutorial<
   PipePuzzleTutorialAction
 > = {
   intro: {
-    purpose: "パイプを回して\n全部に水を届けるパズルです",
+    purpose: "パイプを回して\n全部のパイプに水を届けるパズルです",
     goalCaption: "しずくのマスから水が流れます",
   },
   rules: [
-    { id: "flow", label: "口が向き合うと水が流れます" },
-    { id: "edge", label: "口は盤面の内側へ向けます" },
-    { id: "neighbor", label: "口は隣の口がある側へだけ向けます" },
+    { id: "flow", label: `${flowRule}水が流れます` },
+    { id: "edge", label: edgeRule },
+    { id: "neighbor", label: "向きが決まったパイプを見て隣の向きを決めます" },
   ],
   steps,
   freePlay,
   completion: {
     home: {
-      headline: "全部に水が届いて完成です",
-      detail: `本番では決めたパイプを固定できます\n${howToPlayGuide}`,
+      headline: "全部のパイプに\n水が届いて完成です",
+      detail: `本番では向きが決まったパイプを長押しで固定できます\n${howToPlayGuide}`,
     },
     play: {
-      headline: "全部に水が届いて完成です",
-      detail: `プレイ中の盤面では決めたパイプを固定できます\n${howToPlayGuide}`,
+      headline: "全部のパイプに\n水が届いて完成です",
+      detail: `プレイ中は向きが決まったパイプを長押しで固定できます\n${howToPlayGuide}`,
     },
   },
   start: () => createUnlockedPipePuzzleState(start.turns),

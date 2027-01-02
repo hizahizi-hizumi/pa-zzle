@@ -14,6 +14,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { TutorialSpotlight } from "@/components/TutorialSpotlight";
 import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
 import type { PipePuzzleBoardState } from "@/games/pipe-puzzle/puzzle/board";
 import {
@@ -86,6 +87,7 @@ export function PipePuzzleTutorial({
     useState<PipePuzzleTutorialProgress | null>(null);
   // 手の結果を見せている間に押されたことを、描き直す前の関数からも見分ける。
   const lingeringProgressRef = useRef<PipePuzzleTutorialProgress | null>(null);
+  const settledCellIndexRef = useRef<number | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<PipePuzzleTutorialProgress | null>(null);
   const [recall, setRecall] = useState<{
@@ -121,6 +123,15 @@ export function PipePuzzleTutorial({
   const acknowledgedCellIndex = lingering
     ? (operation?.cellIndex ?? null)
     : null;
+  const shownStep = playing
+    ? getTutorialSituation(pipePuzzleTutorial, shownProgress).step
+    : null;
+  const reading = shownStep ?? hint;
+  const spotlitCellIndices =
+    reading === null || reading.decidingCellIndices.length === 0
+      ? []
+      : [reading.cellIndex, ...reading.decidingCellIndices];
+  const spotlighting = spotlitCellIndices.length > 0;
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -137,18 +148,28 @@ export function PipePuzzleTutorial({
     setProgress(completeTutorial);
   }, []);
 
+  function recallCue(current: PipePuzzleTutorialProgress): void {
+    recallIdRef.current += 1;
+    setRecall({ progress: current, id: recallIdRef.current });
+  }
+
   function handlePressCell(cellIndex: number): void {
     const current = latestProgressRef.current;
-    // 続けて押しても、決まったばかりのパイプを回し過ぎないよう、結果を見せている間は受けない。
-    if (lingeringProgressRef.current === current) {
+    const settling = lingeringProgressRef.current === current;
+    // 続けて押しても、決まったばかりのパイプを回し過ぎないよう、手の合図だけをもう一度返す。
+    if (settling && cellIndex === settledCellIndexRef.current) {
+      recallCue(current);
       return;
     }
     const next = performTutorialAction(pipePuzzleTutorial, current, {
       cellIndex,
     });
+    if (settling) {
+      lingeringProgressRef.current = null;
+      setLingerEndedProgress(current);
+    }
     if (next === current) {
-      recallIdRef.current += 1;
-      setRecall({ progress: current, id: recallIdRef.current });
+      recallCue(current);
       return;
     }
     latestProgressRef.current = next;
@@ -156,6 +177,7 @@ export function PipePuzzleTutorial({
     setOperation({ id: operationIdRef.current, kind: "turned", cellIndex });
     if (next.stepIndex !== current.stepIndex) {
       lingeringProgressRef.current = next;
+      settledCellIndexRef.current = cellIndex;
       setFinishedStep({ progress: next, previous: current });
     }
     setProgress(next);
@@ -192,32 +214,53 @@ export function PipePuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  function renderOverlay() {
-    return acknowledgedCellIndex === null ? (
-      <span
-        aria-hidden="true"
-        data-cell-cue=""
-        className="pointer-events-none absolute inset-1"
-      >
+  const recallId = recall?.progress === progress ? recall.id : null;
+
+  function renderCue(cellIndex: number) {
+    if (cellIndex === acknowledgedCellIndex) {
+      return (
+        <span className="absolute inset-1">
+          <TutorialCue
+            kind="acknowledgement"
+            id={recallId ?? 0}
+            ground="light"
+          />
+        </span>
+      );
+    }
+    return cellIndex === cuedCellIndex ? (
+      <span data-cell-cue="" className="absolute inset-1">
         <TutorialCue
           kind="pointer"
           placement="center"
-          recallId={recall?.progress === progress ? recall.id : null}
+          recallId={recallId}
           ground="light"
         />
       </span>
-    ) : (
-      <span aria-hidden="true" className="pointer-events-none absolute inset-1">
-        <TutorialCue
-          kind="acknowledgement"
-          id={acknowledgedCellIndex}
-          ground="light"
-        />
-      </span>
-    );
+    ) : null;
   }
 
-  const overlaidCellIndex = acknowledgedCellIndex ?? cuedCellIndex;
+  const overlaidCellIndices = [
+    acknowledgedCellIndex,
+    cuedCellIndex,
+    ...spotlitCellIndices,
+  ].filter((cellIndex) => cellIndex !== null);
+  const cellOverlays = new Map(
+    overlaidCellIndices.map((cellIndex) => [
+      cellIndex,
+      <span
+        key="tutorial"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
+        <TutorialSpotlight
+          active={spotlitCellIndices.includes(cellIndex)}
+          className="inset-0"
+        />
+        {renderCue(cellIndex)}
+      </span>,
+    ]),
+  );
 
   function renderBoard({
     scene,
@@ -246,11 +289,8 @@ export function PipePuzzleTutorial({
                 boardState={showsGoal ? goalBoardState : boardState}
                 interactionDisabled={showsGoal || !playing}
                 solved={showsGoal || solved}
-                cellOverlays={
-                  showsGoal || overlaidCellIndex === null
-                    ? undefined
-                    : new Map([[overlaidCellIndex, renderOverlay()]])
-                }
+                cellOverlays={showsGoal ? undefined : cellOverlays}
+                spotlighting={spotlighting && !showsGoal}
                 onPressCell={handlePressCell}
               />
             )}
@@ -273,6 +313,7 @@ export function PipePuzzleTutorial({
           violationSettled: true,
         })
       }
+      spotlighting={spotlighting}
       phase={progress.phase}
       progress={
         solved

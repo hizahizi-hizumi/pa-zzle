@@ -140,21 +140,81 @@ describe("pipePuzzleTutorial", () => {
   });
 
   const ruleSteps = [
-    ["口が向き合うと水が流れる手順", 1, [1]],
-    ["盤面の外へ向けない手順", 2, []],
-    ["口の無い側へ向けない手順", 3, [steps[0]!.cellIndex, 1]],
+    ["口が向き合うと水が流れる手順", 1],
+    ["盤面の外へ向けない手順", 2],
+    ["向きの決まったパイプを見る手順", 3],
   ] as const;
 
-  test.each(ruleSteps)(
-    "%sの向きが、伝えた決まりと、その時に見えている隣の口から1つに決まること",
-    (_, stepIndex, knownCells) => {
-      const { cellIndex } = steps[stepIndex]!;
+  test("口が向き合うと水が流れる手順の向きが、浮かび上がらせた右の口だけから1つに決まること", () => {
+    const { cellIndex, decidingCellIndices } = steps[1]!;
+    const [neighbor] = decidingCellIndices;
 
-      const fitting = listFittingTurns(cellIndex, knownCells);
+    const facing = Array.from(
+      { length: countPipeTurns(pipes[cellIndex]!) },
+      (_, turn) => turn,
+    ).filter((turn) =>
+      listPipeOpenings(pipes[cellIndex]!, turn).some(
+        (direction) =>
+          findPipePuzzleNeighborCell(
+            pipePuzzleTutorialBoard,
+            cellIndex,
+            direction,
+          ) === neighbor,
+      ),
+    );
 
-      expect(fitting).toEqual([goalTurns[cellIndex]]);
-    },
-  );
+    expect(facing).toEqual([goalTurns[cellIndex]]);
+  });
+
+  test("盤面の外へ向けない手順の向きが、盤面の端だけから1つに決まること", () => {
+    const { cellIndex } = steps[2]!;
+
+    const fitting = listFittingTurns(cellIndex, []);
+
+    expect(fitting).toEqual([goalTurns[cellIndex]]);
+  });
+
+  test("向きの決まったパイプを見る手順の向きが、浮かび上がらせた隣だけから1つに決まり、見えているほかの隣の口とも合うこと", () => {
+    const { cellIndex, decidingCellIndices } = steps[3]!;
+    const { turns } = stepStarts[3]!.boardState;
+
+    const settledTurns = decidingCellIndices.map((index) => turns[index]);
+    const fitting = listFittingTurns(cellIndex, decidingCellIndices);
+    const unansweredDirections = pipeDirections.filter((direction) => {
+      const neighbor = findPipePuzzleNeighborCell(
+        pipePuzzleTutorialBoard,
+        cellIndex,
+        direction,
+      )!;
+      return (
+        listPipeOpenings(pipes[cellIndex]!, goalTurns[cellIndex]!).includes(
+          direction,
+        ) !==
+        listPipeOpenings(pipes[neighbor]!, turns[neighbor]!).includes(
+          getOppositePipeDirection(direction),
+        )
+      );
+    });
+
+    expect(settledTurns).toEqual(
+      decidingCellIndices.map((index) => goalTurns[index]),
+    );
+    expect(fitting).toEqual([goalTurns[cellIndex]]);
+    expect(unansweredDirections).toEqual([]);
+  });
+
+  test("盤面の外へ向けないと伝えるより前の途中の向きで、盤面の外を向いていると言わないこと", () => {
+    const messages = steps
+      .slice(0, 2)
+      .flatMap(({ midwayMessage }) =>
+        midwayMessage === null
+          ? []
+          : [midwayMessage.headline, midwayMessage.detail],
+      )
+      .join();
+
+    expect(messages).not.toMatch(/盤面の外/);
+  });
 
   test.each(ruleSteps)(
     "%sでは、1回押しただけでは終わらず、まだ合っていない所を言うこと",
@@ -233,21 +293,50 @@ describe("findPipePuzzleTutorialHint", () => {
     expect(progress.phase).toBe("solved");
   });
 
-  test("外を向いたパイプと、隣と口の合わないパイプとで、言うことを変えること", () => {
-    const outside = findPipePuzzleTutorialHint(released.boardState);
-    const mismatched = findPipePuzzleTutorialHint({
+  test("盤面の外を向いたパイプでは、盤面の外を向いていると言うこと", () => {
+    const hint = findPipePuzzleTutorialHint(released.boardState);
+
+    expect(hint).toMatchObject({
+      decidingCellIndices: [],
+      message: { headline: "このパイプは口が盤面の外を向いています" },
+    });
+  });
+
+  const innerCell = steps[3]!.cellIndex;
+  const mismatchCases = [
+    [
+      "向き合う口の無い隣を向いたパイプでは、その隣",
+      3,
+      {
+        decidingCellIndices: [6],
+        message: {
+          headline: "このパイプは口が右のパイプを向いています",
+          detail: "右のパイプは左に口がありません",
+        },
+      },
+    ],
+    [
+      "隣の口と向き合っていないパイプでは、その隣",
+      1,
+      {
+        decidingCellIndices: [1],
+        message: {
+          headline: "このパイプは上のパイプと\n口が向き合っていません",
+          detail: "上のパイプは下に口があります",
+        },
+      },
+    ],
+  ] as const;
+
+  test.each(mismatchCases)("%sを名指しして言うこと", (_, turn, expected) => {
+    const hint = findPipePuzzleTutorialHint({
       ...pipePuzzleTutorial.goal(),
-      turns: goalTurns.map((turn, cellIndex) =>
-        cellIndex === steps[3]!.cellIndex ? (turn + 1) % 4 : turn,
+      turns: goalTurns.map((goalTurn, cellIndex) =>
+        cellIndex === innerCell ? turn : goalTurn,
       ),
     });
 
-    expect(outside?.message.headline).toBe(
-      "このパイプは口が盤面の外を向いています",
-    );
-    expect(mismatched?.message.headline).toBe(
-      "このパイプは隣のパイプと口が合っていません",
-    );
+    expect(hint).toMatchObject({ cellIndex: innerCell, ...expected });
   });
 
   test("解けた盤面では、ヒントを返さないこと", () => {
