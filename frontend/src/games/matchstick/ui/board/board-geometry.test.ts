@@ -1,5 +1,6 @@
 import {
   listPlacedMatchsticks,
+  matchstickDigitSlots,
   matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
@@ -7,6 +8,7 @@ import {
   getBoardFrame,
   getPlacePose,
   listEmptyDigitCorners,
+  STICK_LENGTH,
 } from "@/games/matchstick/ui/board/board-geometry";
 
 /** 左右の余白 14px ずつを除いた、幅 375px の画面の盤の幅。 */
@@ -47,6 +49,29 @@ describe("getBoardFrame", () => {
 });
 
 describe("getPlacePose", () => {
+  const twoDigitEquation = createMatchstickBoard("88+8=8");
+  const upperLeft = matchstickDigitSlots.indexOf("upper-left");
+  const upperRight = matchstickDigitSlots.indexOf("upper-right");
+
+  function getX(cellIndex: number, slot: number): number {
+    return getPlacePose(
+      {
+        startBoard: twoDigitEquation,
+        board: twoDigitEquation,
+        liftedStick: null,
+      },
+      { cellIndex, slot },
+    ).x;
+  }
+
+  test("2けたの数の2つの数字の間を、数字と記号の間より狭くすること", () => {
+    const digitGap = getX(1, upperLeft) - getX(0, upperRight);
+    const operatorLeftEnd = getX(2, 0) - STICK_LENGTH / 2;
+    const operatorGap = operatorLeftEnd - getX(1, upperRight);
+
+    expect(digitGap).toBeLessThan(operatorGap);
+  });
+
   const digitMiddleHeight = 1;
   const places = {
     center: matchstickOperatorSlots.indexOf("center"),

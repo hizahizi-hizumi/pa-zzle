@@ -36,8 +36,12 @@ const DIGIT_WIDTH = 1;
 const CELL_HEIGHT = 2;
 /** 記号の幅と間は、いちばん長い式でも、幅 375px の画面で数字の字の幅を 36px より大きく保てる値。 */
 const OPERATOR_WIDTH = STICK_LENGTH;
-const DIGIT_GAP = 0.6;
-const OPERATOR_GAP = 0.3;
+const OPERATOR_GAP = 0.47;
+/**
+ * 2けたの数が1つの数に見えるよう、数字と記号の間より狭くする。
+ * これより狭くすると、隣り合う数字の縦の棒どうしを押し分けにくくなる。
+ */
+const DIGIT_GAP = 0.4;
 const BOARD_MARGIN = 0.16;
 
 /** 「＝」の2本の間。 */
