@@ -19,10 +19,28 @@ import {
 
 const UNCLEARABLE = Number.POSITIVE_INFINITY;
 
+type RankedReply = { takesCorner: boolean; flippedCount: number };
+
+function compareReplies(left: RankedReply, right: RankedReply): number {
+  return (
+    Number(right.takesCorner) - Number(left.takesCorner) ||
+    right.flippedCount - left.flippedCount
+  );
+}
+
 /** 白がどう打ち返しても全部黒にできるかを、終わりまで読む。読んだ盤は1つの探索器の中で覚え、もう一度聞かれたら読み直さない。 */
 export class TsumeReversiClearSearch {
   /** 黒番の盤の答え。石のあるマス、黒のマスの順に引く。 */
   readonly #blackTurnCounts = new Map<number, Map<number, number>>();
+
+  /** 読んだ、黒番の盤の数。 */
+  get readBoardCount(): number {
+    let count = 0;
+    for (const knownByBlack of this.#blackTurnCounts.values()) {
+      count += knownByBlack.size;
+    }
+    return count;
+  }
 
   canBlackClear(board: TsumeReversiBoard, sideToMove: TsumeReversiSide) {
     return this.countBlackTurns(board, sideToMove) < UNCLEARABLE;
@@ -42,10 +60,10 @@ export class TsumeReversiClearSearch {
   }
 
   /**
-   * 白の打ち返し。全部黒にされない手、角、長く粘る手、多く返す手の順に選び、同じならマスの番号の小さい手にする。
-   * 白が打てなければ null。
+   * 白がいちばん打ちたい手。全部黒にされない手、角、長く粘る手、多く返す手の順に選ぶ。同じ強さの手は、マスの番号の
+   * 小さい順に全部返す。
    */
-  findWhiteReply(board: TsumeReversiBoard): TsumeReversiMove | null {
+  listBestWhiteReplies(board: TsumeReversiBoard): TsumeReversiMove[] {
     const replies = listTsumeReversiMoves(board, "white").map((move) => ({
       move,
       takesCorner: isTsumeReversiCorner(move.cellIndex),
@@ -59,14 +77,17 @@ export class TsumeReversiClearSearch {
     const longest = Math.max(
       ...replies.map(({ blackTurnCount }) => blackTurnCount),
     );
-    const [best] = replies
+    const ranked = replies
       .filter(({ blackTurnCount }) => blackTurnCount === longest)
-      .sort(
-        (left, right) =>
-          Number(right.takesCorner) - Number(left.takesCorner) ||
-          right.flippedCount - left.flippedCount,
-      );
-    return best?.move ?? null;
+      .sort(compareReplies);
+    return ranked
+      .filter((reply) => compareReplies(ranked[0]!, reply) === 0)
+      .map(({ move }) => move);
+  }
+
+  /** 白が打つ手。白が打てなければ null。 */
+  findWhiteReply(board: TsumeReversiBoard): TsumeReversiMove | null {
+    return this.listBestWhiteReplies(board)[0] ?? null;
   }
 
   #countWithBlackToMove(board: TsumeReversiBoard): number {

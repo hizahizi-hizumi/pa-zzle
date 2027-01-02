@@ -11,6 +11,7 @@ type ResearchCases = {
     notation: string,
     blackTurnCount: number,
     rightMoveCount: number,
+    readBoardCount: number,
   ][];
   whiteReplies: [notation: string, cellIndex: number, canBlackClear: boolean][];
 };
@@ -18,21 +19,19 @@ type ResearchCases = {
 const { problems, whiteReplies } = researchCases as unknown as ResearchCases;
 
 describe("countBlackTurns", () => {
-  test("導入調査の全問で、全部黒にするまでの黒の手数と、始めの正しい手の数が一致すること", () => {
+  test("導入調査の全問で、全部黒にするまでの黒の手数と、始めの正しい手の数と、読む盤の数が一致すること", () => {
     const counted = problems.map(([notation]) => {
       const board = parseTsumeReversiBoard(notation);
       const search = new TsumeReversiClearSearch();
+      const blackTurnCount = search.countBlackTurns(board, "black");
+      const { readBoardCount } = search;
       const rightMoves = listTsumeReversiMoves(board, "black").filter((move) =>
         search.canBlackClear(
           applyTsumeReversiMove(board, "black", move),
           "white",
         ),
       );
-      return [
-        notation,
-        search.countBlackTurns(board, "black"),
-        rightMoves.length,
-      ];
+      return [notation, blackTurnCount, rightMoves.length, readBoardCount];
     });
 
     expect(counted).toEqual(problems);
@@ -78,6 +77,19 @@ describe("countBlackTurns", () => {
     );
 
     expect(count).toBe(expected);
+  });
+});
+
+describe("listBestWhiteReplies", () => {
+  test("いちばん強い手が2つある盤で、両方をマスの番号の小さい順に返すこと", () => {
+    const board = parseTsumeReversiBoard(
+      ".WWWW./BWWW.B/.WWWBB/BBBBBB/.WWBBB/..W..B",
+    );
+    const replies = new TsumeReversiClearSearch()
+      .listBestWhiteReplies(board)
+      .map(({ cellIndex }) => cellIndex);
+
+    expect(replies).toEqual([33, 34]);
   });
 });
 
