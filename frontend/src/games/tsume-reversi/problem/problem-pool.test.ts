@@ -18,7 +18,7 @@ describe("toTsumeReversiPooledProblem", () => {
   const notation = "BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.";
 
   test("始めの盤を、問題と identity の両方に写すこと", () => {
-    const pooled = toTsumeReversiPooledProblem([notation, 5]);
+    const pooled = toTsumeReversiPooledProblem([340, notation, 5]);
 
     expect(pooled).toEqual({
       problem: { initialBoard: parseTsumeReversiBoard(notation) },

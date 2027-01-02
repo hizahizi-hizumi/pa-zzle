@@ -18,6 +18,7 @@ import {
 const savedPlayKey = "pa-zzle.active-play.v1.tsume-reversi";
 /** 32 は正しい手で白が休みになり、続けて 23 に置くとクリアする。始めに 23 に置くと、白が 11 に打ち返す。 */
 const pooledProblem = toTsumeReversiPooledProblem([
+  0,
   "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
   2,
 ]);

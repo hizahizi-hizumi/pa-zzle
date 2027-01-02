@@ -12,6 +12,7 @@ import {
   type TsumeReversiProblem,
   type TsumeReversiProblemIdentity,
 } from "@/games/tsume-reversi/problem/problem";
+import problemPoolJson from "@/games/tsume-reversi/problem/problem-pool.json";
 import {
   getTsumeReversiOccupiedCells,
   getTsumeReversiStone,
@@ -24,10 +25,12 @@ import { countTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
 
 /**
  * 問題集の1問。
+ * - `gameIndex`: 始めの盤が現れる対局の番号。`playTsumeReversiGame` で、その盤まで実際に打ち進められる。
  * - `encodedBoard`: 始めの盤。`parseTsumeReversiBoard` の文字列。
  * - `blackTurnCount`: 白がいちばん長く粘るときに、全部黒にするまでに黒が打つ、最も少ない回数。
  */
 export type TsumeReversiProblemPoolEntry = readonly [
+  gameIndex: number,
   encodedBoard: string,
   blackTurnCount: number,
 ];
@@ -36,25 +39,15 @@ export type TsumeReversiPooledProblem = TsumeReversiIdentifiedProblem & {
   blackTurnCount: number;
 };
 
-const levels: Record<
-  TsumeReversiDifficulty,
-  readonly TsumeReversiProblemPoolEntry[]
-> = {
-  "1": [["BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B", 2]],
-  "2": [[".....B/B.WWBB/.WWWBB/WBBWBB/WBBBBB/BBBBBB", 3]],
-  "3": [
-    ["BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.", 5],
-    ["...BBB/..WW.B/WWWW.B/.WWWBB/..WBBB/BBBBBB", 6],
-  ],
-  "4": [
-    [".BBBBB/...BBB/..WBWB/..BBBB/WWWBBB/B..BBB", 4],
-    ["BBBBB./BBBBW./BBBWW./BBWWWB/BWWWWB/....WB", 5],
-  ],
-  "5": [
-    [".WBBBB/BBBBB./BBWWBW/BWBWW./WW.WW./.W....", 6],
-    [".BBBBB/.BWBBB/B.BWBB/BWWWWW/B.W..W/..BW..", 7],
-  ],
+export type TsumeReversiProblemPool = {
+  generatorVersion: typeof TSUME_REVERSI_GENERATOR_VERSION;
+  levels: Record<
+    TsumeReversiDifficulty,
+    readonly TsumeReversiProblemPoolEntry[]
+  >;
 };
+
+const { levels } = problemPoolJson as unknown as TsumeReversiProblemPool;
 
 function countEmptyCells(board: TsumeReversiBoard): number {
   return (
@@ -64,6 +57,7 @@ function countEmptyCells(board: TsumeReversiBoard): number {
 }
 
 export function toTsumeReversiPoolIdentity([
+  ,
   encodedBoard,
 ]: TsumeReversiProblemPoolEntry): TsumeReversiProblemIdentity {
   return {
@@ -78,7 +72,7 @@ export function toTsumeReversiPoolIdentity([
 export function toTsumeReversiPooledProblem(
   entry: TsumeReversiProblemPoolEntry,
 ): TsumeReversiPooledProblem {
-  const [encodedBoard, blackTurnCount] = entry;
+  const [, encodedBoard, blackTurnCount] = entry;
   const problem = { initialBoard: parseTsumeReversiBoard(encodedBoard) };
   assertTsumeReversiProblem(problem);
   return {
