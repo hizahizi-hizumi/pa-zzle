@@ -52,6 +52,21 @@ const cellByCharacter: ReadonlyMap<string, MatchstickCell> = new Map([
   ]),
 ]);
 
+/** `character` と読む字の形。ふつうの形を先頭に置く。 */
+export function listMatchstickCharacterCells(
+  character: string,
+): readonly MatchstickCell[] {
+  const cell = cellByCharacter.get(character);
+  return cell === undefined
+    ? []
+    : [
+        cell,
+        ...variantDigitShapes
+          .filter(([digit]) => digit === character)
+          .map(([, shape]) => createMatchstickDigitCell(shape)),
+      ];
+}
+
 function toCellKey({ kind, sticks }: MatchstickCell): string {
   return `${kind}:${sticks}`;
 }

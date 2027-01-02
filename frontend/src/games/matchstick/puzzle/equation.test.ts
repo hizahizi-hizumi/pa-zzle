@@ -8,6 +8,7 @@ import {
   createMatchstickBoard,
   isCorrectMatchstickEquation,
   isMatchstickSolved,
+  listMatchstickCharacterCells,
   readMatchstickEquation,
 } from "@/games/matchstick/puzzle/equation";
 
@@ -123,4 +124,19 @@ describe("isMatchstickSolved", () => {
 
     expect(solved).toBe(false);
   });
+});
+
+describe("listMatchstickCharacterCells", () => {
+  const characters = [..."0123456789+-="];
+
+  test.each(characters)(
+    "%s と読む形を、ふつうの形から並べること",
+    (character) => {
+      const cells = listMatchstickCharacterCells(character);
+
+      const readings = cells.map((cell) => readMatchstickEquation([cell]));
+      expect(cells[0]).toEqual(createMatchstickBoard(character)[0]);
+      expect(new Set(readings)).toEqual(new Set([character]));
+    },
+  );
 });
