@@ -123,6 +123,18 @@ describe("findLevelChangingVariants", () => {
 
   const changingCases = [
     [
+      "回すか裏返すと、仮に向ける順が変わる盤",
+      "csceeec/cettttc/ectcete/ctesctc/eccttse/eesccte/cteetce/ctectcs/csstecc",
+      "4",
+      "orientation",
+    ],
+    [
+      "同時に外せる向きを1つずつ外すと、仮に向ける回が変わる盤",
+      "etcccece/escccttc/ssecesce/ttctsste/eetcstte/cstttctc/eetteete/ccsectce/etteettc/etsseece",
+      "4",
+      "one-by-one",
+    ],
+    [
       "狭い所の口の数を数えると、仮に向けずに解ける盤",
       "eeccsce/ccssetc/ettttce/ectscce/seccetc/tttsttc/eececce",
       "3",
@@ -141,7 +153,7 @@ describe("findLevelChangingVariants", () => {
     (_, encodedPipes, level, variant) => {
       const variants = findVariants(encodedPipes, level);
 
-      expect(variants).toContain(variant);
+      expect(variants).toEqual([variant]);
     },
   );
 });
