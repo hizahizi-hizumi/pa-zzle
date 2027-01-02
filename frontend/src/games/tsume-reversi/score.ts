@@ -42,7 +42,10 @@ export function countTsumeReversiWrongMovesToZeroAccuracy(): number {
   );
 }
 
-type TsumeReversiPlayScoreInput = TsumeReversiSessionResult & {
+type TsumeReversiPlayScoreInput = Pick<
+  TsumeReversiSessionResult,
+  "elapsedMs" | "wrongMoveCount"
+> & {
   workload: TsumeReversiScoredWorkload;
 };
 

@@ -6,6 +6,7 @@ import {
   canRestartTsumeReversiSession,
   canUndoTsumeReversiSession,
   createTsumeReversiSession,
+  findLastPassedTsumeReversiSide,
   getTsumeReversiPassedSide,
   getTsumeReversiSessionPhase,
   getTsumeReversiSessionResult,
@@ -118,6 +119,25 @@ describe("getTsumeReversiSessionPhase", () => {
   );
 });
 
+describe("findLastPassedTsumeReversiSide", () => {
+  const cases = [
+    ["黒が打って白の番になった盤", awaitingWhite, null],
+    ["白が休みになった盤", afterRight, "white"],
+    ["黒が休みになり、白が続けて打つ盤", whiteContinuing, "black"],
+    ["黒が休みの間に、白が続けて打った後の盤", stuck, "black"],
+    ["まだ1手も打っていない盤", initial, null],
+  ] as const;
+
+  test.each(cases)(
+    "%sで、最後に黒が打ってから休みになった側を返すこと",
+    (_, session, expected) => {
+      const passedSide = findLastPassedTsumeReversiSide(session);
+
+      expect(passedSide).toBe(expected);
+    },
+  );
+});
+
 describe("playTsumeReversiSessionWhiteMove", () => {
   test("白の番に、白の手を打ち、黒の手の記録は変えないこと", () => {
     const session = playTsumeReversiSessionWhiteMove(awaitingWhite);
@@ -183,7 +203,11 @@ describe("restartTsumeReversiSession", () => {
     (_, session) => {
       const restarted = restartTsumeReversiSession(session);
 
-      expect(restarted).toEqual({ ...initial, blackTurns: session.blackTurns });
+      expect(restarted).toEqual({
+        ...initial,
+        blackTurns: session.blackTurns,
+        restartCount: 1,
+      });
     },
   );
 
@@ -248,9 +272,54 @@ describe("getTsumeReversiSessionResult", () => {
     (_, session, expected) => {
       const result = getTsumeReversiSessionResult(clearFrom(session));
 
-      expect(result).toEqual({ elapsedMs: 60_000, wrongMoveCount: expected });
+      expect(result).toMatchObject({
+        elapsedMs: 60_000,
+        wrongMoveCount: expected,
+      });
     },
   );
+
+  const replylessCases = [
+    [
+      "白が休みになったはずれの手",
+      "BBBBB./BBBB../BBBBWW/BBBBW./BBBBW./BBB.W.",
+      29,
+      [35, 29, 33, 23, 11],
+    ],
+    [
+      "どちらも打てなくなったはずれの手",
+      "BBBBBB/BBBBBB/BBBBBB/BBBBBB/BBWW.B/BB.W..",
+      28,
+      [32, 34],
+    ],
+  ] as const;
+
+  test.each(replylessCases)(
+    "%sを、白の番が来ないうちに戻しても、1回と数えること",
+    (_, replylessNotation, wrongCellIndex, rightCellIndices) => {
+      const start = createTsumeReversiSession(
+        { initialBoard: parseTsumeReversiBoard(replylessNotation) },
+        startedAt,
+      );
+      const undone = undoTsumeReversiSession(place(start, wrongCellIndex));
+      const result = getTsumeReversiSessionResult(
+        rightCellIndices.reduce(place, undone),
+      );
+
+      expect(result?.wrongMoveCount).toBe(1);
+    },
+  );
+
+  test("待ったと盤面を戻すの回数を、別々に数えて返すこと", () => {
+    const undoneTwice = undoTsumeReversiSession(
+      place(undoTsumeReversiSession(afterRight), rightCell),
+    );
+    const result = getTsumeReversiSessionResult(
+      clearFrom(restartTsumeReversiSession(place(undoneTwice, rightCell))),
+    );
+
+    expect(result).toMatchObject({ undoCount: 2, restartCount: 1 });
+  });
 
   test("クリアするまでは、はずれの手を打っていても null を返すこと", () => {
     const result = getTsumeReversiSessionResult(stuck);

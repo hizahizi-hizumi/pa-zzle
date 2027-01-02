@@ -72,7 +72,9 @@ function isTsumeReversiPerformance(
   return (
     isRecordObject(value) &&
     isNonNegativeFiniteNumber(value.elapsedMs) &&
-    isNonNegativeInteger(value.wrongMoveCount)
+    isNonNegativeInteger(value.wrongMoveCount) &&
+    isNonNegativeInteger(value.undoCount) &&
+    isNonNegativeInteger(value.restartCount)
   );
 }
 
@@ -125,6 +127,8 @@ export function createTsumeReversiPlayRecord({
       performance: {
         elapsedMs: result.elapsedMs,
         wrongMoveCount: result.wrongMoveCount,
+        undoCount: result.undoCount,
+        restartCount: result.restartCount,
       },
     },
   };

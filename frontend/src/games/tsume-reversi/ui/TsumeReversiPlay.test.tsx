@@ -25,7 +25,7 @@ const clearedBoard = parseTsumeReversiBoard(
   "BBBBBB/BBBBB./BBBBBB/BBBBBB/BBBBBB/.BBB.B",
 );
 const result = createTsumeReversiResult(
-  { elapsedMs: 80_000, wrongMoveCount: 2 },
+  { elapsedMs: 80_000, wrongMoveCount: 2, undoCount: 1, restartCount: 0 },
   { blackTurnCount: 5, whiteReplyCount: 1, readMoveCount: 9 },
 );
 

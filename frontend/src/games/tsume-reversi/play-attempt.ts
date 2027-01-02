@@ -10,5 +10,7 @@ export function createTsumeReversiPlayAttemptProgress(
   return {
     elapsedMs: getSessionElapsedMs(session, abandonedAt),
     blackTurnCount: session.blackTurns.length,
+    undoCount: session.undoCount,
+    restartCount: session.restartCount,
   } satisfies PlayAttemptProgress;
 }

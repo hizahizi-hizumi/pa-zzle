@@ -24,8 +24,13 @@ const session = undoTsumeReversiSession(
   ),
 );
 
-test("離れた時点までの時間と、戻した手も含めて黒が打った回数だけを進み具合にすること", () => {
+test("離れた時点までの時間と、戻した手も含めて黒が打った回数と、戻した回数だけを進み具合にすること", () => {
   const progress = createTsumeReversiPlayAttemptProgress(session, 41_000);
 
-  expect(progress).toEqual({ elapsedMs: 40_000, blackTurnCount: 1 });
+  expect(progress).toEqual({
+    elapsedMs: 40_000,
+    blackTurnCount: 1,
+    undoCount: 1,
+    restartCount: 0,
+  });
 });

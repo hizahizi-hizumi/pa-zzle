@@ -11,7 +11,12 @@ import type { TsumeReversiProblemIdentity } from "@/games/tsume-reversi/problem/
 const { getTsumeReversiPlayRecordScore, getTsumeReversiPlayRecordTimeDelta } =
   _private;
 
-const performance = { elapsedMs: 174_000, wrongMoveCount: 1 };
+const performance = {
+  elapsedMs: 174_000,
+  wrongMoveCount: 1,
+  undoCount: 2,
+  restartCount: 1,
+};
 /** 基準時間は 10 + 5×3 + 1×2 + √25×12 = 87秒。 */
 const workload = { blackTurnCount: 5, whiteReplyCount: 1, readMoveCount: 25 };
 
@@ -91,6 +96,26 @@ describe("isTsumeReversiPlayRecord", () => {
         payload: {
           ...record.payload,
           performance: { ...performance, wrongMoveCount: -1 },
+        },
+      },
+    ],
+    [
+      "待ったの回数の欠落",
+      {
+        ...record,
+        payload: {
+          ...record.payload,
+          performance: { ...performance, undoCount: undefined },
+        },
+      },
+    ],
+    [
+      "負の、盤面を戻した回数",
+      {
+        ...record,
+        payload: {
+          ...record.payload,
+          performance: { ...performance, restartCount: -1 },
         },
       },
     ],

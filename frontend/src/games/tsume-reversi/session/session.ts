@@ -49,12 +49,16 @@ export type TsumeReversiSession = GameSession<
    * はずれの手かどうかは、解き終えるまで遊ぶ人に伝えないので、判定の結果は持たず、解き終えてからこの並びで求める。
    */
   blackTurns: readonly TsumeReversiBlackTurn[];
+  undoCount: number;
+  restartCount: number;
 };
 
 export type TsumeReversiSessionResult = {
   elapsedMs: number;
   /** 全部黒にできた盤を、白の打ち返しによってはできなくなる盤に変えた手の数。同じ盤で同じ手を打ち直しても、1つの読み違いなので1回と数える。 */
   wrongMoveCount: number;
+  undoCount: number;
+  restartCount: number;
 };
 
 export function createTsumeReversiSession(
@@ -72,6 +76,8 @@ export function createTsumeReversiSession(
     lastPlacement: null,
     history: [],
     blackTurns: [],
+    undoCount: 0,
+    restartCount: 0,
   };
 }
 
@@ -189,6 +195,7 @@ export function undoTsumeReversiSession(
         lastPlacement: restored.lastPlacement,
         history: session.history.slice(0, -1),
         blackTurns: listBlackTurnsKeptOnRewind(session),
+        undoCount: session.undoCount + 1,
       }
     : session;
 }
@@ -209,6 +216,7 @@ export function restartTsumeReversiSession(
         lastPlacement: null,
         history: [],
         blackTurns: listBlackTurnsKeptOnRewind(session),
+        restartCount: session.restartCount + 1,
       }
     : session;
 }
@@ -240,5 +248,10 @@ export function getTsumeReversiSessionResult(
   const elapsedMs = getClearedSessionElapsedMs(session);
   return elapsedMs === null
     ? null
-    : { elapsedMs, wrongMoveCount: countWrongMoves(session.blackTurns) };
+    : {
+        elapsedMs,
+        wrongMoveCount: countWrongMoves(session.blackTurns),
+        undoCount: session.undoCount,
+        restartCount: session.restartCount,
+      };
 }
