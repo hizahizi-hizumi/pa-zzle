@@ -1,0 +1,44 @@
+import {
+  analyzeNumberPyramidReading,
+  measureNumberPyramidWorkload,
+} from "@/games/number-pyramid/problem/difficulty-analysis";
+import { referenceProblems } from "@/games/number-pyramid/problem/generation/reference-problems.test-support";
+import {
+  type NumberPyramidBoard,
+  parseNumberPyramidBoard,
+} from "@/games/number-pyramid/puzzle/board";
+
+function measure(clues: NumberPyramidBoard) {
+  const analysis = analyzeNumberPyramidReading(clues);
+  return analysis.status === "analyzed"
+    ? measureNumberPyramidWorkload(clues, analysis.reading)
+    : null;
+}
+
+describe("measureNumberPyramidWorkload", () => {
+  test("手で入れる足し引きの数が、調査の期待値と全問で一致すること", () => {
+    const sumCounts = referenceProblems.map(
+      ({ clues }) => measure(clues)?.sumCount,
+    );
+
+    expect(sumCounts).toEqual(
+      referenceProblems.map(
+        ({ expected: { sums, sumsNeededAfterLastRead } }) =>
+          sums.slice(0, -1).reduce((sum, count) => sum + count, 0) +
+          sumsNeededAfterLastRead,
+      ),
+    );
+  });
+
+  test("下の段がそろうと埋まる上の段のマスを、入れるマスにも押す回数にも数えないこと", () => {
+    // 読みで真ん中の 2 が決まると下の段がそろい、3 と 5 は足し算で埋まる。
+    const workload = measure(parseNumberPyramidBoard(["8", ". .", "1 . 3"]));
+
+    expect(workload).toEqual({
+      readingCount: 0,
+      sumCount: 0,
+      enteredCellCount: 1,
+      keyPressCount: 2,
+    });
+  });
+});
