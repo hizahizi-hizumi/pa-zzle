@@ -211,6 +211,23 @@ describe("useMatchstickPlay", () => {
       result = renderRestoredPlay(usedUpSession);
     });
 
+    const retryCases = [
+      ["盤面を戻して", "restart", 1],
+      ["リセットして", "replay", 0],
+    ] as const;
+
+    test.each(retryCases)(
+      "開き直した後に%s直すと、結果の外した回数が合うこと",
+      (_, retry, expected) => {
+        act(() => result.current[retry]());
+        act(() => result.current.moveStick(plusVertical, twoUpperLeft));
+        act(() => result.current.moveStick(twoUpperRight, twoLowerRight));
+        const { result: playResult } = result.current;
+
+        expect(playResult?.missedPlacementCount).toBe(expected);
+      },
+    );
+
     test("まだ動かしていない棒を持とうとすると、持たずに、押すたびに別の番号でその棒を知らせること", () => {
       const stillStick = {
         cellIndex: 0,
