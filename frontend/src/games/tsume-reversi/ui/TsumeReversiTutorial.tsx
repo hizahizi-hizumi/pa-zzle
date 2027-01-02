@@ -1,4 +1,11 @@
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -8,9 +15,20 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import { UndoButton } from "@/components/UndoButton";
+import type { GameProgress } from "@/games/play";
+import { TSUME_REVERSI_WHITE_MOVE_DELAY_MS } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import { hasTsumeReversiCornerStone } from "@/games/tsume-reversi/puzzle/board";
 import {
+  getTsumeReversiPassedSide,
+  getTsumeReversiSessionPhase,
+} from "@/games/tsume-reversi/session/session";
+import {
+  canUndoTsumeReversiTutorial,
   findTsumeReversiTutorialHint,
+  isTsumeReversiTutorialLost,
   TSUME_REVERSI_TUTORIAL_PROGRESS_STEP_COUNT,
+  type TsumeReversiTutorialAction,
   type TsumeReversiTutorialBoardState,
   type TsumeReversiTutorialRuleId,
   tsumeReversiTutorial,
@@ -18,7 +36,14 @@ import {
 import { TsumeReversiClearAnimation } from "@/games/tsume-reversi/ui/board/clear/TsumeReversiClearAnimation";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 import { TsumeReversiHowToPlayDialog } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog";
+import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
+import { getTsumeReversiShownTurnSide } from "@/games/tsume-reversi/ui/turn-side";
+import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
+import {
+  playWhitesRemainedSound,
+  useTsumeReversiSoundEffects,
+} from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -26,8 +51,10 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type TsumeReversiTutorialProgress = TutorialProgress<
   TsumeReversiTutorialRuleId,
@@ -41,32 +68,51 @@ type TsumeReversiTutorialProps = {
   onClose: () => void;
 };
 
+/** 手を引く間に、白が休みになった手の裏返りと揺れを見届けてから、次の一言へ替えるまで。 */
+const PASS_SETTLE_MS = 1100;
+
 const goalBoardState = tsumeReversiTutorial.goal();
 
-function createCueOverlay(
-  cellIndex: number | null,
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
+
+type CellCue = "choice" | "press" | "acknowledgement";
+
+function renderCellCue(
+  cue: CellCue,
   recallId: number | null,
-): ReadonlyMap<number, ReactNode> | undefined {
-  return cellIndex === null
-    ? undefined
-    : new Map([
-        [
-          cellIndex,
-          <span
-            key="cue"
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-1"
-          >
-            <TutorialCue
-              kind="pointer"
-              placement="center"
-              recallId={recallId}
-              ground="light"
-            />
-          </span>,
-        ],
-      ]);
+  acknowledgementId: number,
+): ReactNode {
+  return (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-1 rounded-sm"
+    >
+      {cue === "acknowledgement" ? (
+        <TutorialCue
+          kind="acknowledgement"
+          id={acknowledgementId}
+          ground="light"
+        />
+      ) : cue === "choice" ? (
+        <TutorialCue kind="mark" recallId={recallId} ground="light" />
+      ) : (
+        <TutorialCue
+          kind="pointer"
+          placement="center"
+          recallId={recallId}
+          ground="light"
+        />
+      )}
+    </span>
+  );
 }
+
+function ignorePress() {}
 
 export function TsumeReversiTutorial({
   open,
@@ -86,35 +132,69 @@ export function TsumeReversiTutorial({
   const recallIdRef = useRef(0);
 
   const { boardState } = progress;
-  const { step } = getTutorialSituation(tsumeReversiTutorial, progress);
+  const { session, operation, operationCount, settling } = boardState;
+  const situation = getTutorialSituation(tsumeReversiTutorial, progress);
+  const { step } = situation;
   const playing = progress.phase === "playing";
-  const hintRequestable = playing && step === null;
-  const hintShown = hintRequestable && hintRequestedProgress === progress;
-  const cuedCellIndex = hintShown
-    ? findTsumeReversiTutorialHint(boardState)
-    : playing
-      ? (step?.cellIndex ?? null)
+  const boardPhase = getTsumeReversiSessionPhase(session);
+  const passedSide = getTsumeReversiPassedSide(session);
+  const lost = isTsumeReversiTutorialLost(boardState);
+  const undoable =
+    playing && canUndoTsumeReversiTutorial(situation, boardState);
+  const stuckShown = useSettledStuck(
+    boardPhase,
+    operation,
+    playWhitesRemainedSound,
+  );
+  useTsumeReversiSoundEffects(operation, soundProgressByPhase[progress.phase]);
+
+  const awaitsPress = playing && boardPhase === "black" && !settling;
+  const hintRequestable = playing && step === null && boardPhase !== "white";
+  const hint =
+    hintRequestable && hintRequestedProgress === progress
+      ? findTsumeReversiTutorialHint(boardState)
       : null;
+  // 角を取られた知らせは、そのまま行き詰まっても、裏返り終えるのを待つ間に引っ込めない。
+  const lossShown =
+    boardPhase !== "stuck" ||
+    stuckShown ||
+    hasTsumeReversiCornerStone(session.puzzleState, "white");
+  const undoCued = undoable && ((lost && lossShown) || hint?.type === "undo");
+  const recallId = recall?.progress === progress ? recall.id : null;
+
+  const proceed = useEffectEvent(() => perform({ type: "proceed" }));
+  // 白が続けて打つときと、待ったで戻した後も間を置き直すよう、進める盤ごとに待つ。
+  const sessionToProceed =
+    open && playing && (boardPhase === "white" || settling) ? session : null;
+  useEffect(() => {
+    if (sessionToProceed === null) return;
+
+    const timer = window.setTimeout(
+      proceed,
+      getTsumeReversiSessionPhase(sessionToProceed) === "white"
+        ? TSUME_REVERSI_WHITE_MOVE_DELAY_MS
+        : PASS_SETTLE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [sessionToProceed]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
 
-  function handlePressCell(cellIndex: number): void {
-    function perform(
+  function perform(action: TsumeReversiTutorialAction): void {
+    function performAction(
       current: TsumeReversiTutorialProgress,
     ): TsumeReversiTutorialProgress {
-      return performTutorialAction(tsumeReversiTutorial, current, {
-        cellIndex,
-      });
+      return performTutorialAction(tsumeReversiTutorial, current, action);
     }
 
-    if (perform(progress) === progress) {
+    if (performAction(progress) === progress) {
       recallIdRef.current += 1;
       setRecall({ progress, id: recallIdRef.current });
     }
     // 前の指を離す前に触れたマスは、前のマスを押す前の描画の関数で知らされるので、最新の進み具合から進める。
-    setProgress(perform);
+    setProgress(performAction);
   }
 
   function reset(): void {
@@ -144,44 +224,110 @@ export function TsumeReversiTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
+  function listCellCues(): ReadonlyMap<number, CellCue> {
+    const rightCellIndex = step?.cellIndices[0];
+    if (
+      settling &&
+      rightCellIndex !== undefined &&
+      session.blackTurns.at(-1)?.cellIndex === rightCellIndex
+    ) {
+      return new Map([[rightCellIndex, "acknowledgement"]]);
+    }
+    if (hint?.type === "cell") {
+      return new Map([[hint.cellIndex, "press"]]);
+    }
+    if (!awaitsPress || lost || step === null) {
+      return new Map();
+    }
+    const cue = step.cellIndices.length === 1 ? "press" : "choice";
+    return new Map(step.cellIndices.map((cellIndex) => [cellIndex, cue]));
+  }
+
+  const cellOverlays = new Map(
+    Array.from(listCellCues(), ([cellIndex, cue]) => [
+      cellIndex,
+      renderCellCue(cue, recallId, operationCount),
+    ]),
+  );
+
   function renderBoard({
     scene,
     playing: introPlaying,
     onSceneEnd,
   }: TutorialStageBoardIntro) {
+    const controlsClassName = progress.phase === "intro" && "invisible";
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
-        <TsumeReversiClearAnimation
-          active={progress.phase === "solved"}
-          lastMove={boardState.lastMove}
-          onComplete={handleClearAnimationComplete}
-        >
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={introPlaying}
-            onSceneEnd={onSceneEnd}
+      // 次に打つ石（盤の一辺の12分の1）と待ったのボタン（3rem）と、盤との間を合わせた高さに収める。
+      <div className="flex w-[min(100cqw-1rem,(100cqh-4.5rem-2*var(--spacing-play-groups))*12/13,28rem)] flex-col items-center gap-play-groups py-2">
+        <div className={cn("flex w-full justify-center", controlsClassName)}>
+          <TsumeReversiTurnStone
+            side={getTsumeReversiShownTurnSide(
+              boardPhase,
+              operation,
+              stuckShown,
+            )}
+            passedSide={passedSide}
+            operation={operation}
+          />
+        </div>
+        <div className="aspect-square w-full">
+          <TsumeReversiClearAnimation
+            active={progress.phase === "solved"}
+            lastMove={session.lastPlacement}
+            onComplete={handleClearAnimationComplete}
           >
-            {(showsGoal) => {
-              const shown = showsGoal ? goalBoardState : boardState;
-              return (
-                <TsumeReversiBoard
-                  board={shown.board}
-                  lastPlacedCellIndex={shown.lastMove?.cellIndex ?? null}
-                  interactionDisabled={showsGoal || !playing}
-                  cellOverlays={
-                    showsGoal
-                      ? undefined
-                      : createCueOverlay(
-                          cuedCellIndex,
-                          recall?.progress === progress ? recall.id : null,
-                        )
-                  }
-                  onPressCell={handlePressCell}
-                />
-              );
-            }}
-          </TutorialCrossFadeIntroScene>
-        </TsumeReversiClearAnimation>
+            <TutorialCrossFadeIntroScene
+              scene={scene}
+              playing={introPlaying}
+              onSceneEnd={onSceneEnd}
+            >
+              {(showsGoal) =>
+                showsGoal ? (
+                  <TsumeReversiBoard
+                    board={goalBoardState.session.puzzleState}
+                    interactionDisabled
+                    onPressCell={ignorePress}
+                  />
+                ) : (
+                  <TsumeReversiBoard
+                    board={session.puzzleState}
+                    lastPlacedCellIndex={
+                      session.lastPlacement?.cellIndex ?? null
+                    }
+                    interactionDisabled={!playing}
+                    inputPaused={boardPhase === "white"}
+                    remainingWhitesShown={stuckShown}
+                    operation={operation}
+                    passedSide={passedSide}
+                    cellOverlays={cellOverlays}
+                    onPressCell={(cellIndex) =>
+                      perform({ type: "press", cellIndex })
+                    }
+                  />
+                )
+              }
+            </TutorialCrossFadeIntroScene>
+          </TsumeReversiClearAnimation>
+        </div>
+        <div className={cn("relative flex rounded-full", controlsClassName)}>
+          <UndoButton
+            disabled={!undoable}
+            onUndo={() => perform({ type: "undo" })}
+          />
+          {undoCued && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full"
+            >
+              <TutorialCue
+                kind="pointer"
+                placement="center"
+                recallId={recallId}
+                ground="light"
+              />
+            </span>
+          )}
+        </div>
       </div>
     );
   }
@@ -194,7 +340,7 @@ export function TsumeReversiTutorial({
       recap={tsumeReversiTutorial.rules.map((rule) => rule.label)}
       message={getTutorialMessage(tsumeReversiTutorial, progress, {
         entry: finish.entry,
-        violationSettled: true,
+        violationSettled: lossShown,
       })}
       phase={progress.phase}
       progress={
@@ -211,7 +357,7 @@ export function TsumeReversiTutorial({
         <TsumeReversiHowToPlayDialog {...control} />
       )}
       onRequestHint={
-        hintRequestable && !hintShown
+        hintRequestable && hint === null && !lost
           ? () => setHintRequestedProgress(progress)
           : null
       }
@@ -219,3 +365,5 @@ export function TsumeReversiTutorial({
     />
   );
 }
+
+export const _private = { PASS_SETTLE_MS };
