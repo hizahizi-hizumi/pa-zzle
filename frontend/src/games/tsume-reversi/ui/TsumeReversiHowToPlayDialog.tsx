@@ -57,7 +57,7 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "最初の盤面に/戻します。/時間と/はずれの手の回数は/戻りません。",
+    text: "最初の盤面に/戻します。/時間は/戻りません。",
   },
   {
     item: playMenuOperationItems.replay,
@@ -102,11 +102,11 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure="はずれの手"
         deduction={`1回 −${TSUME_REVERSI_WRONG_MOVE_PENALTY}点`}
-        text="白に/うまく/置かれると/全部/黒に/できなくなるマスに/黒を/置くと/1回です。/はずれの手だったかは/完成した後に/分かります。"
+        text="白に/うまく/置かれると/全部/黒に/できなくなるマスに/黒を/置くと/1回です。/はずれの手の回数は/完成した後に/分かります。"
       />
       <HowToPlayScoreRow
         measure="数えない/はずれの手"
-        text="白が/置く前に/戻した手と/もう/全部/黒に/できない盤面で/置いた手は/数えません。/同じ盤面で/同じマスに/何度/置いても/1回です。"
+        text="白の番の/うちに/戻した手は/数えません。/全部/黒に/できなくなった後に/置いた手も/数えません。/同じ盤面で/同じマスに/何度/置いても/1回だけ/数えます。"
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」・/置けないマスを/押した回数`}
@@ -169,7 +169,10 @@ export function TsumeReversiHowToPlayDialog({
             arrangement="stacked"
             examples={<TouchableExample example={blackPassRuleExample} />}
           />
-          <HowToPlaySection title="解き方のコツ">
+          <HowToPlaySection
+            title="解き方のコツ"
+            lead="白は/全部/黒に/されない置き方が/あれば/必ず/そこに/置きます。/同じ盤面では/いつも/同じマスに/置きます。"
+          >
             <li>
               <HowToPlayRule
                 headingLevel={4}
@@ -212,7 +215,7 @@ export function TsumeReversiHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」を/押すと/最後に/黒を/置く前の/盤面に/戻ります。/続けて/押すと/さらに/前へ/戻れます。`}
-              note="時間と/はずれの手の回数は/戻りません。"
+              note="時間は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

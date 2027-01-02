@@ -24,6 +24,7 @@ import {
   completionRuleExample,
   cornerExample,
   flipRuleExample,
+  goalStart,
   keepsTsumeReversiCornersFromWhite,
   makesTsumeReversiWhitePass,
   placementOperationExample,
@@ -32,6 +33,10 @@ import {
   type TsumeReversiHowToPlayExample,
   whitePassRuleExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
+import {
+  findMostReadBoardCount,
+  READ_BOARD_LIMIT,
+} from "@/games/tsume-reversi/white-reply-cost.test-support";
 
 /** 指したとおりに置いていった、手ごとの番と休み。 */
 function followHints({
@@ -157,3 +162,19 @@ test("どちらも打てないときの図が、白を残して黒も白も打�
 
   expect([blackMoves, whiteMoves, allBlack]).toEqual([false, false, false]);
 });
+
+const playedBoards = [
+  ...followedCases.map(
+    ([name, { initialBoard }]) => [`${name}の例`, initialBoard] as const,
+  ),
+  ["ゴール", goalStart.board] as const,
+];
+
+test.each(playedBoards)(
+  "%sの盤で、黒をどこに置いても、白がすぐに置く所を決められること",
+  (_, initialBoard) => {
+    const readBoardCount = findMostReadBoardCount(initialBoard);
+
+    expect(readBoardCount).toBeLessThanOrEqual(READ_BOARD_LIMIT);
+  },
+);

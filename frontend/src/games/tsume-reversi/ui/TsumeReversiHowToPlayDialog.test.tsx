@@ -9,6 +9,7 @@ import {
 import {
   countTsumeReversiWrongMovesToZeroAccuracy,
   TSUME_REVERSI_SCORE_MAXIMUMS,
+  TSUME_REVERSI_SPEED_ZERO_SCORE_RATIO,
   TSUME_REVERSI_WRONG_MOVE_PENALTY,
 } from "@/games/tsume-reversi/score";
 import { TsumeReversiHowToPlayDialog } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog";
@@ -55,9 +56,9 @@ describe("TsumeReversiHowToPlayDialog", () => {
     const panel = openTab("操作");
 
     const headings = listHeadings(panel);
-    const stuckBoard = panel
-      .querySelector("[data-remaining-stone]")
-      ?.closest("[inert]");
+    const surrounded = Array.from(
+      panel.querySelectorAll("[data-remaining-stone]"),
+    );
 
     expect(headings).toEqual([
       "置き方",
@@ -65,7 +66,8 @@ describe("TsumeReversiHowToPlayDialog", () => {
       "どちらも置けないとき",
       "キーボード",
     ]);
-    expect(stuckBoard).not.toBeNull();
+    expect(surrounded).toHaveLength(3);
+    expect(surrounded.every((stone) => stone.closest("[inert]"))).toBe(true);
   });
 
   test("採点のタブに、満点と減点を score.ts の値で出すこと", () => {
@@ -82,6 +84,9 @@ describe("TsumeReversiHowToPlayDialog", () => {
     );
     expect(panel.textContent).toContain(
       `1回 −${TSUME_REVERSI_WRONG_MOVE_PENALTY}点`,
+    );
+    expect(panel.textContent).toContain(
+      `基準時間の${TSUME_REVERSI_SPEED_ZERO_SCORE_RATIO}倍で0点です。`,
     );
   });
 });

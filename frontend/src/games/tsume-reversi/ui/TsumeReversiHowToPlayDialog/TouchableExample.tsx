@@ -23,6 +23,7 @@ import {
   startTsumeReversiUntimedPlay,
   type TsumeReversiUntimedPlay,
 } from "@/games/tsume-reversi/session/untimed-play";
+import { getTsumeReversiPlacementDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import {
   canPlaceTsumeReversiExampleStone,
   keepsTsumeReversiCornersFromWhite,
@@ -31,7 +32,10 @@ import {
   type TsumeReversiHowToPlayExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/HowToPlayFigure";
-import { getTsumeReversiShownTurnSide } from "@/games/tsume-reversi/ui/turn-side";
+import {
+  getTsumeReversiShownTurnSide,
+  isTsumeReversiInputPaused,
+} from "@/games/tsume-reversi/ui/turn-side";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -39,6 +43,7 @@ import {
 } from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
 
 const completionLabels = { allowed: "完成", disallowed: "完成できない" };
+const placedLabels = { allowed: "置けた", disallowed: "置けない" };
 const passLabels = { white: "白は休み", black: "黒は休み" };
 
 /** ✓ / ✕ を付ける例の、印の答え方と、その言葉。 */
@@ -61,6 +66,27 @@ function isMarkedTopic(
   topic: TsumeReversiExampleTopic,
 ): topic is keyof typeof markedTopics {
   return topic in markedTopics;
+}
+
+/** 最後に置いた石の動きを、休みの揺れまで見せ終えたか。 */
+function usePlacementSettled({
+  session,
+  operation,
+}: TsumeReversiUntimedPlay): boolean {
+  const [settledOperationId, setSettledOperationId] = useState<number | null>(
+    null,
+  );
+  const passedSide = getTsumeReversiPassedSide(session);
+  useEffect(() => {
+    if (operation?.type !== "placed") return;
+
+    const timer = window.setTimeout(
+      () => setSettledOperationId(operation.id),
+      getTsumeReversiPlacementDurationMs(operation.placement, passedSide),
+    );
+    return () => window.clearTimeout(timer);
+  }, [operation, passedSide]);
+  return operation?.type !== "placed" || operation.id === settledOperationId;
 }
 
 /** 指したとおりに置いてきた盤で、次に指すマス。 */
@@ -92,15 +118,8 @@ function listCellVerdicts(
   if (!isMarkedTopic(topic)) return new Map();
 
   const { judge } = markedTopics[topic];
-  const shownCellIndices =
-    topic === "placeable"
-      ? markedCellIndices.filter(
-          (cellIndex) => getTsumeReversiStone(board, cellIndex) === null,
-        )
-      : // 置いた後の盤には、2つのマスを比べた答えが当てはまらない。
-        blackTurns.length === 0
-        ? markedCellIndices
-        : [];
+  // 置いた後の盤には、2つのマスを比べた答えが当てはまらない。
+  const shownCellIndices = blackTurns.length === 0 ? markedCellIndices : [];
   return new Map(
     shownCellIndices.map((cellIndex) => [cellIndex, judge(board, cellIndex)]),
   );
@@ -132,7 +151,22 @@ function renderCaption({ topic, session, cellVerdicts }: ExampleCaptionProps) {
       }}
     />
   );
-  if (topic === "placeable") return legend;
+  if (topic === "placeable") {
+    return (
+      <HowToPlayCaptionLayers
+        layers={[
+          { id: "legend", shown: !cleared, content: legend },
+          {
+            id: "placed",
+            shown: cleared,
+            content: (
+              <HowToPlayVerdict verdict="allowed" labels={placedLabels} />
+            ),
+          },
+        ]}
+      />
+    );
+  }
 
   const lost =
     hasTsumeReversiCornerStone(session.puzzleState, "white") ||
@@ -173,6 +207,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
   const figureRef = useRef<HTMLDivElement>(null);
   const { session, operation } = progress;
   const phase = getTsumeReversiSessionPhase(session);
+  const placementSettled = usePlacementSettled(progress);
   const stuckShown = useSettledStuck(phase, operation, () => {
     if (isShown(figureRef.current)) playWhitesRemainedSound();
   });
@@ -229,7 +264,9 @@ export function TouchableExample({ example }: TouchableExampleProps) {
           board={session.puzzleState}
           size="example"
           lastPlacedCellIndex={session.lastPlacement?.cellIndex ?? null}
-          hintCellIndex={findHintCell(example, progress)}
+          hintCellIndex={
+            placementSettled ? findHintCell(example, progress) : null
+          }
           cellVerdicts={cellVerdicts}
           operation={operation}
           passedSide={getTsumeReversiPassedSide(session)}
@@ -238,7 +275,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
               ? getTsumeReversiShownTurnSide(phase, operation, stuckShown)
               : undefined
           }
-          inputPaused={phase === "white"}
+          inputPaused={isTsumeReversiInputPaused(phase, stuckShown)}
           remainingWhitesShown={stuckShown}
           onPressCell={handlePressCell}
         />

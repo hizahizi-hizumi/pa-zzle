@@ -75,6 +75,18 @@ describe("GoalPlayback", () => {
       expect(playSound).not.toHaveBeenCalled();
     });
 
+    test("最後まで進み、クリア演出が終わってから、見せ直すボタンを使えるようにすること", () => {
+      for (let shown = 0; shown < goalFigures.length; shown += 1) {
+        advance(GOAL_MOVE_INTERVAL_MS);
+      }
+
+      const replay = screen.queryByRole<HTMLButtonElement>("button", {
+        name: replayLabel,
+      });
+
+      expect(replay?.disabled).toBe(false);
+    });
+
     test("途中で盤面を押すと、全部黒の盤面へ飛ばし、見せ直すボタンで最初の盤面に戻ること", () => {
       advance(GOAL_START_HOLD_MS);
       fireEvent.click(screen.getByLabelText(skipLabel));
