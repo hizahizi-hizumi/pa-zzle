@@ -64,7 +64,6 @@ export function isTangramExampleSolved(
 const obstacleReasons: Record<TangramObstacle, string> = {
   outside: "影からはみ出す",
   piece: "ピースに重なる",
-  "no-corner": "近くに合わせる角が無い",
 };
 
 /** 置けない所で離した直後に、置くのを妨げた物のわけ。 */

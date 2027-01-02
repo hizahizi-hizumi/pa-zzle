@@ -40,11 +40,14 @@ const pointer = {
   button: 0,
 };
 
-function renderRejectableBoard(operation: TangramOperation | null) {
+function renderRejectableBoard(
+  puzzleState: TangramState,
+  operation: TangramOperation | null,
+) {
   return (
     <TangramBoard
       board={board}
-      puzzleState={initial.with(0, solution[0]!)}
+      puzzleState={puzzleState}
       operation={operation}
       interactionDisabled={false}
       {...callbacks}
@@ -211,33 +214,28 @@ describe("TangramBoard", () => {
   });
 
   describe("置けない所でピースを離した場合", () => {
-    const rejections = [
-      ["影の縁につかえたときは、縁の線", "outside", "path"],
-      ["合わせる角が無いときは、角の丸", "no-corner", "circle"],
+    const large = solution[0]!;
+    const cases = [
+      ["影からはみ出したときは、影の縁", initial, 3.5, 1],
+      ["重なったときは、相手のピースの輪郭", initial.with(0, large), 2, 3],
     ] as const;
-    let showOperation: (operation: TangramOperation) => void;
 
-    beforeEach(() => {
-      const { rerender } = render(renderRejectableBoard(null));
-      showOperation = (operation) => rerender(renderRejectableBoard(operation));
-    });
-
-    test.each(rejections)("%sを見せること", (_, obstacle, mark) => {
-      showOperation({
-        id: 1,
-        type: "rejected",
-        pieceIndex: mediumIndex,
-        obstacle,
-        center: { x: 3.5, y: 2 },
-      });
-      const marks = new Set(
-        Array.from(
-          getBoard().querySelectorAll("[data-rejection-cue] > *"),
-          ({ localName }) => localName,
-        ),
+    test.each(cases)("%sを示すこと", (_, puzzleState, x, lineCount) => {
+      const { rerender } = render(renderRejectableBoard(puzzleState, null));
+      rerender(
+        renderRejectableBoard(puzzleState, {
+          id: 1,
+          type: "rejected",
+          pieceIndex: 5,
+          obstacle: "piece",
+          center: { x, y: 3.2 },
+        }),
       );
+      const path = getBoard()
+        .querySelector("[data-rejection-cue] > :last-child")
+        ?.getAttribute("d");
 
-      expect([...marks]).toEqual([mark]);
+      expect(path?.match(/[LZ]/g)).toHaveLength(lineCount);
     });
   });
 

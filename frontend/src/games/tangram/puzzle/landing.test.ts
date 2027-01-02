@@ -90,7 +90,7 @@ describe("findTangramLanding", () => {
     expect(landing).toEqual(parseTangramPoint("4,0"));
   });
 
-  test("角も影の辺も近くに無い所では、落ち着く所が無いこと", () => {
+  test("角も影の辺も近くに無い空いた所では、いちばん近い合わせる先に落ち着くこと", () => {
     const landing = findTangramLanding(
       board,
       initial,
@@ -98,7 +98,7 @@ describe("findTangramLanding", () => {
       getCenterNear(initial, smallIndex, "2,2"),
     );
 
-    expect(landing).toBeNull();
+    expect(landing).toEqual(parseTangramPoint("-1+2r,1"));
   });
 
   describe("角を合わせた相手が手元へ戻り、合わせる角の無い所に残ったピースの場合", () => {

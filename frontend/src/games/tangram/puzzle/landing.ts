@@ -15,6 +15,7 @@ import {
   type TangramPolygon,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
+import { measureTangramCoverage } from "@/games/tangram/puzzle/piece-coverage";
 import {
   getTangramPolygonCenter,
   TANGRAM_SMALL_LEG,
@@ -24,6 +25,9 @@ import { canPlaceTangramPiece } from "@/games/tangram/puzzle/rules";
 
 /** 離した所から、合わせる点までの距離の上限。 */
 export const TANGRAM_SNAP_DISTANCE = 0.65 * TANGRAM_SMALL_LEG;
+
+/** これより狭いはみ出しと重なりは、小数の誤差とみなす。 */
+const TOUCHING_AREA = 1e-9;
 
 /** 影の辺の上で、どちらかの端からピースの辺を並べた長さだけ離れた点。 */
 function listSideStops(outline: TangramPolygon): TangramPoint[] {
@@ -42,7 +46,8 @@ function listSideStops(outline: TangramPolygon): TangramPoint[] {
 /**
  * ピースの中心を `center` に合わせて離したときに落ち着く所。無ければ `null`。
  * 近い順に、影の角と置いてあるほかのピースの角へ、ピースの角を合わせる。今置いてある所も、合わせる先に入れる。
- * どれにも置けないときだけ、影の辺の途中の点へ合わせる。
+ * どれにも置けないときだけ、影の辺の途中の点へ合わせる。近くに合わせる先が無くても、はみ出しも重なりもしない所で離したなら、
+ * 離れていても、いちばん近い所へ合わせる。
  */
 export function findTangramLanding(
   board: TangramBoard,
@@ -55,6 +60,7 @@ export function findTangramLanding(
 
   function findNearest(
     positions: readonly TangramPoint[],
+    farthest: number = TANGRAM_SNAP_DISTANCE,
   ): TangramPoint | null {
     return (
       positions
@@ -68,7 +74,7 @@ export function findTangramLanding(
             ),
           };
         })
-        .filter(({ distance }) => distance <= TANGRAM_SNAP_DISTANCE)
+        .filter(({ distance }) => distance <= farthest)
         .toSorted((first, second) => first.distance - second.distance)
         .find(({ position }) =>
           canPlaceTangramPiece(board, state, pieceIndex, position),
@@ -83,13 +89,28 @@ export function findTangramLanding(
   }
 
   const current = state[pieceIndex]?.position ?? null;
-  return (
-    findNearest([
-      ...(current === null ? [] : [current]),
-      ...listPositionsAt([
-        ...board.outline,
-        ...listOtherPlacedTangramPolygons(state, pieceIndex).flat(),
-      ]),
-    ]) ?? findNearest(listPositionsAt(listSideStops(board.outline)))
+  const cornerPositions = [
+    ...(current === null ? [] : [current]),
+    ...listPositionsAt([
+      ...board.outline,
+      ...listOtherPlacedTangramPolygons(state, pieceIndex).flat(),
+    ]),
+  ];
+  const sidePositions = listPositionsAt(listSideStops(board.outline));
+  const landing = findNearest(cornerPositions) ?? findNearest(sidePositions);
+  if (landing !== null) {
+    return landing;
+  }
+  const { outsideArea, overlappedArea } = measureTangramCoverage(
+    board,
+    state,
+    pieceIndex,
+    center,
   );
+  return Math.max(outsideArea, overlappedArea) < TOUCHING_AREA
+    ? findNearest(
+        [...cornerPositions, ...sidePositions],
+        Number.POSITIVE_INFINITY,
+      )
+    : null;
 }

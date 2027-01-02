@@ -12,13 +12,13 @@ import {
   liftPiece,
   solvedBoards,
 } from "@/games/tangram/puzzle/board.test-support";
-import { measureTangramCoverage } from "@/games/tangram/puzzle/covered-area";
 import {
   subtractPoints,
   type TangramPoint,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
 import { parseTangramPoint } from "@/games/tangram/puzzle/notation";
+import { measureTangramCoverage } from "@/games/tangram/puzzle/piece-coverage";
 import {
   countTangramTurns,
   getTangramPolygonCenter,

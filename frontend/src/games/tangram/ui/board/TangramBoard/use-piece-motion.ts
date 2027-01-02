@@ -18,6 +18,8 @@ const LIFT_MS = 110;
 const TURN_MS = 150;
 const FLIP_MS = 220;
 const TURN_DEGREES = 45;
+/** `TangramPieceFace` の `lifted` と同じ濃さ。 */
+const LIFTED_FACE_OPACITY = 0.5;
 /** 動いている間、ほかのピースと影の上に描く。 */
 const MOVING_Z_INDEX = 20;
 
@@ -29,6 +31,18 @@ const rejectionShakeKeyframes: Keyframe[] = [
   { translate: "-3px", offset: 0.7 },
   { translate: "0px" },
 ];
+
+/** 戻り始めるまでは、置いてあるピースに溶け込まないよう、運んでいるときの輪郭を残す。 */
+function keepLiftedLook(turn: HTMLElement): void {
+  const face = turn.querySelector("[data-piece-face]");
+  const style = window.getComputedStyle(turn);
+  const lifted = {
+    stroke: style.getPropertyValue("--play-touch"),
+    strokeWidth: style.getPropertyValue("--border-width-play-barrier"),
+    fillOpacity: LIFTED_FACE_OPACITY,
+  };
+  face?.animate([lifted, lifted], { duration: REJECTION_HOLD_MS });
+}
 
 type PieceMotionOptions = {
   buttonRef: RefObject<HTMLElement | null>;
@@ -87,8 +101,6 @@ export function usePieceMotion({
       return;
     }
 
-    const bumped =
-      operation?.type === "rejected" && operation.obstacle !== "no-corner";
     const operated =
       operation !== null && shown.operationId !== operationId
         ? operation.type
@@ -141,7 +153,7 @@ export function usePieceMotion({
     const holdMs = rejected ? REJECTION_HOLD_MS : 0;
     const duration = holdMs + getTravelMs();
     const start = `translate(${from.x}px, ${from.y}px)`;
-    // 置けない所で離したら、離した所に留まってから戻る。揺れるのは、影の縁かほかのピースにつかえたときだけ。
+    // 置けない所で離したら、離した所でつかえて揺れ、留まってから戻る。
     moveAnimationRef.current = move.animate(
       [
         { transform: start },
@@ -154,11 +166,12 @@ export function usePieceMotion({
       ],
       { duration },
     );
-    if (rejected && bumped) {
+    if (rejected) {
       playRejectionShake(turn, rejectionShakeKeyframes, {
         durationMs: REJECTION_SHAKE_MS,
         easing: MOTION_EASING.standard,
       });
+      keepLiftedLook(turn);
     }
     if (!carried) {
       button.animate([{ zIndex: MOVING_Z_INDEX }, { zIndex: MOVING_Z_INDEX }], {

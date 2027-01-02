@@ -125,7 +125,6 @@ const steps: readonly TangramTutorialStep[] = [
 const obstacleHeadlines: Record<TangramObstacle, string> = {
   outside: "影からはみ出しました",
   piece: "置いてあるピースに重なりました",
-  "no-corner": "近くに合わせる角がありません",
 };
 
 function isPieceSettled(state: TangramState, pieceIndex: number): boolean {

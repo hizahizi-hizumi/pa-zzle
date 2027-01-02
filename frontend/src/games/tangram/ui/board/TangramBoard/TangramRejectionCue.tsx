@@ -1,21 +1,27 @@
-import { playPartStyles } from "@/components/play-part-styles";
-import type { TangramOperation } from "@/games/tangram/play/operation";
 import {
-  listOtherPlacedTangramPolygons,
-  type TangramBoard,
-  type TangramState,
-} from "@/games/tangram/puzzle/board";
-import { listTangramBlockingEdges } from "@/games/tangram/puzzle/covered-area";
+  playLiftedOutlineClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
+import type { TangramOperation } from "@/games/tangram/play/operation";
+import type { TangramBoard, TangramState } from "@/games/tangram/puzzle/board";
+import { getPlacedTangramPolygon } from "@/games/tangram/puzzle/board";
+import {
+  type DecimalEdge,
+  findTangramBlockers,
+} from "@/games/tangram/puzzle/covered-area";
 import {
   type DecimalPoint,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
+import { createPolygonAt } from "@/games/tangram/puzzle/piece-coverage";
 import {
   type BoardLayout,
   toBoardPoint,
 } from "@/games/tangram/ui/board/board-geometry";
+import { cn } from "@/lib/utils";
 
-const CORNER_RADIUS_PX = 4;
+/** はみ出しがわずかでも線に見えるよう、つかえた影の縁を、この長さまで両側へ伸ばす。 */
+const SHORTEST_EDGE_PX = 28;
 
 type TangramRejectionCueProps = {
   board: TangramBoard;
@@ -25,68 +31,65 @@ type TangramRejectionCueProps = {
 };
 
 /**
- * 置けない所で離した理由。はみ出すか重なるときは、ピースの中を通ってつかえた縁を示す。どこにもつかえていないのに近くに
- * 合わせる角が無いときは、合わせる先になる角を示す。どの角に合わせればよいかは教えないよう、全部の角を同じに見せる。
+ * 置けない所で離した理由。はみ出したときはつかえた影の縁を、重なったときは相手のピースの輪郭の全体を示す。重なった所だけを
+ * 示すと、わずかに重なったときと、中にすっぽり入ったときに、どのピースにつかえたかが読めない。
  */
 export function TangramRejectionCue({
   board,
   puzzleState,
   layout,
-  rejection: { pieceIndex, obstacle, center },
+  rejection: { pieceIndex, center },
 }: TangramRejectionCueProps) {
-  function formatPoint(point: DecimalPoint): string {
-    const { x, y } = toBoardPoint(layout, point);
-    return `${x.toFixed(2)} ${y.toFixed(2)}`;
+  function toPath(points: readonly DecimalPoint[]): string {
+    return `M${points
+      .map((point) => toBoardPoint(layout, point))
+      .map(({ x, y }) => `${x.toFixed(2)} ${y.toFixed(2)}`)
+      .join("L")}`;
   }
 
-  function renderCorners() {
-    const corners = [
-      board.outline,
-      ...listOtherPlacedTangramPolygons(puzzleState, pieceIndex),
-    ].flat();
-    // 影とピースが同じ所に持つ角は、1つにまとめる。
-    return Array.from(
-      new Set(corners.map((corner) => formatPoint(toDecimalPoint(corner)))),
-      (point) => {
-        const [x, y] = point.split(" ");
-        return (
-          <circle
-            key={point}
-            cx={x}
-            cy={y}
-            r={CORNER_RADIUS_PX}
-            className={playPartStyles.outlinedTouch}
-          />
-        );
-      },
+  function stretchEdge([start, end]: DecimalEdge): DecimalEdge {
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    const ratio = Math.max(
+      0,
+      (SHORTEST_EDGE_PX / layout.unitPx / length - 1) / 2,
     );
+    const [x, y] = [(end.x - start.x) * ratio, (end.y - start.y) * ratio];
+    return [
+      { x: start.x - x, y: start.y - y },
+      { x: end.x + x, y: end.y + y },
+    ];
   }
 
-  function renderBlockingEdges() {
-    const path = listTangramBlockingEdges(
-      board,
-      puzzleState,
-      pieceIndex,
-      center,
-    )
-      .map((edge) => `M${edge.map(formatPoint).join("L")}`)
-      .join("");
-    return (
-      <>
-        {/* 濃いピースの上でも線が見えるよう、下に明るい線を敷く。 */}
-        <path d={path} className="fill-none stroke-7 stroke-play-touch" />
-        <path d={path} className={playPartStyles.wrongOutline} />
-      </>
-    );
-  }
-
+  const { silhouetteEdges, pieceIndexes } = findTangramBlockers(
+    board,
+    puzzleState,
+    pieceIndex,
+    center,
+  );
+  const path = [
+    ...silhouetteEdges.map((edge) => toPath(stretchEdge(edge))),
+    ...pieceIndexes.map(
+      (blockerIndex) =>
+        `${toPath(getPlacedTangramPolygon(puzzleState, blockerIndex)!.map(toDecimalPoint))}Z`,
+    ),
+  ].join("");
   return (
     <svg
       aria-hidden="true"
-      data-rejection-cue={obstacle}
-      className="tangram-rejection-cue pointer-events-none absolute inset-0 z-30 size-full overflow-visible"
+      data-rejection-cue=""
+      className="tangram-rejection-cue pointer-events-none absolute inset-0 z-30 size-full overflow-visible [stroke-linejoin:round]"
     >
-      {obstacle === "no-corner" ? renderCorners() : renderBlockingEdges()}
+      {/* 動きを減らす設定では、ピースがすぐ手元へ戻るので、離した所を輪郭だけで残す。 */}
+      <path
+        d={`${toPath(createPolygonAt(puzzleState, pieceIndex, center))}Z`}
+        className={cn(
+          "hidden fill-none motion-reduce:inline",
+          playLiftedOutlineClassNames.onDarkFace,
+        )}
+      />
+      {/* 濃いピースの上でも線が見えるよう、下に明るい線を敷く。 */}
+      <path d={path} className="fill-none stroke-7 stroke-play-touch" />
+      <path d={path} className={playPartStyles.wrongOutline} />
     </svg>
   );
 }
