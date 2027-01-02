@@ -76,7 +76,14 @@ export function createNumberPyramidSession(
   startedAt: number,
 ): NumberPyramidSession {
   assertNumberPyramidProblem(problem);
+  return createNumberPyramidFigureSession(problem, startedAt);
+}
 
+/** 遊び方の図のように、問題集に無い大きさの盤でも、本番と同じに動くセッションを作る。 */
+export function createNumberPyramidFigureSession(
+  problem: NumberPyramidProblem,
+  startedAt: number,
+): NumberPyramidSession {
   return {
     status: "playing",
     problem,

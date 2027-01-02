@@ -20,6 +20,7 @@ import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyrami
 import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/keyboard-input";
 import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDigitPad";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
+import { listNumberPyramidPickedDigits } from "@/games/number-pyramid/ui/picked-digits";
 import { NumberPyramidResultScreen } from "@/games/number-pyramid/ui/result/NumberPyramidResultScreen";
 import { useNumberPyramidKeyboard } from "@/games/number-pyramid/ui/use-number-pyramid-keyboard";
 import { useNumberPyramidSoundEffects } from "@/games/number-pyramid/ui/use-number-pyramid-sound-effects";
@@ -52,21 +53,6 @@ type NumberPyramidPlayProps = GamePlayScreenProps<
     onErase: () => void;
     onToggleMemoInput: () => void;
   };
-
-/** 上の段の数は何桁かのつながりなので、押した数字を示すのは、1桁で決まる下の段と、そのメモだけにする。 */
-function listPickedDigits(
-  { board, memos, inputMode }: NumberPyramidPlayProps,
-  cellIndex: number | null,
-): readonly number[] {
-  if (cellIndex === null || cellIndex >= board.baseSize) {
-    return [];
-  }
-  if (inputMode === "memo") {
-    return memos[cellIndex]?.numbers ?? [];
-  }
-  const value = board.cells[cellIndex] ?? null;
-  return value === null ? [] : [value];
-}
 
 export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
   const {
@@ -191,7 +177,7 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
           <footer className="grid gap-play-groups pt-4.5">
             <NumberPyramidDigitPad
               inputDigits={inputDigits}
-              pickedDigits={listPickedDigits(props, selectedCellIndex)}
+              pickedDigits={listNumberPyramidPickedDigits(props)}
               disabled={!playing}
               onInputDigit={onInputDigit}
             />

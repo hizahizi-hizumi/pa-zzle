@@ -10,6 +10,8 @@ import {
 type NumberPyramidKeyboardOptions = {
   areaRef: RefObject<HTMLElement | null>;
   enabled: boolean;
+  /** どこにもフォーカスが無い間も受けるか。 */
+  receivesUnfocused?: boolean;
   clues: NumberPyramidBoard;
   selectedCellIndex: number | null;
   onSelectCell: (cellIndex: number) => void;
@@ -25,6 +27,7 @@ function focusCell(area: HTMLElement | null, cellIndex: number): void {
 export function useNumberPyramidKeyboard({
   areaRef,
   enabled,
+  receivesUnfocused = true,
   clues,
   selectedCellIndex,
   onSelectCell,
@@ -37,7 +40,7 @@ export function useNumberPyramidKeyboard({
     const { target } = event;
     const area = areaRef.current;
     const targetsArea =
-      target === document.body ||
+      (receivesUnfocused && target === document.body) ||
       (target instanceof Node && (area?.contains(target) ?? false));
     if (!targetsArea || event.defaultPrevented) {
       return;

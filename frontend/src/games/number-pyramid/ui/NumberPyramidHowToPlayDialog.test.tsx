@@ -40,16 +40,16 @@ describe("NumberPyramidHowToPlayDialog", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "上のマスの数はすぐ下の2マスを足した数です。合わない所は赤くなります。",
-      "いちばん下の段には1〜9が入ります。同じ数は2回使えません。",
-      "いちばん下の段が全部入ると残りのマスは自動で埋まります。",
+      "上のマスにはすぐ下の2マスを足した数を入れます。",
+      "いちばん下の段には1〜9のうちそれぞれ違う数を入れます。",
+      "いちばん下の段を全部埋めると上の空いたマスは足し算で自動で埋まります。",
     ]);
   });
 
-  test("操作のタブに、入れ方・ボタン・やり直しを置くこと", () => {
+  test("操作のタブに、入れ方・メモ・やり直し・キーボードを置くこと", () => {
     const headings = listHeadings(openTab("操作"));
 
-    expect(headings).toEqual(["入れ方", "ボタン", "やり直し"]);
+    expect(headings).toEqual(["入れ方", "メモ", "やり直し", "キーボード"]);
   });
 
   test("採点のタブに、満点と減点を score.ts の値で出すこと", () => {
@@ -62,7 +62,7 @@ describe("NumberPyramidHowToPlayDialog", () => {
       `正確さ ${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点`,
     ]);
     expect(panel.textContent).toContain(
-      `1回ごとに${NUMBER_PYRAMID_CORRECTION_PENALTY}点下がります。`,
+      `1回 −${NUMBER_PYRAMID_CORRECTION_PENALTY}点`,
     );
   });
 });

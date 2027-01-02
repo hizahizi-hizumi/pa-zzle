@@ -1,6 +1,7 @@
-import { Eraser } from "lucide-react";
-import type { ReactNode } from "react";
-
+import {
+  type HowToPlayKey,
+  HowToPlayKeyTable,
+} from "@/components/HowToPlayKeyTable";
 import {
   type HowToPlayMenuOperation,
   HowToPlayMenuOperations,
@@ -10,21 +11,40 @@ import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
 import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
-import { MemoButton } from "@/components/MemoButton";
-import { PlayRoundButton } from "@/components/PlayRoundButton";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { getPlaySceneAttributes } from "@/components/play-scene";
 import { UndoButton } from "@/components/UndoButton";
+import { NUMBER_PYRAMID_UPPER_MEMO_LIMIT } from "@/games/number-pyramid/puzzle/state";
 import {
   NUMBER_PYRAMID_CORRECTION_PENALTY,
   NUMBER_PYRAMID_SCORE_MAXIMUMS,
   NUMBER_PYRAMID_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/number-pyramid/score";
-import { PyramidFigure } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/PyramidFigure";
+import {
+  NUMBER_PYRAMID_MEMO_KEY,
+  NUMBER_PYRAMID_UNDO_KEY,
+  type NumberPyramidArrowKeyMove,
+  numberPyramidArrowKeys,
+  numberPyramidEraseKeys,
+} from "@/games/number-pyramid/ui/keyboard-input";
+import { CorrectionFlows } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/CorrectionFlows";
+import {
+  changeOperationExample,
+  distinctRuleExample,
+  enterOperationExample,
+  eraseMemoOperationExample,
+  fillRuleExample,
+  memoOperationExample,
+  multiDigitOperationExample,
+  sumRuleExample,
+} from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/figure-boards";
+import { GoalPlayback } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/GoalPlayback";
+import { TouchableExample } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/TouchableExample";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { numberPyramidGroundDesign } from "@/games/number-pyramid/ui/number-pyramid-ground-design";
 import {
-  ERASE_INPUT_LABEL,
+  ERASE_BUTTON_NAME,
+  MEMO_BUTTON_NAME,
   PLAY_OPERATION_LABELS,
   SCORE_ITEM_LABELS,
 } from "@/games/play-vocabulary";
@@ -35,17 +55,18 @@ type NumberPyramidHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-const EXAMPLE_CELL_SIZE = "3.5rem";
-const GOAL_CELL_SIZE = "3.75rem";
+const { undo, restart } = PLAY_OPERATION_LABELS;
+
+function ignoreFigurePress() {}
 
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "最初の盤面に/戻します。/時間は/戻りません。",
+    text: "入れた数も/メモも/全部消して/最初の盤面に/戻します。/時間と/入れ直しの回数は/0に/なりません。",
   },
   {
     item: playMenuOperationItems.replay,
-    text: "同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: "時間と/入れ直しの回数も/0に戻して/同じ問題を/最初から/やり直します。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -53,33 +74,33 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
 ];
 
-function ignorePress() {}
+const arrowKeyLabels = {
+  ArrowUp: "↑",
+  ArrowDown: "↓",
+  ArrowLeft: "←",
+  ArrowRight: "→",
+} as const satisfies Record<NumberPyramidArrowKeyMove["key"], string>;
 
-const buttonOperations: readonly {
-  name: string;
-  button: ReactNode;
-  text: string;
-}[] = [
+const keyboardKeys: readonly HowToPlayKey[] = [
   {
-    name: "undo",
-    button: <UndoButton disabled={false} onUndo={ignorePress} />,
-    text: `「${PLAY_OPERATION_LABELS.undo}」で/1つ前に/戻します。`,
+    keys: numberPyramidArrowKeys.map(({ key }) => arrowKeyLabels[key]),
+    description: "マスを/選びます。",
   },
   {
-    name: "erase",
-    button: (
-      <PlayRoundButton
-        icon={Eraser}
-        accessibleName={ERASE_INPUT_LABEL}
-        onClick={ignorePress}
-      />
-    ),
-    text: "選んだマスの数を/1桁ずつ/消します。",
+    keys: ["0〜9"],
+    description: "選んだマスに/数字を/入れます。",
   },
   {
-    name: "memo",
-    button: <MemoButton active={false} onToggle={ignorePress} />,
-    text: "オンにすると/入りそうな数を/小さく/書けます。/同じ数を/もう一度/書くと/消えます。",
+    keys: numberPyramidEraseKeys,
+    description: `${ERASE_BUTTON_NAME}と/同じです。`,
+  },
+  {
+    keys: [NUMBER_PYRAMID_MEMO_KEY.toUpperCase()],
+    description: `${MEMO_BUTTON_NAME}と/同じです。`,
+  },
+  {
+    keys: ["Ctrl", NUMBER_PYRAMID_UNDO_KEY.toUpperCase()],
+    description: `「${undo}」と/同じです。`,
   },
 ];
 
@@ -89,27 +110,31 @@ const scoreItems = Object.entries(NUMBER_PYRAMID_SCORE_MAXIMUMS) as [
 ][];
 
 const scoreLeads = {
-  speed: `問題ごとの基準時間/以内なら/満点です。/基準時間の${NUMBER_PYRAMID_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
-  accuracy: `${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/入れ直し/1回ごとに/${NUMBER_PYRAMID_CORRECTION_PENALTY}点/下がります。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えるほど/下がって/基準時間の${NUMBER_PYRAMID_SPEED_ZERO_SCORE_RATIO}倍で/0点に/なります。`,
+  accuracy: `入れ直しのたびに/${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/引きます。/0点より下には/なりません。`,
 } as const satisfies Record<keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS, string>;
 
-const scoreRows = {
-  speed: (
+function renderScoreRows(item: keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS) {
+  return item === "speed" ? (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="空いたマスが/多い問題ほど/長くなります。"
+      text="数字を/押す回数や/足し算と/引き算の回数が/多い問題ほど/長くなります。/入る数の組を/考えて/決める所が/多い問題も/長くなります。"
     />
-  ),
-  accuracy: (
-    <HowToPlayScoreRow
-      measure="入れ直し"
-      text="入れて/ほかのマスを/選んだ後で/その数を/消すか/変えると/数えます。"
-    />
-  ),
-} as const satisfies Record<
-  keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS,
-  ReactNode
->;
+  ) : (
+    <>
+      <HowToPlayScoreRow
+        measure="入れ直し"
+        deduction={`1回 −${NUMBER_PYRAMID_CORRECTION_PENALTY}点`}
+        text="一度/入れた数を/後で/消すか/変えると/画面の上の「入れ直し」が/増えます。/ほかのマスを/選ぶ前の/打ち直しは/1つのマスで/1度まで/数えません。"
+        figure={<CorrectionFlows />}
+      />
+      <HowToPlayScoreRow
+        measure={`「${undo}」・「${restart}」`}
+        text={`「${undo}」で/消えた数も/同じように/数えます。/「${restart}」で/消えた数は/全部まとめて/1回と/数えます。`}
+      />
+    </>
+  );
+}
 
 export function NumberPyramidHowToPlayDialog({
   open,
@@ -120,93 +145,111 @@ export function NumberPyramidHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={numberPyramidGameIdentity}
-      description="空いたマスに/数を/入れて/足し算の/ピラミッドを/完成させる/パズルです。"
-      goal={
-        <div className="bg-play-ground p-3">
-          <PyramidFigure
-            label="ゴールの盤面"
-            rows={[".", "12 .", ". . 5", "5 3 1 4"]}
-            clueRows={[".", "12 .", ". . 5", "5 3 . ."]}
-            cellSize={GOAL_CELL_SIZE}
-          />
-        </div>
-      }
+      description="空いたマスに/数を/入れて/下の2マスを/足した数が/上のマスに/並ぶ/ピラミッドを/完成させる/パズルです。"
+      goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="上のマスの数は/すぐ下の2マスを/足した数です。/合わない所は/赤くなります。"
-            resettable={false}
+            text="上のマスには/すぐ下の2マスを/足した数を/入れます。"
+            note="3マスとも/埋まって/足し算が/合わないと/赤く/なります。"
+            arrangement={sumRuleExample.arrangement}
+            examples={<TouchableExample example={sumRuleExample} rule="sum" />}
+          />
+          <HowToPlayRule
+            text="いちばん下の段には/1〜9のうち/それぞれ/違う数を/入れます。"
+            note="いちばん下の段で/同じ数が/重なると/赤く/なります。/答えと/違うだけの/数は/赤く/なりません。"
+            arrangement={distinctRuleExample.arrangement}
             examples={
-              <>
-                <PyramidFigure
-                  label="5と3の上に8。足し算が合っている"
-                  rows={["8", "5 3"]}
-                  clueRows={[".", "5 3"]}
-                  cellSize={EXAMPLE_CELL_SIZE}
-                />
-                <PyramidFigure
-                  label="5と3の上に7。足し算が合っていない"
-                  rows={["7", "5 3"]}
-                  clueRows={[".", "5 3"]}
-                  cellSize={EXAMPLE_CELL_SIZE}
-                />
-              </>
+              <TouchableExample example={distinctRuleExample} rule="distinct" />
             }
           />
           <HowToPlayRule
-            text="いちばん下の段には/1〜9が/入ります。/同じ数は/2回/使えません。"
-            resettable={false}
-            examples={
-              <PyramidFigure
-                label="いちばん下の段で4が重なり、2つとも赤くなっている"
-                rows={[".", ". .", "4 1 4"]}
-                clueRows={[".", ". .", "4 1 ."]}
-                cellSize={EXAMPLE_CELL_SIZE}
-              />
-            }
-          />
-          <HowToPlayRule
-            text="いちばん下の段が/全部/入ると/残りのマスは/自動で/埋まります。"
-            resettable={false}
-            examples={
-              <PyramidFigure
-                label="いちばん下の段から、上の段が全部埋まっている"
-                rows={[".", ". .", "4 1 3"]}
-                clueRows={[".", ". .", "4 1 ."]}
-                cellSize={EXAMPLE_CELL_SIZE}
-              />
-            }
+            text="いちばん下の段を/全部/埋めると/上の空いたマスは/足し算で/自動で/埋まります。"
+            note="上のマスから/先に/入れても/かまいません。"
+            arrangement={fillRuleExample.arrangement}
+            examples={<TouchableExample example={fillRuleExample} />}
           />
         </>
       }
       operations={
         <>
-          <HowToPlaySection
-            title="入れ方"
-            lead="マスを/選んで/数字を/押します。/2桁以上の数は/続けて/押します。/入れた数は/別の数を/押すと/変わります。"
-          />
-          <HowToPlaySection title="ボタン">
-            {buttonOperations.map(({ name, button, text }) => (
-              <HowToPlayOperationRow
-                key={name}
-                visual={
-                  <span
-                    aria-hidden="true"
-                    inert
-                    className="flex"
-                    {...getPlaySceneAttributes(numberPyramidGroundDesign)}
-                  >
-                    {button}
-                  </span>
-                }
-                text={text}
+          <HowToPlaySection title="入れ方">
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="空いたマスを/押して/選んで/盤面の下の数字を/押すと/数が/入ります。"
+                note="最初からある数は/変えられません。"
+                arrangement={enterOperationExample.arrangement}
+                examples={<TouchableExample example={enterOperationExample} />}
               />
-            ))}
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="2桁や3桁の数は/続けて/押します。/12なら/1の次に/2を/押します。"
+                arrangement={multiDigitOperationExample.arrangement}
+                examples={
+                  <TouchableExample example={multiDigitOperationExample} />
+                }
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text={`入れた数を/選んで/別の数字を/押すと/新しい数に/変わります。/${ERASE_BUTTON_NAME}を/押すと/1桁ずつ/消えます。`}
+                arrangement={changeOperationExample.arrangement}
+                examples={<TouchableExample example={changeOperationExample} />}
+              />
+            </li>
+          </HowToPlaySection>
+          <HowToPlaySection
+            title="メモ"
+            lead={`${MEMO_BUTTON_NAME}を/押すと/メモに/切り替わります。/もう一度/押すと/元に/戻ります。`}
+          >
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="メモに/切り替えて/数字を/押すと/選んだマスに/入りそうな数を/小さく/書けます。"
+                note={`同じ数を/もう一度/書くと/消えます。/上の段の/1マスには/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つまで/書けます。`}
+                arrangement={memoOperationExample.arrangement}
+                examples={<TouchableExample example={memoOperationExample} />}
+              />
+            </li>
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="数を/入れると/メモは/隠れます。/数を/消すと/また/出てきます。"
+                note={`数の無いマスで/${ERASE_BUTTON_NAME}を/押すと/そのマスのメモが/全部/消えます。`}
+                arrangement={eraseMemoOperationExample.arrangement}
+                examples={
+                  <TouchableExample example={eraseMemoOperationExample} />
+                }
+              />
+            </li>
           </HowToPlaySection>
           <HowToPlaySection title="やり直し">
+            <HowToPlayOperationRow
+              visual={
+                <span
+                  {...getPlaySceneAttributes(numberPyramidGroundDesign)}
+                  aria-hidden="true"
+                  inert
+                  className="flex"
+                >
+                  <UndoButton disabled={false} onUndo={ignoreFigurePress} />
+                </span>
+              }
+              text={`「${undo}」を/押すと/入れた数も/メモも/1つ前に/戻せます。`}
+              note="時間と/入れ直しの回数は/戻りません。"
+            />
             <HowToPlayMenuOperations operations={menuOperations} />
+          </HowToPlaySection>
+          <HowToPlaySection title="キーボード" availability="fine-pointer">
+            <li>
+              <HowToPlayKeyTable keys={keyboardKeys} />
+            </li>
           </HowToPlaySection>
         </>
       }
@@ -217,7 +260,7 @@ export function NumberPyramidHowToPlayDialog({
           value={`${maximum}点`}
           lead={scoreLeads[item]}
         >
-          {scoreRows[item]}
+          {renderScoreRows(item)}
         </HowToPlaySection>
       ))}
     />
