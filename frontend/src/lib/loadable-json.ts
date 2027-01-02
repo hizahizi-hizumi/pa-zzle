@@ -42,13 +42,12 @@ export function createLoadableJson<Value>({
 
   return {
     load() {
-      loading ??= fetchJson().then(
-        store,
-        function forgetFailedLoading(error: unknown) {
+      loading ??= fetchJson()
+        .then(store)
+        .catch(function forgetFailedLoading(error: unknown) {
           loading = undefined;
           throw error;
-        },
-      );
+        });
       return loading;
     },
     store,

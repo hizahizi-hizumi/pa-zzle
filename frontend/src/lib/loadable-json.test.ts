@@ -12,7 +12,10 @@ describe("createLoadableJson", () => {
     words = createLoadableJson({
       url: "/words.json",
       name: "word list",
-      parse: (value) => new Set(value as string[]),
+      parse(value) {
+        if (!Array.isArray(value)) throw new TypeError("not a word list");
+        return new Set(value);
+      },
     });
   });
 
@@ -75,6 +78,7 @@ describe("createLoadableJson", () => {
       "無くなった URL に index.html が返った",
       async () => new Response("<!doctype html>"),
     ],
+    ["使う形に直せない JSON が返った", async () => new Response("{}")],
   ] as const;
 
   describe.each(failures)("%s場合", (_, fail) => {
