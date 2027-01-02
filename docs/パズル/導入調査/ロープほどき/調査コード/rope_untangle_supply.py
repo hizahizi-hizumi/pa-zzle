@@ -30,7 +30,7 @@ from rope_untangle_difficulty import LEVELS, OUT, Board, analyze, classify, symm
 from rope_untangle_difficulty_pool import candidate, conditions
 from rope_untangle_difficulty_verify import moves as other_moves, start as other_start
 
-WIDTH, EDGE = 10, 4  # スマホ操作の観点の条件: ロープの太さ 10px、上のロープのふちが続けて 4px 以上見えること
+WIDTH, GAP, EDGE = 10, 3, 4  # ロープの太さ 10px、重なりで下のロープを切る隙間 3px、上のロープのふちが続けて 4px 以上見えること
 _ring: dict = {}
 
 
@@ -41,7 +41,7 @@ def legible(holes, s) -> bool:
     for i, j in itertools.combinations(range(len(ropes)), 2):
         if mobile.interleaved(ropes[i], ropes[j]):
             hit = mobile.crossings(ring.path(*ropes[i]), ring.path(*ropes[j]))[0]
-            if mobile.visible_edge(ring, ropes, i, j, hit, WIDTH, 10) < EDGE:
+            if mobile.visible_edge(ring, ropes, i, j, hit, WIDTH, 10, GAP) < EDGE:
                 return False
     return True
 
@@ -437,7 +437,7 @@ def expected(mode=""):
     out = {"note": "番号 i は rope_untangle_difficulty.expected.json と同じ候補の番号。used はレベルと条件の順に引き継ぐ。"
                    "admitted = レベルに合う、dim = そのうち見分けられない重なりがある、near = 残りのうち前の問題とロープ1本以内しか違わない（strict）",
            "legible": {"ringWidthPx": mobile.board_box("iphone-6")[0], "ringHeightPx": mobile.board_box("iphone-6")[1],
-                       "insetPx": 22, "ropeWidthPx": WIDTH, "minEdgePx": EDGE}, "conditions": []}
+                       "insetPx": 22, "ropeWidthPx": WIDTH, "ropeGapPx": GAP, "minEdgePx": EDGE}, "conditions": []}
     used = set()
     for level in LEVELS:
         conds = conditions(level)

@@ -353,8 +353,11 @@ def random_ropes(rng, holes, empty):
     return [(ends[2 * k], ends[2 * k + 1]) for k in range((holes - empty) // 2)]
 
 
-def visible_edge(board, ropes, lower, upper, cross, width, plug):
-    """上のロープの2本のふちのうち、下のロープの上を通る所が、ほかのロープと端に隠れずに続けて見える長さ（長い方）。"""
+def visible_edge(board, ropes, lower, upper, cross, width, plug, gap=0):
+    """上のロープの2本のふちのうち、下のロープの上を通る所が、ほかのロープと端に隠れずに続けて見える長さ（長い方）。
+
+    gap: 重なりで、下のロープを上のロープのふちの手前で切る長さ。その幅も隠れる。
+    """
     point, t_low, t_up = cross
     sin = abs(t_low[0] * t_up[1] - t_low[1] * t_up[0]) or 1e-6
     half = min(width / 2 / sin, 40)
@@ -368,7 +371,7 @@ def visible_edge(board, ropes, lower, upper, cross, width, plug):
         for s in range(count + 1):
             along = -half + 2 * half * s / count + side * max(-40, min(40, slide))
             p = (point[0] + normal[0] * side * width / 2 + t_up[0] * along, point[1] + normal[1] * side * width / 2 + t_up[1] * along)
-            hidden = any(math.dist(p, c) <= plug for c in plugs) or any(distance_to_path(p, q) <= width / 2 for q in above)
+            hidden = any(math.dist(p, c) <= plug for c in plugs) or any(distance_to_path(p, q) <= width / 2 + gap for q in above)
             run = 0 if hidden else run + 1
             best = max(best, (run - 1) * 2 * half / count if run else 0.0)
     return best
