@@ -2,6 +2,7 @@ import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import {
   _private,
+  type NumberPyramidOperation,
   useNumberPyramidPlay,
 } from "@/games/number-pyramid/play/use-number-pyramid-play";
 import type { NumberPyramidPooledProblem } from "@/games/number-pyramid/problem/problem-pool";
@@ -26,7 +27,6 @@ const pooledProblem: NumberPyramidPooledProblem = {
     readingCount: 1,
     triedCount: 2,
     sumCount: 1,
-    enteredCellCount: 1,
     keyPressCount: 2,
   },
 };
@@ -61,10 +61,14 @@ const { createPlayState } = _private;
 
 type HookResult = { current: ReturnType<typeof useNumberPyramidPlay> };
 
-function renderRestoredPlay(session: NumberPyramidSession): HookResult {
+function renderRestoredPlay(
+  session: NumberPyramidSession,
+  operation: NumberPyramidOperation | null = null,
+): HookResult {
   savePlayState("number-pyramid", problemId, {
     ...createPlayState(pooledProblem, session.startedAt),
     session,
+    operation,
   } satisfies ReturnType<typeof createPlayState>);
   return renderHook(() => useNumberPyramidPlay("1", pooledProblem, problemId))
     .result;
@@ -121,6 +125,22 @@ describe("useNumberPyramidPlay", () => {
       expect(canUndo).toBe(true);
     });
 
+    test("数字を押すと、入れたことと、足し算で埋まったことを知らせること", () => {
+      act(() => result.current.inputDigit(7));
+
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "entered", fillsSums: true });
+    });
+
+    test("受けない数字を押しても、知らせを出さないこと", () => {
+      act(() => result.current.inputDigit(0));
+
+      const { operation } = result.current;
+
+      expect(operation).toBeNull();
+    });
+
     test("メモに切り替えて数字を押すと、数ではなくメモを書くこと", () => {
       act(() => {
         result.current.toggleMemoInput();
@@ -146,11 +166,25 @@ describe("useNumberPyramidPlay", () => {
     });
   });
 
-  describe("間違えた数を入れた盤面の場合", () => {
+  describe("間違えた数を入れた盤面を読み戻した場合", () => {
+    const entered: NumberPyramidOperation = {
+      id: 3,
+      type: "entered",
+      fillsSums: true,
+    };
     let result: HookResult;
 
     beforeEach(() => {
-      result = renderRestoredPlay(wrongSession);
+      result = renderRestoredPlay(wrongSession, entered);
+    });
+
+    test("消すと、読み戻す前の知らせと別の番号で、消したことを知らせること", () => {
+      act(() => result.current.erase());
+
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "erased", fillsSums: false });
+      expect(operation?.id).not.toBe(entered.id);
     });
 
     const withdrawals = [

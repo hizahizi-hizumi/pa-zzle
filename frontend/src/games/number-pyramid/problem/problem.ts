@@ -1,5 +1,6 @@
 import {
   isNonEmptyString,
+  isNonNegativeInteger,
   isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
@@ -58,9 +59,20 @@ export type NumberPyramidSolveWorkload = {
   readingCount: number;
   triedCount: number;
   sumCount: number;
-  enteredCellCount: number;
   keyPressCount: number;
 };
+
+export function isNumberPyramidSolveWorkload(
+  value: unknown,
+): value is NumberPyramidSolveWorkload {
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.readingCount) &&
+    isPositiveInteger(value.triedCount) &&
+    isNonNegativeInteger(value.sumCount) &&
+    isPositiveInteger(value.keyPressCount)
+  );
+}
 
 export function isNumberPyramidBaseSize(
   value: unknown,

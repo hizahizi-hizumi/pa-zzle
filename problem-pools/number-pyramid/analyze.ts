@@ -6,6 +6,7 @@ import {
 } from "@/games/number-pyramid/difficulty";
 import {
   analyzeNumberPyramidReading,
+  listNumberPyramidEnteredCells,
   type NumberPyramidReadingFeatures,
   numberPyramidReadingLimits,
 } from "@/games/number-pyramid/problem/difficulty-analysis";
@@ -49,6 +50,7 @@ type AnalyzedProblem = {
   pooled: NumberPyramidPooledProblem;
   clues: NumberPyramidBoard;
   features: NumberPyramidReadingFeatures;
+  enteredCellCount: number;
   trials: readonly NumberPyramidTrial[];
 };
 
@@ -65,6 +67,8 @@ const problems = difficultyLevels.flatMap(({ id }) =>
       pooled,
       clues,
       features: analysis.features,
+      enteredCellCount: listNumberPyramidEnteredCells(clues, analysis.reading)
+        .length,
       trials: [ascendingDigits, ascendingDigits.toReversed()].map((digits) =>
         tryNumberPyramidDigits(clues, digits),
       ),
@@ -104,7 +108,7 @@ const measures: readonly [string, (problem: AnalyzedProblem) => number][] = [
   ["始めの足し引き", ({ features }) => features.openingSumCount],
   ["読みの間の最長", ({ features }) => features.longestSumRun],
   ["最後の読みの後", ({ features }) => features.closingSumCount],
-  ["手で入れるマス", ({ pooled }) => pooled.workload.enteredCellCount],
+  ["手で入れるマス", ({ enteredCellCount }) => enteredCellCount],
   ["手で入れる足し引き", ({ pooled }) => pooled.workload.sumCount],
   ["押す回数", ({ pooled }) => pooled.workload.keyPressCount],
   ["試して戻す回数", getFailedTrialCount],
@@ -126,7 +130,7 @@ function printDistribution(
     );
   }
   const enteredCount = group.reduce(
-    (sum, { pooled }) => sum + pooled.workload.enteredCellCount,
+    (sum, { enteredCellCount }) => sum + enteredCellCount,
     0,
   );
   const sumCount = group.reduce(

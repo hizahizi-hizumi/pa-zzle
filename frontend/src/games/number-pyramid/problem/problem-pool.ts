@@ -33,7 +33,6 @@ export type NumberPyramidProblemPoolEntry = readonly [
   readingCount: number,
   triedCount: number,
   sumCount: number,
-  enteredCellCount: number,
   keyPressCount: number,
 ];
 
@@ -50,7 +49,8 @@ export type NumberPyramidProblemPool = {
   >;
 };
 
-const { levels } = problemPoolJson as unknown as NumberPyramidProblemPool;
+const problemPool = problemPoolJson as unknown as NumberPyramidProblemPool;
+const { levels } = problemPool;
 
 type DecodedNumberPyramidProblem = {
   baseSize: NumberPyramidBaseSize;
@@ -104,14 +104,8 @@ export function toNumberPyramidPoolIdentity([
 export function toNumberPyramidPooledProblem(
   entry: NumberPyramidProblemPoolEntry,
 ): NumberPyramidPooledProblem {
-  const [
-    encodedProblem,
-    readingCount,
-    triedCount,
-    sumCount,
-    enteredCellCount,
-    keyPressCount,
-  ] = entry;
+  const [encodedProblem, readingCount, triedCount, sumCount, keyPressCount] =
+    entry;
   const decoded = decodeNumberPyramidProblem(encodedProblem);
   const { baseSize, cells } = solveFromBase(decoded);
   const problem: NumberPyramidProblem = {
@@ -130,7 +124,6 @@ export function toNumberPyramidPooledProblem(
       readingCount,
       triedCount,
       sumCount,
-      enteredCellCount,
       keyPressCount,
     },
   };
@@ -163,6 +156,7 @@ export type NumberPyramidProblemFeatures = {
   largestClue: number;
 };
 
+/** 図鑑は1つの難易度の全問で切り口の値を求めるので、問題の検査をせずに、書き出した形から直接求める。 */
 export function findNumberPyramidPoolProblemFeatures(
   difficulty: NumberPyramidDifficulty,
   problemId: string,
@@ -171,10 +165,14 @@ export function findNumberPyramidPoolProblemFeatures(
   if (entry === null) {
     return null;
   }
-  const { problem, identity } = toNumberPyramidPooledProblem(entry);
+  const decoded = decodeNumberPyramidProblem(entry[0]);
+  const { cells } = solveFromBase(decoded);
   return {
-    ...identity.conditions,
-    largestClue: Math.max(...problem.clues.cells.map((value) => value ?? 0)),
+    baseSize: decoded.baseSize,
+    clueCount: decoded.clueCellIndices.length,
+    largestClue: Math.max(
+      ...decoded.clueCellIndices.map((cellIndex) => cells[cellIndex] ?? 0),
+    ),
   };
 }
 
@@ -201,3 +199,5 @@ export const numberPyramidProblemFeatureAxes = [
 
 export type NumberPyramidProblemFeatureAxisId =
   (typeof numberPyramidProblemFeatureAxes)[number]["id"];
+
+export const _private = { problemPool };

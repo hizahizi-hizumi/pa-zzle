@@ -164,7 +164,7 @@ function findSumSources(
  * 下の段がそろうと残りが足し算で埋まる形で、遊ぶ人が入れるマス。
  * 最後の読みで決まるマスと、その後の足し引きは、下の段をそろえるのに要るものだけを数える。
  */
-function listEnteredCells(
+export function listNumberPyramidEnteredCells(
   clues: NumberPyramidBoard,
   { steps }: NumberPyramidReading,
 ): number[] {
@@ -198,7 +198,7 @@ export function measureNumberPyramidWorkload(
   clues: NumberPyramidBoard,
   reading: NumberPyramidReading,
 ): NumberPyramidSolveWorkload {
-  const entered = listEnteredCells(clues, reading);
+  const entered = listNumberPyramidEnteredCells(clues, reading);
   const sumCells = new Set(
     reading.steps.flatMap(({ cellIndices, stall }) =>
       stall === null ? cellIndices : [],
@@ -211,7 +211,6 @@ export function measureNumberPyramidWorkload(
       0,
     ),
     sumCount: entered.filter((cellIndex) => sumCells.has(cellIndex)).length,
-    enteredCellCount: entered.length,
     keyPressCount: entered.reduce(
       (sum, cellIndex) => sum + countKeyPresses(reading.cells[cellIndex]!),
       0,

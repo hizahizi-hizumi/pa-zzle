@@ -1,5 +1,4 @@
 import {
-  countNumberPyramidCells,
   getNumberPyramidCellIndex,
   getNumberPyramidRowRange,
   listNumberPyramidCellPositions,
@@ -16,7 +15,6 @@ export type OpenedSum = {
 
 export type ReadingGeometry = {
   baseSize: number;
-  cellCount: number;
   rows: readonly number[];
   sums: readonly NumberPyramidSum[];
   /** マスごとに、1段下・2段下の順で、いちばん下の段まで。 */
@@ -50,7 +48,6 @@ function createReadingGeometry(baseSize: number): ReadingGeometry {
   const positions = listNumberPyramidCellPositions(baseSize);
   return {
     baseSize,
-    cellCount: countNumberPyramidCells(baseSize),
     rows: positions.map(({ row }) => row),
     sums: listNumberPyramidSums(baseSize),
     openedSums: positions.map((position) =>

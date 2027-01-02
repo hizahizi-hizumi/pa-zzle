@@ -5,7 +5,6 @@ import {
 import {
   isNonNegativeFiniteNumber,
   isNonNegativeInteger,
-  isPositiveInteger,
   isRecordObject,
 } from "@pa-zzle/shared/type-guards";
 import {
@@ -21,6 +20,7 @@ import {
 import {
   isCurrentNumberPyramidProblemIdentity,
   isNumberPyramidRecordedProblemIdentity,
+  isNumberPyramidSolveWorkload,
   type NumberPyramidProblemIdentity,
   type NumberPyramidRecordedProblemIdentity,
   type NumberPyramidSolveWorkload,
@@ -56,19 +56,6 @@ type CreateNumberPyramidPlayRecordInput = {
     workload: NumberPyramidSolveWorkload;
   };
 };
-
-function isNumberPyramidSolveWorkload(
-  value: unknown,
-): value is NumberPyramidSolveWorkload {
-  return (
-    isRecordObject(value) &&
-    isPositiveInteger(value.readingCount) &&
-    isPositiveInteger(value.triedCount) &&
-    isNonNegativeInteger(value.sumCount) &&
-    isPositiveInteger(value.enteredCellCount) &&
-    isPositiveInteger(value.keyPressCount)
-  );
-}
 
 function isNumberPyramidPerformance(
   value: unknown,

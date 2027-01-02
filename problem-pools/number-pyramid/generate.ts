@@ -44,6 +44,7 @@ import {
 } from "@/games/number-pyramid/problem/problem";
 import {
   listNumberPyramidPoolEntries,
+  type NumberPyramidProblemPool,
   type NumberPyramidProblemPoolEntry,
   toNumberPyramidPooledProblem,
   toNumberPyramidPoolIdentity,
@@ -138,7 +139,7 @@ function getSourceCount({ level, share }: PoolSource): number {
 /** 同じレベル・同じ大きさで、考え始める盤の形が同じ問題の上限。レベルの件数を変えても、採る問題の選び方は変えない。 */
 const positionLimit = Math.max(1, Math.floor(25 * countRatio));
 
-/** 作り方か分類が変われば、古い記録を使わない。 */
+/** 作り方と分類の版。変われば、古い記録を使わない。 */
 const recordVersion = `${NUMBER_PYRAMID_GENERATOR_VERSION}/${NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION}`;
 
 /** 今の分類を通る問題を、同じレベルで全部含む分類の版。後ろほど新しい。この版の書き出しは、分類し直すだけで使う。 */
@@ -256,7 +257,6 @@ function toEntry(
     workload.readingCount,
     workload.triedCount,
     workload.sumCount,
-    workload.enteredCellCount,
     workload.keyPressCount,
   ];
 }
@@ -532,7 +532,8 @@ async function collectBySearch(
     !selection.isFull() && first < candidateLimit;
     first += candidatesPerBatch
   ) {
-    const jobs = Array.from({ length: candidatesPerBatch }, (_, order) => {
+    const batchSize = Math.min(candidatesPerBatch, candidateLimit - first);
+    const jobs = Array.from({ length: batchSize }, (_, order) => {
       const key = { difficulty: level, baseSize, index: first + order };
       return {
         key,
@@ -753,6 +754,16 @@ function verifySelection({ level, entry }: PoolPosition): string[] {
     : [`${entry[0]}: cannot be selected by problem ID`];
 }
 
+function verifyVersions({
+  generatorVersion,
+  difficultyModelVersion,
+}: NumberPyramidProblemPool): string[] {
+  const version = `${generatorVersion}/${difficultyModelVersion}`;
+  return version === recordVersion
+    ? []
+    : [`made by ${version}, not by ${recordVersion}`];
+}
+
 async function verifyPool(): Promise<void> {
   const startedAt = performance.now();
   const positions = levelIds.flatMap((level) =>
@@ -764,7 +775,9 @@ async function verifyPool(): Promise<void> {
     options.readPositiveInteger("jobs", defaultJobCount),
   );
   const faces = positions.map(toPooledFace);
+  const json = readFileSync(defaultOutputPath);
   const mismatches = [
+    ...verifyVersions(JSON.parse(json.toString())),
     ...verifications.flatMap(({ level, entry, problems }) =>
       problems.map((problem) => `L${level} ${entry[0]}: ${problem}`),
     ),
@@ -794,7 +807,6 @@ async function verifyPool(): Promise<void> {
     toNumberPyramidPooledProblem(entry);
     return performance.now() - restoredAt;
   });
-  const json = readFileSync(defaultOutputPath);
   console.log(
     [
       `${verifications.length} 問を確かめた。不一致 ${mismatches.length} 件`,

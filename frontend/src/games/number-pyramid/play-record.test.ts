@@ -21,7 +21,6 @@ const workload = {
   readingCount: 1,
   triedCount: 10,
   sumCount: 3,
-  enteredCellCount: 4,
   keyPressCount: 30,
 };
 
@@ -109,7 +108,6 @@ describe("isNumberPyramidPlayRecord", () => {
     "readingCount",
     "triedCount",
     "sumCount",
-    "enteredCellCount",
     "keyPressCount",
   ])("評価の計算に使う %s の欠けた記録を認めないこと", (fact) => {
     const recognized = isNumberPyramidPlayRecord({

@@ -1,7 +1,10 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
+import { NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION } from "@/games/number-pyramid/difficulty";
 import { listNumberPyramidAnswers } from "@/games/number-pyramid/problem/generation/solver";
+import { NUMBER_PYRAMID_GENERATOR_VERSION } from "@/games/number-pyramid/problem/problem";
 import {
+  _private,
   findNumberPyramidPoolProblemFeatures,
   listNumberPyramidPoolEntries,
   listNumberPyramidPoolProblemIds,
@@ -9,13 +12,26 @@ import {
 } from "@/games/number-pyramid/problem/problem-pool";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 
+const { problemPool } = _private;
+
 const pooledProblems = difficultyLevels.flatMap(({ id }) =>
   listNumberPyramidPoolEntries(id).map(toNumberPyramidPooledProblem),
 );
 
+describe("problemPool", () => {
+  test("今の版の作り方と難易度の判定で作ってあること", () => {
+    const { generatorVersion, difficultyModelVersion } = problemPool;
+
+    expect(generatorVersion).toBe(NUMBER_PYRAMID_GENERATOR_VERSION);
+    expect(difficultyModelVersion).toBe(
+      NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION,
+    );
+  });
+});
+
 describe("toNumberPyramidPooledProblem", () => {
   test("下の段の答えから段を積み、見せるマスの数だけを最初からある数にすること", () => {
-    const pooled = toNumberPyramidPooledProblem(["6513:0,7,9", 1, 4, 2, 3, 8]);
+    const pooled = toNumberPyramidPooledProblem(["6513:0,7,9", 1, 4, 2, 8]);
 
     expect(pooled).toEqual({
       problem: {
@@ -30,7 +46,6 @@ describe("toNumberPyramidPooledProblem", () => {
         readingCount: 1,
         triedCount: 4,
         sumCount: 2,
-        enteredCellCount: 3,
         keyPressCount: 8,
       },
     });
@@ -42,7 +57,7 @@ describe("toNumberPyramidPooledProblem", () => {
     ["遊べない大きさ", "651:0"],
   ])("%s問題を拒否すること", (_, encodedProblem) => {
     const act = () =>
-      toNumberPyramidPooledProblem([encodedProblem, 1, 1, 1, 1, 1]);
+      toNumberPyramidPooledProblem([encodedProblem, 1, 1, 1, 1]);
 
     expect(act).toThrow(RangeError);
   });

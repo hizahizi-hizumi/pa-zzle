@@ -28,7 +28,6 @@ const result = createNumberPyramidResult(
     readingCount: 1,
     triedCount: 10,
     sumCount: 3,
-    enteredCellCount: 4,
     keyPressCount: 30,
   },
 );
