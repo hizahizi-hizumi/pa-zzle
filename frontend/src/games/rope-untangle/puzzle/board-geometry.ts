@@ -1,10 +1,14 @@
 export type RopeUntanglePoint = { x: number; y: number };
 
-// 穴の位置とロープの曲線は、問題の選別で上下を見分けにくい重なりを調べるときにも使うので、`ui/` に置かない。
+// 穴の位置と、ロープの曲線・太さ・切れ目は、問題の選別で上下を見分けにくい重なりを調べるときにも使うので、`ui/` に置かない。
 
 /** 盤の座標の大きさ。幅 375px の画面で、盤に使える広さの画素と同じ数にする。 */
 export const ROPE_UNTANGLE_BOARD_WIDTH = 343;
 export const ROPE_UNTANGLE_BOARD_HEIGHT = 458;
+
+export const ROPE_UNTANGLE_ROPE_WIDTH = 10;
+/** 重なりで、下のロープを、上のロープの縁の手前で切る長さ。短いと等倍の画面で見えず、長いと、近い重なりで残る切れ端が短くなる。 */
+export const ROPE_UNTANGLE_ROPE_GAP = 3;
 
 /** 穴の中心から盤の縁まで。 */
 const RING_INSET = 22;

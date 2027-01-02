@@ -242,6 +242,17 @@ describe("RopeUntangleBoard", () => {
     });
   });
 
+  test("下のロープだけを、上のロープの両脇で切ること", () => {
+    render(createBoard());
+
+    const maskedFlags = Array.from(
+      getBoard().querySelectorAll("[data-rope-tone]"),
+      (rope) => rope.querySelector("[mask]") !== null,
+    );
+
+    expect(maskedFlags).toEqual([true, true, false]);
+  });
+
   describe("動かせない端を知らせる場合", () => {
     let rerender: ReturnType<typeof render>["rerender"];
 

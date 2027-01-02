@@ -1,4 +1,5 @@
 import {
+  Fragment,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useEffect,
@@ -23,14 +24,19 @@ import {
 } from "@/games/rope-untangle/puzzle/board";
 import {
   getHolePoints,
+  getRopeControlPoint,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
-import { listUntangledRopeIds } from "@/games/rope-untangle/puzzle/rules";
+import {
+  listCoveringRopeIds,
+  listUntangledRopeIds,
+} from "@/games/rope-untangle/puzzle/rules";
 import { getHoleName } from "@/games/rope-untangle/ui/board/hole-name";
 import { findNextHole } from "@/games/rope-untangle/ui/board/keyboard-input";
 import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
+import { RopeUntangleGapMask } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleGapMask";
 import { RopeUntangleHoleButton } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleHoleButton";
 import {
   type RopeUntangleRopeEnd,
@@ -62,6 +68,14 @@ const TARGET_RING_RADIUS = 14;
 
 const viewBox = `0 0 ${ROPE_UNTANGLE_BOARD_WIDTH} ${ROPE_UNTANGLE_BOARD_HEIGHT}`;
 
+function createRopePath([from, to]: readonly [
+  RopeUntangleRopeEnd,
+  RopeUntangleRopeEnd,
+]): string {
+  const control = getRopeControlPoint(from.point, to.point);
+  return `M${from.point.x} ${from.point.y}Q${control.x} ${control.y} ${to.point.x} ${to.point.y}`;
+}
+
 function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
@@ -79,7 +93,8 @@ export function RopeUntangleBoard({
   const { holeCount, pinnedHoles } = board;
   const boardRef = useRef<HTMLDivElement>(null);
   const holeButtonRefs = useRef(new Map<number, HTMLButtonElement>());
-  const recessFilterId = `rope-untangle-hole-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const idPrefix = `rope-untangle-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const recessFilterId = `${idPrefix}-hole`;
   const [focusableHole, setFocusableHole] = useState(0);
 
   function releaseSelection(): void {
@@ -173,14 +188,40 @@ export function RopeUntangleBoard({
     return untangledRopeIds.includes(id) ? "untangled" : "tangled";
   }
 
-  function renderRope({ id, holes }: RopeUntangleRope) {
+  function getEnds({ holes }: RopeUntangleRope) {
+    return [createEnd(holes[0]), createEnd(holes[1])] as const;
+  }
+
+  /** そのロープの上を通るロープ。持ち上げたロープは、差すといちばん上に乗るので、どのロープよりも上とみなす。 */
+  function listUpperRopes(rope: RopeUntangleRope): RopeUntangleRope[] {
+    if (rope === liftedRope) {
+      return [];
+    }
+    const coveringRopeIds = listCoveringRopeIds(ropes, rope);
+    return ropes.filter(
+      (upper) => upper === liftedRope || coveringRopeIds.includes(upper.id),
+    );
+  }
+
+  function renderRope(rope: RopeUntangleRope) {
+    const ends = getEnds(rope);
+    const upperPaths = listUpperRopes(rope).map((upper) =>
+      createRopePath(getEnds(upper)),
+    );
+    const gapMaskId = `${idPrefix}-gap-${rope.id}`;
     return (
-      <RopeUntangleRopeShape
-        key={id}
-        ends={[createEnd(holes[0]), createEnd(holes[1])]}
-        tone={getTone(id)}
-        lifted={id === liftedRope?.id}
-      />
+      <Fragment key={rope.id}>
+        {upperPaths.length > 0 && (
+          <RopeUntangleGapMask id={gapMaskId} upperPaths={upperPaths} />
+        )}
+        <RopeUntangleRopeShape
+          path={createRopePath(ends)}
+          gapMaskId={upperPaths.length > 0 ? gapMaskId : null}
+          ends={ends}
+          tone={getTone(rope.id)}
+          lifted={rope === liftedRope}
+        />
+      </Fragment>
     );
   }
 
