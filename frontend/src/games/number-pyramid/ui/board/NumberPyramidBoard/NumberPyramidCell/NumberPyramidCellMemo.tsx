@@ -1,7 +1,10 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import { NUMBER_PYRAMID_BASE_VALUES } from "@/games/number-pyramid/puzzle/board";
 import { isPartialNumberPyramidNumber } from "@/games/number-pyramid/puzzle/number-entry";
-import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
+import {
+  isPickingNumberPyramidMemoToErase,
+  type NumberPyramidMemo,
+} from "@/games/number-pyramid/puzzle/state";
 import { cn } from "@/lib/utils";
 
 type NumberPyramidCellMemoProps = {
@@ -11,8 +14,9 @@ type NumberPyramidCellMemoProps = {
 
 export function NumberPyramidCellMemo({
   row,
-  memo: { numbers, draft },
+  memo,
 }: NumberPyramidCellMemoProps) {
+  const { numbers, draft } = memo;
   if (row === 0) {
     return (
       <span
@@ -28,10 +32,13 @@ export function NumberPyramidCellMemo({
       </span>
     );
   }
+  // 消すメモを選ぶ途中の桁は、5つ目のメモと紛れないよう、当てはまるメモの側を薄くして示す。
+  const picked = isPickingNumberPyramidMemoToErase(memo) ? String(draft) : "";
   // 桁の足りない数は、候補の数と紛れないよう、続きが要ることを下線で示す。
-  const written = (draft === null ? numbers : [...numbers, draft]).map(
-    (value) =>
-      isPartialNumberPyramidNumber(row, value) ? `${value}_` : String(value),
+  const written = (
+    draft === null || picked !== "" ? numbers : [...numbers, draft]
+  ).map((value) =>
+    isPartialNumberPyramidNumber(row, value) ? `${value}_` : String(value),
   );
   const isWide = written.some((text) => text.length >= 3);
   return (
@@ -43,10 +50,15 @@ export function NumberPyramidCellMemo({
         playPartStyles.memo,
       )}
     >
-      {written.map((text, order) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: 書いてある数と同じ数を書きかけていることがあり、並び順そのものが識別になる
-        <span key={order}>{text}</span>
-      ))}
+      {written.map((text) => {
+        const pickedLength = text.startsWith(picked) ? picked.length : 0;
+        return (
+          <span key={text}>
+            <span className="opacity-35">{text.slice(0, pickedLength)}</span>
+            {text.slice(pickedLength)}
+          </span>
+        );
+      })}
     </span>
   );
 }

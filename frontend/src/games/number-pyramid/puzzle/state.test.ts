@@ -5,6 +5,7 @@ import {
   enterNumberPyramidDigit,
   eraseNumberPyramidCell,
   finishNumberPyramidMemoDraft,
+  isPickingNumberPyramidMemoToErase,
   isSameNumberPyramidState,
   type NumberPyramidState,
   writeNumberPyramidMemoDigit,
@@ -105,6 +106,16 @@ describe("writeNumberPyramidMemoDigit", () => {
       [9, 12, 14, 16],
     ],
     ["もう書いてある数を書くと消す", fullMemo, upperCell, [1, 2], [9, 14, 16]],
+    [
+      "桁の足りないまま残した数も、同じ数字をもう一度書くと消す",
+      finishNumberPyramidMemoDraft(
+        writeMemo(empty, upperCell, [9, 1]),
+        upperCell,
+      ),
+      upperCell,
+      [1],
+      [9],
+    ],
   ] as const;
 
   test.each(writtenCases)("%sこと", (_, state, cellIndex, digits, expected) => {
@@ -135,19 +146,29 @@ describe("writeNumberPyramidMemoDigit", () => {
   });
 });
 
+describe("isPickingNumberPyramidMemoToErase", () => {
+  const cases = [
+    ["4個のメモに押した途中の桁", fullMemoWithDraft, true],
+    ["4個のメモ", fullMemo, false],
+    ["4個目の書きかけ", writeMemo(empty, upperCell, [6, 8, 9, 1]), false],
+  ] as const;
+
+  test.each(cases)(
+    "%sに、消すメモを選んでいるかを答えること",
+    (_, state, expected) => {
+      const picking = isPickingNumberPyramidMemoToErase(
+        state.memos[upperCell]!,
+      );
+
+      expect(picking).toBe(expected);
+    },
+  );
+});
+
 describe("finishNumberPyramidMemoDraft", () => {
   const draftOnly = writeMemo(empty, upperCell, [1]);
   const cases = [
     ["桁が足りなくても、1つの数として残す", draftOnly, [1]],
-    [
-      "残してある書きかけと同じなら、もう書いてある数と同じく消す",
-      writeMemo(
-        finishNumberPyramidMemoDraft(draftOnly, upperCell),
-        upperCell,
-        [1],
-      ),
-      [],
-    ],
     ["4個でいっぱいなら捨てる", fullMemoWithDraft, [9, 12, 14, 16]],
   ] as const;
 

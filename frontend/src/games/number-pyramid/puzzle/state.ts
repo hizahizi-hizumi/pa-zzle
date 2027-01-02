@@ -120,6 +120,14 @@ function isMemoFull(numbers: readonly number[], row: number): boolean {
   return row > 0 && numbers.length >= NUMBER_PYRAMID_UPPER_MEMO_LIMIT;
 }
 
+/** 4個でいっぱいのメモに押した途中の桁。新しい数にはならず、消すメモを始めの桁から選んでいる。 */
+export function isPickingNumberPyramidMemoToErase({
+  numbers,
+  draft,
+}: NumberPyramidMemo): boolean {
+  return draft !== null && numbers.length >= NUMBER_PYRAMID_UPPER_MEMO_LIMIT;
+}
+
 /** もう書いてある数をもう一度書くと消す。上の段が4個でいっぱいなら `null` を返す。 */
 function writeMemoNumber(
   numbers: readonly number[],
@@ -134,7 +142,7 @@ function writeMemoNumber(
     : [...numbers, value].sort((left, right) => left - right);
 }
 
-/** 書いたメモが黙って消えないよう、桁が足りなくても1つの数として残す。いっぱいのときの書きかけは、消す数を選ぶ途中なので捨てる。 */
+/** 書いたメモが黙って消えないよう、桁が足りなくても1つの数として残す。いっぱいのときの途中の桁は、消すメモを選んでいるだけなので捨てる。 */
 function finishMemoDraft(
   { numbers, draft }: NumberPyramidMemo,
   row: number,
@@ -180,8 +188,9 @@ export function writeNumberPyramidMemoDigit(
   if (value === null) {
     return null;
   }
-  if (isPartialNumberPyramidNumber(row, value)) {
-    // いっぱいのときも、書いてある数を消すための書きかけは受ける。
+  // 桁の足りないまま残した数も、同じ数をもう一度書いたら消すので、書きかけにはしない。
+  if (isPartialNumberPyramidNumber(row, value) && !numbers.includes(value)) {
+    // いっぱいのときも、書いてある数を消すための途中の桁は受ける。
     const canFinish =
       !isMemoFull(numbers, row) ||
       numbers.some((written) => String(written).startsWith(String(value)));
