@@ -13,9 +13,11 @@ import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import type { TsumeReversiDifficulty } from "@/games/tsume-reversi/difficulty";
 import type { TsumeReversiProblemIdentity } from "@/games/tsume-reversi/problem/problem";
 import type { TsumeReversiPooledProblem } from "@/games/tsume-reversi/problem/problem-pool";
-import type {
-  TsumeReversiBoard,
-  TsumeReversiSide,
+import {
+  getTsumeReversiStone,
+  isTsumeReversiCell,
+  type TsumeReversiBoard,
+  type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
 import {
   calculateTsumeReversiPlayScore,
@@ -52,7 +54,7 @@ export const TSUME_REVERSI_WHITE_MOVE_DELAY_MS = 800;
 
 export type TsumeReversiOperation = { id: number } & (
   | { type: "placed"; placement: TsumeReversiPlacement }
-  /** 石を置けないマスを押した。 */
+  /** 石を置けない空きマスを押した。 */
   | { type: "rejected"; cellIndex: number }
 );
 
@@ -150,7 +152,16 @@ function placeStone(
   placedAt: number,
   operationId: number,
 ): TsumeReversiPlayState {
-  if (getTsumeReversiSessionPhase(current.session) !== "black") return current;
+  const phase = getTsumeReversiSessionPhase(current.session);
+  const acceptsPress = phase === "black" || phase === "stuck";
+  // 石のあるマスは見れば置けないと分かるので、置けないと知らせるのは空きマスだけにする。
+  if (
+    !acceptsPress ||
+    !isTsumeReversiCell(cellIndex) ||
+    getTsumeReversiStone(current.session.puzzleState, cellIndex) !== null
+  ) {
+    return current;
+  }
 
   const session = placeTsumeReversiSessionStone(
     current.session,

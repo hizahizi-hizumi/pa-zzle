@@ -1,18 +1,22 @@
 import { type ReactNode, useCallback } from "react";
 
-import { playPartStyles } from "@/components/play-part-styles";
 import type { OverlappingTapHandlers } from "@/components/touch-tap";
 import {
   getTsumeReversiCellPosition,
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
-import { TsumeReversiStone } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard/TsumeReversiStone";
+import {
+  stoneFaceClassNames,
+  stonePlaceClassName,
+} from "@/games/tsume-reversi/ui/board/stone-face";
+import { TsumeReversiStone } from "@/games/tsume-reversi/ui/board/TsumeReversiStone";
 import { cn } from "@/lib/utils";
 
 type TsumeReversiCellProps = {
   cellIndex: number;
   stone: TsumeReversiSide | null;
-  last: boolean;
+  marked: boolean;
+  remaining: boolean;
   disabled: boolean;
   focusable: boolean;
   /** 押しをマスへ通す物にする。 */
@@ -33,7 +37,8 @@ const stoneLabels = {
 export function TsumeReversiCell({
   cellIndex,
   stone,
-  last,
+  marked,
+  remaining,
   disabled,
   focusable,
   overlay,
@@ -58,15 +63,26 @@ export function TsumeReversiCell({
       onFocus={() => onFocus(cellIndex)}
       className="relative min-h-0 min-w-0 touch-manipulation select-none outline-none [-webkit-touch-callout:none] focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default"
     >
-      {stone !== null && <TsumeReversiStone side={stone} last={last} />}
       <span
         aria-hidden="true"
-        data-rejection=""
-        className={cn(
-          "pointer-events-none absolute inset-0 border-(length:--border-width-play-wrong) opacity-0",
-          playPartStyles.wrongOutline,
+        className={cn("pointer-events-none", stonePlaceClassName)}
+      >
+        {stone === null ? (
+          <span
+            data-rejected-stone=""
+            className={cn(
+              "absolute inset-0 rounded-full opacity-0",
+              stoneFaceClassNames.black,
+            )}
+          />
+        ) : (
+          <TsumeReversiStone
+            side={stone}
+            marked={marked}
+            remaining={remaining}
+          />
         )}
-      />
+      </span>
       {overlay}
     </button>
   );

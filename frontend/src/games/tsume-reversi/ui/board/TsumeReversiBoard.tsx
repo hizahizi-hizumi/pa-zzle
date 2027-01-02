@@ -22,14 +22,24 @@ import {
   findNextTsumeReversiCell,
   tsumeReversiArrowKeys,
 } from "@/games/tsume-reversi/ui/board/keyboard-input";
+import {
+  animateStoneFlip,
+  animateStonePlacement,
+  animateStoneRejection,
+  listTsumeReversiStoneFlips,
+  stoneSelector,
+} from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiCell } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard/TsumeReversiCell";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type TsumeReversiBoardProps = {
   board: TsumeReversiBoardStones;
   lastPlacedCellIndex?: number | null;
   interactionDisabled: boolean;
+  /** 白の番の間、盤に触れても石を置かないか。フォーカスは残す。 */
+  inputPaused?: boolean;
+  /** 残った白を、全部黒にできなかった石として囲むか。 */
+  remainingWhitesShown?: boolean;
   operation?: TsumeReversiOperation | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
@@ -38,19 +48,12 @@ type TsumeReversiBoardProps = {
   onPressCell: (cellIndex: number) => void;
 };
 
-const REJECTION_MS = 360;
-
-const rejectionKeyframes: Keyframe[] = [
-  { opacity: 1 },
-  { opacity: 1, offset: 0.4 },
-  { opacity: 0 },
-];
-
 const cellIndices = Array.from(
   { length: TSUME_REVERSI_CELL_COUNT },
   (_, cellIndex) => cellIndex,
 );
 
+// 物を置くだけの盤だが、点で示すと碁盤に見えるので、リバーシの盤だと分かるよう線で区切る。
 /** 外枠を除いた区切りの線。マスの一辺を1とする。 */
 const gridPath = Array.from(
   { length: TSUME_REVERSI_BOARD_SIZE - 1 },
@@ -70,6 +73,8 @@ export function TsumeReversiBoard({
   board,
   lastPlacedCellIndex = null,
   interactionDisabled,
+  inputPaused = false,
+  remainingWhitesShown = false,
   operation = null,
   cellOverlays,
   spotlighting = false,
@@ -80,22 +85,47 @@ export function TsumeReversiBoard({
   const { getTapHandlers } = useOverlappingTouchTap();
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
+  const animationsRef = useRef(new Map<number, Animation[]>());
 
   useLayoutEffect(() => {
-    if (!operation || animatedOperationIdRef.current === operation.id) {
+    function replaceAnimations(
+      cellIndex: number,
+      animate: (cell: Element) => Animation[],
+    ): void {
+      // 続けて打ったときに前の裏返りが残ると、前の色が後から見える。
+      for (const animation of animationsRef.current.get(cellIndex) ?? []) {
+        animation.cancel();
+      }
+      const cell = cellElementRefs.current.get(cellIndex);
+      animationsRef.current.set(cellIndex, cell ? animate(cell) : []);
+    }
+
+    if (operation === null) {
+      // 待ったで戻した盤に、戻す前の裏返りを残さない。
+      for (const cellIndex of animationsRef.current.keys()) {
+        replaceAnimations(cellIndex, () => []);
+      }
+      return;
+    }
+    if (animatedOperationIdRef.current === operation.id) {
       return;
     }
     animatedOperationIdRef.current = operation.id;
-    if (operation.type !== "rejected" || prefersReducedMotion()) {
+    if (operation.type === "rejected") {
+      replaceAnimations(operation.cellIndex, animateStoneRejection);
       return;
     }
-    cellElementRefs.current
-      .get(operation.cellIndex)
-      ?.querySelector("[data-rejection]")
-      ?.animate?.(rejectionKeyframes, {
-        duration: REJECTION_MS,
-        easing: MOTION_EASING.exit,
+    const { placement } = operation;
+    replaceAnimations(placement.cellIndex, (cell) => {
+      const stone = cell.querySelector(stoneSelector);
+      return stone ? animateStonePlacement(stone) : [];
+    });
+    for (const flip of listTsumeReversiStoneFlips(placement)) {
+      replaceAnimations(flip.cellIndex, (cell) => {
+        const stone = cell.querySelector(stoneSelector);
+        return stone ? animateStoneFlip(stone, flip) : [];
       });
+    }
   }, [operation]);
 
   const handleCellElementChange = useCallback(
@@ -139,20 +169,28 @@ export function TsumeReversiBoard({
       }}
       onKeyDown={handleKeyDown}
     >
-      {cellIndices.map((cellIndex) => (
-        <TsumeReversiCell
-          key={cellIndex}
-          cellIndex={cellIndex}
-          stone={getTsumeReversiStone(board, cellIndex)}
-          last={cellIndex === lastPlacedCellIndex}
-          disabled={interactionDisabled}
-          focusable={cellIndex === focusableCellIndex}
-          overlay={cellOverlays?.get(cellIndex)}
-          tapHandlers={getTapHandlers(() => onPressCell(cellIndex))}
-          onElementChange={handleCellElementChange}
-          onFocus={setFocusableCellIndex}
-        />
-      ))}
+      {cellIndices.map(function renderCell(cellIndex) {
+        const stone = getTsumeReversiStone(board, cellIndex);
+        return (
+          <TsumeReversiCell
+            key={cellIndex}
+            cellIndex={cellIndex}
+            stone={stone}
+            // 黒の石は遊ぶ人が自分で置いた所なので、印は、見逃すとどこに打たれたかが分からなくなる白にだけ付ける。
+            marked={stone === "white" && cellIndex === lastPlacedCellIndex}
+            remaining={remainingWhitesShown && stone === "white"}
+            disabled={interactionDisabled}
+            focusable={cellIndex === focusableCellIndex}
+            overlay={cellOverlays?.get(cellIndex)}
+            tapHandlers={getTapHandlers(() => {
+              // 指で触れたときの関数が離したときに呼ばれるので、白の番に触れた指は、白が打った後に離しても置かない。
+              if (!inputPaused) onPressCell(cellIndex);
+            })}
+            onElementChange={handleCellElementChange}
+            onFocus={setFocusableCellIndex}
+          />
+        );
+      })}
       <svg
         viewBox={`0 0 ${TSUME_REVERSI_BOARD_SIZE} ${TSUME_REVERSI_BOARD_SIZE}`}
         aria-hidden="true"

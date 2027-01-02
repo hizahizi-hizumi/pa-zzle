@@ -12,6 +12,7 @@ import {
   findTsumeReversiMove,
   isTsumeReversiAllBlack,
   listTsumeReversiMoves,
+  type TsumeReversiMove,
 } from "@/games/tsume-reversi/puzzle/rules";
 import type {
   Tutorial,
@@ -31,7 +32,7 @@ export type TsumeReversiTutorialStep =
 
 export type TsumeReversiTutorialBoardState = {
   board: TsumeReversiBoard;
-  lastPlacedCellIndex: number | null;
+  lastMove: TsumeReversiMove | null;
 };
 
 /** どの順に黒を置いても、白が打てないまま終わる盤。 */
@@ -68,7 +69,7 @@ function performTsumeReversiTutorialAction(
   }
   const board = applyTsumeReversiMove(state.board, "black", move);
   return {
-    state: { board, lastPlacedCellIndex: cellIndex },
+    state: { board, lastMove: move },
     outcome:
       step !== null
         ? "stepped"
@@ -114,7 +115,7 @@ export const tsumeReversiTutorial: Tutorial<
       detail: "プレイ中の盤面では白も打ち返してきます",
     },
   },
-  start: () => ({ board: initialBoard, lastPlacedCellIndex: null }),
+  start: () => ({ board: initialBoard, lastMove: null }),
   goal: () => ({
     board: {
       black: createTsumeReversiCellSet(
@@ -125,7 +126,7 @@ export const tsumeReversiTutorial: Tutorial<
       ),
       white: emptyTsumeReversiCellSet,
     },
-    lastPlacedCellIndex: null,
+    lastMove: null,
   }),
   perform: performTsumeReversiTutorialAction,
   describeViolation: () => ({

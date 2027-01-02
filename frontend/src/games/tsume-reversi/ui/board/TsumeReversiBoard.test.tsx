@@ -8,6 +8,7 @@ import {
 
 import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
+import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 
 const board = parseTsumeReversiBoard(
@@ -115,13 +116,127 @@ describe("TsumeReversiBoard", () => {
     });
   });
 
-  describe("押した後の知らせ", () => {
+  describe("最後に置いた石の印", () => {
+    const cases = [
+      ["白の石には付ける", 1, "1行2列 白"],
+      ["黒の石には付けない", 0, undefined],
+    ] as const;
+
+    test.each(cases)("%sこと", (_, lastPlacedCellIndex, expected) => {
+      const { container } = render(
+        <TsumeReversiBoard
+          board={board}
+          lastPlacedCellIndex={lastPlacedCellIndex}
+          interactionDisabled={false}
+          onPressCell={onPressCell}
+        />,
+      );
+
+      const marked = container
+        .querySelector("[data-last-stone]")
+        ?.closest("button")
+        ?.getAttribute("aria-label");
+
+      expect(marked).toBe(expected);
+    });
+  });
+
+  describe("残った白を見せる場合", () => {
+    let container: HTMLElement;
+
+    beforeEach(() => {
+      ({ container } = render(
+        <TsumeReversiBoard
+          board={board}
+          interactionDisabled={false}
+          remainingWhitesShown
+          onPressCell={onPressCell}
+        />,
+      ));
+    });
+
+    test("白の石だけを囲むこと", () => {
+      const surrounded = Array.from(
+        container.querySelectorAll("[data-remaining-stone]"),
+        (ring) => ring.closest("button")?.getAttribute("aria-label"),
+      );
+
+      expect(surrounded).toEqual(["1行2列 白"]);
+    });
+  });
+
+  describe("白の番の間の場合", () => {
+    const touch = {
+      pointerType: "touch",
+      pointerId: 1,
+      clientX: 0,
+      clientY: 0,
+    };
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    function renderPaused(inputPaused: boolean) {
+      return (
+        <TsumeReversiBoard
+          board={board}
+          interactionDisabled={false}
+          inputPaused={inputPaused}
+          onPressCell={onPressCell}
+        />
+      );
+    }
+
+    beforeEach(() => {
+      ({ rerender } = render(renderPaused(true)));
+    });
+
+    test("クリックを知らせず、フォーカスは外さないこと", () => {
+      const cell = getCell("1行3列 空き");
+      cell.focus();
+      fireEvent.click(cell);
+
+      expect(onPressCell).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(cell);
+    });
+
+    test("触れた指を、白が打った後に離しても、押したことにしないこと", () => {
+      fireEvent.pointerDown(getCell("1行3列 空き"), touch);
+      rerender(renderPaused(false));
+      fireEvent.pointerUp(getCell("1行3列 空き"), touch);
+
+      expect(onPressCell).not.toHaveBeenCalled();
+    });
+
+    test("白が打った後に触れ直すと、押したことを知らせること", () => {
+      rerender(renderPaused(false));
+      fireEvent.pointerDown(getCell("1行3列 空き"), touch);
+      fireEvent.pointerUp(getCell("1行3列 空き"), touch);
+
+      expect(onPressCell).toHaveBeenCalledExactlyOnceWith(2);
+    });
+  });
+
+  describe("操作の後の動き", () => {
+    /** 左上の黒と 1行4列 の黒で、間の白2つをはさんだ盤。 */
+    const flippedBoard = parseTsumeReversiBoard(
+      "BBBB../....../....../....../....../......",
+    );
+    const placed: TsumeReversiOperation = {
+      id: 2,
+      type: "placed",
+      placement: {
+        side: "black",
+        cellIndex: 3,
+        flipped: createTsumeReversiCellSet([1, 2]),
+      },
+    };
     let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
+    let cancel: ReturnType<typeof vi.fn<() => void>>;
     let rerender: ReturnType<typeof render>["rerender"];
 
     beforeEach(() => {
+      cancel = vi.fn<() => void>();
       animate = vi.fn<Element["animate"]>(
-        () => ({ cancel: vi.fn() }) as unknown as Animation,
+        () => ({ cancel }) as unknown as Animation,
       );
       Element.prototype.animate = animate;
     });
@@ -131,10 +246,10 @@ describe("TsumeReversiBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    function renderOperation(operation: TsumeReversiOperation) {
+    function renderOperation(operation: TsumeReversiOperation | null) {
       return (
         <TsumeReversiBoard
-          board={board}
+          board={flippedBoard}
           operation={operation}
           interactionDisabled={false}
           onPressCell={onPressCell}
@@ -142,10 +257,12 @@ describe("TsumeReversiBoard", () => {
       );
     }
 
-    function listAnimatedCells() {
-      return animate.mock.contexts.map((element) =>
-        (element as Element).closest("button")?.getAttribute("aria-label"),
-      );
+    function listAnimatedCells(selector: string) {
+      return animate.mock.contexts
+        .filter((element) => (element as Element).matches(selector))
+        .map((element) =>
+          (element as Element).closest("button")?.getAttribute("aria-label"),
+        );
     }
 
     describe("動かす設定の場合", () => {
@@ -155,17 +272,31 @@ describe("TsumeReversiBoard", () => {
         ));
       });
 
-      test("読み込み直した直後に復元した知らせでは、動かさないこと", () => {
-        const cells = listAnimatedCells();
-
-        expect(cells).toEqual([]);
+      test("読み込み直した直後に復元した操作では、動かさないこと", () => {
+        expect(animate).not.toHaveBeenCalled();
       });
 
-      test("置けないマスを続けて押すと、押すたびにそのマスで知らせること", () => {
+      test("石を置くと、置いた石と、はさんだ石だけを動かすこと", () => {
+        rerender(renderOperation(placed));
+
+        const moved = listAnimatedCells("[data-stone]");
+
+        expect(moved).toEqual(["1行4列 黒", "1行2列 黒", "1行3列 黒"]);
+      });
+
+      test("裏返る途中で待ったをすると、始めた動きを全部止めること", () => {
+        rerender(renderOperation(placed));
+        const startedCount = animate.mock.calls.length;
+        rerender(renderOperation(null));
+
+        expect(cancel).toHaveBeenCalledTimes(startedCount);
+      });
+
+      test("置けないマスを続けて押すと、押すたびにそのマスに石を出すこと", () => {
         rerender(renderOperation({ id: 2, type: "rejected", cellIndex: 9 }));
         rerender(renderOperation({ id: 3, type: "rejected", cellIndex: 9 }));
 
-        const cells = listAnimatedCells();
+        const cells = listAnimatedCells("[data-rejected-stone]");
 
         expect(cells).toEqual(["2行4列 空き", "2行4列 空き"]);
       });
@@ -177,15 +308,17 @@ describe("TsumeReversiBoard", () => {
           "matchMedia",
           vi.fn(() => ({ matches: true }) as MediaQueryList),
         );
-        ({ rerender } = render(
-          renderOperation({ id: 1, type: "rejected", cellIndex: 9 }),
-        ));
+        ({ rerender } = render(renderOperation(null)));
       });
 
-      test("置けないマスを押しても動かさないこと", () => {
-        rerender(renderOperation({ id: 2, type: "rejected", cellIndex: 9 }));
+      test("石を置くと、石を動かさずに、はさんだ石の色だけを順に替えること", () => {
+        rerender(renderOperation(placed));
 
-        expect(animate).not.toHaveBeenCalled();
+        const moved = listAnimatedCells("[data-stone]");
+        const recolored = listAnimatedCells("[data-stone-back]");
+
+        expect(moved).toEqual([]);
+        expect(recolored).toEqual(["1行2列 黒", "1行3列 黒"]);
       });
     });
   });

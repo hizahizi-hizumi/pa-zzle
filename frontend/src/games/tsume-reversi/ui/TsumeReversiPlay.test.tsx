@@ -9,6 +9,7 @@ import { MemoryRouter } from "react-router";
 
 import type { GameProgress } from "@/games/play";
 import { createTsumeReversiResult } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
 import { TsumeReversiPlay } from "@/games/tsume-reversi/ui/TsumeReversiPlay";
@@ -45,6 +46,7 @@ describe("TsumeReversiPlay", () => {
     phase: TsumeReversiSessionPhase = progress === "playing"
       ? "black"
       : "cleared",
+    passedSide: TsumeReversiSide | null = null,
   ) {
     const playing = progress === "playing";
     render(
@@ -53,7 +55,7 @@ describe("TsumeReversiPlay", () => {
         progress={progress}
         board={playing ? board : clearedBoard}
         phase={phase}
-        passedSide={null}
+        passedSide={passedSide}
         lastPlacedCellIndex={playing ? null : 23}
         elapsedMs={65_000}
         canUndo={playing}
@@ -124,14 +126,29 @@ describe("TsumeReversiPlay", () => {
       renderPlay("playing", "stuck");
     });
 
-    test("終わったことを知らせ、待ったを押せるままにすること", () => {
+    test("終わったことを知らせて残った白を囲み、待ったを押せるままにすること", () => {
       const status = screen.getByRole("status");
       const undo = screen.getByRole<HTMLButtonElement>("button", {
         name: "待った",
       });
 
+      const surrounded = document.querySelectorAll("[data-remaining-stone]");
+
       expect(status.textContent).toBe("黒も白も打てません");
+      expect(surrounded).toHaveLength(4);
       expect(undo.disabled).toBe(false);
+    });
+  });
+
+  describe("白が休みになった場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", "black", "white");
+    });
+
+    test("画面に文を出さず、読み上げだけで伝えること", () => {
+      const pass = screen.getByText("白は休み");
+
+      expect(pass.className).toContain("sr-only");
     });
   });
 

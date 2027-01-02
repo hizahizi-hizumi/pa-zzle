@@ -1,11 +1,17 @@
 import { act, cleanup, render } from "@testing-library/react";
 
+import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
 import {
   _private,
   TsumeReversiClearAnimation,
 } from "@/games/tsume-reversi/ui/board/clear/TsumeReversiClearAnimation";
+import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 
 const { CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+const lastMove = {
+  cellIndex: 0,
+  flipped: createTsumeReversiCellSet([2, 3]),
+};
 
 afterEach(() => {
   cleanup();
@@ -22,13 +28,17 @@ describe("TsumeReversiClearAnimation", () => {
     render(
       <TsumeReversiClearAnimation
         active={active}
-        lastPlacedCellIndex={0}
+        lastMove={lastMove}
         onComplete={onComplete}
       >
         {Array.from({ length: 36 }, (_, cellIndex) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: マスは入れ替わらない。
           <button key={cellIndex} type="button">
-            {cellIndex !== 1 && <span data-stone="" data-cell={cellIndex} />}
+            {cellIndex !== 1 && (
+              <span data-stone="black" data-cell={cellIndex}>
+                <span data-stone-back="" />
+              </span>
+            )}
           </button>
         ))}
       </TsumeReversiClearAnimation>,
@@ -48,15 +58,16 @@ describe("TsumeReversiClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("完成したら、最後に置いた石から近い順に、空きを除く全部の石を動かすこと", () => {
+  test("完成したら、最後の石が裏返り終えた後に、置いた石から近い順に、空きを除く全部の石を1回転させること", () => {
     renderAnimation(true);
 
-    const animated = animate.mock.contexts.map((stone, call) => ({
-      cellIndex: Number((stone as HTMLElement).dataset.cell),
-      delay: (
-        animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
-      )?.delay as number,
-    }));
+    const animated = animate.mock.contexts.flatMap((element, call) => {
+      const { cell } = (element as HTMLElement).dataset;
+      const options = animate.mock.calls[call]?.[1] as KeyframeAnimationOptions;
+      return cell === undefined
+        ? []
+        : [{ cellIndex: Number(cell), delay: options.delay as number }];
+    });
     const firstThree = animated
       .toSorted((left, right) => left.delay - right.delay)
       .slice(0, 3)
@@ -64,6 +75,9 @@ describe("TsumeReversiClearAnimation", () => {
 
     expect(animated).toHaveLength(35);
     expect(firstThree).toEqual([0, 6, 7]);
+    expect(Math.min(...animated.map(({ delay }) => delay))).toBeGreaterThan(
+      getTsumeReversiFlipsDurationMs(lastMove),
+    );
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {

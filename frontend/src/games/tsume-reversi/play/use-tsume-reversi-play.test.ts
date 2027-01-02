@@ -29,6 +29,18 @@ const awaitingWhite = placeTsumeReversiSessionStone(initialSession, 23, 2_000);
 const afterReply = playTsumeReversiSessionWhiteMove(awaitingWhite);
 const awaitingWhiteTwice = placeTsumeReversiSessionStone(afterReply, 32, 4_000);
 
+/** 34 と 32 に置くと、6行1列の空きを残して、どちらも打てなくなる。 */
+const stuck = playTsumeReversiSessionWhiteMove(
+  placeTsumeReversiSessionStone(
+    playTsumeReversiSessionWhiteMove(
+      placeTsumeReversiSessionStone(initialSession, 34, 2_000),
+    ),
+    32,
+    4_000,
+  ),
+);
+const stuckEmptyCell = 30;
+
 const { createPlayState } = _private;
 
 type HookResult = { current: ReturnType<typeof useTsumeReversiPlay> };
@@ -102,6 +114,13 @@ describe("useTsumeReversiPlay", () => {
       expect(board).toEqual(pooledProblem.problem.initialBoard);
       expect(operation).toMatchObject({ type: "rejected", cellIndex: 30 });
       expect(canUndo).toBe(false);
+    });
+
+    test("石のあるマスを押しても、何も知らせないこと", () => {
+      act(() => result.current.placeStone(0));
+      const { operation } = result.current;
+
+      expect(operation).toBeNull();
     });
 
     test("白が休みになる手の後は、続けて置いた2手目も受けること", () => {
@@ -229,6 +248,25 @@ describe("useTsumeReversiPlay", () => {
       expect(passedSide).toBe("black");
       expect(phase).toBe("stuck");
       expect(canUndo).toBe(true);
+    });
+  });
+
+  describe("どちらも打てない盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(stuck);
+    });
+
+    test("空きマスを押すと、盤を変えずに、置けないことを知らせること", () => {
+      act(() => result.current.placeStone(stuckEmptyCell));
+      const { board, operation } = result.current;
+
+      expect(board).toEqual(stuck.puzzleState);
+      expect(operation).toMatchObject({
+        type: "rejected",
+        cellIndex: stuckEmptyCell,
+      });
     });
   });
 

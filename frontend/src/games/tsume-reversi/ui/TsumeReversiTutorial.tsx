@@ -153,7 +153,7 @@ export function TsumeReversiTutorial({
       <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
         <TsumeReversiClearAnimation
           active={progress.phase === "solved"}
-          lastPlacedCellIndex={boardState.lastPlacedCellIndex}
+          lastMove={boardState.lastMove}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -166,7 +166,7 @@ export function TsumeReversiTutorial({
               return (
                 <TsumeReversiBoard
                   board={shown.board}
-                  lastPlacedCellIndex={shown.lastPlacedCellIndex}
+                  lastPlacedCellIndex={shown.lastMove?.cellIndex ?? null}
                   interactionDisabled={showsGoal || !playing}
                   cellOverlays={
                     showsGoal

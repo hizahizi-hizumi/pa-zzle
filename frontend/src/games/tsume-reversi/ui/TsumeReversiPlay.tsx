@@ -1,4 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { playPartStyles } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type {
   GamePlayScreenProps,
@@ -18,8 +19,10 @@ import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/ses
 import { TsumeReversiClearAnimation } from "@/games/tsume-reversi/ui/board/clear/TsumeReversiClearAnimation";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 import { TsumeReversiResultScreen } from "@/games/tsume-reversi/ui/result/TsumeReversiResultScreen";
-import { TsumeReversiPlayStatus } from "@/games/tsume-reversi/ui/TsumeReversiPlayStatus";
+import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
+import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
+import { cn } from "@/lib/utils";
 
 type TsumeReversiPlayProps = GamePlayScreenProps<
   TsumeReversiDifficulty,
@@ -34,6 +37,11 @@ type TsumeReversiPlayProps = GamePlayScreenProps<
     operation: TsumeReversiOperation | null;
     onPlaceStone: (cellIndex: number) => void;
   };
+
+const passLabels = {
+  black: "黒は休み",
+  white: "白は休み",
+} as const satisfies Record<TsumeReversiSide, string>;
 
 export function TsumeReversiPlay({
   difficulty,
@@ -60,6 +68,8 @@ export function TsumeReversiPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TsumeReversiPlayProps) {
+  const stuckShown = useSettledStuck(phase, operation);
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -87,19 +97,28 @@ export function TsumeReversiPlay({
         />
       )}
     >
-      <main className="flex min-h-0 flex-1 flex-col px-3">
-        <TsumeReversiPlayStatus phase={phase} passedSide={passedSide} />
-        <div className="flex min-h-0 flex-1 items-center justify-center [container-type:size]">
-          <div className="aspect-square w-[min(100cqw,100cqh,40rem)]">
+      <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
+        <div className="flex flex-col items-center gap-3">
+          <TsumeReversiTurnStone
+            side={phase === "black" || phase === "white" ? phase : null}
+            passedSide={passedSide}
+            operation={operation}
+          />
+          {/* 次に打つ石の2rem と、盤との間の0.75rem を除いた高さに収める。 */}
+          <div className="aspect-square w-[min(100cqw,100cqh-2.75rem,40rem)]">
             <TsumeReversiClearAnimation
               active={progress === "clearing"}
-              lastPlacedCellIndex={lastPlacedCellIndex}
+              lastMove={
+                operation?.type === "placed" ? operation.placement : null
+              }
               onComplete={onClearAnimationComplete}
             >
               <TsumeReversiBoard
                 board={board}
                 lastPlacedCellIndex={lastPlacedCellIndex}
                 interactionDisabled={progress !== "playing"}
+                inputPaused={phase === "white"}
+                remainingWhitesShown={stuckShown}
                 operation={operation}
                 onPressCell={onPlaceStone}
               />
@@ -107,7 +126,17 @@ export function TsumeReversiPlay({
           </div>
         </div>
       </main>
-      <footer className="flex shrink-0 justify-center pt-5.5 pb-play-controls">
+      <footer className="flex shrink-0 flex-col items-center pt-1 pb-play-controls">
+        {/* 戻して別の手を探すしかないので、待ったのすぐ上に出す。 */}
+        <p
+          role="status"
+          className={cn("h-5.5 text-supporting", playPartStyles.given)}
+        >
+          {stuckShown && "黒も白も打てません"}
+          {passedSide !== null && (
+            <span className="sr-only">{passLabels[passedSide]}</span>
+          )}
+        </p>
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>
     </GamePlayFrame>
