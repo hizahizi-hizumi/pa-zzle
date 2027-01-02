@@ -1,4 +1,5 @@
 import {
+  formatTangramOrientations,
   formatTangramOutline,
   parseTangramOrientations,
   parseTangramOutline,
@@ -48,6 +49,17 @@ describe("formatTangramOutline", () => {
 
   test.each(cases)("%s輪郭を読み、同じ記法に戻すこと", (_, notation) => {
     const formatted = formatTangramOutline(parseTangramOutline(notation));
+
+    expect(formatted).toBe(notation);
+  });
+});
+
+describe("formatTangramOrientations", () => {
+  const notation = "7 0 1 3f 1 5 2";
+  const orientations = parseTangramOrientations(notation);
+
+  test("読んだ向きを、同じ記法に戻すこと", () => {
+    const formatted = formatTangramOrientations(orientations);
 
     expect(formatted).toBe(notation);
   });

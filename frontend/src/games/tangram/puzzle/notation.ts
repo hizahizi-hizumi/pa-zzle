@@ -90,6 +90,14 @@ function splitPieces(notation: string): string[] {
 }
 
 /** `tangramPieces` の順に、`turn` の数を空白でつなぐ。裏返したピースは数に `f` を続ける。 */
+export function formatTangramOrientations(
+  orientations: readonly TangramOrientation[],
+): string {
+  return orientations
+    .map(({ turn, flipped }) => `${turn}${flipped ? "f" : ""}`)
+    .join(pieceSeparator);
+}
+
 export function parseTangramOrientations(
   notation: string,
 ): TangramOrientation[] {

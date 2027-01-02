@@ -1,14 +1,13 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { listTangramSolutions } from "@/games/tangram/problem/generation/solutions";
+import { drawTangramInitialOrientations } from "@/games/tangram/problem/initial-orientations";
 import {
   findTangramPoolProblemFeatures,
   listTangramPoolEntries,
   listTangramPoolProblemIds,
+  type TangramProblemPoolEntry,
   toTangramPooledProblem,
 } from "@/games/tangram/problem/problem-pool";
-import { createInitialTangramState } from "@/games/tangram/puzzle/board";
-import { solvedBoards } from "@/games/tangram/puzzle/board.test-support";
-import { formatTangramOutline } from "@/games/tangram/puzzle/notation";
-import { isTangramSolved } from "@/games/tangram/puzzle/rules";
 
 const difficulties = difficultyLevels.map(({ id }) => id);
 
@@ -16,50 +15,39 @@ describe("問題集", () => {
   const pooledByDifficulty = difficulties.map((difficulty) =>
     listTangramPoolEntries(difficulty).map(toTangramPooledProblem),
   );
-  const solutionsByOutline = new Map(
-    Object.values(solvedBoards).map(({ board, solution }) => [
-      formatTangramOutline(board.outline),
-      solution,
-    ]),
-  );
+  const pooled = pooledByDifficulty.flat();
 
-  test("どのレベルにも問題があること", () => {
-    const counts = pooledByDifficulty.map((pooled) => pooled.length);
+  test("どのレベルにも、同じ数の問題があること", () => {
+    const counts = pooledByDifficulty.map(({ length }) => length);
 
-    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(new Set(counts).size).toBe(1);
+    expect(counts[0]).toBeGreaterThan(0);
   });
 
   test("どの問題も、7枚で埋められること", () => {
-    const unsolved = pooledByDifficulty
-      .flat()
-      .filter(({ problem, identity }) => {
-        const solution = solutionsByOutline.get(identity.seed);
-        return solution === undefined || !isTangramSolved(problem, solution);
-      });
+    const unsolved = pooled.filter(
+      ({ problem }) => listTangramSolutions(problem.outline).length === 0,
+    );
 
     expect(unsolved).toEqual([]);
   });
 
-  test("どの問題も、始めの向きのままでは解答例のとおりに埋められないこと", () => {
-    const turnless = pooledByDifficulty
-      .flat()
-      .filter(({ problem, identity }) => {
-        const solution = solutionsByOutline.get(identity.seed);
-        return createInitialTangramState(problem).every(
-          ({ turn, flipped }, pieceIndex) =>
-            solution?.[pieceIndex]?.turn === turn &&
-            solution[pieceIndex]?.flipped === flipped,
-        );
-      });
+  test("始めの向きが、影から引き直した向きと同じこと", () => {
+    const redrawn = pooled.map(({ problem }) =>
+      drawTangramInitialOrientations(problem.outline),
+    );
 
-    expect(turnless).toEqual([]);
+    expect(redrawn).toEqual(
+      pooled.map(({ identity }) => identity.conditions.initialOrientations),
+    );
   });
 });
 
 describe("findTangramPoolProblemFeatures", () => {
-  const problemId = listTangramPoolProblemIds("4")[0]!;
+  const [problemId] = listTangramPoolProblemIds("4");
+  const [[outline]] = listTangramPoolEntries("4") as [TangramProblemPoolEntry];
   const cases = [
-    ["問題集の問題", problemId, { cornerCount: 4 }],
+    ["問題集の問題", problemId!, { cornerCount: outline.split(" ").length }],
     ["問題集に無い問題 ID", "unknown", null],
   ] as const;
 
