@@ -9,10 +9,40 @@
 """
 import json
 import math
-import random
 import sys
 import time
 from collections import Counter
+
+MASK32 = 0xFFFFFFFF
+
+
+class Random:
+    """frontend/src/games/problem-seed.ts と同じ乱数。choice・shuffle もそこの関数と同じ引き方をする。"""
+
+    def __init__(self, seed):
+        h = 0x811C9DC5
+        for ch in str(seed):
+            h = ((h ^ ord(ch)) * 0x01000193) & MASK32
+        self.state = h
+
+    def random(self):
+        self.state = (self.state + 0x6D2B79F5) & MASK32
+        v = self.state
+        v = ((v ^ (v >> 15)) * (v | 1)) & MASK32
+        v ^= (v + (((v ^ (v >> 7)) * (v | 61)) & MASK32)) & MASK32
+        return ((v ^ (v >> 14)) & MASK32) / 4294967296
+
+    def below(self, n):
+        return int(self.random() * n)
+
+    def choice(self, values):
+        return values[self.below(len(values))]
+
+    def shuffle(self, values):
+        for i in range(len(values) - 1, 0, -1):
+            j = self.below(i + 1)
+            values[i], values[j] = values[j], values[i]
+
 
 R2 = math.sqrt(2)
 EPS = 1e-6
@@ -142,7 +172,7 @@ AT = [(i, j, *s.corner[j]) for i, s in enumerate(SHAPES) for j in range(len(s.of
 
 
 class Piece:
-    __slots__ = ("id", "shape", "kind", "cls", "pts", "fl", "sp", "at", "bits")
+    __slots__ = ("shape", "kind", "cls", "pts", "fl", "sp", "at", "fills")
 
     def __init__(self, shape, origin):
         s = SHAPES[shape]
@@ -153,6 +183,7 @@ class Piece:
         a = s.sp
         self.sp = (a[0] + x, a[1] + x, a[2] + y, a[3] + y, a[4] + x + y, a[5] + x + y, a[6] + x - y, a[7] + x - y)
         self.at = {p: s.corner[i] for i, p in enumerate(self.pts)}
+        self.fills = [(p, [j for j in range(8) if s.corner[i][2] >> j & 1]) for i, p in enumerate(self.pts)]
 
     def cover(self, p, q):
         """点 p（小数 q）のまわりの8つの向きのうち、このピースが覆う所。"""
@@ -240,41 +271,64 @@ def outline_key(out):
     return min(flat(q[i:] + q[:i]) for q in (a, b) for i in range(n))
 
 
+def union_outline(tiles):
+    """ピースを合わせた形の輪郭 [(角, 進む向き, 内側の大きさ)]。穴・くびれがあれば None。"""
+    fl, masks = {}, {}
+    for t in tiles:
+        for p, q in zip(t.pts, t.fl):
+            fl[p] = q
+    for p, q in fl.items():
+        m = 0
+        for t in tiles:
+            m |= t.cover(p, q)
+        masks[p] = m
+    return trace(masks, fl)
+
+
+def corners_to_outline(points):
+    """角の並び（画面では時計回り）から、輪郭 [(角, 進む向き, 内側の大きさ)] を作る。"""
+    fl = [xy(p) for p in points]
+    n = len(points)
+    go = [direction(fl[(i + 1) % n][0] - fl[i][0], fl[(i + 1) % n][1] - fl[i][1]) for i in range(n)]
+    return [(p, go[i], (go[i - 1] + 4 - go[i]) % 8) for i, p in enumerate(points)]
+
+
 class Shadow:
-    def __init__(self, tiles):
-        """tiles: [(形, 点0)]"""
-        self.tiles = [Piece(*t) for t in tiles]
-        self.fl = {}
-        masks = {}
-        for t in self.tiles:
-            for p, q in zip(t.pts, t.fl):
-                self.fl[p] = q
-        self.mask = masks
-        for p, q in self.fl.items():
-            self.shadow_at(p)
-        self.out = trace(masks, self.fl)
+    """影。輪郭だけで決まり、生成に使った並べ方は持たない（out が None なら使えない形）。"""
+
+    def __init__(self, tiles=None, out=None):
+        self.out = union_outline([Piece(*t) for t in tiles]) if tiles else out
         if self.out is None:
             return
+        self.fl = {p: xy(p) for p, _, _ in self.out}
+        self.mask = {p: ring(s, size) for p, s, size in self.out}
         n = len(self.out)
-        self.walls = [spans([self.fl[self.out[i][0]], self.fl[self.out[(i + 1) % n][0]]]) for i in range(n)]
+        self.sides = [(self.fl[self.out[i][0]], self.fl[self.out[(i + 1) % n][0]], self.out[i][1]) for i in range(n)]
+        self.walls = [spans([a, b]) for a, b, _ in self.sides]
         self.pieces = []
         self.index = {}
         self.at_point = {}
-        self.pair = {}
+        self.hits = []  # 置き方ごとの、ほかの置き方と重なるか
+        self.rank = []  # 同じ重さのときの順番: (形, 点0)。見つけた順に依らない
 
     def shadow_at(self, p):
+        """点 p のまわりの8つの向きのうち、影の中の所。"""
         m = self.mask.get(p)
         if m is None:
-            q = self.fl.get(p)
-            if q is None:
-                q = self.fl[p] = xy(p)
-            m = 0
-            for t in self.tiles:
-                m |= t.cover(p, q)
-                if m == 255:
-                    break
-            self.mask[p] = m
+            if p not in self.fl:
+                self.fl[p] = xy(p)
+            m = self.mask[p] = self.around_point(*self.fl[p])
         return m
+
+    def around_point(self, x, y):
+        inside = False
+        for (x1, y1), (x2, y2), s in self.sides:
+            if abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) < EPS:
+                if min(x1, x2) - EPS < x < max(x1, x2) + EPS and min(y1, y2) - EPS < y < max(y1, y2) + EPS:
+                    return ring(s, 4)
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                inside = not inside
+        return 255 if inside else 0
 
     def get(self, shape, origin):
         """影からはみ出さない置き方の番号。はみ出すなら -1。"""
@@ -288,10 +342,11 @@ class Shadow:
             if not any(overlap(sp, w) for w in self.walls):
                 i = len(self.pieces)
                 p = Piece(shape, origin)
-                p.id = i
                 for v, q in zip(p.pts, p.fl):
                     self.fl.setdefault(v, q)
                 self.pieces.append(p)
+                self.hits.append({})
+                self.rank.append((shape, origin))
             self.index[key] = i
         return i
 
@@ -311,10 +366,10 @@ class Shadow:
         return c
 
     def clash(self, i, j):
-        k = (i, j) if i < j else (j, i)
-        r = self.pair.get(k)
+        hit = self.hits[j]
+        r = hit.get(i)
         if r is None:
-            r = self.pair[k] = overlap(self.pieces[i].sp, self.pieces[j].sp)
+            r = hit[i] = overlap(self.pieces[i].sp, self.pieces[j].sp)
         return r
 
 
@@ -390,10 +445,11 @@ class Solver:
             m &= ~q.cover(p, sh.fl[p])
             if m:
                 free[p] = m
-        cands = []
+        hit = sh.hits[i]
         for c in st.cands:
-            if left[sh.pieces[c].kind] and not sh.clash(c, i):
-                cands.append(c)
+            if c not in hit:
+                hit[c] = overlap(sh.pieces[c].sp, q.sp)
+        cands = [c for c in st.cands if not hit[c] and left[sh.pieces[c].kind]]
         new = [p for p in q.pts if p not in st.free]
         if new:
             have = set(cands)
@@ -439,6 +495,8 @@ class Solver:
     def finish(self, st):
         """見る所（出っ張った角の向きごとと、残り1枚のピースごと）と、そこに入る置き方を並べる。"""
         sh = self.sh
+        rank = sh.rank
+        st.cands.sort(key=rank.__getitem__)
         if not any(st.left):
             st.corners, st.gone = [], False
             return st
@@ -472,13 +530,19 @@ class Solver:
                             drop.add(c)
             if drop:
                 st.cands = [c for c in st.cands if c not in drop]
-        spots = {}
+        where = {}
         for p, s, n in corners:
             for i in range(n):
-                bit = 1 << (s + i) % 8
-                o = tuple(c for c in st.cands if (k := sh.pieces[c].at.get(p)) and k[2] & bit)
-                spots[o] = None
-        st.corners = sorted(spots, key=lambda o: (len(o), o))
+                where[p, (s + i) % 8] = []
+        points = {p for p, _, _ in corners}
+        for c in st.cands:
+            for p, secs in sh.pieces[c].fills:
+                if p in points:
+                    for i in secs:
+                        if (p, i) in where:
+                            where[p, i].append(c)
+        spots = dict.fromkeys(tuple(o) for o in where.values())
+        st.corners = self.by_size(spots)
         st.gone = not st.corners or not st.corners[0]
         if self.keen and not st.gone:
             rest = self.drop_reserved(st.cands, st.corners, st)
@@ -486,6 +550,14 @@ class Solver:
                 st.cands = rest
                 return self.finish(st)
         return st
+
+    def corners_of(self, st):
+        """出っ張った角の点。"""
+        return [p for p, m in st.free.items() if any(n < 4 for _, n in runs(m))]
+
+    def by_size(self, spots):
+        rank = self.sh.rank
+        return sorted(spots, key=lambda o: (len(o), [rank[c] for c in o]))
 
     def spots(self, st):
         """読むときに見る所。出っ張った角と、残り1枚の種類のピース。
@@ -502,7 +574,7 @@ class Solver:
                         o = tuple(c for c in st.cands if self.sh.pieces[c].kind == k)
                         if not ok or any(self.completable(self.place(st, c)) for c in o):
                             spots[o] = None
-            st.listed = sorted(spots, key=lambda o: (len(o), o))
+            st.listed = self.by_size(spots)
         return st.listed
 
     def look(self, st):
@@ -642,14 +714,14 @@ class Solver:
                             look += 1
                     else:
                         v = (w, look, len(o))
-                        g = min(good)
+                        g = good[0]
                         if g not in found or v < found[g]:
                             found[g] = v
                 if found:
                     break
             if not found:
                 return trail, sum(st.left)
-            order = sorted(found, key=lambda c: (found[c], c))
+            order = sorted(found, key=lambda c: (found[c], self.sh.rank[c]))
             trail.append((depth, *found[order[0]], sum(st.left)))
             for c in order:
                 if c in st.cands:
@@ -676,6 +748,7 @@ class Solver:
             return n
 
         st, peak, total = self.start, 0, 0
+        rank = self.sh.rank
         while any(st.left):
             free = set(self.drop_reserved(st.cands, self.spots(st), st))
             best = None
@@ -689,39 +762,54 @@ class Solver:
                         w += 1 + size(self.place(st, c))
                         if best and w >= best[0]:
                             break
-                if best is None or (w, len(o), min(good)) < best:
-                    best = (w, len(o), min(good))
+                if best is None or (w, len(o), rank[good[0]]) < best:
+                    best = (w, len(o), rank[good[0]], good[0])
             peak, total = max(peak, best[0]), total + best[0]
-            st = self.place(st, best[2])
+            st = self.place(st, best[3])
         return peak, total
 
     # ---- 試す
-    def expected_wrong(self, cap=4000):
-        """いちばん狭い所から、でたらめな順に置いて戻す人が、正しくない置き方を置く数の期待値。"""
+    def expected_wrong(self, big_first=False, cap=20000):
+        """手当たりしだいに置いて、行き詰まったら戻す人が、埋まらない置き方を置いてしまう数の期待値（乱数を使わない）。
+
+        big_first でなければ、入る置き方がいちばん少ない角を、でたらめな順に試す。
+        big_first なら、残りのうちいちばん大きいピースを、角の合う所へでたらめな順に試す。合う所が無ければ角から試す。
+        行き詰まりに気づくのは、入るもののない角が残ったとき。埋まる置き方が g 個、埋まらない置き方が並ぶとき、
+        埋まらない1つが埋まるものより先に来るのは 1 / (g + 1)。
+        """
         memo = {}
-        count = 0
+        sh = self.sh
+
+        def tries(st):
+            if big_first:
+                k = max((k for k in range(5) if st.left[k]), key=lambda k: (AREA2[k], -k))
+                o = [c for c in st.cands if sh.pieces[c].kind == k]
+                if o:
+                    return o
+            return st.corners[0]
 
         def size(st):
-            nonlocal count
-            if st.placed in memo:
-                return memo[st.placed]
-            count += 1
-            if count > cap:
-                raise OverflowError
-            n = 0 if st.gone else sum(1 + size(self.place(st, c)) for c in st.corners[0])
-            memo[st.placed] = n
+            n = memo.get(st.placed)
+            if n is None:
+                if len(memo) >= cap:
+                    raise OverflowError
+                n = 0 if st.gone else sum(1 + size(self.place(st, c)) for c in tries(st))
+                memo[st.placed] = n
             return n
 
         st, total = self.start, 0
         while any(st.left):
-            o = st.corners[0]
+            o = tries(st)
             good = [c for c in o if self.completable(self.place(st, c))]
+            if not good:  # 大きいピースが、今ある角では正しい所に置けない
+                total += sum(1 + size(self.place(st, c)) for c in o)
+                o = st.corners[0]
+                good = [c for c in o if self.completable(self.place(st, c))]
             for c in o:
                 if c not in good:
                     total += (1 + size(self.place(st, c))) / (len(good) + 1)
-            st = self.place(st, min(good))
+            st = self.place(st, good[0])
         return total
-
 
     def flush(self, st, c):
         """置き方 c のまわりのうち、残りの所の境目（影の輪郭と置いたピース）にぴったり沿う割合。"""
@@ -815,7 +903,7 @@ def vary(rng, g, picks=2, tries=200):
     """影の埋め方から1〜3枚を外し、別の所へ付け直した影。条件に当たる影の近くを探すために使う。"""
     tiles = [Piece(*t) for t in g]
     rng.shuffle(tiles)
-    n = rng.randint(1, 3)
+    n = 1 + rng.below(3)
     off, tiles = tiles[:n], tiles[n:]
     for t in off:
         q = attach(rng, tiles, t.kind, True, picks, tries)
@@ -847,13 +935,196 @@ def along(a0, a1, b0, b1, s):
     return max(0, min(f(a1), f(b1)) - max(f(a0), f(b0))) / R2
 
 
-def size_of(sh):
-    """影の横・縦（u 単位）。45度ずつの向きのうち、8.6×7.6 にいちばん収まりやすいもの。"""
-    sp = spans([sh.fl[o[0]] for o in sh.out])
-    a = ((sp[1] - sp[0]) / R2, (sp[3] - sp[2]) / R2)
-    b = ((sp[5] - sp[4]) / 2, (sp[7] - sp[6]) / 2)
-    return min((tuple(sorted(q, reverse=True)) for q in (a, b)), key=lambda q: max(q[0] / 8.6, q[1] / 7.6))
+def turned(out, r, flip):
+    """輪郭を45度×r 回し、flip なら裏返した輪郭。読みの結果が影の向きに依らないかを確かめるために使う。"""
+    pts = []
+    for p, _, _ in out:
+        ax, bx, ay, by = unpack(p - out[0][0])  # 角どうしの差は、√2 で割っても整数の組のまま
+        q = ((-ax, -bx) if flip else (ax, bx)), (ay, by)
+        for _ in range(r):
+            q = turn45(q)
+        pts.append(pack(q))
+    return corners_to_outline(pts[::-1] if flip else pts)
 
 
-if __name__ == "__main__":
-    pass
+def normalized(out):
+    """製品の書き方にそろえた輪郭。いちばん上といちばん左を0とし、いちばん上の角のうち左のものから時計回り（y は下向き）。"""
+    pts = [p for p, _, _ in out]
+    parts = [unpack(p) for p in pts]
+    left = min(((ax, bx) for ax, bx, _, _ in parts), key=lambda v: v[0] + v[1] * R2)
+    top = min(((ay, by) for _, _, ay, by in parts), key=lambda v: v[0] + v[1] * R2)
+    pts = [p - pack((left, top)) for p in pts]
+    first = min(range(len(pts)), key=lambda i: (round(xy(pts[i])[1], 6), xy(pts[i])[0]))
+    return corners_to_outline(pts[first:] + pts[:first])
+
+
+def upright(out):
+    """画面に置く向き。45度ずつの4つの向きのうち、横 8.6u × 縦 7.6u に最も余裕があるもの（同じなら回す数の少ないほう）。"""
+    def room(r):
+        sp = spans([xy(p) for p, _, _ in turned(out, r, 0)])
+        return round(max((sp[1] - sp[0]) / R2 / 8.6, (sp[3] - sp[2]) / R2 / 7.6), 6)
+    return normalized(turned(out, min(range(4), key=lambda r: (room(r), r)), 0))
+
+
+def size_of(out):
+    """影の横・縦（u 単位）。"""
+    sp = spans([xy(p) for p, _, _ in out])
+    return (sp[1] - sp[0]) / R2, (sp[3] - sp[2]) / R2
+
+
+def format_length(a, b):
+    return f"{a}" if b == 0 else f"{b}r" if a == 0 else f"{a}{b:+d}r"
+
+
+def format_point(p):
+    ax, bx, ay, by = unpack(p)
+    return f"{format_length(ax, bx)},{format_length(ay, by)}"
+
+
+def format_outline(out):
+    """frontend/src/games/tangram/puzzle/notation.ts の formatTangramOutline と同じ文字列。"""
+    return " ".join(format_point(p) for p, _, _ in out)
+
+
+def parse_outline(text):
+    def value(t):
+        if not t.endswith("r"):
+            return int(t), 0
+        t = t[:-1]
+        cut = max(t.rfind("+"), t.rfind("-"))
+        return (int(t[:cut]), int(t[cut:])) if cut > 0 else (0, int(t))
+    return corners_to_outline([pack(tuple(value(v) for v in p.split(","))) for p in text.split(" ")])
+
+
+def format_answer(sh, solution):
+    """埋め方を parseTangramState と同じ書き方にする。ピースは 大・大・中・平行四辺形・正方形・小・小 の順。"""
+    left = sorted(solution, key=sh.rank.__getitem__)
+    out = []
+    for k in (0, 0, 1, 4, 3, 2, 2):
+        c = next(c for c in left if sh.pieces[c].kind == k)
+        left.remove(c)
+        s = SHAPES[sh.pieces[c].shape]
+        out.append(f"{s.r}{'f' if s.flip else ''}@{format_point(sh.pieces[c].pts[0])}")
+    return " ".join(out)
+
+
+# ---------------------------------------------------------------- 影の特徴
+def summary(solver):
+    """(止まったときの残り, 最も深い段, 1か所の重さの最大, 重さの合計, 最初の所の段)。"""
+    trail, stuck = solver.read()
+    return (stuck, max((t[0] for t in trail), default=-1), max((t[1] for t in trail), default=0),
+            sum(t[1] for t in trail), trail[0][0] if trail else -1)
+
+
+PEAK, TOTAL = 40, 84  # 詰め込みパズルの L5 の重さの上限。これを超えたら「解けない」とみなす
+
+
+def solved(a):
+    return a[0] == 0 and a[2] <= PEAK and a[3] <= TOTAL
+
+
+# レベルごとの範囲（両端を含む）。
+# trial: 手当たりしだいに置く人が置いてしまう誤りの数（角から・大きいピースからの少ないほう）。7 でピース1組ぶん
+# chase: 角だけを見て先を追う読み方（P）の最も深い段。None は、P でも見落とさない人（P+）でも解けないこと
+# chase_weight: その重さの合計。length: 辺の長さも見る読み方（T）の最も深い段。length_weight: その重さの合計
+# edge: 輪郭のいちばん短い辺の下限（u 単位）。0.17u・0.24u の段差は置き方の狂いに見える。L1 は 0.41u の細かい段差も除く
+# alone: 始めの影の角に合わせられないピースの数の上限。mixed: どの埋め方でも向きの組が2つ混ざること
+LEVELS = {
+    1: dict(trial=(1, 7), chase=(1, 1), chase_weight=(1, 6), length=(0, 1), length_weight=(0, 6), alone=0, near=0, edge=0.55),
+    2: dict(trial=(5, 14), chase=(1, 2), chase_weight=(4, 14), length=(1, 2), length_weight=(2, 14), alone=1, near=1, edge=0.4),
+    3: dict(trial=(10, 21), chase=(2, 3), chase_weight=(10, 24), length=(1, 3), length_weight=(4, 24), alone=1, near=1, edge=0.4),
+    4: dict(trial=(15, 30), chase=(4, 4), chase_weight=(10, 84), length=(2, 3), length_weight=(6, 24), alone=1, near=1, edge=0.4),
+    5: dict(trial=(21, 70), chase=None, chase_weight=None, length=(2, 3), length_weight=(12, 40), alone=1, near=1, edge=0.4, mixed=True),
+}
+VIEWS = ((0, 0), (2, 0), (0, 1), (2, 1))  # 影の向きを変えた4つの見方。(45度の回数, 裏返し)
+
+
+def within(v, band):
+    return band[0] <= v <= band[1]
+
+
+def start_facts(solver):
+    """(埋め方の数, 2組が混ざる埋め方だけか, 始めの角に合わせられないピースの最大, 近くに紛らわしい所があるピースの割合)。"""
+    sh, st = solver.sh, solver.start
+    sols = solver.solutions(10 ** 5)
+    have = set(st.cands)
+    mixed = all(len({sh.pieces[c].cls for c in s}) == 2 for s in sols)
+    alone = max(sum(c not in have for c in s) for s in sols)
+    right = {c for s in sols for c in s}
+    near = sum(any(x != c and sh.pieces[x].shape == sh.pieces[c].shape
+                   and math.dist(sh.pieces[x].fl[0], sh.pieces[c].fl[0]) < .42 * R2 for x in st.cands) for c in right)
+    return len(sols), mixed, alone, round(near / len(right), 4)
+
+
+def shortest(sh):
+    """輪郭のいちばん短い辺（u 単位）。"""
+    return round(min(math.dist(sh.fl[a[0]], sh.fl[b[0]]) for a, b in zip(sh.out, sh.out[1:] + sh.out[:1])) / R2, 4)
+
+
+def features(out, levels=None):
+    """1つの見方での特徴。計算を打ち切ったら None。
+
+    levels を渡すと、軽い順に範囲を比べ、どのレベルにも当たらないと分かった所で、残りを求めずに返す（残りは None）。
+    """
+    sh = Shadow(out=out)
+    S = Solver(sh)
+    try:
+        sols, mixed, alone, near = start_facts(S)
+        chase = summary(S)
+        f = dict(corners=len(sh.out), edge=shortest(sh), solutions=sols, mixed=mixed, alone=alone, near=near,
+                 chase=chase, keen=None, length=None, trial=None)
+        if not solved(chase):
+            f["keen"] = summary(Solver(sh, keen=True, follow=5))
+        if levels and not any(chased_as(f, b) for b in levels.values()):
+            return f
+        f["length"] = summary(Solver(sh, length_rule=True))
+        if not levels or any(reads_as(f, b) for b in levels.values()):
+            f["trial"] = [round(S.expected_wrong(), 4), round(S.expected_wrong(True), 4)]
+    except OverflowError:
+        return None
+    return f
+
+
+def chased_as(f, b):
+    """角だけを見て先を追う読み方と、始めの影で分かることが、レベルの範囲 b に当たるか。"""
+    if f["edge"] < b["edge"] or f["alone"] > b["alone"] or f["near"] > b["near"] or (b.get("mixed") and not f["mixed"]):
+        return False
+    if b["chase"] is None:
+        return not solved(f["chase"]) and not solved(f["keen"])
+    return solved(f["chase"]) and within(f["chase"][1], b["chase"]) and within(f["chase"][3], b["chase_weight"])
+
+
+def reads_as(f, b):
+    """手当たりのほかの条件が、全部レベルの範囲 b に当たるか。"""
+    return (chased_as(f, b) and solved(f["length"]) and within(f["length"][1], b["length"])
+            and within(f["length"][3], b["length_weight"]))
+
+
+def classify(f, levels=LEVELS):
+    """特徴から (状態, レベル)。範囲は重ねてあるので、当たるうち最も上のレベルにする。
+
+    unsupported は、計算を打ち切ったか、辺の長さを見ても読みだけでは解けない影。
+    """
+    if f is None or (f["length"] and not solved(f["length"])):
+        return "unsupported", None
+    for level in sorted(levels, reverse=True):
+        if reads_as(f, levels[level]) and within(min(f["trial"]), levels[level]["trial"]):
+            return "classified", level
+    return "out-of-range", None
+
+
+def assess(out, levels=LEVELS, views=VIEWS):
+    """4つの見方で同じレベルになる影だけをそのレベルとする。(状態, レベル, 見方ごとの特徴)。"""
+    seen = []
+    first = None
+    for r, flip in views:
+        f = features(out if (r, flip) == (0, 0) else turned(out, r, flip), levels)
+        seen.append(f)
+        a = classify(f, levels)
+        if first is None:
+            first = a
+            if a[0] != "classified":
+                return a[0], None, seen
+        elif a != first:
+            return "view-dependent", None, seen
+    return "classified", first[1], seen

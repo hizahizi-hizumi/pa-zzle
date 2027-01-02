@@ -35,7 +35,7 @@ def within(a):
 
 
 def shadows(seed, seconds, mix, picks, low, high):
-    rng = random.Random(seed)
+    rng = Random(seed)
     end = time.time() + seconds
     while time.time() < end:
         g = generate(rng, mix, picks)
@@ -44,7 +44,7 @@ def shadows(seed, seconds, mix, picks, low, high):
         sh = Shadow(g)
         if not sh.out or not low <= len(sh.out) <= high:
             continue
-        w, h = size_of(sh)
+        w, h = size_of(upright(sh.out))
         if w <= 8.6 and h <= 7.6:
             yield rng, g, sh
 
@@ -56,7 +56,7 @@ def usable(g, low, high):
     sh = Shadow(g)
     if not sh.out or not low <= len(sh.out) <= high:
         return None
-    w, h = size_of(sh)
+    w, h = size_of(upright(sh.out))
     return sh if w <= 8.6 and h <= 7.6 else None
 
 
@@ -156,7 +156,7 @@ STRICT = {
 
 def cmd_near(seed, seconds, name, reader, *files):
     """境目 name（STRICT）に reader（T か T.）で当たる影から1〜3枚を付け直して、同じ境目に当たる影を探す。"""
-    rng = random.Random(int(seed))
+    rng = Random(int(seed))
     rows = [json.loads(x) for f in files for x in open(f)]
     base = [r for r in rows if r.get("classes") == 2 and "O" in r and STRICT[name](r, reader)]
     if not base:  # 当たる影がまだ無ければ、条件を1つ緩めた影の近くを探す
@@ -226,10 +226,10 @@ def cmd_swap(seed, seconds):
 
 
 def cmd_check(count="60"):
-    rng = random.Random(3)
+    rng = Random(3)
     while True:
         g = generate(rng, False, 40)
-        if g and (sh := Shadow(g)).out and len(sh.out) == 4 and size_of(sh)[0] < 2.9:
+        if g and (sh := Shadow(g)).out and len(sh.out) == 4 and size_of(upright(sh.out))[0] < 2.9:
             break
     print("正方形の埋め方", len(Solver(sh).solutions()), "辺の長さを読んでも", len(Solver(sh, length_rule=True).solutions()))
     bad = n = 0
