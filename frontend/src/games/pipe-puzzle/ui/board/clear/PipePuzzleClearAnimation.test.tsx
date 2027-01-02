@@ -131,7 +131,7 @@ describe("PipePuzzleClearAnimation", () => {
         vi.advanceTimersByTime(CLEAR_REDUCED_MOTION_HOLD_MS - 1);
       });
       const lineCount = document.querySelectorAll(
-        "[data-water-flow] path",
+        "[data-water-flow] path[stroke-dasharray]",
       ).length;
       const completedEarly = onComplete.mock.calls.length;
       act(() => {

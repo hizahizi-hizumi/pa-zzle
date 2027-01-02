@@ -1,13 +1,20 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import { playFigureProportions } from "@/components/play-figure-proportions";
-import type { PipePuzzleBoard } from "@/games/pipe-puzzle/puzzle/board";
+import {
+  getPipePuzzleSourceCell,
+  type PipePuzzleBoard,
+} from "@/games/pipe-puzzle/puzzle/board";
 import { listPipePuzzleWaterRoutes } from "@/games/pipe-puzzle/puzzle/rules";
-import { createWaterFlowLines } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
+import {
+  createWaterFlowLines,
+  getCellCenter,
+} from "@/games/pipe-puzzle/ui/board/pipe-geometry";
 import {
   PIPE_TURN_MS,
   WATER_FLOW_MS,
 } from "@/games/pipe-puzzle/ui/board/pipe-timing";
+import { SourceMark } from "@/games/pipe-puzzle/ui/board/SourceMark";
 import { playAnimations } from "@/lib/motion";
 
 type PipePuzzleClearAnimationProps = {
@@ -38,6 +45,7 @@ export function PipePuzzleClearAnimation({
   const waterRef = useRef<SVGSVGElement>(null);
   const flowsRef = useRef<readonly Animation[]>([]);
   const flowStartedAtRef = useRef(0);
+  const source = getCellCenter(board, getPipePuzzleSourceCell(board));
   const lines = solved
     ? createWaterFlowLines(board, listPipePuzzleWaterRoutes(board, turns))
     : [];
@@ -51,7 +59,8 @@ export function PipePuzzleClearAnimation({
     return playAnimations({
       animate() {
         const lineElements = Array.from(
-          waterRef.current?.querySelectorAll("path") ?? [],
+          waterRef.current?.querySelectorAll("[data-distance-from-source]") ??
+            [],
         );
         const lengths = lineElements.map((line) =>
           Number(line.getAttribute("stroke-dasharray")),
@@ -119,6 +128,10 @@ export function PipePuzzleClearAnimation({
               className="stroke-play-touch"
             />
           ))}
+          {/* 線がしずくの先や底につながって見えないよう、水の出る所の丸の縁から線が出るように重ねる。 */}
+          <g transform={`translate(${source.x} ${source.y})`}>
+            <SourceMark />
+          </g>
         </svg>
       )}
     </div>

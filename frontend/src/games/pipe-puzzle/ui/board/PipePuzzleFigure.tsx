@@ -9,13 +9,13 @@ import {
 } from "@/games/pipe-puzzle/puzzle/board";
 import { animateBlockedPipe } from "@/games/pipe-puzzle/ui/board/blocked-pipe-animation";
 import { LockMark } from "@/games/pipe-puzzle/ui/board/LockMark";
-import { SourceMark } from "@/games/pipe-puzzle/ui/board/PipePuzzleFigure/SourceMark";
 import { TurningPipe } from "@/games/pipe-puzzle/ui/board/PipePuzzleFigure/TurningPipe";
 import {
   createGridPath,
   getCellCenter,
 } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
 import { PIPE_TURN_MS } from "@/games/pipe-puzzle/ui/board/pipe-timing";
+import { SourceMark } from "@/games/pipe-puzzle/ui/board/SourceMark";
 
 type PipePuzzleFigureProps = {
   board: PipePuzzleBoard;
