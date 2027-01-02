@@ -27,6 +27,8 @@ type PegSolitaireHoleProps = {
   position: PegSolitairePosition;
   filled: boolean;
   selected: boolean;
+  /** 動きを減らす設定で、揺らす代わりに色を変えるか。 */
+  flashing: boolean;
   /** 引いている間の、穴の真ん中からのずれ。 */
   carriedOffsetPx: BoardPoint | null;
   /** どのペグも跳べなくなった盤か。 */
@@ -55,6 +57,7 @@ function PegSolitaireHoleButton({
   position: { row, column },
   filled,
   selected,
+  flashing,
   carriedOffsetPx,
   stuck,
   raised,
@@ -121,7 +124,7 @@ function PegSolitaireHoleButton({
           className={cn(
             "absolute rounded-full",
             // 跳べるペグが無いことを、動かせない壁と同じ塗りで見せる。残った白い物は、次に押す「待った」だけになる。
-            stuck ? "bg-play-wall" : playPartStyles.touch,
+            stuck || flashing ? "bg-play-wall" : playPartStyles.touch,
             held && `outline-solid ${playLiftedOutlineClassNames.onLightFace}`,
           )}
           style={{

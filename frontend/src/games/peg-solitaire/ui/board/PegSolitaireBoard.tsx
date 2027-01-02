@@ -31,6 +31,7 @@ import {
   type CarriedPeg,
   useBoardPointer,
 } from "@/games/peg-solitaire/ui/board/use-board-pointer";
+import { useRejectionFlash } from "@/games/peg-solitaire/ui/board/use-rejection-flash";
 import { cn } from "@/lib/utils";
 
 type PegSolitaireBoardProps = {
@@ -70,6 +71,8 @@ export function PegSolitaireBoard({
   );
 
   const stuck = useMemo(() => isPegSolitaireStuck(board, pegs), [board, pegs]);
+
+  const flashingHoleIndex = useRejectionFlash(operation);
 
   function operate(action: PegSolitaireAction) {
     // 受けられなかった引く操作で離した所を、次に押して跳ばした動きに使わない。
@@ -239,6 +242,7 @@ export function PegSolitaireBoard({
             filled={pegs[holeIndex] === true}
             stuck={stuck}
             selected={holeIndex === selectedHoleIndex}
+            flashing={holeIndex === flashingHoleIndex}
             carriedOffsetPx={
               carried?.holeIndex === holeIndex ? carried.offsetPx : null
             }

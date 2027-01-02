@@ -65,10 +65,7 @@ function playOperationSound(operation: PegSolitaireOperation) {
       playJumpSounds(operation.dragged);
       return;
     case "rejected":
-      // 動きを減らす設定では、選んだペグが揺れず、画面が何も変わらない。
-      if (!prefersReducedMotion()) {
-        playSound(refusedSound, { variation: REPEATED_SOUND_VARIATION });
-      }
+      playSound(refusedSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "returned":
       if (operation.refused) {

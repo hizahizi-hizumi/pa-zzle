@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -439,6 +440,23 @@ describe("PegSolitaireBoard", () => {
         rerender(renderOperation(operation));
 
         expect(animate).not.toHaveBeenCalled();
+      });
+
+      test("跳べない穴を押すと、選んだペグの色を短い間だけ変えること", () => {
+        vi.useFakeTimers();
+        function isPegFlashing() {
+          return getHole("1行1列 ペグ")
+            .querySelector("[data-peg]")!
+            .classList.contains("bg-play-wall");
+        }
+        rerender(renderOperation(rejected));
+        const flashedAtFirst = isPegFlashing();
+        act(() => vi.advanceTimersByTime(1000));
+        const flashingLater = isPegFlashing();
+        vi.useRealTimers();
+
+        expect(flashedAtFirst).toBe(true);
+        expect(flashingLater).toBe(false);
       });
     });
   });

@@ -119,7 +119,7 @@ describe("usePegSolitaireSoundEffects", () => {
       renderSoundEffects(true);
     });
 
-    test("跳べない穴を押しても、画面が変わらないので鳴らさないこと", () => {
+    test("跳べない穴を押すと、断る音を鳴らすこと", () => {
       rerender({
         operation: { id: 1, type: "rejected", from: 0, to: 3 },
         progress: "playing",
@@ -127,7 +127,7 @@ describe("usePegSolitaireSoundEffects", () => {
 
       const sounds = listPlayedSounds();
 
-      expect(sounds).toEqual([]);
+      expect(sounds).toEqual(["refused"]);
     });
 
     test("最後の1手では、跳ぶ音の後に仕上げの和音だけを鳴らすこと", () => {
