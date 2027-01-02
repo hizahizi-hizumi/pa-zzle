@@ -30,6 +30,8 @@ import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyrami
 import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDigitPad";
 import { NumberPyramidHowToPlayDialog } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
+import { useNumberPyramidSoundEffects } from "@/games/number-pyramid/ui/use-number-pyramid-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -37,6 +39,7 @@ import {
   getTutorialMessage,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -51,6 +54,13 @@ type NumberPyramidTutorialProps = {
   initialProgress?: NumberPyramidTutorialProgress;
   onClose: () => void;
 };
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalSession = numberPyramidTutorial.goal();
 
@@ -88,6 +98,11 @@ export function NumberPyramidTutorial({
 
   const playing = progress.phase === "playing";
   const session = progress.boardState;
+  useNumberPyramidSoundEffects(
+    operation,
+    soundProgressByPhase[progress.phase],
+    session.problem.clues.baseSize,
+  );
   const guidedStep = playing
     ? getCurrentTutorialStep(numberPyramidTutorial, progress)
     : null;

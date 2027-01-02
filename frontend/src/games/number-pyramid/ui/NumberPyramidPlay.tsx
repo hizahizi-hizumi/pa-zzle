@@ -22,6 +22,7 @@ import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDi
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { NumberPyramidResultScreen } from "@/games/number-pyramid/ui/result/NumberPyramidResultScreen";
 import { useNumberPyramidKeyboard } from "@/games/number-pyramid/ui/use-number-pyramid-keyboard";
+import { useNumberPyramidSoundEffects } from "@/games/number-pyramid/ui/use-number-pyramid-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -130,6 +131,8 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
     onSelectCell,
     onCommand: handleKeyCommand,
   });
+
+  useNumberPyramidSoundEffects(operation, progress, board.baseSize);
 
   return (
     <GamePlayFrame
