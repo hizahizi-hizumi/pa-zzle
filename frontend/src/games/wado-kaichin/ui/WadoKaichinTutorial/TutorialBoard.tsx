@@ -16,12 +16,20 @@ import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
 import { useReadingKeyboard } from "@/games/wado-kaichin/ui/reading/use-reading-keyboard";
 import { useCompletedCoinMotion } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/use-completed-coin-motion";
+import { cn } from "@/lib/utils";
 
 /**
  * 始めに見せる硬貨の大きさ。「はじめる」を押すと一言の欄が縮むので、広がった高さに合わせて大きくならないよう、
  * 欄が出ている間の残りの高さ（画面から上部と欄を除いた分）までにする。
  */
 const goalCoinClassName = "size-[min(100cqw,100cqh,calc(100svh-23.5rem))]";
+
+/**
+ * 解く間の高さ。手を離すと一言の下に「ヒント」のボタンが増えて欄が伸びるので、硬貨とキーが動かないよう、
+ * 始めからその分を空けておく（画面から上部と、いちばん高い欄を除いた分までにする）。
+ */
+const solvingAreaClassName =
+  "h-[min(100%,calc(100svh-21rem-env(safe-area-inset-top)-env(safe-area-inset-bottom)))] w-full";
 
 type TutorialBoardProps = {
   intro: TutorialStageBoardIntro;
@@ -152,7 +160,12 @@ export function TutorialBoard({
       return renderCoin(state, false);
     }
     return wide ? (
-      <div className="flex size-full items-center justify-center gap-10">
+      <div
+        className={cn(
+          solvingAreaClassName,
+          "flex items-center justify-center gap-10",
+        )}
+      >
         <div className="h-full max-w-120 flex-1">
           {renderCoin(state, clearing)}
         </div>
@@ -160,7 +173,7 @@ export function TutorialBoard({
       </div>
     ) : (
       // 一言の欄で高さが減っても硬貨を大きく見せるため、読みの欄を硬貨の右に置く。
-      <div className="mx-auto h-full w-full max-w-md">
+      <div className={cn(solvingAreaClassName, "mx-auto max-w-md")}>
         {renderPanel(
           state,
           <div className="aspect-square h-full max-w-[60%]">
