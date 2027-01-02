@@ -12,6 +12,7 @@
 
 2 は範囲の式を使わず、当てはまる数を全部入れて確かめる。平均は、組の中で答えが何番目にあるかを全部の場合で足して出す。
 成り立たない問題の理由と、突き合わせる問題は matchstick_difficulty.expected.json から読み、境目の近くの問題を足す。
+ただし、アプリが認めない読み方（WIDE）で別の答えが出るかは、ここで棒を1組ずつ動かして調べ、出る問題を外す。
 """
 import argparse, itertools, json, os, re
 from functools import lru_cache
@@ -24,6 +25,10 @@ DIGITS = {
 }
 # 記号の棒は 中の横, 縦, 平行な横 の順
 SIGNS = {'-': ['100'], '+': ['110'], '=': ['101']}
+# 数字の場所の、アプリは認めないが人がそう読みそうな形。字が消える、11・−・＝、半分の大きさの 0・1・7
+WIDE = {'0000000': '', '0110110': '11', '1000000': '-', '0001000': '-', '0000001': '-', '1001000': '=',
+        '0001001': '=', '1000001': '=', '1111000': '0', '0001111': '0', '0100000': '1', '0010000': '1',
+        '0000100': '1', '0000010': '1', '1010000': '7', '0001010': '7'}
 READ = {size: {s: c for c, shapes in cells.items() for s in shapes} for size, cells in ((7, DIGITS), (3, SIGNS))}
 REASONS = {'fewer': 'solvable-with-fewer-moves', 'none': 'no-answer', 'many': 'several-answers',
            'zero-head': 'zero-led-answer', 'loose-only': 'variant-shape-answer', 'wide': 'other-reading'}
@@ -39,8 +44,8 @@ LEVELS = {
 # 計算で出す字の端を変えるとレベルが変わる問題
 NEAR_BOUNDARIES = """
     48-9=30/1 62+6=87/1 12-7=3/1 91-2=96/1 78-3=13/1 54-9=86/1 59-94=9/1 73+9=65/1 39-77=7/2 24+8=56/2
-    42+39=3/2 44+5=29/2 64-5=42/2 62-46=3/2 24+9=49/2 90-4=23/2 3-53=85/2 9-65=99/2 4-33=31/2 39-77=4/2
-    34+38=7/2 63-40=1/2 29+28=4/2 7-54=59/2 4-38=86/2 12-77=6/2 11-75=5/2 40+3=60/2 89-0=14/2 9-65=82/2
+    42+39=3/2 44+5=29/2 64-5=42/2 62-46=3/2 24+9=49/2 28-5=99/2 3-53=85/2 9-65=99/2 4-33=31/2 39-77=4/2
+    34+38=7/2 63-40=1/2 2-88=61/2 7-54=59/2 4-38=86/2 3-65=83/2 11-75=5/2 40+3=60/2 89-0=14/2 9-65=82/2
     85-3=26/2 91+89=4/2 79-5=26/2 20+3=36/2 28+9=80/2 60-8=93/2 59-6=38/2 65-98=5/2 82-0=97/2 52-0=67/2
 """.split()
 
@@ -71,6 +76,47 @@ def readable(start, k, plain=False):
                     grown.setdefault((r + dr, a + da), set()).update(t + x for t in texts for x in chars)
         table = grown
     return sorted(t for t in table.get((k, k), ()) if t.count('=') == 1)
+
+
+@lru_cache(None)
+def change_widely(cell, taken, put):
+    """棒を taken 本取って put 本足したとき、人が読みそうな字"""
+    full, empty = ([i for i, x in enumerate(cell) if x == v] for v in '10')
+    seen = set()
+    for off in itertools.combinations(full, taken):
+        for on in itertools.combinations(empty, put):
+            s = ''.join('0' if i in off else '1' if i in on else x for i, x in enumerate(cell))
+            wide = WIDE if len(cell) == 7 else {'000': ''}
+            seen |= {text for text in (READ[len(cell)].get(s), wide.get(s)) if text is not None}
+    return seen
+
+
+def splits(total, size):
+    """total 本を size 個の字に分ける分け方"""
+    if size == 0:
+        return [()] if total == 0 else []
+    return [(n, *rest) for n in range(total + 1) for rest in splits(total - n, size - 1)]
+
+
+def looks_correct(text):
+    """0で始まる数と符号で始まる辺も計算し、「＝」が2つ以上なら全部が等しいか"""
+    sides = text.split('=')
+    if len(sides) < 2 or not all(re.fullmatch(r'[+-]?\d+([+-]\d+)*', side) for side in sides):
+        return False
+    return len({sum(int(t) for t in re.findall(r'[+-]?\d+', side)) for side in sides}) == 1
+
+
+def wide_answers(start, k):
+    """k 本まで動かして、人が正しい式と読みそうな並び"""
+    cells = [(DIGITS.get(c) or SIGNS[c])[0] for c in start]
+    found = set()
+    for n in range(1, k + 1):
+        for taken in splits(n, len(cells)):
+            for put in splits(n, len(cells)):
+                texts = [change_widely(*change) for change in zip(cells, taken, put)]
+                if all(texts):
+                    found |= {t for t in map(''.join, itertools.product(*texts)) if looks_correct(t)}
+    return found
 
 
 def numbers(eq):
@@ -190,14 +236,16 @@ def cmd_reference(out):
     with open(f'{here}/matchstick_difficulty.expected.json') as f:
         expected = json.load(f)
     invalid, rows = [], []
+    targets = [(case['start'], case['sticks']) for case in expected['cases'] if case['state'] == 'ok']
+    targets += [(start, int(k)) for start, k in (target.split('/') for target in NEAR_BOUNDARIES)]
     for case in expected['cases']:
-        if case['state'] == 'ok':
-            rows.append(reference_row(case['start'], case['sticks']))
-        else:
+        if case['state'] != 'ok':
             invalid.append([case['start'], case['sticks'], REASONS[case['state']]])
-    for target in NEAR_BOUNDARIES:
-        start, k = target.split('/')
-        rows.append(reference_row(start, int(k)))
+    for start, k in targets:
+        if len(wide_answers(start, k)) > 1:
+            invalid.append([start, k, REASONS['wide']])
+        else:
+            rows.append(reference_row(start, k))
     with open(out, 'w') as f:
         json.dump(dict(invalid=invalid, analyzed=rows), f, ensure_ascii=False)
     print(f'成り立たない {len(invalid)}問、成り立つ {len(rows)}問、端で変わる {sum(not r[-1] for r in rows)}問')

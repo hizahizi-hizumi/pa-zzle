@@ -8,7 +8,7 @@ export type MatchstickGuideExample = {
 
 /** チュートリアルと遊び方で見せる式。どれも、答えが1つだけの短い式。 */
 export const matchstickGuideExamples = {
-  tutorial: { startEquation: "7+1=2", answerEquation: "7-1=6", moveLimit: 2 },
+  tutorial: { startEquation: "5+5=2", answerEquation: "5-5=0", moveLimit: 2 },
   goal: { startEquation: "9-1=5", answerEquation: "6-1=5", moveLimit: 1 },
   change: { startEquation: "5+3=7", answerEquation: "5+2=7", moveLimit: 1 },
   limit: { startEquation: "2-2=5", answerEquation: "2+2=4", moveLimit: 2 },
@@ -45,6 +45,7 @@ export const matchstickReservedExamples: readonly MatchstickGuideExample[] = [
   { startEquation: "2+1=1", answerEquation: "2=1+1", moveLimit: 2 },
   { startEquation: "2-4=3", answerEquation: "2=4-2", moveLimit: 2 },
   { startEquation: "4-3=7", answerEquation: "4=3+1", moveLimit: 2 },
+  { startEquation: "7+1=2", answerEquation: "7-1=6", moveLimit: 2 },
   // 答えを見た人がいる式。
   { startEquation: "9-2=8", answerEquation: "8-2=6", moveLimit: 1 },
   { startEquation: "4-6=2", answerEquation: "4=6-2", moveLimit: 1 },

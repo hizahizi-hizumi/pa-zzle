@@ -112,6 +112,6 @@ describe("findMatchstickTutorialHint", () => {
     });
 
     expect(solved.phase).toBe("solved");
-    expect(readMatchstickEquation(solved.boardState.board)).toBe("7-1=6");
+    expect(readMatchstickEquation(solved.boardState.board)).toBe("5-5=0");
   });
 });

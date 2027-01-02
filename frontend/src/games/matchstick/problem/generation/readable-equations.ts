@@ -33,6 +33,22 @@ const lenientDigitCells: readonly (readonly [
       ["top", "bottom"],
     ],
   ],
+  // 上半分か下半分だけで、同じ形に書いた小さい数字。
+  [
+    "0",
+    [
+      ["top", "upper-left", "upper-right", "middle"],
+      ["middle", "lower-left", "lower-right", "bottom"],
+    ],
+  ],
+  ["1", [["upper-left"], ["upper-right"], ["lower-left"], ["lower-right"]]],
+  [
+    "7",
+    [
+      ["top", "upper-right"],
+      ["middle", "lower-right"],
+    ],
+  ],
 ];
 
 const lenientTextBySticks = new Map(
