@@ -38,6 +38,14 @@ describe("getPegSolitaireScoreCriteria", () => {
     );
   });
 
+  test("考える並びが多い問題では、80種類を超えた分を分けて言うこと", () => {
+    const [, speed] = getDescriptions({ pegCount: 10, readPositionCount: 201 });
+
+    expect(speed).toContain(
+      "考える並び80種類 × 3秒 + 80種類を超えた分121種類 × 0.5秒。考える並びは、",
+    );
+  });
+
   test("間違いになる所の無い問題では、考える並びを言わないこと", () => {
     const [, speed] = getDescriptions({ pegCount: 7, readPositionCount: 0 });
 

@@ -11,8 +11,11 @@ import {
   PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY,
   PEG_SOLITAIRE_SCORE_MAXIMUMS,
   PEG_SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS,
+  PEG_SOLITAIRE_SPEED_PER_EXTRA_READ_POSITION_MS,
   PEG_SOLITAIRE_SPEED_PER_JUMP_MS,
   PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS,
+  PEG_SOLITAIRE_SPEED_READ_POSITION_LIMIT,
+  splitPegSolitaireReadPositions,
 } from "@/games/peg-solitaire/score";
 import { PEG_SOLITAIRE_RETRACTED_JUMP_LABEL } from "@/games/peg-solitaire/ui/score-vocabulary";
 
@@ -22,7 +25,9 @@ export function getPegSolitaireScoreCriteria({
   speedRule,
   workload,
 }: PegSolitaireResult): GameResultScoreCriteria {
-  const hasTraps = workload.readPositionCount > 0;
+  const { countWithinLimit, extraCount } =
+    splitPegSolitaireReadPositions(workload);
+  const hasTraps = countWithinLimit > 0;
   return [
     createScoreItemCriterion(
       "stability",
@@ -60,9 +65,20 @@ export function getPegSolitaireScoreCriteria({
             ? [
                 {
                   label: READ_POSITION_LABEL,
-                  count: workload.readPositionCount,
+                  count: countWithinLimit,
                   unit: "種類",
                   durationMsPerUnit: PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS,
+                } as const,
+              ]
+            : []),
+          ...(extraCount > 0
+            ? [
+                {
+                  label: `${PEG_SOLITAIRE_SPEED_READ_POSITION_LIMIT}種類を超えた分`,
+                  count: extraCount,
+                  unit: "種類",
+                  durationMsPerUnit:
+                    PEG_SOLITAIRE_SPEED_PER_EXTRA_READ_POSITION_MS,
                 } as const,
               ]
             : []),

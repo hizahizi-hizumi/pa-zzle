@@ -1,5 +1,6 @@
 import {
   calculatePegSolitairePlayScore,
+  calculatePegSolitaireSpeedScoreRule,
   calculatePegSolitaireTimeDeltaMs,
   PEG_SOLITAIRE_SCORE_MAXIMUMS,
 } from "@/games/peg-solitaire/score";
@@ -75,6 +76,25 @@ describe("解き方どうしの比べ方", () => {
 
     expect(level).toBe("good");
   });
+});
+
+describe("calculatePegSolitaireSpeedScoreRule", () => {
+  const cases = [
+    ["上限ちょうど", 80, 320_000],
+    ["上限を超える", 200, 380_000],
+  ] as const;
+
+  test.each(cases)(
+    "考える並びが%sとき、上限を超えた分だけを軽く足した基準時間にすること",
+    (_, readPositionCount, fullScoreMs) => {
+      const rule = calculatePegSolitaireSpeedScoreRule({
+        pegCount: 13,
+        readPositionCount,
+      });
+
+      expect(rule).toEqual({ fullScoreMs, zeroScoreMs: fullScoreMs * 3 });
+    },
+  );
 });
 
 describe("calculatePegSolitaireTimeDeltaMs", () => {
