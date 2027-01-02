@@ -119,15 +119,6 @@ export function findNumberPyramidSessionViolations(
   );
 }
 
-/** 保存した途中の盤面を開き直したとき、選んでいたマスを、選び直したときと同じに扱う。 */
-export function resumeNumberPyramidSession(
-  session: NumberPyramidSession,
-): NumberPyramidSession {
-  return session.editingCell === null
-    ? session
-    : { ...session, editingCell: null };
-}
-
 export function selectNumberPyramidSessionCell(
   session: NumberPyramidSession,
   cellIndex: number,

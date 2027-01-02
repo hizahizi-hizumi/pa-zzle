@@ -16,7 +16,6 @@ import {
   listNumberPyramidSessionSumCells,
   type NumberPyramidSession,
   restartNumberPyramidSession,
-  resumeNumberPyramidSession,
   selectNumberPyramidSessionCell,
   undoNumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
@@ -150,18 +149,6 @@ describe("inputNumberPyramidSessionDigit", () => {
       expect(shownCells(session).slice(4)).toEqual(expected);
     },
   );
-});
-
-describe("resumeNumberPyramidSession", () => {
-  const session = play(started, [{ select: top }, 2]);
-
-  test("選んだマスを残し、次の数字から新しい数を始めること", () => {
-    const resumed = resumeNumberPyramidSession(session);
-    const next = play(resumed, [1]);
-
-    expect(resumed.selectedCellIndex).toBe(top);
-    expect(next.puzzleState.cells[top]).toBe(1);
-  });
 });
 
 describe("findNumberPyramidSessionViolations", () => {

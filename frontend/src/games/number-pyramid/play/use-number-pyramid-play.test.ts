@@ -171,12 +171,12 @@ describe("useNumberPyramidPlay", () => {
       result = renderRestoredPlay(partialSession);
     });
 
-    test("次の数字から新しい数を始めること", () => {
-      act(() => result.current.inputDigit(9));
-      const { board, selectedCellIndex } = result.current;
+    test("次の数字を書きかけの数の続きにし、入れ直しに数えないこと", () => {
+      act(() => result.current.inputDigit(2));
+      const { board, correctionCount } = result.current;
 
-      expect(board.cells[upperCell]).toBe(9);
-      expect(selectedCellIndex).toBe(upperCell);
+      expect(board.cells[upperCell]).toBe(12);
+      expect(correctionCount).toBe(0);
     });
   });
 

@@ -32,7 +32,6 @@ import {
   type NumberPyramidSession,
   type NumberPyramidSessionResult,
   restartNumberPyramidSession,
-  resumeNumberPyramidSession,
   selectNumberPyramidSessionCell,
   undoNumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
@@ -159,17 +158,9 @@ export function useNumberPyramidPlay(
   pooledProblem: NumberPyramidPooledProblem,
   problemId: ProblemId,
 ): NumberPyramidPlay {
-  const [play, setPlay] = useState(() => {
-    const restored = restoreGamePlay(
-      numberPyramidPlayDefinition,
-      pooledProblem,
-      problemId,
-    );
-    return {
-      ...restored,
-      session: resumeNumberPyramidSession(restored.session),
-    };
-  });
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(numberPyramidPlayDefinition, pooledProblem, problemId),
+  );
   const gamePlay = useGamePlay(numberPyramidPlayDefinition, {
     difficulty,
     problemId,
