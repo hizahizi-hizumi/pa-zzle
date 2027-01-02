@@ -5,6 +5,7 @@ describe("describeScreen", () => {
     ["/", "home", null, null],
     ["/records", "records", null, null],
     ["/settings", "settings", null, null],
+    ["/home-screen", "home-screen", null, null],
     ["/about", "about", null, null],
     ["/about/licenses", "licenses", null, null],
     ["/puzzles/nanpure", "game-home", "nanpure", null],

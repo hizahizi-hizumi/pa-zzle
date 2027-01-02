@@ -9,16 +9,11 @@ import {
   _private as gameOrderPrivate,
   gameSelectionOrderSetting,
 } from "@/features/settings/game-selection-order-setting";
-import {
-  homeScreenGuide,
-  _private as homeScreenGuidePrivate,
-} from "@/features/settings/home-screen-guide";
 import { SettingsMenu } from "@/features/settings/SettingsMenu";
-import type { SettingsPlacement } from "@/features/settings/settings-panel";
 import { backgroundMusicVolumeSetting } from "@/lib/audio/background-music-setting";
 import { DEFAULT_VOLUME } from "@/lib/audio/stored-volume-setting";
 
-function renderMenu(placement: SettingsPlacement = "dialog") {
+function renderMenu() {
   render(
     <GameCatalogProvider
       games={[
@@ -26,7 +21,7 @@ function renderMenu(placement: SettingsPlacement = "dialog") {
         { id: "nanpure", name: "ナンプレ" },
       ]}
     >
-      <SettingsMenu placement={placement} onOpenPanel={vi.fn()} />
+      <SettingsMenu placement="dialog" onOpenPanel={vi.fn()} />
     </GameCatalogProvider>,
   );
 }
@@ -37,8 +32,6 @@ afterEach(() => {
   window.localStorage.clear();
   randomSettingsPrivate.reset();
   gameOrderPrivate.resetCache();
-  homeScreenGuidePrivate.resetCache();
-  vi.restoreAllMocks();
 });
 
 describe("SettingsMenu", () => {
@@ -47,7 +40,7 @@ describe("SettingsMenu", () => {
       renderMenu();
     });
 
-    test("並び順・ランダム出題・サウンドを現在値とともに並べ、最後にこのアプリについてを並べること", () => {
+    test("並び順・ランダム出題・サウンドを現在値とともに並べること", () => {
       const navigation = screen.getByRole("navigation", { name: "設定項目" });
       const items = within(navigation).getAllByRole("button");
       const contents = items.map((item) => item.textContent);
@@ -56,7 +49,6 @@ describe("SettingsMenu", () => {
         "パズルの並び順初期順",
         "ランダム出題出題対象 6/6",
         "サウンド効果音 5 · BGM 5",
-        "このアプリについて",
       ]);
     });
   });
@@ -119,52 +111,6 @@ describe("SettingsMenu", () => {
       const summary = screen.getByText("効果音 5 · BGM オフ");
 
       expect(summary).toBeTruthy();
-    });
-  });
-
-  describe("スマートフォンのブラウザで開いている場合", () => {
-    beforeEach(() => {
-      vi.spyOn(navigator, "userAgent", "get").mockReturnValue(
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)",
-      );
-    });
-
-    describe("ホーム画面に追加する手順をまだ開いていない場合", () => {
-      beforeEach(() => {
-        renderMenu("wall");
-      });
-
-      test("手順の項目に未読の印を付けること", () => {
-        const item = screen.getByRole("button", { name: /^ホーム画面に追加/ });
-        const dot = within(item).queryByRole("img", { name: "未読" });
-
-        expect(dot).toBeTruthy();
-      });
-    });
-
-    describe("ホーム画面に追加する手順を開いたことがある場合", () => {
-      beforeEach(() => {
-        homeScreenGuide.markSeen();
-        renderMenu("wall");
-      });
-
-      test("手順の項目を、未読の印を付けずに残すこと", () => {
-        const item = screen.getByRole("button", { name: "ホーム画面に追加" });
-
-        expect(item).toBeTruthy();
-      });
-    });
-
-    describe("解いている間に設定を開いた場合", () => {
-      beforeEach(() => {
-        renderMenu("dialog");
-      });
-
-      test("手順の項目に未読の印を付けないこと", () => {
-        const item = screen.getByRole("button", { name: "ホーム画面に追加" });
-
-        expect(item).toBeTruthy();
-      });
     });
   });
 });

@@ -652,17 +652,19 @@ describe("背表紙の中身", () => {
   });
 });
 
-describe("設定", () => {
+describe("メニュー", () => {
   beforeEach(() => {
     renderGallery();
   });
 
-  test("設定への入口を押しても、ゲームを選ぶ音を鳴らさないこと", () => {
-    const settings = screen.getByRole("link", { name: "設定" });
+  test("メニューを開いても、ゲームを選ぶ音を鳴らさないこと", () => {
+    fireEvent.pointerDown(screen.getByRole("button", { name: "メニュー" }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    const settings = screen.queryByRole("menuitem", { name: "設定" });
 
-    fireEvent.click(settings);
-
-    expect(settings.getAttribute("href")).toBe("/settings");
+    expect(settings).toBeTruthy();
     expect(playSound).not.toHaveBeenCalled();
   });
 });
