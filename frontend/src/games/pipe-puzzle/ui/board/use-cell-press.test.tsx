@@ -165,6 +165,56 @@ describe("useCellPress", () => {
       expect(onPressCell).not.toHaveBeenCalled();
     });
 
+    describe("マウスのとき", () => {
+      const mouse = { pointerType: "mouse", button: 0 };
+      // キーボードからの click と違い、押した回数を持つ。
+      const click = { detail: 1 };
+
+      test("長押しでは、離す前に1回だけ知らせ、離しても押したことにしないこと", () => {
+        const cell = screen.getByText("0");
+        fireEvent.pointerDown(cell, mouse);
+        vi.advanceTimersByTime(450);
+        const calledWhileHeld = onSecondaryPressCell.mock.calls.length;
+        fireEvent.pointerUp(cell, mouse);
+        fireEvent.click(cell, click);
+
+        expect(calledWhileHeld).toBe(1);
+        expect(onSecondaryPressCell).toHaveBeenCalledExactlyOnceWith(0);
+        expect(onPressCell).not.toHaveBeenCalled();
+      });
+
+      test("長押しの次のクリックを、押したことにすること", () => {
+        const cell = screen.getByText("0");
+        fireEvent.pointerDown(cell, mouse);
+        vi.advanceTimersByTime(450);
+        fireEvent.pointerUp(cell, mouse);
+        fireEvent.click(cell, click);
+        fireEvent.pointerDown(cell, mouse);
+        fireEvent.pointerUp(cell, mouse);
+        fireEvent.click(cell, click);
+
+        expect(onPressCell).toHaveBeenCalledExactlyOnceWith(0);
+      });
+
+      test("長押しの途中でマスの外へ出たら、知らせないこと", () => {
+        const cell = screen.getByText("0");
+        fireEvent.pointerDown(cell, mouse);
+        fireEvent.pointerLeave(cell, mouse);
+        vi.advanceTimersByTime(450);
+
+        expect(onSecondaryPressCell).not.toHaveBeenCalled();
+      });
+
+      test("左ボタンの押しに続く contextmenu では、1回だけ知らせること", () => {
+        const cell = screen.getByText("0");
+        fireEvent.pointerDown(cell, { ...mouse, ctrlKey: true });
+        fireEvent.contextMenu(cell);
+        vi.advanceTimersByTime(450);
+
+        expect(onSecondaryPressCell).toHaveBeenCalledExactlyOnceWith(0);
+      });
+    });
+
     test("長押しの間に届く contextmenu を、右クリックと取り違えないこと", () => {
       touch("pointerDown", 0, { x: 10, atMs: 1_000 });
       fireEvent.contextMenu(screen.getByText("0"));

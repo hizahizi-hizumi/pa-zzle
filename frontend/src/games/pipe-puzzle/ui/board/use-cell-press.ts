@@ -17,6 +17,7 @@ const LONG_PRESS_MS = 450;
 
 export type CellPressHandlers = OverlappingTapHandlers & {
   onPointerMove: (event: ReactPointerEvent<HTMLElement>) => void;
+  onPointerLeave: (event: ReactPointerEvent<HTMLElement>) => void;
   onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void;
 };
 
@@ -37,6 +38,8 @@ export function useCellPress({
   const secondaryClick = useCellSecondaryClick();
   const previousTouchRef = useRef<LocatedTap | null>(null);
   const longPressTimerRef = useRef<number | undefined>(undefined);
+  // マウスでは、長押しの後に離したときにも click が届く。
+  const mouseLongPressedRef = useRef(false);
   useEffect(() => () => window.clearTimeout(longPressTimerRef.current), []);
 
   function stopLongPress(): void {
@@ -54,6 +57,10 @@ export function useCellPress({
     return touchedCell;
   }
 
+  function startLongPress(onLongPress: () => void): void {
+    longPressTimerRef.current = window.setTimeout(onLongPress, LONG_PRESS_MS);
+  }
+
   return {
     getCellPressHandlers(cellIndex) {
       const tapHandlers = getTapHandlers(() => onPressCell(cellIndex));
@@ -63,21 +70,34 @@ export function useCellPress({
           secondaryClick.handlePointerDown(event);
           stopLongPress();
           if (event.pointerType === "mouse") {
+            mouseLongPressedRef.current = false;
+            if (onSecondaryPressCell && event.button === 0) {
+              startLongPress(() => {
+                mouseLongPressedRef.current = true;
+                onSecondaryPressCell(cellIndex);
+              });
+            }
             return;
           }
           const touchedCell = resolveTouchedCell(cellIndex, event);
           const touchHandlers = getTapHandlers(() => onPressCell(touchedCell));
           touchHandlers.onPointerDown(event);
           if (onSecondaryPressCell) {
-            longPressTimerRef.current = window.setTimeout(() => {
+            startLongPress(() => {
               // 離したときに、押したことにもしない。
               touchHandlers.onPointerCancel(event);
               onSecondaryPressCell(touchedCell);
-            }, LONG_PRESS_MS);
+            });
           }
         },
         onPointerMove(event) {
           if (event.pointerType !== "mouse" && !isInsideElement(event)) {
+            stopLongPress();
+          }
+        },
+        onPointerLeave(event) {
+          // 指は押し始めたマスに留まり、離した後に届くので、次の指の長押しを止めないようマウスだけにする。
+          if (event.pointerType === "mouse") {
             stopLongPress();
           }
         },
@@ -89,10 +109,19 @@ export function useCellPress({
           stopLongPress();
           tapHandlers.onPointerCancel(event);
         },
+        onClick(event) {
+          const longPressed = mouseLongPressedRef.current && event.detail !== 0;
+          mouseLongPressedRef.current = false;
+          if (!longPressed) {
+            tapHandlers.onClick(event);
+          }
+        },
         onContextMenu(event) {
-          secondaryClick.handleContextMenu(event, () =>
-            onSecondaryPressCell?.(cellIndex),
-          );
+          secondaryClick.handleContextMenu(event, () => {
+            // Mac の control を押したクリックは、左ボタンの押しとしても届く。
+            stopLongPress();
+            onSecondaryPressCell?.(cellIndex);
+          });
         },
       };
     },
