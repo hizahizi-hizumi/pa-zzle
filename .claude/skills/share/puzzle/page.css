@@ -28,7 +28,6 @@ body:has(.review) { background: #ffffff; }
 .review a:hover { text-decoration: underline; }
 .review a:focus-visible, .review summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 6px; }
 .review img, .review svg { display: block; max-width: 100%; height: auto; }
-.review .mono { font-family: 'Geist Mono', monospace; }
 
 .review .eyebrow { color: var(--fg-muted); font-size: 0.875rem; }
 .review h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.2; margin-top: 0.25rem; }
@@ -65,12 +64,6 @@ body:has(.review) { background: #ffffff; }
 .review .rec .tag { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .review .opt b { color: var(--fg); font-weight: 600; }
 .review .cost { color: var(--fg-faint); font-size: 0.8125rem; }
-
-.review .prs { list-style: none; padding: 0; margin: 1rem 0 0; border: 1px solid var(--border); border-radius: var(--radius); }
-.review .prs li { display: grid; grid-template-columns: 1.25rem 3.5rem 1fr auto; gap: 0.5rem; align-items: center; padding: 0.625rem 1rem; border-top: 1px solid var(--border); font-size: 0.9375rem; }
-.review .prs li:first-child { border-top: 0; }
-.review .prs .i { color: var(--fg-faint); font-family: 'Geist Mono', monospace; font-size: 0.75rem; }
-.review .prs .ci { color: var(--ok); font-size: 0.8125rem; }
 
 .review .more { margin-top: 2.5rem; border-top: 1px solid var(--border); }
 .review details { border-bottom: 1px solid var(--border); }
