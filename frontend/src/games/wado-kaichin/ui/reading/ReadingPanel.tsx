@@ -1,5 +1,6 @@
 import { Eraser } from "lucide-react";
 import type { RefObject } from "react";
+import { KanaFormMark } from "@/components/KanaFormMark";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { Kana } from "@/games/kana";
 import { ERASE_INPUT_LABEL } from "@/games/play-vocabulary";
@@ -52,7 +53,8 @@ export function ReadingPanel({
       {compact ? (
         readingLine
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)_3rem_3rem] items-center gap-play-groups">
+        // 読みの欄より背の高い丸いボタンで、欄の上下の隙間を広げない。
+        <div className="grid h-10 grid-rows-1 grid-cols-[minmax(0,1fr)_3rem_3rem] items-center gap-play-groups">
           {readingLine}
           <PlayToolButton
             round
@@ -61,7 +63,7 @@ export function ReadingPanel({
             unavailable={getChangeableWadoKaichinKana(draft) === null}
             onClick={onChangeKanaForm}
           >
-            <span className="whitespace-nowrap text-[0.6875rem]">゛゜小</span>
+            <KanaFormMark />
           </PlayToolButton>
           <PlayToolButton
             round

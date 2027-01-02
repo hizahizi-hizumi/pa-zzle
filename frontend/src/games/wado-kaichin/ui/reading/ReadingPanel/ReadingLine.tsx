@@ -1,4 +1,6 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import type { WadoKaichinReadingDraft } from "@/games/wado-kaichin/puzzle/reading-draft";
+import { cn } from "@/lib/utils";
 
 type ReadingLineProps = {
   draft: WadoKaichinReadingDraft;
@@ -15,9 +17,15 @@ export function ReadingLine({
     <div
       role="status"
       aria-label="読み"
-      className="flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap bg-play-recess px-3 font-ui shadow-recess"
+      className={cn(
+        "flex h-10 items-center gap-3 overflow-hidden whitespace-nowrap px-3 font-ui",
+        playPartStyles.slot,
+      )}
     >
-      <span className="font-medium text-[1.25rem] text-play-own">
+      <span
+        // へこませた欄の底は濃いので、穴に入れた漢字と同じ色では沈む。
+        className="font-medium text-[1.25rem] text-(--play-own-on-selected)"
+      >
         {kana}
         {pendingRomaji}
       </span>

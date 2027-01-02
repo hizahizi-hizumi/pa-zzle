@@ -37,12 +37,20 @@ export function KanjiCandidates({
       role="group"
       aria-label="候補の漢字"
       className={cn(
-        "overflow-y-auto overscroll-contain",
-        // 次の段の端を見せて、縦に送れば続きがあると分かるようにする。
-        compact ? "h-[3.25rem]" : "h-[6.75rem]",
+        "snap-y snap-mandatory overflow-y-auto overscroll-contain [--peek:0.4375rem]",
+        // 次の段は、字に掛からない札の端だけを見せて、縦に送れば続きがあると分かるようにする。
+        "h-[calc(var(--rows)*(2.75rem+var(--spacing-play-pieces))+var(--peek))]",
+        // 背の低い画面では、硬貨の大きさを先に取る。
+        compact
+          ? "[--rows:1]"
+          : "[--rows:2] [@media(max-height:600px)]:[--rows:1]",
       )}
     >
-      <div className="grid gap-play-pieces" style={columnsStyle}>
+      <div
+        // 最後まで送っても、段の上端が枠の上端にそろうように余りを足す。
+        className="grid gap-play-pieces pb-[calc(var(--spacing-play-pieces)+var(--peek))]"
+        style={columnsStyle}
+      >
         {candidates.map((kanji) => (
           <button
             key={kanji}
@@ -50,7 +58,7 @@ export function KanjiCandidates({
             disabled={disabled}
             aria-pressed={kanji === placedKanji}
             className={cn(
-              "relative h-11 min-w-0 touch-manipulation select-none text-[1.625rem] leading-none focus-visible:-outline-offset-2",
+              "relative h-11 min-w-0 snap-start touch-manipulation select-none text-[1.625rem] leading-none focus-visible:-outline-offset-2",
               playPartStyles.touch,
               playPartStyles.own,
               kanji === placedKanji
