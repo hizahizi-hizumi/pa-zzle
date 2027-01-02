@@ -241,7 +241,11 @@ export function PegSolitaireBoard({
             position={position}
             filled={pegs[holeIndex] === true}
             stuck={stuck}
-            selected={holeIndex === selectedHoleIndex}
+            // 別のペグを引いている間に、2つのペグを浮かせて見せない。
+            selected={
+              holeIndex === selectedHoleIndex &&
+              (carried === null || carried.holeIndex === holeIndex)
+            }
             flashing={holeIndex === flashingHoleIndex}
             carriedOffsetPx={
               carried?.holeIndex === holeIndex ? carried.offsetPx : null

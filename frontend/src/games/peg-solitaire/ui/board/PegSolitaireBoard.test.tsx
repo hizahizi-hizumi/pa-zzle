@@ -181,6 +181,18 @@ describe("PegSolitaireBoard", () => {
       },
     );
 
+    test("別のペグを引いている間は、選んだペグを浮かせて見せないこと", () => {
+      const selectedPeg =
+        getHole("1行2列 ペグ").querySelector<HTMLElement>("[data-peg]")!;
+      const liftedBefore = selectedPeg.style.transform !== "";
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerMove(getArea(), { ...touch, ...at(1) });
+      const liftedWhilePulling = selectedPeg.style.transform !== "";
+
+      expect(liftedBefore).toBe(true);
+      expect(liftedWhilePulling).toBe(false);
+    });
+
     test("盤の外で離したマウスが戻ってきても、ペグを引かないこと", () => {
       const mouse = { pointerType: "mouse", pointerId: 1 };
       fireEvent.pointerDown(getArea(), { ...mouse, ...at(0), buttons: 1 });
