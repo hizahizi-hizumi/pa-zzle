@@ -66,7 +66,7 @@ export function BridgesPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: BridgesPlayProps) {
-  useBridgesSoundEffects(edgeNotice, progress, board, bridges);
+  useBridgesSoundEffects(edgeNotice, progress);
   const view = createBoardView(board);
   // 盤面ごとに待ち直すので、組の数ではなく今の盤面の橋の並びで、続いた盤面かを見分ける。
   const [settledBridges, setSettledBridges] = useState<

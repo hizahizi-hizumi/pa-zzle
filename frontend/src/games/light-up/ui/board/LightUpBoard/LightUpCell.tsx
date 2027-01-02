@@ -4,20 +4,30 @@ import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { TapHandlers } from "@/components/touch-tap";
 import type { LightUpCellView } from "@/games/light-up/session/session";
-import {
-  type CellSightBands,
-  type SightAxis,
-  type SightBand,
-  sightAxes,
-} from "@/games/light-up/ui/board/camera-sight";
+import type { CellSightBands } from "@/games/light-up/ui/board/camera-sight";
 import { getLightUpCellAccessibleName } from "@/games/light-up/ui/board/cell-accessible-name";
-import { LightUpCamera } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/LightUpCamera";
-import { NoCameraMark } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/NoCameraMark";
+import {
+  AFTER_CLEAR_ATTRIBUTE,
+  getBeforeClearAttributes,
+} from "@/games/light-up/ui/board/clear/before-clear-attribute";
+import { LitFloor } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/LitFloor";
+import { PlacedPart } from "@/games/light-up/ui/board/LightUpBoard/LightUpCell/PlacedPart";
+import {
+  arrivingAttributes,
+  leavingAttributes,
+} from "@/games/light-up/ui/board/play-change-motion";
 import {
   clueStateTimingClassName,
   violatedFaceTimingClassName,
 } from "@/games/light-up/ui/board/violation-mark-timing";
 import { cn } from "@/lib/utils";
+
+export type LightUpPreviousCell = {
+  /** 手ごとに変える。 */
+  id: number;
+  view: LightUpCellView;
+  sights: CellSightBands;
+};
 
 type LightUpCellProps = {
   row: number;
@@ -25,8 +35,9 @@ type LightUpCellProps = {
   cellIndex: number;
   view: LightUpCellView;
   sights: CellSightBands;
-  bulbClearStep: number | null;
-  floorClearStep: number | null;
+  /** 直前の1手で替わる前の姿。 */
+  previous: LightUpPreviousCell | null;
+  completed: boolean;
   disabled: boolean;
   focusable: boolean;
   /** 押しをマスへ通す物にする。 */
@@ -43,28 +54,13 @@ type LightUpCellProps = {
 const cellButtonClassName =
   "touch-manipulation select-none outline-none disabled:cursor-default aria-disabled:cursor-default";
 
+const clueClassName = cn(
+  playPartStyles.onFilledFace,
+  "absolute inset-0 flex items-center justify-center text-(length:--light-up-clue-size) leading-none",
+);
+
 const pressLayerClassName =
   "pointer-events-none absolute inset-0 bg-(--blueprint-press) opacity-0 group-enabled:group-not-aria-disabled:group-hover:opacity-60 group-enabled:group-not-aria-disabled:group-active:opacity-100";
-
-const sightBandClassNames = {
-  horizontal: {
-    base: "inset-y-[18%]",
-    start: { through: "left-0", camera: "left-1/2" },
-    end: { through: "right-0", camera: "right-1/2" },
-  },
-  vertical: {
-    base: "inset-x-[18%]",
-    start: { through: "top-0", camera: "top-1/2" },
-    end: { through: "bottom-0", camera: "bottom-1/2" },
-  },
-} as const satisfies Record<
-  SightAxis,
-  {
-    base: string;
-    start: Record<SightBand["start"], string>;
-    end: Record<SightBand["end"], string>;
-  }
->;
 
 export function LightUpCell({
   row,
@@ -72,8 +68,8 @@ export function LightUpCell({
   cellIndex,
   view,
   sights,
-  bulbClearStep,
-  floorClearStep,
+  previous,
+  completed,
   disabled,
   focusable,
   overlay,
@@ -88,7 +84,8 @@ export function LightUpCell({
     [cellIndex, onElementChange],
   );
   const black = view.square.kind === "black";
-  const marked = view.placement === "mark";
+  const placementChanged =
+    previous !== null && previous.view.placement !== view.placement;
   const clue = view.square.kind === "black" ? view.square.clue : null;
   const violated = view.conflicting || view.clueState === "over";
   // 0 はちょうどのまま始まるので、薄くするのは 1 以上の数字だけ。
@@ -121,40 +118,29 @@ export function LightUpCell({
         black && "bg-play-fixed",
       )}
     >
-      {view.lit && (
+      <LitFloor
+        lit={view.lit}
+        sights={sights}
+        previous={
+          previous && {
+            id: previous.id,
+            lit: previous.view.lit,
+            sights: previous.sights,
+          }
+        }
+        completed={completed}
+      />
+      {view.placement === "mark" && (
         <span
-          aria-hidden="true"
-          data-lit-layer=""
+          {...getBeforeClearAttributes(completed)}
           className="pointer-events-none absolute inset-0"
         >
-          <span
-            data-clear-part="floor"
-            data-clear-step={floorClearStep ?? undefined}
-            className="absolute inset-0 bg-(--blueprint-covered-floor) in-data-completed:bg-(--blueprint-completed-floor)"
+          <PlacedPart
+            placement="mark"
+            motionAttributes={placementChanged ? arrivingAttributes : undefined}
           />
-          {sightAxes.map(function renderSight(axis) {
-            const band = sights[axis];
-            const classNames = sightBandClassNames[axis];
-            return (
-              band && (
-                <span
-                  key={axis}
-                  data-sight={axis}
-                  data-clear-part="sight"
-                  data-clear-step={floorClearStep ?? undefined}
-                  className={cn(
-                    "absolute bg-(--blueprint-sight) in-data-completed:opacity-0",
-                    classNames.base,
-                    classNames.start[band.start],
-                    classNames.end[band.end],
-                  )}
-                />
-              )
-            );
-          })}
         </span>
       )}
-      {marked && <NoCameraMark />}
       <span
         aria-hidden="true"
         className={cn(
@@ -173,24 +159,33 @@ export function LightUpCell({
       {clue !== null && (
         <span
           aria-hidden="true"
-          className={cn(
-            playPartStyles.onFilledFace,
-            "relative text-(length:--light-up-clue-size) leading-none",
-            clueStateTimingClassName,
-          )}
+          {...getBeforeClearAttributes(completed)}
+          className={cn(clueClassName, clueStateTimingClassName)}
+        >
+          {clue}
+        </span>
+      )}
+      {clue !== null && completed && (
+        <span
+          aria-hidden="true"
+          {...{ [AFTER_CLEAR_ATTRIBUTE]: "" }}
+          className={cn(clueClassName, "text-(--blueprint-exact-clue)")}
         >
           {clue}
         </span>
       )}
       {view.placement === "bulb" && (
-        <span
-          data-bulb=""
-          data-clear-part="camera"
-          data-clear-step={bulbClearStep ?? undefined}
-          className="relative size-full will-change-transform"
-        >
-          <LightUpCamera />
-        </span>
+        <PlacedPart
+          placement="bulb"
+          motionAttributes={placementChanged ? arrivingAttributes : undefined}
+        />
+      )}
+      {placementChanged && (
+        <PlacedPart
+          key={`leaving-${previous.id}`}
+          placement={previous.view.placement}
+          motionAttributes={leavingAttributes}
+        />
       )}
       {overlay}
     </button>

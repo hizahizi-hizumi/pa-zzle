@@ -20,7 +20,7 @@ export function ScreenDigit({ tile, given }: ScreenDigitProps) {
         given ? playPartStyles.given : playPartStyles.own,
       )}
     >
-      <TakuzuCellFace cell={tile} given={given} size="symbol" />
+      <TakuzuCellFace cell={tile} size="symbol" />
     </span>
   );
 }

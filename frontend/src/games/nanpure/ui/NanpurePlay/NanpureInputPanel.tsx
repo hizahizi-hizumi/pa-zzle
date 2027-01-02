@@ -4,10 +4,13 @@ import type { NanpureDigit } from "@/games/nanpure/puzzle/board";
 import { NanpureDigitPad } from "@/games/nanpure/ui/play/NanpureDigitPad";
 import { NanpureEraseButton } from "@/games/nanpure/ui/play/NanpureEraseButton";
 import { listNanpurePickedDigits } from "@/games/nanpure/ui/play/picked-digits";
+import { cn } from "@/lib/utils";
 
 type NanpureInputPanelProps = {
   notesMode: boolean;
-  interactionEnabled: boolean;
+  playing: boolean;
+  /** 解き終えて、操作を消した姿で見せるか。 */
+  cleared: boolean;
   selectedIsEditable: boolean;
   /** 選んだマスに遊ぶ人が入れた数字。 */
   selectedAnswer: NanpureDigit | null;
@@ -22,7 +25,8 @@ type NanpureInputPanelProps = {
 
 export function NanpureInputPanel({
   notesMode,
-  interactionEnabled,
+  playing,
+  cleared,
   selectedIsEditable,
   selectedAnswer,
   selectedNotes,
@@ -35,12 +39,13 @@ export function NanpureInputPanel({
 }: NanpureInputPanelProps) {
   const selectedHasAnswer = selectedAnswer !== null;
   const canEnterDigit =
-    interactionEnabled &&
-    selectedIsEditable &&
-    (!notesMode || !selectedHasAnswer);
+    selectedIsEditable && (!notesMode || !selectedHasAnswer);
 
   return (
-    <footer className="grid gap-play-groups sm:pt-4.5">
+    <footer
+      inert={!playing}
+      className={cn("grid gap-play-groups sm:pt-4.5", cleared && "invisible")}
+    >
       <NanpureDigitPad
         notesMode={notesMode}
         canEnterDigit={canEnterDigit}
@@ -54,22 +59,18 @@ export function NanpureInputPanel({
       />
       <div className="flex items-center justify-between">
         <UndoButton
-          disabled={!interactionEnabled || !canUndo}
+          // 解き終えてからは、境目が通るまで、押せたときの見た目のまま残す。
+          disabled={playing && !canUndo}
           onUndo={onUndo}
         />
         <NanpureEraseButton
           disabled={
-            !interactionEnabled ||
             !selectedIsEditable ||
             (!selectedHasAnswer && selectedNotes.length === 0)
           }
           onErase={onErase}
         />
-        <MemoButton
-          active={notesMode}
-          disabled={!interactionEnabled}
-          onToggle={onToggleNotesMode}
-        />
+        <MemoButton active={notesMode} onToggle={onToggleNotesMode} />
       </div>
     </footer>
   );

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
-import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import {
   createGoalFigure,
@@ -14,13 +13,6 @@ const GOAL_START_HOLD_MS = 600;
 const GOAL_PLACE_INTERVAL_MS = 380;
 
 const goalBulbCount = goalBulbCells.length;
-
-function createPlacedOperation(count: number): LightUpOperation | null {
-  const cellIndex = goalBulbCells[count - 1];
-  return cellIndex === undefined
-    ? null
-    : { id: count, type: "bulb-lit", cellIndex };
-}
 
 export function GoalPlayback() {
   const [settled, setSettled] = useState(false);
@@ -57,13 +49,7 @@ export function GoalPlayback() {
     };
   }, [settled]);
 
-  // 完成演出を始めるなどで描き直しても最後のカメラの動きを流し直さないよう、置いた数が変わるときだけ作る。
   const figure = useMemo(() => createGoalFigure(placedCount), [placedCount]);
-  const operation = useMemo(
-    () => (settled ? null : createPlacedOperation(placedCount)),
-    [settled, placedCount],
-  );
-
   const finishCelebration = useCallback(() => {
     setCelebrating(false);
     setSettled(true);
@@ -92,7 +78,6 @@ export function GoalPlayback() {
             figure={figure}
             size="goal"
             label="ゴールの盤面"
-            operation={operation}
             completed={celebrating || settled}
           />
         </LightUpClearAnimation>

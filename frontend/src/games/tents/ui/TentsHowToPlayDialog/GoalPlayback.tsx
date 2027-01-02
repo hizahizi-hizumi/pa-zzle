@@ -85,17 +85,19 @@ export function GoalPlayback() {
       board={
         <TentsClearAnimation
           active={celebrating}
-          tentCount={goalTentCount}
+          cleared={settled}
           onComplete={finishCelebration}
         >
-          <HowToPlayFigure
-            figure={figure}
-            size="goal"
-            lineNumbers="shown"
-            operation={operation}
-            label="ゴールの盤面"
-            completed={celebrating || settled}
-          />
+          {(showsCleared) => (
+            <HowToPlayFigure
+              figure={figure}
+              size="goal"
+              lineNumbers="shown"
+              operation={operation}
+              label="ゴールの盤面"
+              completed={showsCleared}
+            />
+          )}
         </TentsClearAnimation>
       }
       skippable={!settled}

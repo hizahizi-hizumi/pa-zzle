@@ -1,52 +1,70 @@
-import type { BridgeCount } from "@/games/bridges/puzzle/state";
+import { getBridgesNetwork } from "@/games/bridges/puzzle/board";
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure";
-import type { BoardPoint } from "@/games/bridges/ui/board/board-geometry";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import {
+  type BoardView,
+  getEdgeViewSegment,
+  ISLAND_RADIUS,
+} from "@/games/bridges/ui/board/board-geometry";
+import { playWipe, WIPE_SLANT, type WipeDirection } from "@/games/rule-motion";
 
-const RETRACT_MS = 100;
-
-function collapsedTransform(horizontal: boolean): string {
-  return horizontal ? "scale(0, 1)" : "scale(1, 0)";
-}
-
-// SVG の要素の `transform-box` の初めの値は `view-box` なので、`transform-origin` は絵の座標でそのまま置ける。
-function toOrigin({ x, y }: BoardPoint): string {
-  return `${x}px ${y}px`;
-}
-
+/** 引き始めた島から相手の島の端まで境目を1回通し、橋と両端の島を、前の姿から今の姿へ替える。 */
 export function playBridgeMotion(
   figure: SVGSVGElement | null,
+  view: BoardView,
   edge: number,
-  count: BridgeCount,
-  origin: BoardPoint,
-  horizontal: boolean,
-  extendMs: number,
-): void {
-  if (!figure || prefersReducedMotion()) {
-    return;
+  originIsland: number,
+): Animation[] {
+  if (!figure) {
+    return [];
   }
-  const transformOrigin = toOrigin(origin);
-  const collapsed = collapsedTransform(horizontal);
-  if (count === 0) {
-    figure
-      .querySelector(`[${bridgesFigureParts.retracting}="${edge}"]`)
-      ?.animate?.(
-        [
-          { opacity: 1, transform: "none", transformOrigin },
-          { opacity: 1, transform: collapsed, transformOrigin },
-        ],
-        { duration: RETRACT_MS, easing: MOTION_EASING.exit },
-      );
-    return;
+  const { from, orientation } = getBridgesNetwork(view.board).edges[edge]!;
+  const { start, end } = getEdgeViewSegment(view, edge);
+  const startsAtFrom = originIsland === from;
+  const direction: WipeDirection =
+    orientation === "horizontal"
+      ? startsAtFrom
+        ? "right"
+        : "left"
+      : startsAtFrom
+        ? "down"
+        : "up";
+  const horizontal = orientation === "horizontal";
+  const across = 2 * ISLAND_RADIUS;
+  // 引き始めた島の上を通る間は何も替わって見えないので、境目の真ん中を、島の、橋が出る側の縁から通し始める。
+  const nearInset =
+    ISLAND_RADIUS + (across * (horizontal ? WIPE_SLANT : 1 / WIPE_SLANT)) / 2;
+  const [low, high] = horizontal ? [start.x, end.x] : [start.y, end.y];
+  const along = {
+    start: startsAtFrom ? low + nearInset : low - ISLAND_RADIUS,
+    length: high - low + ISLAND_RADIUS - nearInset,
+  };
+  const box = horizontal
+    ? {
+        left: along.start,
+        top: start.y - ISLAND_RADIUS,
+        width: along.length,
+        height: across,
+      }
+    : {
+        left: start.x - ISLAND_RADIUS,
+        top: along.start,
+        width: across,
+        height: along.length,
+      };
+  function wipe(selector: string, disappear: boolean): Animation[] {
+    return [...figure!.querySelectorAll(selector)].flatMap(
+      (element) =>
+        playWipe(element, {
+          direction,
+          disappear,
+          box,
+          referenceBox: "view-box",
+        }) ?? [],
+    );
   }
-  const plank = figure.querySelector(
-    `[${bridgesFigureParts.bridgeEdge}="${edge}"] [${bridgesFigureParts.bridgePlank}="${count - 1}"]`,
-  );
-  plank?.animate?.(
-    [
-      { transform: collapsed, transformOrigin },
-      { transform: "none", transformOrigin },
-    ],
-    { duration: extendMs, easing: MOTION_EASING.enter },
-  );
+  return [
+    ...wipe(`[${bridgesFigureParts.bridgeEdge}="${edge}"]`, false),
+    ...wipe(`[${bridgesFigureParts.uncoveredDots}]`, false),
+    ...wipe(`[${bridgesFigureParts.previous}]`, true),
+  ];
 }

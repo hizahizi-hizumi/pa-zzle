@@ -7,13 +7,17 @@ import mistakeEnteredSoundUrl from "@/games/nanpure/assets/sounds/mistake-entere
 import noteAddedSoundUrl from "@/games/nanpure/assets/sounds/note-added.flac";
 import noteRemovedSoundUrl from "@/games/nanpure/assets/sounds/note-removed.flac";
 import type { NanpureOperation } from "@/games/nanpure/play/use-nanpure-play";
-import { CLEAR_PULSE_MS } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
+import {
+  RULE_CLEAR_END_MS,
+  RULE_CLEAR_LEAD_MS,
+  RULE_CLEAR_MS,
+} from "@/games/rule-motion";
 import {
   defineSoundEffect,
   playLayeredSound,
@@ -31,24 +35,25 @@ const noteAddedSound = defineSoundEffect(noteAddedSoundUrl);
 
 const noteRemovedSound = defineSoundEffect(noteRemovedSoundUrl);
 
-const CLEAR_PULSE_PEAK_MS = CLEAR_PULSE_MS / 2;
-
 const clearedRisingSounds = [
   clearedRising1SoundUrl,
   clearedRising2SoundUrl,
   clearedRising3SoundUrl,
 ].map(defineSoundEffect);
-const CLEAR_RISING_STEP_MS = CLEAR_PULSE_PEAK_MS / clearedRisingSounds.length;
+const CLEAR_RISING_STEP_MS = RULE_CLEAR_MS / clearedRisingSounds.length;
 
 const clearedChordSound = defineSoundEffect(clearedChordSoundUrl);
 
 const clearedSoundLayers: readonly SoundLayer[] = [
   ...clearedRisingSounds.map(
     function createRisingLayer(sound, index): SoundLayer {
-      return { sound, offsetMs: index * CLEAR_RISING_STEP_MS };
+      return {
+        sound,
+        offsetMs: RULE_CLEAR_LEAD_MS + index * CLEAR_RISING_STEP_MS,
+      };
     },
   ),
-  { sound: clearedChordSound, offsetMs: CLEAR_PULSE_PEAK_MS },
+  { sound: clearedChordSound, offsetMs: RULE_CLEAR_END_MS },
 ];
 
 const nanpureSounds: readonly SoundEffect[] = [
@@ -77,7 +82,7 @@ function playOperationSound(operation: NanpureOperation) {
   }
 }
 
-/** 盤面は数字を入れた瞬間から脈打ち始めるので、遅らせずに鳴らす。 */
+/** 境目が盤を通る間に音を上げ、通り終えた所で和音を鳴らす。 */
 function playClearSound() {
   playLayeredSound(clearedSoundLayers);
 }

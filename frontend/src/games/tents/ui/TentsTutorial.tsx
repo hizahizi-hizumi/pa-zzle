@@ -409,39 +409,41 @@ export function TentsTutorial({
       >
         <TentsClearAnimation
           active={phase === "solved"}
-          tentCount={TENTS_TUTORIAL_TENT_COUNT}
+          cleared={finished}
           onSkip={stopClearSound}
           onComplete={handleClearAnimationComplete}
         >
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={introPlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <TentsBoard
-                board={showsGoal ? goalBoardView : boardView}
-                operation={showsGoal ? null : operation}
-                completed={showsGoal || finished}
-                interactionDisabled={!playing}
-                spotlight={showsGoal ? null : spotlight}
-                cellOverlays={scene === null ? cellOverlays : undefined}
-                onPressCell={(cellIndex, button) =>
-                  perform({ type: "press", cellIndex, button })
-                }
-                onPlaceCell={(cellIndex, placement) =>
-                  perform({ type: "place", cellIndex, placement })
-                }
-                onPressTree={() => {
-                  playTreeRustleSound();
-                  recallStep();
-                }}
-                onSweepGrass={sweepGrass}
-                onSweepEnd={endSweep}
-                onSweepCancel={cancelSweep}
-              />
-            )}
-          </TutorialCrossFadeIntroScene>
+          {(showsCleared) => (
+            <TutorialCrossFadeIntroScene
+              scene={scene}
+              playing={introPlaying}
+              onSceneEnd={onSceneEnd}
+            >
+              {(showsGoal) => (
+                <TentsBoard
+                  board={showsGoal ? goalBoardView : boardView}
+                  operation={showsGoal ? null : operation}
+                  completed={showsGoal || showsCleared}
+                  interactionDisabled={!playing}
+                  spotlight={showsGoal ? null : spotlight}
+                  cellOverlays={scene === null ? cellOverlays : undefined}
+                  onPressCell={(cellIndex, button) =>
+                    perform({ type: "press", cellIndex, button })
+                  }
+                  onPlaceCell={(cellIndex, placement) =>
+                    perform({ type: "place", cellIndex, placement })
+                  }
+                  onPressTree={() => {
+                    playTreeRustleSound();
+                    recallStep();
+                  }}
+                  onSweepGrass={sweepGrass}
+                  onSweepEnd={endSweep}
+                  onSweepCancel={cancelSweep}
+                />
+              )}
+            </TutorialCrossFadeIntroScene>
+          )}
         </TentsClearAnimation>
       </div>
     );

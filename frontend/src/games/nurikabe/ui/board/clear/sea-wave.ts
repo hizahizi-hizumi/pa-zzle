@@ -31,33 +31,3 @@ export function listSeaWaveSteps(
   }
   return steps;
 }
-
-/** 庭ごとに、囲む壁のどれかへ光が届いた次の順番。`seaWaveSteps` で順番の無いマスを庭とみなす。 */
-export function listGardenWaveSteps(
-  width: number,
-  height: number,
-  seaWaveSteps: readonly (number | null)[],
-): (number | null)[] {
-  const steps: (number | null)[] = seaWaveSteps.map(() => null);
-  seaWaveSteps.forEach((seaStep, start) => {
-    if (seaStep !== null || steps[start] !== null) {
-      return;
-    }
-    const garden = new Set([start]);
-    const surroundingSteps: number[] = [];
-    for (const cell of garden) {
-      for (const neighbor of listNurikabeNeighbors(width, height, cell)) {
-        const neighborStep = seaWaveSteps[neighbor] ?? null;
-        if (neighborStep === null) {
-          garden.add(neighbor);
-        } else {
-          surroundingSteps.push(neighborStep);
-        }
-      }
-    }
-    for (const cell of garden) {
-      steps[cell] = Math.min(...surroundingSteps) + 1;
-    }
-  });
-  return steps;
-}

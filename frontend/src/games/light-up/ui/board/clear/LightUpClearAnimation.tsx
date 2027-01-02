@@ -1,7 +1,16 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 
-import { blueprintColors } from "@/games/light-up/ui/blueprint-colors";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import {
+  AFTER_CLEAR_ATTRIBUTE,
+  BEFORE_CLEAR_ATTRIBUTE,
+} from "@/games/light-up/ui/board/clear/before-clear-attribute";
+import {
+  playWipe,
+  RULE_CLEAR_HOLD_MS,
+  RULE_CLEAR_LEAD_MS,
+  RULE_CLEAR_MS,
+} from "@/games/rule-motion";
+import { playAnimations } from "@/lib/motion";
 
 type LightUpClearAnimationProps = {
   active: boolean;
@@ -9,72 +18,40 @@ type LightUpClearAnimationProps = {
   children: ReactNode;
 };
 
-const CLEAR_STEP_INTERVAL_MS = 260;
-const CLEAR_STEP_DURATION_MS = 520;
-const CLEAR_STEP_PEAK_OFFSET = 0.3;
-/** 段の中で、映した床が白くなり切るまでの時間。段の音はここに合わせる。 */
-export const CLEAR_STEP_PEAK_MS =
-  CLEAR_STEP_DURATION_MS * CLEAR_STEP_PEAK_OFFSET;
-/** 段の動きが終わってから結果へ進むまでの長さ。仕上げの和音（0.8秒）は、この間に鳴り終わる。 */
-const CLEAR_HOLD_MS = 870;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
+/** 盤の外枠の線は半分が盤の外へ出るので、境目の通る範囲を広げて切らない。 */
+const OUTLINE_BLEED_PX = 2;
 
-export function getClearStepOffsetMs(step: number): number {
-  return step * CLEAR_STEP_INTERVAL_MS;
-}
-
-/** 最後の段の床が白くなった後、仕上げの和音を鳴らす時刻。 */
-export function getClearChordOffsetMs(stepCount: number): number {
-  return (
-    getClearStepOffsetMs(Math.max(0, stepCount - 1)) +
-    CLEAR_STEP_DURATION_MS * 0.6
-  );
-}
-
-// 動きは終わった後に残さない。最後の姿は、完成した盤面（`data-completed`）の見た目と同じにする。
-const stepKeyframesByPart = {
-  camera: [
-    { transform: "scale(1)" },
-    { transform: "scale(1.14)", offset: CLEAR_STEP_PEAK_OFFSET },
-    { transform: "scale(1)" },
-  ],
-  sight: [{ opacity: 1 }, { opacity: 0 }],
-  floor: [
-    { backgroundColor: blueprintColors["covered-floor"] },
-    {
-      backgroundColor: blueprintColors["completed-floor"],
-      offset: CLEAR_STEP_PEAK_OFFSET,
-    },
-    { backgroundColor: blueprintColors["completed-floor"] },
-  ],
-} as const satisfies Record<string, Keyframe[]>;
-
-function animateSteps(container: HTMLElement): Animation[] {
-  return Object.entries(stepKeyframesByPart).flatMap(function animatePart([
-    part,
-    keyframes,
-  ]) {
-    return Array.from(
-      container.querySelectorAll(
-        `[data-clear-part="${part}"][data-clear-step]`,
-      ),
-    ).flatMap(function animateStep(element) {
-      return (
-        element.animate?.([...keyframes], {
-          duration: CLEAR_STEP_DURATION_MS,
-          delay: getClearStepOffsetMs(
-            Number(element.getAttribute("data-clear-step")),
-          ),
-          easing: MOTION_EASING.celebrate,
-          // 最後に置いたカメラの置く動きを、段を待つ間に上書きしない。
-          fill: part === "camera" ? "none" : "backwards",
-        }) ?? []
-      );
-    });
+function wipeBoard(container: HTMLElement): Animation[] {
+  const board = container
+    .querySelector("[data-completed]")
+    ?.getBoundingClientRect();
+  if (!board) {
+    return [];
+  }
+  return [
+    ...container.querySelectorAll(
+      `[${BEFORE_CLEAR_ATTRIBUTE}], [${AFTER_CLEAR_ATTRIBUTE}]`,
+    ),
+  ].flatMap((part) => {
+    const { left, top } = part.getBoundingClientRect();
+    return (
+      playWipe(part, {
+        durationMs: RULE_CLEAR_MS,
+        delayMs: RULE_CLEAR_LEAD_MS,
+        disappear: part.hasAttribute(BEFORE_CLEAR_ATTRIBUTE),
+        box: {
+          left: board.left - left - OUTLINE_BLEED_PX,
+          top: board.top - top - OUTLINE_BLEED_PX,
+          width: board.width + 2 * OUTLINE_BLEED_PX,
+          height: board.height + 2 * OUTLINE_BLEED_PX,
+        },
+      }) ?? []
+    );
   });
 }
 
-/** 映した床を上のカメラから段ごとに白くし、結果へ進める。 */
+/** 盤の左の端から右の端まで境目を1回通し、マスの線・視界の帯・置かない印を消して、結果へ進める。 */
 export function LightUpClearAnimation({
   active,
   onComplete,
@@ -90,8 +67,8 @@ export function LightUpClearAnimation({
 
     const container = containerRef.current;
     return playAnimations({
-      animate: () => (container ? animateSteps(container) : []),
-      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
+      animate: () => (container ? wipeBoard(container) : []),
+      completion: { type: "after-animations", holdMs: RULE_CLEAR_HOLD_MS },
       reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,

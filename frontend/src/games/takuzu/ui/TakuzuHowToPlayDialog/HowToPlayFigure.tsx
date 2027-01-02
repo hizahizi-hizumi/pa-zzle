@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
 import { useCellSecondaryClick } from "@/components/cell-secondary-click";
 
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
@@ -24,11 +24,9 @@ import {
   takuzuCurrentCellClassName,
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
-import {
-  clearedGivenDigitClassName,
-  getClearedDigitDelayStyle,
-} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
+import { clearedGivenDigitClassName } from "@/games/takuzu/ui/board/cleared-digit-style";
 import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
+import { TakuzuSwappingCellFace } from "@/games/takuzu/ui/board/TakuzuSwappingCellFace";
 import { takuzuTileNames } from "@/games/takuzu/ui/board/tile-names";
 import {
   lineViolationMarkClassName,
@@ -38,7 +36,6 @@ import {
   runViolationFacePlacementClassName,
 } from "@/games/takuzu/ui/board/violation-mark-style";
 import {
-  violationDigitImmediateTimingClassName,
   violationDigitTimingClassName,
   violationMarkImmediateTimingClassName,
   violationMarkTimingClassName,
@@ -206,24 +203,9 @@ export function HowToPlayFigure({
       ? violationMarkTimingClassName
       : violationMarkImmediateTimingClassName;
   const digitTimingClassName =
-    markedExample === undefined
-      ? violationDigitTimingClassName
-      : violationDigitImmediateTimingClassName;
+    markedExample === undefined ? violationDigitTimingClassName : undefined;
   const cells = listTakuzuExampleCells(example);
   const interactive = onTapCell !== undefined;
-  // 最初からある数字を動かさず、変わったことのあるマスだけを点灯させる。
-  const [initialCells] = useState(cells);
-  const [changedCells, setChangedCells] = useState<ReadonlySet<number>>(
-    () => new Set(),
-  );
-  const newlyChangedCells = cells.flatMap(({ cell }, figureIndex) =>
-    cell !== initialCells[figureIndex]?.cell && !changedCells.has(figureIndex)
-      ? [figureIndex]
-      : [],
-  );
-  if (newlyChangedCells.length > 0) {
-    setChangedCells(new Set([...changedCells, ...newlyChangedCells]));
-  }
   const differingColumns = marksRowDifferences
     ? listTakuzuExampleDifferingColumns(example)
     : [];
@@ -282,18 +264,8 @@ export function HowToPlayFigure({
                   digitTimingClassName,
                   given && clearedGivenDigitClassName,
                 )}
-                style={getClearedDigitDelayStyle(column)}
               >
-                <TakuzuCellFace
-                  key={cell}
-                  cell={cell}
-                  given={given}
-                  size={interactive || size === "goal" ? "board" : "figure"}
-                  settledOnMount={
-                    !changedCells.has(figureIndex) &&
-                    !newlyChangedCells.includes(figureIndex)
-                  }
-                />
+                <TakuzuSwappingCellFace cell={cell} />
               </span>
             </span>
             {interactive ? (
@@ -353,11 +325,7 @@ export function HowToPlayFigure({
                         playPartStyles.own,
                       )}
                     >
-                      <TakuzuCellFace
-                        cell={hintTile}
-                        given={false}
-                        size="figure"
-                      />
+                      <TakuzuCellFace cell={hintTile} size="board" />
                     </span>
                   ) : undefined
                 }

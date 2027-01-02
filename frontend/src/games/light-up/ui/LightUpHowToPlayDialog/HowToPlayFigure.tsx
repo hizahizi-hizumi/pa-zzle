@@ -3,7 +3,6 @@ import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoa
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { pressButtonGestures } from "@/components/how-to-play-press-button";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import {
   createLightUpCellViews,
@@ -23,7 +22,6 @@ type HowToPlayFigureProps = {
   size: HowToPlayFigureSize;
   /** 渡すと、押せない図として描き、読み上げではこの名前の1枚の絵として伝える。 */
   label?: string;
-  operation?: LightUpOperation | null;
   completed?: boolean;
   hintCell?: number | null;
   hintButton?: PressButton;
@@ -88,7 +86,6 @@ export function HowToPlayFigure({
   figure,
   size,
   label,
-  operation = null,
   completed = false,
   hintCell = null,
   hintButton = "primary",
@@ -96,7 +93,6 @@ export function HowToPlayFigure({
   onPressCell = ignorePress,
   onPlaceCell = ignorePress,
 }: HowToPlayFigureProps) {
-  // 盤面は見え方が変わるたびに直前の操作の動きを流すので、同じ姿で描き直したときに流し直さないよう、見え方を保つ。
   const cells = useMemo(
     () => createLightUpCellViews(figure.board, figure.placements),
     [figure.board, figure.placements],
@@ -122,7 +118,6 @@ export function HowToPlayFigure({
     <LightUpBoard
       size={boardSize}
       cells={cells}
-      operation={operation}
       completed={completed}
       interactionDisabled={label !== undefined}
       cellOverlays={overlays}

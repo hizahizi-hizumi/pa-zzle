@@ -126,22 +126,24 @@ export function TentsPlay({
           <div style={boardStyle}>
             <TentsClearAnimation
               active={progress === "clearing"}
-              tentCount={tentCount}
+              cleared={cleared}
               onSkip={stopClearSound}
               onComplete={onClearAnimationComplete}
             >
-              <TentsBoard
-                board={board}
-                operation={operation}
-                completed={cleared}
-                interactionDisabled={cleared}
-                onPressCell={onPressCell}
-                onPressTree={playTreeRustleSound}
-                onPlaceCell={onPlaceCell}
-                onSweepGrass={onSweepGrass}
-                onSweepEnd={onSweepEnd}
-                onSweepCancel={onSweepCancel}
-              />
+              {(showsCleared) => (
+                <TentsBoard
+                  board={board}
+                  operation={operation}
+                  completed={showsCleared}
+                  interactionDisabled={cleared}
+                  onPressCell={onPressCell}
+                  onPressTree={playTreeRustleSound}
+                  onPlaceCell={onPlaceCell}
+                  onSweepGrass={onSweepGrass}
+                  onSweepEnd={onSweepEnd}
+                  onSweepCancel={onSweepCancel}
+                />
+              )}
             </TentsClearAnimation>
           </div>
         </main>

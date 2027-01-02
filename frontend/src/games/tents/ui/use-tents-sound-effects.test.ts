@@ -1,12 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import type { GameProgress } from "@/games/play";
+import { RULE_CLEAR_END_MS } from "@/games/rule-motion";
 import type { TentsOperation } from "@/games/tents/play/use-tents-play";
 import {
-  getClearFinishOffsetMs,
-  getClearStepPeakMs,
-} from "@/games/tents/ui/board/clear/clear-timing";
-import { useTentsSoundEffects } from "@/games/tents/ui/use-tents-sound-effects";
+  _private,
+  useTentsSoundEffects,
+} from "@/games/tents/ui/use-tents-sound-effects";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+const { getClearStepOffsetMs } = _private;
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   defineSoundEffect: (url: string) => ({ url }),
@@ -98,10 +100,10 @@ describe("useTentsSoundEffects", () => {
     test("クリアで、段ごとに高くなる音と、仕上げの和音を、演出に合わせた時刻に鳴らすこと", () => {
       rerender({ operation: null, progress: "clearing" });
       const playedCounts = [
-        getClearStepPeakMs(0),
-        getClearStepPeakMs(1),
-        getClearStepPeakMs(2),
-        getClearFinishOffsetMs(3),
+        getClearStepOffsetMs(0, 3),
+        getClearStepOffsetMs(1, 3),
+        getClearStepOffsetMs(2, 3),
+        RULE_CLEAR_END_MS,
       ].map((offsetMs, index, offsets) => {
         vi.advanceTimersByTime(offsetMs - (offsets[index - 1] ?? 0));
         return listPlayedSounds().length;
@@ -123,7 +125,7 @@ describe("useTentsSoundEffects", () => {
     beforeEach(() => {
       renderSoundEffects(false);
       rerender({ operation: null, progress: "clearing" });
-      vi.advanceTimersByTime(getClearStepPeakMs(0));
+      vi.advanceTimersByTime(getClearStepOffsetMs(0, 3));
     });
 
     test("止めると、残りの段と和音を鳴らさないこと", () => {

@@ -2,8 +2,6 @@ import { act, cleanup, render } from "@testing-library/react";
 
 import {
   _private,
-  getClearChordOffsetMs,
-  getClearStepOffsetMs,
   LightUpClearAnimation,
 } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 
@@ -39,7 +37,7 @@ describe("LightUpClearAnimation", () => {
       );
       render(
         <LightUpClearAnimation active onComplete={onComplete}>
-          <span data-clear-part="camera" data-clear-step={0} />
+          <span data-before-clear="" />
         </LightUpClearAnimation>,
       );
     });
@@ -71,7 +69,7 @@ describe("LightUpClearAnimation", () => {
     beforeEach(() => {
       render(
         <LightUpClearAnimation active={false} onComplete={onComplete}>
-          <span data-clear-part="camera" data-clear-step={0} />
+          <span data-before-clear="" />
         </LightUpClearAnimation>,
       );
     });
@@ -82,17 +80,4 @@ describe("LightUpClearAnimation", () => {
       expect(called).toBe(0);
     });
   });
-});
-
-describe("getClearChordOffsetMs", () => {
-  const cases = [3, 4, 5] as const;
-
-  test.each(cases)(
-    "%s 段のとき、最後の段が始まった後に仕上げの和音を鳴らすこと",
-    (stepCount) => {
-      const offset = getClearChordOffsetMs(stepCount);
-
-      expect(offset).toBeGreaterThan(getClearStepOffsetMs(stepCount - 1));
-    },
-  );
 });

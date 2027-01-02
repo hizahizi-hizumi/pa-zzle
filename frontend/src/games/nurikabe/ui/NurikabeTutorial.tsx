@@ -218,13 +218,7 @@ export function NurikabeTutorial({
     return hint?.cellIndex ?? null;
   }
 
-  useNurikabeSoundEffects(
-    operation,
-    soundProgressByPhase[phase],
-    clueGrid.width,
-    clueGrid.height,
-    session.puzzleState.cells,
-  );
+  useNurikabeSoundEffects(operation, soundProgressByPhase[phase]);
 
   useEffect(() => {
     if (!open || !violated) {

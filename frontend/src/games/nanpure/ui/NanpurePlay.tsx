@@ -1,4 +1,5 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { RuleClearWipe } from "@/components/RuleClearWipe";
 import type { NanpureDifficulty } from "@/games/nanpure/difficulty";
 import type {
   NanpureOperation,
@@ -9,7 +10,6 @@ import type {
   NanpureDigit,
 } from "@/games/nanpure/puzzle/board";
 import type { NanpureNotes } from "@/games/nanpure/session/session";
-import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { NanpureInputPanel } from "@/games/nanpure/ui/NanpurePlay/NanpureInputPanel";
 import { nanpureGameIdentity } from "@/games/nanpure/ui/nanpure-game-identity";
@@ -78,7 +78,7 @@ export function NanpurePlay({
 }: NanpurePlayProps) {
   useNanpureSoundEffects(operation, progress);
 
-  const interactionEnabled = progress === "playing";
+  const playing = progress === "playing";
   const selectedIsEditable =
     selectedCellIndex !== null && clues[selectedCellIndex] === null;
   const selectedAnswer =
@@ -120,39 +120,45 @@ export function NanpurePlay({
       <div className="min-h-0 flex-1 px-2 pb-3 sm:px-6 max-sm:-mt-5 max-sm:pb-play-controls [container-type:size]">
         {/* 高さの足りない画面でも盤面と入力の両方が収まるよう、入力の高さを除いた残りで盤面の大きさを決める。
             入力の高さは、上の余白 1.125rem・数字 3.875rem・間 0.75rem・操作 3rem に、端数を足して丸めた値。 */}
-        <div className="mx-auto flex flex-col max-sm:h-full sm:mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
-          <main className="max-sm:my-auto">
-            <NanpureClearAnimation
-              active={progress === "clearing"}
-              onComplete={onClearAnimationComplete}
-            >
-              <NanpureBoard
-                board={board}
-                clues={clues}
-                notes={notes}
-                selectedCellIndex={
-                  progress === "playing" ? selectedCellIndex : null
-                }
-                conflictCellIndices={conflictCellIndices}
-                mistakeCellIndices={mistakeCellIndices}
-                interactionDisabled={!interactionEnabled}
-                onSelectCell={onSelectCell}
-              />
-            </NanpureClearAnimation>
-          </main>
-          <NanpureInputPanel
-            notesMode={notesMode}
-            interactionEnabled={interactionEnabled}
-            selectedIsEditable={selectedIsEditable}
-            selectedAnswer={selectedIsEditable ? selectedAnswer : null}
-            selectedNotes={selectedNotes}
-            completedDigits={completedDigits}
-            canUndo={canUndo}
-            onUndo={onUndo}
-            onErase={onErase}
-            onToggleNotesMode={onToggleNotesMode}
-            onInputDigit={onInputDigit}
-          />
+        <div className="mx-auto max-sm:h-full sm:mt-[min(--spacing(5),calc(100cqh-var(--nanpure-input-height)-var(--nanpure-board-size)))] w-(--nanpure-board-size) [--nanpure-board-size:min(100cqw,38rem,calc(100cqh-var(--nanpure-input-height)))] [--nanpure-input-height:9rem]">
+          {/* 盤の下の操作も、盤を通る同じ1本の境目で消す。 */}
+          <RuleClearWipe
+            active={progress === "clearing"}
+            cleared={!playing}
+            className="flex flex-col max-sm:h-full"
+            onComplete={onClearAnimationComplete}
+          >
+            {(cleared) => (
+              <>
+                <main className="max-sm:my-auto">
+                  <NanpureBoard
+                    board={board}
+                    clues={clues}
+                    notes={notes}
+                    selectedCellIndex={cleared ? null : selectedCellIndex}
+                    conflictCellIndices={conflictCellIndices}
+                    mistakeCellIndices={mistakeCellIndices}
+                    interactionDisabled={!playing}
+                    onSelectCell={onSelectCell}
+                  />
+                </main>
+                <NanpureInputPanel
+                  notesMode={notesMode}
+                  playing={playing}
+                  cleared={cleared}
+                  selectedIsEditable={selectedIsEditable}
+                  selectedAnswer={selectedIsEditable ? selectedAnswer : null}
+                  selectedNotes={selectedNotes}
+                  completedDigits={completedDigits}
+                  canUndo={canUndo}
+                  onUndo={onUndo}
+                  onErase={onErase}
+                  onToggleNotesMode={onToggleNotesMode}
+                  onInputDigit={onInputDigit}
+                />
+              </>
+            )}
+          </RuleClearWipe>
         </div>
       </div>
     </GamePlayFrame>

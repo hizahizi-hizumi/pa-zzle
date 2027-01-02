@@ -20,7 +20,6 @@ import type { PressButton } from "@/games/press-button";
 
 export type LightUpTouchableExample = {
   example: LightUpExampleBoard;
-  operation: LightUpOperation | null;
   inputMode: LightUpInputMode;
   toggleMarkInput: () => void;
   press: (cellIndex: number, button: PressButton) => void;
@@ -38,7 +37,7 @@ export function useTouchableExample(
   const operationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
-  useLightUpSoundEffects(operation, "playing", 0);
+  useLightUpSoundEffects(operation, "playing");
 
   function reportState(
     nextExample: LightUpExampleBoard,
@@ -66,7 +65,6 @@ export function useTouchableExample(
 
   return {
     example,
-    operation,
     inputMode,
     toggleMarkInput() {
       const next = inputMode === "mark" ? "bulb" : "mark";

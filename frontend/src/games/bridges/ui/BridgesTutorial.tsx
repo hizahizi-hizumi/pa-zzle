@@ -221,12 +221,7 @@ export function BridgesTutorial({
       ? toSpotlight(hint.reason, [hint.edge])
       : null;
 
-  useBridgesSoundEffects(
-    edgeNotice,
-    soundProgressByPhase[progress.phase],
-    BRIDGES_TUTORIAL_BOARD,
-    boardState.bridges,
-  );
+  useBridgesSoundEffects(edgeNotice, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !progress.violated) {

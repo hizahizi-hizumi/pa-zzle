@@ -76,13 +76,7 @@ export function NurikabePlay({
   renderSettingsDialog,
 }: NurikabePlayProps) {
   const boardStyle = getFittedBoardStyle({ width, height }, BOARD_LIMITS);
-  useNurikabeSoundEffects(
-    operation,
-    progress,
-    width,
-    height,
-    cells.map(({ cell }) => cell),
-  );
+  useNurikabeSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame

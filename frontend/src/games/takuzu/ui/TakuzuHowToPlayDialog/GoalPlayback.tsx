@@ -11,7 +11,7 @@ import {
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
+import { RuleClearWipe } from "@/components/RuleClearWipe";
 import {
   createTakuzuExampleBoard,
   type TakuzuExampleBoard,
@@ -135,22 +135,24 @@ export function GoalPlayback({ goal }: GoalPlaybackProps) {
       <HowToPlayGoalFrame
         board={
           <div {...goalGroundAttributes} className="flex">
-            <TakuzuClearAnimation
+            <RuleClearWipe
               active={celebrating}
-              cleared={celebrating || settled}
-              size={goalExample.columnCount}
+              cleared={settled}
+              className="flex size-full"
               onComplete={finishCelebration}
             >
-              <HowToPlayFigure
-                example={revealPlacedTiles(
-                  goalExample,
-                  placedCellIndices,
-                  revealedCount,
-                )}
-                size="goal"
-                label="ゴールの盤面"
-              />
-            </TakuzuClearAnimation>
+              {() => (
+                <HowToPlayFigure
+                  example={revealPlacedTiles(
+                    goalExample,
+                    placedCellIndices,
+                    revealedCount,
+                  )}
+                  size="goal"
+                  label="ゴールの盤面"
+                />
+              )}
+            </RuleClearWipe>
           </div>
         }
         skippable={!settled}

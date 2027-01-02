@@ -9,16 +9,19 @@ import clearedLight3SoundUrl from "@/games/bridges/assets/sounds/cleared-light-3
 import clearedLight4SoundUrl from "@/games/bridges/assets/sounds/cleared-light-4.flac";
 import clearedLight5SoundUrl from "@/games/bridges/assets/sounds/cleared-light-5.flac";
 import type { BridgesEdgeNotice } from "@/games/bridges/play/use-bridges-play";
-import type { BridgesBoard } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
-import { getClearWaveTiming } from "@/games/bridges/ui/board/clear-wave";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
+import {
+  RULE_CLEAR_END_MS,
+  RULE_CLEAR_LEAD_MS,
+  RULE_CLEAR_MS,
+  RULE_STEP_MS,
+} from "@/games/rule-motion";
 import {
   defineSoundEffect,
   playLayeredSound,
@@ -58,45 +61,33 @@ const bridgeLandingSounds = {
   2: bridgeDoubledSound,
 } as const satisfies Record<Exclude<BridgeCount, 0>, SoundEffect>;
 
-export function createClearedSoundLayers(
-  board: BridgesBoard,
-  bridges: readonly BridgeCount[],
-  originEdge: number | null = null,
-): SoundLayer[] {
-  const { depthStartMs, allLitMs } = getClearWaveTiming(
-    board,
-    bridges,
-    originEdge,
-  );
-  const noteCount = Math.min(depthStartMs.length, clearedLightSounds.length);
-  const lastDepth = depthStartMs.length - 1;
+/** 境目が盤を通る間に音階を等しい間隔で上がり、通り終えたときに和音を鳴らす。 */
+export function createClearedSoundLayers(): SoundLayer[] {
   return [
-    ...clearedLightSounds
-      .slice(0, noteCount)
-      .map(function createLightLayer(sound, note): SoundLayer {
-        const depth =
-          noteCount === 1
-            ? 0
-            : Math.round((note * lastDepth) / (noteCount - 1));
-        return { sound, offsetMs: depthStartMs[depth]! };
-      }),
-    { sound: clearedChordSound, offsetMs: allLitMs },
+    ...clearedLightSounds.map(
+      function createLightLayer(sound, note): SoundLayer {
+        return {
+          sound,
+          offsetMs:
+            RULE_CLEAR_LEAD_MS +
+            (note * RULE_CLEAR_MS) / clearedLightSounds.length,
+        };
+      },
+    ),
+    { sound: clearedChordSound, offsetMs: RULE_CLEAR_END_MS },
   ];
 }
 
-export function createBridgeSoundLayers(
-  board: BridgesBoard,
-  edge: number,
-  count: BridgeCount,
-): SoundLayer[] {
+export function createBridgeSoundLayers(count: BridgeCount): SoundLayer[] {
   if (count === 0) {
     return [{ sound: bridgeRemovedSound, offsetMs: 0 }];
   }
-  const landing = bridgeLandingSounds[count];
-  if (prefersReducedMotion()) {
-    return [{ sound: landing, offsetMs: 0 }];
-  }
-  return [{ sound: landing, offsetMs: getBridgeExtendMs(board, edge) }];
+  return [
+    {
+      sound: bridgeLandingSounds[count],
+      offsetMs: prefersReducedMotion() ? 0 : RULE_STEP_MS,
+    },
+  ];
 }
 
 function playReducedMotionClearSound() {
@@ -107,17 +98,14 @@ function playReducedMotionClearSound() {
 export function useBridgesSoundEffects(
   edgeNotice: BridgesEdgeNotice | null,
   progress: GameProgress,
-  board: BridgesBoard,
-  bridges: readonly BridgeCount[],
 ) {
   usePrepareSoundEffects(bridgesSounds);
   useOperationSound(edgeNotice, function playEdgeNoticeSound(notice) {
     switch (notice.change) {
       case "changed":
-        playLayeredSound(
-          createBridgeSoundLayers(board, notice.edge, notice.count),
-          { variation: REPEATED_SOUND_VARIATION },
-        );
+        playLayeredSound(createBridgeSoundLayers(notice.count), {
+          variation: REPEATED_SOUND_VARIATION,
+        });
         return;
       case "blocked":
         playSound(blockedSound);
@@ -129,13 +117,7 @@ export function useBridgesSoundEffects(
   useClearSound(
     progress,
     function playClearSound() {
-      playLayeredSound(
-        createClearedSoundLayers(
-          board,
-          bridges,
-          edgeNotice?.change === "changed" ? edgeNotice.edge : null,
-        ),
-      );
+      playLayeredSound(createClearedSoundLayers());
     },
     { playReducedMotionClearSound },
   );

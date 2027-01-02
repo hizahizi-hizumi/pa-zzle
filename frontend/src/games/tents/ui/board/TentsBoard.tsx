@@ -5,7 +5,6 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -18,12 +17,9 @@ import {
   getTentsCellPosition,
   type TentsPlacement,
 } from "@/games/tents/puzzle/board";
-import type { TentsPair } from "@/games/tents/puzzle/rules";
+import { listTentsPairs, type TentsPair } from "@/games/tents/puzzle/rules";
 import type { TentsBoardView } from "@/games/tents/session/session";
-import {
-  animateOperation,
-  animateTreePress,
-} from "@/games/tents/ui/board/animate-operation";
+import { animateTreePress } from "@/games/tents/ui/board/animate-tree-press";
 import {
   getTentsBoardLayout,
   getTentsGridTemplate,
@@ -31,8 +27,6 @@ import {
   type TentsLineNumbers,
   toTentsGridPoint,
 } from "@/games/tents/ui/board/board-geometry";
-import { listTentsClearPairs } from "@/games/tents/ui/board/clear/clear-steps";
-import { getClearPairOffsetMs } from "@/games/tents/ui/board/clear/clear-timing";
 import {
   type FingerPress,
   findTappedCell,
@@ -54,10 +48,7 @@ import {
   type TentsLineAttention,
   TentsLineNumber,
 } from "@/games/tents/ui/board/TentsBoard/TentsLineNumber";
-import {
-  type TentsPairPanel,
-  TentsPairPanels,
-} from "@/games/tents/ui/board/TentsBoard/TentsPairPanels";
+import { TentsPairPanels } from "@/games/tents/ui/board/TentsBoard/TentsPairPanels";
 import { cn } from "@/lib/utils";
 
 type TentsBoardProps = {
@@ -88,6 +79,8 @@ type TentsBoardProps = {
   onSweepCancel: () => void;
 };
 
+const noPairs: readonly TentsPair[] = [];
+
 type ActivePress = { pointerId: number; press: FingerPress };
 
 const placementByInputKey: ReadonlyMap<string, TentsPlacement> = new Map(
@@ -116,7 +109,7 @@ export function TentsBoard({
   interactionDisabled,
   completed = false,
   lineNumbers = "shown",
-  shownPairs = [],
+  shownPairs = noPairs,
   sweepable = true,
   spotlight = null,
   cellOverlays,
@@ -133,34 +126,16 @@ export function TentsBoard({
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const activePressRef = useRef<ActivePress | null>(null);
   const secondaryClick = useCellSecondaryClick();
-  const clearedPairs = useMemo(
-    (): TentsPairPanel[] =>
+  const pairs = useMemo(
+    () =>
       completed
-        ? listTentsClearPairs(board).map((pair) => ({
-            ...pair,
-            clearDelayMs: getClearPairOffsetMs(pair),
-          }))
-        : [],
-    [completed, board],
+        ? listTentsPairs(
+            { size, squares: cells.map(({ square }) => square) },
+            cells.map(({ placement }) => placement),
+          )
+        : shownPairs,
+    [completed, size, cells, shownPairs],
   );
-  const clearDelayByCell = new Map(
-    clearedPairs.flatMap(({ tentIndex, treeIndex, clearDelayMs }) => [
-      [tentIndex, clearDelayMs] as const,
-      [treeIndex, clearDelayMs] as const,
-    ]),
-  );
-
-  // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
-  const animatedOperationIdRef = useRef(operation?.id ?? null);
-  useLayoutEffect(() => {
-    if (!operation || animatedOperationIdRef.current === operation.id) {
-      return;
-    }
-    animatedOperationIdRef.current = operation.id;
-    animateOperation(operation, (cellIndex) =>
-      cellElementRefs.current.get(cellIndex),
-    );
-  }, [operation]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {
@@ -353,10 +328,7 @@ export function TentsBoard({
           completed={completed}
           spotlightArea={spotlight !== null}
         />
-        <TentsPairPanels
-          size={size}
-          pairs={completed ? clearedPairs : shownPairs}
-        />
+        <TentsPairPanels size={size} pairs={pairs} />
         {numberedLines.map(({ axis, line, view }) => (
           <TentsLineNumber
             key={`${axis}:${line}`}
@@ -377,7 +349,6 @@ export function TentsBoard({
               column={column}
               cellIndex={cellIndex}
               view={view}
-              clearDelayMs={clearDelayByCell.get(cellIndex)}
               completed={completed}
               disabled={interactionDisabled}
               focusable={cellIndex === focusableCellIndex}

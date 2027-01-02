@@ -21,15 +21,13 @@ import {
   BRIDGES_GOAL_VIEW_WIDTH,
 } from "@/games/bridges/ui/BridgesHowToPlayDialog/figure-size";
 import { COMPACT_CELL_PX } from "@/games/bridges/ui/board/BridgesBoard";
-import { BridgesFigure } from "@/games/bridges/ui/board/BridgesFigure";
 import {
-  createBoardView,
-  getIslandCenter,
-  toViewPoint,
-} from "@/games/bridges/ui/board/board-geometry";
-import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
+  BridgesFigure,
+  type BridgesFigureChange,
+} from "@/games/bridges/ui/board/BridgesFigure";
+import { createBoardView } from "@/games/bridges/ui/board/board-geometry";
 import { playBridgeMotion } from "@/games/bridges/ui/board/play-bridge-motion";
-import { playClearWave } from "@/games/bridges/ui/board/play-clear-wave";
+import { playClearWipe } from "@/games/bridges/ui/board/play-clear-wipe";
 import { bridgesGroundDesign } from "@/games/bridges/ui/bridges-ground-design";
 import { prefersReducedMotion } from "@/lib/motion";
 
@@ -51,14 +49,27 @@ const planks = steps.flatMap(({ edge, count }) =>
   })),
 );
 
-const lastEdge = planks.at(-1)!.edge;
-
 function getBridgesAfter(plankCount: number): BridgeCount[] {
   const bridges = edges.map((): BridgeCount => 0);
   for (const { edge, count } of planks.slice(0, plankCount)) {
     bridges[edge] = count;
   }
   return bridges;
+}
+
+/** `plankCount` 枚目を架けた1手。 */
+function getChange(plankCount: number): BridgesFigureChange {
+  const { edge } = planks[plankCount - 1]!;
+  const previousBridges = getBridgesAfter(plankCount - 1);
+  return {
+    id: plankCount,
+    edge,
+    previousCount: previousBridges[edge]!,
+    previousIslandStatuses: listBridgesIslandStatuses(board, {
+      bridges: previousBridges,
+    }),
+    preview: null,
+  };
 }
 
 /** 盤面の下の操作要素が圧迫されないようにする。 */
@@ -130,16 +141,18 @@ export function GoalPlayback() {
     if (plankCount === 0 || settled) {
       return;
     }
-    const { edge, count } = planks[plankCount - 1]!;
-    const { from, orientation } = edges[edge]!;
-    playBridgeMotion(
+    const { edge } = planks[plankCount - 1]!;
+    const animations = playBridgeMotion(
       figureRef.current,
+      view,
       edge,
-      count,
-      toViewPoint(view, getIslandCenter(board.islands[from]!)),
-      orientation === "horizontal",
-      getBridgeExtendMs(board, edge),
+      edges[edge]!.from,
     );
+    return () => {
+      for (const animation of animations) {
+        animation.cancel();
+      }
+    };
   }, [plankCount, settled]);
 
   const finishCelebration = useCallback(() => {
@@ -151,13 +164,7 @@ export function GoalPlayback() {
     if (!celebrating) {
       return;
     }
-    return playClearWave(
-      figureRef.current,
-      board,
-      getBridgesAfter(planks.length),
-      lastEdge,
-      finishCelebration,
-    );
+    return playClearWipe(figureRef.current, view, finishCelebration);
   }, [celebrating, finishCelebration]);
 
   function skipToGoal() {
@@ -194,8 +201,10 @@ export function GoalPlayback() {
               view={view}
               bridges={bridges}
               islandStatuses={listBridgesIslandStatuses(board, { bridges })}
+              change={
+                plankCount === 0 || settled ? null : getChange(plankCount)
+              }
               lit={filled && (celebrating || settled)}
-              clearOriginEdge={lastEdge}
               compact={side !== null && side / view.width < COMPACT_CELL_PX}
             />
           </div>

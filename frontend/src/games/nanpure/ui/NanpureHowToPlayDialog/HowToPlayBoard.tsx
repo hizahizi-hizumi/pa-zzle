@@ -7,7 +7,7 @@ import {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-accessible-name";
 import { NanpureBoardLines } from "@/games/nanpure/ui/board/NanpureBoardLines";
-import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
+import { NanpureCellFace } from "@/games/nanpure/ui/board/NanpureCellFace";
 import {
   getNanpureCellSelectionRelation,
   getNanpureCellToneClassName,
@@ -82,33 +82,28 @@ export function HowToPlayBoard({
         const conflict = conflictCells.has(cellIndex);
         const mistake = mistakeCells.has(cellIndex);
         const className = cn(
-          "relative flex aspect-square items-center justify-center font-sans leading-none outline-none transition-colors",
+          "relative flex aspect-square items-center justify-center font-sans leading-none outline-none",
           digitSizeClassName,
           getNanpureCellToneClassName({
             ...relation,
             value,
             clue,
-            mistake,
             conflict,
           }),
           interactive && nanpureCellFocusClassName,
         );
         const content = (
           <>
-            {value !== null ? (
-              <span
-                data-nanpure-digit={clue ? "clue" : "entered"}
-                data-nanpure-mistake={mistake || undefined}
-              >
-                {value}
-              </span>
-            ) : (
-              <NanpureCellNotes
-                notes={cellNotes}
-                selectedValue={selectedValue}
-                size="figure"
-              />
-            )}
+            <NanpureCellFace
+              value={value}
+              clue={clue}
+              notes={cellNotes}
+              selectedValue={selectedValue}
+              selected={relation.selected}
+              conflict={conflict}
+              mistake={mistake}
+              size="figure"
+            />
             {hintedCellIndex === cellIndex ? (
               <HowToPlayPressHint {...nanpurePressHintPlacement} />
             ) : null}

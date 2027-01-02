@@ -35,7 +35,6 @@ import {
   lightUpTutorial,
   listLightUpTutorialViolatingCellIndices,
 } from "@/games/light-up/tutorial/tutorial";
-import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpHowToPlayDialog } from "@/games/light-up/ui/LightUpHowToPlayDialog";
@@ -173,15 +172,7 @@ export function LightUpTutorial({
       ? rejection.id
       : null;
 
-  const clearStepCount = listLightUpClearSteps(
-    LIGHT_UP_TUTORIAL_BOARD_SIZE,
-    cellViews,
-  ).stepCount;
-  useLightUpSoundEffects(
-    operation,
-    soundProgressByPhase[progress.phase],
-    clearStepCount,
-  );
+  useLightUpSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -380,7 +371,6 @@ export function LightUpTutorial({
               <LightUpBoard
                 size={LIGHT_UP_TUTORIAL_BOARD_SIZE}
                 cells={showsGoal ? goalCellViews : cellViews}
-                operation={showsGoal ? null : operation}
                 completed={
                   showsGoal ||
                   progress.phase === "solved" ||

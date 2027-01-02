@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from "react";
 
 import { TutorialCue } from "@/components/TutorialCue";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
+import { RULE_EASING, RULE_STEP_MS } from "@/games/rule-motion";
 import {
   getSlidePuzzleColumn,
   getSlidePuzzleRow,
@@ -9,10 +10,6 @@ import {
   type SlidePuzzleTile as SlidePuzzleTileNumber,
 } from "@/games/slide-puzzle/puzzle/state";
 import { SlidePuzzleTileFace } from "@/games/slide-puzzle/ui/board/SlidePuzzleTileFace";
-import {
-  TILE_SLIDE_DURATION_MS,
-  TILE_SLIDE_EASING,
-} from "@/games/slide-puzzle/ui/board/slide-motion";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
 
 export const tileSizeClassByBoardSize: Record<SlidePuzzleBoardSize, string> = {
@@ -72,8 +69,8 @@ export function SlidePuzzleTile({
       style={{
         transform: `translate(${column * 100}%, ${row * 100}%)`,
         ...(slideAnimated && {
-          transitionDuration: `${TILE_SLIDE_DURATION_MS}ms`,
-          transitionTimingFunction: TILE_SLIDE_EASING,
+          transitionDuration: `${RULE_STEP_MS}ms`,
+          transitionTimingFunction: RULE_EASING,
         }),
       }}
     >

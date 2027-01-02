@@ -10,7 +10,6 @@ import {
   CELL_ATTRIBUTE,
   CLUE_ATTRIBUTE,
   ISLAND_MARK_ATTRIBUTE,
-  UNPAINTED_COVER_ATTRIBUTE,
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import { ClueDigits } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueDigits";
 import { IslandMark } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/IslandMark";
@@ -22,7 +21,6 @@ type NurikabeCellProps = {
   view: NurikabeCellView;
   inClosedIsland: boolean;
   solved: boolean;
-  clearWaveStep: number | null;
   disabled: boolean;
   cue: NurikabeCellCue | undefined;
   spotlit: boolean;
@@ -67,7 +65,6 @@ export function NurikabeCell({
   view,
   inClosedIsland,
   solved,
-  clearWaveStep,
   disabled,
   cue,
   spotlit,
@@ -93,19 +90,6 @@ export function NurikabeCell({
       }}
       className="relative flex min-h-0 min-w-0 items-center justify-center outline-none focus-visible:z-10 focus-visible:inset-ring-3 focus-visible:inset-ring-play-touch focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid disabled:cursor-default"
     >
-      {cell === "sea" && clue === null ? (
-        <span
-          aria-hidden="true"
-          data-clear-wave-step={clearWaveStep ?? undefined}
-          className="absolute inset-0 overflow-hidden"
-        >
-          <span
-            {...{ [UNPAINTED_COVER_ATTRIBUTE]: "" }}
-            // 塗る途中も、マスの線と盤の外枠を覆わない。
-            className="absolute inset-(--border-width-play-rule) bg-play-ground opacity-0"
-          />
-        </span>
-      ) : null}
       {clue === null ? null : (
         <span
           aria-hidden="true"

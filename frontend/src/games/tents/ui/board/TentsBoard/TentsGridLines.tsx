@@ -2,6 +2,7 @@ import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { getTentsCellPosition } from "@/games/tents/puzzle/board";
 import type { TentsCellView } from "@/games/tents/session/session";
+import { ClosedCell } from "@/games/tents/ui/board/TentsBoard/ClosedCell";
 import { cn } from "@/lib/utils";
 
 type TentsGridLinesProps = {
@@ -18,24 +19,14 @@ function createGridPath(size: number): string {
     .join("");
 }
 
-/** 張れないと決まったマスを濃い面にし、まだ決めていない空き地を明るいひと続きの面で残す。完成したら、張らなかった空き地もすべて決まったマスになる。 */
-function isClosed({ square, placement }: TentsCellView, completed: boolean) {
-  return (
-    square === "tree" ||
-    placement === "grass" ||
-    (completed && placement === null)
-  );
-}
-
-function createClosedCellsPath(
+function createTreeCellsPath(
   size: number,
   cells: readonly TentsCellView[],
-  completed: boolean,
 ): string {
   return cells
-    .map((cell, cellIndex) => {
+    .map(({ square }, cellIndex) => {
       const { row, column } = getTentsCellPosition(size, cellIndex);
-      return isClosed(cell, completed) ? `M${column} ${row}h1v1h-1z` : "";
+      return square === "tree" ? `M${column} ${row}h1v1h-1z` : "";
     })
     .join("");
 }
@@ -57,11 +48,26 @@ export function TentsGridLines({
         gridColumn: "2 / -2",
       }}
     >
-      <path
-        d={createClosedCellsPath(size, cells, completed)}
-        shapeRendering="crispEdges"
-        className={playPartStyles.relatedFace}
-      />
+      {/* 張れないと決まったマスを濃い面にし、まだ決めていない空き地を明るいひと続きの面で残す。完成したら、張らなかった空き地もすべて決まったマスになる。 */}
+      <g shapeRendering="crispEdges">
+        <path
+          d={createTreeCellsPath(size, cells)}
+          className={playPartStyles.relatedFace}
+        />
+        {cells.map(({ square, placement }, cellIndex) => {
+          const { row, column } = getTentsCellPosition(size, cellIndex);
+          return square === "ground" ? (
+            <ClosedCell
+              key={`${row}:${column}`}
+              row={row}
+              column={column}
+              closed={
+                placement === "grass" || (completed && placement === null)
+              }
+            />
+          ) : null;
+        })}
+      </g>
       <path d={createGridPath(size)} className={playPartStyles.rule} />
     </svg>
   );

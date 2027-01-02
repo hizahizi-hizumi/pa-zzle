@@ -23,8 +23,7 @@ export function TouchableAlternationExample({
   alternation,
 }: TouchableAlternationExampleProps) {
   const { button, placements } = alternation;
-  const { example, operation, press, place } =
-    useTouchableExample(alternationExample);
+  const { example, press, place } = useTouchableExample(alternationExample);
   const placement = example.placements[alternationExample.pressedCell] ?? null;
   const names = placements.map(getPlacementName);
 
@@ -50,7 +49,6 @@ export function TouchableAlternationExample({
         <HowToPlayFigure
           figure={example}
           size="example"
-          operation={operation}
           // 押すたびに次の姿へ進む手が続くので、手がかりは床に置いたままにする。
           hintCell={alternationExample.pressedCell}
           hintButton={button}

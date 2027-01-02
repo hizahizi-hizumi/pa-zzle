@@ -1,8 +1,5 @@
 import { parseNurikabePosition } from "@/games/nurikabe/puzzle/board";
-import {
-  listGardenWaveSteps,
-  listSeaWaveSteps,
-} from "@/games/nurikabe/ui/board/clear/sea-wave";
+import { listSeaWaveSteps } from "@/games/nurikabe/ui/board/clear/sea-wave";
 
 describe("listSeaWaveSteps", () => {
   const { board } = parseNurikabePosition(["1##", "+2#", "###"]);
@@ -33,14 +30,4 @@ describe("listSeaWaveSteps", () => {
       expect(steps).toEqual(expected);
     },
   );
-});
-
-describe("listGardenWaveSteps", () => {
-  test("庭のどのマスにも、囲む壁へ最初に光が届いた次の順番を付け、壁には付けないこと", () => {
-    const seaWaveSteps = [null, 3, 2, null, null, 1, 2, 1, 0];
-
-    const steps = listGardenWaveSteps(3, 3, seaWaveSteps);
-
-    expect(steps).toEqual([2, null, null, 2, 2, null, null, null, null]);
-  });
 });

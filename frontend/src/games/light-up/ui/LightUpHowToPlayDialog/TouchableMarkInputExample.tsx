@@ -10,7 +10,7 @@ import { LightUpMarkInputToggle } from "@/games/light-up/ui/LightUpMarkInputTogg
 import { lightUpGroundDesign } from "@/games/light-up/ui/light-up-ground-design";
 
 export function TouchableMarkInputExample() {
-  const { example, operation, inputMode, toggleMarkInput, press, place } =
+  const { example, inputMode, toggleMarkInput, press, place } =
     useTouchableExample(markExample);
   const marking = inputMode === "mark";
   const changed = differsFromInitialLightUpExample(markExample, example);
@@ -22,7 +22,6 @@ export function TouchableMarkInputExample() {
         <HowToPlayFigure
           figure={example}
           size="example"
-          operation={operation}
           hintCell={
             marking ? findLightUpExampleHintCell(markExample, example) : null
           }

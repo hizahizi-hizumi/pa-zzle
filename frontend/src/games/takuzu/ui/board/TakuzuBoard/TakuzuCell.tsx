@@ -14,11 +14,8 @@ import {
   takuzuFocusFrameClassName,
 } from "@/games/takuzu/ui/board/cell-button-style";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
-import {
-  clearedGivenDigitClassName,
-  getClearedDigitDelayStyle,
-} from "@/games/takuzu/ui/board/clear/cleared-digit-style";
-import { TakuzuCellFace } from "@/games/takuzu/ui/board/TakuzuCellFace";
+import { clearedGivenDigitClassName } from "@/games/takuzu/ui/board/cleared-digit-style";
+import { TakuzuSwappingCellFace } from "@/games/takuzu/ui/board/TakuzuSwappingCellFace";
 import {
   runViolationDigitClassNames,
   runViolationFaceClassName,
@@ -173,14 +170,8 @@ export function TakuzuCell({
           violationDigitTimingClassName,
           view.given && clearedGivenDigitClassName,
         )}
-        style={getClearedDigitDelayStyle(column)}
       >
-        <TakuzuCellFace
-          key={view.cell}
-          cell={view.cell}
-          given={view.given}
-          size="board"
-        />
+        <TakuzuSwappingCellFace cell={view.cell} />
       </span>
     </button>
   );

@@ -9,7 +9,7 @@ import {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { getNanpureCellAccessibleName } from "@/games/nanpure/ui/board/cell-accessible-name";
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
-import { NanpureCellNotes } from "@/games/nanpure/ui/board/NanpureCellNotes";
+import { NanpureCellFace } from "@/games/nanpure/ui/board/NanpureCellFace";
 import {
   getNanpureCellToneClassName,
   nanpureCellFocusClassName,
@@ -71,7 +71,7 @@ export function NanpureCell({
       aria-invalid={conflict || mistake || undefined}
       disabled={disabled}
       className={cn(
-        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw] transition-colors",
+        "relative flex aspect-square min-h-0 items-center justify-center font-sans text-[6.67cqw]",
         nanpureCellFocusClassName,
         getNanpureCellToneClassName({
           selected,
@@ -79,13 +79,21 @@ export function NanpureCell({
           sameDigitAsSelected,
           value,
           clue,
-          mistake,
           conflict,
         }),
       )}
       onClick={() => onSelect(cellIndex)}
     >
-      {}
+      <NanpureCellFace
+        value={value}
+        clue={clue}
+        notes={notes}
+        selectedValue={selectedValue}
+        selected={selected}
+        conflict={conflict}
+        mistake={mistake}
+        size="board"
+      />
       <TutorialSpotlight active={spotlit} className="inset-0" />
       {cue?.kind === "fitted" && (
         <span
@@ -107,15 +115,6 @@ export function NanpureCell({
             recallId={cue.kind === "recall" ? cue.id : null}
           />
         </span>
-      )}
-      {value !== null ? (
-        <span data-nanpure-digit={clue ? "clue" : "entered"}>{value}</span>
-      ) : (
-        <NanpureCellNotes
-          notes={notes}
-          selectedValue={selectedValue}
-          size="board"
-        />
       )}
     </button>
   );

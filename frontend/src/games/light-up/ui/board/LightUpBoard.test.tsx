@@ -240,7 +240,6 @@ describe("LightUpBoard", () => {
         <LightUpBoard
           size={2}
           cells={boardCells}
-          operation={{ id: operationId, type: "bulb-lit", cellIndex: 0 }}
           interactionDisabled={false}
           onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}
@@ -282,7 +281,6 @@ describe("LightUpBoard", () => {
         <LightUpBoard
           size={3}
           cells={createLightUpCellViews(board, placements)}
-          operation={{ id: operationId, type: operation, cellIndex }}
           interactionDisabled={false}
           onPressCell={onPressCell}
           onPlaceCell={onPlaceCell}

@@ -45,7 +45,7 @@ export function SlidePuzzleTileFace({
     <span
       ref={ref}
       className={cn(
-        "relative flex size-full items-center justify-center rounded-md bg-play-touch transition-colors duration-(--duration-fast) group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-play-given group-active:bg-[color-mix(in_oklab,var(--play-touch)_70%,var(--play-ground-color))]",
+        "relative flex size-full items-center justify-center rounded-md bg-play-touch group-focus-visible:outline-2 group-focus-visible:-outline-offset-4 group-focus-visible:outline-play-given group-active:bg-[color-mix(in_oklab,var(--play-touch)_70%,var(--play-ground-color))]",
         playPartStyles.given,
         tileNumberClassByBoardSize[boardSize],
         "leading-none",

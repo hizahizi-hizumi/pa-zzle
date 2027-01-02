@@ -1,10 +1,12 @@
 import { playPartStyles } from "@/components/play-part-styles";
 import type { LightUpCellView } from "@/games/light-up/session/session";
+import { getBeforeClearAttributes } from "@/games/light-up/ui/board/clear/before-clear-attribute";
 import { cn } from "@/lib/utils";
 
 type LightUpGridLinesProps = {
   size: number;
   cells: readonly LightUpCellView[];
+  completed: boolean;
 };
 
 const CELL = 100;
@@ -39,13 +41,18 @@ function describeGridLines(
   return lines;
 }
 
-export function LightUpGridLines({ size, cells }: LightUpGridLinesProps) {
+export function LightUpGridLines({
+  size,
+  cells,
+  completed,
+}: LightUpGridLinesProps) {
   const { betweenWalls, others } = describeGridLines(size, cells);
   const extent = size * CELL;
   return (
     <svg
       viewBox={`0 0 ${extent} ${extent}`}
       aria-hidden="true"
+      {...getBeforeClearAttributes(completed)}
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
       <path

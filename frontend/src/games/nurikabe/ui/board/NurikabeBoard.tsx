@@ -12,10 +12,6 @@ import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { animateClueRejection } from "@/games/nurikabe/ui/board/animate-clue-rejection";
 import type { NurikabeCellCue } from "@/games/nurikabe/ui/board/cell-cue";
-import {
-  listGardenWaveSteps,
-  listSeaWaveSteps,
-} from "@/games/nurikabe/ui/board/clear/sea-wave";
 import { findClosedIslandCells } from "@/games/nurikabe/ui/board/NurikabeBoard/closed-islands";
 import {
   CELL_ATTRIBUTE,
@@ -23,6 +19,10 @@ import {
 } from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
 import { NurikabeCell } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell";
 import { NurikabeGarden } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeGarden";
+import {
+  advanceShownGarden,
+  createShownGarden,
+} from "@/games/nurikabe/ui/board/NurikabeBoard/shown-garden";
 import { useGardenMotion } from "@/games/nurikabe/ui/board/NurikabeBoard/use-garden-motion";
 import {
   type BoardPoint,
@@ -96,24 +96,26 @@ export function NurikabeBoard({
   const [focusableCell, setFocusableCell] = useState(0);
   const size = { width, height };
   const closedIslandCells = findClosedIslandCells(width, height, cells);
-  const seaWaveSteps = solved
-    ? listSeaWaveSteps(
-        width,
-        height,
-        cells.map(({ cell }) => cell),
-        operation?.type === "painted" ? operation.lastCellIndex : null,
-      )
-    : [];
+  const nextGarden = { width, cells, closedIslandCells, solved };
+  const [shownGarden, setShownGarden] = useState(() =>
+    createShownGarden(nextGarden),
+  );
+  const garden = advanceShownGarden(shownGarden, nextGarden);
+  if (garden !== shownGarden) {
+    setShownGarden(garden);
+  }
 
-  const { noteStrokeStart } = useGardenMotion(gardenRef, width, cells, solved);
+  const { noteStrokeStart } = useGardenMotion(gardenRef, width, garden.change);
   useLayoutEffect(() => {
-    if (operation?.type === "rejected") {
-      animateClueRejection(
-        boardRef.current?.querySelector(
-          `[${CELL_ATTRIBUTE}="${operation.cellIndex}"] [${CLUE_ATTRIBUTE}]`,
-        ) ?? null,
-      );
+    if (operation?.type !== "rejected") {
+      return;
     }
+    const nudge = animateClueRejection(
+      boardRef.current?.querySelector(
+        `[${CELL_ATTRIBUTE}="${operation.cellIndex}"] [${CLUE_ATTRIBUTE}]`,
+      ) ?? null,
+    );
+    return () => nudge?.cancel();
   }, [operation]);
 
   function toBoardPoint(event: ReactPointerEvent<HTMLElement>): BoardPoint {
@@ -236,15 +238,7 @@ export function NurikabeBoard({
       ref={gardenRef}
       className="relative size-full [container-type:inline-size]"
     >
-      <NurikabeGarden
-        width={width}
-        height={height}
-        cells={cells}
-        closedIslandCells={closedIslandCells}
-        gardenWaveSteps={
-          solved ? listGardenWaveSteps(width, height, seaWaveSteps) : null
-        }
-      />
+      <NurikabeGarden height={height} garden={garden} />
       <div
         ref={boardRef}
         role="group"
@@ -277,7 +271,6 @@ export function NurikabeBoard({
               view={view}
               inClosedIsland={closedIslandCells.has(cellIndex)}
               solved={solved}
-              clearWaveStep={seaWaveSteps[cellIndex] ?? null}
               disabled={interactionDisabled}
               cue={cues.find((cue) => cue.cellIndex === cellIndex)}
               spotlit={spotlitCells?.includes(cellIndex) ?? false}

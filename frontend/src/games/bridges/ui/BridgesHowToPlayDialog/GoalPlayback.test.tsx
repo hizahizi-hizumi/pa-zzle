@@ -79,7 +79,7 @@ function countPlanks(): number {
 }
 
 function hasLitDeck(): boolean {
-  return getGoal().querySelector(`[${bridgesFigureParts.litDeck}]`) !== null;
+  return getGoal().querySelector(`[${bridgesFigureParts.lit}]`) !== null;
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -141,7 +141,7 @@ describe("GoalPlayback", () => {
 
       expect(countPlanks()).toBe(solutionPlankCount);
       expect(hasLitDeck()).toBe(true);
-      expect(listAnimatedParts()).toContain(bridgesFigureParts.litDeck);
+      expect(listAnimatedParts()).toContain(bridgesFigureParts.lit);
       expect(playSound).not.toHaveBeenCalled();
       expect(playLayeredSound).not.toHaveBeenCalled();
     });

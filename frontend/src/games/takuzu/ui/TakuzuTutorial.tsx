@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RuleClearWipe } from "@/components/RuleClearWipe";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -34,7 +35,6 @@ import {
 } from "@/games/takuzu/tutorial/tutorial";
 import { getFittedBoardStyle } from "@/games/takuzu/ui/board/board-geometry";
 import type { TakuzuCellCue } from "@/games/takuzu/ui/board/cell-cue";
-import { TakuzuClearAnimation } from "@/games/takuzu/ui/board/clear/TakuzuClearAnimation";
 import { TakuzuBoard } from "@/games/takuzu/ui/board/TakuzuBoard";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorialRewind } from "@/games/takuzu/ui/TakuzuTutorial/TakuzuTutorialRewind";
@@ -417,41 +417,50 @@ export function TakuzuTutorial({
     const shownBoardState = goalShown ? goalBoardState : boardState;
     return (
       <div style={getFittedBoardStyle("28.5rem")}>
-        <TakuzuClearAnimation
+        <RuleClearWipe
           active={progress.phase === "solved" || (scene === "goal" && playing)}
           cleared={
             progress.phase === "solved" || progress.phase === "completed"
           }
-          size={shownBoardState.board.size}
+          className="size-full"
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }
         >
-          <TakuzuTutorialRewind
-            active={scene === "start" && playing}
-            onComplete={onSceneEnd}
-          >
-            <TakuzuBoard
-              size={shownBoardState.board.size}
-              cells={
-                goalShown
-                  ? getTakuzuTutorialCellViews(situation, shownBoardState)
-                  : cellViews
-              }
-              lineViolations={goalShown ? [] : lineViolations}
-              operation={operation}
-              interactionDisabled={progress.phase !== "playing"}
-              spotlitCellIndices={scene === null ? spotlitCellIndices : null}
-              cues={
-                progress.phase === "playing" && scene === null
-                  ? getCellCues(boardState, hintCellIndices, recallId, pointed)
-                  : []
-              }
-              onCycleCell={handleCycleCell}
-              onPlaceCell={handlePlaceCell}
-            />
-          </TakuzuTutorialRewind>
-        </TakuzuClearAnimation>
+          {() => (
+            <TakuzuTutorialRewind
+              active={scene === "start" && playing}
+              onComplete={onSceneEnd}
+            >
+              <TakuzuBoard
+                // 数字を消し終えたゴールの盤面を始めの盤面へ替えるとき、消した数字をもう一度消さない。
+                key={goalShown ? "goal" : "play"}
+                size={shownBoardState.board.size}
+                cells={
+                  goalShown
+                    ? getTakuzuTutorialCellViews(situation, shownBoardState)
+                    : cellViews
+                }
+                lineViolations={goalShown ? [] : lineViolations}
+                operation={operation}
+                interactionDisabled={progress.phase !== "playing"}
+                spotlitCellIndices={scene === null ? spotlitCellIndices : null}
+                cues={
+                  progress.phase === "playing" && scene === null
+                    ? getCellCues(
+                        boardState,
+                        hintCellIndices,
+                        recallId,
+                        pointed,
+                      )
+                    : []
+                }
+                onCycleCell={handleCycleCell}
+                onPlaceCell={handlePlaceCell}
+              />
+            </TakuzuTutorialRewind>
+          )}
+        </RuleClearWipe>
       </div>
     );
   }

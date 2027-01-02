@@ -9,7 +9,6 @@ import type {
 import type { LightUpPlacement } from "@/games/light-up/puzzle/board";
 import type { LightUpInputMode } from "@/games/light-up/puzzle/transitions";
 import type { LightUpCellView } from "@/games/light-up/session/session";
-import { listLightUpClearSteps } from "@/games/light-up/ui/board/clear/clear-steps";
 import { LightUpClearAnimation } from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { LightUpBoard } from "@/games/light-up/ui/board/LightUpBoard";
 import { LightUpMarkInputToggle } from "@/games/light-up/ui/LightUpMarkInputToggle";
@@ -71,8 +70,7 @@ export function LightUpPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: LightUpPlayProps) {
-  const clearStepCount = listLightUpClearSteps(size, cells).stepCount;
-  useLightUpSoundEffects(operation, progress, clearStepCount);
+  useLightUpSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame
@@ -119,7 +117,6 @@ export function LightUpPlay({
               <LightUpBoard
                 size={size}
                 cells={cells}
-                operation={operation}
                 completed={progress !== "playing"}
                 interactionDisabled={progress !== "playing"}
                 onPressCell={onPressCell}

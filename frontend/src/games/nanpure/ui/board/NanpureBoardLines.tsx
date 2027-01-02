@@ -67,6 +67,8 @@ export function NanpureBoardLines({
         "pointer-events-none absolute inset-0",
         betweenBlocks ? playPartStyles.strongRule : playPartStyles.rule,
         lineClassNames[direction][betweenBlocks ? "block" : "cell"],
+        // 解き終えたら、マスの位置を読む細い線は要らないので消す。
+        !betweenBlocks && "group-data-cleared/clear:hidden",
       )}
       style={{
         [direction === "horizontal" ? "gridRow" : "gridColumn"]:

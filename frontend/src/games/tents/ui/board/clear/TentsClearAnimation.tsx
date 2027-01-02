@@ -8,131 +8,36 @@ import {
   useRef,
 } from "react";
 
-import {
-  FINISH_DURATION_MS,
-  getClearFinishOffsetMs,
-  PAIR_DURATION_MS,
-  PAIR_PEAK_OFFSET,
-} from "@/games/tents/ui/board/clear/clear-timing";
-import {
-  MOTION_EASING,
-  playAnimations,
-  prefersReducedMotion,
-} from "@/lib/motion";
+import { RuleClearWipe, skipRuleClearWipe } from "@/components/RuleClearWipe";
 
 type TentsClearAnimationProps = {
   active: boolean;
-  tentCount: number;
+  cleared: boolean;
   /** 渡すと、盤面を押すかキーで、演出を最後の姿まで飛ばせる。飛ばしたときに、残りの音を止めるために呼ぶ。 */
   onSkip?: () => void;
   onComplete: () => void;
-  children: ReactNode;
+  children: (cleared: boolean) => ReactNode;
 };
 
-const CLEAR_HOLD_MS = 400;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
 /** 最後のテントを続けて押した分を、演出を飛ばす操作として受けない間。 */
 const SKIP_GUARD_MS = 400;
 const skipKeys: ReadonlySet<string> = new Set(["Enter", " "]);
 
-const pairKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.18)", offset: PAIR_PEAK_OFFSET },
-  { transform: "scale(1)" },
-];
-
-/** 組の面が、木とテントの下に広がる。 */
-const pairPanelKeyframes: Keyframe[] = [
-  { opacity: 0, transform: "scale(0.6)" },
-  { opacity: 1, transform: "scale(1)" },
-];
-
-const finishKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.12)", offset: 0.35 },
-  { transform: "scale(1)" },
-];
-
-/** 飛ばさなかったときに、演出が始まってから完了を知らせるまでの時間。 */
-function getClearDurationMs(tentCount: number): number {
-  return prefersReducedMotion()
-    ? CLEAR_REDUCED_MOTION_HOLD_MS
-    : getClearFinishOffsetMs(tentCount) + FINISH_DURATION_MS + CLEAR_HOLD_MS;
-}
-
-function animatePairs(container: HTMLElement, tentCount: number): Animation[] {
-  const easing = MOTION_EASING.celebrate;
-  const panels = Array.from(
-    container.querySelectorAll<HTMLElement>("[data-pair-delay]"),
-  ).flatMap(
-    (element) =>
-      element.animate?.(pairPanelKeyframes, {
-        duration: PAIR_DURATION_MS * PAIR_PEAK_OFFSET,
-        delay: Number(element.dataset.pairDelay),
-        easing: MOTION_EASING.enter,
-        fill: "backwards",
-      }) ?? [],
-  );
-  const icons = Array.from(
-    container.querySelectorAll<HTMLElement>("[data-clear-delay]"),
-  ).flatMap((element) =>
-    [
-      element.animate?.(pairKeyframes, {
-        duration: PAIR_DURATION_MS,
-        delay: Number(element.dataset.clearDelay),
-        easing,
-      }),
-      element.animate?.(finishKeyframes, {
-        duration: FINISH_DURATION_MS,
-        delay: getClearFinishOffsetMs(tentCount),
-        easing,
-      }),
-    ].filter((animation) => animation !== undefined),
-  );
-  return [...panels, ...icons];
-}
-
-type ClearRunProps = Pick<
-  TentsClearAnimationProps,
-  "tentCount" | "onSkip" | "onComplete"
-> & {
+type ClearSkipProps = {
   containerRef: RefObject<HTMLDivElement | null>;
+  onSkip: () => void;
 };
 
 /** 演出が流れている間だけ置く。 */
-function ClearRun({
-  containerRef,
-  tentCount,
-  onSkip,
-  onComplete,
-}: ClearRunProps) {
+function ClearSkip({ containerRef, onSkip }: ClearSkipProps) {
   const pressedOnButtonRef = useRef(false);
-  /** 飛ばした後に描き直しても、演出を始めから流し直さない。 */
   const skippedRef = useRef(false);
   const startedAtRef = useRef(0);
-  const stopPlayingRef = useRef<() => void>(() => {});
-  const finishTimerRef = useRef<number>(undefined);
 
   useLayoutEffect(() => {
-    if (skippedRef.current) {
-      return;
-    }
     startedAtRef.current = performance.now();
-    const stopPlaying = playAnimations({
-      animate() {
-        const container = containerRef.current;
-        return container ? animatePairs(container, tentCount) : [];
-      },
-      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
-      reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
-      unanimatedHoldMs: 0,
-      onFinished: onComplete,
-    });
-    stopPlayingRef.current = stopPlaying;
-    return stopPlaying;
-  }, [containerRef, tentCount, onComplete]);
-
-  useEffect(() => () => window.clearTimeout(finishTimerRef.current), []);
+  }, []);
 
   function skip(): void {
     const elapsedMs = performance.now() - startedAtRef.current;
@@ -140,30 +45,18 @@ function ClearRun({
       return;
     }
     skippedRef.current = true;
-    stopPlayingRef.current();
-    finishTimerRef.current = window.setTimeout(
-      onComplete,
-      // 終わり際に飛ばしても、飛ばさないより長く待たせない。
-      Math.max(
-        0,
-        Math.min(CLEAR_HOLD_MS, getClearDurationMs(tentCount) - elapsedMs),
-      ),
-    );
-    onSkip?.();
+    skipRuleClearWipe(containerRef.current);
+    onSkip();
   }
   const skipByKey = useEffectEvent(skip);
 
-  const skippable = onSkip !== undefined;
   // 完成すると盤面のマスは押せなくなり、フォーカスが外れるので、キーは画面全体で受ける。
   useEffect(() => {
-    if (!skippable) {
-      return;
-    }
     function handleKeyDown(event: KeyboardEvent): void {
       const pressesOtherControl =
         event.target instanceof Element &&
         event.target.closest("button, a") !== null &&
-        !containerRef.current?.parentElement?.contains(event.target);
+        !containerRef.current?.contains(event.target);
       if (!skipKeys.has(event.key) || pressesOtherControl) {
         return;
       }
@@ -175,7 +68,7 @@ function ClearRun({
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [skippable, containerRef]);
+  }, [containerRef]);
 
   function handleClick(event: ReactMouseEvent<HTMLButtonElement>): void {
     // 最後のテントを張ったタップの click は、指を離した後に置いたこのボタンへ届くので、押し始めた所で見分ける。
@@ -185,9 +78,6 @@ function ClearRun({
     }
   }
 
-  if (!skippable) {
-    return null;
-  }
   // 飛ばした後も残し、続けて押した分を、開いたばかりの次の画面に受けさせない。
   return (
     <button
@@ -202,10 +92,10 @@ function ClearRun({
   );
 }
 
-/** テントと組の木を、上の行から段ごとに、下に敷いた面と一緒にふくらませて組を見せ、最後にすべてをそろってふくらませる。 */
+/** 途中の姿から、木とテントの組を面で見せる完成の姿へ、境目を1回通して替える。 */
 export function TentsClearAnimation({
   active,
-  tentCount,
+  cleared,
   onSkip,
   onComplete,
   children,
@@ -213,24 +103,19 @@ export function TentsClearAnimation({
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="relative size-full">
-      <div ref={containerRef} className="size-full">
+    <div ref={containerRef} className="relative size-full">
+      <RuleClearWipe
+        active={active}
+        cleared={cleared}
+        reducedMotionHoldMs={CLEAR_REDUCED_MOTION_HOLD_MS}
+        className="size-full"
+        onComplete={onComplete}
+      >
         {children}
-      </div>
-      {active && (
-        <ClearRun
-          containerRef={containerRef}
-          tentCount={tentCount}
-          onSkip={onSkip}
-          onComplete={onComplete}
-        />
+      </RuleClearWipe>
+      {active && onSkip !== undefined && (
+        <ClearSkip containerRef={containerRef} onSkip={onSkip} />
       )}
     </div>
   );
 }
-
-export const _private = {
-  CLEAR_HOLD_MS,
-  CLEAR_REDUCED_MOTION_HOLD_MS,
-  SKIP_GUARD_MS,
-};

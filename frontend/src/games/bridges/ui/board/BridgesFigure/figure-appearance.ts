@@ -1,16 +1,17 @@
 import { ISLAND_RADIUS } from "@/games/bridges/ui/board/board-geometry";
 
-/** `litDeck` と `litIsland` の属性値は、演出で光が渡り始める段数として読む。 */
 export const bridgesFigureParts = {
   island: "data-bridges-island",
   bridgeEdge: "data-bridges-edge",
   bridgePlank: "data-bridges-plank",
-  retracting: "data-bridges-retracting",
-  bridgeAxis: "data-bridges-edge-axis",
+  /** 直前の1手で替わる前の姿。 */
+  previous: "data-bridges-previous",
   blockingBridge: "data-bridges-blocking",
-  blockedAttempt: "data-bridges-blocked-attempt",
-  litDeck: "data-bridges-lit-deck",
-  litIsland: "data-bridges-lit-island",
+  /** 直前の1手で外した橋の下から現れる点。 */
+  uncoveredDots: "data-bridges-uncovered-dots",
+  /** 完成の姿の橋と島。 */
+  lit: "data-bridges-lit",
+  gridDots: "data-bridges-grid-dots",
   guideLine: "data-bridges-guide-line",
   ghostBridge: "data-bridges-ghost",
   openLanes: "data-bridges-open-lanes",

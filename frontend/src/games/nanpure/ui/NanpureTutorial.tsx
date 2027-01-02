@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { RuleClearWipe } from "@/components/RuleClearWipe";
 import {
   type TutorialFinish,
   TutorialOverlay,
@@ -35,7 +36,6 @@ import {
 } from "@/games/nanpure/tutorial/tutorial";
 import type { NanpureBoardSpotlight } from "@/games/nanpure/ui/board/board-spotlight";
 import type { NanpureCellCue } from "@/games/nanpure/ui/board/cell-cue";
-import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { NanpureHowToPlayDialog } from "@/games/nanpure/ui/NanpureHowToPlayDialog";
 import { NanpureTutorialRewind } from "@/games/nanpure/ui/NanpureTutorial/NanpureTutorialRewind";
@@ -365,41 +365,48 @@ export function NanpureTutorial({
 
     return (
       <div className="flex w-[min(100cqw,calc(100cqh-3.5rem),28rem)] flex-col gap-2">
-        <NanpureClearAnimation
+        <RuleClearWipe
           active={
             progress.phase === "solved" || (scene === "goal" && scenePlaying)
+          }
+          cleared={
+            progress.phase === "solved" || progress.phase === "completed"
           }
           onComplete={
             scene === "goal" ? onSceneEnd : handleClearAnimationComplete
           }
         >
-          <NanpureTutorialRewind
-            active={scene === "start" && scenePlaying}
-            onComplete={onSceneEnd}
-          >
-            <NanpureBoard
-              board={shownBoardState.board}
-              clues={NANPURE_TUTORIAL_GIVENS}
-              notes={noNotes}
-              selectedCellIndex={
-                goalShown || progress.phase === "solved"
-                  ? null
-                  : selectedCellIndex
-              }
-              conflictCellIndices={getNanpureTutorialConflictCellIndices(
-                situation,
-                shownBoardState,
-              )}
-              mistakeCellIndices={getNanpureTutorialMistakeCellIndices(
-                shownBoardState,
-              )}
-              interactionDisabled={!playing}
-              cues={goalShown ? [] : cellCues}
-              spotlight={goalShown ? null : boardSpotlight}
-              onSelectCell={handleSelectCell}
-            />
-          </NanpureTutorialRewind>
-        </NanpureClearAnimation>
+          {() => (
+            <NanpureTutorialRewind
+              active={scene === "start" && scenePlaying}
+              onComplete={onSceneEnd}
+            >
+              <NanpureBoard
+                // 数字を消し終えたゴールの盤面を始めの盤面へ替えるとき、消した数字をもう一度消さない。
+                key={goalShown ? "goal" : "play"}
+                board={shownBoardState.board}
+                clues={NANPURE_TUTORIAL_GIVENS}
+                notes={noNotes}
+                selectedCellIndex={
+                  goalShown || progress.phase === "solved"
+                    ? null
+                    : selectedCellIndex
+                }
+                conflictCellIndices={getNanpureTutorialConflictCellIndices(
+                  situation,
+                  shownBoardState,
+                )}
+                mistakeCellIndices={getNanpureTutorialMistakeCellIndices(
+                  shownBoardState,
+                )}
+                interactionDisabled={!playing}
+                cues={goalShown ? [] : cellCues}
+                spotlight={goalShown ? null : boardSpotlight}
+                onSelectCell={handleSelectCell}
+              />
+            </NanpureTutorialRewind>
+          )}
+        </RuleClearWipe>
         <NanpureDigitPad
           canEnterDigit={playing && selectedIsEditable}
           completedDigits={completedDigits}

@@ -4,17 +4,17 @@ import clearStepSoundUrl from "@/games/light-up/assets/sounds/clear-step.flac";
 import emptiedSoundUrl from "@/games/light-up/assets/sounds/emptied.flac";
 import markPlacedSoundUrl from "@/games/light-up/assets/sounds/mark-placed.flac";
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
-import {
-  CLEAR_STEP_PEAK_MS,
-  getClearChordOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import type { GameProgress } from "@/games/play";
 import {
   useClearSound,
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
+import {
+  RULE_CLEAR_END_MS,
+  RULE_CLEAR_LEAD_MS,
+  RULE_CLEAR_MS,
+} from "@/games/rule-motion";
 import {
   defineSoundEffect,
   playSound,
@@ -37,7 +37,7 @@ const lightUpSounds: readonly SoundEffect[] = [
   clearChordSound,
 ];
 
-/** ド・レ・ミ・ソ・ラと上がり、仕上げの和音へつなぐ。 */
+/** 完成の境目が盤を通る間に、ド・レ・ミ・ソ・ラと上がり、仕上げの和音へつなぐ。 */
 const clearStepSemitones = [0, 2, 4, 7, 9] as const;
 
 function playOperationSound(operation: LightUpOperation) {
@@ -53,20 +53,21 @@ function playClearChord(delayMs: number) {
 export function useLightUpSoundEffects(
   operation: LightUpOperation | null,
   progress: GameProgress,
-  clearStepCount: number,
 ) {
   usePrepareSoundEffects(lightUpSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(
     progress,
     function playClearSound() {
-      for (let step = 0; step < clearStepCount; step += 1) {
+      for (const [step, semitones] of clearStepSemitones.entries()) {
         playSound(clearStepSound, {
-          delayMs: getClearStepOffsetMs(step) + CLEAR_STEP_PEAK_MS,
-          playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
+          delayMs:
+            RULE_CLEAR_LEAD_MS +
+            (step * RULE_CLEAR_MS) / clearStepSemitones.length,
+          playbackRate: 2 ** (semitones / 12),
         });
       }
-      playClearChord(getClearChordOffsetMs(clearStepCount));
+      playClearChord(RULE_CLEAR_END_MS);
     },
     {
       // 動きを減らす設定では、映し終えた盤面をそのまま見せるので、その姿に和音だけを添える。

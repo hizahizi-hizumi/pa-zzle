@@ -4,6 +4,7 @@ import {
   useOperationSound,
   usePrepareSoundEffects,
 } from "@/games/play-sound-effects";
+import { RULE_CLEAR_LEAD_MS, RULE_CLEAR_MS } from "@/games/rule-motion";
 import clearedChordSoundUrl from "@/games/takuzu/assets/sounds/cleared-chord.flac";
 import clearedWave1SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-1.flac";
 import clearedWave2SoundUrl from "@/games/takuzu/assets/sounds/cleared-wave-2.flac";
@@ -19,10 +20,6 @@ import tileAPlacedSoundUrl from "@/games/takuzu/assets/sounds/tile-a-placed.flac
 import tileBPlacedSoundUrl from "@/games/takuzu/assets/sounds/tile-b-placed.flac";
 import type { TakuzuOperation } from "@/games/takuzu/play/use-takuzu-play";
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
-import {
-  CLEAR_WAVE_PEAK_MS,
-  CLEAR_WAVE_STAGGER_MS,
-} from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import {
   defineSoundEffect,
   playLayeredSound,
@@ -41,10 +38,6 @@ const tilePlacedSounds: Record<TakuzuTile, SoundEffect> = {
 const emptiedSound = defineSoundEffect(emptiedSoundUrl);
 
 const invalidSound = defineSoundEffect(invalidSoundUrl);
-
-function getWaveStepOffsetMs(step: number): number {
-  return step * CLEAR_WAVE_STAGGER_MS;
-}
 
 const clearedWaveSounds = [
   clearedWave1SoundUrl,
@@ -68,14 +61,11 @@ function getClearedSoundLayers(boardSize: number): readonly SoundLayer[] {
       );
       return {
         sound: clearedWaveSounds[soundIndex] as SoundEffect,
-        offsetMs: getWaveStepOffsetMs(row),
+        offsetMs: (row * RULE_CLEAR_MS) / boardSize,
       };
     },
   );
-  return [
-    ...rowLayers,
-    { sound: clearedChordSound, offsetMs: getWaveStepOffsetMs(boardSize) },
-  ];
+  return [...rowLayers, { sound: clearedChordSound, offsetMs: RULE_CLEAR_MS }];
 }
 
 const takuzuSounds: readonly SoundEffect[] = [
@@ -113,7 +103,7 @@ export function useTakuzuSoundEffects(
   useOperationSound(operation, playOperationSound);
   useClearSound(progress, function playClearSound() {
     playLayeredSound(getClearedSoundLayers(boardSize), {
-      delayMs: CLEAR_WAVE_PEAK_MS,
+      delayMs: RULE_CLEAR_LEAD_MS,
     });
   });
 }

@@ -18,10 +18,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// 左端の壁から光が広がると、最も遠い壁は6段目になる。
-const ROW_WIDTH = 7;
-const seaRow: NurikabeCell[] = Array.from({ length: ROW_WIDTH }, () => "sea");
-
 type SoundProps = {
   operation: NurikabeOperation | null;
   progress: GameProgress;
@@ -55,7 +51,7 @@ describe("useNurikabeSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useNurikabeSoundEffects(operation, progress, ROW_WIDTH, 1, seaRow),
+        useNurikabeSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }

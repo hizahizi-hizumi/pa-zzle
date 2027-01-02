@@ -65,22 +65,19 @@ export function getNanpureCellSelectionRelation(
 type NanpureCellToneInput = NanpureCellSelectionRelation & {
   value: NanpureCell;
   clue: boolean;
-  mistake: boolean;
   conflict: boolean;
 };
 
-/** cn は後のクラスを優先するため、重なりと誤答を選択色より後に置く。重なった最初からある数字は、変えられないので面を塗らない。 */
+/** 重なった最初からある数字は、変えられないので面を塗らない。 */
 export function getNanpureCellToneClassName({
   selected,
   sameUnitAsSelected,
   sameDigitAsSelected,
   value,
   clue,
-  mistake,
   conflict,
 }: NanpureCellToneInput): string {
   const conflictingClue = clue && conflict;
-  const wrongEntry = !clue && (mistake || conflict);
   return cn(
     sameUnitAsSelected && nanpureCellToneClassNames.sameUnitAsSelected,
     sameDigitAsSelected &&
@@ -93,10 +90,26 @@ export function getNanpureCellToneClassName({
     conflictingClue &&
       selected &&
       nanpureCellToneClassNames.selectedConflictingClue,
-    wrongEntry &&
-      (conflict
-        ? nanpureCellToneClassNames.conflict
-        : nanpureCellToneClassNames.mistake),
-    wrongEntry && selected && nanpureCellToneClassNames.selectedWrong,
+  );
+}
+
+/** 間違えて入れた数字の面。数字と一緒に境目で替わるよう、マスではなく数字の側に塗る。 */
+export function getNanpureWrongEntryClassName({
+  selected,
+  mistake,
+  conflict,
+}: {
+  selected: boolean;
+  mistake: boolean;
+  conflict: boolean;
+}): string | undefined {
+  if (!mistake && !conflict) {
+    return undefined;
+  }
+  return cn(
+    conflict
+      ? nanpureCellToneClassNames.conflict
+      : nanpureCellToneClassNames.mistake,
+    selected && nanpureCellToneClassNames.selectedWrong,
   );
 }

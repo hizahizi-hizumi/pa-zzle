@@ -1,13 +1,13 @@
 import { renderHook } from "@testing-library/react";
 
 import type { LightUpOperation } from "@/games/light-up/play/use-light-up-play";
-import {
-  CLEAR_STEP_PEAK_MS,
-  getClearChordOffsetMs,
-  getClearStepOffsetMs,
-} from "@/games/light-up/ui/board/clear/LightUpClearAnimation";
 import { useLightUpSoundEffects } from "@/games/light-up/ui/use-light-up-sound-effects";
 import type { GameProgress } from "@/games/play";
+import {
+  RULE_CLEAR_END_MS,
+  RULE_CLEAR_LEAD_MS,
+  RULE_CLEAR_MS,
+} from "@/games/rule-motion";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
@@ -46,7 +46,7 @@ describe("useLightUpSoundEffects", () => {
     );
     ({ rerender } = renderHook(
       ({ operation, progress }: SoundProps) =>
-        useLightUpSoundEffects(operation, progress, 3),
+        useLightUpSoundEffects(operation, progress),
       { initialProps: { operation: null, progress: "playing" } as SoundProps },
     ));
   }
@@ -97,15 +97,15 @@ describe("useLightUpSoundEffects", () => {
       rerender({ operation: null, progress: "clearing" });
 
       expect(listPlayedSounds()).toEqual([
-        ...[0, 2, 4].map((semitones, step) => ({
+        ...[0, 2, 4, 7, 9].map((semitones, step) => ({
           name: "clear-step",
-          delayMs: getClearStepOffsetMs(step) + CLEAR_STEP_PEAK_MS,
+          delayMs: RULE_CLEAR_LEAD_MS + (step * RULE_CLEAR_MS) / 5,
           playbackRate: 2 ** (semitones / 12),
           varied: false,
         })),
         {
           name: "clear-chord",
-          delayMs: getClearChordOffsetMs(3),
+          delayMs: RULE_CLEAR_END_MS,
           playbackRate: undefined,
           varied: false,
         },

@@ -57,18 +57,11 @@ const partnerNames = {
 
 export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
   const { rule } = example;
-  const {
-    state,
-    operation,
-    progress,
-    clearTentCount,
-    completeClearAnimation,
-    press,
-    place,
-  } = useTouchableExample(
-    () => createTentsExampleState(example),
-    (current) => isTentsExampleSolved(example, current),
-  );
+  const { state, operation, progress, completeClearAnimation, press, place } =
+    useTouchableExample(
+      () => createTentsExampleState(example),
+      (current) => isTentsExampleSolved(example, current),
+    );
   const completed = progress !== "playing";
   const shown = useShownState(example, state);
   const hint = findTentsExampleHint(example, state);
@@ -101,29 +94,31 @@ export function TouchableRuleExample({ example }: TouchableRuleExampleProps) {
       figure={
         <TentsClearAnimation
           active={progress === "clearing"}
-          tentCount={clearTentCount}
+          cleared={completed}
           onComplete={completeClearAnimation}
         >
-          <HowToPlayFigure
-            figure={state}
-            completed={completed}
-            interactionDisabled={completed}
-            size="example"
-            lineNumbers={lineNumbers}
-            operation={operation}
-            shownPairs={pairsShown ? listTentsExamplePairs(shown) : undefined}
-            overlay={
-              hint === null ? null : (
-                <ExampleHint
-                  hint={hint}
-                  state={state}
-                  lineNumbers={lineNumbers}
-                />
-              )
-            }
-            onPressCell={press}
-            onPlaceCell={place}
-          />
+          {(showsCleared) => (
+            <HowToPlayFigure
+              figure={state}
+              completed={showsCleared}
+              interactionDisabled={completed}
+              size="example"
+              lineNumbers={lineNumbers}
+              operation={operation}
+              shownPairs={pairsShown ? listTentsExamplePairs(shown) : undefined}
+              overlay={
+                hint === null ? null : (
+                  <ExampleHint
+                    hint={hint}
+                    state={state}
+                    lineNumbers={lineNumbers}
+                  />
+                )
+              }
+              onPressCell={press}
+              onPlaceCell={place}
+            />
+          )}
         </TentsClearAnimation>
       }
       caption={

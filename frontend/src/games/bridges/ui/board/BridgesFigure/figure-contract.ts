@@ -1,4 +1,5 @@
-import type { BoardPoint } from "@/games/bridges/ui/board/board-geometry";
+import type { BridgesIslandStatus } from "@/games/bridges/puzzle/rules";
+import type { BridgeCount } from "@/games/bridges/puzzle/state";
 
 export type BridgesFigureGuide = {
   island: number;
@@ -7,9 +8,19 @@ export type BridgesFigureGuide = {
   previewEdge: number | null;
 };
 
-export type BridgesBlockedAttempt = { edge: number; island: number };
+/** 離す前に見せていた、次に架かる橋の予告。 */
+export type BridgesPreview = {
+  opacity: number;
+  /** 予告の真ん中に、狙っている辺を示す線を引いていたか。 */
+  aimed: boolean;
+};
 
-export type LitDeckWave = {
-  depth: number;
-  origin: BoardPoint | null;
+/** 直前の1手で替わった辺と、替わる前の姿。 */
+export type BridgesFigureChange = {
+  /** 手ごとに変える。 */
+  id: number;
+  edge: number;
+  previousCount: BridgeCount;
+  previousIslandStatuses: readonly BridgesIslandStatus[];
+  preview: BridgesPreview | null;
 };

@@ -90,9 +90,6 @@ export type SightCell = {
   distance: number;
 };
 
-/** 10マスの通路の端まで 300ms ほどで届く。 */
-export const SIGHT_STEP_MS = 32;
-
 export function listCameraSightCells(
   size: number,
   cells: readonly LightUpCellView[],
@@ -121,10 +118,3 @@ export function listCameraSightCells(
     },
   );
 }
-
-export const sightClipKeyframes = {
-  right: [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-  left: [{ clipPath: "inset(0 0 0 100%)" }, { clipPath: "inset(0 0 0 0)" }],
-  down: [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0 0)" }],
-  up: [{ clipPath: "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
-} as const satisfies Record<SightDirection, Keyframe[]>;

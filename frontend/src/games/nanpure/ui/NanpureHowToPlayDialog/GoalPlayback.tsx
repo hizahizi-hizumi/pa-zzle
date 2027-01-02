@@ -11,8 +11,8 @@ import {
   HowToPlayGoalFrame,
 } from "@/components/HowToPlayGoalFrame";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import { RuleClearWipe } from "@/components/RuleClearWipe";
 import type { NanpureBoard as NanpureBoardState } from "@/games/nanpure/puzzle/board";
-import { NanpureClearAnimation } from "@/games/nanpure/ui/board/clear/NanpureClearAnimation";
 import { NanpureBoard } from "@/games/nanpure/ui/board/NanpureBoard";
 import { createNanpureExampleSession } from "@/games/nanpure/ui/NanpureHowToPlayDialog/example-board";
 import { goalBoard } from "@/games/nanpure/ui/NanpureHowToPlayDialog/figure-boards";
@@ -132,21 +132,24 @@ export function GoalPlayback() {
               inert
               className="p-2"
             >
-              <NanpureClearAnimation
+              <RuleClearWipe
                 active={celebrating}
+                cleared={settled}
                 onComplete={finishCelebration}
               >
-                <NanpureBoard
-                  board={board}
-                  clues={clues}
-                  notes={emptyNotes}
-                  selectedCellIndex={null}
-                  conflictCellIndices={noIndices}
-                  mistakeCellIndices={noIndices}
-                  sizeClassName={goalSizeClassName}
-                  onSelectCell={ignoreSelection}
-                />
-              </NanpureClearAnimation>
+                {() => (
+                  <NanpureBoard
+                    board={board}
+                    clues={clues}
+                    notes={emptyNotes}
+                    selectedCellIndex={null}
+                    conflictCellIndices={noIndices}
+                    mistakeCellIndices={noIndices}
+                    sizeClassName={goalSizeClassName}
+                    onSelectCell={ignoreSelection}
+                  />
+                )}
+              </RuleClearWipe>
             </div>
           </div>
         }

@@ -25,9 +25,11 @@ import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { cycleBridgesEdge } from "@/games/bridges/puzzle/transitions";
 import { BridgesBoardCues } from "@/games/bridges/ui/board/BridgesBoard/BridgesBoardCues";
 import {
-  type BridgesBlockedAttempt,
   BridgesFigure,
+  type BridgesFigureChange,
   type BridgesFigureGuide,
+  type BridgesPreview,
+  HOVER_GHOST_OPACITY,
 } from "@/games/bridges/ui/board/BridgesFigure";
 import type {
   BridgesBoardCue,
@@ -49,10 +51,9 @@ import {
   toBoardPoint,
   toViewPoint,
 } from "@/games/bridges/ui/board/board-geometry";
-import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
 import { flashBlockingBridges } from "@/games/bridges/ui/board/flash-blocking-bridges";
 import { playBridgeMotion } from "@/games/bridges/ui/board/play-bridge-motion";
-import { playClearWave } from "@/games/bridges/ui/board/play-clear-wave";
+import { playClearWipe } from "@/games/bridges/ui/board/play-clear-wipe";
 import { cn } from "@/lib/utils";
 
 type BridgesBoardProps = {
@@ -155,8 +156,60 @@ function findNearerEnd(
   return distanceTo(from) <= distanceTo(to) ? from : to;
 }
 
+/** 描いている橋と、その姿にした直前の1手。 */
+type ShownBridges = {
+  board: BridgesBoardState;
+  bridges: readonly BridgeCount[];
+  islandStatuses: readonly BridgesIslandStatus[];
+  changeCount: number;
+  change: BridgesFigureChange | null;
+};
+
+/** 別の問題・最初からのやり直しのように2つ以上の辺が替わるときは、1手ではないので動かさない。 */
+function advanceShownBridges(
+  shown: ShownBridges,
+  board: BridgesBoardState,
+  bridges: readonly BridgeCount[],
+  islandStatuses: readonly BridgesIslandStatus[],
+  getPreview: (edge: number) => BridgesPreview | null,
+): ShownBridges {
+  const sameBoard = shown.board === board;
+  const changedEdges = sameBoard
+    ? bridges.flatMap((count, edge) =>
+        count === shown.bridges[edge] ? [] : [edge],
+      )
+    : [];
+  if (sameBoard && changedEdges.length === 0) {
+    return shown;
+  }
+  const changeCount = shown.changeCount + 1;
+  const [edge] = changedEdges;
+  return {
+    board,
+    bridges,
+    islandStatuses,
+    changeCount,
+    change:
+      edge === undefined || changedEdges.length > 1
+        ? null
+        : {
+            id: changeCount,
+            edge,
+            previousCount: shown.bridges[edge]!,
+            previousIslandStatuses: shown.islandStatuses,
+            preview: getPreview(edge),
+          },
+  };
+}
+
 /** 別の問題へ移った後は、前の盤面の島を今の盤面に当てはめない。 */
 type IslandsOnBoard = { board: BridgesBoardState; islands: readonly number[] };
+
+function cancelAll(animations: readonly Animation[]): void {
+  for (const animation of animations) {
+    animation.cancel();
+  }
+}
 
 export function BridgesBoard({
   board,
@@ -183,7 +236,30 @@ export function BridgesBoard({
   const [motionOrigin, setMotionOrigin] = useState<{
     edge: number;
     island: number;
+    preview: BridgesPreview | null;
   } | null>(null);
+  const [shownBridges, setShownBridges] = useState<ShownBridges>({
+    board,
+    bridges,
+    islandStatuses,
+    changeCount: 0,
+    change: null,
+  });
+  const nextShownBridges = advanceShownBridges(
+    shownBridges,
+    board,
+    bridges,
+    islandStatuses,
+    // 待ったで橋が戻ったときは、前にその辺を操作したときの予告を当てはめない。
+    (edge) =>
+      edgeNotice?.change === "changed" && motionOrigin?.edge === edge
+        ? motionOrigin.preview
+        : null,
+  );
+  if (nextShownBridges !== shownBridges) {
+    setShownBridges(nextShownBridges);
+  }
+  const { change } = nextShownBridges;
   const [press, setPress] = useState<Press | null>(null);
   /** タッチの長押しで届く contextmenu を右クリックと取り違えないために持つ。 */
   const lastPointerType = useRef<string | null>(null);
@@ -220,26 +296,6 @@ export function BridgesBoard({
   const islandBridgeCounts = countBridgesIslandBridges(board, { bridges });
   const blockingEdges =
     edgeNotice?.change === "blocked" ? edgeNotice.crossingEdges : [];
-  const blockedAttempt: BridgesBlockedAttempt | null =
-    edgeNotice?.change === "blocked"
-      ? {
-          edge: edgeNotice.edge,
-          island:
-            motionOrigin?.edge === edgeNotice.edge
-              ? motionOrigin.island
-              : network.edges[edgeNotice.edge]!.from,
-        }
-      : null;
-  const clearOriginEdge =
-    edgeNotice?.change === "changed" && edgeNotice.edge < network.edges.length
-      ? edgeNotice.edge
-      : null;
-  const retractingEdge =
-    edgeNotice?.change === "changed" &&
-    edgeNotice.count === 0 &&
-    edgeNotice.edge < network.edges.length
-      ? edgeNotice.edge
-      : null;
   const currentHover =
     hover?.board === board && press === null && !interactionDisabled
       ? hover
@@ -290,30 +346,40 @@ export function BridgesBoard({
       ? pointedEdge
       : null;
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 板は操作の知らせのたびに1度だけ動かし、盤面の大きさが変わっただけでは動かさない。
+  function getOriginIsland(edge: number): number {
+    return motionOrigin?.edge === edge
+      ? motionOrigin.island
+      : network.edges[edge]!.from;
+  }
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 橋が替わるたびに1度だけ動かし、盤面の大きさが変わっただけでは動かさない。
   useLayoutEffect(() => {
-    if (edgeNotice?.change === "blocked") {
-      flashBlockingBridges(figureRef.current);
+    if (change === null) {
       return;
     }
-    if (
-      edgeNotice?.change !== "changed" ||
-      edgeNotice.edge >= network.edges.length
-    ) {
-      return;
-    }
-    const { edge, count } = edgeNotice;
-    const { from, orientation } = network.edges[edge]!;
-    const origin = motionOrigin;
-    const island = origin?.edge === edge ? origin.island : from;
-    playBridgeMotion(
+    const animations = playBridgeMotion(
       figureRef.current,
-      edge,
-      count,
-      toViewPoint(view, getIslandCenter(board.islands[island]!)),
-      orientation === "horizontal",
-      getBridgeExtendMs(board, edge),
+      view,
+      change.edge,
+      getOriginIsland(change.edge),
     );
+    return () => cancelAll(animations);
+  }, [change]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 阻まれた知らせのたびに1度だけ返す。
+  useLayoutEffect(() => {
+    if (edgeNotice?.change !== "blocked") {
+      return;
+    }
+    const { from, to } = network.edges[edgeNotice.edge]!;
+    const island = getOriginIsland(edgeNotice.edge);
+    const start = getIslandCenter(board.islands[island]!);
+    const end = getIslandCenter(board.islands[island === from ? to : from]!);
+    const animations = flashBlockingBridges(figureRef.current, island, {
+      x: Math.sign(end.x - start.x),
+      y: Math.sign(end.y - start.y),
+    });
+    return () => cancelAll(animations);
   }, [edgeNotice]);
 
   useLayoutEffect(() => {
@@ -382,19 +448,14 @@ export function BridgesBoard({
     };
   }, [hasSelection, candidatePress]);
 
-  // 光が渡る前の、光った板を1コマも見せないよう、描いた直後に演出を始める。
+  // 境目が通る前の、完成の姿を1コマも見せないよう、描いた直後に演出を始める。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `view` は `board` から作る。
   useLayoutEffect(() => {
     if (!clearing) {
       return;
     }
-    return playClearWave(
-      figureRef.current,
-      board,
-      bridges,
-      clearOriginEdge,
-      onClearAnimationComplete,
-    );
-  }, [board, bridges, clearing, clearOriginEdge, onClearAnimationComplete]);
+    return playClearWipe(figureRef.current, view, onClearAnimationComplete);
+  }, [board, clearing, onClearAnimationComplete]);
 
   function readBoardPoint(event: {
     currentTarget: HTMLElement;
@@ -414,13 +475,23 @@ export function BridgesBoard({
       : { kind: "edge", edge: guidedEdge };
   }
 
+  /** 今見せている、`edge` の予告。 */
+  function getPreview(edge: number): BridgesPreview | null {
+    if (guide?.previewEdge === edge || pressedEdge === edge) {
+      return { opacity: 1, aimed: true };
+    }
+    return hoverEdge === edge
+      ? { opacity: HOVER_GHOST_OPACITY, aimed: false }
+      : null;
+  }
+
   function cycleEdge(
     edge: number,
     originIsland: number,
     gesture: BridgesEdgeGesture,
     direction: "forward" | "backward" = "forward",
   ) {
-    setMotionOrigin({ edge, island: originIsland });
+    setMotionOrigin({ edge, island: originIsland, preview: getPreview(edge) });
     setCandidatePress(null);
     changeSelection(null);
     setHover((current) =>
@@ -696,10 +767,8 @@ export function BridgesBoard({
         selectedIsland={selectedIsland}
         focusedIsland={keyboardFocused ? focusedIsland : null}
         blockingEdges={blockingEdges}
-        blockedAttempt={blockedAttempt}
-        retractingEdge={retractingEdge}
+        change={change}
         lit={clearing || solved}
-        clearOriginEdge={clearOriginEdge}
         compact={compact}
       />
       {(cues.length > 0 || spotlight !== null) && (

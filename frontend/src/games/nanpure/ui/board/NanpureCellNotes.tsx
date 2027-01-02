@@ -1,3 +1,4 @@
+import { RuleSwap } from "@/components/RuleSwap";
 import {
   NANPURE_DIGITS,
   type NanpureDigit,
@@ -5,7 +6,7 @@ import {
 import type { NanpureNotes } from "@/games/nanpure/session/session";
 import { cn } from "@/lib/utils";
 
-type NanpureCellNotesSize = "board" | "figure";
+export type NanpureCellNotesSize = "board" | "figure";
 
 type NanpureCellNotesProps = {
   notes: NanpureNotes[number];
@@ -41,13 +42,20 @@ export function NanpureCellNotes({
         <span
           key={digit}
           className={cn(
+            "relative size-full",
             selectedValue !== null &&
               (selectedValue === digit
                 ? highlightedNoteClassName
                 : recededNoteClassName),
           )}
         >
-          {notes.includes(digit) ? digit : ""}
+          <RuleSwap
+            swapKey={notes.includes(digit) ? "noted" : "empty"}
+            value={notes.includes(digit)}
+            className="grid place-items-center"
+          >
+            {(noted) => (noted ? digit : "")}
+          </RuleSwap>
         </span>
       ))}
     </span>

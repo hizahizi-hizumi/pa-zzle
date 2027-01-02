@@ -1,27 +1,31 @@
+import type { ReactNode } from "react";
+
 import { playPartStyles } from "@/components/play-part-styles";
 import { getNurikabeCellPosition } from "@/games/nurikabe/puzzle/board";
 import type { NurikabeCellView } from "@/games/nurikabe/session/session";
 import { closedGardenColor } from "@/games/nurikabe/ui/board/board-colors";
+import {
+  BEFORE_CLEAR_ATTRIBUTE,
+  PREVIOUS_GARDEN_ATTRIBUTE,
+  WALLS_ATTRIBUTE,
+} from "@/games/nurikabe/ui/board/NurikabeBoard/garden-attributes";
+import { ClueDigits } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/ClueDigits";
+import { IslandMark } from "@/games/nurikabe/ui/board/NurikabeBoard/NurikabeCell/IslandMark";
+import type { ShownGarden } from "@/games/nurikabe/ui/board/NurikabeBoard/shown-garden";
+import { WIPED_OUT_STYLE } from "@/games/rule-motion";
 import { cn } from "@/lib/utils";
 
 type NurikabeGardenProps = {
-  width: number;
   height: number;
-  cells: readonly NurikabeCellView[];
-  closedIslandCells: ReadonlySet<number>;
-  /** 完成したときに、囲み終えた庭の面を消して背景の色へ戻す段。`cells` と同じ並び。完成していなければ `null`。 */
-  gardenWaveSteps: readonly (number | null)[] | null;
+  garden: ShownGarden;
 };
 
 /** 庭と壁と違反の赤。マスごとに塗ると隣り合うマスの間に下の色が透けるので、盤面に1枚で描く。 */
 export function NurikabeGarden({
-  width,
   height,
-  cells,
-  closedIslandCells,
-  gardenWaveSteps,
+  garden: { width, cells, closedIslandCells, solved, change, beforeClear },
 }: NurikabeGardenProps) {
-  const solved = gardenWaveSteps !== null;
+  const seamPath = createSeamPath(width, height, () => true);
 
   function createCellsPath(includes: (cellIndex: number) => boolean): string {
     return cells
@@ -32,20 +36,56 @@ export function NurikabeGarden({
       .join("");
   }
 
-  function isWall(cellIndex: number): boolean {
-    return cells[cellIndex]?.cell === "sea";
-  }
-
-  function isViolating(cellIndex: number): boolean {
-    return !solved && cells[cellIndex]?.violating === true;
-  }
-
-  function isViolatingWall(cellIndex: number): boolean {
-    return isWall(cellIndex) && isViolating(cellIndex);
-  }
-
   function isViolatingGarden(cellIndex: number): boolean {
-    return !isWall(cellIndex) && isViolating(cellIndex);
+    const view = cells[cellIndex];
+    return !solved && view?.cell !== "sea" && view?.violating === true;
+  }
+
+  function renderWalls(
+    views: readonly NurikabeCellView[],
+    excludedCells: readonly number[] = [],
+  ) {
+    function isWall(cellIndex: number, violating: boolean): boolean {
+      const view = views[cellIndex];
+      return (
+        view?.cell === "sea" &&
+        (!solved && view.violating) === violating &&
+        !excludedCells.includes(cellIndex)
+      );
+    }
+    return (
+      <>
+        <path
+          d={createCellsPath((cell) => isWall(cell, false))}
+          shapeRendering="crispEdges"
+          className="fill-play-own"
+        />
+        <path
+          d={createCellsPath((cell) => isWall(cell, true))}
+          className="fill-play-wrong"
+        />
+        {/* 赤と壁は明るさが近いので、間に明るい線を挟んで範囲を見せる。 */}
+        <path
+          d={createSeamPath(
+            width,
+            height,
+            (before, after) => isWall(before, true) !== isWall(after, true),
+          )}
+          strokeLinecap="square"
+          className={cn(playPartStyles.barrier, "stroke-play-touch")}
+        />
+      </>
+    );
+  }
+
+  /** マスいっぱいの図を、盤の図の中のマスに置く。 */
+  function renderInCell(cellIndex: number, figure: ReactNode) {
+    const { row, column } = getNurikabeCellPosition(width, cellIndex);
+    return (
+      <svg key={cellIndex} x={column} y={row} width={1} height={1}>
+        {figure}
+      </svg>
+    );
   }
 
   return (
@@ -57,19 +97,7 @@ export function NurikabeGarden({
         playPartStyles.boardEdge,
       )}
     >
-      {solved ? (
-        [...new Set(gardenWaveSteps)].map((step) =>
-          step === null ? null : (
-            <path
-              key={step}
-              data-clear-garden-step={step}
-              d={createCellsPath((cell) => gardenWaveSteps[cell] === step)}
-              className="opacity-0"
-              style={{ fill: closedGardenColor }}
-            />
-          ),
-        )
-      ) : (
+      {solved ? null : (
         <path
           data-closed-garden=""
           d={createCellsPath((cell) => closedIslandCells.has(cell))}
@@ -80,10 +108,7 @@ export function NurikabeGarden({
         d={createCellsPath(isViolatingGarden)}
         className="fill-play-wrong"
       />
-      <path
-        d={createSeamPath(width, height, () => true)}
-        className={playPartStyles.rule}
-      />
+      {solved ? null : <path d={seamPath} className={playPartStyles.rule} />}
       <path
         d={createSeamPath(
           width,
@@ -93,21 +118,58 @@ export function NurikabeGarden({
         )}
         className={cn(playPartStyles.rule, "stroke-play-touch/60")}
       />
-      <path
-        d={createCellsPath((cell) => isWall(cell) && !isViolating(cell))}
-        className="fill-play-own"
-      />
-      <path d={createCellsPath(isViolatingWall)} className="fill-play-wrong" />
-      {/* 赤と壁は明るさが近いので、間に明るい線を挟んで範囲を見せる。 */}
-      <path
-        d={createSeamPath(
-          width,
-          height,
-          (before, after) => isViolatingWall(before) !== isViolatingWall(after),
-        )}
-        strokeLinecap="square"
-        className={cn(playPartStyles.barrier, "stroke-play-touch")}
-      />
+      {beforeClear === null ? null : (
+        <g {...{ [BEFORE_CLEAR_ATTRIBUTE]: "" }} style={WIPED_OUT_STYLE}>
+          <path
+            d={createCellsPath((cell) =>
+              beforeClear.closedIslandCells.has(cell),
+            )}
+            style={{ fill: closedGardenColor }}
+          />
+          <path d={seamPath} className={playPartStyles.rule} />
+          {cells.map(({ cell, clue }, cellIndex) => {
+            if (clue !== null) {
+              return renderInCell(
+                cellIndex,
+                <ClueDigits
+                  clue={clue}
+                  violating={false}
+                  done={beforeClear.closedIslandCells.has(cellIndex)}
+                />,
+              );
+            }
+            return cell === "island"
+              ? renderInCell(cellIndex, <IslandMark violating={false} />)
+              : null;
+          })}
+        </g>
+      )}
+      {change === null ? null : (
+        <g {...{ [WALLS_ATTRIBUTE]: "settled" }}>
+          {renderWalls(cells, change.changedCells)}
+        </g>
+      )}
+      <g key={`walls-${change?.id}`} {...{ [WALLS_ATTRIBUTE]: "all" }}>
+        {renderWalls(cells)}
+      </g>
+      {change === null ? null : (
+        <g
+          key={`previous-${change.id}`}
+          {...{ [PREVIOUS_GARDEN_ATTRIBUTE]: "" }}
+          style={WIPED_OUT_STYLE}
+        >
+          {renderWalls(change.previousCells)}
+          {change.changedCells.map((cellIndex) => {
+            const previous = change.previousCells[cellIndex];
+            return previous?.cell === "island" && previous.clue === null
+              ? renderInCell(
+                  cellIndex,
+                  <IslandMark violating={previous.violating} />,
+                )
+              : null;
+          })}
+        </g>
+      )}
     </svg>
   );
 }

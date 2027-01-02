@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { RULE_CLEAR_MS } from "@/games/rule-motion";
 import { TAKUZU_DISPLAY_NAME } from "@/games/takuzu/display-name";
 import type { TakuzuTile } from "@/games/takuzu/puzzle/board";
 import {
@@ -17,7 +18,6 @@ import {
   type TakuzuTutorialRuleId,
   takuzuTutorial,
 } from "@/games/takuzu/tutorial/tutorial";
-import { CLEAR_WAVE_STAGGER_MS } from "@/games/takuzu/ui/board/clear/clear-wave-timing";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import {
   completeTutorial,
@@ -28,6 +28,8 @@ import {
   type TutorialProgress,
 } from "@/games/tutorial";
 import { playLayeredSound, playSound } from "@/lib/audio/sound-effects";
+
+const CLEAR_WAVE_STAGGER_MS = RULE_CLEAR_MS / 4;
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
