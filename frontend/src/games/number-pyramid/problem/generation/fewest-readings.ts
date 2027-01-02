@@ -3,8 +3,10 @@ import {
   decideSums,
   excludeKnownBaseValues,
   findCheapestReading,
+  getNumberPyramidOpenDepth,
   listOpenEquations,
   type NumberPyramidReadingLimits,
+  type NumberPyramidReadingScope,
   numberPyramidReadingScopes,
   OPEN_CELL_LIMIT,
   type OpenEquation,
@@ -24,8 +26,15 @@ type ListedRows = {
 export type FewestReadingOptions = {
   /** 人によって違う、並べる通り数と絞り直しの回数の上限。どれで読んでもよい。 */
   limitsByPatience: readonly NumberPyramidReadingLimits[];
-  /** 1つの数に合う組だけでなく、2つの数の両方に合う組も、行を残して書き出すか。 */
-  listsTwoNumbers: boolean;
+  /** 使ってよい、いちばん広い範囲。1つの数を何段下まで直して並べるかも、これで決まる。 */
+  widestScope: NumberPyramidReadingScope;
+  /** 1回の読みで、1つの数だけでなく、2つの数を見て、組を書き出すか消すか。 */
+  looksAtTwoNumbers: boolean;
+  /**
+   * 書き出した行に残る数だけを次の読みの候補にし、行ごとの引き算で消す読みも使うか。
+   * 使わなければ、足し算だけで確かめられる行を消す。
+   */
+  worksOnRows: boolean;
 };
 
 type NotedState = ReadingState & { notes: readonly ListedRows[] };
@@ -124,11 +133,14 @@ function fillArrangement(
   return fits ? filled : null;
 }
 
-/** 分かっている数に合わない行を消し、残った行のどれでも同じ数のマスを決める。 */
-function crossOutRows(
-  state: NotedState,
-  rows: ListedRows,
-): { rows: ListedRows; decided: ReadonlyMap<number, number> } {
+type CrossedRows = {
+  rows: ListedRows;
+  /** 残った行のどれでも埋まるマスに、残った行で入る数。 */
+  possibleValues: ReadonlyMap<number, ReadonlySet<number>>;
+};
+
+/** 分かっている数に合わない行を消す。 */
+function crossOutRows(state: NotedState, rows: ListedRows): CrossedRows {
   const boards: (number | null)[][] = [];
   const arrangements = rows.arrangements.filter((arrangement) => {
     const filled = fillArrangement(state, rows.cellIndices, arrangement);
@@ -137,52 +149,74 @@ function crossOutRows(
     }
     return filled !== null;
   });
-  const [first = [], ...others] = boards;
   return {
     rows: { ...rows, arrangements },
-    decided: new Map(
-      first.flatMap((value, cellIndex) =>
-        value !== null &&
-        state.cells[cellIndex] === null &&
-        others.every((board) => board[cellIndex] === value)
-          ? [[cellIndex, value] as const]
-          : [],
-      ),
+    possibleValues: new Map(
+      state.cells.flatMap((known, cellIndex) => {
+        const values = new Set(boards.map((board) => board[cellIndex] ?? null));
+        return known !== null || values.size === 0 || values.has(null)
+          ? []
+          : [[cellIndex, values as ReadonlySet<number>] as const];
+      }),
     ),
   };
 }
 
-/** 読みに数えないこと（計算と、書き出してある組の行を消すこと）を、進めなくなるまで続ける。 */
-function settle(state: NotedState): NotedState {
+/** 読みに数えないこと（計算と、書き出してある組の行を足し算で確かめて消すこと）を、進めなくなるまで続ける。 */
+function settle(
+  state: NotedState,
+  { worksOnRows }: FewestReadingOptions,
+): NotedState {
   let current = calculateAll(state);
   for (;;) {
+    const candidates = [...current.candidates];
     const decided = new Map<number, number>();
     const notes: ListedRows[] = [];
     for (const rows of current.notes) {
       const crossed = crossOutRows(current, rows);
-      for (const [cellIndex, value] of crossed.decided) {
-        decided.set(cellIndex, value);
+      for (const [cellIndex, values] of crossed.possibleValues) {
+        if (!worksOnRows && values.size > 1) {
+          continue;
+        }
+        const left = candidates[cellIndex]!.filter((value) =>
+          values.has(value),
+        );
+        candidates[cellIndex] = left;
+        if (left.length === 1) {
+          decided.set(cellIndex, left[0]!);
+        }
       }
       if (crossed.rows.arrangements.length > 1) {
         notes.push(crossed.rows);
       }
     }
-    current = { ...current, notes };
-    if (decided.size === 0) {
+    const narrowed = candidates.some(
+      (values, cellIndex) =>
+        values.length < current.candidates[cellIndex]!.length,
+    );
+    current = { ...current, notes, candidates };
+    if (!narrowed && decided.size === 0) {
       return current;
     }
     current = calculateAll(decideCells(current, decided));
   }
 }
 
-/** 1つの数の式と、`listsTwoNumbers` なら、同じ段まで直して重なるマスがある2つの数の式の組。 */
+type EquationGroup = { row: number; equations: readonly OpenEquation[] };
+
+/** 1つの数の式と、`looksAtTwoNumbers` なら、同じ段まで直して重なるマスがある2つの数の式の組。 */
 function listEquationGroups(
   state: ReadingState,
-  listsTwoNumbers: boolean,
-): { row: number; equations: readonly OpenEquation[] }[] {
+  { widestScope, looksAtTwoNumbers }: FewestReadingOptions,
+  openCellLimit: number,
+): EquationGroup[] {
+  const openDepth = getNumberPyramidOpenDepth(widestScope);
   return Array.from({ length: state.geometry.baseSize - 1 }, (_, row) => {
-    const equations = listOpenEquations(state, row);
-    const combined = listsTwoNumbers ? equations : [];
+    const equations = listOpenEquations(state, row, {
+      openCellLimit,
+      openDepth,
+    });
+    const combined = looksAtTwoNumbers ? equations : [];
     const pairs = combined.flatMap((first, index) =>
       combined.slice(index + 1).flatMap((second) => {
         const cellIndices = new Set(
@@ -190,7 +224,7 @@ function listEquationGroups(
         );
         const isShared =
           cellIndices.size < first.cells.length + second.cells.length;
-        return isShared && cellIndices.size <= OPEN_CELL_LIMIT
+        return isShared && cellIndices.size <= openCellLimit
           ? [[first, second]]
           : [];
       }),
@@ -203,7 +237,7 @@ function listEquationGroups(
 
 function listRows(
   state: ReadingState,
-  { row, equations }: ReturnType<typeof listEquationGroups>[number],
+  { row, equations }: EquationGroup,
   limit: number,
 ): ListedRows | null {
   const cellIndices = [
@@ -244,9 +278,13 @@ function describe({ candidates, notes }: NotedState): string {
 /** 範囲と上限ごとの、いちばん手間の少ない読み。広い範囲や高い上限で選ぶ読みが、いつも多くのマスを決めるとは限らない。 */
 function advanceByReading(
   state: NotedState,
-  limitsByPatience: readonly NumberPyramidReadingLimits[],
+  { limitsByPatience, widestScope }: FewestReadingOptions,
 ): NotedState[] {
-  return numberPyramidReadingScopes.flatMap((scope) =>
+  const scopes = numberPyramidReadingScopes.slice(
+    0,
+    numberPyramidReadingScopes.indexOf(widestScope) + 1,
+  );
+  return scopes.flatMap((scope) =>
     limitsByPatience.flatMap((limits) => {
       const { found } = findCheapestReading(state, scope, limits);
       if (found === null) {
@@ -270,17 +308,100 @@ function advanceByReading(
 
 function advanceByListing(
   state: NotedState,
-  { limitsByPatience, listsTwoNumbers }: FewestReadingOptions,
+  options: FewestReadingOptions,
 ): NotedState[] {
   const listingLimit = Math.max(
-    ...limitsByPatience.map(({ listingCount }) => listingCount),
+    ...options.limitsByPatience.map(({ listingCount }) => listingCount),
   );
-  return listEquationGroups(state, listsTwoNumbers).flatMap((group) => {
+  const groups = listEquationGroups(state, options, OPEN_CELL_LIMIT);
+  return groups.flatMap((group) => {
     const rows = listRows(state, group, listingLimit);
     return rows === null || state.notes.some(({ key }) => key === rows.key)
       ? []
       : [{ ...state, notes: [...state.notes, rows] }];
   });
+}
+
+/** 組の1行に、残りの空きが1マスなら引き算の答えを足す。入らない数・下の段のほかの数との重なり・大きすぎ・小さすぎなら `null`。 */
+function extendBoard(
+  { candidates, geometry: { baseSize } }: ReadingState,
+  board: readonly (number | null)[],
+  { total, cells }: OpenEquation,
+): (number | null)[] | null {
+  const open = cells.filter(({ cellIndex }) => board[cellIndex] === null);
+  const rest =
+    total -
+    cells.reduce(
+      (sum, { cellIndex, weight }) => sum + weight * (board[cellIndex] ?? 0),
+      0,
+    );
+  const [only] = open;
+  if (open.length === 1 && only) {
+    const value = rest / only.weight;
+    const isRepeated =
+      only.cellIndex < baseSize && board.slice(0, baseSize).includes(value);
+    return candidates[only.cellIndex]!.includes(value) && !isRepeated
+      ? board.with(only.cellIndex, value)
+      : null;
+  }
+  function sumCandidates(pick: (values: readonly number[]) => number): number {
+    return open.reduce(
+      (sum, { cellIndex, weight }) =>
+        sum + weight * pick(candidates[cellIndex]!),
+      0,
+    );
+  }
+  return sumCandidates((values) => values[0]!) <= rest &&
+    rest <= sumCandidates((values) => values.at(-1)!)
+    ? [...board]
+    : null;
+}
+
+/** 書き出してある組の行ごとに、見た数から残りの1マスを引き算で出し、合わない行を消す。 */
+function crossWithEquations(
+  state: NotedState,
+  rows: ListedRows,
+  { equations }: EquationGroup,
+): ListedRows | null {
+  const boards = rows.arrangements.flatMap((arrangement) => {
+    let board = fillArrangement(state, rows.cellIndices, arrangement);
+    // 1つ目の数で埋まったマスは、2つ目の数を見るときにも使う。
+    for (const equation of [...equations, ...equations]) {
+      board = board && extendBoard(state, board, equation);
+    }
+    return board === null ? [] : [board];
+  });
+  const cellIndices = state.cells.flatMap((value, cellIndex) =>
+    value === null && boards.every((board) => board[cellIndex] !== null)
+      ? [cellIndex]
+      : [],
+  );
+  const arrangements = boards
+    .map((board) => cellIndices.map((cellIndex) => board[cellIndex]!))
+    .filter((values) => fillArrangement(state, cellIndices, values) !== null);
+  return arrangements.length === rows.arrangements.length &&
+    cellIndices.length === rows.cellIndices.length
+    ? null
+    : {
+        key: JSON.stringify([rows.key, equations]),
+        cellIndices,
+        arrangements,
+      };
+}
+
+function advanceByCrossing(
+  state: NotedState,
+  options: FewestReadingOptions,
+): NotedState[] {
+  const groups = listEquationGroups(state, options, Number.POSITIVE_INFINITY);
+  return state.notes.flatMap((rows, index) =>
+    groups.flatMap((group) => {
+      const crossed = crossWithEquations(state, rows, group);
+      return crossed === null
+        ? []
+        : [{ ...state, notes: state.notes.with(index, crossed) }];
+    }),
+  );
 }
 
 /** 1回の読みで進める先の全部。同じ先は1つにまとめる。 */
@@ -289,12 +410,13 @@ function advanceOnce(
   options: FewestReadingOptions,
 ): NotedState[] {
   const advanced = [
-    ...advanceByReading(state, options.limitsByPatience),
+    ...advanceByReading(state, options),
     ...advanceByListing(state, options),
+    ...(options.worksOnRows ? advanceByCrossing(state, options) : []),
   ];
   return [
     ...new Map(advanced.map((next) => [describe(next), next])).values(),
-  ].map(settle);
+  ].map((next) => settle(next, options));
 }
 
 /**
@@ -306,7 +428,7 @@ export function solvesNumberPyramidWithFewerReadings(
   readingCount: number,
   options: FewestReadingOptions,
 ): boolean {
-  const start = settle({ ...createReadingState(clues), notes: [] });
+  const start = settle({ ...createReadingState(clues), notes: [] }, options);
   if (isSolved(start)) {
     return readingCount > 0;
   }

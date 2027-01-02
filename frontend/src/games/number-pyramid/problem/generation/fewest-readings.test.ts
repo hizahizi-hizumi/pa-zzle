@@ -39,7 +39,9 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
         readingCount,
         {
           limitsByPatience: [numberPyramidReadingLimits],
-          listsTwoNumbers: false,
+          widestScope: "two-numbers",
+          looksAtTwoNumbers: false,
+          worksOnRows: false,
         },
       );
 
@@ -64,8 +66,69 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
 
       const solves = solvesNumberPyramidWithFewerReadings(clues, 3, {
         limitsByPatience: [numberPyramidReadingLimits],
-        listsTwoNumbers,
+        widestScope: "two-numbers",
+        looksAtTwoNumbers: listsTwoNumbers,
+        worksOnRows: false,
       });
+
+      expect(solves).toBe(expected);
+    },
+  );
+
+  const rowWorkCases = [
+    [false, false],
+    [true, true],
+  ] as const;
+
+  test.each(rowWorkCases)(
+    "書き出した行に残る数と引き算を、次の読みに使うか（%s）で、読みが減る問題を見分けること",
+    (worksOnRows, expected) => {
+      const clues = parseNumberPyramidBoard([
+        ".",
+        ". 75",
+        "22 . .",
+        ". . . .",
+        ". . . . .",
+        ". 4 . . . .",
+      ]);
+
+      const solves = solvesNumberPyramidWithFewerReadings(clues, 3, {
+        limitsByPatience: [numberPyramidReadingLimits],
+        widestScope: "two-numbers",
+        looksAtTwoNumbers: false,
+        worksOnRows,
+      });
+
+      expect(solves).toBe(expected);
+    },
+  );
+
+  const scopeCases = [
+    [
+      "3段目までの数だけで解ける",
+      ["79", ". .", ". . 17", "15 . . .", ". . . . 6"],
+      true,
+    ],
+    [
+      "4段より下まで直さないと解けない",
+      [".", ". 31", "8 . .", ". . . .", ". . 3 . ."],
+      false,
+    ],
+  ] as const;
+
+  test.each(scopeCases)(
+    "%s問題を、2回の読みで解けるかで見分けること（%j）",
+    (_, rows, expected) => {
+      const solves = solvesNumberPyramidWithFewerReadings(
+        parseNumberPyramidBoard(rows),
+        3,
+        {
+          limitsByPatience: [numberPyramidReadingLimits],
+          widestScope: "three-rows",
+          looksAtTwoNumbers: false,
+          worksOnRows: true,
+        },
+      );
 
       expect(solves).toBe(expected);
     },

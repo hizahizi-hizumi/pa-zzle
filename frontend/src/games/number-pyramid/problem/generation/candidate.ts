@@ -181,7 +181,8 @@ function evaluate(
   const reachesAim =
     needsScope &&
     countedReadings >= minimumReadingCount &&
-    needsNumberPyramidLevelReadings(clues, difficulty);
+    // 探す途中では、時間のかかる、行ごとの引き算までは見ない。最後の分類で確かめる。
+    needsNumberPyramidLevelReadings(clues, difficulty, { worksOnRows: false });
   const readingCount = reachesAim
     ? countedReadings
     : Math.min(countedReadings, minimumReadingCount - 1);

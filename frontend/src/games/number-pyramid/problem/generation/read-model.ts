@@ -483,20 +483,30 @@ function readOpenings(
   return overLimitCount;
 }
 
+/** 1つの数を、何段下のマスの合計まで直して並べる範囲か。 */
+export function getNumberPyramidOpenDepth(
+  scope: NumberPyramidReadingScope,
+): number {
+  return scopeUses[scope].openDepth;
+}
+
+/** 分かっている数を、`row` の段のマスの合計に直した式の全部。 */
 export function listOpenEquations(
   state: ReadingState,
   row: number,
+  {
+    openCellLimit = OPEN_CELL_LIMIT,
+    openDepth = Number.POSITIVE_INFINITY,
+  }: { openCellLimit?: number; openDepth?: number } = {},
 ): OpenEquation[] {
   return state.cells.flatMap((total, cellIndex) => {
-    const opened =
-      state.geometry.openedSums[cellIndex]![
-        state.geometry.rows[cellIndex]! - row - 1
-      ];
-    if (total === null || opened === undefined) {
+    const depth = state.geometry.rows[cellIndex]! - row;
+    const opened = state.geometry.openedSums[cellIndex]![depth - 1];
+    if (total === null || opened === undefined || depth > openDepth) {
       return [];
     }
     const equation = toOpenEquation(state, total, opened);
-    return equation.cells.length > 0 && equation.cells.length <= OPEN_CELL_LIMIT
+    return equation.cells.length > 0 && equation.cells.length <= openCellLimit
       ? [equation]
       : [];
   });

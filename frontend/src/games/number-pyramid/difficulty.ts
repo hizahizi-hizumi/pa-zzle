@@ -10,7 +10,10 @@ import {
   type NumberPyramidReadingFeatures,
   numberPyramidReadingLimits,
 } from "@/games/number-pyramid/problem/difficulty-analysis";
-import { solvesNumberPyramidWithFewerReadings } from "@/games/number-pyramid/problem/generation/fewest-readings";
+import {
+  type FewestReadingOptions,
+  solvesNumberPyramidWithFewerReadings,
+} from "@/games/number-pyramid/problem/generation/fewest-readings";
 import type {
   NumberPyramidReadingLimits,
   NumberPyramidReadingScope,
@@ -22,12 +25,14 @@ import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 export type NumberPyramidDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v3";
+export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v4";
 
 type LevelStandard = {
   baseSize: NumericRange<NumberPyramidBaseSize>;
   scopes: readonly NumberPyramidReadingScope[];
   readingCount: NumericRange;
+  /** この範囲の読みだけでは、並べた組の行を残しても、`readingCount` の下限の回数では解けない。 */
+  insufficientScope?: NumberPyramidReadingScope;
   maximumRoundCount: NumericRange;
   /** 足し引きの合計。計算ばかりの問題を外す。 */
   sumCount: (readingCount: number) => NumericRange;
@@ -75,6 +80,7 @@ export const numberPyramidLevelStandards = {
     baseSize: { minimum: 5, maximum: 5 },
     scopes: ["four-rows", "all-rows"],
     readingCount: exactly(2),
+    insufficientScope: "three-rows",
     maximumRoundCount: unbounded,
     sumCount: limitSumsByReading,
   },
@@ -82,6 +88,7 @@ export const numberPyramidLevelStandards = {
     baseSize: { minimum: 5, maximum: 6 },
     scopes: ["four-rows", "all-rows"],
     readingCount: atLeast(3),
+    insufficientScope: "three-rows",
     maximumRoundCount: unbounded,
     sumCount: limitSumsByReading,
   },
@@ -233,13 +240,34 @@ function keepsLevel(
 export function needsNumberPyramidLevelReadings(
   clues: NumberPyramidBoard,
   difficulty: NumberPyramidDifficulty,
+  { worksOnRows }: Pick<FewestReadingOptions, "worksOnRows">,
 ): boolean {
   const { readingCount, scopes }: LevelStandard =
     numberPyramidLevelStandards[difficulty];
   return !solvesNumberPyramidWithFewerReadings(clues, readingCount.minimum, {
     limitsByPatience,
-    listsTwoNumbers: scopes.includes("two-numbers"),
+    widestScope: "two-numbers",
+    looksAtTwoNumbers: scopes.includes("two-numbers"),
+    worksOnRows,
   });
+}
+
+/** 並べた組の行を残しても、レベルの読みの範囲より狭い範囲だけでは、レベルの回数で解けないか。 */
+function needsLevelScope(
+  clues: NumberPyramidBoard,
+  difficulty: NumberPyramidDifficulty,
+): boolean {
+  const { readingCount, insufficientScope }: LevelStandard =
+    numberPyramidLevelStandards[difficulty];
+  return (
+    insufficientScope === undefined ||
+    !solvesNumberPyramidWithFewerReadings(clues, readingCount.minimum + 1, {
+      limitsByPatience,
+      widestScope: insufficientScope,
+      looksAtTwoNumbers: false,
+      worksOnRows: true,
+    })
+  );
 }
 
 /** 答えが1つだけと分かっている問題を分類する。 */
@@ -261,7 +289,10 @@ export function classifyNumberPyramidReading(
   }
   const reason =
     findOutOfRangeReason(features, difficulty) ??
-    (needsNumberPyramidLevelReadings(clues, difficulty) &&
+    (needsNumberPyramidLevelReadings(clues, difficulty, {
+      worksOnRows: true,
+    }) &&
+    needsLevelScope(clues, difficulty) &&
     alternativeLimits.every((limits) => keepsLevel(clues, limits, difficulty))
       ? null
       : "reading-dependent");
