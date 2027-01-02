@@ -19,9 +19,9 @@ describe("getPipePuzzleCellAccessibleName", () => {
       "2行3列 口上 水あり 固定",
     ],
     [
-      "水の出る所",
+      "しずくのマス",
       { ...dryCurve, kind: "tee", turn: 3, watered: true, source: true },
-      "2行3列 口上右左 水の出る所",
+      "2行3列 口上右左 しずくのマス",
     ],
   ];
 

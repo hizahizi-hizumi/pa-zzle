@@ -32,7 +32,7 @@ export function getPipePuzzleCellAccessibleName(
       .filter((direction) => openings.includes(direction))
       .map((direction) => directionNames[direction])
       .join("")}`,
-    source ? "水の出る所" : watered ? "水あり" : "水なし",
+    source ? "しずくのマス" : watered ? "水あり" : "水なし",
     ...(locked ? ["固定"] : []),
   ].join(" ");
 }
