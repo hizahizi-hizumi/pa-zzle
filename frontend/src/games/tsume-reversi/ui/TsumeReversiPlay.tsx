@@ -22,6 +22,10 @@ import { TsumeReversiResultScreen } from "@/games/tsume-reversi/ui/result/TsumeR
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
+import {
+  playWhitesRemainedSound,
+  useTsumeReversiSoundEffects,
+} from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
 import { cn } from "@/lib/utils";
 
 type TsumeReversiPlayProps = GamePlayScreenProps<
@@ -68,7 +72,8 @@ export function TsumeReversiPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TsumeReversiPlayProps) {
-  const stuckShown = useSettledStuck(phase, operation);
+  const stuckShown = useSettledStuck(phase, operation, playWhitesRemainedSound);
+  useTsumeReversiSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame

@@ -2,8 +2,12 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 
 import type { TsumeReversiMove } from "@/games/tsume-reversi/puzzle/rules";
 import {
+  CLEAR_TURN_MS,
+  CLEAR_WAVE_STEP_MS,
+  getTsumeReversiClearStartMs,
+} from "@/games/tsume-reversi/ui/board/clear/clear-timing";
+import {
   getStoneTilt,
-  getTsumeReversiFlipsDurationMs,
   getTsumeReversiStoneDirection,
   showStoneBack,
   stoneSelector,
@@ -18,12 +22,6 @@ type TsumeReversiClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 最後の石が裏返り終えて、全部黒になった盤を見せるまで。 */
-const ALL_BLACK_HOLD_MS = 200;
-/** 動きが隣のマスへ移るまで。 */
-const WAVE_STEP_MS = 70;
-/** 黒から白、白から黒へ、1回転して戻るまで。 */
-const TURN_MS = 420;
 const CLEAR_HOLD_MS = 350;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
 
@@ -37,12 +35,12 @@ function animateStoneTurn(
       transform: getStoneTilt(angleDeg, width),
       easing: "ease-in-out",
     })),
-    { delay: delayMs, duration: TURN_MS },
+    { delay: delayMs, duration: CLEAR_TURN_MS },
   );
   const back = showStoneBack(
     stone,
-    delayMs + TURN_MS / 4,
-    delayMs + (TURN_MS * 3) / 4,
+    delayMs + CLEAR_TURN_MS / 4,
+    delayMs + (CLEAR_TURN_MS * 3) / 4,
   );
   return [turn, back].filter((animation) => animation !== undefined);
 }
@@ -66,8 +64,7 @@ export function TsumeReversiClearAnimation({
         if (lastMove === null) {
           return [];
         }
-        const startMs =
-          getTsumeReversiFlipsDurationMs(lastMove) + ALL_BLACK_HOLD_MS;
+        const startMs = getTsumeReversiClearStartMs(lastMove);
         const cells = containerRef.current?.querySelectorAll("button") ?? [];
         return Array.from(cells).flatMap((cell, cellIndex) => {
           const stone = cell.querySelector(stoneSelector);
@@ -81,7 +78,7 @@ export function TsumeReversiClearAnimation({
           return animateStoneTurn(
             stone,
             angleDeg,
-            startMs + stepCount * WAVE_STEP_MS,
+            startMs + stepCount * CLEAR_WAVE_STEP_MS,
           );
         });
       },
