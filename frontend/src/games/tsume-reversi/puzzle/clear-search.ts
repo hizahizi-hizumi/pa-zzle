@@ -1,0 +1,116 @@
+import {
+  getTsumeReversiOccupiedCells,
+  hasTsumeReversiCornerStone,
+  isTsumeReversiCorner,
+  type TsumeReversiBoard,
+  type TsumeReversiSide,
+} from "@/games/tsume-reversi/puzzle/board";
+import {
+  countTsumeReversiCells,
+  toTsumeReversiCellSetKey,
+} from "@/games/tsume-reversi/puzzle/cell-set";
+import {
+  applyTsumeReversiMove,
+  canTsumeReversiSideMove,
+  isTsumeReversiAllBlack,
+  listTsumeReversiMoves,
+  type TsumeReversiMove,
+} from "@/games/tsume-reversi/puzzle/rules";
+
+const UNCLEARABLE = Number.POSITIVE_INFINITY;
+
+/** 白がどう打ち返しても全部黒にできるかを、終わりまで読む。一度読んだ盤を覚えるので、同じ問題の盤には同じ1つを使い回す。 */
+export class TsumeReversiClearSearch {
+  /** 黒番の盤の答え。石のあるマス、黒のマスの順に引く。 */
+  readonly #blackTurnCounts = new Map<number, Map<number, number>>();
+
+  canBlackClear(board: TsumeReversiBoard, sideToMove: TsumeReversiSide) {
+    return this.countBlackTurns(board, sideToMove) < UNCLEARABLE;
+  }
+
+  /** 白がいちばん長く粘るときに、全部黒にするまでに黒が打つ、最も少ない回数。全部黒にできなければ無限大。 */
+  countBlackTurns(
+    board: TsumeReversiBoard,
+    sideToMove: TsumeReversiSide,
+  ): number {
+    if (isTsumeReversiAllBlack(board)) return 0;
+    // 角の石は両側からはさめないので、二度と黒にならない。
+    if (hasTsumeReversiCornerStone(board, "white")) return UNCLEARABLE;
+    return sideToMove === "black"
+      ? this.#countWithBlackToMove(board)
+      : this.#countWithWhiteToMove(board);
+  }
+
+  /**
+   * 白の打ち返し。全部黒にされない手、角、長く粘る手、多く返す手の順に選び、同じならマスの番号の小さい手にする。
+   * 白が打てなければ null。
+   */
+  findWhiteReply(board: TsumeReversiBoard): TsumeReversiMove | null {
+    const replies = listTsumeReversiMoves(board, "white").map((move) => ({
+      move,
+      takesCorner: isTsumeReversiCorner(move.cellIndex),
+      flippedCount: countTsumeReversiCells(move.flipped),
+      blackTurnCount: this.countBlackTurns(
+        applyTsumeReversiMove(board, "white", move),
+        "black",
+      ),
+    }));
+    // 全部黒にされない手の回数は無限大で、角の手は必ずその中に入るので、先に回数だけで絞ってよい。
+    const longest = Math.max(
+      ...replies.map(({ blackTurnCount }) => blackTurnCount),
+    );
+    const [best] = replies
+      .filter(({ blackTurnCount }) => blackTurnCount === longest)
+      .sort(
+        (left, right) =>
+          Number(right.takesCorner) - Number(left.takesCorner) ||
+          right.flippedCount - left.flippedCount,
+      );
+    return best?.move ?? null;
+  }
+
+  #countWithBlackToMove(board: TsumeReversiBoard): number {
+    const occupiedKey = toTsumeReversiCellSetKey(
+      getTsumeReversiOccupiedCells(board),
+    );
+    const blackKey = toTsumeReversiCellSetKey(board.black);
+    let knownByBlack = this.#blackTurnCounts.get(occupiedKey);
+    if (knownByBlack === undefined) {
+      knownByBlack = new Map();
+      this.#blackTurnCounts.set(occupiedKey, knownByBlack);
+    }
+    const known = knownByBlack.get(blackKey);
+    if (known !== undefined) return known;
+
+    const moves = listTsumeReversiMoves(board, "black");
+    let fewest = UNCLEARABLE;
+    for (const move of moves) {
+      const after = applyTsumeReversiMove(board, "black", move);
+      fewest = Math.min(fewest, this.countBlackTurns(after, "white") + 1);
+    }
+    if (moves.length === 0 && canTsumeReversiSideMove(board, "white")) {
+      fewest = this.#countWithWhiteToMove(board);
+    }
+    knownByBlack.set(blackKey, fewest);
+    return fewest;
+  }
+
+  #countWithWhiteToMove(board: TsumeReversiBoard): number {
+    const moves = listTsumeReversiMoves(board, "white");
+    if (moves.length === 0) {
+      return canTsumeReversiSideMove(board, "black")
+        ? this.#countWithBlackToMove(board)
+        : UNCLEARABLE;
+    }
+    if (moves.some(({ cellIndex }) => isTsumeReversiCorner(cellIndex))) {
+      return UNCLEARABLE;
+    }
+    let longest = 0;
+    for (const move of moves) {
+      const after = applyTsumeReversiMove(board, "white", move);
+      longest = Math.max(longest, this.countBlackTurns(after, "black"));
+      if (longest === UNCLEARABLE) break;
+    }
+    return longest;
+  }
+}

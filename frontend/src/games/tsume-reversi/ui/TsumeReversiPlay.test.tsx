@@ -1,0 +1,171 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter } from "react-router";
+
+import type { GameProgress } from "@/games/play";
+import { createTsumeReversiResult } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
+import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
+import { TsumeReversiPlay } from "@/games/tsume-reversi/ui/TsumeReversiPlay";
+
+const board = parseTsumeReversiBoard(
+  "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
+);
+const clearedBoard = parseTsumeReversiBoard(
+  "BBBBBB/BBBBB./BBBBBB/BBBBBB/BBBBBB/.BBB.B",
+);
+const result = createTsumeReversiResult(
+  { elapsedMs: 80_000, wrongMoveCount: 2 },
+  { blackTurnCount: 5 },
+);
+
+afterEach(cleanup);
+
+describe("TsumeReversiPlay", () => {
+  const callbacks = {
+    onPlaceStone: vi.fn(),
+    onUndo: vi.fn(),
+    onRestart: vi.fn(),
+    onReplay: vi.fn(),
+    onStartNewProblem: vi.fn(),
+    onClearAnimationComplete: vi.fn(),
+    renderSettingsDialog: () => null,
+    onOpenGameHome: vi.fn(),
+    onBackToAppHome: vi.fn(),
+    onOpenHowToPlay: vi.fn(),
+  };
+
+  function renderPlay(
+    progress: GameProgress,
+    phase: TsumeReversiSessionPhase = progress === "playing"
+      ? "black"
+      : "cleared",
+  ) {
+    const playing = progress === "playing";
+    render(
+      <TsumeReversiPlay
+        difficulty="3"
+        progress={progress}
+        board={playing ? board : clearedBoard}
+        phase={phase}
+        passedSide={null}
+        lastPlacedCellIndex={playing ? null : 23}
+        elapsedMs={65_000}
+        canUndo={playing}
+        canRestart={playing}
+        operation={null}
+        result={playing ? null : result}
+        recordFeedback={{ kind: "none" }}
+        {...callbacks}
+      />,
+      { wrapper: MemoryRouter },
+    );
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe("プレイ中の場合", () => {
+    beforeEach(() => {
+      renderPlay("playing");
+    });
+
+    test("ゲーム名と経過時間だけを見出しに出し、はずれの手の数を出さないこと", () => {
+      const summary = screen.getByRole("heading", {
+        name: "詰めリバーシ",
+      }).parentElement;
+
+      expect(summary?.textContent).toBe("詰めリバーシ時間01:05");
+    });
+
+    test("押したマスを知らせること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "6行3列 空き" }));
+
+      expect(callbacks.onPlaceStone).toHaveBeenCalledExactlyOnceWith(32);
+    });
+
+    test("盤の下の待ったで、戻す操作を知らせること", () => {
+      fireEvent.click(screen.getByRole("button", { name: "待った" }));
+
+      expect(callbacks.onUndo).toHaveBeenCalledOnce();
+    });
+
+    const menuCases = [
+      ["盤面を戻す", "onRestart"],
+      ["リセット", "onReplay"],
+      ["別の問題", "onStartNewProblem"],
+      ["問題選択", "onOpenGameHome"],
+      ["パズル選択", "onBackToAppHome"],
+      ["遊び方", "onOpenHowToPlay"],
+    ] as const;
+
+    test.each(menuCases)(
+      "メニューの %s で対応する操作を知らせること",
+      (itemName, callbackName) => {
+        fireEvent.pointerDown(
+          screen.getByRole("button", { name: "その他の操作" }),
+          { button: 0, ctrlKey: false },
+        );
+        fireEvent.click(screen.getByRole("menuitem", { name: itemName }));
+
+        expect(callbacks[callbackName]).toHaveBeenCalledOnce();
+      },
+    );
+  });
+
+  describe("白が残って、どちらも打てなくなった場合", () => {
+    beforeEach(() => {
+      renderPlay("playing", "stuck");
+    });
+
+    test("終わったことを知らせ、待ったを押せるままにすること", () => {
+      const status = screen.getByRole("status");
+      const undo = screen.getByRole<HTMLButtonElement>("button", {
+        name: "待った",
+      });
+
+      expect(status.textContent).toBe("黒も白も打てません");
+      expect(undo.disabled).toBe(false);
+    });
+  });
+
+  describe("完成演出中の場合", () => {
+    beforeEach(() => {
+      renderPlay("clearing");
+    });
+
+    test("全部黒の盤を見せたまま、マスを押せなくし、結果をまだ出さないこと", () => {
+      const cells = within(
+        screen.getByRole("group", { name: "詰めリバーシ盤面" }),
+      ).getAllByRole<HTMLButtonElement>("button");
+      const resultHeading = screen.queryByRole("heading", {
+        name: "プレイ結果",
+      });
+
+      expect(cells.every((cell) => cell.disabled)).toBe(true);
+      expect(resultHeading).toBeNull();
+    });
+  });
+
+  describe("完成演出が終わった場合", () => {
+    beforeEach(() => {
+      renderPlay("result");
+    });
+
+    test("スコアと時間と、はずれの手の数を表示すること", () => {
+      const score = screen.getByText(`${result.score.total}点（100点満点）`);
+      const elapsedTime = screen.getByText("01:20");
+      const wrongMoveCount = screen.getByText("2回");
+
+      expect(score).toBeTruthy();
+      expect(elapsedTime).toBeTruthy();
+      expect(wrongMoveCount).toBeTruthy();
+    });
+  });
+});

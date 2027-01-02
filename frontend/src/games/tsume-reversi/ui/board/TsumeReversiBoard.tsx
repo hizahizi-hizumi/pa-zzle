@@ -1,0 +1,168 @@
+import {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { playPartStyles } from "@/components/play-part-styles";
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
+import { useOverlappingTouchTap } from "@/components/touch-tap";
+import { TSUME_REVERSI_DISPLAY_NAME } from "@/games/tsume-reversi/display-name";
+import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import {
+  getTsumeReversiStone,
+  TSUME_REVERSI_BOARD_SIZE,
+  TSUME_REVERSI_CELL_COUNT,
+  type TsumeReversiBoard as TsumeReversiBoardStones,
+} from "@/games/tsume-reversi/puzzle/board";
+import {
+  findNextTsumeReversiCell,
+  tsumeReversiArrowKeys,
+} from "@/games/tsume-reversi/ui/board/keyboard-input";
+import { TsumeReversiCell } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard/TsumeReversiCell";
+import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
+
+type TsumeReversiBoardProps = {
+  board: TsumeReversiBoardStones;
+  lastPlacedCellIndex?: number | null;
+  interactionDisabled: boolean;
+  operation?: TsumeReversiOperation | null;
+  /** キーはマスの番号。 */
+  cellOverlays?: ReadonlyMap<number, ReactNode>;
+  /** チュートリアルの覆いを盤に掛けるか。覆いから抜くマスは `cellOverlays` で渡す。 */
+  spotlighting?: boolean;
+  onPressCell: (cellIndex: number) => void;
+};
+
+const REJECTION_MS = 360;
+
+const rejectionKeyframes: Keyframe[] = [
+  { opacity: 1 },
+  { opacity: 1, offset: 0.4 },
+  { opacity: 0 },
+];
+
+const cellIndices = Array.from(
+  { length: TSUME_REVERSI_CELL_COUNT },
+  (_, cellIndex) => cellIndex,
+);
+
+/** 外枠を除いた区切りの線。マスの一辺を1とする。 */
+const gridPath = Array.from(
+  { length: TSUME_REVERSI_BOARD_SIZE - 1 },
+  (_, index) => index + 1,
+)
+  .map(
+    (line) =>
+      `M${line} 0v${TSUME_REVERSI_BOARD_SIZE}M0 ${line}h${TSUME_REVERSI_BOARD_SIZE}`,
+  )
+  .join("");
+
+function hasModifierKey(event: ReactKeyboardEvent): boolean {
+  return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+}
+
+export function TsumeReversiBoard({
+  board,
+  lastPlacedCellIndex = null,
+  interactionDisabled,
+  operation = null,
+  cellOverlays,
+  spotlighting = false,
+  onPressCell,
+}: TsumeReversiBoardProps) {
+  const [focusableCellIndex, setFocusableCellIndex] = useState(0);
+  const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
+  const { getTapHandlers } = useOverlappingTouchTap();
+  // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
+  const animatedOperationIdRef = useRef(operation?.id ?? null);
+
+  useLayoutEffect(() => {
+    if (!operation || animatedOperationIdRef.current === operation.id) {
+      return;
+    }
+    animatedOperationIdRef.current = operation.id;
+    if (operation.type !== "rejected" || prefersReducedMotion()) {
+      return;
+    }
+    cellElementRefs.current
+      .get(operation.cellIndex)
+      ?.querySelector("[data-rejection]")
+      ?.animate?.(rejectionKeyframes, {
+        duration: REJECTION_MS,
+        easing: MOTION_EASING.exit,
+      });
+  }, [operation]);
+
+  const handleCellElementChange = useCallback(
+    (cellIndex: number, element: HTMLButtonElement | null) => {
+      if (element) {
+        cellElementRefs.current.set(cellIndex, element);
+      } else {
+        cellElementRefs.current.delete(cellIndex);
+      }
+    },
+    [],
+  );
+
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (interactionDisabled || hasModifierKey(event)) {
+      return;
+    }
+    // 押し続けた Enter は click を繰り返し起こし、置いたばかりのマスを置けないマスとして知らせ続ける。
+    if (event.key === "Enter" && event.repeat) {
+      event.preventDefault();
+      return;
+    }
+    const move = tsumeReversiArrowKeys.find(({ key }) => key === event.key);
+    if (move === undefined) {
+      return;
+    }
+    event.preventDefault();
+    const nextCellIndex = findNextTsumeReversiCell(focusableCellIndex, move);
+    setFocusableCellIndex(nextCellIndex);
+    cellElementRefs.current.get(nextCellIndex)?.focus();
+  }
+
+  return (
+    <div
+      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
+      role="group"
+      aria-label={`${TSUME_REVERSI_DISPLAY_NAME}盤面`}
+      className="relative grid aspect-square w-full"
+      style={{
+        gridTemplate: `repeat(${TSUME_REVERSI_BOARD_SIZE}, minmax(0, 1fr)) / repeat(${TSUME_REVERSI_BOARD_SIZE}, minmax(0, 1fr))`,
+      }}
+      onKeyDown={handleKeyDown}
+    >
+      {cellIndices.map((cellIndex) => (
+        <TsumeReversiCell
+          key={cellIndex}
+          cellIndex={cellIndex}
+          stone={getTsumeReversiStone(board, cellIndex)}
+          last={cellIndex === lastPlacedCellIndex}
+          disabled={interactionDisabled}
+          focusable={cellIndex === focusableCellIndex}
+          overlay={cellOverlays?.get(cellIndex)}
+          tapHandlers={getTapHandlers(() => onPressCell(cellIndex))}
+          onElementChange={handleCellElementChange}
+          onFocus={setFocusableCellIndex}
+        />
+      ))}
+      <svg
+        viewBox={`0 0 ${TSUME_REVERSI_BOARD_SIZE} ${TSUME_REVERSI_BOARD_SIZE}`}
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 size-full",
+          playPartStyles.boardEdge,
+        )}
+      >
+        <path d={gridPath} className={playPartStyles.rule} />
+      </svg>
+    </div>
+  );
+}

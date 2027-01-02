@@ -28,6 +28,7 @@ import { PlayableSlidePuzzle } from "@/app/game-integration/slide-puzzle/Playabl
 import { PlayableSolitaire } from "@/app/game-integration/solitaire/PlayableSolitaire";
 import { PlayableTakuzu } from "@/app/game-integration/takuzu/PlayableTakuzu";
 import { PlayableTents } from "@/app/game-integration/tents/PlayableTents";
+import { PlayableTsumeReversi } from "@/app/game-integration/tsume-reversi/PlayableTsumeReversi";
 import { PlayableTsumeShogi } from "@/app/game-integration/tsume-shogi/PlayableTsumeShogi";
 import { TsumeShogiProblemPoolGate } from "@/app/game-integration/tsume-shogi/TsumeShogiProblemPoolGate";
 import { PlayableWaterSort } from "@/app/game-integration/water-sort/PlayableWaterSort";
@@ -90,6 +91,8 @@ import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { TentsTutorial } from "@/games/tents/ui/TentsTutorial";
+import { TsumeReversiHowToPlayDialog } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog";
+import { TsumeReversiTutorial } from "@/games/tsume-reversi/ui/TsumeReversiTutorial";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
 import { TsumeShogiTutorial } from "@/games/tsume-shogi/ui/TsumeShogiTutorial";
 import { WaterSortHowToPlayDialog } from "@/games/water-sort/ui/WaterSortHowToPlayDialog";
@@ -246,6 +249,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableTents,
     HowToPlay: TentsHowToPlayDialog,
     Tutorial: TentsTutorial,
+  },
+  "tsume-reversi": {
+    Play: PlayableTsumeReversi,
+    HowToPlay: TsumeReversiHowToPlayDialog,
+    Tutorial: TsumeReversiTutorial,
   },
   "tsume-shogi": {
     Play: PlayableTsumeShogi,
