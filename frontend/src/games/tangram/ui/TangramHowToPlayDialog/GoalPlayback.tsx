@@ -14,6 +14,7 @@ import {
 } from "@/games/tangram/puzzle/pieces";
 import type { TangramAction } from "@/games/tangram/puzzle/transitions";
 import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
+import { solvedViewByProgress } from "@/games/tangram/ui/board/clear/solved-view";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import {
   actOnTangramExample,
@@ -149,7 +150,7 @@ export function GoalPlayback() {
                 puzzleState={puzzleState}
                 operation={operation}
                 interactionDisabled
-                lighting={progress === "clearing"}
+                solvedView={solvedViewByProgress[progress]}
                 handPieces={handPieces}
                 embedded
                 onTapPiece={ignoreBoardOperation}

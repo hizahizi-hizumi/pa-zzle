@@ -35,7 +35,8 @@ type Press = {
   areaOrigin: BoardPoint;
   start: BoardPoint;
   grip: BoardPoint;
-  lifted: boolean;
+  /** 指で運ぶとき、つかんだ所から離れたいちばん長い距離。マウスでは 0 のまま。 */
+  liftReachPx: number;
   dragging: boolean;
 };
 
@@ -120,22 +121,25 @@ export function useTangramInput({
     return { x: event.clientX - x, y: event.clientY - y };
   }
 
-  function isSlip({ pieceIndex, start }: Press, pointer: BoardPoint): boolean {
+  function getReachPx({ start }: Press, pointer: BoardPoint): number {
+    return Math.hypot(pointer.x - start.x, pointer.y - start.y);
+  }
+
+  function isSlip(press: Press, pointer: BoardPoint): boolean {
     return (
-      puzzleState[pieceIndex]!.position !== null &&
-      Math.hypot(pointer.x - start.x, pointer.y - start.y) <
-        PLACED_PIECE_SLIP_PX
+      puzzleState[press.pieceIndex]!.position !== null &&
+      getReachPx(press, pointer) < PLACED_PIECE_SLIP_PX
     );
   }
 
   function carry(press: Press, pointer: BoardPoint): CarriedPiece {
-    const { pieceIndex, grip, lifted } = press;
+    const { pieceIndex, grip, liftReachPx } = press;
     const center = getCarriedCenter(
       layout,
       getTangramPieceShape(puzzleState, pieceIndex),
       grip,
       pointer,
-      lifted,
+      liftReachPx,
     );
     return {
       pieceIndex,
@@ -181,7 +185,7 @@ export function useTangramInput({
         areaOrigin,
         start,
         grip: { x: start.x - center.x, y: start.y - center.y },
-        lifted: event.pointerType !== "mouse",
+        liftReachPx: 0,
         dragging: false,
       };
       setPressedPieceIndex(pieceIndex);
@@ -192,15 +196,16 @@ export function useTangramInput({
         return;
       }
       const pointer = getPointer(event, press.areaOrigin);
+      const reachPx = getReachPx(press, pointer);
       if (!press.dragging) {
-        if (
-          Math.hypot(pointer.x - press.start.x, pointer.y - press.start.y) <
-          DRAG_THRESHOLD_PX
-        ) {
+        if (reachPx < DRAG_THRESHOLD_PX) {
           return;
         }
         press.dragging = true;
         onHoldingChange(true);
+      }
+      if (event.pointerType !== "mouse") {
+        press.liftReachPx = Math.max(press.liftReachPx, reachPx);
       }
       setCarried(carry(press, pointer));
     },

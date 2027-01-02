@@ -10,8 +10,8 @@ type TangramPieceFaceProps = {
   /** ピースの中心を原点にした px の面（`createPieceFacePath`）。 */
   path: string;
   lifted?: boolean;
-  /** 置いたピースでは、四角の空いた所に手を出す印を見せず、形の上でだけ見せる。 */
-  grabbableByShape?: boolean;
+  /** 形の外まで、どれだけ離れた所でつかめるか。 */
+  touchMarginPx: number;
 };
 
 /** 濃いピースの隣でも背景の上でも見えるよう、濃い線の内側に明るい線を重ねる。 */
@@ -24,7 +24,7 @@ const focusRings = [
 function TangramPieceFaceArt({
   path,
   lifted = false,
-  grabbableByShape = false,
+  touchMarginPx,
 }: TangramPieceFaceProps) {
   return (
     <svg
@@ -47,9 +47,18 @@ function TangramPieceFaceArt({
         data-piece-face=""
         className={cn(
           "fill-play-own",
-          lifted && playLiftedOutlineClassNames.onDarkFace,
-          grabbableByShape && "pointer-events-auto",
+          lifted && [
+            playLiftedOutlineClassNames.onDarkFace,
+            // 運んでいる間も、下にある影の縁と落ちる先の形が見えるようにする。
+            "[fill-opacity:0.5]",
+          ],
         )}
+      />
+      <path
+        d={path}
+        className="pointer-events-auto fill-transparent stroke-transparent"
+        strokeWidth={touchMarginPx * 2}
+        strokeLinejoin="round"
       />
     </svg>
   );

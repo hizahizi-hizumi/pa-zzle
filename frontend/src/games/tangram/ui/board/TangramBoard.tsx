@@ -21,9 +21,11 @@ import {
   flippablePieceIndex,
   getPieceCenter,
 } from "@/games/tangram/ui/board/board-geometry";
-import { getClearLightStartMs } from "@/games/tangram/ui/board/clear/clear-timing";
+import { getClearLightOrders } from "@/games/tangram/ui/board/clear/light-order";
+import type { TangramSolvedView } from "@/games/tangram/ui/board/clear/solved-view";
 import { TangramLandingPreview } from "@/games/tangram/ui/board/TangramBoard/TangramLandingPreview";
 import { TangramPieceButton } from "@/games/tangram/ui/board/TangramBoard/TangramPieceButton";
+import { TangramRejectionCue } from "@/games/tangram/ui/board/TangramBoard/TangramRejectionCue";
 import { TangramSilhouette } from "@/games/tangram/ui/board/TangramBoard/TangramSilhouette";
 import { useTangramInput } from "@/games/tangram/ui/board/use-tangram-input";
 import { useTangramKeyboard } from "@/games/tangram/ui/board/use-tangram-keyboard";
@@ -36,8 +38,8 @@ type TangramBoardProps = {
   /** 直前の操作。盤面はこれに合わせて、回る・揺れるなどの反応を返す。 */
   operation?: TangramOperation | null;
   interactionDisabled: boolean;
-  /** 解き終えたピースを順に光らせるか。 */
-  lighting?: boolean;
+  /** 解き終えていなければ `null`。 */
+  solvedView?: TangramSolvedView | null;
   /** 手元に置き場所を作るピース。渡さなければ7枚とも作る。影の上にも手元にも無いピースは見せない。 */
   handPieces?: readonly number[];
   /** ピースの上に重ねて描く物。 */
@@ -61,7 +63,7 @@ export function TangramBoard({
   puzzleState,
   operation = null,
   interactionDisabled,
-  lighting = false,
+  solvedView = null,
   handPieces,
   renderOverlay,
   embedded = false,
@@ -124,6 +126,16 @@ export function TangramBoard({
     onHoldingChange: changeHolding,
   });
   const carried = draggedPiece ?? heldPiece;
+  const newOperation = operation?.id === restoredOperationId ? null : operation;
+  const lightOrders =
+    solvedView === "lighting"
+      ? getClearLightOrders(
+          puzzleState.map(
+            (_, pieceIndex) => getPieceCenter(layout, puzzleState, pieceIndex)!,
+          ),
+          operation?.pieceIndex ?? 0,
+        )
+      : null;
 
   return (
     <div
@@ -152,7 +164,11 @@ export function TangramBoard({
           <PlayRoundButton
             icon={FlipVertical2}
             accessibleName="平行四辺形を裏返す"
-            disabled={interactionDisabled}
+            // 影の上のピースは横のボタンから離れていて、何が裏返るか分からないので、手元にある間だけ押せるようにする。
+            disabled={
+              interactionDisabled ||
+              puzzleState[flippablePieceIndex]!.position !== null
+            }
             onClick={() => onFlipPiece(flippablePieceIndex)}
           />
         </span>
@@ -179,16 +195,24 @@ export function TangramBoard({
               }
               carried={isCarried}
               pressed={pressedPieceIndex === pieceIndex}
-              lightDelayMs={lighting ? getClearLightStartMs(pieceIndex) : null}
-              operation={
-                operation?.id === restoredOperationId ? null : operation
-              }
+              solved={solvedView !== null}
+              lightOrder={lightOrders?.[pieceIndex] ?? null}
+              operation={newOperation}
               disabled={interactionDisabled}
               onPress={onTapPiece}
             />
           )
         );
       })}
+      {newOperation?.type === "rejected" && (
+        <TangramRejectionCue
+          key={newOperation.id}
+          board={board}
+          puzzleState={puzzleState}
+          layout={layout}
+          rejection={newOperation}
+        />
+      )}
       {renderOverlay?.(layout)}
     </div>
   );

@@ -4,6 +4,7 @@ import type { TangramOperation } from "@/games/tangram/play/operation";
 import type { BoardPoint } from "@/games/tangram/ui/board/board-geometry";
 import {
   PLACE_MS,
+  REJECTION_HOLD_MS,
   REJECTION_SHAKE_MS,
   RETURN_MS,
 } from "@/games/tangram/ui/board/TangramBoard/motion-timing";
@@ -86,6 +87,8 @@ export function usePieceMotion({
       return;
     }
 
+    const bumped =
+      operation?.type === "rejected" && operation.obstacle !== "no-corner";
     const operated =
       operation !== null && shown.operationId !== operationId
         ? operation.type
@@ -135,10 +138,10 @@ export function usePieceMotion({
       // 手元で回したピースは、形の真ん中がずれる分だけ動く。
       return shown.positionKey === "" && !shown.carried ? TURN_MS : RETURN_MS;
     }
-    const holdMs = rejected ? REJECTION_SHAKE_MS : 0;
+    const holdMs = rejected ? REJECTION_HOLD_MS : 0;
     const duration = holdMs + getTravelMs();
     const start = `translate(${from.x}px, ${from.y}px)`;
-    // 置けない所で離したら、離した所で揺れてから戻り、どこで離したかを見せる。
+    // 置けない所で離したら、離した所に留まってから戻る。揺れるのは、影の縁かほかのピースにつかえたときだけ。
     moveAnimationRef.current = move.animate(
       [
         { transform: start },
@@ -151,7 +154,7 @@ export function usePieceMotion({
       ],
       { duration },
     );
-    if (rejected) {
+    if (rejected && bumped) {
       playRejectionShake(turn, rejectionShakeKeyframes, {
         durationMs: REJECTION_SHAKE_MS,
         easing: MOTION_EASING.standard,

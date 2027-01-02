@@ -7,9 +7,14 @@ import {
   type BoardPoint,
   createPieceFacePath,
   getPieceBounds,
+  getTouchMarginPx,
   type TraySlot,
 } from "@/games/tangram/ui/board/board-geometry";
-import { CLEAR_LIGHT_DURATION_MS } from "@/games/tangram/ui/board/clear/clear-timing";
+import {
+  CLEAR_CHORD_OFFSET_MS,
+  CLEAR_LIGHT_DURATION_MS,
+  getClearLightStartMs,
+} from "@/games/tangram/ui/board/clear/clear-timing";
 import { getPieceAccessibleName } from "@/games/tangram/ui/board/piece-accessible-name";
 import { usePieceMotion } from "@/games/tangram/ui/board/TangramBoard/use-piece-motion";
 import { TangramPieceFace } from "@/games/tangram/ui/board/TangramPieceFace";
@@ -28,8 +33,9 @@ type TangramPieceButtonProps = {
   slot: TraySlot | null;
   carried: boolean;
   pressed: boolean;
-  /** クリアしてから、このピースが光るまでの時間。光らせなければ `null`。 */
-  lightDelayMs: number | null;
+  solved: boolean;
+  /** 解き終えたときに光る順番。光らせなければ `null`。 */
+  lightOrder: number | null;
   operation: TangramOperation | null;
   disabled: boolean;
   onPress: (pieceIndex: number) => void;
@@ -44,7 +50,8 @@ export function TangramPieceButton({
   slot,
   carried,
   pressed,
-  lightDelayMs,
+  solved,
+  lightOrder,
   operation,
   disabled,
   onPress,
@@ -74,8 +81,8 @@ export function TangramPieceButton({
       data-carried={carried ? "" : undefined}
       {...{ [PIECE_INDEX_ATTRIBUTE]: pieceIndex }}
       className={cn(
-        "group/piece absolute outline-none",
-        slot === null && "pointer-events-none",
+        // 四角の空いた所では受けず、つかめる所（`TangramPieceFace`）でだけ受ける。
+        "group/piece pointer-events-none absolute outline-none",
         // 詰まった隣のピースに、フォーカスの輪郭を隠させない。
         carried ? "z-20 cursor-grabbing" : "cursor-grab focus-visible:z-10",
       )}
@@ -90,15 +97,17 @@ export function TangramPieceButton({
       <span
         ref={moveRef}
         className={cn(
-          "pointer-events-none absolute",
-          lightDelayMs !== null && "tangram-piece-lighting",
+          "absolute",
+          solved && "tangram-piece-solved",
+          lightOrder !== null && "tangram-piece-lighting",
         )}
         style={
           {
             left: center.x - box.x,
             top: center.y - box.y,
-            "--tangram-light-delay": `${lightDelayMs ?? 0}ms`,
+            "--tangram-light-delay": `${getClearLightStartMs(lightOrder ?? 0)}ms`,
             "--tangram-light-duration": `${CLEAR_LIGHT_DURATION_MS}ms`,
+            "--tangram-seam-delay": `${CLEAR_CHORD_OFFSET_MS}ms`,
           } as CSSProperties
         }
       >
@@ -112,7 +121,7 @@ export function TangramPieceButton({
           <TangramPieceFace
             path={createPieceFacePath(layout, shape)}
             lifted={carried}
-            grabbableByShape={slot === null}
+            touchMarginPx={getTouchMarginPx(pieceIndex, positionKey === "")}
           />
         </span>
       </span>

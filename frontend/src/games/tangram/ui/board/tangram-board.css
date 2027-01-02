@@ -4,9 +4,37 @@
   }
 }
 
+@keyframes tangram-seam-appearing {
+  from {
+    stroke: transparent;
+  }
+}
+
+@keyframes tangram-rejection-cue-leaving {
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* 影がどう分かれたかは解いて初めて分かるので、ピースの境目を結果へ移るまで見せる。 */
+.tangram-piece-solved [data-piece-face] {
+  stroke: var(--play-touch);
+  stroke-width: var(--border-width-play-line);
+}
+
+.tangram-rejection-cue {
+  animation: tangram-rejection-cue-leaving 1100ms linear forwards;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tangram-piece-lighting [data-piece-face] {
-    animation: tangram-piece-lighting var(--tangram-light-duration)
-      var(--ease-standard) var(--tangram-light-delay);
+    animation:
+      tangram-piece-lighting var(--tangram-light-duration) var(--ease-standard)
+      var(--tangram-light-delay),
+      tangram-seam-appearing var(--duration-slow) var(--ease-standard)
+      var(--tangram-seam-delay) backwards;
   }
 }

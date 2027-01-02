@@ -3,6 +3,7 @@ import {
   findTangramObstacle,
   type TangramObstacle,
 } from "@/games/tangram/puzzle/covered-area";
+import type { DecimalPoint } from "@/games/tangram/puzzle/geometry";
 import {
   performTangramAction,
   type TangramAction,
@@ -13,7 +14,13 @@ type TangramOperationDetail =
   | { type: "flipped"; pieceIndex: number }
   | { type: "placed"; pieceIndex: number }
   | { type: "returned"; pieceIndex: number }
-  | { type: "rejected"; pieceIndex: number; obstacle: TangramObstacle };
+  /** `center` は、離したピースの中心の、影の座標での位置。 */
+  | {
+      type: "rejected";
+      pieceIndex: number;
+      obstacle: TangramObstacle;
+      center: DecimalPoint;
+    };
 
 /** 効果音と盤面の反応を操作ごとに流すため、`id` は操作ごとに増やす。 */
 export type TangramOperation = TangramOperationDetail & { id: number };
@@ -25,12 +32,12 @@ export function describeTangramOperation(
   action: TangramAction,
 ): TangramOperationDetail | null {
   const { pieceIndex } = action;
-  const obstacle =
-    action.type === "drop"
-      ? findTangramObstacle(board, state, pieceIndex, action.center)
-      : null;
-  if (obstacle !== null) {
-    return { type: "rejected", pieceIndex, obstacle };
+  if (action.type === "drop") {
+    const { center } = action;
+    const obstacle = findTangramObstacle(board, state, pieceIndex, center);
+    if (obstacle !== null) {
+      return { type: "rejected", pieceIndex, obstacle, center };
+    }
   }
   const next = performTangramAction(board, state, action);
   if (next === state) {

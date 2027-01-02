@@ -8,16 +8,13 @@ import {
   getPlacedCenter,
 } from "@/games/tangram/ui/board/board-geometry";
 
-export const landingPreviewColor =
-  "color-mix(in oklab, var(--play-recess) 55%, var(--play-line-color))";
-
 type TangramLandingPreviewProps = {
   layout: BoardLayout;
   shape: TangramPolygon;
   landing: TangramPoint;
 };
 
-/** 今離したら、運んでいるピースを置く所。 */
+/** 今離したら、運んでいるピースを置く所。置いた後と同じ色で見せ、半ば透けた運んでいるピースの下でも形が読めるようにする。 */
 export function TangramLandingPreview({
   layout,
   shape,
@@ -31,10 +28,7 @@ export function TangramLandingPreview({
       className="pointer-events-none absolute size-px overflow-visible"
       style={{ left: x, top: y }}
     >
-      <path
-        d={createPieceFacePath(layout, shape)}
-        style={{ fill: landingPreviewColor }}
-      />
+      <path d={createPieceFacePath(layout, shape)} className="fill-play-own" />
     </svg>
   );
 }

@@ -11,6 +11,7 @@ import type { TangramProblem } from "@/games/tangram/problem/problem";
 import type { TangramState } from "@/games/tangram/puzzle/board";
 import type { DecimalPoint } from "@/games/tangram/puzzle/geometry";
 import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
+import { solvedViewByProgress } from "@/games/tangram/ui/board/clear/solved-view";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramResultScreen } from "@/games/tangram/ui/result/TangramResultScreen";
 import { tangramGameIdentity } from "@/games/tangram/ui/tangram-game-identity";
@@ -91,7 +92,7 @@ export function TangramPlay({
           puzzleState={puzzleState}
           operation={operation}
           interactionDisabled={progress !== "playing"}
-          lighting={progress === "clearing"}
+          solvedView={solvedViewByProgress[progress]}
           onTapPiece={onTapPiece}
           onFlipPiece={onFlipPiece}
           onDropPiece={onDropPiece}

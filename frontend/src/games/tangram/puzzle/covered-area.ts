@@ -6,6 +6,7 @@ import {
 } from "@/games/tangram/puzzle/board";
 import {
   type DecimalPoint,
+  listPolygonEdges,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
 import { findTangramLanding } from "@/games/tangram/puzzle/landing";
@@ -69,6 +70,19 @@ type TangramCoverage = {
   overlappedArea: number;
 };
 
+function createPolygonAt(
+  state: TangramState,
+  pieceIndex: number,
+  center: DecimalPoint,
+): DecimalPolygon {
+  const shape = getTangramPieceShape(state, pieceIndex);
+  const shapeCenter = getTangramPolygonCenter(shape);
+  return shape.map(toDecimalPoint).map(({ x, y }) => ({
+    x: x - shapeCenter.x + center.x,
+    y: y - shapeCenter.y + center.y,
+  }));
+}
+
 /** 今の向きのピースの中心を `center` に合わせたときの面積。置けるかどうかは、小数の誤差の無い `canPlaceTangramPiece` で決める。 */
 export function measureTangramCoverage(
   { outline }: TangramBoard,
@@ -76,12 +90,7 @@ export function measureTangramCoverage(
   pieceIndex: number,
   center: DecimalPoint,
 ): TangramCoverage {
-  const shape = getTangramPieceShape(state, pieceIndex);
-  const shapeCenter = getTangramPolygonCenter(shape);
-  const polygon = shape.map(toDecimalPoint).map(({ x, y }) => ({
-    x: x - shapeCenter.x + center.x,
-    y: y - shapeCenter.y + center.y,
-  }));
+  const polygon = createPolygonAt(state, pieceIndex, center);
   const pieceArea = getArea(polygon);
   return {
     pieceArea,
@@ -100,7 +109,10 @@ export type TangramObstacle = "outside" | "piece" | "no-corner";
 /** はみ出しも重なりも、ピースの面積のこの割合に満たなければ、置くのを妨げた理由とみなさない。 */
 const IGNORED_AREA_RATIO = 0.05;
 
-/** ピースの中心を `center` に合わせて離したとき、置くのを妨げる物。置けるときと、半分より多くが影の外にあって、影へ置こうとしたとみなせないときは `null`。 */
+/** 影の外にある面積がピースのこの割合を超えたら、影へ置こうとしたとみなさない。 */
+const WITHDRAWN_AREA_RATIO = 0.75;
+
+/** ピースの中心を `center` に合わせて離したとき、置くのを妨げる物。置けるときと、影へ置こうとしたとみなせないときは `null`。 */
 export function findTangramObstacle(
   board: TangramBoard,
   state: TangramState,
@@ -114,7 +126,7 @@ export function findTangramObstacle(
     center,
   );
   if (
-    outsideArea * 2 > pieceArea ||
+    outsideArea > pieceArea * WITHDRAWN_AREA_RATIO ||
     findTangramLanding(board, state, pieceIndex, center) !== null
   ) {
     return null;
@@ -123,4 +135,64 @@ export function findTangramObstacle(
     return "no-corner";
   }
   return outsideArea >= overlappedArea ? "outside" : "piece";
+}
+
+type DecimalEdge = readonly [start: DecimalPoint, end: DecimalPoint];
+
+/** これより短い線は、縁に触れているだけとみなす。 */
+const SHORTEST_BLOCKING_EDGE = 0.02;
+
+/** 線のうち、へこみの無い多角形の中を通る所。縁に沿うだけの線は `null`。 */
+function clipEdge(
+  [start, end]: DecimalEdge,
+  convex: DecimalPolygon,
+): DecimalEdge | null {
+  let [from, to] = [0, 1];
+  for (const [index, corner] of convex.entries()) {
+    const next = convex[(index + 1) % convex.length]!;
+    const [x, y] = [next.x - corner.x, next.y - corner.y];
+    const length = Math.hypot(x, y);
+    const [startDepth, endDepth] = [start, end].map(
+      (point) =>
+        (x * (point.y - corner.y) - y * (point.x - corner.x)) / length -
+        SHORTEST_BLOCKING_EDGE / 2,
+    ) as [number, number];
+    if (startDepth < 0 && endDepth < 0) {
+      return null;
+    }
+    const crossing = startDepth / (startDepth - endDepth);
+    if (startDepth < 0) from = Math.max(from, crossing);
+    if (endDepth < 0) to = Math.min(to, crossing);
+  }
+  function getPointAt(ratio: number): DecimalPoint {
+    return {
+      x: start.x + (end.x - start.x) * ratio,
+      y: start.y + (end.y - start.y) * ratio,
+    };
+  }
+  const clipped = [getPointAt(from), getPointAt(to)] as const;
+  return from < to &&
+    Math.hypot(clipped[1].x - clipped[0].x, clipped[1].y - clipped[0].y) >
+      SHORTEST_BLOCKING_EDGE
+    ? clipped
+    : null;
+}
+
+/** ピースの中心を `center` に合わせたとき、ピースの中を通る、影の輪郭と置いてあるほかのピースの縁。 */
+export function listTangramBlockingEdges(
+  { outline }: TangramBoard,
+  state: TangramState,
+  pieceIndex: number,
+  center: DecimalPoint,
+): DecimalEdge[] {
+  const polygon = createPolygonAt(state, pieceIndex, center);
+  return [outline, ...listOtherPlacedTangramPolygons(state, pieceIndex)]
+    .flatMap(listPolygonEdges)
+    .flatMap(([start, end]) => {
+      const clipped = clipEdge(
+        [toDecimalPoint(start), toDecimalPoint(end)],
+        polygon,
+      );
+      return clipped === null ? [] : [clipped];
+    });
 }

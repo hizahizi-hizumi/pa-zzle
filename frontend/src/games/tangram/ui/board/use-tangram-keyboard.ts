@@ -236,7 +236,11 @@ export function useTangramKeyboard({
         return true;
       case "f":
       case "F":
-        if (held === null || held.pieceIndex === flippablePieceIndex) {
+        if (
+          held === null
+            ? puzzleState[flippablePieceIndex]!.position === null
+            : held.pieceIndex === flippablePieceIndex
+        ) {
           onFlipPiece(flippablePieceIndex);
         }
         return true;

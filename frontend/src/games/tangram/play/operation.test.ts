@@ -35,9 +35,14 @@ describe("describeTangramOperation", () => {
       { type: "placed", pieceIndex: squareIndex },
     ],
     [
-      "影の上の落ち着く所が無い所で離すと、妨げた物",
+      "影の上の落ち着く所が無い所で離すと、妨げた物と離した所",
       { type: "drop", pieceIndex: squareIndex, center: { x: 2, y: 3.2 } },
-      { type: "rejected", pieceIndex: squareIndex, obstacle: "piece" },
+      {
+        type: "rejected",
+        pieceIndex: squareIndex,
+        obstacle: "piece",
+        center: { x: 2, y: 3.2 },
+      },
     ],
     [
       "影の上のピースを影から離れた所で離すと、手元へ戻したこと",

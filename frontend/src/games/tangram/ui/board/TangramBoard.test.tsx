@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 import { UNMEASURED_BOARD_AREA } from "@/components/play-board-area";
+import type { TangramOperation } from "@/games/tangram/play/operation";
 import {
   createInitialTangramState,
   type TangramState,
@@ -38,6 +39,18 @@ const pointer = {
   pointerType: "mouse",
   button: 0,
 };
+
+function renderRejectableBoard(operation: TangramOperation | null) {
+  return (
+    <TangramBoard
+      board={board}
+      puzzleState={initial.with(0, solution[0]!)}
+      operation={operation}
+      interactionDisabled={false}
+      {...callbacks}
+    />
+  );
+}
 
 function renderBoard(
   puzzleState: TangramState,
@@ -176,6 +189,55 @@ describe("TangramBoard", () => {
 
       expect(callbacks.onDropPiece).toHaveBeenCalledTimes(dropCount);
       expect(callbacks.onTapPiece).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("平行四辺形が影の上にある場合", () => {
+    beforeEach(() => {
+      renderBoard(initial.with(3, solution[3]!));
+    });
+
+    test("裏返すボタンを押せないこと", () => {
+      const flip = screen.getByRole("button", { name: "平行四辺形を裏返す" });
+
+      expect(flip).toHaveProperty("disabled", true);
+    });
+
+    test("F を押しても、裏返したことを知らせないこと", () => {
+      fireEvent.keyDown(document.body, { key: "f" });
+
+      expect(callbacks.onFlipPiece).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("置けない所でピースを離した場合", () => {
+    const rejections = [
+      ["影の縁につかえたときは、縁の線", "outside", "path"],
+      ["合わせる角が無いときは、角の丸", "no-corner", "circle"],
+    ] as const;
+    let showOperation: (operation: TangramOperation) => void;
+
+    beforeEach(() => {
+      const { rerender } = render(renderRejectableBoard(null));
+      showOperation = (operation) => rerender(renderRejectableBoard(operation));
+    });
+
+    test.each(rejections)("%sを見せること", (_, obstacle, mark) => {
+      showOperation({
+        id: 1,
+        type: "rejected",
+        pieceIndex: mediumIndex,
+        obstacle,
+        center: { x: 3.5, y: 2 },
+      });
+      const marks = new Set(
+        Array.from(
+          getBoard().querySelectorAll("[data-rejection-cue] > *"),
+          ({ localName }) => localName,
+        ),
+      );
+
+      expect([...marks]).toEqual([mark]);
     });
   });
 

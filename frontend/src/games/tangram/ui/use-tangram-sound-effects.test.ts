@@ -85,7 +85,13 @@ describe("useTangramSoundEffects", () => {
         "置けない所で離す",
         "placement-rejected",
         1,
-        { id: 1, type: "rejected", pieceIndex: 0, obstacle: "piece" },
+        {
+          id: 1,
+          type: "rejected",
+          pieceIndex: 0,
+          obstacle: "piece",
+          center: { x: 2, y: 2 },
+        },
       ],
     ];
 

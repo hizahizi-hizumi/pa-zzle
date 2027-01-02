@@ -32,6 +32,7 @@ import {
   tangramTutorialBoard,
 } from "@/games/tangram/tutorial/tutorial";
 import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
+import { solvedViewByProgress } from "@/games/tangram/ui/board/clear/solved-view";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramHowToPlayDialog } from "@/games/tangram/ui/TangramHowToPlayDialog";
 import { OperationCue } from "@/games/tangram/ui/TangramTutorial/OperationCue";
@@ -72,7 +73,7 @@ type OffStep = {
 /** 手順を終えた手の結果を見届けてから、次の一言と印へ替える。 */
 const FINISHED_STEP_HOLD_MS = 700;
 
-const soundProgressByPhase = {
+const progressByPhase = {
   intro: "playing",
   playing: "playing",
   solved: "clearing",
@@ -120,7 +121,7 @@ export function TangramTutorial({
     () => setProgress(completeTutorial),
     [],
   );
-  useTangramSoundEffects(operation, soundProgressByPhase[progress.phase]);
+  useTangramSoundEffects(operation, progressByPhase[progress.phase]);
   useClearHold(
     progress.phase === "solved",
     tangramClearHold,
@@ -240,7 +241,7 @@ export function TangramTutorial({
               }
               operation={showsGoal ? null : operation}
               interactionDisabled={!playing}
-              lighting={progress.phase === "solved"}
+              solvedView={solvedViewByProgress[progressByPhase[progress.phase]]}
               // 解き終えた後は盤面の場所が低くなるので、空の手元を外して影を大きく見せる。
               handPieces={
                 progress.phase === "completed" ? noHandPieces : undefined

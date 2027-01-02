@@ -10,12 +10,15 @@ import {
 } from "@/games/tangram/puzzle/pieces";
 import {
   type BoardLayout,
+  type BoardPoint,
   type BoardRect,
   createBoardLayout,
+  FULL_LIFT_REACH_PX,
   findPieceAt,
   getCarriedCenter,
   getPieceBounds,
   getPieceCenter,
+  getPieceCorners,
   measureBoardSize,
   toBoardPoint,
   toSilhouettePoint,
@@ -149,21 +152,56 @@ describe("getPieceCenter", () => {
   );
 });
 
+/** いちばん長い辺の真ん中から、ピースの外へ `distancePx` だけ離れた点。 */
+function getPointOutsideEdge(
+  center: BoardPoint,
+  corners: readonly BoardPoint[],
+  distancePx: number,
+): BoardPoint {
+  const edges = corners.map((start, index) => {
+    const end = corners[(index + 1) % corners.length]!;
+    return { start, x: end.x - start.x, y: end.y - start.y };
+  });
+  const { start, x, y } = edges.toSorted(
+    (first, second) =>
+      Math.hypot(second.x, second.y) - Math.hypot(first.x, first.y),
+  )[0]!;
+  const length = Math.hypot(x, y);
+  return {
+    x: center.x + start.x + x / 2 + (y / length) * distancePx,
+    y: center.y + start.y + y / 2 - (x / length) * distancePx,
+  };
+}
+
 describe("findPieceAt", () => {
-  const slot = layout.traySlots[mediumIndex]!;
   // 答えでは、小さい三角形 (4,2)(4,4)(3,3) の左下の辺の隣に、大きい三角形 (4,4)(0,4)(2,2) がある。
   const edge = toBoardPoint(layout, { x: 3.5, y: 3.5 });
   const nearSmall = { x: edge.x - 2, y: edge.y + 2 };
   const insideLarge = { x: edge.x - 8, y: edge.y + 8 };
 
-  test("手元では、ピースの四角の隅でも受けること", () => {
-    const found = findPieceAt(layout, initial, {
-      x: slot.x + 1,
-      y: slot.y + 1,
-    });
+  const largeCenter = getPieceCenter(layout, initial, largeIndex)!;
+  const largeCorners = getPieceCorners(
+    layout,
+    getTangramPieceShape(initial, largeIndex),
+  );
 
-    expect(found).toBe(mediumIndex);
-  });
+  const handCases = [
+    ["縁から少し外", 9, largeIndex],
+    ["縁から離れた、四角の空いた所", 14, null],
+  ] as const;
+
+  test.each(handCases)(
+    "手元では、ピースの%sで受けるピースを返すこと",
+    (_, distancePx, expected) => {
+      const found = findPieceAt(
+        layout,
+        initial,
+        getPointOutsideEdge(largeCenter, largeCorners, distancePx),
+      );
+
+      expect(found).toBe(expected);
+    },
+  );
 
   const placedCases = [
     ["小さいピースの縁のすぐ外", nearSmall, smallIndex],
@@ -184,29 +222,34 @@ describe("findPieceAt", () => {
 describe("getCarriedCenter", () => {
   const shape = getTangramPieceShape(initial, largeIndex);
   const pointer = { x: 200, y: 300 };
+  const grip = { x: 5, y: -7 };
 
-  test("指で運ぶピースの全体を、指の上へ出すこと", () => {
+  test("つかんだ所から離れないうちは、つかんだ所をポインターの下に保つこと", () => {
+    const center = getCarriedCenter(layout, shape, grip, pointer, 0);
+
+    expect(center).toEqual({ x: 195, y: 307 });
+  });
+
+  test("指がつかんだ所から離れるほど、少しずつ持ち上げること", () => {
+    const heights = [0, 40, 80, 120].map(
+      (reachPx) => getCarriedCenter(layout, shape, grip, pointer, reachPx).y,
+    );
+    const steps = heights.slice(1).map((y, index) => heights[index]! - y);
+
+    expect(steps.every((step) => step > 0)).toBe(true);
+    expect(Math.max(...steps) - Math.min(...steps)).toBeCloseTo(0, 6);
+  });
+
+  test("持ち上げきると、ピースの全体を指の上へ出し、それ以上は上げないこと", () => {
     const center = getCarriedCenter(
       layout,
       shape,
-      { x: 5, y: 5 },
+      grip,
       pointer,
-      true,
+      FULL_LIFT_REACH_PX * 2,
     );
     const { y, height } = getPieceBounds(layout, shape, center);
 
     expect(y + height).toBeCloseTo(pointer.y - 30, 6);
-  });
-
-  test("マウスで運ぶピースは、つかんだ所をポインターの下に保つこと", () => {
-    const center = getCarriedCenter(
-      layout,
-      shape,
-      { x: 5, y: -7 },
-      pointer,
-      false,
-    );
-
-    expect(center).toEqual({ x: 195, y: 307 });
   });
 });

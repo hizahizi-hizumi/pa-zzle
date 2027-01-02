@@ -350,8 +350,11 @@ export function getPieceBounds(
   return { x: center.x + x, y: center.y + y, width, height };
 }
 
-/** 小さいピースほど押し外しやすいので、形の外まで受ける所を広げる。 */
-const touchMarginsPx: Record<TangramPieceKind, number> = {
+/** 手元のピースは間が空いているので、どのピースも同じだけ、形の外まで受ける所を広げる。 */
+const HAND_TOUCH_MARGIN_PX = 10;
+
+/** 影の上では隣のピースと詰まるので、押し外しやすい小さいピースほど広げる。 */
+const placedTouchMarginsPx: Record<TangramPieceKind, number> = {
   "large-triangle": 0,
   "medium-triangle": 0,
   parallelogram: 4,
@@ -388,7 +391,14 @@ function getSignedDistance(
   return inside ? -nearest : nearest;
 }
 
-/** その点で受けるピース。手元では四角の全体で、影の上では、受ける所を広げた形のうちいちばん近いもので受ける。 */
+/** 形の外まで、どれだけ離れた所を受けるか。 */
+export function getTouchMarginPx(pieceIndex: number, inHand: boolean): number {
+  return inHand
+    ? HAND_TOUCH_MARGIN_PX
+    : placedTouchMarginsPx[tangramPieces[pieceIndex]!];
+}
+
+/** その点で受けるピース。受ける所を広げた形のうち、いちばん近いもので受ける。 */
 export function findPieceAt(
   layout: BoardLayout,
   state: TangramState,
@@ -396,26 +406,19 @@ export function findPieceAt(
 ): number | null {
   let found: { pieceIndex: number; distance: number } | null = null;
   for (const [pieceIndex, { position }] of state.entries()) {
-    if (position === null) {
-      const slot = layout.traySlots[pieceIndex];
-      if (
-        slot !== undefined &&
-        point.x >= slot.x &&
-        point.x < slot.x + slot.size &&
-        point.y >= slot.y &&
-        point.y < slot.y + slot.size
-      ) {
-        return pieceIndex;
-      }
+    const center = getPieceCenter(layout, state, pieceIndex);
+    if (center === null) {
       continue;
     }
-    const shape = getTangramPieceShape(state, pieceIndex);
-    const center = getPlacedCenter(layout, shape, position);
+    const corners = getPieceCorners(
+      layout,
+      getTangramPieceShape(state, pieceIndex),
+    );
     const distance =
-      getSignedDistance(getPieceCorners(layout, shape), {
+      getSignedDistance(corners, {
         x: point.x - center.x,
         y: point.y - center.y,
-      }) - touchMarginsPx[tangramPieces[pieceIndex]!];
+      }) - getTouchMarginPx(pieceIndex, position === null);
     if (distance <= 0 && (found === null || distance < found.distance)) {
       found = { pieceIndex, distance };
     }
@@ -423,26 +426,31 @@ export function findPieceAt(
   return found?.pieceIndex ?? null;
 }
 
-/** タッチで運ぶピースの下端を、指の中心からこれだけ上に離す。指の太さの半分に当たる。 */
+/** 持ち上げきったピースの下端を、指の中心からこれだけ上に離す。指の太さの半分に当たる。 */
 const FINGER_CLEARANCE_PX = 30;
+/** 指がつかんだ所からこれだけ離れると、持ち上げきる。 */
+export const FULL_LIFT_REACH_PX = 120;
 
 /**
  * 運んでいるピースの中心。つかんだ所がポインターの下に来る。`grip` はピースの中心から見た、つかんだ所。
- * `lifted` なら、指で隠れないようピースの全体を指の上へ出す。
+ * 指で運ぶときは、つかんだ瞬間に跳ねないよう、つかんだ所から離れたいちばん長い距離 `liftReachPx` に合わせて、指で隠れない
+ * 高さまで少しずつ持ち上げる。マウスでは 0 を渡す。
  */
 export function getCarriedCenter(
   layout: BoardLayout,
   shape: TangramPolygon,
   grip: BoardPoint,
   pointer: BoardPoint,
-  lifted: boolean,
+  liftReachPx: number,
 ): BoardPoint {
   const { y, height } = measureBounds(getPieceCorners(layout, shape));
+  const fullLift = FINGER_CLEARANCE_PX + y + height - grip.y;
   return {
     x: pointer.x - grip.x,
-    y: lifted
-      ? pointer.y - FINGER_CLEARANCE_PX - (y + height)
-      : pointer.y - grip.y,
+    y:
+      pointer.y -
+      grip.y -
+      fullLift * Math.min(1, liftReachPx / FULL_LIFT_REACH_PX),
   };
 }
 
