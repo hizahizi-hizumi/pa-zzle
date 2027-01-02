@@ -87,7 +87,12 @@ export function useRopeUntangleSoundEffects(
     }
     waitingClearSoundsRef.current = [];
   }, []);
-  useEffect(() => cancelClearSounds, [cancelClearSounds]);
+  // 演出の途中で遊び直すか閉じたら、待たせた音を次の盤で鳴らさない。
+  const clearing = progress === "clearing";
+  useEffect(
+    () => (clearing ? cancelClearSounds : undefined),
+    [clearing, cancelClearSounds],
+  );
 
   usePrepareSoundEffects(ropeUntangleSounds);
   useOperationSound(notice, playNoticeSound);

@@ -130,6 +130,9 @@ export function dropPlayEnd<State extends RopeUntangleBoardPlayState>(
   droppedAt: number,
   noticeId: number,
 ): State {
+  if (current.session.status !== "playing") {
+    return current;
+  }
   const deselected = releasePlaySelection(current);
   if (toHole === null || toHole === fromHole) {
     return deselected;

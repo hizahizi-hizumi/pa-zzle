@@ -92,6 +92,14 @@ describe("dropPlayEnd", () => {
     expect(dropped.session).toBe(selectedPlay.session);
     expect(dropped.selectedHole).toBeNull();
   });
+
+  test("クリアした後は、何も変えないこと", () => {
+    const clearedPlay: PlayState = { ...initialPlay, session: clearedSession };
+
+    const dropped = dropPlayEnd(clearedPlay, 5, 1, 4_000, 0);
+
+    expect(dropped).toBe(clearedPlay);
+  });
 });
 
 describe("操作の知らせ", () => {

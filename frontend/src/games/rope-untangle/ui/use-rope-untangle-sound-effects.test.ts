@@ -128,6 +128,15 @@ describe("useRopeUntangleSoundEffects", () => {
         expect(played).toEqual(atSkip);
       });
 
+      test("演出の途中で遊び直すと、残りの音を鳴らさないこと", () => {
+        rerender({ notice: null, progress: "playing" });
+        vi.runAllTimers();
+
+        const played = listPlayedSounds();
+
+        expect(played).toEqual([]);
+      });
+
       test("和音まで鳴り終えた後に飛ばしても、もう一度鳴らさないこと", () => {
         vi.runAllTimers();
         const beforeSkip = listPlayedSounds();
