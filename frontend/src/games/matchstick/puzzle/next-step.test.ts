@@ -35,6 +35,19 @@ const sevenBottom: MatchstickPlace = {
   slot: matchstickDigitSlots.indexOf("bottom"),
 };
 
+const [twoUpperLeft, twoLowerRight, twoBottom] = (
+  ["upper-left", "lower-right", "bottom"] as const
+).map((slotName) => ({
+  cellIndex: 4,
+  slot: matchstickDigitSlots.indexOf(slotName),
+})) as [MatchstickPlace, MatchstickPlace, MatchstickPlace];
+const plusMoved = moveMatchstick(
+  puzzle,
+  puzzle.startBoard,
+  plusVertical,
+  twoUpperLeft,
+);
+
 describe("findNextMatchstickTarget", () => {
   const boards = [
     ["始めの盤面", puzzle.startBoard],
@@ -46,6 +59,14 @@ describe("findNextMatchstickTarget", () => {
         sevenTop,
         sevenBottom,
       ),
+    ],
+    [
+      "動かさなくてよい棒を、答えの場所へ動かして本数を使い切った盤面",
+      moveMatchstick(puzzle, plusMoved, sevenTop, twoLowerRight),
+    ],
+    [
+      "動かさなくてよい棒を、同じ字の答えの場所へ動かして本数を使い切った盤面",
+      moveMatchstick(puzzle, plusMoved, twoBottom, twoLowerRight),
     ],
   ] as const;
 
