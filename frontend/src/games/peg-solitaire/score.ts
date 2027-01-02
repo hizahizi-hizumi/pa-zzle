@@ -1,0 +1,82 @@
+import type { PegSolitaireWorkload } from "@/games/peg-solitaire/problem/workload";
+import type { PegSolitaireSessionResult } from "@/games/peg-solitaire/session/session";
+import {
+  calculateSpeedScore,
+  calculateTimeDeltaMs,
+  createSpeedScoreRule,
+  type PlayScore,
+  type ScoreMaximums,
+  type SpeedScoreRule,
+  subtractWithFloor,
+  sumPlayScore,
+} from "@/games/score";
+
+export const PEG_SOLITAIRE_SCORE_MAXIMUMS = {
+  stability: 60,
+  speed: 40,
+} as const satisfies ScoreMaximums<"stability" | "speed">;
+
+export const PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY = 3;
+
+export const PEG_SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS = 10_000;
+export const PEG_SOLITAIRE_SPEED_PER_JUMP_MS = 3_000;
+export const PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS = 3_000;
+export const PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO = 3;
+
+export type PegSolitairePlayScore = PlayScore<
+  keyof typeof PEG_SOLITAIRE_SCORE_MAXIMUMS
+>;
+
+type PegSolitairePlayScoreInput = Pick<
+  PegSolitaireSessionResult,
+  "elapsedMs" | "retractedJumpCount"
+> & {
+  workload: PegSolitaireWorkload;
+};
+
+/** 1手跳ぶごとにペグが1つ減るので、最後の1つになるまでに跳ぶ回数は、どう解いても同じになる。 */
+export function countPegSolitaireRequiredJumps({
+  pegCount,
+}: PegSolitaireWorkload): number {
+  return pegCount - 1;
+}
+
+export function calculatePegSolitaireSpeedScoreRule(
+  workload: PegSolitaireWorkload,
+): SpeedScoreRule {
+  return createSpeedScoreRule(
+    PEG_SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS +
+      countPegSolitaireRequiredJumps(workload) *
+        PEG_SOLITAIRE_SPEED_PER_JUMP_MS +
+      workload.readPositionCount * PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS,
+    PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO,
+  );
+}
+
+export function calculatePegSolitaireTimeDeltaMs({
+  elapsedMs,
+  workload,
+}: Pick<PegSolitairePlayScoreInput, "elapsedMs" | "workload">): number {
+  return calculateTimeDeltaMs(
+    elapsedMs,
+    calculatePegSolitaireSpeedScoreRule(workload),
+  );
+}
+
+export function calculatePegSolitairePlayScore({
+  elapsedMs,
+  retractedJumpCount,
+  workload,
+}: PegSolitairePlayScoreInput): PegSolitairePlayScore {
+  return sumPlayScore({
+    stability: subtractWithFloor(
+      PEG_SOLITAIRE_SCORE_MAXIMUMS.stability,
+      retractedJumpCount * PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY,
+    ),
+    speed: calculateSpeedScore(
+      PEG_SOLITAIRE_SCORE_MAXIMUMS.speed,
+      elapsedMs,
+      calculatePegSolitaireSpeedScoreRule(workload),
+    ),
+  });
+}

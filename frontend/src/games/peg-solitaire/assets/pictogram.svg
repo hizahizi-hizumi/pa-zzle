@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle data-tone="silver" cx="20" cy="68" r="10" fill="none" stroke-width="4.6"/>
+  <circle data-tone="silver" cx="50" cy="68" r="14"/>
+  <circle data-tone="silver" cx="80" cy="68" r="10" fill="none" stroke-width="4.6"/>
+  <circle data-tone="accent" cx="50" cy="26" r="14"/>
+</svg>

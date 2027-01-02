@@ -1,0 +1,105 @@
+import type {
+  PegSolitaireBoard,
+  PegSolitairePegs,
+} from "@/games/peg-solitaire/puzzle/board";
+import {
+  findPegSolitaireJump,
+  type PegSolitaireJump,
+} from "@/games/peg-solitaire/puzzle/rules";
+import { applyPegSolitaireJump } from "@/games/peg-solitaire/puzzle/transitions";
+
+export type PegSolitaireBoardState = {
+  pegs: PegSolitairePegs;
+  selectedHoleIndex: number | null;
+};
+
+export type PegSolitaireAction =
+  | { type: "press"; holeIndex: number }
+  /** ペグを引いて離した。`to` が null なら、跳べる穴の近くでない所で離した。 */
+  | { type: "drop"; from: number; to: number | null };
+
+export type PegSolitaireOperationDetail =
+  | { type: "peg-selected" | "peg-deselected"; holeIndex: number }
+  | { type: "jumped"; jump: PegSolitaireJump }
+  /** 選んだペグが跳べない穴を押した。 */
+  | { type: "rejected"; from: number; to: number }
+  /** 引いたペグを元の穴へ戻した。 */
+  | { type: "returned"; holeIndex: number };
+
+export type PegSolitaireBoardChange = {
+  state: PegSolitaireBoardState;
+  operation: PegSolitaireOperationDetail;
+};
+
+function jump(
+  { pegs }: PegSolitaireBoardState,
+  jumpMove: PegSolitaireJump,
+): PegSolitaireBoardChange {
+  return {
+    state: {
+      pegs: applyPegSolitaireJump(pegs, jumpMove),
+      selectedHoleIndex: null,
+    },
+    operation: { type: "jumped", jump: jumpMove },
+  };
+}
+
+function pressHole(
+  board: PegSolitaireBoard,
+  state: PegSolitaireBoardState,
+  holeIndex: number,
+): PegSolitaireBoardChange | null {
+  const { pegs, selectedHoleIndex } = state;
+  if (pegs[holeIndex]) {
+    const selecting = holeIndex !== selectedHoleIndex;
+    // 跳べないペグも選べるようにする。選べないと、どのペグが跳べるかを先に教えることになる。
+    return {
+      state: { pegs, selectedHoleIndex: selecting ? holeIndex : null },
+      operation: {
+        type: selecting ? "peg-selected" : "peg-deselected",
+        holeIndex,
+      },
+    };
+  }
+  if (selectedHoleIndex === null || board.holes[holeIndex] === undefined) {
+    return null;
+  }
+  const found = findPegSolitaireJump(board, pegs, selectedHoleIndex, holeIndex);
+  return found === null
+    ? {
+        state,
+        operation: { type: "rejected", from: selectedHoleIndex, to: holeIndex },
+      }
+    : jump(state, found);
+}
+
+function dropPeg(
+  board: PegSolitaireBoard,
+  state: PegSolitaireBoardState,
+  from: number,
+  to: number | null,
+): PegSolitaireBoardChange | null {
+  const { pegs } = state;
+  if (!pegs[from]) {
+    return null;
+  }
+  const found =
+    to === null ? null : findPegSolitaireJump(board, pegs, from, to);
+  return found === null
+    ? {
+        state: { pegs, selectedHoleIndex: null },
+        operation: { type: "returned", holeIndex: from },
+      }
+    : jump(state, found);
+}
+
+/** 何も起きない操作では null。 */
+export function operatePegSolitaireBoard(
+  board: PegSolitaireBoard,
+  state: PegSolitaireBoardState,
+  action: PegSolitaireAction,
+): PegSolitaireBoardChange | null {
+  return action.type === "press"
+    ? pressHole(board, state, action.holeIndex)
+    : dropPeg(board, state, action.from, action.to);
+}

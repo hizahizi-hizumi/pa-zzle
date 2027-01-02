@@ -1,0 +1,349 @@
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
+
+import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
+import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
+import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notation";
+import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBoard";
+
+/** 穴の番号は左から 0〜4。0 のペグは 1 を跳び越えて 2 へ跳べる。 */
+const { board, pegs } = parsePegSolitaireGrid(["##..#"]);
+const { pegs: jumpedPegs } = parsePegSolitaireGrid(["..#.#"]);
+const intervalPx = 100;
+const centerY = intervalPx / 2;
+const touch = { pointerType: "touch", pointerId: 1 };
+
+function getArea(): HTMLElement {
+  return screen.getByRole("group", { name: "ペグソリティア盤面" });
+}
+
+function getHole(name: string): HTMLElement {
+  return within(getArea()).getByRole("button", { name });
+}
+
+function at(holeIndex: number, { dx = 0, dy = 0 } = {}) {
+  return {
+    clientX: (holeIndex + 0.5) * intervalPx + dx,
+    clientY: centerY + dy,
+  };
+}
+
+beforeEach(() => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, board.columnCount * intervalPx, intervalPx),
+  );
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe("PegSolitaireBoard", () => {
+  const onOperate = vi.fn<(action: PegSolitaireAction) => void>();
+
+  beforeEach(() => {
+    onOperate.mockClear();
+  });
+
+  describe("操作できる場合", () => {
+    beforeEach(() => {
+      render(
+        <PegSolitaireBoard
+          board={board}
+          pegs={pegs}
+          selectedHoleIndex={1}
+          interactionDisabled={false}
+          onOperate={onOperate}
+        />,
+      );
+    });
+
+    test("全部の穴をボタンにし、位置とペグの有無と、選んだペグを伝えること", () => {
+      const holes = within(getArea())
+        .getAllByRole("button")
+        .map((hole) => [
+          hole.getAttribute("aria-label"),
+          hole.getAttribute("aria-pressed"),
+        ]);
+
+      expect(holes).toEqual([
+        ["1行1列 ペグ", "false"],
+        ["1行2列 ペグ", "true"],
+        ["1行3列 空いた穴", null],
+        ["1行4列 空いた穴", null],
+        ["1行5列 ペグ", "false"],
+      ]);
+    });
+
+    test("キーボードや読み上げの click で、その穴を押したと知らせること", () => {
+      fireEvent.click(getHole("1行3列 空いた穴"));
+
+      expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+        type: "press",
+        holeIndex: 2,
+      });
+    });
+
+    test("指で押すと、後に続く click とあわせて1回だけ押したと知らせること", () => {
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(0) });
+      fireEvent.click(getHole("1行1列 ペグ"), { detail: 1 });
+
+      expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+        type: "press",
+        holeIndex: 0,
+      });
+    });
+
+    test("押した指が同じ穴の中で滑っても、押したと知らせること", () => {
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerMove(getArea(), { ...touch, ...at(0, { dx: 40 }) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(0, { dx: 40 }) });
+
+      expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+        type: "press",
+        holeIndex: 0,
+      });
+    });
+
+    test("前の指を離す前に次の穴へ触れても、2つとも押した順に知らせること", () => {
+      const second = { ...touch, pointerId: 2 };
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerDown(getArea(), { ...second, ...at(2) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerUp(getArea(), { ...second, ...at(2) });
+
+      expect(onOperate.mock.calls).toEqual([
+        [{ type: "press", holeIndex: 0 }],
+        [{ type: "press", holeIndex: 2 }],
+      ]);
+    });
+
+    const dropCases = [
+      ["指を跳び先に合わせて", at(2), 2],
+      ["跳び先の近くまで指を引いて", at(2, { dx: -70 }), 2],
+      ["浮いたペグを跳び先に合わせて", at(2, { dy: 66 }), 2],
+      ["跳べない穴の上で", at(4, { dx: -60 }), null],
+      ["盤から離れた所で", at(2, { dy: 400 }), null],
+    ] as const;
+
+    test.each(dropCases)(
+      "引いたペグを%s離すと、跳び先かどうかを知らせること",
+      (_, released, to) => {
+        fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+        fireEvent.pointerMove(getArea(), { ...touch, ...released });
+        fireEvent.pointerUp(getArea(), { ...touch, ...released });
+
+        expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+          type: "drop",
+          from: 0,
+          to,
+        });
+      },
+    );
+
+    test("ペグを引いている間に別の指が触れても、引いているペグだけを受けること", () => {
+      const second = { ...touch, pointerId: 2 };
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerMove(getArea(), { ...touch, ...at(1) });
+      fireEvent.pointerDown(getArea(), { ...second, ...at(4) });
+      fireEvent.pointerUp(getArea(), { ...second, ...at(4) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(2) });
+
+      expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+        type: "drop",
+        from: 0,
+        to: 2,
+      });
+    });
+
+    const cancelCases = [
+      ["ブラウザに指を取り上げられた", "pointerCancel"],
+      ["盤が指を手放した", "lostPointerCapture"],
+    ] as const;
+
+    test.each(cancelCases)(
+      "引いている途中に%sら、何も知らせないこと",
+      (_, eventName) => {
+        fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+        fireEvent.pointerMove(getArea(), { ...touch, ...at(1) });
+        fireEvent[eventName](getArea(), touch);
+        fireEvent.pointerUp(getArea(), { ...touch, ...at(2) });
+
+        expect(onOperate).not.toHaveBeenCalled();
+      },
+    );
+
+    test("盤の外で離したマウスが戻ってきても、ペグを引かないこと", () => {
+      const mouse = { pointerType: "mouse", pointerId: 1 };
+      fireEvent.pointerDown(getArea(), { ...mouse, ...at(0), buttons: 1 });
+      fireEvent.pointerMove(getArea(), { ...mouse, ...at(1), buttons: 0 });
+      fireEvent.pointerUp(getArea(), { ...mouse, ...at(2), buttons: 0 });
+
+      expect(onOperate).not.toHaveBeenCalled();
+    });
+
+    const ignoredCases = [
+      ["空いた穴から引いて別の穴で離して", at(2), at(4)],
+      ["どの穴からも遠い所を押して", at(-3), at(-3)],
+    ] as const;
+
+    test.each(ignoredCases)("%sも、何も知らせないこと", (_, from, to) => {
+      fireEvent.pointerDown(getArea(), { ...touch, ...from });
+      fireEvent.pointerMove(getArea(), { ...touch, ...to });
+      fireEvent.pointerUp(getArea(), { ...touch, ...to });
+
+      expect(onOperate).not.toHaveBeenCalled();
+    });
+
+    test("矢印キーで、隣の穴へフォーカスを移すこと", () => {
+      fireEvent.keyDown(getHole("1行3列 空いた穴"), { key: "ArrowRight" });
+
+      const focusedName = document.activeElement?.getAttribute("aria-label");
+
+      expect(focusedName).toBe("1行4列 空いた穴");
+    });
+
+    const enterCases = [
+      ["押し始めの Enter は、ブラウザの click に任せる", false, true],
+      ["押し続けた Enter の繰り返しは、click にさせない", true, false],
+    ] as const;
+
+    test.each(enterCases)("%sこと", (_, repeat, expected) => {
+      const clickAllowed = fireEvent.keyDown(getHole("1行1列 ペグ"), {
+        key: "Enter",
+        repeat,
+      });
+
+      expect(clickAllowed).toBe(expected);
+    });
+  });
+
+  describe("操作を受け付けない場合", () => {
+    beforeEach(() => {
+      render(
+        <PegSolitaireBoard
+          board={board}
+          pegs={pegs}
+          selectedHoleIndex={null}
+          interactionDisabled
+          onOperate={onOperate}
+        />,
+      );
+    });
+
+    test("押しても引いても知らせないこと", () => {
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
+      fireEvent.pointerMove(getArea(), { ...touch, ...at(2) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(2) });
+      fireEvent.click(getHole("1行1列 ペグ"));
+
+      expect(onOperate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("操作した後の動き", () => {
+    let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    const selected: PegSolitaireOperation = {
+      id: 1,
+      type: "peg-selected",
+      holeIndex: 0,
+    };
+    const jumped: PegSolitaireOperation = {
+      id: 2,
+      type: "jumped",
+      jump: { from: 0, over: 1, to: 2 },
+    };
+    const rejected: PegSolitaireOperation = {
+      id: 2,
+      type: "rejected",
+      from: 0,
+      to: 3,
+    };
+
+    function renderOperation(operation: PegSolitaireOperation) {
+      return (
+        <PegSolitaireBoard
+          board={board}
+          pegs={operation.type === "jumped" ? jumpedPegs : pegs}
+          selectedHoleIndex={operation.type === "jumped" ? null : 0}
+          operation={operation}
+          interactionDisabled={false}
+          onOperate={onOperate}
+        />
+      );
+    }
+
+    /** 動かした物のある穴の名前。 */
+    function listAnimatedHoles() {
+      return animate.mock.contexts.map((element) =>
+        (element as Element).closest("button")?.getAttribute("aria-label"),
+      );
+    }
+
+    beforeEach(() => {
+      animate = vi.fn<Element["animate"]>(() => ({}) as unknown as Animation);
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+      vi.unstubAllGlobals();
+    });
+
+    describe("動かす設定の場合", () => {
+      test("始めから渡された操作では、動かさないこと", () => {
+        render(renderOperation(jumped));
+
+        const animated = listAnimatedHoles();
+
+        expect(animated).toEqual([]);
+      });
+
+      test("跳ぶと、先の穴に着くペグと、跳び越されて消えるペグを動かすこと", () => {
+        ({ rerender } = render(renderOperation(selected)));
+        rerender(renderOperation(jumped));
+
+        const animated = listAnimatedHoles();
+
+        expect(animated).toEqual(["1行3列 ペグ", "1行2列 空いた穴"]);
+      });
+
+      test("跳べない穴を押すと、選んだペグを揺らすこと", () => {
+        ({ rerender } = render(renderOperation(selected)));
+        rerender(renderOperation(rejected));
+
+        const animated = listAnimatedHoles();
+
+        expect(animated).toEqual(["1行1列 ペグ"]);
+      });
+    });
+
+    describe("動きを減らす設定の場合", () => {
+      beforeEach(() => {
+        vi.stubGlobal(
+          "matchMedia",
+          vi.fn(() => ({ matches: true }) as MediaQueryList),
+        );
+        ({ rerender } = render(renderOperation(selected)));
+      });
+
+      test.each([
+        ["跳んで", jumped],
+        ["跳べない穴を押して", rejected],
+      ] as const)("%sも、動かさないこと", (_, operation) => {
+        rerender(renderOperation(operation));
+
+        expect(animate).not.toHaveBeenCalled();
+      });
+    });
+  });
+});
