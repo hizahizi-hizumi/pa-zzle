@@ -107,7 +107,7 @@ export function useKotobaAteInput({
   onSubmitUnfinished,
 }: KotobaAteInputOptions): KotobaAteInput {
   const [pendingRomaji, setPendingRomaji] = useState("");
-  const releaseButtonFocus = useReleasedButtonFocus(keyboardAreaRef, disabled);
+  const { releaseFocus } = useReleasedButtonFocus(keyboardAreaRef, disabled);
 
   function discardPending() {
     setPendingRomaji("");
@@ -198,7 +198,7 @@ export function useKotobaAteInput({
 
     if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
-      releaseButtonFocus();
+      releaseFocus();
       erase();
       return;
     }
@@ -215,7 +215,7 @@ export function useKotobaAteInput({
     const letter = readRomajiLetter(event);
     if (letter !== null) {
       event.preventDefault();
-      releaseButtonFocus();
+      releaseFocus();
       typeRomaji(letter);
     }
   });

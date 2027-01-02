@@ -11,25 +11,37 @@ function releaseButtonFocus(area: HTMLElement | null): void {
   }
 }
 
+type ReleasedButtonFocus = {
+  /** ボタンに残ったフォーカスを外す。 */
+  releaseFocus: () => void;
+  /** 矢印などのキーで選んだ所へ、フォーカスを移す。 */
+  moveFocusByKey: (element: HTMLElement) => void;
+};
+
 /**
- * ボタンに残ったフォーカスを外す関数を返す。Enter を、残ったボタンではなく決定に届けるために使う。
+ * ポインターで押したボタンにフォーカスを残さない。Enter を、残ったボタンではなく決定に届けるために使う。
  *
  * メニューやダイアログは、閉じると開いたボタンへフォーカスを戻す。ポインターで開いた人はボタンを選んでいないので、戻ってきた時に外す。
- * Tab で選んだボタンは、そのまま Enter で押せるように残す。
+ * Tab とほかのキーで選んだボタンは、そのまま Enter で押せるように残す。
  */
 export function useReleasedButtonFocus(
   areaRef: RefObject<HTMLElement | null>,
   disabled: boolean,
-): () => void {
+): ReleasedButtonFocus {
   const pointedRef = useRef(false);
 
-  function release() {
+  function releaseFocus() {
     releaseButtonFocus(areaRef.current);
+  }
+
+  function moveFocusByKey(element: HTMLElement) {
+    pointedRef.current = false;
+    element.focus();
   }
 
   const releaseReturnedFocus = useEffectEvent(function releaseReturnedFocus() {
     if (pointedRef.current) {
-      release();
+      releaseFocus();
     }
   });
 
@@ -59,5 +71,5 @@ export function useReleasedButtonFocus(
     };
   }, [disabled]);
 
-  return release;
+  return { releaseFocus, moveFocusByKey };
 }

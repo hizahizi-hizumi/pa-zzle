@@ -149,6 +149,20 @@ describe("WadoKaichinPlay", () => {
       },
     );
 
+    describe("画面のキーを指で押した後の場合", () => {
+      beforeEach(() => pressKey("あ"));
+
+      test.each(["Enter", "ArrowDown"])(
+        "%s を打つと、最初の候補へフォーカスを移すこと",
+        (key) => {
+          fireEvent.keyDown(document.body, { key });
+          const focused = document.activeElement;
+
+          expect(focused).toBe(getCandidate("世"));
+        },
+      );
+    });
+
     describe("候補にフォーカスがある場合", () => {
       beforeEach(() => getCandidate("世").focus());
 

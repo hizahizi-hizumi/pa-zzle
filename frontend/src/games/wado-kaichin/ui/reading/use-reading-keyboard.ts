@@ -26,7 +26,10 @@ export function useReadingKeyboard({
   onTypeRomaji,
   onErase,
 }: ReadingKeyboardOptions): void {
-  const releaseButtonFocus = useReleasedButtonFocus(areaRef, disabled);
+  const { releaseFocus, moveFocusByKey } = useReleasedButtonFocus(
+    areaRef,
+    disabled,
+  );
 
   /** 候補を選んでいなければ、どの矢印でも最初の候補へ移る。 */
   function moveToCandidate(step: number): boolean {
@@ -37,7 +40,7 @@ export function useReadingKeyboard({
     const current = activeElement ? candidates.indexOf(activeElement) : -1;
     const next = candidates[current === -1 ? 0 : current + step];
     if (next instanceof HTMLElement) {
-      next.focus();
+      moveFocusByKey(next);
     }
     return candidates.length > 0;
   }
@@ -62,7 +65,7 @@ export function useReadingKeyboard({
 
     if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
-      releaseButtonFocus();
+      releaseFocus();
       onErase();
       return;
     }
@@ -87,7 +90,7 @@ export function useReadingKeyboard({
     const letter = readRomajiLetter(event);
     if (letter !== null) {
       event.preventDefault();
-      releaseButtonFocus();
+      releaseFocus();
       onTypeRomaji(letter);
     }
   });
