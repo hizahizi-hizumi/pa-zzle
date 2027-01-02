@@ -14,6 +14,10 @@ type KanaKeysProps = {
   onPress: (kana: Kana) => void;
 };
 
+function isKey(kana: Kana | null | undefined): boolean {
+  return kana !== null && kana !== undefined;
+}
+
 /** 狭い画面では、行を選んでからその行の字を選ぶ2段にする。広い画面では、五十音を全部並べる。 */
 export function KanaKeys({
   disabled,
@@ -29,19 +33,19 @@ export function KanaKeys({
 
   if (wide) {
     return (
-      <div
-        role="group"
-        aria-label="文字のキー"
-        className="grid grid-cols-10 gap-x-play-pieces"
-      >
-        {kanaKeyColumns.map((column) => (
-          <div key={column[0]} className="grid grid-rows-5 gap-play-pieces">
+      <div role="group" aria-label="文字のキー" className="grid grid-cols-10">
+        {kanaKeyColumns.map((column, columnIndex) => (
+          <div key={column[0]} className="grid grid-rows-[repeat(5,2.5rem)]">
             {column.map((kana, row) =>
               kana === null ? null : (
                 <KanaKey
                   key={kana}
                   name={kana}
                   kana={kana}
+                  divided={{
+                    left: isKey(kanaKeyColumns[columnIndex - 1]?.[row]),
+                    top: isKey(column[row - 1]),
+                  }}
                   place={{ row: row + 1 }}
                   disabled={disabled}
                   ended={ended}
@@ -70,8 +74,7 @@ export function KanaKeys({
             key={top}
             name={`${top}行`}
             kana={top!}
-            joined
-            divided={rowIndex > 0}
+            divided={{ left: rowIndex > 0 }}
             selected={rowIndex === selectedRowIndex}
             disabled={disabled}
             ended={ended}
@@ -91,8 +94,8 @@ export function KanaKeys({
               key={kana}
               name={kana}
               kana={kana}
-              joined
-              divided={position > 0 && row[position - 1] !== null}
+              large
+              divided={{ left: isKey(row[position - 1]) }}
               place={{ column: position + 1 }}
               disabled={disabled}
               ended={ended}

@@ -119,6 +119,7 @@ export function WadoKaichinPlay({
             />
           </div>
         </main>
+        {/* 左右の端を硬貨にそろえない。硬貨の大きさは画面の高さで決まり、幅を合わせるとキーが狭くなって押しにくい。 */}
         <footer className="mx-auto w-full max-w-md shrink-0 px-6 pb-play-controls lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0">
           <ReadingPanel
             key={replayCount}

@@ -10,10 +10,10 @@ type KanaKeyProps = {
   kana: Kana;
   /** 行のように、選ばれたままになるキーだけに渡す。 */
   selected?: boolean;
-  /** 隣のキーとすき間なくつなぐか。 */
-  joined?: boolean;
-  /** すぐ左のキーとの間に、区切りの線を引くか。 */
-  divided?: boolean;
+  /** 1行の字だけを並べた、大きいキーか。 */
+  large?: boolean;
+  /** 隣のキーとの間に、区切りの線を引く辺。 */
+  divided?: { left?: boolean; top?: boolean };
   place?: { row?: number; column?: number };
   disabled: boolean;
   /** 解き終えた後のキーか。押せない物として面を消し、字だけを薄く残す。 */
@@ -26,8 +26,8 @@ export function KanaKey({
   name,
   kana,
   selected,
-  joined = false,
-  divided = false,
+  large = false,
+  divided = {},
   place,
   disabled,
   ended,
@@ -43,14 +43,15 @@ export function KanaKey({
       disabled={disabled}
       style={{ gridRow: place?.row, gridColumn: place?.column }}
       className={cn(
-        "relative h-10 min-w-0 touch-manipulation select-none font-ui text-[1.25rem] leading-none",
-        joined && "h-full",
-        divided &&
-          !ended &&
-          "border-l-(length:--border-width-play-rule) border-play-rule-strong",
+        "relative h-full min-w-0 touch-manipulation select-none font-ui text-[1.25rem] leading-none",
+        !ended && [
+          "border-play-rule-strong",
+          divided.left && "border-l-(length:--border-width-play-rule)",
+          divided.top && "border-t-(length:--border-width-play-rule)",
+        ],
         // 読みに入る字は、遊ぶ人が入れる物の色にする。行を選ぶキーの字は操作の名前なので分ける。
         selected === undefined
-          ? ["font-semibold text-play-own", joined && "text-[1.5625rem]"]
+          ? ["font-semibold text-play-own", large && "text-[1.5625rem]"]
           : "font-medium text-play-given",
         ended
           ? "opacity-50"
