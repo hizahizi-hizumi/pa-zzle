@@ -14,8 +14,8 @@ import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBo
 import { PegSolitaireUndoBar } from "@/games/peg-solitaire/ui/PegSolitaireUndoBar";
 import { pegSolitaireGameIdentity } from "@/games/peg-solitaire/ui/peg-solitaire-game-identity";
 import { PegSolitaireResultScreen } from "@/games/peg-solitaire/ui/result/PegSolitaireResultScreen";
+import { useJumpSettled } from "@/games/peg-solitaire/ui/use-jump-settled";
 import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-solitaire-sound-effects";
-import { useStuckNotice } from "@/games/peg-solitaire/ui/use-stuck-notice";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -61,7 +61,7 @@ export function PegSolitairePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PegSolitairePlayProps) {
-  const stuckNoticeShown = useStuckNotice(isStuck, pegs);
+  const stuckNoticeShown = useJumpSettled(isStuck, pegs);
   usePegSolitaireSoundEffects(operation, progress);
 
   return (

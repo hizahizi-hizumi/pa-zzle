@@ -40,7 +40,7 @@ type Progress = TutorialProgress<
 
 const { intro, steps, freePlay, completion } = pegSolitaireTutorial;
 const nextStepDelayMs = 900;
-const stuckHeadline = "ペグどうしが離れて\n跳べなくなりました";
+const stuckHeadline = "隣り合うペグが無くなって\n跳べなくなりました";
 
 function operate(
   progress: Progress,
@@ -196,11 +196,11 @@ describe("PegSolitaireTutorial", () => {
       expect(cuedHole).toBe("2行4列");
     });
 
-    test("手本と違う跳べる穴を押すと、その穴へも跳べると言い、指している穴の枠を濃くし直すこと", () => {
+    test("手本と違う跳べる穴を押すと、印の無い穴へも跳べると言い、指している穴の枠を濃くし直すこと", () => {
       press("2行2列");
       press("4行2列");
 
-      const headline = queryShownText("その穴へも跳ばせます");
+      const headline = queryShownText("印の無い穴へも跳ばせます");
 
       expect(headline).not.toBeNull();
       expect(getCuedHole()).toBe("2行4列");
@@ -390,7 +390,7 @@ describe("PegSolitaireTutorial", () => {
       expect(cueBefore).toBeUndefined();
       expect(hintedHole).toBe("2行2列");
       expect(
-        queryShownText("このペグを跳ばすと\nほかのペグと隣り合います"),
+        queryShownText("このペグを跳ばすと\n離れたペグが減ります"),
       ).not.toBeNull();
     });
 
@@ -401,6 +401,27 @@ describe("PegSolitaireTutorial", () => {
       const sounds = listPlayedSounds();
 
       expect(sounds).toEqual(["landed", "removed"]);
+    });
+  });
+
+  describe("跳べない穴へ跳ばそうとしてすぐの場合", () => {
+    beforeEach(() => {
+      renderTutorial(choosingProgress);
+      press("2行3列");
+      press("4行3列");
+    });
+
+    test("ヒントを押すと、跳べないわけをヒントのわけに替えること", () => {
+      const refusal = queryShownText("間に跳び越えるペグがありません");
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+
+      const hint = queryShownText("このペグを跳ばすと\n離れたペグが減ります");
+
+      expect(refusal).not.toBeNull();
+      expect(hint).not.toBeNull();
+      expect(getCuedHole()).toBe("2行4列");
     });
   });
 
@@ -437,7 +458,30 @@ describe("PegSolitaireTutorial", () => {
 
   describe("最後の1つになった場合", () => {
     beforeEach(() => {
+      // 完成の演出が、ペグが着くより先に終わらないようにする。
+      Element.prototype.animate = vi.fn(() => ({
+        finished: new Promise(() => {}),
+        cancel: vi.fn(),
+      })) as unknown as Element["animate"];
       renderTutorial(followHint(releasedProgress));
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("ペグが着くまでは前の一言のままにし、着いてから完成を言うこと", () => {
+      press("5行2列");
+      press("3行2列");
+      const headlineWhileJumping = queryShownText(freePlay.headline);
+      const completionWhileJumping = queryShownText(completion.home.headline);
+      finishJump();
+
+      const completionHeadline = queryShownText(completion.home.headline);
+
+      expect(headlineWhileJumping).not.toBeNull();
+      expect(completionWhileJumping).toBeNull();
+      expect(completionHeadline).not.toBeNull();
     });
 
     test("最後の手の音に続けて、完成の音を鳴らすこと", () => {

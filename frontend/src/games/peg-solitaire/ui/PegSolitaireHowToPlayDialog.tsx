@@ -49,11 +49,11 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `最初の並びに/戻します。/時間と/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の数は/戻りません。`,
+    text: `時間は/そのままで/最初の並びに/戻します。/戻した手の数だけ/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}が/増えます。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: `同じ問題を/最初から/やり直します。/時間と/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の数は/0に/戻ります。`,
+    text: `時間と/${PEG_SOLITAIRE_RETRACTED_JUMP_LABEL}の数も/0に戻して/同じ問題を/最初から/やり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -93,7 +93,7 @@ const scoreRows = {
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="ペグが/多い問題ほど/長くなります。/間違いの手だと/気づくまでに/考える並びが/多い問題も/長くなります。"
+      text="ペグが/多い問題ほど/長くなります。/先の並びを/たくさん/考える問題も/長くなります。"
     />
   ),
 } as const satisfies Record<
@@ -119,24 +119,35 @@ export function PegSolitaireHowToPlayDialog({
       rules={
         <>
           <HowToPlayRule
-            text="ペグは/隣のペグを/縦か横に/1つ/跳び越えて/先の空いた穴へ/跳ばせます。"
+            text="ペグは/隣のペグを/縦か横に/跳び越えて/2つ先の空いた穴へ/跳べます。"
             note="跳び越された/ペグは/消えます。"
             arrangement="stacked"
             examples={
               <TouchableExample example={jumpRuleExample} judges="target" />
             }
           />
-          <HowToPlayRule
-            text="ペグどうしが/離れないように/跳ばして/最後の1つに/します。"
-            note="跳ばした後の並びを/考えて/ペグが/隣り合う手を/選びます。"
-            arrangement="stacked"
-            examples={
-              <>
-                <TouchableExample example={connectedExample} judges="ending" />
-                <TouchableExample example={strandedExample} judges="ending" />
-              </>
-            }
-          />
+          <HowToPlaySection title="解き方のコツ">
+            <li>
+              <HowToPlayRule
+                headingLevel={4}
+                text="隣り合うペグが/無くなると/跳べなくなります。"
+                note="跳ばした後の盤面全体を/見て/離れたペグを/増やさない手を/選びます。"
+                arrangement="stacked"
+                examples={
+                  <>
+                    <TouchableExample
+                      example={connectedExample}
+                      judges="ending"
+                    />
+                    <TouchableExample
+                      example={strandedExample}
+                      judges="ending"
+                    />
+                  </>
+                }
+              />
+            </li>
+          </HowToPlaySection>
         </>
       }
       operations={
@@ -167,13 +178,13 @@ export function PegSolitaireHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/最後の1手を/取り消します。`}
+              text={`「${undo}」を/押すと/直前の1手を/取り消します。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
           <HowToPlaySection
             title={PEG_SOLITAIRE_STUCK_NOTICE_LABEL}
-            lead={`跳べるペグが/無くなると/盤面の下に/知らせが/出ます。/「${undo}」か/「${restart}」で/跳べる並びまで/戻して/続けます。`}
+            lead={`跳べるペグが/無くなると/盤面の下に/知らせが/出ます。/「${undo}」で/1手ずつ/取り消すか/「${restart}」で/最初の並びに/戻して/続けます。`}
           >
             <li>
               <StuckNoticeFigure />

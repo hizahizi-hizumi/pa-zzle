@@ -32,8 +32,8 @@ import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBo
 import { PegSolitaireHowToPlayDialog } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog";
 import { PegSolitaireUndoBar } from "@/games/peg-solitaire/ui/PegSolitaireUndoBar";
 import { pegSolitaireGameIdentity } from "@/games/peg-solitaire/ui/peg-solitaire-game-identity";
+import { useJumpSettled } from "@/games/peg-solitaire/ui/use-jump-settled";
 import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-solitaire-sound-effects";
-import { useStuckNotice } from "@/games/peg-solitaire/ui/use-stuck-notice";
 import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
@@ -42,6 +42,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
@@ -99,6 +100,8 @@ export function PegSolitaireTutorial({
   // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
   const operationIdRef = useRef(0);
   const recallIdRef = useRef(0);
+  const [messageBeforeSolved, setMessageBeforeSolved] =
+    useState<TutorialMessage | null>(null);
 
   const { boardState } = progress;
   const { selectedHoleIndex } = boardState;
@@ -113,7 +116,12 @@ export function PegSolitaireTutorial({
   );
   const hintRequestable = playing && guide === null && !lingering && !isStuck;
   const hintShown = hintRequestable && hintRequested;
-  const stuckNoticeShown = useStuckNotice(isStuck, boardState.pegs);
+  const stuckNoticeShown = useJumpSettled(isStuck, boardState.pegs);
+  const solved = progress.phase === "solved";
+  const solvedJumpSettled = useJumpSettled(solved, boardState.pegs);
+  // 最後のペグが着くまでは、解き終える前の一言と進み具合のままにする。
+  const landing = solved && !solvedJumpSettled;
+  const shownPhase = landing ? "playing" : progress.phase;
   usePegSolitaireSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
@@ -139,12 +147,13 @@ export function PegSolitaireTutorial({
     const next = performTutorialAction(pegSolitaireTutorial, current, action);
     const currentGuide = getTutorialSituation(pegSolitaireTutorial, current)
       .step?.guide;
-    const { operation: nextOperation, refusal } = next.boardState;
+    const nextOperation = next.boardState.operation;
     const missed =
-      next === current ||
-      refusal === "off-guide" ||
-      nextOperation?.type === "returned";
-    if (missed && (currentGuide || current.violated)) {
+      currentGuide == null
+        ? next === current && current.violated
+        : next.stepIndex === current.stepIndex &&
+          (next === current || nextOperation?.type !== "peg-selected");
+    if (missed) {
       recallIdRef.current += 1;
       setRecall({ progress: next, id: recallIdRef.current });
     }
@@ -166,7 +175,16 @@ export function PegSolitaireTutorial({
         previous: { ...current, violated: false },
       });
     }
+    if (next.phase === "solved") {
+      setMessageBeforeSolved(shownMessage);
+    }
     setProgress(next);
+  }
+
+  function handleRequestHint(): void {
+    // 跳べないわけを言ったままにせず、ヒントのわけに替える。
+    setProgress((current) => ({ ...current, violated: false }));
+    setHintRequested(true);
   }
 
   function reset(): void {
@@ -314,6 +332,10 @@ export function PegSolitaireTutorial({
     hintShown && !progress.violated
       ? describePegSolitaireTutorialHint(boardState)
       : null;
+  const shownMessage =
+    landing && messageBeforeSolved !== null
+      ? messageBeforeSolved
+      : (hintMessage ?? message);
 
   return (
     <TutorialOverlay
@@ -321,10 +343,10 @@ export function PegSolitaireTutorial({
       game={pegSolitaireGameIdentity}
       intro={pegSolitaireTutorial.intro}
       recap={pegSolitaireTutorial.rules.map((rule) => rule.label)}
-      message={hintMessage ?? message}
-      phase={progress.phase}
+      message={shownMessage}
+      phase={shownPhase}
       progress={
-        progress.phase === "solved" || progress.phase === "completed"
+        shownPhase === "solved" || shownPhase === "completed"
           ? 1
           : progress.stepIndex / PEG_SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT
       }
@@ -336,9 +358,7 @@ export function PegSolitaireTutorial({
       renderHowToPlayDialog={(control) => (
         <PegSolitaireHowToPlayDialog {...control} />
       )}
-      onRequestHint={
-        hintRequestable && !hintShown ? () => setHintRequested(true) : null
-      }
+      onRequestHint={hintRequestable && !hintShown ? handleRequestHint : null}
       onClose={handleClose}
     />
   );

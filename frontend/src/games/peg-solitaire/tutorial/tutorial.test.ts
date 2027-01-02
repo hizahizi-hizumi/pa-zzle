@@ -1,5 +1,6 @@
 import {
   countPegSolitairePegs,
+  findPegSolitaireHole,
   type PegSolitairePegs,
 } from "@/games/peg-solitaire/puzzle/board";
 import {
@@ -87,8 +88,9 @@ function hasPegBeside(pegs: PegSolitairePegs, holeIndex: number): boolean {
   );
 }
 
-function hasAdjacentPegs(pegs: PegSolitairePegs): boolean {
-  return pegs.some((peg, holeIndex) => peg && hasPegBeside(pegs, holeIndex));
+function countLonelyPegs(pegs: PegSolitairePegs): number {
+  return pegs.filter((peg, holeIndex) => peg && !hasPegBeside(pegs, holeIndex))
+    .length;
 }
 
 const [pressGuide, dragGuide] = pegSolitaireTutorial.steps.flatMap(
@@ -189,11 +191,11 @@ describe("手本と違う手", () => {
   ] as const;
 
   test.each(offGuideCases)(
-    "ルールでは跳べる穴へ%s跳ばそうとすると、盤を変えずに、その穴へも跳べると言うこと",
+    "ルールでは跳べる穴へ%s跳ばそうとすると、盤を変えずに、印の無い穴へも跳べると言うこと",
     (_, progress, selectedHoleIndex, operation) => {
       const headline = getHeadline(progress);
 
-      expect(headline).toBe("その穴へも跳ばせます");
+      expect(headline).toBe("印の無い穴へも跳ばせます");
       expect(progress.stepIndex).toBe(0);
       expect(progress.boardState).toMatchObject({
         pegs: playing.boardState.pegs,
@@ -231,11 +233,23 @@ describe("自分で選ばせる盤", () => {
     expect(trapPegCounts).toEqual([4, 3]);
   });
 
-  test("外れの手はすぐに行き詰まって離れたペグだけを残し、待った1回で解ける盤に戻れること", () => {
-    const strandings = choices.flatMap(({ stranding }) => stranding);
+  test("外れの手は離れたペグを増やしてすぐに行き詰まり、待った1回で解ける盤に戻れること", () => {
+    const strandings = choices.flatMap(({ pegs, stranding }) =>
+      stranding.map((stranded) => ({
+        stuck: isStuck(stranded),
+        addsLonelyPeg: countLonelyPegs(stranded) > countLonelyPegs(pegs),
+        remainingAllLonely:
+          countLonelyPegs(stranded) === countPegSolitairePegs(stranded),
+      })),
+    );
 
-    expect(strandings.every(isStuck)).toBe(true);
-    expect(strandings.some(hasAdjacentPegs)).toBe(false);
+    expect(strandings).toEqual(
+      strandings.map(() => ({
+        stuck: true,
+        addsLonelyPeg: true,
+        remainingAllLonely: true,
+      })),
+    );
   });
 
   test("最後の1つに着く手をたどると、どれもゴールの盤面になること", () => {
@@ -258,43 +272,95 @@ describe("離れたペグを残さない手を選ぶ手順", () => {
   });
 });
 
-describe.each([
-  ["手を選ぶ手順", choosing],
-  ["手を離した後", released],
-] as const)("%sに、跳べない穴へ跳ばそうとした場合", (_, progress) => {
-  const { from } = findPegSolitaireTutorialHint(progress.boardState)!;
-  const farHole = pegSolitaireTutorialBoard.holes.length - 1;
-  const refusals = [
-    operate(
-      progress,
-      { type: "press", holeIndex: from },
-      { type: "press", holeIndex: farHole },
-    ),
-    operate(progress, { type: "drop", from, to: farHole }),
-  ];
+/** 列と行は 1 から数える。 */
+function getHole(row: number, column: number): number {
+  return findPegSolitaireHole(pegSolitaireTutorialBoard, {
+    row: row - 1,
+    column: column - 1,
+  })!;
+}
 
-  test("押しても引いても盤を変えずに、どの穴へ跳べるかを言い、次の操作で手順の一言へ戻すこと", () => {
-    const headlines = refusals.map(
-      (refused) =>
-        getTutorialMessage(pegSolitaireTutorial, refused, {
-          entry: "home",
-          violationSettled: true,
-        }).headline,
+function describeProgress(progress: Progress) {
+  return getTutorialMessage(pegSolitaireTutorial, progress, {
+    entry: "home",
+    violationSettled: true,
+  }).headline;
+}
+
+describe("跳べない穴へ跳ばそうとした場合", () => {
+  const unreachableCases = [
+    ["斜めの穴", [3, 4], "縦か横から外れた穴です"],
+    ["隣の穴", [3, 3], "そこは2つ先の穴ではありません"],
+    ["間にペグの無い穴", [4, 3], "間に跳び越えるペグがありません"],
+  ] as const;
+
+  test.each(unreachableCases)(
+    "%sなら、押しても引いても盤を変えずに、そのわけを言うこと",
+    (_, [row, column], headline) => {
+      const from = getHole(2, 3);
+      const to = getHole(row, column);
+      const refused = [
+        operate(
+          choosing,
+          { type: "press", holeIndex: from },
+          { type: "press", holeIndex: to },
+        ),
+        operate(choosing, { type: "drop", from, to }),
+      ];
+
+      expect(refused.map(describeProgress)).toEqual([headline, headline]);
+      expect(refused.map(({ boardState }) => boardState.pegs)).toEqual([
+        choosing.boardState.pegs,
+        choosing.boardState.pegs,
+      ]);
+    },
+  );
+
+  test("ペグの上で離すと、ペグがあることを言い、次の操作で手順の一言へ戻すこと", () => {
+    const from = getHole(2, 3);
+    const refused = operate(choosing, {
+      type: "drop",
+      from,
+      to: getHole(2, 4),
+    });
+    const reselected = operate(refused, { type: "press", holeIndex: from });
+
+    expect(describeProgress(refused)).toBe("そこにはペグがあります");
+    expect(describeProgress(reselected)).toBe(
+      pegSolitaireTutorial.steps[2]!.message.headline,
     );
-    const reselected = operate(refusals[1]!, {
+  });
+
+  test("手本の手順で、印の無い跳べる穴の次に跳べない穴を押すと、そのわけに言い替えること", () => {
+    const offGuide = operate(
+      playing,
+      { type: "press", holeIndex: getHole(2, 2) },
+      { type: "press", holeIndex: getHole(4, 2) },
+    );
+    const refused = operate(offGuide, {
       type: "press",
-      holeIndex: from,
+      holeIndex: getHole(4, 4),
     });
 
-    expect(headlines).toEqual(
-      Array(2).fill(
-        "縦か横の隣のペグを跳び越えて\n2つ先の空いた穴へ跳ばせます",
-      ),
+    expect(describeProgress(offGuide)).toBe("印の無い穴へも跳ばせます");
+    expect(describeProgress(refused)).toBe("縦か横から外れた穴です");
+    expect(refused.stepIndex).toBe(0);
+  });
+
+  test("手本の手順で、印の無いペグを押すと、手順の一言へ戻すこと", () => {
+    const refused = operate(
+      playing,
+      { type: "press", holeIndex: getHole(2, 2) },
+      { type: "press", holeIndex: getHole(4, 4) },
     );
-    expect(refusals.map(({ boardState }) => boardState.pegs)).toEqual(
-      Array(2).fill(progress.boardState.pegs),
+    const pressed = operate(refused, {
+      type: "press",
+      holeIndex: getHole(3, 3),
+    });
+
+    expect(describeProgress(pressed)).toBe(
+      pegSolitaireTutorial.steps[0]!.message.headline,
     );
-    expect(reselected.violated).toBe(false);
   });
 });
 
@@ -312,7 +378,7 @@ describe.each([
 
     expect(stuck.stepIndex).toBe(progress.stepIndex);
     expect(message).toEqual({
-      headline: "ペグどうしが離れて\n跳べなくなりました",
+      headline: "隣り合うペグが無くなって\n跳べなくなりました",
       detail: "「待った」を押して1手取り消します",
     });
   });
@@ -328,24 +394,27 @@ describe.each([
 });
 
 describe("手を離した後", () => {
-  test("ヒントのとおりに跳ばせば解けて、どの手も、ほかのペグと隣り合うか最後の1つになること", () => {
+  test("ヒントのとおりに跳ばせば解けて、どの手も、離れたペグを減らすか最後の1つになること", () => {
     let progress = choosing;
     const reasons: string[] = [];
-    const landedBesidePeg: boolean[] = [];
+    const lonelyChanges: number[] = [];
     while (progress.phase === "playing") {
       const jump = findPegSolitaireTutorialHint(progress.boardState)!;
       reasons.push(
         describePegSolitaireTutorialHint(progress.boardState)!.headline,
       );
+      const lonelyBefore = countLonelyPegs(progress.boardState.pegs);
       progress = operate(progress, drop(jump));
-      landedBesidePeg.push(hasPegBeside(progress.boardState.pegs, jump.to));
+      lonelyChanges.push(
+        countLonelyPegs(progress.boardState.pegs) - lonelyBefore,
+      );
     }
 
     expect(progress.phase).toBe("solved");
-    expect(landedBesidePeg).toEqual([true, true, false]);
+    expect(lonelyChanges).toEqual([-1, -1, 1]);
     expect(reasons).toEqual([
-      "このペグを跳ばすと\nほかのペグと隣り合います",
-      "このペグを跳ばすと\nほかのペグと隣り合います",
+      "このペグを跳ばすと\n離れたペグが減ります",
+      "このペグを跳ばすと\n離れたペグが減ります",
       "このペグを跳ばすと\n最後の1つになります",
     ]);
     expect(progress.boardState.pegs).toEqual(pegSolitaireTutorial.goal().pegs);

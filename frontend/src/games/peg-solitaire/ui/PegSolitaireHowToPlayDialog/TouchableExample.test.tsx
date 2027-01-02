@@ -1,6 +1,13 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
+import { JUMP_END_MS } from "@/games/peg-solitaire/ui/board/jump-timing";
 import {
   connectedExample,
   dragExample,
@@ -70,8 +77,19 @@ function listPegHoles(): (string | undefined)[] {
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
+function finishJump() {
+  act(() => {
+    vi.advanceTimersByTime(JUMP_END_MS);
+  });
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+});
+
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.mocked(playSound).mockClear();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -96,6 +114,11 @@ describe("TouchableExample", () => {
 
     test("指したペグが跳べる穴と跳べない穴に印を付け、跳んだら手がかりと一緒に消すこと", () => {
       const before = listTargetMarks();
+      const legend = screen
+        .getByRole("figure")
+        .querySelector(
+          '[data-how-to-play-caption-layer][aria-hidden="false"]',
+        )?.textContent;
       const hints = [getHintedHole()];
       press("3行1列");
       hints.push(getHintedHole());
@@ -109,6 +132,7 @@ describe("TouchableExample", () => {
         ["1行3列", "disallowed"],
         ["3行3列", "disallowed"],
       ]);
+      expect(legend).toBe("跳べる、跳べない");
       expect(after).toEqual([]);
       expect(hints).toEqual(["3行1列", "1行1列", undefined]);
       expect(listPegHoles()).toEqual(["1行1列", "1行2列", "2行2列"]);
@@ -122,7 +146,7 @@ describe("TouchableExample", () => {
       expect(marks).toEqual([["2行3列", "allowed"]]);
     });
 
-    test("跳ぶと本番と同じ音を鳴らし、最後の姿になっても完成の音は鳴らさないこと", () => {
+    test("跳ぶと本番と同じ音を鳴らすこと", () => {
       press("3行1列");
       press("1行1列");
 
@@ -181,10 +205,13 @@ describe("TouchableExample", () => {
     test("本番の跳べなかった印が出ている穴から、跳べない印を外すこと", () => {
       const marks = listTargetMarks();
 
+      const refusedHole = screen.getByRole("button", { name: /^3行3列 / });
+
       expect(marks).toEqual([
         ["1行1列", "allowed"],
         ["1行3列", "disallowed"],
       ]);
+      expect(refusedHole.querySelector("[data-refusing]")).not.toBeNull();
     });
   });
 
@@ -278,6 +305,7 @@ describe("TouchableExample", () => {
       for (const [from, to] of jumps) {
         press(from);
         press(to);
+        finishJump();
         shownVerdicts.push(getShownVerdict());
       }
 
@@ -299,6 +327,26 @@ describe("TouchableExample", () => {
       renderExample(connectedExample, "ending");
     });
 
+    test("跳べないペグを選ぶと、跳べるとも跳べないとも言わないこと", () => {
+      press("1行5列");
+
+      const verdict = getShownVerdict();
+
+      expect(verdict).toBe("途中");
+    });
+
+    test("完成しても、完成の音は鳴らさないこと", () => {
+      press("1行2列");
+      press("1行4列");
+      press("1行5列");
+      press("1行3列");
+
+      const sounds = listPlayedSounds();
+
+      expect(getShownVerdict()).toBe("完成");
+      expect(sounds).toEqual(["landed", "removed", "landed", "removed"]);
+    });
+
     test("次に跳ばすペグを指し、完成したら手がかりを消すこと", () => {
       const hints = [getHintedHole()];
       press("1行2列");
@@ -317,14 +365,17 @@ describe("TouchableExample", () => {
       renderExample(connectedExample, "ending");
     });
 
-    test("選んだペグの手の結果を言い、跳ばした後はどのペグも跳べないと言って手がかりを消すこと", () => {
+    test("選んだペグの手の結果を言い、ペグが着いたらどのペグも跳べないと言って手がかりを消すこと", () => {
       press("1行3列");
       const verdictBeforeJump = getShownVerdict();
       press("1行1列");
+      const verdictWhileJumping = getShownVerdict();
+      finishJump();
 
       const verdict = getShownVerdict();
 
       expect(verdictBeforeJump).toBe("跳ばした後は跳べない");
+      expect(verdictWhileJumping).toBe("跳ばした後は跳べない");
       expect(verdict).toBe("どのペグも跳べない");
       expect(getHintedHole()).toBeUndefined();
     });

@@ -34,12 +34,12 @@ describe("PegSolitaireHowToPlayDialog", () => {
     render(<PegSolitaireHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、跳び方・完成の順に並べること", () => {
+  test("ルールを、跳び方・解き方のコツの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "ペグは隣のペグを縦か横に1つ跳び越えて先の空いた穴へ跳ばせます。",
-      "ペグどうしが離れないように跳ばして最後の1つにします。",
+      "ペグは隣のペグを縦か横に跳び越えて2つ先の空いた穴へ跳べます。",
+      "解き方のコツ",
     ]);
   });
 
@@ -54,14 +54,21 @@ describe("PegSolitaireHowToPlayDialog", () => {
     ]);
   });
 
-  test("待ったのボタンとどのペグも跳べない図を、押せなくすること", () => {
+  test("待ったのボタンと、どのペグも跳べないと知らせた盤の図を、押せなくすること", () => {
     const panel = openTab("操作");
     const notice = within(panel).getByRole("status");
     const undoButtons = within(panel).getAllByLabelText("待った");
 
     const figures = [notice, ...undoButtons];
+    const stuckPegs = [
+      ...notice.closest("[inert]")!.querySelectorAll("button"),
+    ].filter((button) => button.getAttribute("aria-label")?.endsWith("ペグ"));
 
     expect(undoButtons).toHaveLength(2);
+    expect(notice.textContent).toBe("どのペグも跳べない");
+    expect(
+      stuckPegs.map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["1行1列 ペグ", "1行5列 ペグ"]);
     expect(figures.map((figure) => figure.closest("[inert]"))).not.toContain(
       null,
     );

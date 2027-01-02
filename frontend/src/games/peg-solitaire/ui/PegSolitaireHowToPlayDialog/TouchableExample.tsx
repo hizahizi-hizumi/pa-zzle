@@ -25,6 +25,7 @@ import {
 } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/HowToPlayFigure";
 import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck-notice";
+import { useJumpSettled } from "@/games/peg-solitaire/ui/use-jump-settled";
 import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-solitaire-sound-effects";
 
 type TouchableExampleProps = {
@@ -62,7 +63,7 @@ function findHintAction(
     if (isSameState(state, followed.state)) {
       return action;
     }
-    // 引く手がかりの例で、ペグを押して選んだときは、跳ぶ先の穴を続けて指す。
+    // 引く手がかりの例も、本番と同じく押して跳ばせるので、ペグを押して選んだら、跳ぶ先の穴を続けて指す。
     if (
       action.type === "drop" &&
       action.to !== null &&
@@ -100,6 +101,7 @@ function findJumpingPeg(
 function createEndingVerdict(
   example: PegSolitaireHowToPlayExample,
   figure: PegSolitaireFigure,
+  stuckNoticeShown: boolean,
 ) {
   const {
     board,
@@ -111,7 +113,9 @@ function createEndingVerdict(
         verdict={isPegSolitaireStuck(board, pegs) ? "disallowed" : "allowed"}
         labels={{
           allowed: isPegSolitaireCleared(pegs) ? "完成" : "まだ跳べる",
-          disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
+          disallowed: stuckNoticeShown
+            ? PEG_SOLITAIRE_STUCK_NOTICE_LABEL
+            : jumpResultLabels.disallowed,
         }}
       />
     );
@@ -175,6 +179,11 @@ export function TouchableExample({ example, judges }: TouchableExampleProps) {
     update({ board, state: change.state });
   }
 
+  // 本番と同じく、最後のペグが着いて色が変わるのと同時に言う。
+  const stuckNoticeShown = useJumpSettled(
+    isPegSolitaireStuck(figure.board, figure.state.pegs),
+    figure.state.pegs,
+  );
   const refusingHoleIndex = useRejectionFlash(operation);
   const jumpTargets =
     judges === "target" ? findJumpTargets(example, figure) : noJumpTargets;
@@ -190,7 +199,7 @@ export function TouchableExample({ example, judges }: TouchableExampleProps) {
         }}
       />
     ),
-    ending: createEndingVerdict(example, figure),
+    ending: createEndingVerdict(example, figure, stuckNoticeShown),
   };
 
   return (
