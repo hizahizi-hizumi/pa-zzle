@@ -9,7 +9,7 @@ export function StuckNoticeFigure() {
   return (
     <div inert>
       <HowToPlayExamplePanel resettable={false}>
-        <div className="flex w-full max-w-xs flex-col items-center gap-4">
+        <div className="flex w-full max-w-md flex-col items-center gap-4">
           <HowToPlayFigure figure={stuckFigure} size="example" />
           <div className="self-stretch">
             <PegSolitaireUndoBar
