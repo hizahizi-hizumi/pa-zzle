@@ -51,6 +51,22 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
+/** 直前の操作で動くペグの、今の穴。 */
+function findMovingPegHole(
+  operation: PegSolitaireOperation | null,
+): number | null {
+  switch (operation?.type) {
+    case "jumped":
+      return operation.jump.to;
+    case "returned":
+      return operation.holeIndex;
+    case "rejected":
+      return operation.from;
+    default:
+      return null;
+  }
+}
+
 export function PegSolitaireBoard({
   board,
   pegs,
@@ -64,7 +80,7 @@ export function PegSolitaireBoard({
   const boardRef = useRef<HTMLDivElement>(null);
   const holeElementsRef = useRef(new Map<number, HTMLButtonElement>());
   const releasedPegRef = useRef<CarriedPeg | null>(null);
-  // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
+  // 動きを流し終えた操作。描き始めた時点で渡されていた操作では流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
   const [focusableHoleIndex, setFocusableHoleIndex] = useState(() =>
     Math.floor(board.holes.length / 2),
@@ -210,7 +226,7 @@ export function PegSolitaireBoard({
     }
   }
 
-  const jump = operation?.type === "jumped" ? operation.jump : null;
+  const movingHoleIndex = findMovingPegHole(operation);
 
   return (
     <div
@@ -250,7 +266,7 @@ export function PegSolitaireBoard({
             carriedOffsetPx={
               carried?.holeIndex === holeIndex ? carried.offsetPx : null
             }
-            raised={jump?.to === holeIndex}
+            raised={holeIndex === movingHoleIndex}
             disabled={interactionDisabled}
             focusable={holeIndex === focusableHoleIndex}
             overlay={holeOverlays?.get(holeIndex)}

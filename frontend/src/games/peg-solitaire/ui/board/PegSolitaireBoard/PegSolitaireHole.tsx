@@ -88,8 +88,10 @@ function PegSolitaireHoleButton({
         "absolute rounded-full outline-none focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default",
         // 送る画面の中の盤でも、ペグを引く指では画面を送らせない。
         draggable && "touch-none",
-        // 重ねる物は穴の四角からはみ出すことがあるので、後に並ぶ穴の下に隠れないようにする。
-        (held || raised || overlay != null) && "z-10",
+        // 重ねる物と動くペグは穴の四角からはみ出すので、後に並ぶ穴の下に隠れないようにする。
+        (raised || overlay != null) && "z-10",
+        // 直前に動いたペグの上も通るので、さらに手前に描く。
+        held && "z-20",
       )}
       style={{
         left: `${(column / columnCount) * 100}%`,
