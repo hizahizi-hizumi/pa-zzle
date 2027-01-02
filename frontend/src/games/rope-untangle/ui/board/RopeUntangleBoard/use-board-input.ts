@@ -10,12 +10,12 @@ import {
   type RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
 import {
-  findHoleNear,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import { findRopeEndBlock } from "@/games/rope-untangle/puzzle/rules";
+import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
 
 const CARRY_THRESHOLD_PX = 8;
 
@@ -64,8 +64,8 @@ export function useBoardInput({
   const [carry, setCarry] = useState<RopeUntangleCarry | null>(null);
   const [holdsBlockedEnd, setHoldsBlockedEnd] = useState(false);
 
-  function findPointedHole(event: ReactPointerEvent<HTMLElement>) {
-    return findHoleNear(board.holeCount, toBoardPoint(event));
+  function readPointedHole(event: ReactPointerEvent<HTMLElement>) {
+    return findPointedHole(board.holeCount, toBoardPoint(event));
   }
 
   function release(event: ReactPointerEvent<HTMLElement>): HeldPointer | null {
@@ -89,7 +89,7 @@ export function useBoardInput({
     ) {
       return;
     }
-    const hole = findPointedHole(event);
+    const hole = readPointedHole(event);
     if (hole === null) {
       return;
     }
@@ -130,7 +130,7 @@ export function useBoardInput({
     if (held === null) {
       return;
     }
-    const hole = findPointedHole(event);
+    const hole = readPointedHole(event);
     if (held.carrying) {
       onDropEnd(held.hole, hole);
     } else if (

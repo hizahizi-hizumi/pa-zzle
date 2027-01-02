@@ -1,6 +1,5 @@
 import type { RopeUntangleRope } from "@/games/rope-untangle/puzzle/board";
 import {
-  findHoleNear,
   getDistance,
   getHolePoints,
   getRopeControlPoint,
@@ -109,27 +108,6 @@ describe("ロープの線", () => {
       );
 
       expect(mismatches).toEqual([]);
-    },
-  );
-});
-
-describe("findHoleNear", () => {
-  const [hole] = getHolePoints(15);
-  const cases = [
-    ["穴の真ん中", 0, 0],
-    ["押したとみなすいちばん遠い所", 30, 0],
-    ["それより離れた所", 31, null],
-  ] as const;
-
-  test.each(cases)(
-    "%sを押した穴を答えること",
-    (_, distanceTowardCenter, expected) => {
-      const found = findHoleNear(15, {
-        x: hole!.x,
-        y: hole!.y + distanceTowardCenter,
-      });
-
-      expect(found).toBe(expected);
     },
   );
 });

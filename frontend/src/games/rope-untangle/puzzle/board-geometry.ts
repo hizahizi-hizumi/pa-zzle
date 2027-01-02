@@ -1,5 +1,7 @@
 export type RopeUntanglePoint = { x: number; y: number };
 
+// 穴の位置とロープの曲線は、問題の選別で上下を見分けにくい重なりを調べるときにも使うので、`ui/` に置かない。
+
 /** 盤の座標の大きさ。幅 375px の画面で、盤に使える広さの画素と同じ数にする。 */
 export const ROPE_UNTANGLE_BOARD_WIDTH = 343;
 export const ROPE_UNTANGLE_BOARD_HEIGHT = 458;
@@ -8,8 +10,6 @@ export const ROPE_UNTANGLE_BOARD_HEIGHT = 458;
 const RING_INSET = 22;
 /** ロープを盤の中心へ寄せる割合。まっすぐ引くと、ほかの穴に重なる。 */
 const ROPE_PULL = 0.4;
-/** 押した所から穴の中心まで、押したとみなすいちばん遠い距離。 */
-const MAXIMUM_PRESS_DISTANCE = 30;
 
 const center: RopeUntanglePoint = {
   x: ROPE_UNTANGLE_BOARD_WIDTH / 2,
@@ -80,23 +80,4 @@ export function getRopeControlPoint(
     x: pull((from.x + to.x) / 2, center.x),
     y: pull((from.y + to.y) / 2, center.y),
   };
-}
-
-/** その点からいちばん近い穴。どの穴からも離れていれば `null`。 */
-export function findHoleNear(
-  holeCount: number,
-  point: RopeUntanglePoint,
-): number | null {
-  const points = getHolePoints(holeCount);
-  const distances = points.map((hole) => getDistance(hole, point));
-  const nearestDistance = Math.min(...distances);
-  const nearestHole = distances.indexOf(nearestDistance);
-  const halfSpacing = Math.min(
-    ...points
-      .filter((_, hole) => hole !== nearestHole)
-      .map((hole) => getDistance(hole, points[nearestHole]!) / 2),
-  );
-  return nearestDistance <= Math.min(MAXIMUM_PRESS_DISTANCE, halfSpacing)
-    ? nearestHole
-    : null;
 }

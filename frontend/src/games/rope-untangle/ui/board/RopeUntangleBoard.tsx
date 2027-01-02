@@ -21,7 +21,6 @@ import {
   type RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
 import {
-  findHoleNear,
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
@@ -30,6 +29,7 @@ import {
 import { listUntangledRopeIds } from "@/games/rope-untangle/puzzle/rules";
 import { getHoleName } from "@/games/rope-untangle/ui/board/hole-name";
 import { findNextHole } from "@/games/rope-untangle/ui/board/keyboard-input";
+import { findPointedHole } from "@/games/rope-untangle/ui/board/pointed-hole";
 import { RopeUntangleHoleButton } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleHoleButton";
 import {
   type RopeUntangleRopeEnd,
@@ -117,7 +117,7 @@ export function RopeUntangleBoard({
     fromHole: number,
     point: RopeUntanglePoint,
   ): RopeUntanglePoint {
-    const hole = findHoleNear(holeCount, point);
+    const hole = findPointedHole(holeCount, point);
     return hole !== null && (hole === fromHole || emptyHoles.includes(hole))
       ? holePoints[hole]!
       : point;
