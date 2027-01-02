@@ -20,6 +20,7 @@ import {
   type PegSolitaireHowToPlayExample,
 } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog/HowToPlayFigure";
+import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck-notice";
 
 type TouchableExampleProps = {
   example: PegSolitaireHowToPlayExample;
@@ -27,7 +28,10 @@ type TouchableExampleProps = {
   judged?: boolean;
 };
 
-const endingLabels = { allowed: "完成", disallowed: "どのペグも跳べない" };
+const endingLabels = {
+  allowed: "完成",
+  disallowed: PEG_SOLITAIRE_STUCK_NOTICE_LABEL,
+};
 
 function isSameState(
   left: PegSolitaireBoardState,

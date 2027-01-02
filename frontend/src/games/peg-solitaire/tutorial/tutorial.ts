@@ -1,6 +1,7 @@
-import type {
-  PegSolitaireBoard,
-  PegSolitairePegs,
+import {
+  findPegSolitaireHole,
+  type PegSolitaireBoard,
+  type PegSolitairePegs,
 } from "@/games/peg-solitaire/puzzle/board";
 import {
   operatePegSolitaireBoard,
@@ -67,9 +68,14 @@ const goal = parsePegSolitaireGrid([
 export const pegSolitaireTutorialBoard: PegSolitaireBoard = start.board;
 
 function getHole(row: number, column: number): number {
-  return pegSolitaireTutorialBoard.holes.findIndex(
-    (hole) => hole.row === row && hole.column === column,
-  );
+  const holeIndex = findPegSolitaireHole(pegSolitaireTutorialBoard, {
+    row,
+    column,
+  });
+  if (holeIndex === null) {
+    throw new RangeError(`No hole at ${row},${column}`);
+  }
+  return holeIndex;
 }
 
 const steps: readonly PegSolitaireTutorialStep[] = [
