@@ -3,6 +3,7 @@ import { isPartialNumberPyramidNumber } from "@/games/number-pyramid/puzzle/numb
 import {
   isEmptyNumberPyramidMemo,
   isPickingNumberPyramidMemoToErase,
+  listShownNumberPyramidMemoNumbers,
   type NumberPyramidMemo,
 } from "@/games/number-pyramid/puzzle/state";
 import type { NumberPyramidNumberSource } from "@/games/number-pyramid/ui/board/number-source";
@@ -29,18 +30,14 @@ export function getNumberPyramidCellAccessibleName({
   violating,
 }: NumberPyramidCellAccessibleNameInput): string {
   const written = [
-    ...memo.numbers.map((value) =>
+    ...listShownNumberPyramidMemoNumbers(memo).map((value) =>
       isPartialNumberPyramidNumber(row, value)
         ? `書きかけの${value}`
         : String(value),
     ),
-    ...(memo.draft === null
-      ? []
-      : [
-          isPickingNumberPyramidMemoToErase(memo)
-            ? `消すメモの始めの${memo.draft}`
-            : `書きかけの${memo.draft}`,
-        ]),
+    ...(isPickingNumberPyramidMemoToErase(memo)
+      ? [`消すメモの始めの${memo.draft}`]
+      : []),
   ];
   const contents =
     value === null

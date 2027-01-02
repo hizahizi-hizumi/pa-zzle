@@ -176,6 +176,13 @@ describe("describeNumberPyramidSessionInput", () => {
     ["新しいメモは書いた", memoed, 9, "memo", "memo-written"],
     ["書いてあるメモは消した", memoed, 8, "memo", "memo-erased"],
     ["メモの書きかけは書いた", memoed, 1, "memo", "memo-written"],
+    [
+      "桁の足りないまま残したメモの続きは書いた",
+      play(selected, [1, { select: upperLeft }], "memo"),
+      1,
+      "memo",
+      "memo-written",
+    ],
   ] as const;
 
   test.each(cases)(
@@ -423,6 +430,14 @@ describe("selectNumberPyramidSessionCell", () => {
       numbers: [1, 12],
       draft: null,
     });
+  });
+
+  test("桁の足りないまま残したメモの続きを書かずに移ると、残したまま、戻せる手も増やさないこと", () => {
+    const left = play(halfWritten, [{ select: top }, { select: upperLeft }]);
+    const moved = play(play(left, [1], "memo"), [{ select: top }]);
+
+    expect(moved.puzzleState).toEqual(left.puzzleState);
+    expect(moved.history).toEqual(left.history);
   });
 
   test("メモが4個でいっぱいなら、消す数を選ぶ途中の書きかけを残さず、戻せる手にも残さないこと", () => {

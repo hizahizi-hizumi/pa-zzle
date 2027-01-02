@@ -25,6 +25,7 @@ import {
   finishNumberPyramidMemoDraft,
   getNumberPyramidMemo,
   isSameNumberPyramidState,
+  listShownNumberPyramidMemoNumbers,
   type NumberPyramidState,
   writeNumberPyramidMemoDigit,
 } from "@/games/number-pyramid/puzzle/state";
@@ -420,7 +421,9 @@ export function describeNumberPyramidSessionInput(
   }
   const [beforeCount, afterCount] = [before, after].map(
     ({ puzzleState }) =>
-      getNumberPyramidMemo(puzzleState, cellIndex).numbers.length,
+      listShownNumberPyramidMemoNumbers(
+        getNumberPyramidMemo(puzzleState, cellIndex),
+      ).length,
   );
   return afterCount! < beforeCount! ? "memo-erased" : "memo-written";
 }

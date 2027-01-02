@@ -3,6 +3,7 @@ import { NUMBER_PYRAMID_BASE_VALUES } from "@/games/number-pyramid/puzzle/board"
 import { isPartialNumberPyramidNumber } from "@/games/number-pyramid/puzzle/number-entry";
 import {
   isPickingNumberPyramidMemoToErase,
+  listShownNumberPyramidMemoNumbers,
   type NumberPyramidMemo,
 } from "@/games/number-pyramid/puzzle/state";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,6 @@ export function NumberPyramidCellMemo({
   row,
   memo,
 }: NumberPyramidCellMemoProps) {
-  const { numbers, draft } = memo;
   if (row === 0) {
     return (
       <span
@@ -27,17 +27,17 @@ export function NumberPyramidCellMemo({
         )}
       >
         {NUMBER_PYRAMID_BASE_VALUES.map((value) => (
-          <span key={value}>{numbers.includes(value) ? value : ""}</span>
+          <span key={value}>{memo.numbers.includes(value) ? value : ""}</span>
         ))}
       </span>
     );
   }
   // 消すメモを選ぶ途中の桁は、5つ目のメモと紛れないよう、当てはまるメモの側を薄くして示す。
-  const picked = isPickingNumberPyramidMemoToErase(memo) ? String(draft) : "";
+  const picked = isPickingNumberPyramidMemoToErase(memo)
+    ? String(memo.draft)
+    : "";
   // 桁の足りない数は、候補の数と紛れないよう、続きが要ることを下線で示す。
-  const written = (
-    draft === null || picked !== "" ? numbers : [...numbers, draft]
-  ).map((value) =>
+  const written = listShownNumberPyramidMemoNumbers(memo).map((value) =>
     isPartialNumberPyramidNumber(row, value) ? `${value}_` : String(value),
   );
   const isWide = written.some((text) => text.length >= 3);

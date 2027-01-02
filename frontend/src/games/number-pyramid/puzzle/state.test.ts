@@ -7,6 +7,7 @@ import {
   finishNumberPyramidMemoDraft,
   isPickingNumberPyramidMemoToErase,
   isSameNumberPyramidState,
+  listShownNumberPyramidMemoNumbers,
   type NumberPyramidState,
   writeNumberPyramidMemoDigit,
 } from "@/games/number-pyramid/puzzle/state";
@@ -58,6 +59,17 @@ function writeMemo(
 const fullMemo = writeMemo(empty, upperCell, [1, 6, 9, 1, 2, 1, 4]);
 const fullMemoWithDraft = writeMemo(fullMemo, upperCell, [1]);
 
+/** 9 と、桁の足りないまま残した 1。 */
+const leftUnfinished = finishNumberPyramidMemoDraft(
+  writeMemo(empty, upperCell, [9, 1]),
+  upperCell,
+);
+/** 9・12・14 と、桁の足りないまま残した 1。 */
+const leftUnfinishedInFull = finishNumberPyramidMemoDraft(
+  writeMemo(empty, upperCell, [9, 1, 2, 1, 4, 1]),
+  upperCell,
+);
+
 describe("enterNumberPyramidDigit", () => {
   const partial = enterNumber(empty, upperCell, [1]);
 
@@ -107,14 +119,25 @@ describe("writeNumberPyramidMemoDigit", () => {
     ],
     ["もう書いてある数を書くと消す", fullMemo, upperCell, [1, 2], [9, 14, 16]],
     [
-      "桁の足りないまま残した数も、同じ数字をもう一度書くと消す",
-      finishNumberPyramidMemoDraft(
-        writeMemo(empty, upperCell, [9, 1]),
-        upperCell,
-      ),
+      "桁の足りないまま残した数と同じ数字を書くと、その続きにする",
+      leftUnfinished,
       upperCell,
-      [1],
-      [9],
+      [1, 2],
+      [9, 12],
+    ],
+    [
+      "4個でいっぱいでも、桁の足りないまま残した数の続きを書ける",
+      leftUnfinishedInFull,
+      upperCell,
+      [1, 6],
+      [9, 12, 14, 16],
+    ],
+    [
+      "残した数の続きを書いて、もう書いてある数になったら、残した数を置いたままその数を消す",
+      leftUnfinishedInFull,
+      upperCell,
+      [1, 2],
+      [1, 9, 14],
     ],
   ] as const;
 
@@ -151,6 +174,11 @@ describe("isPickingNumberPyramidMemoToErase", () => {
     ["4個のメモに押した途中の桁", fullMemoWithDraft, true],
     ["4個のメモ", fullMemo, false],
     ["4個目の書きかけ", writeMemo(empty, upperCell, [6, 8, 9, 1]), false],
+    [
+      "4個のうち、残した数の続き",
+      writeMemo(leftUnfinishedInFull, upperCell, [1]),
+      false,
+    ],
   ] as const;
 
   test.each(cases)(
@@ -165,10 +193,33 @@ describe("isPickingNumberPyramidMemoToErase", () => {
   );
 });
 
+describe("listShownNumberPyramidMemoNumbers", () => {
+  const cases = [
+    ["書きかけを後ろに置く", writeMemo(empty, upperCell, [9, 1]), [9, 1]],
+    [
+      "残した数の続きを書いている間は、その数を後ろに1つだけ置く",
+      writeMemo(leftUnfinished, upperCell, [1]),
+      [9, 1],
+    ],
+    ["消すメモを選ぶ途中の桁は並べない", fullMemoWithDraft, [9, 12, 14, 16]],
+  ] as const;
+
+  test.each(cases)("%sこと", (_, state, expected) => {
+    const shown = listShownNumberPyramidMemoNumbers(state.memos[upperCell]!);
+
+    expect(shown).toEqual(expected);
+  });
+});
+
 describe("finishNumberPyramidMemoDraft", () => {
   const draftOnly = writeMemo(empty, upperCell, [1]);
   const cases = [
     ["桁が足りなくても、1つの数として残す", draftOnly, [1]],
+    [
+      "残した数の続きを書かなければ、そのまま残す",
+      writeMemo(leftUnfinished, upperCell, [1]),
+      [1, 9],
+    ],
     ["4個でいっぱいなら捨てる", fullMemoWithDraft, [9, 12, 14, 16]],
   ] as const;
 
