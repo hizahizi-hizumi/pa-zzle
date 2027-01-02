@@ -71,6 +71,10 @@ const replyResultProgress = perform(
   { type: "press", cellIndex: 35 },
   { type: "proceed" },
 );
+const unplaceableProgress = perform(replyProgress, {
+  type: "press",
+  cellIndex: 24,
+});
 const passProgress = perform(replyResultProgress, { type: "advance" });
 const releasedProgress = perform(
   passProgress,
@@ -90,12 +94,12 @@ const cornerTakenProgress = perform(
   { type: "proceed" },
   { type: "proceed" },
 );
+const lastMoveProgress = perform(releasedProgress, {
+  type: "press",
+  cellIndex: 24,
+});
 const completedProgress = completeTutorial(
-  perform(
-    releasedProgress,
-    { type: "press", cellIndex: 24 },
-    { type: "press", cellIndex: 31 },
-  ),
+  perform(lastMoveProgress, { type: "press", cellIndex: 31 }),
 );
 
 function getScreen(): HTMLElement {
@@ -239,6 +243,23 @@ describe("TsumeReversiTutorial", () => {
     });
   });
 
+  describe("はさめないマスを押した後の場合", () => {
+    beforeEach(() => {
+      renderTutorial(unplaceableProgress);
+    });
+
+    test("正しいマスに置いても、結果の一言を見せるまで、置くことを促す一言へ戻さないこと", () => {
+      fireEvent.click(getButton("6行6列 空き"));
+
+      const instruction = queryShownText(steps[1]?.message.headline);
+
+      expect(instruction).toBeNull();
+      expect(
+        queryShownText("そのマスに置いても\n白をはさめません"),
+      ).not.toBeNull();
+    });
+  });
+
   describe("結果の一言を読む間の場合", () => {
     beforeEach(() => {
       renderTutorial(replyResultProgress);
@@ -355,6 +376,41 @@ describe("TsumeReversiTutorial", () => {
       expect(shownOnPlaced).toBeNull();
       expect(queryShownText(stuckHeadline)).not.toBeNull();
       expect(listCuedCells("pointer")).toEqual(["待った"]);
+    });
+  });
+
+  describe("最後の1手の場合", () => {
+    beforeEach(() => {
+      Element.prototype.animate = vi.fn<Element["animate"]>(
+        () =>
+          ({
+            cancel: vi.fn(),
+            finished: new Promise(() => {}),
+          }) as unknown as Animation,
+      );
+      renderTutorial(lastMoveProgress);
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    function isCelebrated(): boolean {
+      return (
+        getScreen().querySelector("[data-tutorial-celebration]") !== null &&
+        queryShownText(completion.home.headline) !== null
+      );
+    }
+
+    test("石が裏返り終えてから、完成の一言を見せて祝うこと", () => {
+      fireEvent.click(getButton("6行2列 空き"));
+      const headlineOnPlaced = queryShownText(freePlay.headline);
+      const celebratedOnPlaced = isCelebrated();
+      advance(STEP_SETTLED_MS);
+
+      expect(headlineOnPlaced).not.toBeNull();
+      expect(celebratedOnPlaced).toBe(false);
+      expect(isCelebrated()).toBe(true);
     });
   });
 

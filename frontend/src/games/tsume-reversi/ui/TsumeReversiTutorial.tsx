@@ -42,6 +42,7 @@ import {
   getTsumeReversiShownTurnSide,
   isTsumeReversiInputPaused,
 } from "@/games/tsume-reversi/ui/turn-side";
+import { usePlacementSettled } from "@/games/tsume-reversi/ui/use-placement-settled";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -54,6 +55,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
@@ -115,6 +117,22 @@ function renderCellCue(
   );
 }
 
+/** 石の動きを見せている間は、動き出す前に見せていた一言を保つ。 */
+function useHeldMessage(
+  message: TutorialMessage,
+  held: boolean,
+): TutorialMessage {
+  const [shownMessage, setShownMessage] = useState(message);
+  if (
+    !held &&
+    (shownMessage.headline !== message.headline ||
+      shownMessage.detail !== message.detail)
+  ) {
+    setShownMessage(message);
+  }
+  return held ? shownMessage : message;
+}
+
 function ignorePress() {}
 
 export function TsumeReversiTutorial({
@@ -163,6 +181,21 @@ export function TsumeReversiTutorial({
   const undoCued =
     undoable && ((lost && lossShown) || hint?.target.type === "undo");
   const recallId = recall?.progress === progress ? recall.id : null;
+
+  const finishEntry = playStart ? "home" : "play";
+  const placementSettled = usePlacementSettled(boardState);
+  const clearingMoveMoving = progress.phase === "solved" && !placementSettled;
+  // 画面は段を見て祝うので、全部黒に見えてから段を進める。
+  const shownPhase = clearingMoveMoving ? "playing" : progress.phase;
+  const message = useHeldMessage(
+    resultMessage ??
+      hint?.message ??
+      getTutorialMessage(tsumeReversiTutorial, progress, {
+        entry: finishEntry,
+        violationSettled: lossShown,
+      }),
+    stage === "settling" || clearingMoveMoving,
+  );
 
   const proceed = useEffectEvent(() => perform({ type: "proceed" }));
   const getProceedDelayMs = useEffectEvent(() =>
@@ -347,17 +380,10 @@ export function TsumeReversiTutorial({
       game={tsumeReversiGameIdentity}
       intro={tsumeReversiTutorial.intro}
       recap={tsumeReversiTutorial.rules.map((rule) => rule.label)}
-      message={
-        resultMessage ??
-        hint?.message ??
-        getTutorialMessage(tsumeReversiTutorial, progress, {
-          entry: finish.entry,
-          violationSettled: lossShown,
-        })
-      }
-      phase={progress.phase}
+      message={message}
+      phase={shownPhase}
       progress={
-        progress.phase === "solved" || progress.phase === "completed"
+        shownPhase === "solved" || shownPhase === "completed"
           ? 1
           : progress.stepIndex / TSUME_REVERSI_TUTORIAL_PROGRESS_STEP_COUNT
       }

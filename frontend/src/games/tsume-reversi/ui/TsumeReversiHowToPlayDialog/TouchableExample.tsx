@@ -23,7 +23,6 @@ import {
   startTsumeReversiUntimedPlay,
   type TsumeReversiUntimedPlay,
 } from "@/games/tsume-reversi/session/untimed-play";
-import { getTsumeReversiPlacementDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import {
   canPlaceTsumeReversiExampleStone,
   keepsTsumeReversiCornersFromWhite,
@@ -36,6 +35,7 @@ import {
   getTsumeReversiShownTurnSide,
   isTsumeReversiInputPaused,
 } from "@/games/tsume-reversi/ui/turn-side";
+import { usePlacementSettled } from "@/games/tsume-reversi/ui/use-placement-settled";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -66,27 +66,6 @@ function isMarkedTopic(
   topic: TsumeReversiExampleTopic,
 ): topic is keyof typeof markedTopics {
   return topic in markedTopics;
-}
-
-/** 最後に置いた石の動きを、休みの揺れまで見せ終えたか。 */
-function usePlacementSettled({
-  session,
-  operation,
-}: TsumeReversiUntimedPlay): boolean {
-  const [settledOperationId, setSettledOperationId] = useState<number | null>(
-    null,
-  );
-  const passedSide = getTsumeReversiPassedSide(session);
-  useEffect(() => {
-    if (operation?.type !== "placed") return;
-
-    const timer = window.setTimeout(
-      () => setSettledOperationId(operation.id),
-      getTsumeReversiPlacementDurationMs(operation.placement, passedSide),
-    );
-    return () => window.clearTimeout(timer);
-  }, [operation, passedSide]);
-  return operation?.type !== "placed" || operation.id === settledOperationId;
 }
 
 /** 指したとおりに置いてきた盤で、次に指すマス。 */
