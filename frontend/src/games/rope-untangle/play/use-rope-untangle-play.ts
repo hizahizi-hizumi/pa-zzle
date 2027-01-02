@@ -7,6 +7,7 @@ import {
   type RestartableGamePlay,
   type UndoableGamePlay,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import type { RopeUntangleDifficulty } from "@/games/rope-untangle/difficulty";
 import type { RopeUntangleProblemIdentity } from "@/games/rope-untangle/problem/problem";
 import type { RopeUntanglePooledProblem } from "@/games/rope-untangle/problem/problem-pool";
@@ -204,11 +205,9 @@ export function useRopeUntanglePlay(
   pooledProblem: RopeUntanglePooledProblem,
   problemId: ProblemId,
 ): RopeUntanglePlay {
-  const [play, setPlay] = useState<RopeUntanglePlayState>(() => ({
-    ...restoreGamePlay(ropeUntanglePlayDefinition, pooledProblem, problemId),
-    // 遊び方などから戻ったときに、前の知らせをもう一度見せない。
-    blockNotice: null,
-  }));
+  const [play, setPlay] = useState(() =>
+    restoreGamePlay(ropeUntanglePlayDefinition, pooledProblem, problemId),
+  );
   const gamePlay = useGamePlay(ropeUntanglePlayDefinition, {
     difficulty,
     problemId,
@@ -216,7 +215,8 @@ export function useRopeUntanglePlay(
     setPlay,
   });
   const { session, selectedHole, blockNotice } = play;
-  const nextNoticeId = useRef(0);
+  // 同じ端を続けて押しても、別の知らせとして見せる。
+  const nextNoticeId = useRef(getNextOperationId(play.blockNotice));
 
   const pressHole = useCallback((hole: number) => {
     const pressedAt = Date.now();

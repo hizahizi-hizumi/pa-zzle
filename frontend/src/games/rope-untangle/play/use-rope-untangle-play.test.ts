@@ -148,10 +148,12 @@ describe("useRopeUntanglePlay", () => {
       expect(selectedHole).toBe(3);
     });
 
-    test("離れる前の知らせは、もう一度見せないこと", () => {
+    test("同じ端をもう一度押すと、離れる前とは別の知らせにすること", () => {
+      act(() => result.current.pressHole(6));
       const { blockNotice } = result.current;
 
-      expect(blockNotice).toBeNull();
+      expect(blockNotice).toMatchObject({ hole: 6 });
+      expect(blockNotice?.id).not.toBe(0);
     });
 
     test("待ったで、離れる前の手を取り消し、選びを外すこと", () => {

@@ -15,12 +15,24 @@ import {
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
+import { _private } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
 
 // 下から 0-5・2-7・4-8。4-8 だけが動かせ、8 は留めてある。
 const { board, ropes } = parseRopeUntangleArrangement("10:05-27-48:8");
 const holePoints = getHolePoints(board.holeCount);
 
-const blockNoticeHoldMs = 800;
+const { BLOCK_NOTICE_HOLD_MS } = _private;
+
+const coveredNotice: RopeUntangleBlockNotice = {
+  id: 0,
+  hole: 0,
+  block: { reason: "covered", coveringRopeIds: [1, 2] },
+};
+const pinnedNotice: RopeUntangleBlockNotice = {
+  id: 0,
+  hole: 8,
+  block: { reason: "pinned" },
+};
 
 describe("RopeUntangleBoard", () => {
   const onPressHole = vi.fn<(hole: number) => void>();
@@ -239,18 +251,10 @@ describe("RopeUntangleBoard", () => {
     });
 
     test("上にロープが乗っている端では、乗っているロープだけを赤くし、しばらくして戻すこと", () => {
-      rerender(
-        createBoard({
-          blockNotice: {
-            id: 0,
-            hole: 0,
-            block: { reason: "covered", coveringRopeIds: [1, 2] },
-          },
-        }),
-      );
+      rerender(createBoard({ blockNotice: coveredNotice }));
       const blockingCount = countTones("blocking");
       act(() => {
-        vi.advanceTimersByTime(blockNoticeHoldMs);
+        vi.advanceTimersByTime(BLOCK_NOTICE_HOLD_MS.covered);
       });
 
       const restBlockingCount = countTones("blocking");
@@ -260,11 +264,7 @@ describe("RopeUntangleBoard", () => {
     });
 
     test("留めてある端では、その板だけを囲み、ロープは赤くしないこと", () => {
-      rerender(
-        createBoard({
-          blockNotice: { id: 0, hole: 8, block: { reason: "pinned" } },
-        }),
-      );
+      rerender(createBoard({ blockNotice: pinnedNotice }));
 
       const blockingPins = Array.from(
         getBoard().querySelectorAll("[data-blocking-pin]"),
@@ -277,18 +277,14 @@ describe("RopeUntangleBoard", () => {
 
     test("押さえている間は消さず、離してから同じ長さだけ残すこと", () => {
       fireTouch("pointerDown", 8);
-      rerender(
-        createBoard({
-          blockNotice: { id: 0, hole: 8, block: { reason: "pinned" } },
-        }),
-      );
+      rerender(createBoard({ blockNotice: pinnedNotice }));
       act(() => {
-        vi.advanceTimersByTime(blockNoticeHoldMs * 2);
+        vi.advanceTimersByTime(BLOCK_NOTICE_HOLD_MS.pinned * 2);
       });
       const heldPin = getBoard().querySelector("[data-blocking-pin]");
       fireTouch("pointerUp", 8);
       act(() => {
-        vi.advanceTimersByTime(blockNoticeHoldMs - 1);
+        vi.advanceTimersByTime(BLOCK_NOTICE_HOLD_MS.pinned - 1);
       });
       const releasedPin = getBoard().querySelector("[data-blocking-pin]");
       act(() => {
@@ -301,6 +297,14 @@ describe("RopeUntangleBoard", () => {
       expect(releasedPin).not.toBeNull();
       expect(endedPin).toBeNull();
     });
+  });
+
+  test("始めに渡された知らせは、離れる前に見せたものなので、もう一度見せないこと", () => {
+    render(createBoard({ blockNotice: coveredNotice }));
+
+    const blockingCount = countTones("blocking");
+
+    expect(blockingCount).toBe(0);
   });
 
   describe("操作を受け付けない場合", () => {
