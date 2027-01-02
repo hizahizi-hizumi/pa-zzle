@@ -297,12 +297,21 @@ function listSumCells({
   return [totalCellIndex, ...addendCellIndices];
 }
 
-/** そのマスに足し込まれる、いちばん下の段のマス。 */
-function listBaseCellsUnder(cellIndex: number): number[] {
+/** そのマスの数を決めている、遊ぶ人が入れたマスか最初からあるマス。足し算で埋まったマスは、すぐ下の2マスへたどる。 */
+function listSourceCells(
+  session: NumberPyramidSession,
+  cellIndex: number,
+): number[] {
   const sum = sums.find(({ totalCellIndex }) => totalCellIndex === cellIndex);
-  return sum === undefined
+  return getCell(session, cellIndex) !== null || sum === undefined
     ? [cellIndex]
-    : [...new Set(sum.addendCellIndices.flatMap(listBaseCellsUnder))];
+    : [
+        ...new Set(
+          sum.addendCellIndices.flatMap((addend) =>
+            listSourceCells(session, addend),
+          ),
+        ),
+      ];
 }
 
 function describeCorrection(
@@ -322,72 +331,78 @@ export type NumberPyramidTutorialViolation = {
   message: TutorialMessage;
 };
 
-/** 一言が言う所と直すマスを、同じ違反から選ぶ。今触っているマスの違反を先に言う。 */
-export function findNumberPyramidTutorialViolation(
+/** そのマスの数のせいで決まりに合わない所。無ければ `null`。 */
+function explainWrongCell(
   session: NumberPyramidSession,
-): NumberPyramidTutorialViolation | null {
+  cellIndex: number,
+): Omit<NumberPyramidTutorialViolation, "cellIndex"> | null {
   const { cells } = getNumberPyramidSessionBoard(session);
   const { mismatchedSums, repeatedBaseCellIndices } =
     findNumberPyramidSessionViolations(session);
-  const selected = session.selectedCellIndex;
-  const wrongCells = listWrongCells(session).sort(
-    (left, right) => Number(right === selected) - Number(left === selected),
-  );
+  const detail = describeCorrection(cellIndex, session);
 
-  function explain(
-    cellIndex: number,
-    focusCellIndices: readonly number[],
-    headline: string,
-  ): NumberPyramidTutorialViolation {
+  if (repeatedBaseCellIndices.includes(cellIndex)) {
+    const count = repeatedBaseCellIndices.filter(
+      (repeated) => cells[repeated] === cells[cellIndex],
+    ).length;
     return {
-      cellIndex,
-      focusCellIndices,
+      focusCellIndices: repeatedBaseCellIndices,
       message: {
-        headline,
-        detail: describeCorrection(cellIndex, session),
+        headline: `いちばん下の段に${cells[cellIndex]}が${count}つあります`,
+        detail,
       },
     };
   }
 
-  const repeatedCell = wrongCells.find((cellIndex) =>
-    repeatedBaseCellIndices.includes(cellIndex),
+  const directSum = mismatchedSums.find((sum) =>
+    listSumCells(sum).includes(cellIndex),
   );
-  if (repeatedCell !== undefined) {
-    const count = repeatedBaseCellIndices.filter(
-      (cellIndex) => cells[cellIndex] === cells[repeatedCell],
-    ).length;
-    return explain(
-      repeatedCell,
-      repeatedBaseCellIndices,
-      `いちばん下の段に${cells[repeatedCell]}が${count}つあります`,
+  const sum =
+    directSum ??
+    mismatchedSums.find(({ addendCellIndices }) =>
+      addendCellIndices.some((addend) =>
+        listSourceCells(session, addend).includes(cellIndex),
+      ),
     );
+  if (sum === undefined) {
+    return null;
   }
+  const { totalCellIndex, addendCellIndices } = sum;
+  const [left, right] = addendCellIndices.map(
+    (addend) => cells[addend] ?? 0,
+  ) as [number, number];
+  const total = cells[totalCellIndex];
+  const sourceCellIndices =
+    directSum === undefined
+      ? addendCellIndices.flatMap((addend) => listSourceCells(session, addend))
+      : [];
+  const addsUpFromBase =
+    sourceCellIndices.length > 0 &&
+    sourceCellIndices.every((source) => baseCells.includes(source));
+  return {
+    focusCellIndices: [...listSumCells(sum), ...sourceCellIndices],
+    message: {
+      headline: addsUpFromBase
+        ? `いちばん下の段から順に足すと${left + right}で\n上の${total}になりません`
+        : `${left}と${right}を足しても${total}になりません`,
+      detail,
+    },
+  };
+}
+
+/** 一言が言う所と直すマスを、同じ違反から選ぶ。今触っているマスの違反を先に言う。 */
+export function findNumberPyramidTutorialViolation(
+  session: NumberPyramidSession,
+): NumberPyramidTutorialViolation | null {
+  const { selectedCellIndex } = session;
+  const wrongCells = listWrongCells(session).sort(
+    (left, right) =>
+      Number(right === selectedCellIndex) - Number(left === selectedCellIndex),
+  );
   for (const cellIndex of wrongCells) {
-    const sum = mismatchedSums.find((mismatched) =>
-      listSumCells(mismatched).includes(cellIndex),
-    );
-    if (sum !== undefined) {
-      const [left, right] = sum.addendCellIndices;
-      return explain(
-        cellIndex,
-        listSumCells(sum),
-        `${cells[left]}と${cells[right]}を足しても${cells[sum.totalCellIndex]}になりません`,
-      );
-    }
-  }
-  for (const sum of mismatchedSums) {
-    const { totalCellIndex, addendCellIndices } = sum;
-    const baseCellIndices = listBaseCellsUnder(totalCellIndex);
-    const cellIndex = wrongCells.find((wrong) =>
-      baseCellIndices.includes(wrong),
-    );
-    if (cellIndex !== undefined) {
-      const [left, right] = addendCellIndices;
-      return explain(
-        cellIndex,
-        [...listSumCells(sum), ...baseCellIndices],
-        `いちばん下の段から順に足すと${(cells[left] ?? 0) + (cells[right] ?? 0)}で\n上の${cells[totalCellIndex]}になりません`,
-      );
+    const explanation = explainWrongCell(session, cellIndex);
+    if (explanation !== null) {
+      return { cellIndex, ...explanation };
     }
   }
   return null;
@@ -397,11 +412,12 @@ function describeNumberPyramidTutorialViolation(
   _: NumberPyramidTutorialSituation,
   session: NumberPyramidSession,
 ): TutorialMessage {
-  const violation = findNumberPyramidTutorialViolation(session);
-  if (violation === null) {
-    throw new RangeError("Number pyramid tutorial has no violation");
-  }
-  return violation.message;
+  return (
+    findNumberPyramidTutorialViolation(session)?.message ?? {
+      headline: "決まりに合わないところがあります",
+      detail: null,
+    }
+  );
 }
 
 function createRightCellHint(

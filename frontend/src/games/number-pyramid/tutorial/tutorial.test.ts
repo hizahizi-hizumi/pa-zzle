@@ -3,6 +3,7 @@ import {
   NUMBER_PYRAMID_BASE_VALUES,
   type NumberPyramidCell,
 } from "@/games/number-pyramid/puzzle/board";
+import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
 import {
   fillNumberPyramidSums,
   isNumberPyramidSolved,
@@ -55,7 +56,7 @@ function enter(progress: Progress, entries: readonly Entry[]): Progress {
         String(value),
         (digit): NumberPyramidTutorialAction => ({
           type: "input",
-          digit: Number(digit) as 0,
+          digit: Number(digit) as NumberPyramidDigit,
         }),
       ),
     ],
@@ -377,6 +378,30 @@ describe("手を離した後", () => {
       ]),
       "8と6を足しても12になりません",
       4,
+    ],
+    [
+      "触っているマスの足し算のほかに、同じ数を2回使った所もある",
+      enter(beforeLastPair, [
+        [4, 9],
+        [5, 5],
+        [10, 13],
+      ]),
+      "9と5を足しても13になりません",
+      10,
+    ],
+    [
+      "自動で埋まった数が、途中の段に入れた数のせいで、上の数と合わない",
+      enter(beforeReading, [
+        [2, 2],
+        [11, 20],
+        [18, 41],
+        [3, 1],
+        [4, 4],
+        [5, 7],
+        [7, 1],
+      ]),
+      "28と16を足しても41になりません",
+      11,
     ],
   ] as const;
 

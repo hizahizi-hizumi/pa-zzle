@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 
+import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
 import {
   NUMBER_PYRAMID_TUTORIAL_RECAP,
   type NumberPyramidTutorialAction,
@@ -27,7 +28,10 @@ const playing = finishTutorialIntro(startTutorial(numberPyramidTutorial));
 
 function enter(
   progress: typeof playing,
-  entries: readonly (readonly [cellIndex: number, digits: readonly number[]])[],
+  entries: readonly (readonly [
+    cellIndex: number,
+    digits: readonly NumberPyramidDigit[],
+  ])[],
 ) {
   const actions = entries.flatMap(
     ([cellIndex, digits]): NumberPyramidTutorialAction[] => [
@@ -35,7 +39,7 @@ function enter(
       ...digits.map(
         (digit): NumberPyramidTutorialAction => ({
           type: "input",
-          digit: digit as 0,
+          digit,
         }),
       ),
     ],
@@ -94,7 +98,7 @@ function listCuedButtons(): (string | null | undefined)[] {
 }
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
 });
 
 afterEach(() => {
