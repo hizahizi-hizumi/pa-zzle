@@ -1,17 +1,12 @@
-import { useCallback, useState } from "react";
-
 import { HowToPlayExample } from "@/components/HowToPlayExample";
-import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
-import type { TangramAction } from "@/games/tangram/puzzle/transitions";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import {
-  actOnTangramExample,
-  createTangramExampleBoard,
   describeTangramExampleRejection,
-  hasTangramExampleChanged,
+  getTangramExampleHint,
   isTangramExampleSolved,
+  judgeTangramPiece,
+  tangramObstacleReasons,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/example-board";
 import type { TangramHowToPlayExample } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
 import {
@@ -19,7 +14,8 @@ import {
   tangramFigureLegClassName,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-size";
 import { ActionHint } from "@/games/tangram/ui/TangramHowToPlayDialog/TouchableExample/ActionHint";
-import { useTangramSoundEffects } from "@/games/tangram/ui/use-tangram-sound-effects";
+import { PlacementCaption } from "@/games/tangram/ui/TangramHowToPlayDialog/TouchableExample/PlacementCaption";
+import { useTouchableExample } from "@/games/tangram/ui/TangramHowToPlayDialog/TouchableExample/use-touchable-example";
 
 type TouchableExampleProps = {
   example: TangramHowToPlayExample;
@@ -28,44 +24,17 @@ type TouchableExampleProps = {
 };
 
 const completionLabels = { allowed: "完成", disallowed: "未完成" };
-const placementLabels = { allowed: "置ける", disallowed: "置けない" };
 
 export function TouchableExample({
   example: definition,
   caption,
 }: TouchableExampleProps) {
-  const { board, handPieces, action } = definition;
-  const [example, setExample] = useState(() =>
-    createTangramExampleBoard(definition),
-  );
-  const [touched, setTouched] = useState(false);
-  const [holding, setHolding] = useState<{ cancel: () => void } | null>(null);
-  const reportChange = useReportHowToPlayExampleChange();
-  // 例は解き終える問題ではないので、影が埋まってもクリア音を鳴らさない。
-  useTangramSoundEffects(example.operation, "playing");
-  useHowToPlayExampleSelection(holding !== null, () => holding?.cancel());
+  const { example, holding, touched, act, changeHolding } =
+    useTouchableExample(definition);
+  const { board, handPieces } = definition;
+  const { puzzleState, operation } = example;
   const rejection = describeTangramExampleRejection(example);
-
-  function act(performed: TangramAction): void {
-    // 持ち上げたピースを回すキーは、戻す・回すの2つの操作を続けて知らせるので、前の操作の後の盤面から進める。
-    setExample((current) =>
-      actOnTangramExample(current, definition, performed),
-    );
-    setTouched(true);
-    reportChange(
-      hasTangramExampleChanged(
-        actOnTangramExample(example, definition, performed),
-        definition,
-      ),
-    );
-  }
-
-  const changeHolding = useCallback((cancel: (() => void) | null) => {
-    setHolding(cancel === null ? null : { cancel });
-    if (cancel !== null) {
-      setTouched(true);
-    }
-  }, []);
+  const hint = holding ? null : getTangramExampleHint(example, definition);
 
   function renderCaption() {
     switch (caption) {
@@ -85,10 +54,14 @@ export function TouchableExample({
         );
       case "placement":
         return (
-          <HowToPlayVerdict
-            verdict={rejection === undefined ? "allowed" : "disallowed"}
-            labels={placementLabels}
-            ruleReason={rejection}
+          <PlacementCaption
+            // 弾かれた直後は、ほかに入る所や向きがあっても、試した手の結果を言う。
+            answer={
+              rejection === undefined
+                ? judgeTangramPiece(example, definition)
+                : "disallowed"
+            }
+            ruleReason={rejection ?? tangramObstacleReasons.piece}
           />
         );
     }
@@ -101,18 +74,19 @@ export function TouchableExample({
           <div {...getTangramFigureBoxAttributes(definition)}>
             <TangramBoard
               board={board}
-              puzzleState={example.puzzleState}
-              operation={example.operation}
+              puzzleState={puzzleState}
+              operation={operation}
               interactionDisabled={false}
               handPieces={handPieces}
               embedded
               onHoldingChange={changeHolding}
               renderOverlay={(layout) =>
-                touched ? null : (
+                hint === null ? null : (
                   <ActionHint
                     layout={layout}
-                    puzzleState={example.puzzleState}
-                    action={action}
+                    puzzleState={puzzleState}
+                    action={hint}
+                    settling={touched}
                   />
                 )
               }

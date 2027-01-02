@@ -13,7 +13,7 @@ import {
 } from "@/games/tangram/puzzle/pieces";
 import type { TangramAction } from "@/games/tangram/puzzle/transitions";
 
-/** `handPieces` は手元に置き場所のあるピース。`action` は、例が見せる手で、手がかりで示す。 */
+/** `handPieces` は例に出すピース。どれも手元に置き場所がある。`action` は、例が見せる手で、手がかりで示す。 */
 export type TangramHowToPlayExample = {
   board: TangramBoard;
   state: TangramState;
@@ -21,27 +21,9 @@ export type TangramHowToPlayExample = {
   action: TangramAction;
 };
 
-const [mediumIndex, parallelogramIndex] = [2, 3] as const;
-
-const catBoard: TangramBoard = {
-  outline: parseTangramOutline("0,0 1,1 2,0 2,2 1,3 2,4 4,4 5,3 5,5 4,6 0,6"),
-};
-const catSolution = parseTangramState(
-  "3@2,4 1@2,4 1@4,4 3f@4,6 1@1,1 3@1,1 7@1,1",
-);
-
-/** 向きをそろえる手と運ぶ手の両方を見せるよう、何枚かは答えと違う向きから始める。 */
-export const goalFigure = {
-  board: catBoard,
-  state: parseTangramState("2 1 0 1 1 3 6"),
-  solution: catSolution,
-  handPieces: [...tangramPieces.keys()],
-} as const;
-
-/** 大きい三角形2枚分の正方形。 */
-const squareBoard: TangramBoard = {
-  outline: parseTangramOutline("0,0 2r,0 2r,2r 0,2r"),
-};
+const [mediumIndex, parallelogramIndex, squareIndex, ...smallIndexes] = [
+  2, 3, 4, 5, 6,
+] as const;
 
 function drop(solution: TangramState, pieceIndex: number): TangramAction {
   return {
@@ -53,54 +35,91 @@ function drop(solution: TangramState, pieceIndex: number): TangramAction {
   };
 }
 
+/** 帆を張った舟。問題として出ることの無い、どのレベルにも分類されない影にする。 */
+const boatBoard: TangramBoard = {
+  outline: parseTangramOutline("3r,0 5r,2r 4r,3r 1r,3r 0,2r 1r,2r"),
+};
+const boatSolution = parseTangramState(
+  "4@3r,2r 6@3r,2r 4@1r,3r 0f@5r,2r 0@2r,2r 4@2r,3r 0@3r,2r",
+);
+
+/** 向きをそろえる手と運ぶ手の両方を見せるよう、何枚かは答えと違う向きから始める。 */
+export const goalFigure = {
+  board: boatBoard,
+  state: parseTangramState("3 6 3 0 0 2 0"),
+  solution: boatSolution,
+  handPieces: [...tangramPieces.keys()],
+} as const;
+
 export const completionRuleExample: TangramHowToPlayExample = {
-  board: catBoard,
-  state: catSolution.with(mediumIndex, {
-    ...catSolution[mediumIndex]!,
+  board: boatBoard,
+  state: boatSolution.with(mediumIndex, {
+    ...boatSolution[mediumIndex]!,
     position: null,
   }),
-  handPieces: [mediumIndex],
-  action: drop(catSolution, mediumIndex),
+  handPieces: [...tangramPieces.keys()],
+  action: drop(boatSolution, mediumIndex),
 };
 
-const halfFilled = parseTangramState("0@0,0 0 0 0 0 0 0");
-
-export const placementRuleExample: TangramHowToPlayExample = {
-  board: squareBoard,
-  state: halfFilled.with(1, { turn: 4, flipped: false, position: null }),
-  handPieces: [1],
-  action: drop(parseTangramState("0 4@2r,2r 0 0 0 0 0"), 1),
+/** 7枚には足りない広さの影。問題の影と同じになることは無い。 */
+const stripBoard: TangramBoard = {
+  outline: parseTangramOutline("0,0 2r,0 2r,1r 0,1r"),
 };
+/** 小さい三角形2枚の間に、中くらいの三角形の形のすき間が空く。 */
+const triangleGap = parseTangramState("0 0 0 0 0 0@0,0 2@2r,0");
+/** 同じ2枚の間に、平行四辺形の形のすき間が空く。 */
+const parallelogramGap = parseTangramState("0 0 0 0 0 6@0,1r 2@2r,0");
+
+const mediumInGap = parseTangramState("0 0 0@1r,0 0 0 0@0,0 2@2r,0");
+
+const triangleGapExample: TangramHowToPlayExample = {
+  board: stripBoard,
+  state: triangleGap,
+  handPieces: [mediumIndex, ...smallIndexes],
+  action: drop(mediumInGap, mediumIndex),
+};
+
+/** 同じ影に同じ広さのすき間が空いていて、すき間の形だけが違う対。 */
+export const placementRuleExamples: readonly [
+  fitting: TangramHowToPlayExample,
+  overlapping: TangramHowToPlayExample,
+] = [triangleGapExample, { ...triangleGapExample, state: parallelogramGap }];
 
 export const turnOperationExample: TangramHowToPlayExample = {
-  board: squareBoard,
-  state: parseTangramState("0 0 0 0 0 0 0"),
-  handPieces: [mediumIndex],
+  ...triangleGapExample,
+  state: triangleGap.with(mediumIndex, {
+    turn: 7,
+    flipped: false,
+    position: null,
+  }),
   action: { type: "tap", pieceIndex: mediumIndex },
 };
 
+const trapezoidFilled = parseTangramState("0 0 4@1r,1r 0f@3r,0 0 0 0");
+
 export const flipOperationExample: TangramHowToPlayExample = {
-  board: squareBoard,
-  state: parseTangramState("0 0 0 0 0 0 0"),
-  handPieces: [parallelogramIndex],
+  board: { outline: parseTangramOutline("0,0 3r,0 2r,1r 1r,1r") },
+  state: trapezoidFilled.with(parallelogramIndex, {
+    turn: 0,
+    flipped: false,
+    position: null,
+  }),
+  handPieces: [mediumIndex, parallelogramIndex],
   action: { type: "flip", pieceIndex: parallelogramIndex },
 };
 
-const mediumAtCorner = parseTangramState("0 0 7@0,0 0 0 0 0");
+export const placeOperationExample = triangleGapExample;
 
-export const placeOperationExample: TangramHowToPlayExample = {
-  board: squareBoard,
-  state: mediumAtCorner.with(mediumIndex, {
-    ...mediumAtCorner[mediumIndex]!,
-    position: null,
-  }),
-  handPieces: [mediumIndex],
-  action: drop(mediumAtCorner, mediumIndex),
+/** 影の角から、近くに角の無い縁の途中へ運ぶ。 */
+export const moveOperationExample: TangramHowToPlayExample = {
+  board: { outline: parseTangramOutline("0,0 3r,0 3r,2r 0,2r") },
+  state: parseTangramState("0 0 0 0 0@0,0 0 0"),
+  handPieces: [squareIndex],
+  action: drop(parseTangramState("0 0 0 0 0@1r,1r 0 0"), squareIndex),
 };
 
 export const returnOperationExample: TangramHowToPlayExample = {
-  board: squareBoard,
-  state: mediumAtCorner,
-  handPieces: [mediumIndex],
+  ...triangleGapExample,
+  state: mediumInGap,
   action: { type: "tap", pieceIndex: mediumIndex },
 };

@@ -42,14 +42,14 @@ describe("TangramHowToPlayDialog", () => {
     expect(goals).toHaveLength(1);
   });
 
-  test("ルールのタブで、完成・置けない所の順に言うこと", () => {
+  test("ルールのタブで、完成・置ける所の順に言うこと", () => {
     const rules = listHeadings(
       within(getDialog()).getByRole("tabpanel", { name: "ルール" }),
     );
 
     expect(rules).toEqual([
       "7枚のピースを全部使って影をすき間なく埋めると完成です。",
-      "影からはみ出す所とほかのピースに重なる所には置けません。",
+      "影からはみ出さずほかのピースに重ならない所にピースを置けます。",
     ]);
   });
 
