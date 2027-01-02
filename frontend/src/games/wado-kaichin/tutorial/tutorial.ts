@@ -4,12 +4,16 @@ import {
   ERASE_BUTTON_NAME,
 } from "@/games/play-vocabulary";
 import { readRomaji } from "@/games/romaji";
-import type {
-  Tutorial,
-  TutorialMessage,
-  TutorialMoveOutcome,
-  TutorialSituation,
-  TutorialStep,
+import {
+  getTutorialMessage,
+  getTutorialSituation,
+  type Tutorial,
+  type TutorialEntry,
+  type TutorialMessage,
+  type TutorialMoveOutcome,
+  type TutorialProgress,
+  type TutorialSituation,
+  type TutorialStep,
 } from "@/games/tutorial";
 import type { WadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import {
@@ -77,6 +81,14 @@ export type WadoKaichinTutorial = Tutorial<
   WadoKaichinTutorialBoardState,
   WadoKaichinTutorialAction
 >;
+
+export type WadoKaichinTutorialProgress = TutorialProgress<
+  WadoKaichinTutorialRuleId,
+  WadoKaichinTutorialBoardState
+>;
+
+/** 「ヒント」を求めた後の段階。違う漢字を入れると `missed` になる。 */
+export type WadoKaichinTutorialHintState = "asked" | "missed";
 
 type WadoKaichinTutorialSituation = TutorialSituation<
   WadoKaichinTutorialRuleId,
@@ -267,7 +279,7 @@ function hasMissedKanji(
 }
 
 /** 手順の補足。読みを打ち終えたら、漢字の押し方に替える。 */
-export function getWadoKaichinTutorialStepDetail(
+function getWadoKaichinTutorialStepDetail(
   { message, reading, writtenDetail }: WadoKaichinTutorialStep,
   { draft }: WadoKaichinTutorialBoardState,
 ): string | null {
@@ -456,4 +468,42 @@ export function createWadoKaichinTutorial(
     perform,
     describeViolation,
   };
+}
+
+/** 今の一言。「ヒント」を出している間に違う漢字を入れたら、外れた所と、入る漢字の読みを並べる。 */
+export function getWadoKaichinTutorialMessage(
+  tutorial: WadoKaichinTutorial,
+  progress: WadoKaichinTutorialProgress,
+  {
+    entry,
+    hint,
+    hintState,
+  }: {
+    entry: TutorialEntry;
+    hint: WadoKaichinTutorialHint | null;
+    hintState: WadoKaichinTutorialHintState | null;
+  },
+): TutorialMessage {
+  const { boardState, violated } = progress;
+  const missed = violated && boardState.draft.used && hintState !== "asked";
+  if (hint && !missed) {
+    return hint.message;
+  }
+  const message = getTutorialMessage(tutorial, progress, {
+    entry,
+    violationSettled: true,
+  });
+  if (hint) {
+    return {
+      headline: message.headline,
+      detail: `真ん中には「${hint.reading}」と読む漢字が入ります`,
+    };
+  }
+  const { step } = getTutorialSituation(tutorial, progress);
+  return step === null || violated
+    ? message
+    : {
+        headline: message.headline,
+        detail: getWadoKaichinTutorialStepDetail(step, boardState),
+      };
 }

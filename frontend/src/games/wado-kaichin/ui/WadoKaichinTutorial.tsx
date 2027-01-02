@@ -11,13 +11,10 @@ import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
-  getTutorialMessage,
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
-  type TutorialMessage,
   type TutorialPhase,
-  type TutorialProgress,
 } from "@/games/tutorial";
 import type { WadoKaichinOperation } from "@/games/wado-kaichin/play/use-wado-kaichin-play";
 import {
@@ -33,11 +30,11 @@ import {
   findWadoKaichinTutorialHint,
   findWadoKaichinTutorialTarget,
   followsWadoKaichinTutorialHint,
-  getWadoKaichinTutorialStepDetail,
+  getWadoKaichinTutorialMessage,
   WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT,
   type WadoKaichinTutorialAction,
-  type WadoKaichinTutorialBoardState,
-  type WadoKaichinTutorialRuleId,
+  type WadoKaichinTutorialHintState,
+  type WadoKaichinTutorialProgress,
   type WadoKaichinTutorialTarget,
   wadoKaichinTutorialRecap,
 } from "@/games/wado-kaichin/tutorial/tutorial";
@@ -46,11 +43,6 @@ import { useWadoKaichinSoundEffects } from "@/games/wado-kaichin/ui/use-wado-kai
 import { WadoKaichinHowToPlayDialog } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog";
 import { TutorialBoard } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/TutorialBoard";
 import { wadoKaichinGameIdentity } from "@/games/wado-kaichin/ui/wado-kaichin-game-identity";
-
-type WadoKaichinTutorialProgress = TutorialProgress<
-  WadoKaichinTutorialRuleId,
-  WadoKaichinTutorialBoardState
->;
 
 const gameProgressByPhase = {
   intro: "playing",
@@ -96,7 +88,8 @@ export function WadoKaichinTutorial({
   /** 示した所のほかを押した回数。印を濃くし直す。 */
   const [recallId, setRecallId] = useState<number | null>(null);
   /** 手を離した後に求めた「ヒント」。違う漢字を入れた後は、外れた所と並べて見せる。 */
-  const [hintState, setHintState] = useState<"asked" | "missed" | null>(null);
+  const [hintState, setHintState] =
+    useState<WadoKaichinTutorialHintState | null>(null);
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   /** 直前に手順の漢字を入れた操作の番号。 */
   const [acknowledgedId, setAcknowledgedId] = useState<number | null>(null);
@@ -213,37 +206,17 @@ export function WadoKaichinTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  function getMessage(): TutorialMessage {
-    const missed =
-      progress.violated && boardState.draft.used && hintState !== "asked";
-    if (hint && !missed) {
-      return hint.message;
-    }
-    const message = getTutorialMessage(tutorial, progress, {
-      entry: finish.entry,
-      violationSettled: true,
-    });
-    if (hint) {
-      return {
-        headline: message.headline,
-        detail: `真ん中には「${hint.reading}」と読む漢字が入ります`,
-      };
-    }
-    return step === null || progress.violated
-      ? message
-      : {
-          headline: message.headline,
-          detail: getWadoKaichinTutorialStepDetail(step, boardState),
-        };
-  }
-
   return (
     <TutorialOverlay
       open={open}
       game={wadoKaichinGameIdentity}
       intro={tutorial.intro}
       recap={wadoKaichinTutorialRecap}
-      message={getMessage()}
+      message={getWadoKaichinTutorialMessage(tutorial, progress, {
+        entry: finish.entry,
+        hint,
+        hintState,
+      })}
       phase={phase}
       progress={
         solved ? 1 : stepIndex / WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT

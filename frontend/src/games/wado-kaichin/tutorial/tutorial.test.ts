@@ -6,16 +6,23 @@ import {
   startTutorial,
 } from "@/games/tutorial";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
-import { createWadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
+import {
+  createWadoKaichinDictionary,
+  type WadoKaichinDictionary,
+} from "@/games/wado-kaichin/puzzle/dictionary";
 import {
   isWadoKaichinSolved,
   listWadoKaichinMatchedPlaces,
 } from "@/games/wado-kaichin/puzzle/rules";
-import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/tutorial/guide-examples";
+import {
+  wadoKaichinGuideDictionary,
+  wadoKaichinGuideExamples,
+} from "@/games/wado-kaichin/tutorial/guide-examples";
 import {
   createWadoKaichinTutorial,
   findWadoKaichinTutorialHint,
   findWadoKaichinTutorialTarget,
+  getWadoKaichinTutorialMessage,
   type WadoKaichinTutorialAction,
 } from "@/games/wado-kaichin/tutorial/tutorial";
 
@@ -249,6 +256,32 @@ describe("createWadoKaichinTutorial", () => {
     expect(detail).not.toContain("並んだ");
   });
 
+  test("本番の一覧の代わりの一覧でも、外れた漢字への一言が同じであること", () => {
+    const describeMissed = (usedDictionary: WadoKaichinDictionary) => {
+      const used = createWadoKaichinTutorial(usedDictionary, {
+        usesRowKeys: false,
+      });
+      return [
+        [placedFirst, "ね", "根"],
+        [placedFirst, "ね", "子"],
+        [placedSecond, "ばん", "板"],
+        [released, "ひ", "火"],
+      ].map(([progress, reading, kanji]) =>
+        getTutorialMessage(
+          used,
+          [write(reading as string), place(kanji as string)].reduce(
+            (current, action) => performTutorialAction(used, current, action),
+            progress as Progress,
+          ),
+          { entry: "home", violationSettled: true },
+        ),
+      );
+    };
+    const guided = describeMissed(wadoKaichinGuideDictionary);
+
+    expect(guided).toEqual(describeMissed(dictionary));
+  });
+
   describe("手を離した後の場合", () => {
     test("どの読みの漢字も入れられ、4つそろわなければ、細いままの矢印を言うこと", () => {
       const missed = perform(released, write("か"), place("火"));
@@ -365,4 +398,51 @@ describe("findWadoKaichinTutorialHint", () => {
       expect(`${message.headline}${message.detail}`).not.toContain("日");
     },
   );
+});
+
+describe("getWadoKaichinTutorialMessage", () => {
+  const missed = perform(released, write("ひ"), place("火"));
+  const findHint = ({ boardState }: Progress) =>
+    findWadoKaichinTutorialHint(boardState, dictionary);
+
+  test.each([
+    ["打ち終える前は、打つ読み", placedFirst, "そのまま「ね」と打ちます"],
+    [
+      "打ち終えた後は、漢字の選び方",
+      perform(placedFirst, write("ね")),
+      "熟語は矢印の向きに読みます\n「本」から始まる熟語ができる漢字を押します",
+    ],
+  ])("手順の読みを%sを言うこと", (_, progress, expected) => {
+    const { detail } = getWadoKaichinTutorialMessage(tutorial, progress, {
+      entry: "home",
+      hint: null,
+      hintState: null,
+    });
+
+    expect(detail).toBe(expected);
+  });
+
+  test("外れた漢字が入っていても、「ヒント」を求めたら、ヒントだけを言うこと", () => {
+    const hint = findHint(missed);
+    const message = getWadoKaichinTutorialMessage(tutorial, missed, {
+      entry: "home",
+      hint,
+      hintState: "asked",
+    });
+
+    expect(message).toEqual(hint.message);
+  });
+
+  test("「ヒント」の後に違う漢字を入れたら、外れた所と、入る漢字の読みを言うこと", () => {
+    const message = getWadoKaichinTutorialMessage(tutorial, missed, {
+      entry: "home",
+      hint: findHint(missed),
+      hintState: "missed",
+    });
+
+    expect(message).toEqual({
+      headline: "「火」では「本」「平」の\n矢印が太くなりません",
+      detail: "真ん中には「ひ」と読む漢字が入ります",
+    });
+  });
 });

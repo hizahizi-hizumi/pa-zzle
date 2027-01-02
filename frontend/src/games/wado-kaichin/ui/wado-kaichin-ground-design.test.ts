@@ -14,6 +14,7 @@ describe("wadoKaichinGroundDesign", () => {
       "var(--play-own-on-selected)",
       "var(--play-selected)",
     ],
+    ["選んでいる行のキーの字", "var(--play-given)", "var(--play-selected)"],
     ["漢字なし", "var(--play-given)", "var(--play-recess)"],
   ])("%sを、載る面の上で読めること", (_, color, face) => {
     const ratio = getContrastRatio(color, face);

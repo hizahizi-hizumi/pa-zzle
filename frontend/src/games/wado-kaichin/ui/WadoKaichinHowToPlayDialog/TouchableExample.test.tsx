@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,10 +10,12 @@ import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
 import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
 import {
+  arrowRuleExample,
   eraseOperationExample,
   missingWordRuleExample,
   okuriganaOperationExample,
   placeOperationExample,
+  scrollOperationExample,
   type WadoKaichinHowToPlayExample,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
 import { TouchableExample } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/TouchableExample";
@@ -50,6 +53,10 @@ function readHintTarget(): string | null {
     .querySelector("[data-how-to-play-press-hint]")
     ?.closest("button");
   return button?.getAttribute("aria-label") ?? button?.textContent ?? null;
+}
+
+function readReading(): string | null {
+  return screen.getByRole("status", { name: "読み" }).textContent;
 }
 
 function readCoin(): string | null {
@@ -111,31 +118,33 @@ describe("TouchableExample", () => {
       expect(verdict).toBe("熟語は無い");
     });
 
-    test("元に戻すと、始めの漢字と手がかりに戻ること", () => {
-      pressKey("生");
-      fireEvent.click(getResetButton());
-      const coin = readCoin();
+    describe("手がかりの漢字を押した後の場合", () => {
+      beforeEach(() => pressKey("生"));
 
-      expect(coin).toContain("真ん中に大");
-      expect(readHintTarget()).toBe("生");
-      expect(getResetButton().disabled).toBe(true);
+      test("元に戻すと、始めの漢字と手がかりに戻ること", () => {
+        fireEvent.click(getResetButton());
+        const coin = readCoin();
+
+        expect(coin).toContain("真ん中に大");
+        expect(readHintTarget()).toBe("生");
+        expect(getResetButton().disabled).toBe(true);
+      });
     });
   });
 
-  test("読みから入れる例で、行・文字・漢字の順に手がかりを移し、本番と同じ音を鳴らすこと", () => {
-    renderExample(placeOperationExample);
-    const pressed = Array.from({ length: 3 }, () => {
-      const name = readHintTarget();
-      pressKey(name ?? "");
-      return name;
-    });
-    const coin = readCoin();
+  test("漢字を入れると、本番と同じ音を鳴らすこと", () => {
+    renderExample(arrowRuleExample);
+    pressKey("名");
+    const sounds = vi
+      .mocked(playSound)
+      .mock.calls.map(([sound]) => readSoundName(sound));
 
-    expect(pressed).toEqual(["な行", "な", "名"]);
-    expect(coin).toContain("熟語は人名、学名、名物");
-    expect(
-      vi.mocked(playSound).mock.calls.map(([sound]) => readSoundName(sound)),
-    ).toEqual(["kanji-settled", "word-made", "word-made", "word-made"]);
+    expect(sounds).toEqual([
+      "kanji-settled",
+      "word-made",
+      "word-made",
+      "word-made",
+    ]);
   });
 
   describe("文字の行だけを選んだ場合", () => {
@@ -144,12 +153,17 @@ describe("TouchableExample", () => {
       pressKey("な行");
     });
 
-    test("元に戻すボタンを押せるようにし、戻すと、始めの行と手がかりに戻すこと", () => {
-      const resettable = !getResetButton().disabled;
+    test("手がかりをその行の文字へ移し、元に戻すボタンを押せるようにすること", () => {
+      const hinted = readHintTarget();
+
+      expect(hinted).toBe("な");
+      expect(getResetButton().disabled).toBe(false);
+    });
+
+    test("元に戻すと、始めの行と手がかりに戻ること", () => {
       fireEvent.click(getResetButton());
       const firstRow = screen.getByRole("button", { name: "あ行" });
 
-      expect(resettable).toBe(true);
       expect(firstRow.getAttribute("aria-pressed")).toBe("true");
       expect(readHintTarget()).toBe("な行");
     });
@@ -165,24 +179,58 @@ describe("TouchableExample", () => {
     expect(reading).toBe("うご漢字なし");
   });
 
-  test("違う文字を打ってから消して始めの形に戻すと、手がかりを出し直し、元に戻すボタンを押せなくすること", () => {
-    renderExample(okuriganaOperationExample);
-    pressKey("あ");
-    const hintAfterOther = readHintTarget();
-    pressKey("消す");
+  describe("手がかりと違う文字を打った場合", () => {
+    beforeEach(() => {
+      renderExample(okuriganaOperationExample);
+      pressKey("あ");
+    });
 
-    expect(hintAfterOther).toBeNull();
-    expect(readHintTarget()).toBe("か行");
-    expect(getResetButton().disabled).toBe(true);
+    test("手がかりを消すこと", () => {
+      const hinted = readHintTarget();
+
+      expect(hinted).toBeNull();
+    });
+
+    test("消して始めの形に戻すと、手がかりを出し直し、元に戻すボタンを押せなくすること", () => {
+      pressKey("消す");
+      const hinted = readHintTarget();
+
+      expect(hinted).toBe("か行");
+      expect(getResetButton().disabled).toBe(true);
+    });
+  });
+
+  describe("本番の一覧を読み込めない場合", () => {
+    beforeEach(() => {
+      vi.spyOn(wadoKaichinDictionaryFile, "isLoaded").mockReturnValue(false);
+      vi.spyOn(wadoKaichinDictionaryFile, "load").mockRejectedValue(
+        new Error("offline"),
+      );
+    });
+    afterEach(() => vi.restoreAllMocks());
+
+    test("手がかりのとおりには触れること", async () => {
+      await act(async () => renderExample(eraseOperationExample));
+      pressKey("消す");
+      const reading = readReading();
+
+      expect(reading).toBe("いぬ");
+    });
+
+    test("手がかりと違う文字は打てないこと", async () => {
+      await act(async () => renderExample(okuriganaOperationExample));
+      pressKey("あ");
+      const reading = readReading();
+
+      expect(reading).toBe("うご漢字なし");
+    });
   });
 
   test("読みだけを見せる例では、硬貨を出さず、漢字を押すと選んだ印だけを付けること", () => {
-    renderExample(okuriganaOperationExample);
-    pressKey("か行");
-    pressKey("く");
-    pressKey("動");
+    renderExample(scrollOperationExample);
+    pressKey("口");
     const coin = screen.queryByRole("img");
-    const kanji = screen.getByRole("button", { name: "動" });
+    const kanji = screen.getByRole("button", { name: "口" });
 
     expect(coin).toBeNull();
     expect(kanji.getAttribute("aria-pressed")).toBe("true");

@@ -6,6 +6,7 @@ import {
   screen,
 } from "@testing-library/react";
 import {
+  completeTutorial,
   finishTutorialIntro,
   performTutorialAction,
   startTutorial,
@@ -57,6 +58,10 @@ function touch(name: string): void {
   fireEvent.pointerDown(screen.getByRole("button", { name }), {
     pointerType: "touch",
   });
+}
+
+function press(name: string | RegExp): void {
+  fireEvent.click(screen.getByRole("button", { name }));
 }
 
 function listMarked(kind: "mark" | "pointer"): (string | null)[] {
@@ -111,19 +116,6 @@ describe("WadoKaichinTutorial", () => {
     );
   });
 
-  test("読みを打ち終えると、打つ案内から、並んだ漢字を押す案内に替わること", () => {
-    renderTutorial(placedFirst);
-    const before = screen.queryByText(/「ね」と打ちます/);
-    touch("な行");
-    touch("ね");
-    const after = screen.queryByText(/「ね」と打ちます/);
-    const choosing = screen.queryByText(/熟語ができる漢字を押します/);
-
-    expect(before).not.toBeNull();
-    expect(after).toBeNull();
-    expect(choosing).not.toBeNull();
-  });
-
   test("漢字を選ばせる手順では、並んだ漢字のどれにも輪郭を付け、指は出さないこと", () => {
     renderTutorial(write(placedFirst, "ね"));
     const marked = listMarked("mark");
@@ -133,21 +125,28 @@ describe("WadoKaichinTutorial", () => {
     expect(pointed).toEqual([]);
   });
 
-  test("手順の漢字を入れると真ん中に合図を重ね、外れた漢字には重ねず、もう一度押すと印を濃くし直すこと", () => {
-    renderTutorial(write(placedFirst, "ね"));
-    const press = (name: string) =>
-      fireEvent.click(screen.getByRole("button", { name }));
+  describe("漢字を選ばせる手順で漢字を押した場合", () => {
     const isAcknowledged = () =>
       document.querySelector('[data-tutorial-cue="acknowledgement"]') !== null;
-    press("根");
-    const afterMissed = isAcknowledged();
-    press("根");
-    const recalled =
-      document.querySelector('[data-tutorial-cue="recall"]') !== null;
-    press("音");
-    const afterCorrect = isAcknowledged();
 
-    expect([afterMissed, recalled, afterCorrect]).toEqual([false, true, true]);
+    test.each([
+      ["手順の漢字には、真ん中に合図を重ねる", "音", true],
+      ["外れた漢字には、合図を重ねない", "根", false],
+    ])("%sこと", (_, kanji, expected) => {
+      renderTutorial(write(placedFirst, "ね"));
+      press(kanji);
+      const acknowledged = isAcknowledged();
+
+      expect(acknowledged).toBe(expected);
+    });
+
+    test("もう入っている外れた漢字には、印を濃くし直すこと", () => {
+      renderTutorial(fill(placedFirst, "ね", "根"));
+      press("根");
+      const recalled = document.querySelector('[data-tutorial-cue="recall"]');
+
+      expect(recalled).not.toBeNull();
+    });
   });
 
   describe("手を離した後の場合", () => {
@@ -161,63 +160,79 @@ describe("WadoKaichinTutorial", () => {
       expect(reading).toBe("い");
     });
 
-    test("「ヒント」を押すと、読みと次に押すキーを示すこと", () => {
-      renderTutorial(released);
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      const message = screen.getByText(/「ひ」と読む漢字が入ります/);
+    describe("「ヒント」を押した場合", () => {
+      function renderHinted(progress: Progress): void {
+        renderTutorial(progress);
+        press("ヒント");
+      }
 
-      expect(message).toBeTruthy();
-      expect(listMarked("pointer")).toEqual(["は行"]);
+      test("読みと次に押すキーを示すこと", () => {
+        renderHinted(released);
+        const message = screen.getByText(/「ひ」と読む漢字が入ります/);
+
+        expect(message).toBeTruthy();
+        expect(listMarked("pointer")).toEqual(["は行"]);
+      });
+
+      test("違う漢字を入れても、入る漢字の読みと、選ぶ漢字の印を残すこと", () => {
+        renderHinted(write(released, "ひ"));
+        press("火");
+        const reading = screen.queryByText(/「ひ」と読む漢字が入ります/);
+        const marks = document.querySelectorAll('[data-tutorial-cue="mark"]');
+
+        expect(reading).not.toBeNull();
+        expect(marks.length).toBeGreaterThan(0);
+      });
     });
 
-    test("「ヒント」の後に違う漢字を入れても、外れた所と入る漢字の読みを言い、次に押す所を示し続けること", () => {
-      renderTutorial(released);
-      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      touch("は行");
-      touch("ひ");
-      fireEvent.click(screen.getByRole("button", { name: "火" }));
-      const missed = screen.getByText(/「火」では「本」「平」の/);
-      const reading = screen.getByText(/「ひ」と読む漢字が入ります/);
-      const cued = document.querySelector('[data-tutorial-cue="mark"]');
-
-      expect(missed).toBeTruthy();
-      expect(reading).toBeTruthy();
-      expect(cued).not.toBeNull();
-    });
-
-    test("答えの漢字を押すと、そろった硬貨を見せてから、プレイを始める操作を出すこと", () => {
+    test("答えの漢字を押すと、そろった硬貨を見せること", () => {
       renderTutorial(write(released, "にち"));
-      fireEvent.click(screen.getByRole("button", { name: "日" }));
-      const coin = screen.getByRole("img", {
+      press("日");
+      const coin = screen.queryByRole("img", {
         name: /熟語は本日、平日、日曜、日付$/,
       });
+
+      expect(coin).not.toBeNull();
+    });
+
+    test("そろった硬貨を見せ終えると、プレイを始める操作を出すこと", () => {
+      renderTutorial(fill(released, "にち", "日"));
       act(() => {
         vi.runOnlyPendingTimers();
       });
-      fireEvent.click(screen.getByRole("button", { name: /を遊ぶ$/ }));
+      const startPlay = screen.queryByRole("button", { name: /を遊ぶ$/ });
 
-      expect(coin).toBeTruthy();
-      expect(onStart).toHaveBeenCalledOnce();
+      expect(startPlay).not.toBeNull();
     });
 
-    test("本番の一覧を読み込めないときは、始めから次に押すキーを示し、ほかの読みを打たせず、外れた漢字には一言を返すこと", async () => {
+    test("プレイを始める操作を押すと、プレイを始めること", () => {
+      renderTutorial(completeTutorial(fill(released, "にち", "日")));
+      press(/を遊ぶ$/);
+
+      expect(onStart).toHaveBeenCalledOnce();
+    });
+  });
+
+  describe("本番の一覧を読み込めない場合", () => {
+    beforeEach(async () => {
       vi.spyOn(wadoKaichinDictionaryFile, "isLoaded").mockReturnValue(false);
       vi.spyOn(wadoKaichinDictionaryFile, "load").mockRejectedValue(
         new Error("offline"),
       );
       await act(async () => renderTutorial(released));
+    });
+
+    test("手を離した後は、「ヒント」を押さなくても、次に押すキーを示すこと", () => {
       const pointed = listMarked("pointer");
+
+      expect(pointed).toEqual(["は行"]);
+    });
+
+    test("示したキーのほかを押しても、読みを変えないこと", () => {
       touch("い");
       const reading = readReading();
 
-      touch("は行");
-      touch("ひ");
-      fireEvent.click(screen.getByRole("button", { name: "火" }));
-      const missed = screen.getByText(/「火」では「本」「平」の/);
-
-      expect(pointed).toEqual(["は行"]);
       expect(reading).toBe("ばん");
-      expect(missed).toBeTruthy();
     });
   });
 });
