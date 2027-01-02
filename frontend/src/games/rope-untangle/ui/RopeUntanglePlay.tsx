@@ -22,6 +22,7 @@ import {
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
 import { RopeUntangleResultScreen } from "@/games/rope-untangle/ui/result/RopeUntangleResultScreen";
 import { ropeUntangleGameIdentity } from "@/games/rope-untangle/ui/rope-untangle-game-identity";
+import { useRopeUntangleSoundEffects } from "@/games/rope-untangle/ui/use-rope-untangle-sound-effects";
 
 type RopeUntanglePlayProps = GamePlayScreenProps<
   RopeUntangleDifficulty,
@@ -70,6 +71,8 @@ export function RopeUntanglePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: RopeUntanglePlayProps) {
+  const { skipClearSound } = useRopeUntangleSoundEffects(notice, progress);
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -113,6 +116,7 @@ export function RopeUntanglePlay({
               clearing={progress === "clearing"}
               onPressHole={onPressHole}
               onDropEnd={onDropEnd}
+              onClearSkip={skipClearSound}
               onClearAnimationComplete={onClearAnimationComplete}
             />
           </div>
