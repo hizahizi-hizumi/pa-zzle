@@ -63,7 +63,7 @@ import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultJobCount = 1;
 const defaultCount = 500;
-/** `--count` を付けないときの、レベルごとの件数。レベル 2 は、似た問題を除くと 500 問は作れない。 */
+/** `--count` を付けないときの、レベルごとの件数。レベル 2 は、似た問題を除くこの選び方では、275 問ほどしか採れない。 */
 const fullLevelCounts = {
   "1": defaultCount,
   "2": 250,
