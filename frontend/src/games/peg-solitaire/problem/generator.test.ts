@@ -1,4 +1,8 @@
-import { listPegSolitaireCandidates } from "@/games/peg-solitaire/problem/generator";
+import { listPegHoles } from "@/games/peg-solitaire/problem/generation/peg-position";
+import {
+  drawPegSolitaireCandidate,
+  listPegSolitaireCandidates,
+} from "@/games/peg-solitaire/problem/generator";
 
 describe("listPegSolitaireCandidates", () => {
   const candidates = listPegSolitaireCandidates(8);
@@ -18,4 +22,23 @@ describe("listPegSolitaireCandidates", () => {
       expect(positions.slice(0, 5)).toEqual(first);
     },
   );
+});
+
+describe("drawPegSolitaireCandidate", () => {
+  test("同じ番号なら、いつも同じ並びを引くこと", () => {
+    const drawn = drawPegSolitaireCandidate(13, 7);
+
+    const drawnAgain = drawPegSolitaireCandidate(13, 7);
+
+    expect(drawnAgain).toBe(drawn);
+    expect(listPegHoles(drawn)).toHaveLength(13);
+  });
+
+  test("番号ごとに違う並びを引くこと", () => {
+    const drawn = Array.from({ length: 50 }, (_, drawIndex) =>
+      drawPegSolitaireCandidate(12, drawIndex),
+    );
+
+    expect(new Set(drawn).size).toBe(50);
+  });
 });

@@ -5,7 +5,7 @@ import {
 } from "@/games/peg-solitaire/difficulty";
 import type { PegSolitaireDifficultyFeatures } from "@/games/peg-solitaire/problem/difficulty-analysis";
 
-/** 代わりに書いた値のほかは、レベル3に当たる特徴。 */
+/** 代わりに書いた値のほかは、レベル2に当たる特徴。 */
 function assess(change: Partial<PegSolitaireDifficultyFeatures>) {
   const readingDepth = change.readingDepth ?? 3;
   return assessPegSolitaireDifficulty({
@@ -15,6 +15,7 @@ function assess(change: Partial<PegSolitaireDifficultyFeatures>) {
       readingDepth,
       gatherReadingDepth: readingDepth,
       shallowestOtherReadingDepth: readingDepth,
+      shallowReaderClearRatio: 1,
       heaviestReadPositionCount: 9,
       trapCount: 1,
       readPositionCount: 9,
@@ -25,6 +26,15 @@ function assess(change: Partial<PegSolitaireDifficultyFeatures>) {
     },
   });
 }
+
+/** レベル5に当たる特徴。 */
+const hardest = {
+  pegCount: 12,
+  readingDepth: 8,
+  heaviestReadPositionCount: 250,
+  trapCount: 3,
+  shallowReaderClearRatio: 0.03,
+} as const;
 
 describe("assessPegSolitaireDifficulty", () => {
   const levels = [
@@ -41,19 +51,20 @@ describe("assessPegSolitaireDifficulty", () => {
     [
       "2手先の並びで間違いに気づく",
       { readingDepth: 2, heaviestReadPositionCount: 3 },
-      "2",
+      "1",
     ],
-    ["3手先まで見比べて気づく", {}, "3"],
+    ["3手先まで見比べて気づく", {}, "2"],
     [
       "4手先まで見比べる所が2回ある",
       { readingDepth: 4, heaviestReadPositionCount: 20, trapCount: 2 },
-      "4",
+      "3",
     ],
     [
       "6手先まで多くの並びを見比べる",
       { readingDepth: 6, heaviestReadPositionCount: 50, trapCount: 2 },
-      "5",
+      "4",
     ],
+    ["8手先まで読み、読みの浅い人はほとんど解けない", hardest, "5"],
   ] as const;
 
   test.each(levels)("%s問題を、そのレベルに分けること", (_, change, level) => {
@@ -71,6 +82,10 @@ describe("assessPegSolitaireDifficulty", () => {
     ["でたらめに跳んでも解けやすい", { randomClearRatio: 0.26 }],
     ["1手目に間違いが無い", { losingOpeningJumpCount: 0 }],
     ["1か所で見比べる並びが多すぎる", { heaviestReadPositionCount: 16 }],
+    [
+      "深く読まなくても、ある見方をすれば解けることの多い",
+      { ...hardest, shallowReaderClearRatio: 0.2 },
+    ],
   ] as const;
 
   test.each(outOfRangeCases)("%s問題を、提供しないこと", (_, change) => {

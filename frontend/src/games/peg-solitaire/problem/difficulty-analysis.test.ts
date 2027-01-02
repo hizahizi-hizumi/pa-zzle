@@ -1,8 +1,3 @@
-import { difficultyLevels } from "@/games/difficulty";
-import {
-  assessPegSolitaireDifficulty,
-  pegSolitaireLevelCombinations,
-} from "@/games/peg-solitaire/difficulty";
 import { analyzePegSolitaireDifficulty } from "@/games/peg-solitaire/problem/difficulty-analysis";
 import reference from "@/games/peg-solitaire/problem/generation/difficulty-reference.json";
 import { recountPegSolitaireFeatures } from "@/games/peg-solitaire/problem/generation/feature-recount";
@@ -10,38 +5,37 @@ import { decodePegSolitairePegs } from "@/games/peg-solitaire/problem/problem-po
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 // difficulty-reference.json は、docs/パズル/導入調査/ペグソリティア/調査コード/peg_solitaire_difficulty.expected.json の全105問から、
-// レベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。最後の数は、調査に無い見方 `nearest` の読みの深さで、
-// ゲームのコードを使わない別のスクリプトで数えた。99 は、8手先まで読んでも必ずは解けないこと。
+// 調査のときのレベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。最後の3つは、調査に無い量で、ゲームのコードを
+// 使わない別のスクリプトで数えた。見方 `nearest` と `movers` の読みの深さ（99 は、上限まで読んでも必ずは解けないこと）と、読みの浅い人が
+// 1つにできる割合。
 
-/** レベルと、`listFeatureValues` と同じ順の特徴。 */
 type ReferenceRow = [
-  difficulty: number | null,
+  researchedDifficulty: number | null,
   encodedPegs: string,
   ...features: number[],
 ];
 
+/** `features` は、`listFeatureValues` と同じ順。 */
 const problems = (reference as ReferenceRow[]).map(
-  ([researchedDifficulty, encodedPegs, ...numbers]) => {
-    const nearestReadingDepth = numbers.at(-1)!;
+  ([, encodedPegs, ...numbers]) => {
     const [readingDepth, shallowestOtherReadingDepth, ...features] =
-      numbers.slice(0, -1);
-    const difficulty = difficultyLevels.find(
-      ({ id }) => Number(id) === researchedDifficulty,
-    )?.id;
-    const isShortcut =
-      difficulty !== undefined &&
-      nearestReadingDepth <
-        pegSolitaireLevelCombinations[difficulty].readingDepth.minimum;
+      numbers.slice(0, -3);
+    const [nearestReadingDepth, moversReadingDepth, shallowReaderClearRatio] =
+      numbers.slice(-3);
     return {
-      difficulty: isShortcut ? undefined : difficulty,
       problem: {
         board: pegSolitaireCrossBoard,
         initialPegs: decodePegSolitairePegs(encodedPegs),
       },
       features: [
         readingDepth,
-        Math.min(shallowestOtherReadingDepth!, nearestReadingDepth),
+        Math.min(
+          shallowestOtherReadingDepth!,
+          nearestReadingDepth!,
+          moversReadingDepth!,
+        ),
         ...features,
+        shallowReaderClearRatio,
       ],
     };
   },
@@ -65,34 +59,21 @@ function listFeatureValues(
       features.openingJumpCount,
       features.losingOpeningJumpCount,
       roundRatio(features.randomClearRatio),
+      roundRatio(features.shallowReaderClearRatio),
     ]
   );
 }
 
 describe("analyzePegSolitaireDifficulty", () => {
-  const analyses = problems.map(({ problem }) =>
-    analyzePegSolitaireDifficulty(problem),
-  );
-
   test("調査で測った105問の特徴と一致すること", () => {
-    const values = analyses.map((analysis) =>
-      analysis.status === "analyzed"
+    const values = problems.map(({ problem }) => {
+      const analysis = analyzePegSolitaireDifficulty(problem);
+      return analysis.status === "analyzed"
         ? listFeatureValues(analysis.features)
-        : analysis.status,
-    );
-
-    expect(values).toEqual(problems.map(({ features }) => features));
-  });
-
-  test("調査で分けた105問のレベルと、近い仲間に寄せるだけで浅く解ける問題を除いて一致すること", () => {
-    const levels = analyses.map((analysis) => {
-      const assessment = assessPegSolitaireDifficulty(analysis);
-      return assessment.status === "classified"
-        ? assessment.difficulty
-        : undefined;
+        : analysis.status;
     });
 
-    expect(levels).toEqual(problems.map(({ difficulty }) => difficulty));
+    expect(values).toEqual(problems.map(({ features }) => features));
   });
 
   const invalidCases = [

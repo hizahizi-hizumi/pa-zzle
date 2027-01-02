@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { createProblemId } from "@pa-zzle/shared/problem-id";
-import { difficultyLevels } from "@/games/difficulty";
+import { difficultyLevels, isInNumericRange } from "@/games/difficulty";
 import {
   assessPegSolitaireDifficulty,
   type PegSolitaireDifficulty,
@@ -35,12 +36,15 @@ import {
   type PositionReader,
 } from "@/games/peg-solitaire/problem/generation/position-reader";
 import type { PegFigure } from "@/games/peg-solitaire/problem/generation/symmetry";
-import { listPegSolitaireCandidates } from "@/games/peg-solitaire/problem/generator";
+import {
+  drawPegSolitaireCandidate,
+  listPegSolitaireCandidates,
+  MAXIMUM_LISTED_PEG_COUNT,
+} from "@/games/peg-solitaire/problem/generator";
 import { PEG_SOLITAIRE_GENERATOR_VERSION } from "@/games/peg-solitaire/problem/problem";
 import {
   decodePegSolitairePegs,
   encodePegSolitairePegs,
-  listPegSolitairePoolEntries,
   type PegSolitaireProblemPool,
   type PegSolitaireProblemPoolEntry,
   toPegSolitairePooledProblem,
@@ -61,39 +65,81 @@ import { defineWorkers, drainQueue, isWorkerProcess } from "../toolkit/workers";
 
 const positionsPerBlock = 1000;
 
-/**
- * ペグの数ごとに、分けて調べる候補の上限。無いものは全部調べる。1,362,899個あるペグ11個は、全部のレベルがそろう所より余分に見た
- * 所で止める。
- */
-const examinedCounts: Readonly<Record<number, number>> = { 11: 227_800 };
+/** 分けて調べる候補の数の上限。全部のレベルがそろえば、そこまで見ずに止める。 */
+const examinedCounts: Readonly<Record<number, number>> = {
+  11: 500_000,
+  12: 3_000_000,
+  13: 2_000_000,
+};
+/** 足りないレベルが出るまでに、ペグの数ごとに始めに分ける塊の数。 */
+const firstBlockCount = 4;
+
+/** 最終レビューに出す、レベルごとの問題の数。 */
+const reviewProblemCount = 10;
 
 const usage = `Usage: bun run --cwd problem-pools generate peg-solitaire [options]
 
-1つにできる並びを、ペグの数ごとに全部並べ、種で決まる順に分けて、レベルごとに採る。ペグの数を順に回り、同じレベルの問題と
-似ているか、同じ山場の問題が多すぎるか、下のレベルの問題と同じ形の候補は除く。
+1つにできる並びを、種で決まる順に分けて、レベルごとに採る。ペグの数を順に回り、同じレベルの問題と似ているか、同じ山場の問題が
+多すぎるか、下のレベルの問題と同じ形の候補は除く。全部のレベルがそろうまで、足りないペグの数の候補だけを分け足す。
 
 Options:
+  --count <n>        1レベルあたりの問題の数 (default: レベルごとに決めた全問の数)
+  --output <path>    書き出し先 (default: 同梱の問題集)
+  --review <path>    候補から作らず、<path> の問題集の各レベルを軽い順に並べて${reviewProblemCount}等分し、それぞれの真ん中の1問を抜き出す
   --jobs <n>         並列ワーカー数 (default: 4)
   --cache-dir <d>    分けた結果を <d> へ書き足し、あれば続きから作る。分け方を変えたら、別の <d> にする
   --deadline <s>     この秒数を過ぎたら新しい候補を分けず、分けた所までを残して終える（終わっていなければ終了コード 3）
-  --verify           生成せず、同梱の問題集の全問を、盤だけから別の手順で数え直してレベルと読む量を確かめ、似た問題・同じ山場・並びを
-                     全部の組から数え直し、分布・素朴な解き方・代表の問題・大きさ・選ぶ時間を出す`;
+  --verify           生成せず、問題集の全問を、盤だけから別の手順で数え直してレベルと読む量を確かめ、似た問題・同じ山場・並びを
+                     全部の組から数え直し、分布・素朴な解き方・代表の問題・大きさ・選ぶ時間を出す
+  --pool <path>      --verify で確かめる問題集 (default: 同梱の問題集)`;
 
 const options = readToolOptions(usage, {
-  values: ["jobs", "cache-dir", "deadline"],
+  values: [
+    "count",
+    "output",
+    "review",
+    "jobs",
+    "cache-dir",
+    "deadline",
+    "pool",
+  ],
   flags: ["verify"],
 });
 
-const outputPath = new URL(
-  "../../frontend/src/games/peg-solitaire/problem/problem-pool.json",
-  import.meta.url,
+const bundledPoolPath = fileURLToPath(
+  new URL(
+    "../../frontend/src/games/peg-solitaire/problem/problem-pool.json",
+    import.meta.url,
+  ),
 );
+
+function readPool(poolPath: string): PegSolitaireProblemPool {
+  return JSON.parse(readFileSync(poolPath, "utf8"));
+}
+
+function writePool(levels: PegSolitaireProblemPool["levels"]): void {
+  writeFileSync(
+    options.read("output") ?? bundledPoolPath,
+    formatPoolJson(
+      { generatorVersion: PEG_SOLITAIRE_GENERATOR_VERSION },
+      levels,
+    ),
+  );
+}
+
+function getProblemCount(difficulty: PegSolitaireDifficulty): number {
+  return options.readPositiveInteger(
+    "count",
+    pegSolitairePoolPlans[difficulty].problemCount,
+  );
+}
 
 /** レベルに当たった候補。 */
 type Match = {
   position: PegPosition;
   difficulty: PegSolitaireDifficulty;
   readingDepth: number;
+  trapCount: number;
   readPositionCount: number;
 };
 
@@ -107,11 +153,17 @@ type ClassifiedBlock = Block & {
 
 const blockReader = createPositionReader();
 
-function classifyBlock({
-  positions,
-  ...block
-}: Block & { positions: readonly PegPosition[] }): ClassifiedBlock {
-  const assessments = positions.map((position) => {
+/** ペグが多い塊は、並びを渡さず、ワーカーが番号から引く。 */
+type BlockJob = Block & { positions: readonly PegPosition[] | null };
+
+function drawBlock({ pegCount, blockIndex }: Block): PegPosition[] {
+  return Array.from({ length: positionsPerBlock }, (_, index) =>
+    drawPegSolitaireCandidate(pegCount, blockIndex * positionsPerBlock + index),
+  );
+}
+
+function classifyBlock({ positions, ...block }: BlockJob): ClassifiedBlock {
+  const assessments = (positions ?? drawBlock(block)).map((position) => {
     const assessment = assessPegSolitaireDifficulty(
       analyzePegPosition(blockReader, position),
     );
@@ -127,6 +179,7 @@ function classifyBlock({
               position,
               difficulty: assessment.difficulty,
               readingDepth: assessment.features.readingDepth,
+              trapCount: assessment.features.trapCount,
               readPositionCount: assessment.features.readPositionCount,
             },
           ]
@@ -149,8 +202,8 @@ type VerifiedProblem = {
   features: PegSolitaireDifficultyFeatures;
   /** 取り消さずに1つにできる割合。`playStyles` の順。 */
   clearRatios: number[];
-  /** 読まずに跳んでは戻す人が取り消す手の数。 */
-  retractionCounts: number[];
+  /** 読んで残った自然な手で跳んでは戻す人が取り消す手の数。`retractionReadingDepths` の順。 */
+  retractionCounts: number[][];
   /** かたまりが届き合わないことに気づかない人の、読みの深さ。 */
   stuckReadingDepth: number | null;
   /** 近い仲間に寄せる人の、読みの深さ。 */
@@ -167,17 +220,24 @@ const playStyles = [
   { label: "自然な手。3手先", styleId: "natural", depth: 3 },
   { label: "自然な手。4手先", styleId: "natural", depth: 4 },
   { label: "自然な手。5手先", styleId: "natural", depth: 5 },
+  { label: "自然な手。6手先", styleId: "natural", depth: 6 },
   { label: "3手先まで読み、残りからでたらめ", styleId: null, depth: 3 },
   { label: "2手先まで読み、囲む四角を狭くする", styleId: "frame", depth: 2 },
   { label: "1手先まで読み、外側のペグから跳ばす", styleId: "outer", depth: 1 },
-  { label: "近い仲間。読まない", styleId: "nearest", depth: 0 },
-  { label: "近い仲間。1手先まで読む", styleId: "nearest", depth: 1 },
-  { label: "近い仲間。2手先", styleId: "nearest", depth: 2 },
-  { label: "近い仲間。3手先", styleId: "nearest", depth: 3 },
-  { label: "近い仲間。4手先", styleId: "nearest", depth: 4 },
+  { label: "近い仲間。3手先まで読む", styleId: "nearest", depth: 3 },
+  { label: "近い仲間。5手先", styleId: "nearest", depth: 5 },
+  { label: "跳べるペグを多く残す。読まない", styleId: "movers", depth: 0 },
+  {
+    label: "跳べるペグを多く残す。3手先まで読む",
+    styleId: "movers",
+    depth: 3,
+  },
+  { label: "跳べるペグを多く残す。5手先", styleId: "movers", depth: 5 },
 ] as const;
 
 const retractionTrialCount = 5;
+/** 跳んでは戻す人が、跳ぶ前に読む手数。 */
+const retractionReadingDepths = [0, 2, 3, 4, 5] as const;
 
 /** 自然な手で進んで出会う、間違いの手の全部。 */
 function listTrapPositions(
@@ -258,15 +318,17 @@ function verifyEntry({
       clearRatios: playStyles.map(({ styleId, depth }) =>
         reader.measureClearRatio(position, styleId, depth),
       ),
-      retractionCounts: Array.from(
-        { length: retractionTrialCount },
-        (_, trial) =>
+      retractionCounts: retractionReadingDepths.map((readingDepth) =>
+        Array.from({ length: retractionTrialCount }, (_, trial) =>
           countNaturalPlayRetractions(
+            reader,
             position,
+            readingDepth,
             createProblemSeededRandom(
               `peg-solitaire-play:${encodedPegs}:${trial}`,
             ),
           ),
+        ),
       ),
       stuckReadingDepth: stuckReader.measureReadingDepth(position, "natural"),
       nearestReadingDepth: reader.measureReadingDepth(position, "nearest"),
@@ -282,74 +344,97 @@ function verifyEntry({
 
 const workers = defineWorkers(import.meta.url, { classifyBlock, verifyEntry });
 
-/** ペグの数ごとに、分けた候補を、見る順に並べる。途中で止めたら null。 */
-async function classifyCandidates(
-  startedAt: number,
-): Promise<ReadonlyMap<number, readonly ClassifiedBlock[]> | null> {
-  const pegCounts = difficultyLevels.flatMap(({ id }) => {
-    const { minimum, maximum } = pegSolitaireLevelCombinations[id].pegCount;
-    return [minimum, maximum];
-  });
-  const [fewest, most] = [Math.min(...pegCounts), Math.max(...pegCounts)];
-  const candidates = listPegSolitaireCandidates(most);
-  const cacheDirectory = options.read("cache-dir");
-  const cachePath =
-    cacheDirectory &&
-    path.join(cacheDirectory, "peg-solitaire-candidates.jsonl");
-  const done = new Map(
-    (cachePath ? resumeJsonLines<ClassifiedBlock>(cachePath) : []).map(
-      (block) => [getBlockKey(block), block],
-    ),
-  );
-  const blocks: (Block & { positions: readonly PegPosition[] })[] = [];
-  for (let pegCount = fewest; pegCount <= most; pegCount += 1) {
-    const examined = candidates
-      .get(pegCount)!
-      .slice(0, examinedCounts[pegCount]);
-    console.log(
-      `ペグ${pegCount}: 1つにできる並び ${candidates.get(pegCount)!.length}、うち ${examined.length} を分ける`,
+/** ペグの数ごとに、候補を見る順に塊へ分け、頼まれた所まで分類して覚えておく。 */
+class CandidateClassifier {
+  readonly #startedAt: number;
+  readonly #listed = listPegSolitaireCandidates(MAXIMUM_LISTED_PEG_COUNT);
+  readonly #cachePath: string | undefined;
+  readonly #done: Map<string, ClassifiedBlock>;
+  /** 採るのに使う塊の数。 */
+  readonly #openBlockCounts = new Map<number, number>();
+
+  constructor(startedAt: number) {
+    this.#startedAt = startedAt;
+    const cacheDirectory = options.read("cache-dir");
+    this.#cachePath =
+      cacheDirectory &&
+      path.join(cacheDirectory, "peg-solitaire-candidates.jsonl");
+    this.#done = new Map(
+      (this.#cachePath
+        ? resumeJsonLines<ClassifiedBlock>(this.#cachePath)
+        : []
+      ).map((block) => [getBlockKey(block), block]),
     );
-    for (let start = 0; start < examined.length; start += positionsPerBlock) {
-      blocks.push({
-        pegCount,
-        blockIndex: start / positionsPerBlock,
-        positions: examined.slice(start, start + positionsPerBlock),
-      });
-    }
   }
 
-  const waiting = blocks.filter((block) => !done.has(getBlockKey(block)));
-  const batchSize = 3;
-  const batches = Array.from(
-    { length: Math.ceil(waiting.length / batchSize) },
-    (_, index) => waiting.slice(index * batchSize, (index + 1) * batchSize),
-  );
-  const deadlineSeconds = options.readPositiveInteger(
-    "deadline",
-    Number.MAX_SAFE_INTEGER,
-  );
-  await drainQueue(
-    batches,
-    options.readPositiveInteger("jobs", 4),
-    async (batch) => {
-      const classified = await workers.runInOneProcess("classifyBlock", batch);
-      if (cachePath) {
-        appendJsonLines(cachePath, classified);
-      }
-      for (const block of classified) {
-        done.set(getBlockKey(block), block);
-      }
-    },
-    startedAt + deadlineSeconds * 1000,
-  );
-  if (blocks.some((block) => !done.has(getBlockKey(block)))) {
-    console.log(`分けた候補の塊: ${done.size} / ${blocks.length}`);
-    return null;
+  #countAllBlocks(pegCount: number): number {
+    const candidateCount = this.#listed.get(pegCount)?.length ?? Infinity;
+    return Math.ceil(
+      Math.min(candidateCount, examinedCounts[pegCount] ?? Infinity) /
+        positionsPerBlock,
+    );
   }
-  return Map.groupBy(
-    blocks.map((block) => done.get(getBlockKey(block))!),
-    ({ pegCount }) => pegCount,
-  );
+
+  hasMore(pegCount: number): boolean {
+    return (
+      (this.#openBlockCounts.get(pegCount) ?? 0) <
+      this.#countAllBlocks(pegCount)
+    );
+  }
+
+  listBlocks(pegCount: number): ClassifiedBlock[] {
+    return Array.from(
+      { length: this.#openBlockCounts.get(pegCount) ?? 0 },
+      (_, blockIndex) => this.#done.get(getBlockKey({ pegCount, blockIndex }))!,
+    );
+  }
+
+  /** 使う塊を、始めの数か、今の1.5倍まで増やす。期限までに分け終わらなければ false。 */
+  async classifyMore(pegCounts: Iterable<number>): Promise<boolean> {
+    const jobs: BlockJob[] = [];
+    for (const pegCount of pegCounts) {
+      const openBlockCount = Math.min(
+        this.#countAllBlocks(pegCount),
+        Math.max(
+          firstBlockCount,
+          Math.ceil((this.#openBlockCounts.get(pegCount) ?? 0) * 1.5),
+        ),
+      );
+      this.#openBlockCounts.set(pegCount, openBlockCount);
+      for (let blockIndex = 0; blockIndex < openBlockCount; blockIndex += 1) {
+        if (!this.#done.has(getBlockKey({ pegCount, blockIndex }))) {
+          const start = blockIndex * positionsPerBlock;
+          jobs.push({
+            pegCount,
+            blockIndex,
+            positions:
+              this.#listed
+                .get(pegCount)
+                ?.slice(start, start + positionsPerBlock) ?? null,
+          });
+        }
+      }
+    }
+    const deadlineSeconds = options.readPositiveInteger(
+      "deadline",
+      Number.MAX_SAFE_INTEGER,
+    );
+    await drainQueue(
+      jobs,
+      options.readPositiveInteger("jobs", 4),
+      async (job) => {
+        const [classified] = await workers.runInOneProcess("classifyBlock", [
+          job,
+        ]);
+        if (this.#cachePath) {
+          appendJsonLines(this.#cachePath, [classified]);
+        }
+        this.#done.set(getBlockKey(job), classified!);
+      },
+      this.#startedAt + deadlineSeconds * 1000,
+    );
+    return jobs.every((job) => this.#done.has(getBlockKey(job)));
+  }
 }
 
 function getBlockKey({ pegCount, blockIndex }: Block): string {
@@ -367,54 +452,73 @@ function addUpOutcomes(blocks: readonly ClassifiedBlock[]): string {
     .join("、");
 }
 
-async function generatePool(): Promise<void> {
-  const startedAt = performance.now();
-  const blocksByPegCount = await classifyCandidates(startedAt);
-  if (blocksByPegCount === null) {
-    process.exitCode = 3;
-    return;
-  }
-  console.log("\n## 分けた結果（A1・E1）");
-  for (const [pegCount, blocks] of blocksByPegCount) {
-    console.log(`- ペグ${pegCount}: ${addUpOutcomes(blocks)}`);
-  }
+/** 分けた候補から、レベルごとに採った問題。`shortPegCounts` は、候補が尽きたペグの数。 */
+type PickedPool = {
+  levels: PegSolitaireProblemPool["levels"];
+  shortPegCounts: ReadonlySet<number>;
+  reports: string[];
+};
 
+function pickPool(
+  blocksByPegCount: ReadonlyMap<number, readonly ClassifiedBlock[]>,
+): PickedPool {
   const reader = createPositionReader();
   const takenFigures = new Set<PegFigure>();
-  console.log("\n## 採った問題（E1・E3）");
+  const shortPegCounts = new Set<number>();
+  const reports: string[] = [];
   function createLevel(
     difficulty: PegSolitaireDifficulty,
   ): PegSolitaireProblemPoolEntry[] {
     const readPositionCounts = new Map<PegPosition, number>();
     const outcomes: string[] = [];
-    const groups = [...blocksByPegCount!].map(([pegCount, blocks]) => ({
-      pegCount,
-      candidates: blocks
-        .values()
-        .flatMap(({ matches }) => matches)
-        .filter((match) => match.difficulty === difficulty)
-        .map((match) => {
-          reader.forgetIfFull();
-          readPositionCounts.set(match.position, match.readPositionCount);
-          return createPegSolitairePoolCandidate(reader, match.position, match);
-        })
-        .filter(({ figure }) => {
-          const isNew = !takenFigures.has(figure);
-          if (!isNew) {
-            outcomes.push(`ペグ${pegCount} same-figure-in-lower-level`);
+    const { pegCount: pegCounts, trapCount: trapCounts } =
+      pegSolitaireLevelCombinations[difficulty];
+    /** 間違いになる所の有無ごとに分けて、どちらの問題も同じだけ採る。 */
+    const trapPresences = [...new Set([trapCounts.minimum > 0, true])];
+
+    function* listGroup(pegCount: number, hasTrap: boolean) {
+      for (const { matches } of blocksByPegCount.get(pegCount)!) {
+        for (const match of matches) {
+          if (
+            match.difficulty !== difficulty ||
+            match.trapCount > 0 !== hasTrap
+          ) {
+            continue;
           }
-          return isNew;
-        }),
-    }));
+          reader.forgetIfFull();
+          const candidate = createPegSolitairePoolCandidate(
+            reader,
+            match.position,
+            match,
+          );
+          if (takenFigures.has(candidate.figure)) {
+            outcomes.push(`ペグ${pegCount} same-figure-in-lower-level`);
+          } else {
+            readPositionCounts.set(match.position, match.readPositionCount);
+            yield candidate;
+          }
+        }
+      }
+      shortPegCounts.add(pegCount);
+    }
+
+    const groups = [...blocksByPegCount.keys()]
+      .filter((pegCount) => isInNumericRange(pegCount, pegCounts))
+      .flatMap((pegCount) =>
+        trapPresences.map((hasTrap) => listGroup(pegCount, hasTrap)),
+      );
     const picked = pickPegSolitairePool(
       groups,
-      pegSolitairePoolPlans[difficulty],
+      {
+        problemCount: getProblemCount(difficulty),
+        sameCruxLimit: pegSolitairePoolPlans[difficulty].sameCruxLimit,
+      },
       ({ pegCount }, outcome) => outcomes.push(`ペグ${pegCount} ${outcome}`),
     );
     for (const { figure } of picked) {
       takenFigures.add(figure);
     }
-    console.log(
+    reports.push(
       `- L${difficulty} ${picked.length}問: ${describeCounts(outcomes)}`,
     );
     return arrangePegSolitairePool(picked).map(({ position }) => [
@@ -424,23 +528,103 @@ async function generatePool(): Promise<void> {
       readPositionCounts.get(position)!,
     ]);
   }
-  const levels: PegSolitaireProblemPool["levels"] = {
-    "1": createLevel("1"),
-    "2": createLevel("2"),
-    "3": createLevel("3"),
-    "4": createLevel("4"),
-    "5": createLevel("5"),
+  return {
+    levels: {
+      "1": createLevel("1"),
+      "2": createLevel("2"),
+      "3": createLevel("3"),
+      "4": createLevel("4"),
+      "5": createLevel("5"),
+    },
+    shortPegCounts,
+    reports,
   };
-  writeFileSync(
-    outputPath,
-    formatPoolJson(
-      { generatorVersion: PEG_SOLITAIRE_GENERATOR_VERSION },
-      levels,
-    ),
+}
+
+async function generatePool(): Promise<void> {
+  const startedAt = performance.now();
+  const ranges = difficultyLevels.map(
+    ({ id }) => pegSolitaireLevelCombinations[id].pegCount,
   );
+  const fewest = Math.min(...ranges.map(({ minimum }) => minimum));
+  const most = Math.max(...ranges.map(({ maximum }) => maximum));
+  const pegCounts = Array.from(
+    { length: most - fewest + 1 },
+    (_, index) => fewest + index,
+  );
+  const classifier = new CandidateClassifier(startedAt);
+  function listBlocksByPegCount() {
+    return new Map(
+      pegCounts.map((pegCount) => [pegCount, classifier.listBlocks(pegCount)]),
+    );
+  }
+  // 候補が尽きた組が無くなるまで分け足すので、途中の分け足し方によらず、全部の候補を分けてから採るのと同じ問題になる。
+  let waiting = pegCounts;
+  let pool: PickedPool;
+  do {
+    if (!(await classifier.classifyMore(waiting))) {
+      console.log("期限までに候補を分け終わらなかった");
+      process.exitCode = 3;
+      return;
+    }
+    pool = pickPool(listBlocksByPegCount());
+    waiting = [...pool.shortPegCounts].filter((pegCount) =>
+      classifier.hasMore(pegCount),
+    );
+  } while (waiting.length > 0);
+  console.log("## 分けた結果（A1・E1）");
+  for (const [pegCount, blocks] of listBlocksByPegCount()) {
+    console.log(
+      `- ペグ${pegCount}: ${blocks.length * positionsPerBlock} 個まで見て、${addUpOutcomes(blocks)}`,
+    );
+  }
+  console.log("\n## 採った問題（E1・E3）");
+  console.log(pool.reports.join("\n"));
+  writePool(pool.levels);
   console.log(
     `\n作った時間 ${((performance.now() - startedAt) / 1000).toFixed(0)}秒`,
   );
+}
+
+/** 読む量の軽い順に並べて等分し、それぞれの真ん中を採る。軽い順のまま書き出す。 */
+function pickReviewPool(pool: PegSolitaireProblemPool): void {
+  const reader = createPositionReader();
+  function pickLevel(
+    difficulty: PegSolitaireDifficulty,
+  ): PegSolitaireProblemPoolEntry[] {
+    const sorted = pool.levels[difficulty]
+      .map((entry) => {
+        const analysis = analyzePegPosition(
+          reader,
+          readPegPosition(decodePegSolitairePegs(entry[0])),
+        );
+        if (analysis.status !== "analyzed") {
+          throw new RangeError(`${entry[0]} cannot be analyzed`);
+        }
+        return { entry, features: analysis.features };
+      })
+      .sort(
+        (left, right) =>
+          left.features.heaviestReadPositionCount -
+            right.features.heaviestReadPositionCount ||
+          left.features.readPositionCount - right.features.readPositionCount ||
+          left.features.readingDepth - right.features.readingDepth ||
+          left.entry[0].localeCompare(right.entry[0], "en"),
+      );
+    return Array.from(
+      { length: reviewProblemCount },
+      (_, part) =>
+        sorted[Math.floor(((part + 0.5) * sorted.length) / reviewProblemCount)]!
+          .entry,
+    );
+  }
+  writePool({
+    "1": pickLevel("1"),
+    "2": pickLevel("2"),
+    "3": pickLevel("3"),
+    "4": pickLevel("4"),
+    "5": pickLevel("5"),
+  });
 }
 
 function describeCounts(values: readonly (string | number)[]): string {
@@ -469,6 +653,7 @@ const featureLabels = {
   readPositionCount: "読む並びの合計",
   pegCount: "ペグ",
   openingJumpCount: "1手目に跳べる手",
+  shallowReaderClearRatio: "3手先まで読む人が解ける割合の最大",
 } as const satisfies Partial<
   Record<keyof PegSolitaireDifficultyFeatures, string>
 >;
@@ -524,7 +709,13 @@ function describeShare(
 
 /** 読みの深さだけで見たレベル。 */
 function getLevelOfDepth(readingDepth: number | null): number {
-  return readingDepth === null ? 5 : Math.min(Math.max(readingDepth, 1), 5);
+  const depth = readingDepth ?? Number.POSITIVE_INFINITY;
+  return Number(
+    difficultyLevels.find(
+      ({ id }) =>
+        depth <= pegSolitaireLevelCombinations[id].readingDepth.maximum,
+    )?.id ?? 5,
+  );
 }
 
 function getLevelShift(
@@ -619,7 +810,10 @@ function listPoolRuleFailures(problems: readonly VerifiedProblem[]): string[] {
   });
   return difficultyLevels.flatMap(({ id }) => {
     const level = candidates.filter(({ difficulty }) => difficulty === id);
-    const { problemCount, sameCruxLimit } = pegSolitairePoolPlans[id];
+    const { sameCruxLimit } = pegSolitairePoolPlans[id];
+    const problemCount = options.has("count")
+      ? getProblemCount(id)
+      : level.length;
     const cruxFigures = new Set(
       level.flatMap((candidate) => [...candidate.cruxFigures]),
     );
@@ -642,14 +836,16 @@ function listPoolRuleFailures(problems: readonly VerifiedProblem[]): string[] {
       ...[...cruxFigures]
         .filter((figure) => countSameCrux(level, figure) > sameCruxLimit)
         .map((figure) => `L${id} 山場 ${figure} の問題が多すぎる`),
-      ...level.flatMap((candidate, index) =>
-        level
-          .slice(Math.max(0, index - PEG_SOLITAIRE_SAME_CRUX_GAP), index)
-          .filter((other) => sharesCrux(candidate, other))
-          .map(
-            () =>
-              `L${id} ${index + 1}番: 直前の${PEG_SOLITAIRE_SAME_CRUX_GAP}問に同じ山場の問題がある`,
-          ),
+      // レビュー用は軽い順に並べるので、番号を離さない。
+      ...(level.length <= reviewProblemCount ? [] : level).flatMap(
+        (candidate, index) =>
+          level
+            .slice(Math.max(0, index - PEG_SOLITAIRE_SAME_CRUX_GAP), index)
+            .filter((other) => sharesCrux(candidate, other))
+            .map(
+              () =>
+                `L${id} ${index + 1}番: 直前の${PEG_SOLITAIRE_SAME_CRUX_GAP}問に同じ山場の問題がある`,
+            ),
       ),
       ...(sameFigureCount > 0
         ? [`L${id} 下のレベルと同じ形の問題が ${sameFigureCount} 問ある`]
@@ -670,8 +866,10 @@ function sharesCrux(
 
 async function verifyPool(): Promise<void> {
   const startedAt = performance.now();
+  const poolPath = options.read("pool") ?? bundledPoolPath;
+  const pool = readPool(poolPath);
   const jobs = difficultyLevels.flatMap(({ id }) =>
-    listPegSolitairePoolEntries(id).map((entry) => ({ difficulty: id, entry })),
+    pool.levels[id].map((entry) => ({ difficulty: id, entry })),
   );
   const results = await workers.runInProcesses(
     "verifyEntry",
@@ -739,17 +937,15 @@ async function verifyPool(): Promise<void> {
         `${(100 * getAverage(group.map(({ clearRatios }) => clearRatios[index]!))).toFixed(0)}%`,
     })),
   );
-  console.log(
-    "\n## 読まずに跳んでは戻す人・届き合わないことに気づかない人（D1・A3）",
-  );
+  console.log("\n## 跳んでは戻す人・届き合わないことに気づかない人（D1・A3）");
   printLevelRows(problems, [
-    {
-      label: "読まずに跳んでは戻す人が、取り消す手の数",
-      describe: (group) =>
+    ...retractionReadingDepths.map((readingDepth, index) => ({
+      label: `${readingDepth}手先まで読んで跳んでは戻す人が、取り消す手の数`,
+      describe: (group: readonly VerifiedProblem[]) =>
         describeDistribution(
-          group.flatMap(({ retractionCounts }) => retractionCounts),
+          group.flatMap(({ retractionCounts }) => retractionCounts[index]!),
         ),
-    },
+    })),
     {
       label: "間違いの手の後、跳べなくなるまでの最も多い手数",
       describe: (group) =>
@@ -793,16 +989,20 @@ async function verifyPool(): Promise<void> {
   printPegPlacement(problems);
   printNotableProblems(problems);
 
-  const json = readFileSync(outputPath);
+  const json = readFileSync(poolPath);
   console.log(
     `\n問題集: ${json.byteLength} バイト、gzip ${gzipSync(json, { level: 9 }).byteLength} バイト（E4）`,
   );
-  const selectionTimes = jobs.map(({ difficulty }, index) => {
-    const selectedAt = performance.now();
-    selectPegSolitaireProblemById(difficulty, problemIds[index]!);
-    return performance.now() - selectedAt;
-  });
-  console.log(`選んで復元する時間: ${describeDistribution(selectionTimes)} ms`);
+  if (poolPath === bundledPoolPath) {
+    const selectionTimes = jobs.map(({ difficulty }, index) => {
+      const selectedAt = performance.now();
+      selectPegSolitaireProblemById(difficulty, problemIds[index]!);
+      return performance.now() - selectedAt;
+    });
+    console.log(
+      `選んで復元する時間: ${describeDistribution(selectionTimes)} ms`,
+    );
+  }
   console.log(
     `確かめた時間: ${((performance.now() - startedAt) / 1000).toFixed(0)}秒`,
   );
@@ -817,6 +1017,8 @@ if (isWorkerProcess()) {
   await workers.serve();
 } else if (options.has("verify")) {
   await verifyPool();
+} else if (options.has("review")) {
+  pickReviewPool(readPool(options.read("review")!));
 } else {
   await generatePool();
 }

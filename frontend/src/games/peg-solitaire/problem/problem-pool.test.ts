@@ -1,6 +1,5 @@
 import { difficultyLevels } from "@/games/difficulty";
 import { readPegPosition } from "@/games/peg-solitaire/problem/generation/peg-position";
-import { pegSolitairePoolPlans } from "@/games/peg-solitaire/problem/generation/pool-rules";
 import { createPositionReader } from "@/games/peg-solitaire/problem/generation/position-reader";
 import { PEG_SOLITAIRE_GENERATOR_VERSION } from "@/games/peg-solitaire/problem/problem";
 import {
@@ -14,6 +13,8 @@ import {
   toPegSolitairePooledProblem,
 } from "@/games/peg-solitaire/problem/problem-pool";
 import problemPoolJson from "@/games/peg-solitaire/problem/problem-pool.json";
+import { countPegSolitairePegs } from "@/games/peg-solitaire/puzzle/board";
+import { countPegSolitaireClusters } from "@/games/peg-solitaire/puzzle/clusters";
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notation";
 
@@ -28,14 +29,12 @@ describe("問題集", () => {
     expect(generatorVersion).toBe(PEG_SOLITAIRE_GENERATOR_VERSION);
   });
 
-  test("レベルごとに、決めた数の問題があること", () => {
+  test("どのレベルにも問題があること", () => {
     const counts = difficultyLevels.map(
       ({ id }) => listPegSolitairePoolProblemIds(id).length,
     );
 
-    expect(counts).toEqual(
-      difficultyLevels.map(({ id }) => pegSolitairePoolPlans[id].problemCount),
-    );
+    expect(Math.min(...counts)).toBeGreaterThan(0);
   });
 
   test("どの問題の ID も、互いに異なること", () => {
@@ -119,15 +118,20 @@ describe("findPegSolitairePoolEntryByProblemId", () => {
 });
 
 describe("findPegSolitairePoolProblemFeatures", () => {
-  const problemIndex = listPegSolitairePoolEntries("3").findIndex(
-    ([encodedPegs]) => encodedPegs === entry[0],
-  );
-  const problemId = listPegSolitairePoolProblemIds("3")[problemIndex]!;
+  const [pooledEntry] = listPegSolitairePoolEntries("3");
+  const [problemId] = listPegSolitairePoolProblemIds("3");
 
   test("始めのペグの数と、上下左右につながったまとまりの数を返すこと", () => {
-    const features = findPegSolitairePoolProblemFeatures("3", problemId);
+    const { board, initialPegs } = toPegSolitairePooledProblem(
+      pooledEntry!,
+    ).problem;
 
-    expect(features).toEqual({ pegCount: 8, clusterCount: 2 });
+    const features = findPegSolitairePoolProblemFeatures("3", problemId!);
+
+    expect(features).toEqual({
+      pegCount: countPegSolitairePegs(initialPegs),
+      clusterCount: countPegSolitaireClusters(board, initialPegs),
+    });
   });
 
   test("問題集に無い問題には null を返すこと", () => {

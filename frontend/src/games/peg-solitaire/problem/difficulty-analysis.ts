@@ -20,6 +20,7 @@ import type { PegSolitaireProblem } from "@/games/peg-solitaire/problem/problem"
  * - `readingDepth`: 自然に見える手を選ぶ人が、何手先まで読めば必ず1つにできるか。
  * - `gatherReadingDepth`: ペグどうしを近づける手だけを選ぶ人の、同じ深さ。
  * - `shallowestOtherReadingDepth`: 自然な手とは別の見方をする人たちの、同じ深さの最小。
+ * - `shallowReaderClearRatio`: 3手先までしか読まない人が、取り消さずに1つにできる割合。手の選び方ごとに測った中の最大。
  * - `randomClearRatio`: 跳べる手から同じ確率で選ぶ人が、取り消さずに1つにできる割合。
  * - `openingJumpCount`: 1手目に跳べる手の数。`losingOpeningJumpCount` は、そのうち1つにできなくなる手の数。
  * どの見方でも `MAXIMUM_READING_DEPTH` まで読んで足りないときは、深さを無限大とする。
@@ -29,6 +30,7 @@ export type PegSolitaireDifficultyFeatures = ReadingBurden & {
   readingDepth: number;
   gatherReadingDepth: number;
   shallowestOtherReadingDepth: number;
+  shallowReaderClearRatio: number;
   randomClearRatio: number;
   openingJumpCount: number;
   losingOpeningJumpCount: number;
@@ -43,9 +45,11 @@ export type PegSolitaireDifficultyAnalysis =
   | { status: "unsupported" }
   | { status: "analyzed"; features: PegSolitaireDifficultyFeatures };
 
-const otherStyleIds = (Object.keys(readingStyles) as ReadingStyleId[]).filter(
-  (styleId) => styleId !== "natural",
-);
+/** 読みの浅い人とみなす、読む手数。 */
+export const SHALLOW_READING_DEPTH = 3;
+
+const styleIds = Object.keys(readingStyles) as ReadingStyleId[];
+const otherStyleIds = styleIds.filter((styleId) => styleId !== "natural");
 
 export function analyzePegPosition(
   reader: PositionReader,
@@ -73,6 +77,11 @@ export function analyzePegPosition(
       gatherReadingDepth: measureOtherDepth("gather"),
       shallowestOtherReadingDepth: Math.min(
         ...otherStyleIds.map(measureOtherDepth),
+      ),
+      shallowReaderClearRatio: Math.max(
+        ...[...styleIds, null].map((styleId) =>
+          reader.measureClearRatio(position, styleId, SHALLOW_READING_DEPTH),
+        ),
       ),
       randomClearRatio: reader.measureClearRatio(position, null, 0),
       openingJumpCount: openings.length,

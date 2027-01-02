@@ -1,8 +1,12 @@
 import {
   listPreviousPositions,
   type PegPosition,
+  toPegPosition,
 } from "@/games/peg-solitaire/problem/generation/peg-position";
-import { listCanonicalPositions } from "@/games/peg-solitaire/problem/generation/symmetry";
+import {
+  listCanonicalPositions,
+  toCanonicalPosition,
+} from "@/games/peg-solitaire/problem/generation/symmetry";
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 
@@ -13,6 +17,9 @@ export const PEG_SOLITAIRE_POOL_SEED = "20270102";
 export function pickPoolOrder(key: string): number {
   return createProblemSeededRandom(`${PEG_SOLITAIRE_POOL_SEED}:${key}`)();
 }
+
+/** 1つにできる並びを全部並べるペグの数の上限。12個からは並びが多すぎるので、`drawPegSolitaireCandidate` で引く。 */
+export const MAXIMUM_LISTED_PEG_COUNT = 11;
 
 /**
  * 1つにできる並びを、ペグの数ごとに全部並べる。1つのペグから逆向きに跳んで出会う並びを数え上げるので、もれは無い。
@@ -47,4 +54,25 @@ function sortByPoolOrder(positions: ReadonlySet<PegPosition>): PegPosition[] {
         left.order - right.order || left.position - right.position,
     )
     .map(({ position }) => position);
+}
+
+/**
+ * ペグを置く穴をでたらめに選んだ、`drawIndex` 番目の並び。回転・裏返しで重なる並びは1つにまとめる。どの並びも同じ確率で引くので、
+ * 1つにできるものだけを残せば、全部並べてでたらめな順に見るのと同じ偏りの無い候補になる。
+ */
+export function drawPegSolitaireCandidate(
+  pegCount: number,
+  drawIndex: number,
+): PegPosition {
+  const random = createProblemSeededRandom(
+    `${PEG_SOLITAIRE_POOL_SEED}:draw:${pegCount}:${drawIndex}`,
+  );
+  const emptyHoles = pegSolitaireCrossBoard.holes.map(
+    (_, holeIndex) => holeIndex,
+  );
+  const pegHoles = Array.from(
+    { length: pegCount },
+    () => emptyHoles.splice(Math.floor(random() * emptyHoles.length), 1)[0]!,
+  );
+  return toCanonicalPosition(toPegPosition(pegHoles));
 }

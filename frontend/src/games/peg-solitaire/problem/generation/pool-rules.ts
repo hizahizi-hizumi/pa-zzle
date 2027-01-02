@@ -21,20 +21,19 @@ export type PegSolitairePoolCandidate = {
   figuresWithoutOnePeg: ReadonlySet<PegFigure>;
   /**
    * 始めの並びと、自然な手で1回跳んだ後の並びの形。間違いになる所がまだ先に残るものだけを入れる。
-   * 間違いになる所の無いレベル1では、全部入れる。
+   * 間違いになる所の無い問題もあるレベル1では、全部入れる。
    */
   openingFigures: ReadonlySet<PegFigure>;
-  /** 山場の形。山場は、間違いになる所のうち、見比べる並びが最も多い所の並びで、同じ数なら全部。レベル1には無い。 */
+  /** 山場の形。山場は、間違いになる所のうち、見比べる並びが最も多い所の並びで、同じ数なら全部。間違いになる所の無い問題では空。 */
   cruxFigures: ReadonlySet<PegFigure>;
 };
 
 /** レベルごとの問題の数と、同じ山場の問題を入れてよい数。 */
 export const pegSolitairePoolPlans = {
-  "1": { problemCount: 200, sameCruxLimit: Number.POSITIVE_INFINITY },
-  // 山場の種類が少なく、どの見方でも浅く解けない問題は、同じ山場を4問まで入れても132問で尽きる。
-  "2": { problemCount: 130, sameCruxLimit: 4 },
+  "1": { problemCount: 300, sameCruxLimit: 2 },
+  "2": { problemCount: 300, sameCruxLimit: 2 },
   "3": { problemCount: 300, sameCruxLimit: 2 },
-  "4": { problemCount: 300, sameCruxLimit: 2 },
+  "4": { problemCount: 500, sameCruxLimit: 1 },
   "5": { problemCount: 500, sameCruxLimit: 1 },
 } as const satisfies Record<
   PegSolitaireDifficulty,
@@ -193,14 +192,11 @@ export function countSameCrux(
 }
 
 /**
- * ペグの数ごとの候補から、採った数が最も少ないペグの数を選んでは、次の候補を1問採る。候補が尽きたペグの数の分は、ほかのペグの数が
- * 埋める。`onOutcome` は、見た候補を採ったか、どの理由で除いたかを知らせる。
+ * 候補の組から、採った数が最も少ない組を選んでは、次の候補を1問採る。候補が尽きた組の分は、ほかの組が埋める。
+ * `onOutcome` は、見た候補を採ったか、どの理由で除いたかを知らせる。
  */
 export function pickPegSolitairePool(
-  groups: readonly {
-    pegCount: number;
-    candidates: Iterable<PegSolitairePoolCandidate>;
-  }[],
+  groups: readonly Iterable<PegSolitairePoolCandidate>[],
   {
     problemCount,
     sameCruxLimit,
@@ -211,15 +207,15 @@ export function pickPegSolitairePool(
   ) => void,
 ): PegSolitairePoolCandidate[] {
   const chosen: PegSolitairePoolCandidate[] = [];
-  const waitingGroups = groups.map(({ pegCount, candidates }) => ({
-    pegCount,
+  const waitingGroups = groups.map((candidates, order) => ({
+    order,
     waiting: Iterator.from(candidates),
     takenCount: 0,
   }));
   while (chosen.length < problemCount && waitingGroups.length > 0) {
     waitingGroups.sort(
       (left, right) =>
-        left.takenCount - right.takenCount || left.pegCount - right.pegCount,
+        left.takenCount - right.takenCount || left.order - right.order,
     );
     const [group] = waitingGroups;
     const next = takeNext(group!.waiting);
@@ -267,7 +263,7 @@ function assignPlaces(
 }
 
 /**
- * 図鑑の番号の順に並べる。ペグの数を問題の数の割合どおりに混ぜ、同じ山場の問題は番号を離す。
+ * 図鑑の番号の順に並べる。ペグの数と、間違いになる所の有無を、問題の数の割合どおりに混ぜ、同じ山場の問題は番号を離す。
  */
 export function arrangePegSolitairePool(
   candidates: readonly PegSolitairePoolCandidate[],
@@ -275,7 +271,8 @@ export function arrangePegSolitairePool(
   const queues = [
     ...Map.groupBy(
       assignPlaces(candidates),
-      ({ candidate }) => candidate.pegCount,
+      ({ candidate: { pegCount, cruxFigures } }) =>
+        pegCount * 2 + Number(cruxFigures.size > 0),
     ),
   ]
     .sort(([left], [right]) => left - right)

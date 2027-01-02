@@ -15,7 +15,11 @@ export type PegSolitaireDifficulty = DifficultyLevel;
 
 /** 各特徴の数え方は `PegSolitaireDifficultyFeatures` を参照。 */
 export type PegSolitaireLevelCombination = Record<
-  "pegCount" | "readingDepth" | "heaviestReadPositionCount" | "trapCount",
+  | "pegCount"
+  | "readingDepth"
+  | "heaviestReadPositionCount"
+  | "trapCount"
+  | "shallowReaderClearRatio",
   NumericRange
 >;
 
@@ -27,42 +31,50 @@ function between(minimum: number, maximum: number): NumericRange {
   return { minimum, maximum };
 }
 
+/** 読みの浅い人が解ける割合を問わない。 */
+const anyClearRatio = between(0, 1);
+
 /**
- * 離れたペグを作らないように跳べば解ける → 目につく手が1回だけ間違いで、2手先で気づく → 3手先まで見比べて気づく →
- * 間違いが2回以上ある → 5、6手先まで読み、見比べる並びも増える、と上のレベルへ読む量を足す。
+ * 離れたペグを作らないように跳ぶか、2手先を見れば解ける → 3手先まで見比べて気づく → 間違いが2回以上ある → 5、6手先まで読み、
+ * 見比べる並びも増える → 7手先より深く読み、読みの浅い人はどんな見方でもほとんど解けない、と上のレベルへ読む量を足す。
  * - ペグの数は許す範囲で、隣のレベルと重ねる。跳ぶ回数を決めるだけで、読む量は増やさない。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
 export const pegSolitaireLevelCombinations = {
   "1": {
-    pegCount: between(6, 8),
-    readingDepth: between(0, 1),
-    heaviestReadPositionCount: exactly(0),
-    trapCount: exactly(0),
+    pegCount: between(6, 9),
+    readingDepth: between(0, 2),
+    heaviestReadPositionCount: between(0, 6),
+    trapCount: between(0, 1),
+    shallowReaderClearRatio: anyClearRatio,
   },
   "2": {
-    pegCount: between(7, 9),
-    readingDepth: exactly(2),
-    heaviestReadPositionCount: between(2, 6),
-    trapCount: exactly(1),
-  },
-  "3": {
     pegCount: between(8, 10),
     readingDepth: exactly(3),
     heaviestReadPositionCount: between(7, 15),
-    trapCount: exactly(1),
+    trapCount: between(1, 2),
+    shallowReaderClearRatio: anyClearRatio,
   },
-  "4": {
+  "3": {
     pegCount: between(9, 11),
     readingDepth: exactly(4),
     heaviestReadPositionCount: between(14, 30),
     trapCount: between(2, 4),
+    shallowReaderClearRatio: anyClearRatio,
   },
-  "5": {
+  "4": {
     pegCount: between(9, 11),
     readingDepth: between(5, 6),
     heaviestReadPositionCount: between(28, 80),
     trapCount: between(2, 4),
+    shallowReaderClearRatio: anyClearRatio,
+  },
+  "5": {
+    pegCount: between(10, 13),
+    readingDepth: between(7, 9),
+    heaviestReadPositionCount: between(90, 500),
+    trapCount: between(3, 6),
+    shallowReaderClearRatio: between(0, 0.1),
   },
 } as const satisfies Record<
   PegSolitaireDifficulty,

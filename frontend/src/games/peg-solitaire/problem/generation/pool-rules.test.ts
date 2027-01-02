@@ -1,9 +1,10 @@
-import { assessPegSolitaireDifficulty } from "@/games/peg-solitaire/difficulty";
-import { analyzePegPosition } from "@/games/peg-solitaire/problem/difficulty-analysis";
+import {
+  analyzePegPosition,
+  type PegSolitaireDifficultyFeatures,
+} from "@/games/peg-solitaire/problem/difficulty-analysis";
 import {
   listPegHoles,
   readPegPosition,
-  toPegSolitairePegs,
 } from "@/games/peg-solitaire/problem/generation/peg-position";
 import {
   arrangePegSolitairePool,
@@ -12,17 +13,12 @@ import {
   orientPegSolitairePoolPosition,
   type PegSolitairePickOutcome,
   type PegSolitairePoolCandidate,
-  pegSolitairePoolPlans,
   pickPegSolitairePool,
 } from "@/games/peg-solitaire/problem/generation/pool-rules";
 import { createPositionReader } from "@/games/peg-solitaire/problem/generation/position-reader";
 import { toCanonicalPosition } from "@/games/peg-solitaire/problem/generation/symmetry";
 import { listPegSolitaireCandidates } from "@/games/peg-solitaire/problem/generator";
-import {
-  decodePegSolitairePegs,
-  encodePegSolitairePegs,
-  listPegSolitairePoolEntries,
-} from "@/games/peg-solitaire/problem/problem-pool";
+import { decodePegSolitairePegs } from "@/games/peg-solitaire/problem/problem-pool";
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 const reader = createPositionReader();
@@ -96,51 +92,49 @@ describe("findPegSolitaireSimilarity", () => {
 });
 
 describe("pickPegSolitairePool", () => {
-  describe("レベル1の候補を、調査で見た所まで見た場合", () => {
-    /** レベル1の200問がそろうまでに、調査で見た候補の数。 */
+  describe("読まずに解ける問題の候補を、調査で見た所まで見た場合", () => {
+    /** 200問がそろうまでに、調査で見た候補の数。 */
     const lookedThrough = [
       [6, 2_368],
       [7, 257],
       [8, 184],
     ] as const;
-    const groups = lookedThrough.map(([pegCount, count]) => ({
-      pegCount,
-      candidates: candidatePositions
+    /** 調査でレベル1とした問題の条件。 */
+    function isSolvedWithoutReading(features: PegSolitaireDifficultyFeatures) {
+      return (
+        features.readingDepth <= 1 &&
+        features.gatherReadingDepth <= 1 &&
+        features.heaviestReadPositionCount === 0 &&
+        features.randomClearRatio <= 0.25 &&
+        features.losingOpeningJumpCount > 0
+      );
+    }
+    const groups = lookedThrough.map(([pegCount, count]) =>
+      candidatePositions
         .get(pegCount)!
         .slice(0, count)
         .flatMap((position) => {
-          const assessment = assessPegSolitaireDifficulty(
-            analyzePegPosition(reader, position),
-          );
-          return assessment.status === "classified" &&
-            assessment.difficulty === "1"
+          const analysis = analyzePegPosition(reader, position);
+          return analysis.status === "analyzed" &&
+            isSolvedWithoutReading(analysis.features)
             ? [
                 createPegSolitairePoolCandidate(reader, position, {
                   difficulty: "1",
-                  readingDepth: assessment.features.readingDepth,
+                  readingDepth: analysis.features.readingDepth,
                 }),
               ]
             : [];
         }),
-    }));
+    );
 
-    test("採った問題と並びが問題集と一致し、除いた数が調査と一致すること", () => {
+    test("採った数と除いた数が、調査と一致すること", () => {
       const outcomes = new Map<PegSolitairePickOutcome, number>();
-      const picked = pickPegSolitairePool(
+      pickPegSolitairePool(
         groups,
-        pegSolitairePoolPlans["1"],
+        { problemCount: 200, sameCruxLimit: 1 },
         (_, outcome) => outcomes.set(outcome, (outcomes.get(outcome) ?? 0) + 1),
       );
 
-      const arranged = arrangePegSolitairePool(picked).map(({ position }) =>
-        encodePegSolitairePegs(
-          toPegSolitairePegs(orientPegSolitairePoolPosition(position)),
-        ),
-      );
-
-      expect(arranged).toEqual(
-        listPegSolitairePoolEntries("1").map(([encodedPegs]) => encodedPegs),
-      );
       expect(Object.fromEntries(outcomes)).toEqual({
         "same-figure": 117,
         "one-peg-moved": 1_306,
@@ -159,7 +153,7 @@ describe("pickPegSolitairePool", () => {
     );
 
     test("同じ山場の問題を、決めた数までしか採らないこと", () => {
-      const picked = pickPegSolitairePool([{ pegCount: 9, candidates }], {
+      const picked = pickPegSolitairePool([candidates], {
         problemCount: 10,
         sameCruxLimit: 2,
       });
@@ -170,16 +164,13 @@ describe("pickPegSolitairePool", () => {
     });
   });
 
-  describe("片方のペグの数の候補が先に尽きる場合", () => {
+  describe("片方の組の候補が先に尽きる場合", () => {
     const groups = [
-      { pegCount: 8, candidates: [createCandidate(1, { pegCount: 8 })] },
-      {
-        pegCount: 9,
-        candidates: [2, 3, 4, 5].map((position) => createCandidate(position)),
-      },
+      [createCandidate(1, { pegCount: 8 })],
+      [2, 3, 4, 5].map((position) => createCandidate(position)),
     ];
 
-    test("足りない分を、ほかのペグの数で埋めること", () => {
+    test("足りない分を、ほかの組で埋めること", () => {
       const picked = pickPegSolitairePool(groups, {
         problemCount: 4,
         sameCruxLimit: 1,

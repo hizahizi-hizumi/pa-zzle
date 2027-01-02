@@ -9,8 +9,8 @@ import {
   readingStyles,
 } from "@/games/peg-solitaire/problem/generation/reading-styles";
 
-/** これより先まで読まないと解けない問題は、読みの深さを評価しない。 */
-export const MAXIMUM_READING_DEPTH = 8;
+/** これより先まで読まないと解けない問題は、読みの深さを評価しない。最も上のレベルの上限より1手先まで見る。 */
+export const MAXIMUM_READING_DEPTH = 10;
 
 const CLEARABLE = -1;
 

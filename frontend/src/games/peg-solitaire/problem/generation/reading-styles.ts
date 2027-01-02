@@ -11,7 +11,7 @@ import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board
 
 const { holes } = pegSolitaireCrossBoard;
 
-/** 2つの量を、前の量を先に比べる1つの数にまとめる。後の量は、11個のペグどうしの距離の和（最大 55 × 12）より大きくならない。 */
+/** 2つの量を、前の量を先に比べる1つの数にまとめる。後の量は、穴どうしの距離が8までなので、13個のペグでも 78 × 8 を超えない。 */
 const SECONDARY_SCALE = 1000;
 
 /** 1つの穴の周り8つの穴。 */
@@ -126,6 +126,20 @@ function countEdgePegs(position: PegPosition): number {
     .length;
 }
 
+/** 跳べる先が1つ以上あるペグの数。 */
+function countMovablePegs(position: PegPosition): number {
+  return new Set(
+    pegLines
+      .filter(
+        ({ from, over, to }) =>
+          hasPeg(position, from) &&
+          hasPeg(position, over) &&
+          !hasPeg(position, to),
+      )
+      .map(({ from }) => from),
+  ).size;
+}
+
 /** 跳んだペグが、跳ぶ前に、ほかのペグから離れていた距離の和。 */
 function sumJumperDistances(before: PegPosition, after: PegPosition): number {
   const { from } = pegLines.find(
@@ -149,6 +163,7 @@ type ReadingStyle = (before: PegPosition, after: PegPosition) => number;
  * - `frame`: ペグを囲む四角を狭くする。
  * - `pairs`: 隣り合う組を多く残す。
  * - `moves`: 跳べる手を多く残す。
+ * - `movers`: 跳べるペグを多く残す。同じならペグどうしを近づける。
  * - `edge`: 端の穴のペグを減らす。
  * - `outer`: ほかのペグから最も離れたペグを跳ばす。
  */
@@ -162,6 +177,8 @@ export const readingStyles = {
   frame: (_, after) => measureFrameArea(after),
   pairs: (_, after) => -countAdjacentPairs(after),
   moves: (_, after) => -listNextPositions(after).length,
+  movers: (_, after) =>
+    sumPegDistances(after) - countMovablePegs(after) * SECONDARY_SCALE,
   edge: (_, after) =>
     countEdgePegs(after) * SECONDARY_SCALE + sumPegDistances(after),
   outer: (before, after) => -sumJumperDistances(before, after),

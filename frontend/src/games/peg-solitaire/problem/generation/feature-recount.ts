@@ -1,4 +1,7 @@
-import type { PegSolitaireDifficultyFeatures } from "@/games/peg-solitaire/problem/difficulty-analysis";
+import {
+  type PegSolitaireDifficultyFeatures,
+  SHALLOW_READING_DEPTH,
+} from "@/games/peg-solitaire/problem/difficulty-analysis";
 import { MAXIMUM_READING_DEPTH } from "@/games/peg-solitaire/problem/generation/position-reader";
 import type { ReadingStyleId } from "@/games/peg-solitaire/problem/generation/reading-styles";
 import type { PegSolitaireProblem } from "@/games/peg-solitaire/problem/problem";
@@ -165,6 +168,10 @@ export function recountPegSolitaireFeatures({
       ];
     },
     moves: (_, { pegs }) => [-listMoves(pegs).length],
+    movers: (_, { pegs }) => [
+      -new Set(listMoves(pegs).map(({ jump }) => jump.from)).size,
+      sumDistances(pegs),
+    ],
     edge: (_, { pegs }) => [
       listPegs(pegs).filter(({ row, column }) =>
         directions.some(
@@ -321,16 +328,32 @@ export function recountPegSolitaireFeatures({
     return null;
   }
 
-  const measureRandomClearRatio = memoize((pegs): number => {
-    const moves = listMoves(pegs);
-    if (isPegSolitaireCleared(pegs)) {
-      return 1;
-    }
-    return moves.length === 0
-      ? 0
-      : sum(moves.map((move) => measureRandomClearRatio(move.pegs))) /
-          moves.length;
-  });
+  /** `depth` 手先まで読み、残った手から選ぶ人が1つにできる割合。見方を渡さなければ、どの手も同じ確率で選ぶ。 */
+  function measureClearRatio(styleId: ReadingStyleId | null, depth: number) {
+    const measure = memoize((pegs): number => {
+      if (isPegSolitaireCleared(pegs)) {
+        return 1;
+      }
+      const ranked = listMoves(pegs)
+        .filter((move) => measureLoss(move.pegs) >= depth)
+        .map((move) => ({
+          pegs: move.pegs,
+          rank: styleId === null ? [] : naturalness[styleId](pegs, move),
+        }))
+        .sort((left, right) => compareInOrder(left.rank, right.rank));
+      const choices = ranked.filter(
+        ({ rank }) => compareInOrder(rank, ranked[0]!.rank) === 0,
+      );
+      return choices.length === 0
+        ? 0
+        : sum(
+            choices.map((choice) =>
+              isLost(choice.pegs) ? 0 : measure(choice.pegs),
+            ),
+          ) / choices.length;
+    });
+    return measure(initialPegs);
+  }
 
   if (isLost(initialPegs)) {
     return null;
@@ -339,8 +362,9 @@ export function recountPegSolitaireFeatures({
   if (natural === null) {
     return null;
   }
+  const styleIds = Object.keys(naturalness) as ReadingStyleId[];
   const otherDepths = new Map(
-    (Object.keys(naturalness) as ReadingStyleId[])
+    styleIds
       .filter((styleId) => styleId !== "natural")
       .map((styleId) => [
         styleId,
@@ -354,7 +378,12 @@ export function recountPegSolitaireFeatures({
     readingDepth: natural.depth,
     gatherReadingDepth: otherDepths.get("gather")!,
     shallowestOtherReadingDepth: Math.min(...otherDepths.values()),
-    randomClearRatio: measureRandomClearRatio(initialPegs),
+    shallowReaderClearRatio: Math.max(
+      ...[...styleIds, null].map((styleId) =>
+        measureClearRatio(styleId, SHALLOW_READING_DEPTH),
+      ),
+    ),
+    randomClearRatio: measureClearRatio(null, 0),
     openingJumpCount: openings.length,
     losingOpeningJumpCount: openings.filter((move) => isLost(move.pegs)).length,
   };
