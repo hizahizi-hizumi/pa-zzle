@@ -63,6 +63,14 @@ import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultJobCount = 1;
 const defaultCount = 500;
+/** `--count` を付けないときの、レベルごとの件数。レベル 2 は、似た問題を除くと 500 問は作れない。 */
+const fullLevelCounts = {
+  "1": defaultCount,
+  "2": 250,
+  "3": defaultCount,
+  "4": defaultCount,
+  "5": defaultCount,
+} as const satisfies Record<NumberPyramidDifficulty, number>;
 const candidatesPerBatch = 64;
 const answersPerBatch = 64;
 const levelIds = difficultyLevels.map(({ id }) => id);
@@ -76,7 +84,8 @@ const usage = `Usage: bun run --cwd problem-pools generate number-pyramid [optio
 
 Options:
   --jobs <n>      候補を作る・問題を確かめる子プロセスの数。結果は数に依らない (default: ${defaultJobCount})
-  --count <n>     レベルごとの件数。減らすと、書き出す答えの数も同じ割合で減らす (default: ${defaultCount})
+  --count <n>     レベルごとの件数。レベル 2 だけは、その ${fullLevelCounts["2"] / defaultCount} 倍にする。減らすと、書き出す答えの数も同じ割合で
+                  減らす (default: ${defaultCount})
   --cache <file>  調べた候補の記録（1候補1行の JSON）。あれば読み、無い候補だけを調べて書き足すので、
                   途中で止めても同じコマンドで続きから作れる。今より緩い分類で書き出した下の段5マスの記録は、
                   分類し直して使う
@@ -89,7 +98,13 @@ const options = readToolOptions(usage, {
   flags: ["verify"],
 });
 
-const levelCount = options.readPositiveInteger("count", defaultCount);
+/** 全件の生成に対する、件数の割合。 */
+const countRatio =
+  options.readPositiveInteger("count", defaultCount) / defaultCount;
+
+function getLevelCount(level: NumberPyramidDifficulty): number {
+  return Math.round(fullLevelCounts[level] * countRatio);
+}
 
 const defaultOutputPath = new URL(
   "../../frontend/src/games/number-pyramid/problem/problem-pool.json",
@@ -123,7 +138,7 @@ const poolSources: readonly PoolSource[] = [
     level: "2",
     baseSize: 5,
     share: 1,
-    positionShare: 0.05,
+    positionShare: 0.1,
     method: "enumerate",
   },
   { level: "1", baseSize: 5, share: 0.5, positionShare: 0.1, method: "search" },
@@ -145,8 +160,8 @@ const poolSources: readonly PoolSource[] = [
   { level: "5", baseSize: 6, share: 1, positionShare: 0.05, method: "search" },
 ];
 
-function getSourceCount({ share }: PoolSource): number {
-  return Math.round(levelCount * share);
+function getSourceCount({ level, share }: PoolSource): number {
+  return Math.round(getLevelCount(level) * share);
 }
 
 function getPositionLimit(source: PoolSource): number {
@@ -367,7 +382,7 @@ async function enumerateProblems({
   );
   const answers = allAnswers.slice(
     0,
-    Math.ceil((allAnswers.length * levelCount) / defaultCount),
+    Math.ceil(allAnswers.length * countRatio),
   );
   const records: EnumerationRecord[] = [];
   for (let first = 0; first < answers.length; first += answersPerBatch) {
@@ -690,7 +705,7 @@ function listCountMismatches(
           ? []
           : [`L${level} 下の段${source.baseSize}: ${count} problems`];
       });
-  return sizes.length === levelCount
+  return sizes.length === getLevelCount(level)
     ? mismatches
     : [...mismatches, `L${level}: ${sizes.length} problems`];
 }
