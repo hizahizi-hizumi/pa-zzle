@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
+  <path d="M-7 -84H7A25 42 0 0 1 7 0H-7Z"/>
+  <ellipse fill="var(--game-spine-face)" cx="-7" cy="-42" rx="29" ry="46"/>
+  <ellipse cx="-7" cy="-42" rx="25" ry="42"/>
+  <rect x="-34" y="0" width="68" height="2"/>
+</svg>
