@@ -320,6 +320,11 @@ describe("undoNumberPyramidSession", () => {
       [2, 1, "erase", "undo", 1, 9, "undo"],
       21,
     ],
+    [
+      "桁の足りない数に戻した後は、次の数字から新しい数を始める",
+      [2, { select: upperLeft }, { select: top }, 1, 9, "undo", 1],
+      1,
+    ],
   ];
 
   test.each(cases)("%sこと", (_, inputs, expected) => {
@@ -360,13 +365,16 @@ describe("undoNumberPyramidSession", () => {
     expect(undoable).toBe(false);
   });
 
-  test("続けて書いたメモの桁も1回で戻すこと", () => {
+  describe("桁のそろったメモを2つ続けて書いた盤面の場合", () => {
     const written = play(started, [{ select: upperLeft }, 1, 2, 1, 4], "memo");
-    const undone = undoNumberPyramidSession(written);
 
-    expect(undone.puzzleState.memos[upperLeft]).toEqual({
-      numbers: [12],
-      draft: null,
+    test("続けて書いたメモの桁も1回で戻すこと", () => {
+      const undone = undoNumberPyramidSession(written);
+
+      expect(undone.puzzleState.memos[upperLeft]).toEqual({
+        numbers: [12],
+        draft: null,
+      });
     });
   });
 });

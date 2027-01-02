@@ -87,6 +87,7 @@ describe("enterNumberPyramidDigit", () => {
 });
 
 describe("writeNumberPyramidMemoDigit", () => {
+  const draftOnly = writeMemo(empty, upperCell, [1]);
   const writtenCases = [
     [
       "下の段には 1〜9 を9個とも書ける",
@@ -127,12 +128,7 @@ describe("writeNumberPyramidMemoDigit", () => {
   );
 
   test("続けて書いていなければ、書きかけを捨てて新しい数を始めること", () => {
-    const next = writeNumberPyramidMemoDigit(
-      writeMemo(empty, upperCell, [1]),
-      upperCell,
-      9,
-      false,
-    );
+    const next = writeNumberPyramidMemoDigit(draftOnly, upperCell, 9, false);
 
     expect(next?.memos[upperCell]).toEqual({ numbers: [9], draft: null });
   });
