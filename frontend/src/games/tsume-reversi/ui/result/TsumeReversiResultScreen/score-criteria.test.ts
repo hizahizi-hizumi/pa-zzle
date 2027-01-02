@@ -20,7 +20,7 @@ describe("getTsumeReversiScoreCriteria", () => {
 
     expect(speed?.description).toContain("基準時間01:27以内で20点");
     expect(speed?.description).toContain(
-      "黒と白が打つ回数と、解き方を決めるまでに頭の中で打ってみる手の多さ",
+      "黒と白が置く回数と、解き方を決めるまでに頭の中で試す手の多さ",
     );
   });
 });

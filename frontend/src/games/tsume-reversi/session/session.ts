@@ -3,11 +3,13 @@ import {
   assertTsumeReversiProblem,
   type TsumeReversiProblem,
 } from "@/games/tsume-reversi/problem/problem";
-import type {
-  TsumeReversiBoard,
-  TsumeReversiSide,
+import {
+  getTsumeReversiOccupiedCells,
+  type TsumeReversiBoard,
+  type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
 import { formatTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
+import { countTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
 import { TsumeReversiClearSearch } from "@/games/tsume-reversi/puzzle/clear-search";
 import {
   applyTsumeReversiMove,
@@ -98,6 +100,22 @@ export function getTsumeReversiPassedSide(
   const phase = getTsumeReversiSessionPhase(session);
   if (session.lastPlacement?.side !== phase) return null;
   return phase === "black" ? "white" : "black";
+}
+
+/** 最後に黒が打ってから休みになった側。黒の休みは、その後に白が続けて打っても残る。 */
+export function findLastPassedTsumeReversiSide(
+  session: TsumeReversiSession,
+): TsumeReversiSide | null {
+  const { puzzleState, history, lastPlacement } = session;
+  const turnStart = history.at(-1);
+  if (turnStart === undefined || lastPlacement?.side === "black") {
+    return getTsumeReversiPassedSide(session);
+  }
+  const placedCount =
+    countTsumeReversiCells(getTsumeReversiOccupiedCells(puzzleState)) -
+    countTsumeReversiCells(getTsumeReversiOccupiedCells(turnStart.board));
+  // 黒の1手の後に白が2手続けて打つのは、間の黒が休みのときだけ。
+  return placedCount > 2 ? "black" : getTsumeReversiPassedSide(session);
 }
 
 export function placeTsumeReversiSessionStone(

@@ -31,14 +31,15 @@ import {
   tsumeReversiArrowKeys,
 } from "@/games/tsume-reversi/ui/board/keyboard-input";
 import {
+  blackPassRuleExample,
   choiceExample,
   completionRuleExample,
   cornerExample,
   flipRuleExample,
-  passRuleExample,
   placementOperationExample,
   replyRuleExample,
   stuckFigureBoard,
+  whitePassRuleExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
 import { GoalPlayback } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/GoalPlayback";
 import { HowToPlayFigure } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/HowToPlayFigure";
@@ -56,11 +57,11 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "最初の盤面に/戻します。/時間は/戻りません。",
+    text: "最初の盤面に/戻します。/時間と/はずれの手の回数は/戻りません。",
   },
   {
     item: playMenuOperationItems.replay,
-    text: "同じ問題を/最初から/やり直します。/時間も/0に/戻ります。",
+    text: "同じ問題を/最初から/やり直します。/時間と/はずれの手の回数も/0に/戻ります。",
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -77,7 +78,7 @@ const arrowKeyLabels = {
 
 // Tab と Enter・Space は、盤面のマスがボタンなのでブラウザが受け、本番の盤面の入力の定義には無い。
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "盤面まで/進みます。" },
+  { keys: ["Tab"], description: "盤面に/移ります。" },
   {
     keys: tsumeReversiArrowKeys.map(({ key }) => arrowKeyLabels[key]),
     description: "マスを/選びます。",
@@ -101,22 +102,22 @@ const scoreRows = {
       <HowToPlayScoreRow
         measure="はずれの手"
         deduction={`1回 −${TSUME_REVERSI_WRONG_MOVE_PENALTY}点`}
-        text="白の打ち返しによっては/全部/黒に/できなくなる/マスに/黒を/置くと/1回です。/完成するまで/知らせません。"
+        text="白に/うまく/置かれると/全部/黒に/できなくなるマスに/黒を/置くと/1回です。/はずれの手だったかは/完成した後に/分かります。"
       />
       <HowToPlayScoreRow
         measure="数えない/はずれの手"
-        text={`白が/打ち返す前に/「${undo}」で/戻せば/数えません。/同じ盤面で/同じマスに/もう一度/置いても/数えません。`}
+        text="白が/置く前に/戻した手と/もう/全部/黒に/できない盤面で/置いた手は/数えません。/同じ盤面で/同じマスに/何度/置いても/1回です。"
       />
       <HowToPlayScoreRow
-        measure={`「${undo}」・/「${restart}」`}
-        text="使っても/点は/下がりません。"
+        measure={`「${undo}」・/「${restart}」・/置けないマスを/押した回数`}
+        text="点には/入りません。"
       />
     </>
   ),
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="黒と白が/打つ回数と/先まで/読む手が/多い問題ほど/長くなります。"
+      text="黒と白が/置く回数が/多い問題ほど/長くなります。/先の手を/たくさん/読む問題も/長くなります。"
     />
   ),
 } as const satisfies Record<
@@ -135,38 +136,45 @@ export function TsumeReversiHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={tsumeReversiGameIdentity}
-      description="黒を/置いて/白を/はさんで/盤面の石を/全部/黒にする/パズルです。"
+      description="黒と黒で/白を/はさんで/盤面の石を/全部/黒に変える/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="縦・横・斜めに/黒と黒で/白を/はさめるマスに/黒を/置けます。/はさんだ白は/全部/黒に/変わります。"
+            text="黒と黒で/白を/縦・横・斜めに/はさめるマスに/黒を/置けます。/はさんだ白は/全部/黒に/変わります。"
             arrangement="stacked"
             examples={<TouchableExample example={flipRuleExample} />}
           />
           <HowToPlayRule
-            text="盤面から/白が/無くなれば/完成です。/空いたマスが/残っていても/完成します。"
+            text="盤面の石が/全部/黒に/なれば/完成です。/空いたマスは/残っていても/かまいません。"
             arrangement="stacked"
             examples={<TouchableExample example={completionRuleExample} />}
           />
           <HowToPlayRule
-            text="黒を/置くと/次は/白が/打ち返します。/白に/はさまれた黒は/白に/変わります。"
-            note="盤面の外に/ある石が/次に/打つ色です。"
+            text="黒を/置くと/次は/白の番です。/白も/黒を/はさんで/白に/変えます。"
+            note="次に/置く色の石が/盤面の外に/出ます。/白が/最後に/置いた石には/黒い点が/付きます。"
             arrangement="stacked"
             examples={<TouchableExample example={replyRuleExample} />}
           />
           <HowToPlayRule
-            text="白の/打てるマスが/無いときは/白が/休みになって/続けて/黒を/置けます。/黒の/打てるマスが/無いときは/白が/続けて/打ちます。"
+            text="白が/どこにも/置けないときは/白は/休みです。/続けて/黒を/置けます。"
+            note="休みになった色の石が/盤面で/揺れます。"
             arrangement="stacked"
-            examples={<TouchableExample example={passRuleExample} />}
+            examples={<TouchableExample example={whitePassRuleExample} />}
+          />
+          <HowToPlayRule
+            text="黒を/どこにも/置けないときは/黒が/休みです。/白が/続けて/置きます。"
+            arrangement="stacked"
+            examples={<TouchableExample example={blackPassRuleExample} />}
           />
           <HowToPlaySection title="解き方のコツ">
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="白が/たくさん/変わるマスが/いいとは/限りません。/白の/打てるマスが/無くなるマスを/探します。"
+                text="黒に/変わる白が/多いマスほど/いいとは/限りません。/黒を/置くと/白が/休みになるマスを/探します。"
+                note="黒を/置いた後の/空いたマスを/1つずつ/見ます。/どこに/白を/置いても/黒を/はさめなければ/白は/休みです。"
                 arrangement="stacked"
                 examples={<TouchableExample example={choiceExample} />}
               />
@@ -174,7 +182,7 @@ export function TsumeReversiHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="角に/置かれた白は/はさめないので/もう/黒に/できません。/白に/角を/取られないマスを/選びます。"
+                text="角の白は/はさめないので/最後まで/白のまま/残ります。/黒を/置いた後に/白に/角を/取られないマスを/選びます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={cornerExample} />}
               />
@@ -188,7 +196,7 @@ export function TsumeReversiHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="置きたいマスを/押すと/黒の石が/置かれます。/白を/はさめないマスを/押しても/石は/残りません。"
+                text="置きたいマスを/押すと/黒を/置けます。/白を/はさめないマスは/押しても/黒を/置けません。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample example={placementOperationExample} />
@@ -203,16 +211,16 @@ export function TsumeReversiHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignorePress} />
                 </span>
               }
-              text={`「${undo}」で/最後に/置いた黒と/その後に/打たれた白を/まとめて/戻します。`}
-              note="時間は/戻りません。"
+              text={`「${undo}」を/押すと/最後に/黒を/置く前の/盤面に/戻ります。/続けて/押すと/さらに/前へ/戻れます。`}
+              note="時間と/はずれの手の回数は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>
-          <HowToPlaySection title="どちらも打てないとき">
+          <HowToPlaySection title="どちらも置けないとき">
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`白が/残ったまま/黒も白も/打てなくなると/残った白が/囲まれます。/「${undo}」で/戻して/別のマスを/選びます。`}
+                text={`白が/残ったまま/黒も白も/置けなくなると/残った白に/印が/付きます。/「${undo}」を/押して/前の盤面に/戻ります。`}
                 arrangement="stacked"
                 resettable={false}
                 examples={

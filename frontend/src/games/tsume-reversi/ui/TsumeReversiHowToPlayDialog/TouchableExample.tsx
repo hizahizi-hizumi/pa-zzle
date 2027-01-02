@@ -11,6 +11,7 @@ import {
   hasTsumeReversiCornerStone,
 } from "@/games/tsume-reversi/puzzle/board";
 import {
+  findLastPassedTsumeReversiSide,
   getTsumeReversiPassedSide,
   getTsumeReversiSessionPhase,
   type TsumeReversiSession,
@@ -24,6 +25,7 @@ import {
 } from "@/games/tsume-reversi/session/untimed-play";
 import {
   canPlaceTsumeReversiExampleStone,
+  keepsTsumeReversiCornersFromWhite,
   makesTsumeReversiWhitePass,
   type TsumeReversiExampleTopic,
   type TsumeReversiHowToPlayExample,
@@ -37,22 +39,49 @@ import {
 } from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
 
 const completionLabels = { allowed: "完成", disallowed: "完成できない" };
-const placeableLabels = { allowed: "置ける", disallowed: "置けない" };
-const whitePassLabels = {
-  allowed: "白は休み",
-  disallowed: "白が打ち返す",
-};
+const passLabels = { white: "白は休み", black: "黒は休み" };
+
+/** ✓ / ✕ を付ける例の、印の答え方と、その言葉。 */
+const markedTopics = {
+  placeable: {
+    labels: { allowed: "置ける", disallowed: "置けない" },
+    judge: canPlaceTsumeReversiExampleStone,
+  },
+  "white-passes": {
+    labels: { allowed: passLabels.white, disallowed: "白が置ける" },
+    judge: makesTsumeReversiWhitePass,
+  },
+  "corner-safe": {
+    labels: { allowed: "角を取られない", disallowed: "角を取られる" },
+    judge: keepsTsumeReversiCornersFromWhite,
+  },
+} as const;
+
+function isMarkedTopic(
+  topic: TsumeReversiExampleTopic,
+): topic is keyof typeof markedTopics {
+  return topic in markedTopics;
+}
 
 /** 指したとおりに置いてきた盤で、次に指すマス。 */
 function findHintCell(
-  { hintCellIndices }: TsumeReversiHowToPlayExample,
-  session: TsumeReversiSession,
+  { hintCellIndices, hintsInAnyOrder = false }: TsumeReversiHowToPlayExample,
+  { session, operation }: TsumeReversiUntimedPlay,
 ): number | null {
-  const followed = session.blackTurns.every(
-    ({ cellIndex }, index) => cellIndex === hintCellIndices[index],
+  if (
+    operation?.type === "rejected" ||
+    getTsumeReversiSessionPhase(session) !== "black"
+  ) {
+    return null;
+  }
+  const placed = session.blackTurns.map(({ cellIndex }) => cellIndex);
+  const followed = placed.every((cellIndex, index) =>
+    hintsInAnyOrder
+      ? hintCellIndices.includes(cellIndex)
+      : cellIndex === hintCellIndices[index],
   );
-  return followed && getTsumeReversiSessionPhase(session) === "black"
-    ? (hintCellIndices[session.blackTurns.length] ?? null)
+  return followed
+    ? (hintCellIndices.find((cellIndex) => !placed.includes(cellIndex)) ?? null)
     : null;
 }
 
@@ -60,22 +89,20 @@ function listCellVerdicts(
   { topic, markedCellIndices = [] }: TsumeReversiHowToPlayExample,
   { puzzleState: board, blackTurns }: TsumeReversiSession,
 ): ReadonlyMap<number, boolean> {
-  if (topic === "white-passes") {
-    // 白が打ち返した後の盤には、2つのマスを比べた答えが当てはまらない。
-    return new Map(
-      (blackTurns.length === 0 ? markedCellIndices : []).map((cellIndex) => [
-        cellIndex,
-        makesTsumeReversiWhitePass(board, cellIndex),
-      ]),
-    );
-  }
+  if (!isMarkedTopic(topic)) return new Map();
+
+  const { judge } = markedTopics[topic];
+  const shownCellIndices =
+    topic === "placeable"
+      ? markedCellIndices.filter(
+          (cellIndex) => getTsumeReversiStone(board, cellIndex) === null,
+        )
+      : // 置いた後の盤には、2つのマスを比べた答えが当てはまらない。
+        blackTurns.length === 0
+        ? markedCellIndices
+        : [];
   return new Map(
-    markedCellIndices
-      .filter((cellIndex) => getTsumeReversiStone(board, cellIndex) === null)
-      .map((cellIndex) => [
-        cellIndex,
-        canPlaceTsumeReversiExampleStone(board, cellIndex),
-      ]),
+    shownCellIndices.map((cellIndex) => [cellIndex, judge(board, cellIndex)]),
   );
 }
 
@@ -85,71 +112,53 @@ type ExampleCaptionProps = {
   cellVerdicts: ReadonlyMap<number, boolean>;
 };
 
+function renderCompletion(verdict: "allowed" | "disallowed" | "incomplete") {
+  return <HowToPlayVerdict verdict={verdict} labels={completionLabels} />;
+}
+
 function renderCaption({ topic, session, cellVerdicts }: ExampleCaptionProps) {
   const verdicts = [...cellVerdicts.values()];
-  const shownMarks = {
-    allowed: verdicts.includes(true),
-    disallowed: verdicts.includes(false),
-  };
-  const whitePassed = getTsumeReversiPassedSide(session) === "white";
-  switch (topic) {
-    case "placeable":
-      return (
-        <HowToPlayMarkLegend labels={placeableLabels} shownMarks={shownMarks} />
-      );
-    case "completion":
-      return (
-        <HowToPlayVerdict
-          verdict={
-            session.status === "cleared"
-              ? "allowed"
-              : hasTsumeReversiCornerStone(session.puzzleState, "white")
-                ? "disallowed"
-                : "incomplete"
-          }
-          labels={completionLabels}
-        />
-      );
-    case "pass":
-      return (
-        <HowToPlayCaptionLayers
-          layers={[
-            {
-              id: "pass",
-              shown: whitePassed,
-              content: whitePassLabels.allowed,
-            },
-          ]}
-        />
-      );
-    case "white-passes":
-      return (
-        <HowToPlayCaptionLayers
-          layers={[
-            {
-              id: "legend",
-              shown: cellVerdicts.size > 0,
-              content: (
-                <HowToPlayMarkLegend
-                  labels={whitePassLabels}
-                  shownMarks={{ allowed: true, disallowed: true }}
-                />
-              ),
-            },
-            {
-              id: "pass",
-              shown: whitePassed,
-              content: whitePassLabels.allowed,
-            },
-            {
-              id: "reply",
-              shown: session.lastPlacement?.side === "white",
-              content: "白が打ち返した",
-            },
-          ]}
-        />
-      );
+  const cleared = session.status === "cleared";
+  if (topic === "completion") {
+    return renderCompletion(cleared ? "allowed" : "incomplete");
   }
+  const marked = isMarkedTopic(topic);
+  const legend = marked && (
+    <HowToPlayMarkLegend
+      labels={markedTopics[topic].labels}
+      shownMarks={{
+        allowed: verdicts.includes(true),
+        disallowed: verdicts.includes(false),
+      }}
+    />
+  );
+  if (topic === "placeable") return legend;
+
+  const lost =
+    hasTsumeReversiCornerStone(session.puzzleState, "white") ||
+    getTsumeReversiSessionPhase(session) === "stuck";
+  const passedSide = findLastPassedTsumeReversiSide(session);
+  return (
+    <HowToPlayCaptionLayers
+      layers={[
+        ...(marked
+          ? [{ id: "legend", shown: verdicts.length > 0, content: legend }]
+          : []),
+        ...(["white", "black"] as const).map((side) => ({
+          id: `${side}-pass`,
+          shown: !cleared && !lost && passedSide === side,
+          content: passLabels[side],
+        })),
+        { id: "cleared", shown: cleared, content: renderCompletion("allowed") },
+        { id: "lost", shown: lost, content: renderCompletion("disallowed") },
+      ]}
+    />
+  );
+}
+
+/** 隠れたタブでは、石を置く音も動きも出さない。 */
+function isShown(element: HTMLElement | null): boolean {
+  return element !== null && getComputedStyle(element).visibility !== "hidden";
 }
 
 type TouchableExampleProps = { example: TsumeReversiHowToPlayExample };
@@ -161,9 +170,12 @@ export function TouchableExample({ example }: TouchableExampleProps) {
   // 前の指を離す前に触れたマスは、前のマスを押す前の描画の関数で知らされるので、描いた盤ではなく最新の盤から進める。
   const latestProgressRef = useRef(progress);
   const reportChange = useReportHowToPlayExampleChange();
+  const figureRef = useRef<HTMLDivElement>(null);
   const { session, operation } = progress;
   const phase = getTsumeReversiSessionPhase(session);
-  const stuckShown = useSettledStuck(phase, operation, playWhitesRemainedSound);
+  const stuckShown = useSettledStuck(phase, operation, () => {
+    if (isShown(figureRef.current)) playWhitesRemainedSound();
+  });
   // 例は解き終える問題ではないので、全部黒になってもクリア音を鳴らさない。
   useTsumeReversiSoundEffects(operation, "playing");
 
@@ -177,7 +189,12 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     if (sessionAwaitingWhite === null) return;
 
     const timer = window.setTimeout(() => {
-      const next = playTsumeReversiUntimedWhiteMove(latestProgressRef.current);
+      const replied = playTsumeReversiUntimedWhiteMove(
+        latestProgressRef.current,
+      );
+      const next = isShown(figureRef.current)
+        ? replied
+        : { ...replied, operation: null };
       latestProgressRef.current = next;
       setProgress(next);
     }, TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
@@ -208,10 +225,11 @@ export function TouchableExample({ example }: TouchableExampleProps) {
     <HowToPlayExample
       figure={
         <HowToPlayFigure
+          ref={figureRef}
           board={session.puzzleState}
           size="example"
           lastPlacedCellIndex={session.lastPlacement?.cellIndex ?? null}
-          hintCellIndex={findHintCell(example, session)}
+          hintCellIndex={findHintCell(example, progress)}
           cellVerdicts={cellVerdicts}
           operation={operation}
           passedSide={getTsumeReversiPassedSide(session)}
@@ -225,11 +243,7 @@ export function TouchableExample({ example }: TouchableExampleProps) {
           onPressCell={handlePressCell}
         />
       }
-      caption={
-        example.topic === undefined
-          ? undefined
-          : renderCaption({ topic: example.topic, session, cellVerdicts })
-      }
+      caption={renderCaption({ topic: example.topic, session, cellVerdicts })}
     />
   );
 }

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, Ref } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
@@ -10,6 +10,7 @@ import {
   type TsumeReversiBoard as TsumeReversiBoardStones,
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
+import { REJECTION_MS } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGroundDesign } from "@/games/tsume-reversi/ui/tsume-reversi-ground-design";
@@ -18,6 +19,7 @@ import { cn } from "@/lib/utils";
 type HowToPlayFigureSize = "example" | "goal";
 
 type HowToPlayFigureProps = {
+  ref?: Ref<HTMLDivElement>;
   board: TsumeReversiBoardStones;
   size: HowToPlayFigureSize;
   lastPlacedCellIndex?: number | null;
@@ -57,6 +59,7 @@ function ignorePress() {}
 function renderOverlay(
   hinted: boolean,
   verdict: boolean | undefined,
+  rejectedOperationId: number | null,
 ): ReactNode {
   return (
     <>
@@ -69,7 +72,20 @@ function renderOverlay(
         />
       )}
       {verdict !== undefined && (
-        <span className="pointer-events-none absolute inset-[30%]">
+        // 置けない石が触れて離れるまでは、同じ所の印を引っ込める。
+        <span
+          key={rejectedOperationId}
+          className={cn(
+            "pointer-events-none absolute inset-[30%]",
+            rejectedOperationId !== null &&
+              "animate-in fade-in-0 fill-mode-backwards duration-(--duration-fast)",
+          )}
+          style={
+            rejectedOperationId === null
+              ? undefined
+              : { animationDelay: `${REJECTION_MS}ms` }
+          }
+        >
           <HowToPlayVerdictMark
             verdict={verdict ? "allowed" : "disallowed"}
             placement="board-tag"
@@ -83,18 +99,26 @@ function renderOverlay(
 function listCellOverlays(
   hintCellIndex: number | null,
   cellVerdicts: ReadonlyMap<number, boolean> | undefined,
+  operation: TsumeReversiOperation | null,
 ): ReadonlyMap<number, ReactNode> {
   const cellIndices = new Set(cellVerdicts?.keys());
   if (hintCellIndex !== null) cellIndices.add(hintCellIndex);
   return new Map(
     Array.from(cellIndices, (cellIndex) => [
       cellIndex,
-      renderOverlay(cellIndex === hintCellIndex, cellVerdicts?.get(cellIndex)),
+      renderOverlay(
+        cellIndex === hintCellIndex,
+        cellVerdicts?.get(cellIndex),
+        operation?.type === "rejected" && operation.cellIndex === cellIndex
+          ? operation.id
+          : null,
+      ),
     ]),
   );
 }
 
 export function HowToPlayFigure({
+  ref,
   board,
   size,
   lastPlacedCellIndex = null,
@@ -110,6 +134,7 @@ export function HowToPlayFigure({
   const scene = getPlaySceneAttributes(tsumeReversiGroundDesign);
   return (
     <div
+      ref={ref}
       {...scene}
       className={cn(
         "flex shrink-0 flex-col items-center gap-play-groups",
@@ -132,7 +157,7 @@ export function HowToPlayFigure({
         remainingWhitesShown={remainingWhitesShown}
         operation={operation}
         passedSide={passedSide}
-        cellOverlays={listCellOverlays(hintCellIndex, cellVerdicts)}
+        cellOverlays={listCellOverlays(hintCellIndex, cellVerdicts, operation)}
         onPressCell={onPressCell ?? ignorePress}
       />
     </div>

@@ -133,7 +133,7 @@ export function TsumeReversiPlay({
       </main>
       <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
         <p role="status" className="sr-only">
-          {stuckShown && "黒も白も打てません"}
+          {stuckShown && "黒も白も置けません"}
           {passedSide !== null && passLabels[passedSide]}
         </p>
         <UndoButton disabled={!canUndo} onUndo={onUndo} />

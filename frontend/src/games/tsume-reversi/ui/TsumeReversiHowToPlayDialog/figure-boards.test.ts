@@ -18,16 +18,19 @@ import {
   startTsumeReversiUntimedPlay,
 } from "@/games/tsume-reversi/session/untimed-play";
 import {
+  blackPassRuleExample,
   canPlaceTsumeReversiExampleStone,
   choiceExample,
   completionRuleExample,
   cornerExample,
   flipRuleExample,
+  keepsTsumeReversiCornersFromWhite,
   makesTsumeReversiWhitePass,
-  passRuleExample,
+  placementOperationExample,
   replyRuleExample,
   stuckFigureBoard,
   type TsumeReversiHowToPlayExample,
+  whitePassRuleExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
 
 /** 指したとおりに置いていった、手ごとの番と休み。 */
@@ -46,6 +49,9 @@ function followHints({
     while (getTsumeReversiSessionPhase(figure.session) === "white") {
       figure = playTsumeReversiUntimedWhiteMove(figure);
       turns.push("白");
+      if (getTsumeReversiPassedSide(figure.session) === "black") {
+        turns.push("黒は休み");
+      }
     }
   }
   return { turns, phase: getTsumeReversiSessionPhase(figure.session) };
@@ -54,10 +60,17 @@ function followHints({
 const followedCases = [
   ["はさみ方", flipRuleExample, ["黒"], "cleared"],
   ["完成", completionRuleExample, ["黒"], "cleared"],
-  ["打ち返し", replyRuleExample, ["黒", "白", "黒"], "cleared"],
-  ["休み", passRuleExample, ["黒", "白は休み", "黒"], "cleared"],
+  ["白の番", replyRuleExample, ["黒", "白", "黒"], "cleared"],
+  ["白の休み", whitePassRuleExample, ["黒", "白は休み", "黒"], "cleared"],
+  [
+    "黒の休み",
+    blackPassRuleExample,
+    ["黒", "白", "黒は休み", "白", "黒", "白は休み", "黒", "白は休み", "黒"],
+    "cleared",
+  ],
   ["マスの選び方", choiceExample, ["黒", "白は休み", "黒"], "cleared"],
-  ["角", cornerExample, ["黒", "白"], "stuck"],
+  ["角", cornerExample, ["黒", "白は休み", "黒"], "cleared"],
+  ["置き方", placementOperationExample, ["黒", "白", "黒"], "cleared"],
 ] as const;
 
 test.each(followedCases)(
@@ -113,6 +126,27 @@ test("マスの選び方の例が、多く変わるマスでは白に角を取�
   expect(outcomes).toEqual([
     { flippedCount: 3, whitePasses: false, cornerTaken: true },
     { flippedCount: 1, whitePasses: true, cornerTaken: false },
+  ]);
+});
+
+test("角の例が、印の1つでは白に角を取られ、もう1つでは取られないこと", () => {
+  const { initialBoard, markedCellIndices } = cornerExample;
+
+  const outcomes = markedCellIndices?.map((cellIndex) => {
+    const placed = placeTsumeReversiUntimedStone(
+      startTsumeReversiUntimedPlay(initialBoard),
+      cellIndex,
+    );
+    const { session } = playTsumeReversiUntimedWhiteMove(placed);
+    return {
+      judged: keepsTsumeReversiCornersFromWhite(initialBoard, cellIndex),
+      cornerTaken: hasTsumeReversiCornerStone(session.puzzleState, "white"),
+    };
+  });
+
+  expect(outcomes).toEqual([
+    { judged: false, cornerTaken: true },
+    { judged: true, cornerTaken: false },
   ]);
 });
 

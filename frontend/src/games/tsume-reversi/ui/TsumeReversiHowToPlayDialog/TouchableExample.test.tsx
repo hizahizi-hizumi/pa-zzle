@@ -9,14 +9,15 @@ import {
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import { TSUME_REVERSI_WHITE_MOVE_DELAY_MS } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import {
+  blackPassRuleExample,
   choiceExample,
   completionRuleExample,
   cornerExample,
   flipRuleExample,
-  passRuleExample,
   placementOperationExample,
   replyRuleExample,
   type TsumeReversiHowToPlayExample,
+  whitePassRuleExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/TouchableExample";
 import { playSound } from "@/lib/audio/sound-effects";
@@ -47,6 +48,9 @@ function listCellsWith(selector: string): (string | undefined)[] {
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
+/** 黒の裏返りの音が鳴り終え、白がまだ置かない間。 */
+const BLACK_FLIPPED_MS = TSUME_REVERSI_WHITE_MOVE_DELAY_MS / 2;
+
 const hintSelector = "[data-how-to-play-press-hint]";
 
 /** 例の下に見えている言葉。 */
@@ -60,6 +64,17 @@ function listShownCaptions(): (string | null)[] {
         layer.querySelector("[data-how-to-play-caption-layer]") === null,
     )
     .map((layer) => layer.textContent);
+}
+
+/** 例の下に見えている ✓ / ✕。 */
+function listShownMarks(): (string | null)[] {
+  return Array.from(
+    document.querySelectorAll(
+      "[data-how-to-play-caption-layer] [data-how-to-play-verdict-mark]",
+    ),
+  )
+    .filter((mark) => mark.closest("[aria-hidden='true'].invisible") === null)
+    .map((mark) => mark.getAttribute("data-how-to-play-verdict-mark"));
 }
 
 function countStones(stone: string): number {
@@ -76,7 +91,9 @@ function waitForReply(): void {
 function listPlayedSounds(): (string | undefined)[] {
   return vi
     .mocked(playSound)
-    .mock.calls.map(([sound]) => sound.url.match(/([a-z-]+)[-\d]*\.flac/)?.[1]);
+    .mock.calls.map(
+      ([sound]) => sound.url.match(/([a-z-]+?)(?:-\d+)?\.flac/)?.[1],
+    );
 }
 
 afterEach(() => {
@@ -143,20 +160,21 @@ describe("TouchableExample", () => {
       });
 
       expect(captions).toEqual([["途中"], ["完成"]]);
+      expect(listShownMarks()).toEqual(["allowed"]);
       expect(listPlayedSounds()).not.toContain("all-black");
     });
   });
 
-  describe("打ち返しの例の場合", () => {
+  describe("白の番の例の場合", () => {
     beforeEach(() => {
       renderExample(replyRuleExample);
     });
 
-    test("白が打ち返すまで次のマスを指さず、その間に押しても黒を置かないこと", () => {
-      fireEvent.click(getCell("6行2列"));
+    test("白が置くまで次のマスを指さず、その間に押しても黒を置かないこと", () => {
+      fireEvent.click(getCell("6行5列"));
       const hintsWhileWaiting = listCellsWith(hintSelector);
       const blacks = countStones("黒");
-      fireEvent.click(getCell("5行1列"));
+      fireEvent.click(getCell("5行2列"));
       const blacksAfterPress = countStones("黒");
       waitForReply();
 
@@ -164,24 +182,85 @@ describe("TouchableExample", () => {
 
       expect(hintsWhileWaiting).toEqual([]);
       expect(blacksAfterPress).toBe(blacks);
-      expect(hints).toEqual(["5行1列"]);
+      expect(hints).toEqual(["5行2列"]);
+    });
+
+    test("黒と白の石を置くたびに、本番と同じ音を鳴らすこと", () => {
+      fireEvent.click(getCell("6行5列"));
+      const soundsOnBlack = listPlayedSounds();
+      waitForReply();
+
+      const sounds = listPlayedSounds();
+
+      expect(soundsOnBlack).toContain("placed");
+      expect(sounds.filter((sound) => sound === "placed")).toHaveLength(2);
+    });
+
+    test("白が置く前に例を元に戻すと、後から白が置かないこと", () => {
+      const initialWhites = countStones("白");
+      fireEvent.click(getCell("6行5列"));
+      fireEvent.click(screen.getByLabelText("例を元に戻す"));
+      waitForReply();
+
+      const whites = countStones("白");
+
+      expect(whites).toBe(initialWhites);
+    });
+
+    test("白が置く前に例が隠れると、盤は進め、音を鳴らさないこと", () => {
+      fireEvent.click(getCell("6行5列"));
+      act(() => {
+        vi.advanceTimersByTime(BLACK_FLIPPED_MS);
+      });
+      vi.mocked(playSound).mockClear();
+      document.body.style.visibility = "hidden";
+      waitForReply();
+      document.body.style.visibility = "";
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual([]);
+      expect(listCellsWith(hintSelector)).toEqual(["5行2列"]);
     });
   });
 
-  describe("休みの例の場合", () => {
+  describe("白の休みの例の場合", () => {
     beforeEach(() => {
-      renderExample(passRuleExample);
+      renderExample(whitePassRuleExample);
     });
 
-    test("白の打てるマスが無くなると、白は休みと添え、続けて黒を置くマスを指すこと", () => {
+    test.each([
+      ["1行4列", "6行4列"],
+      ["6行4列", "1行4列"],
+    ])(
+      "%sに置くと、白は休みと添え、残りのマスを指すこと",
+      (pressed, remaining) => {
+        fireEvent.click(getCell(pressed));
+
+        const captions = listShownCaptions();
+
+        expect(captions).toEqual(["白は休み"]);
+        expect(listCellsWith(hintSelector)).toEqual([remaining]);
+      },
+    );
+  });
+
+  describe("黒の休みの例の場合", () => {
+    beforeEach(() => {
+      renderExample(blackPassRuleExample);
+    });
+
+    test("黒が置けなくなると、黒は休みと添え、白が続けて置いた後も残すこと", () => {
+      fireEvent.click(getCell("6行4列"));
+      waitForReply();
       const captions = [listShownCaptions()];
-      fireEvent.click(getCell("1行4列"));
+      waitForReply();
       captions.push(listShownCaptions());
 
       const hints = listCellsWith(hintSelector);
 
-      expect(captions).toEqual([[], ["白は休み"]]);
-      expect(hints).toEqual(["6行4列"]);
+      expect(captions).toEqual([["黒は休み"], ["黒は休み"]]);
+      expect(hints).toEqual(["6行6列"]);
     });
   });
 
@@ -190,13 +269,24 @@ describe("TouchableExample", () => {
       renderExample(choiceExample);
     });
 
-    test("✕ のマスに置くと、白が打ち返し、印と指すマスを消すこと", () => {
+    test("触る前は、白が休みになるマスに ✓、白が置けるマスに ✕ を付け、✓ のマスを指すこと", () => {
+      const allowed = listCellsWith("[data-how-to-play-verdict-mark=allowed]");
+      const disallowed = listCellsWith(
+        "[data-how-to-play-verdict-mark=disallowed]",
+      );
+
+      expect(allowed).toEqual(["4行1列"]);
+      expect(disallowed).toEqual(["2行6列"]);
+      expect(listCellsWith(hintSelector)).toEqual(["4行1列"]);
+    });
+
+    test("✕ のマスに置くと、白に角を取られて完成できないと示し、印と指すマスを消すこと", () => {
       fireEvent.click(getCell("2行6列"));
       waitForReply();
 
       const captions = listShownCaptions();
 
-      expect(captions).toEqual(["白が打ち返した"]);
+      expect(captions).toEqual(["完成できない"]);
       expect(listCellsWith("[data-how-to-play-verdict-mark]")).toEqual([]);
       expect(listCellsWith(hintSelector)).toEqual([]);
     });
@@ -215,10 +305,32 @@ describe("TouchableExample", () => {
       renderExample(cornerExample);
     });
 
-    test("白に角を取られると、完成できないと示し、残った白を本番と同じに囲むこと", () => {
+    test("触る前は、角を取られないマスに ✓、取られるマスに ✕ を付け、✓ のマスを指すこと", () => {
+      const allowed = listCellsWith("[data-how-to-play-verdict-mark=allowed]");
+      const disallowed = listCellsWith(
+        "[data-how-to-play-verdict-mark=disallowed]",
+      );
+
+      expect(allowed).toEqual(["1行6列"]);
+      expect(disallowed).toEqual(["1行2列"]);
+      expect(listCellsWith(hintSelector)).toEqual(["1行6列"]);
+    });
+
+    test("✓ のマスに置いて進めると、完成と示すこと", () => {
+      fireEvent.click(getCell("1行6列"));
+      fireEvent.click(getCell("1行2列"));
+
+      const captions = listShownCaptions();
+
+      expect(captions).toEqual(["完成"]);
+      expect(listShownMarks()).toEqual(["allowed"]);
+    });
+
+    test("✕ のマスに置くと、完成できないと示し、残った白を本番と同じに囲み、本番と同じ音を鳴らすこと", () => {
       fireEvent.click(getCell("1行2列"));
       waitForReply();
       const captions = listShownCaptions();
+      const marks = listShownMarks();
       act(() => {
         vi.runOnlyPendingTimers();
       });
@@ -226,7 +338,9 @@ describe("TouchableExample", () => {
       const surrounded = listCellsWith("[data-remaining-stone]");
 
       expect(captions).toEqual(["完成できない"]);
+      expect(marks).toEqual(["disallowed"]);
       expect(surrounded).toHaveLength(countStones("白"));
+      expect(listPlayedSounds()).toContain("whites-remained");
     });
   });
 
@@ -235,13 +349,24 @@ describe("TouchableExample", () => {
       renderExample(placementOperationExample);
     });
 
-    test("指したマスに置くと、次に打つ石が白に替わること", () => {
-      const before = document.querySelector("[data-turn-side]");
-      const sides = [before?.getAttribute("data-turn-side")];
-      fireEvent.click(getCell("3行2列"));
-      sides.push(before?.getAttribute("data-turn-side"));
+    test("指したマスに置くと、次に置く石が白に替わり、白が置いた後に黒に戻ること", () => {
+      const turnStone = document.querySelector("[data-turn-side]");
+      const sides = [turnStone?.getAttribute("data-turn-side")];
+      fireEvent.click(getCell("1行2列"));
+      sides.push(turnStone?.getAttribute("data-turn-side"));
+      waitForReply();
+      sides.push(turnStone?.getAttribute("data-turn-side"));
 
-      expect(sides).toEqual(["black", "white"]);
+      expect(sides).toEqual(["black", "white", "black"]);
+    });
+
+    test("はさめないマスを押すと、置けない音を鳴らし、次に置けるまで指すのをやめること", () => {
+      fireEvent.click(getCell("1行1列"));
+
+      const hints = listCellsWith(hintSelector);
+
+      expect(listPlayedSounds()).toEqual(["rejected"]);
+      expect(hints).toEqual([]);
     });
   });
 });

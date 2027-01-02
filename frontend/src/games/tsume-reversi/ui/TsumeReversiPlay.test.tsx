@@ -144,7 +144,7 @@ describe("TsumeReversiPlay", () => {
 
       const surrounded = document.querySelectorAll("[data-remaining-stone]");
 
-      expect(status.textContent).toBe("黒も白も打てません");
+      expect(status.textContent).toBe("黒も白も置けません");
       expect(status.className).toContain("sr-only");
       expect(surrounded).toHaveLength(4);
       expect(undo.disabled).toBe(false);

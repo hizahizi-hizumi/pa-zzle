@@ -11,7 +11,7 @@ export const FLIP_MS = 240;
 
 /** 石が盤に着くまで。 */
 const PLACEMENT_MS = 100;
-const REJECTION_MS = 280;
+export const REJECTION_MS = 280;
 
 export const stoneSelector = "[data-stone]";
 const stoneBackSelector = "[data-stone-back]";

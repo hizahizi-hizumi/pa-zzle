@@ -38,19 +38,20 @@ describe("TsumeReversiHowToPlayDialog", () => {
     render(<TsumeReversiHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、はさみ方・完成・白の打ち返し・休み・コツの順に並べること", () => {
+  test("ルールを、はさみ方・完成・白の番・白の休み・黒の休み・コツの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      expect.stringContaining("白をはさめるマスに黒を置けます。"),
-      expect.stringContaining("白が無くなれば完成です。"),
-      expect.stringContaining("次は白が打ち返します。"),
-      expect.stringContaining("白が休みになって続けて黒を置けます。"),
+      expect.stringContaining("はさめるマスに黒を置けます。"),
+      expect.stringContaining("全部黒になれば完成です。"),
+      expect.stringContaining("次は白の番です。"),
+      expect.stringContaining("白は休みです。"),
+      expect.stringContaining("黒が休みです。"),
       "解き方のコツ",
     ]);
   });
 
-  test("操作のタブに、置き方・やり直し・どちらも打てないときを置き、打てない盤は押せない図にすること", () => {
+  test("操作のタブに、置き方・やり直し・どちらも置けないときを置き、置けない盤は押せない図にすること", () => {
     const panel = openTab("操作");
 
     const headings = listHeadings(panel);
@@ -61,7 +62,7 @@ describe("TsumeReversiHowToPlayDialog", () => {
     expect(headings).toEqual([
       "置き方",
       "やり直し",
-      "どちらも打てないとき",
+      "どちらも置けないとき",
       "キーボード",
     ]);
     expect(stuckBoard).not.toBeNull();
