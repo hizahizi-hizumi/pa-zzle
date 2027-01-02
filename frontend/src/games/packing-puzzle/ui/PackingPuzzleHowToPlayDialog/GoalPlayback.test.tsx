@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react";
 
 import { isPackingPuzzleSolved } from "@/games/packing-puzzle/puzzle/rules";
-import { CLEAR_ANIMATION_MS } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
+import { packingPuzzleClearHold } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { goalFigure } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -107,7 +107,7 @@ describe("GoalPlayback", () => {
     });
 
     test("クリア演出を終えたら、詰め終わった姿と見せ直すボタンを出し、音は鳴らさないこと", () => {
-      advance(CLEAR_ANIMATION_MS);
+      advance(packingPuzzleClearHold.animationMs);
 
       expect(countPiecesInTray()).toBe(0);
       expect(getReplayButton().disabled).toBe(false);
@@ -144,7 +144,7 @@ describe("GoalPlayback", () => {
     });
 
     test("クリア演出を終えたら、詰め終わった姿と見せ直すボタンを出すこと", () => {
-      advance(CLEAR_ANIMATION_MS);
+      advance(packingPuzzleClearHold.animationMs);
 
       expect(getReplayButton().disabled).toBe(false);
     });

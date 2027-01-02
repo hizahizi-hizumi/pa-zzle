@@ -1,13 +1,14 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
 
-import type { BoardArea } from "@/games/tangram/ui/board/board-geometry";
+export type BoardArea = { width: number; height: number };
 
-/** 大きさを測れない環境でも、影と手元を重ねずに置ける広さ。 */
+/** 大きさを測れない環境でも、盤と手元を重ねずに置ける広さ。 */
 export const UNMEASURED_BOARD_AREA = {
   width: 360,
   height: 540,
 } as const satisfies BoardArea;
 
+/** 盤と手元を並べる場所の広さ。場所の大きさが変わるたびに測り直す。 */
 export function useBoardArea(ref: RefObject<HTMLElement | null>): BoardArea {
   const [area, setArea] = useState<BoardArea>(UNMEASURED_BOARD_AREA);
 

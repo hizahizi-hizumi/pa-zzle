@@ -1,3 +1,4 @@
+import type { BoardArea } from "@/components/play-board-area";
 import {
   createInitialTangramState,
   getTangramPieceShape,
@@ -8,7 +9,6 @@ import {
   turnTangramOrientation,
 } from "@/games/tangram/puzzle/pieces";
 import {
-  type BoardArea,
   type BoardLayout,
   type BoardRect,
   createBoardLayout,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-
+import { useClearHold } from "@/components/clear-hold";
 import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
@@ -18,7 +18,7 @@ import {
   tapPackingPuzzlePiece,
 } from "@/games/packing-puzzle/puzzle/transitions";
 import { listTrayOrder } from "@/games/packing-puzzle/ui/board/board-geometry";
-import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
+import { packingPuzzleClearHold } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { goalFigure } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog/figure-boards";
 import {
@@ -139,7 +139,7 @@ export function GoalPlayback() {
   }, [sceneIndex, progress]);
 
   const settle = useCallback(() => setProgress("result"), []);
-  useClearHold(progress === "clearing", settle);
+  useClearHold(progress === "clearing", packingPuzzleClearHold, settle);
 
   function skipToGoal() {
     setSceneIndex(lastSceneIndex);

@@ -1,3 +1,4 @@
+import { useClearHold } from "@/components/clear-hold";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { PackingPuzzleDifficulty } from "@/games/packing-puzzle/difficulty";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
@@ -5,7 +6,7 @@ import type { PackingPuzzleResult } from "@/games/packing-puzzle/play/use-packin
 import type { PackingPuzzleProblem } from "@/games/packing-puzzle/problem/problem";
 import type { PackingPuzzleState } from "@/games/packing-puzzle/puzzle/board";
 import type { PackingPuzzleCell } from "@/games/packing-puzzle/puzzle/shape";
-import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
+import { packingPuzzleClearHold } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { packingPuzzleGameIdentity } from "@/games/packing-puzzle/ui/packing-puzzle-game-identity";
 import { PackingPuzzleResultScreen } from "@/games/packing-puzzle/ui/result/PackingPuzzleResultScreen";
@@ -54,7 +55,11 @@ export function PackingPuzzlePlay({
   renderSettingsDialog,
 }: PackingPuzzlePlayProps) {
   usePackingPuzzleSoundEffects(operation, progress);
-  useClearHold(progress === "clearing", onClearAnimationComplete);
+  useClearHold(
+    progress === "clearing",
+    packingPuzzleClearHold,
+    onClearAnimationComplete,
+  );
 
   return (
     <GamePlayFrame

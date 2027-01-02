@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-
+import { useClearHold } from "@/components/clear-hold";
 import {
   HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX,
   HowToPlayGoalFrame,
@@ -13,7 +13,7 @@ import {
   tangramPieces,
 } from "@/games/tangram/puzzle/pieces";
 import type { TangramAction } from "@/games/tangram/puzzle/transitions";
-import { useClearHold } from "@/games/tangram/ui/board/clear/use-clear-hold";
+import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import {
   actOnTangramExample,
@@ -116,7 +116,7 @@ export function GoalPlayback() {
   }, [sceneIndex, progress]);
 
   const settle = useCallback(() => setProgress("result"), []);
-  useClearHold(progress === "clearing", settle);
+  useClearHold(progress === "clearing", tangramClearHold, settle);
 
   function skipToGoal() {
     setSceneIndex(lastSceneIndex);

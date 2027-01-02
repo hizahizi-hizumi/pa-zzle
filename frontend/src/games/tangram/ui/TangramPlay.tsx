@@ -1,3 +1,4 @@
+import { useClearHold } from "@/components/clear-hold";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type {
   GamePlayScreenProps,
@@ -9,7 +10,7 @@ import type { TangramResult } from "@/games/tangram/play/use-tangram-play";
 import type { TangramProblem } from "@/games/tangram/problem/problem";
 import type { TangramState } from "@/games/tangram/puzzle/board";
 import type { DecimalPoint } from "@/games/tangram/puzzle/geometry";
-import { useClearHold } from "@/games/tangram/ui/board/clear/use-clear-hold";
+import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramResultScreen } from "@/games/tangram/ui/result/TangramResultScreen";
 import { tangramGameIdentity } from "@/games/tangram/ui/tangram-game-identity";
@@ -50,7 +51,11 @@ export function TangramPlay({
   renderSettingsDialog,
 }: TangramPlayProps) {
   useTangramSoundEffects(operation, progress);
-  useClearHold(progress === "clearing", onClearAnimationComplete);
+  useClearHold(
+    progress === "clearing",
+    tangramClearHold,
+    onClearAnimationComplete,
+  );
 
   return (
     <GamePlayFrame

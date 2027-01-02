@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useClearHold } from "@/components/clear-hold";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -30,7 +31,7 @@ import {
   packingPuzzleTutorial,
   packingPuzzleTutorialBoard,
 } from "@/games/packing-puzzle/tutorial/tutorial";
-import { useClearHold } from "@/games/packing-puzzle/ui/board/clear/use-clear-hold";
+import { packingPuzzleClearHold } from "@/games/packing-puzzle/ui/board/clear/clear-timing";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
 import { PackingPuzzleHowToPlayDialog } from "@/games/packing-puzzle/ui/PackingPuzzleHowToPlayDialog";
 import { CellSpotlight } from "@/games/packing-puzzle/ui/PackingPuzzleTutorial/CellSpotlight";
@@ -132,7 +133,11 @@ export function PackingPuzzleTutorial({
     (cancelHolding: (() => void) | null) => setHolding(cancelHolding !== null),
     [],
   );
-  useClearHold(progress.phase === "solved", handleClearAnimationComplete);
+  useClearHold(
+    progress.phase === "solved",
+    packingPuzzleClearHold,
+    handleClearAnimationComplete,
+  );
 
   useEffect(() => {
     if (!open || !lingering) {

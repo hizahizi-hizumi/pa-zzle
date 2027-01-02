@@ -1,3 +1,4 @@
+import type { ClearHoldDurations } from "@/components/clear-hold";
 import { tangramPieces } from "@/games/tangram/puzzle/pieces";
 
 /** 最後のピースが収まるのを待ってから、最初の1枚が光り始めるまで。 */
@@ -17,7 +18,7 @@ export function getClearLightPeakMs(order: number): number {
 
 /** 最後の1枚がいちばん明るくなった、次の拍。 */
 export const CLEAR_CHORD_OFFSET_MS = getClearLightPeakMs(tangramPieces.length);
-/** クリアしてから、埋まった影を見せて結果へ進むまで。 */
-export const CLEAR_ANIMATION_MS = 1_900;
-/** 動きを減らす設定で、埋まった影を見せて結果へ進むまで。光を待つ時間を除く。 */
-export const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
+export const tangramClearHold = {
+  animationMs: 1_900,
+  reducedMotionMs: 900,
+} as const satisfies ClearHoldDurations;

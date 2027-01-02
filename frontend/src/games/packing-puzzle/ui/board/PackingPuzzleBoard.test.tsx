@@ -5,7 +5,7 @@ import {
   render,
   screen,
 } from "@testing-library/react";
-
+import { UNMEASURED_BOARD_AREA } from "@/components/play-board-area";
 import {
   createPackingPuzzleProblem,
   createPackingPuzzleSolution,
@@ -22,7 +22,6 @@ import {
   listTrayOrder,
 } from "@/games/packing-puzzle/ui/board/board-geometry";
 import { PackingPuzzleBoard } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard";
-import { UNMEASURED_BOARD_AREA } from "@/games/packing-puzzle/ui/board/use-board-area";
 
 const identity: PackingPuzzleProblemIdentity = {
   generatorVersion: PACKING_PUZZLE_GENERATOR_VERSION,

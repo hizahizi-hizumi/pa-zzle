@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-
+import { useClearHold } from "@/components/clear-hold";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   type TutorialFinish,
@@ -31,7 +31,7 @@ import {
   tangramTutorial,
   tangramTutorialBoard,
 } from "@/games/tangram/tutorial/tutorial";
-import { useClearHold } from "@/games/tangram/ui/board/clear/use-clear-hold";
+import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramHowToPlayDialog } from "@/games/tangram/ui/TangramHowToPlayDialog";
 import { OperationCue } from "@/games/tangram/ui/TangramTutorial/OperationCue";
@@ -121,7 +121,11 @@ export function TangramTutorial({
     [],
   );
   useTangramSoundEffects(operation, soundProgressByPhase[progress.phase]);
-  useClearHold(progress.phase === "solved", handleClearAnimationComplete);
+  useClearHold(
+    progress.phase === "solved",
+    tangramClearHold,
+    handleClearAnimationComplete,
+  );
   const handleHoldingChange = useCallback(
     (cancelHolding: (() => void) | null) => setHolding(cancelHolding !== null),
     [],

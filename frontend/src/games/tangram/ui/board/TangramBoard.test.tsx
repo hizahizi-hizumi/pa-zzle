@@ -5,7 +5,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
+import { UNMEASURED_BOARD_AREA } from "@/components/play-board-area";
 import {
   createInitialTangramState,
   type TangramState,
@@ -18,7 +18,6 @@ import {
   toBoardPoint,
 } from "@/games/tangram/ui/board/board-geometry";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
-import { UNMEASURED_BOARD_AREA } from "@/games/tangram/ui/board/use-board-area";
 
 const { board, solution } = solvedBoards.square;
 const initial = createInitialTangramState(board);

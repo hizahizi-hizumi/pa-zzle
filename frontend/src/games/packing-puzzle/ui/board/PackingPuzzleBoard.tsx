@@ -1,5 +1,5 @@
 import { type ReactNode, useMemo, useRef, useState } from "react";
-
+import { useBoardArea } from "@/components/play-board-area";
 import { PACKING_PUZZLE_DISPLAY_NAME } from "@/games/packing-puzzle/display-name";
 import type { PackingPuzzleOperation } from "@/games/packing-puzzle/play/operation";
 import type {
@@ -33,7 +33,6 @@ import {
   PRESS_IN_MS,
 } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/place-timing";
 import { useTurnHint } from "@/games/packing-puzzle/ui/board/PackingPuzzleBoard/use-turn-hint";
-import { useBoardArea } from "@/games/packing-puzzle/ui/board/use-board-area";
 import { usePackingPuzzleInput } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-input";
 import { usePackingPuzzleKeyboard } from "@/games/packing-puzzle/ui/board/use-packing-puzzle-keyboard";
 import { cn } from "@/lib/utils";

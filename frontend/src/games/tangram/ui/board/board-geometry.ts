@@ -1,3 +1,4 @@
+import type { BoardArea } from "@/components/play-board-area";
 import {
   getTangramPieceShape,
   type TangramState,
@@ -20,7 +21,6 @@ import {
 
 /** 盤面の左上を原点にした、px の点。 */
 export type BoardPoint = { x: number; y: number };
-export type BoardArea = { width: number; height: number };
 export type BoardRect = BoardPoint & BoardArea;
 
 /** 手元で1枚のピースを置く四角。どの向きに回しても中に収まる。 */

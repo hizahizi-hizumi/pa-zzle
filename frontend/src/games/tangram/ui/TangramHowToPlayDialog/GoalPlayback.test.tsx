@@ -1,7 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 
 import { isTangramSolved } from "@/games/tangram/puzzle/rules";
-import { CLEAR_ANIMATION_MS } from "@/games/tangram/ui/board/clear/clear-timing";
+import { tangramClearHold } from "@/games/tangram/ui/board/clear/clear-timing";
 import { goalFigure } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
 import {
   _private,
@@ -46,7 +46,7 @@ describe("GoalPlayback", () => {
     for (const sceneIndex of goalScenes.keys()) {
       act(() => vi.advanceTimersByTime(getSceneDurationMs(sceneIndex)));
     }
-    act(() => vi.advanceTimersByTime(CLEAR_ANIMATION_MS));
+    act(() => vi.advanceTimersByTime(tangramClearHold.animationMs));
 
     const replay = screen.getByRole("button", {
       name: "始まりの盤面から見せ直す",

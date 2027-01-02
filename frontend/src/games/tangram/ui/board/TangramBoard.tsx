@@ -2,6 +2,7 @@ import { FlipVertical2 } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { PlayRoundButton } from "@/components/PlayRoundButton";
+import { useBoardArea } from "@/components/play-board-area";
 import { TANGRAM_DISPLAY_NAME } from "@/games/tangram/display-name";
 import type { TangramOperation } from "@/games/tangram/play/operation";
 import {
@@ -24,7 +25,6 @@ import { getClearLightStartMs } from "@/games/tangram/ui/board/clear/clear-timin
 import { TangramLandingPreview } from "@/games/tangram/ui/board/TangramBoard/TangramLandingPreview";
 import { TangramPieceButton } from "@/games/tangram/ui/board/TangramBoard/TangramPieceButton";
 import { TangramSilhouette } from "@/games/tangram/ui/board/TangramBoard/TangramSilhouette";
-import { useBoardArea } from "@/games/tangram/ui/board/use-board-area";
 import { useTangramInput } from "@/games/tangram/ui/board/use-tangram-input";
 import { useTangramKeyboard } from "@/games/tangram/ui/board/use-tangram-keyboard";
 import { cn } from "@/lib/utils";
