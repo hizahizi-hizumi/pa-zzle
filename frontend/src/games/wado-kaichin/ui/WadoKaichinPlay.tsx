@@ -9,7 +9,6 @@ import type {
   WadoKaichinPlace,
   WadoKaichinSurroundings,
 } from "@/games/wado-kaichin/puzzle/rules";
-import { useClearHold } from "@/games/wado-kaichin/ui/board/use-clear-hold";
 import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import { useReadingKeyboard } from "@/games/wado-kaichin/ui/reading/use-reading-keyboard";
@@ -60,7 +59,6 @@ export function WadoKaichinPlay({
   const playAreaRef = useRef<HTMLElement>(null);
   const candidatesRef = useRef<HTMLDivElement>(null);
   const interactionDisabled = progress !== "playing";
-  useClearHold(progress === "clearing", onClearAnimationComplete);
   useReadingKeyboard({
     areaRef: playAreaRef,
     candidatesRef,
@@ -96,12 +94,14 @@ export function WadoKaichinPlay({
       )}
     >
       <div className="flex min-h-0 flex-1 flex-col lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10 lg:landscape:px-8 lg:landscape:pb-6">
-        <main className="mx-6 mb-4 flex min-h-0 flex-1 items-center justify-center [container-type:size] lg:landscape:mx-0 lg:landscape:mb-0 lg:landscape:h-full lg:landscape:max-w-160">
+        <main className="mx-6 mb-play-groups flex min-h-0 flex-1 items-center justify-center [container-type:size] lg:landscape:mx-0 lg:landscape:mb-0 lg:landscape:h-full lg:landscape:max-w-160">
           <div className="size-[min(100cqw,100cqh)]">
             <WadoKaichinCoin
               surroundings={surroundings}
               center={center}
               matchedPlaces={matchedPlaces}
+              clearing={progress === "clearing"}
+              onClearAnimationComplete={onClearAnimationComplete}
             />
           </div>
         </main>

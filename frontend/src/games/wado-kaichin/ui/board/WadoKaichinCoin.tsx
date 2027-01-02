@@ -1,4 +1,10 @@
+import { useEffect, useEffectEvent, useId, useRef } from "react";
 import {
+  playLargeDigitClassNames,
+  playPartStyles,
+} from "@/components/play-part-styles";
+import {
+  isWadoKaichinSolved,
   type WadoKaichinPlace,
   type WadoKaichinSurroundings,
   wadoKaichinPlaces,
@@ -6,65 +12,92 @@ import {
 import { describeWadoKaichinCoin } from "@/games/wado-kaichin/ui/board/coin-description";
 import {
   coinGeometry,
+  getCoinBand,
   getCoinKanjiPoint,
 } from "@/games/wado-kaichin/ui/board/coin-geometry";
+import { playSolvedCoin } from "@/games/wado-kaichin/ui/board/coin-motion";
 import { CoinArrow } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin/CoinArrow";
+import { CoinCenter } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin/CoinCenter";
+import { cn } from "@/lib/utils";
 
 type WadoKaichinCoinProps = {
   surroundings: WadoKaichinSurroundings;
   center: string | null;
   matchedPlaces: readonly WadoKaichinPlace[];
+  /** 完成を見せる動きを始めるか。 */
+  clearing?: boolean;
+  onClearAnimationComplete?: () => void;
 };
 
-const { radius, holeHalfSize, kanjiSize, centerKanjiSize } = coinGeometry;
-const holeInset = `${50 - (50 * holeHalfSize) / radius}%`;
+const { radius, kanjiSize } = coinGeometry;
 
 /** 幅と高さは、置いた所いっぱいになる。 */
 export function WadoKaichinCoin({
   surroundings,
   center,
   matchedPlaces,
+  clearing = false,
+  onClearAnimationComplete,
 }: WadoKaichinCoinProps) {
+  const coinRef = useRef<HTMLDivElement>(null);
+  const coinEdgeId = useId();
+  const solved = isWadoKaichinSolved(matchedPlaces);
+  const completeClearAnimation = useEffectEvent(() =>
+    onClearAnimationComplete?.(),
+  );
+
+  useEffect(() => {
+    if (clearing) {
+      return playSolvedCoin(coinRef.current, () => completeClearAnimation());
+    }
+  }, [clearing]);
+
   return (
     <div
+      ref={coinRef}
       role="img"
       aria-label={describeWadoKaichinCoin(surroundings, center, matchedPlaces)}
-      className="relative aspect-square size-full rounded-full bg-play-fixed"
+      className="relative aspect-square size-full touch-none select-none rounded-full bg-play-fixed"
     >
-      <div
-        className="absolute bg-play-recess shadow-recess-deep"
-        style={{ inset: holeInset }}
-      />
       <svg
         aria-hidden="true"
         viewBox={`${-radius} ${-radius} ${2 * radius} ${2 * radius}`}
-        className="absolute inset-0 size-full font-sans"
+        className="absolute inset-0 size-full"
         textAnchor="middle"
         dominantBaseline="central"
       >
+        <clipPath id={coinEdgeId}>
+          <circle r={radius} />
+        </clipPath>
+        {solved ? (
+          <g clipPath={`url(#${coinEdgeId})`} className="fill-play-own">
+            {wadoKaichinPlaces.map((place) => (
+              <rect
+                key={place}
+                data-band={place}
+                {...getCoinBand(place)}
+                className="origin-top-left [transform-box:fill-box]"
+              />
+            ))}
+          </g>
+        ) : null}
         {wadoKaichinPlaces.map((place) => (
           <g key={place}>
             <text
               {...getCoinKanjiPoint(place)}
               fontSize={kanjiSize}
-              className="fill-play-touch font-medium"
+              className={cn(
+                playPartStyles.onFilledFace,
+                playLargeDigitClassNames.given,
+              )}
             >
               {surroundings[place]}
             </text>
             <CoinArrow place={place} matched={matchedPlaces.includes(place)} />
           </g>
         ))}
-        {center === null ? null : (
-          <text
-            x={0}
-            y={0}
-            fontSize={centerKanjiSize}
-            className="fill-play-own font-medium"
-          >
-            {center}
-          </text>
-        )}
       </svg>
+      <CoinCenter kanji={center} solved={solved} />
     </div>
   );
 }

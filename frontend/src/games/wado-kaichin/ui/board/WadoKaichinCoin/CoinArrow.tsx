@@ -1,6 +1,9 @@
 import type { WadoKaichinPlace } from "@/games/wado-kaichin/puzzle/rules";
-import { getCoinArrow } from "@/games/wado-kaichin/ui/board/coin-geometry";
-import { cn } from "@/lib/utils";
+import {
+  coinGeometry,
+  getCoinArrow,
+  isCoinPlaceHorizontal,
+} from "@/games/wado-kaichin/ui/board/coin-geometry";
 
 type CoinArrowProps = {
   place: WadoKaichinPlace;
@@ -8,22 +11,22 @@ type CoinArrowProps = {
   matched: boolean;
 };
 
-const HEAD_HALF_WIDTH = 6;
+const PLAIN_STROKE_WIDTH = 1;
+const MATCHED_STROKE_WIDTH = 4.5;
 
 export function CoinArrow({ place, matched }: CoinArrowProps) {
-  const { start, end } = getCoinArrow(place);
-  const horizontal = start.y === end.y;
-  const head = horizontal
-    ? `M${end.x - HEAD_HALF_WIDTH} ${-HEAD_HALF_WIDTH}L${end.x} 0L${end.x - HEAD_HALF_WIDTH} ${HEAD_HALF_WIDTH}`
-    : `M${-HEAD_HALF_WIDTH} ${end.y - HEAD_HALF_WIDTH}L0 ${end.y}L${HEAD_HALF_WIDTH} ${end.y - HEAD_HALF_WIDTH}`;
+  const strokeWidth = matched ? MATCHED_STROKE_WIDTH : PLAIN_STROKE_WIDTH;
+  const { start, end } = getCoinArrow(place, strokeWidth);
+  const { arrowHeadHalfWidth: reach } = coinGeometry;
+  const head = isCoinPlaceHorizontal(place)
+    ? `M${end.x - reach} ${-reach}L${end.x} 0L${end.x - reach} ${reach}`
+    : `M${-reach} ${end.y - reach}L0 ${end.y}L${reach} ${end.y - reach}`;
   return (
     <path
       data-matched={matched || undefined}
       d={`M${start.x} ${start.y}L${end.x} ${end.y}${head}`}
-      className={cn(
-        "fill-none stroke-play-touch",
-        matched ? "stroke-[4.5]" : "stroke-1 opacity-70",
-      )}
+      strokeWidth={strokeWidth}
+      className="fill-none stroke-play-touch"
     />
   );
 }

@@ -221,6 +221,13 @@ describe("WadoKaichinPlay", () => {
       });
     });
 
+    test("真ん中の字と4つの漢字を、それぞれ帯でつなぐこと", () => {
+      const coin = screen.getByRole("img", { name: /熟語は/ });
+      const bands = coin.querySelectorAll("[data-band]");
+
+      expect(bands).toHaveLength(4);
+    });
+
     test("そろった硬貨を見せてから、演出の終わりを知らせること", () => {
       const callsBeforeHold = onClearAnimationComplete.mock.calls.length;
       act(() => {

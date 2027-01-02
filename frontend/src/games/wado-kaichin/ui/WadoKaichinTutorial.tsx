@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
@@ -30,7 +30,6 @@ import {
   wadoKaichinTutorial,
   wadoKaichinTutorialRecap,
 } from "@/games/wado-kaichin/tutorial/tutorial";
-import { useClearHold } from "@/games/wado-kaichin/ui/board/use-clear-hold";
 import { WadoKaichinHowToPlayDialog } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog";
 import { TutorialBoard } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/TutorialBoard";
 import { wadoKaichinGameIdentity } from "@/games/wado-kaichin/ui/wado-kaichin-game-identity";
@@ -60,12 +59,6 @@ export function WadoKaichinTutorial({
   const [recallId, setRecallId] = useState<number | null>(null);
   const { phase, stepIndex, boardState } = progress;
   const solved = phase === "solved" || phase === "completed";
-
-  const handleClearHoldEnd = useCallback(
-    () => setProgress(completeTutorial),
-    [],
-  );
-  useClearHold(open && phase === "solved", handleClearHoldEnd);
 
   function act(action: WadoKaichinTutorialAction): void {
     const moved = performTutorialAction(wadoKaichinTutorial, progress, action);
@@ -135,6 +128,8 @@ export function WadoKaichinTutorial({
           intro={intro}
           boardState={boardState}
           interactionDisabled={!open || phase !== "playing"}
+          clearing={open && phase === "solved"}
+          onClearAnimationComplete={() => setProgress(completeTutorial)}
           cue={
             target && {
               target,

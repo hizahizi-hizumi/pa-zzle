@@ -18,6 +18,8 @@ type TutorialBoardProps = {
   intro: TutorialStageBoardIntro;
   boardState: WadoKaichinTutorialBoardState;
   interactionDisabled: boolean;
+  clearing: boolean;
+  onClearAnimationComplete: () => void;
   cue: ReadingCue | null;
   onPressKana: (kana: Kana) => void;
   onTypeRomaji: (letter: string) => void;
@@ -32,6 +34,8 @@ export function TutorialBoard({
   intro: { scene, playing, onSceneEnd },
   boardState,
   interactionDisabled,
+  clearing,
+  onClearAnimationComplete,
   cue,
   onPressKana,
   onTypeRomaji,
@@ -52,7 +56,7 @@ export function TutorialBoard({
     onErase: onEraseKana,
   });
 
-  function renderCoin(state: WadoKaichinTutorialBoardState) {
+  function renderCoin(state: WadoKaichinTutorialBoardState, clears: boolean) {
     return (
       <div className="flex size-full items-center justify-center [container-type:size]">
         <div className="size-[min(100cqw,100cqh)]">
@@ -60,6 +64,8 @@ export function TutorialBoard({
             surroundings={state.surroundings}
             center={state.puzzleState.center}
             matchedPlaces={listWadoKaichinTutorialMatchedPlaces(state)}
+            clearing={clears}
+            onClearAnimationComplete={onClearAnimationComplete}
           />
         </div>
       </div>
@@ -70,7 +76,7 @@ export function TutorialBoard({
     return (
       <div className="flex size-full flex-col gap-2 lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10">
         <div className="min-h-0 flex-1 lg:landscape:h-full lg:landscape:max-w-120">
-          {renderCoin(state)}
+          {renderCoin(state, clearing)}
         </div>
         <div className="mx-auto w-full max-w-md shrink-0 lg:landscape:mx-0 lg:landscape:w-[40vw]">
           <ReadingPanel
@@ -107,7 +113,7 @@ export function TutorialBoard({
         onSceneEnd={onSceneEnd}
       >
         {(showsGoal) =>
-          showsGoal ? renderCoin(goalState) : renderBoard(boardState)
+          showsGoal ? renderCoin(goalState, false) : renderBoard(boardState)
         }
       </TutorialCrossFadeIntroScene>
     </div>
