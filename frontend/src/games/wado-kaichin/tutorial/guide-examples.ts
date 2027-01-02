@@ -13,7 +13,7 @@ export const wadoKaichinGuideExamples = {
 export const wadoKaichinGuideDictionaryFile = {
   words: ["人生", "学生", "生命物", "大物", "毎日", "今日", "日本時"],
   readings: [
-    "お小男悪伯叔尾御汚緒雄麻",
+    "お小男悪尾御汚緒雄",
     "おお大",
     "せ世背施瀬畝脊",
     "せい正生青声星晴西世整井成清省静制勢性政精製済盛聖背誠凄姓婿征斉牲誓請逝醒",
