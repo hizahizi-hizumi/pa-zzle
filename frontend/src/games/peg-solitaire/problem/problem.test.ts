@@ -32,7 +32,7 @@ describe("assertPegSolitaireProblem", () => {
 describe("PegSolitaireProblemIdentity", () => {
   const identity = {
     generatorVersion: PEG_SOLITAIRE_GENERATOR_VERSION,
-    seed: "  ...  /  ...  /..##.../....#../....##./  .##  /  ...  ",
+    seed: ".../.../..##.../....#../....##./.##/...",
     conditions: { pegCount: 7 },
   };
 
