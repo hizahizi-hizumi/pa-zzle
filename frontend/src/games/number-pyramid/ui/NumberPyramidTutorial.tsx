@@ -19,7 +19,6 @@ import {
   createNumberPyramidInputOperation,
   type NumberPyramidOperation,
 } from "@/games/number-pyramid/play/use-number-pyramid-play";
-import { listNumberPyramidViolatingCells } from "@/games/number-pyramid/puzzle/rules";
 import {
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
@@ -29,12 +28,11 @@ import {
 } from "@/games/number-pyramid/session/session";
 import {
   describeNumberPyramidTutorialStep,
-  findNumberPyramidTutorialFixCell,
   findNumberPyramidTutorialHint,
-  getNumberPyramidTutorialCuedDigit,
+  findNumberPyramidTutorialViolation,
   getNumberPyramidTutorialProgressRatio,
-  listNumberPyramidTutorialFocusCells,
   NUMBER_PYRAMID_TUTORIAL_PROGRESS_STEP_COUNT,
+  NUMBER_PYRAMID_TUTORIAL_RECAP,
   type NumberPyramidTutorialAction,
   type NumberPyramidTutorialRuleId,
   type NumberPyramidTutorialStep,
@@ -109,23 +107,6 @@ function renderCue(cue: ReactNode): ReactNode {
   );
 }
 
-function renderPointerCue(recallId: number | null): ReactNode {
-  return renderCue(
-    <TutorialCue
-      kind="pointer"
-      placement="center"
-      recallId={recallId}
-      ground="light"
-    />,
-  );
-}
-
-function renderMarkCue(recallId: number | null): ReactNode {
-  return renderCue(
-    <TutorialCue kind="mark" recallId={recallId} ground="light" />,
-  );
-}
-
 export function NumberPyramidTutorial({
   open,
   playStart,
@@ -177,9 +158,10 @@ export function NumberPyramidTutorial({
     hintRequestedState === session.puzzleState
       ? findNumberPyramidTutorialHint(session)
       : null;
-  const fixCell = violationShown
-    ? findNumberPyramidTutorialFixCell(session)
-    : null;
+  const violation =
+    violationShown && !guiding
+      ? findNumberPyramidTutorialViolation(session)
+      : null;
   const focusCells = getFocusCells();
 
   useNumberPyramidSoundEffects(
@@ -215,19 +197,12 @@ export function NumberPyramidTutorial({
       return [];
     }
     if (lingeringStep !== null) {
-      return lingeringStep.selectedFocusCellIndices;
+      return lingeringStep.focusCellIndices;
     }
-    if (guiding) {
-      return listNumberPyramidTutorialFocusCells(situation, session);
+    if (step !== null) {
+      return step.focusCellIndices;
     }
-    return violationShown
-      ? [
-          ...listNumberPyramidViolatingCells(
-            findNumberPyramidSessionViolations(session),
-          ),
-          ...(fixCell === null ? [] : [fixCell]),
-        ]
-      : (hint?.focusCellIndices ?? []);
+    return violation?.focusCellIndices ?? hint?.focusCellIndices ?? [];
   }
 
   function getMarkedCell(): number | null {
@@ -236,24 +211,19 @@ export function NumberPyramidTutorial({
     }
     if (step !== null) {
       // 選んだ後は数字を押すので、ほかの所を押して見失ったときだけ、選んだマスを指し直す。
-      return session.selectedCellIndex !== step.cellIndex ||
-        (recallId !== null && !step.guidesDigits)
+      return session.selectedCellIndex !== step.cellIndex || recallId !== null
         ? step.cellIndex
         : null;
     }
-    return fixCell ?? hint?.cellIndex ?? null;
+    return violation?.cellIndex ?? hint?.cellIndex ?? null;
   }
   const markedCell = getMarkedCell();
-  const cuedDigit =
-    guiding && lingeringStep === null
-      ? getNumberPyramidTutorialCuedDigit(situation, session)
-      : null;
 
   function renderCellCue(cellIndex: number): ReactNode {
     if (cellIndex === markedCell) {
-      return step?.guidesDigits
-        ? renderPointerCue(recallId)
-        : renderMarkCue(recallId);
+      return renderCue(
+        <TutorialCue kind="mark" recallId={recallId} ground="light" />,
+      );
     }
     return justFinishedStep?.cellIndex === cellIndex
       ? renderCue(
@@ -334,7 +304,7 @@ export function NumberPyramidTutorial({
       ? (describeNumberPyramidTutorialStep(situation, session) ??
           hint?.message ??
           null)
-      : (lingeringStep.selectedMessage ?? lingeringStep.message);
+      : lingeringStep.selectedMessage;
   }
 
   function renderBoard({
@@ -396,9 +366,6 @@ export function NumberPyramidTutorial({
             selectedCellIndex: session.selectedCellIndex,
           })}
           disabled={!playing}
-          renderDigitOverlay={(digit) =>
-            digit === cuedDigit ? renderPointerCue(recallId) : null
-          }
           onInputDigit={(digit) => perform({ type: "input", digit })}
         />
       </div>
@@ -410,7 +377,7 @@ export function NumberPyramidTutorial({
       open={open}
       game={numberPyramidGameIdentity}
       intro={numberPyramidTutorial.intro}
-      recap={numberPyramidTutorial.rules.map((rule) => rule.label)}
+      recap={NUMBER_PYRAMID_TUTORIAL_RECAP}
       message={
         getGuideMessage() ??
         getTutorialMessage(numberPyramidTutorial, progress, {

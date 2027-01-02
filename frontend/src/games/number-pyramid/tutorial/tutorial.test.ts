@@ -8,14 +8,14 @@ import {
   isNumberPyramidSolved,
 } from "@/games/number-pyramid/puzzle/rules";
 import {
+  findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   type NumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
 import {
   describeNumberPyramidTutorialStep,
-  findNumberPyramidTutorialFixCell,
   findNumberPyramidTutorialHint,
-  getNumberPyramidTutorialCuedDigit,
+  findNumberPyramidTutorialViolation,
   getNumberPyramidTutorialProgressRatio,
   type NumberPyramidTutorialAction,
   type NumberPyramidTutorialRuleId,
@@ -38,7 +38,7 @@ type Progress = TutorialProgress<
 type Entry = readonly [cellIndex: number, value: number];
 
 const { steps, freePlay } = numberPyramidTutorial;
-const [operationStep, sumStep, readingStep] = steps;
+const [sumStep, readingStep] = steps;
 const goalCells = getNumberPyramidSessionBoard(
   numberPyramidTutorial.goal(),
 ).cells;
@@ -70,13 +70,9 @@ const stepEntries = steps.map(
   ({ cellIndex }): Entry => [cellIndex, goalCells[cellIndex]!],
 );
 const started = finishTutorialIntro(startTutorial(numberPyramidTutorial));
-const beforeSum = enter(started, stepEntries.slice(0, 1));
-const beforeReading = enter(started, stepEntries.slice(0, 2));
+const beforeReading = enter(started, stepEntries.slice(0, 1));
 const released = enter(started, stepEntries);
-const beforeLastPair = enter(released, [
-  [0, 2],
-  [2, 3],
-]);
+const beforeLastPair = enter(released, [[3, 1]]);
 
 function getCells({ boardState }: Progress): readonly NumberPyramidCell[] {
   return boardState.puzzleState.cells;
@@ -145,7 +141,7 @@ describe("チュートリアルの盤面", () => {
   });
 
   test("足し算の手順のマスは、すぐ下の2マスで決まること", () => {
-    const cells = fillBySums(getCells(beforeSum));
+    const cells = fillBySums(getCells(started));
 
     expect(cells[sumStep!.cellIndex]).toBe(goalCells[sumStep!.cellIndex]);
   });
@@ -156,42 +152,42 @@ describe("チュートリアルの盤面", () => {
     expect(cells[readingStep!.cellIndex]).toBeNull();
   });
 
-  test("いちばん下の段の手順のマスは、3と4の下に入る違う数の組だけで1つに決まること", () => {
-    const shared = NUMBER_PYRAMID_BASE_VALUES.filter((value) =>
-      [3, 4].every((total) => total > value && total - value !== value),
-    );
+  const spanCases = [
+    ["手順", beforeReading, 1, 12],
+    ["手を離した後", beforeLastPair, 3, 14],
+  ] as const;
 
-    expect(shared).toEqual([goalCells[readingStep!.cellIndex]]);
-  });
+  test.each(spanCases)(
+    "空いた2マスは、2段上の数と、全部違う数を入れることから決まること: %s",
+    (_, progress, left, total) => {
+      const cells = getCells(progress);
+      const used = cells.slice(0, baseSize);
+      const pairs = NUMBER_PYRAMID_BASE_VALUES.flatMap((middle) =>
+        NUMBER_PYRAMID_BASE_VALUES.map((right) => [middle, right] as const),
+      ).filter(
+        ([middle, right]) => cells[left]! + middle * 2 + right === cells[total],
+      );
+
+      const fitting = pairs.filter(
+        ([middle, right]) =>
+          middle !== right && !used.includes(middle) && !used.includes(right),
+      );
+
+      expect(pairs.length).toBeGreaterThan(1);
+      expect(fitting).toEqual([[goalCells[left + 1], goalCells[left + 2]]]);
+    },
+  );
 
   test("手を離した後にも、足し算と引き算だけでは決まらないマスが残ること", () => {
-    const cells = fillBySums(getCells(released));
+    const cells = fillBySums(getCells(beforeLastPair));
 
-    expect(cells.slice(0, baseSize)).toEqual([2, 1, 3, null, null]);
-  });
-
-  test("手を離した後に残るマスは、17になる2つの数の並びを45と比べると決まること", () => {
-    const fitting = [
-      [8, 9],
-      [9, 8],
-    ].filter((pair) =>
-      isNumberPyramidSolved(
-        fillNumberPyramidSums({
-          baseSize,
-          cells: getCells(beforeLastPair).map(
-            (cell, cellIndex) => pair[cellIndex - 3] ?? cell,
-          ),
-        }),
-      ),
-    );
-
-    expect(fitting).toEqual([[9, 8]]);
+    expect(cells.slice(0, baseSize)).toEqual([9, 3, 2, 1, null, null]);
   });
 });
 
 describe("手を引く間", () => {
-  test("手順どおりに進めると、2つの決まりを教えて手を離すこと", () => {
-    const { stepIndex, earnedRuleIds, violated, phase } = released;
+  test("手順どおりに進めると、2つの決まりを教え、どのマスも選ばずに手を離すこと", () => {
+    const { stepIndex, earnedRuleIds, violated, phase, boardState } = released;
 
     expect({ stepIndex, earnedRuleIds, violated, phase }).toEqual({
       stepIndex: steps.length,
@@ -199,75 +195,80 @@ describe("手を引く間", () => {
       violated: false,
       phase: "playing",
     });
+    expect(boardState.selectedCellIndex).toBeNull();
   });
 
-  const ignoredCases = [
-    ["印の無いマスを選ぶ", started, { type: "select", cellIndex: 0 }],
-    ["マスを選ぶ前に数字を押す", started, { type: "input", digit: 1 }],
-    [
-      "操作の手順で、指していない数字を押す",
-      enter(started, [[operationStep!.cellIndex, 1]]),
-      { type: "input", digit: 2 },
-    ],
-    [
-      "足し算の手順で、別のマスを選ぶ",
-      beforeSum,
-      { type: "select", cellIndex: 7 },
-    ],
+  const unselectedDigitCases = [
+    ["足し算の手順", started],
+    ["いちばん下の段の手順", beforeReading],
   ] as const;
 
-  test.each(ignoredCases)(
-    "手順に無い操作を受けないこと: %s",
-    (_, progress, action) => {
-      const strayed = performTutorialAction(
-        numberPyramidTutorial,
-        progress,
-        action,
-      );
+  test.each(unselectedDigitCases)(
+    "マスを選ぶ前に押した数字で、入れてある数を変えないこと: %s",
+    (_, progress) => {
+      const strayed = performTutorialAction(numberPyramidTutorial, progress, {
+        type: "input",
+        digit: 7,
+      });
 
       expect(strayed).toBe(progress);
     },
   );
 
-  const cuedCases = [
-    ["マスを選ぶ前", started, null],
-    ["1を押す前", enter(started, [[operationStep!.cellIndex, 2]]), 1],
-    ["1を押した後", enter(started, [[operationStep!.cellIndex, 1]]), 7],
-    ["数字を自分で考える手順", beforeSum, null],
+  const unmarkedCellCases = [
+    ["足し算の手順", started],
+    ["いちばん下の段の手順", beforeReading],
+    ["当てはまらない数を入れた後", enter(beforeReading, [[2, 4]])],
   ] as const;
 
-  test.each(cuedCases)(
-    "操作の手順だけで、次に押す数字を指すこと: %s",
-    (_, progress, expected) => {
-      const digit = getNumberPyramidTutorialCuedDigit(
-        getTutorialSituation(numberPyramidTutorial, progress),
-        progress.boardState,
-      );
+  test.each(unmarkedCellCases)(
+    "印の無いマスを選ばないこと: %s",
+    (_, progress) => {
+      const strayed = [...goalCells.keys()]
+        .filter(
+          (cellIndex) => cellIndex !== steps[progress.stepIndex]!.cellIndex,
+        )
+        .map((cellIndex) =>
+          performTutorialAction(numberPyramidTutorial, progress, {
+            type: "select",
+            cellIndex,
+          }),
+        );
 
-      expect(digit).toBe(expected);
+      expect(strayed.every((next) => next === progress)).toBe(true);
     },
   );
+
+  test("足し算の手順でどの数字を押しても、まだ伝えていない決まりには反しないこと", () => {
+    const repeated = NUMBER_PYRAMID_BASE_VALUES.flatMap((value) => {
+      const { boardState } = enter(started, [[sumStep!.cellIndex, value]]);
+      return findNumberPyramidSessionViolations(boardState)
+        .repeatedBaseCellIndices;
+    });
+
+    expect(repeated).toEqual([]);
+  });
 
   const strayedCases = [
     [
       "足し算が合わない",
-      enter(beforeSum, [[9, 8]]),
-      "3と4を足しても8になりません",
+      enter(started, [[6, 13]]),
+      "9と3を足しても13になりません",
     ],
     [
-      "同じ数が並ぶ",
-      enter(beforeReading, [[1, 2]]),
-      "2を入れると4の下が2と2になります",
+      "右のマスに同じ数が要る",
+      enter(beforeReading, [[2, 1]]),
+      "1を入れると右のマスは3になります",
     ],
     [
-      "上の数と同じ",
-      enter(beforeReading, [[1, 3]]),
-      "3を入れると\n3の下のもう1マスが埋まりません",
+      "もう使った数",
+      enter(beforeReading, [[2, 3]]),
+      "いちばん下の段に3が2つあります",
     ],
     [
-      "上の数より大きい",
-      enter(beforeReading, [[1, 9]]),
-      "9を入れると\n3の下のもう1マスが埋まりません",
+      "大きすぎる",
+      enter(beforeReading, [[2, 4]]),
+      "4を入れると\n足した数が8より大きくなります",
     ],
   ] as const;
 
@@ -283,8 +284,8 @@ describe("手を引く間", () => {
 
   test("当てはまらない数の後に正しい数を押すと、先へ進むこと", () => {
     const recovered = enter(beforeReading, [
-      [1, 2],
-      [1, 1],
+      [2, 1],
+      [2, 2],
     ]);
 
     expect(recovered.stepIndex).toBe(steps.length);
@@ -294,8 +295,8 @@ describe("手を引く間", () => {
 describe("手を離した後", () => {
   test("いちばん下の段を全部埋めると、残りが埋まって解き終えること", () => {
     const { phase, boardState } = enter(beforeLastPair, [
-      [3, 9],
-      [4, 8],
+      [4, 4],
+      [5, 7],
     ]);
 
     expect(phase).toBe("solved");
@@ -304,74 +305,83 @@ describe("手を離した後", () => {
 
   const violatedCases = [
     [
-      "上の数と合わない",
-      enter(released, [[0, 5]]),
-      "5と1を足しても3になりません",
-      0,
+      "触っているマスの足し算が合わない",
+      enter(released, [[7, 6]]),
+      "3と2を足しても6になりません",
+      7,
     ],
     [
-      "17になる2つの数が逆",
+      "自動で埋まった数が、2段上の数と合わない",
       enter(beforeLastPair, [
-        [3, 8],
-        [4, 9],
+        [4, 5],
+        [5, 6],
       ]),
-      "15と28を足しても45になりません",
-      4,
+      "いちばん下の段から足していくと\n17になり16と合いません",
+      5,
     ],
     [
       "同じ数を2回使った",
       enter(beforeLastPair, [
-        [3, 8],
+        [4, 5],
+        [5, 5],
+      ]),
+      "いちばん下の段に5が2つあります",
+      5,
+    ],
+    [
+      "合わない所が2か所以上ある",
+      enter(beforeLastPair, [
+        [10, 12],
+        [5, 6],
         [4, 8],
       ]),
-      "いちばん下の段に8が2つあります",
-      3,
+      "8と6を足しても12になりません",
+      4,
     ],
   ] as const;
 
   test.each(violatedCases)(
-    "決まりに合わない所と、直すマスを示すこと: %s",
-    (_, progress, headline, fixCell) => {
-      const message = readMessage(progress);
-      const cellIndex = findNumberPyramidTutorialFixCell(progress.boardState);
+    "決まりに合わない所と、その中の直すマスを示すこと: %s",
+    (_, { boardState, violated }, headline, cellIndex) => {
+      const violation = findNumberPyramidTutorialViolation(boardState);
 
-      expect(message.headline).toBe(headline);
-      expect(cellIndex).toBe(fixCell);
+      expect(violated).toBe(true);
+      expect(violation).toMatchObject({ cellIndex, message: { headline } });
+      expect(violation?.focusCellIndices).toContain(cellIndex);
     },
   );
 
   test("赤くならない数は、答えと違っても何も言わないこと", () => {
-    const message = readMessage(enter(beforeLastPair, [[3, 5]]));
+    const message = readMessage(enter(beforeLastPair, [[4, 5]]));
 
     expect(message).toBe(freePlay);
   });
 
+  const rightCellHint = "8から3と2と2を引くと\n印のマスの数になります";
+  const middleCellHint =
+    "印のマスの数は上の2マスに入るので\n2段上の16には2回入ります";
+  const wrongCellHint = "印のマスには別の数が入ります";
   const hintCases = [
-    ["左端", released, 0, "3から1を引くと\n印のマスの数が決まります"],
+    ["手を離した直後", released, 3, rightCellHint],
+    ["最後の2マス", beforeLastPair, 4, middleCellHint],
     [
-      "真ん中",
-      enter(released, [[0, 2]]),
-      2,
-      "4から1を引くと\n印のマスの数が決まります",
-    ],
-    ["最後の2マス", beforeLastPair, 3, "足して17になる2つの数は\n8と9だけです"],
-    [
-      "最後の2マスに違う数を入れた",
-      enter(beforeLastPair, [[3, 5]]),
-      3,
-      "足して17になる2つの数は\n8と9だけです",
+      "最後の2マスの左に違う数を入れた",
+      enter(beforeLastPair, [[4, 5]]),
+      4,
+      middleCellHint,
     ],
     [
       "最後の1マス",
-      enter(beforeLastPair, [[3, 9]]),
-      4,
-      "17から9を引くと\n印のマスの数が決まります",
+      enter(beforeLastPair, [[4, 4]]),
+      5,
+      "16から1と4と4を引くと\n印のマスの数になります",
     ],
+    ["手順で入れた数を変えた", enter(released, [[2, 1]]), 2, wrongCellHint],
     [
-      "手順で入れた数を変えた",
-      enter(released, [[8, 12]]),
-      8,
-      "印のマスの数をもう一度考えます",
+      "上のマスに違う数を入れた",
+      enter(beforeLastPair, [[9, 6]]),
+      9,
+      wrongCellHint,
     ],
   ] as const;
 
@@ -386,8 +396,8 @@ describe("手を離した後", () => {
 
   test("全部入れても、決まりに合わないうちは進み具合が終わりまで届かないこと", () => {
     const progress = enter(beforeLastPair, [
-      [3, 8],
-      [4, 9],
+      [4, 5],
+      [5, 6],
     ]);
 
     const ratio = getNumberPyramidTutorialProgressRatio(

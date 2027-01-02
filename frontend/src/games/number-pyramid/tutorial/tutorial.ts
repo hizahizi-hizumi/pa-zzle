@@ -21,6 +21,7 @@ import type {
   Tutorial,
   TutorialMessage,
   TutorialMoveOutcome,
+  TutorialRule,
   TutorialSituation,
   TutorialStep,
 } from "@/games/tutorial";
@@ -35,12 +36,9 @@ export type NumberPyramidTutorialStep =
   TutorialStep<NumberPyramidTutorialRuleId> & {
     /** 選んで数を入れるマス。 */
     cellIndex: number;
-    /** 操作を教える手順。押す数字を指し、ほかの数字は受けない。 */
-    guidesDigits: boolean;
-    /** マスを選んだ後の一言。`null` なら選ぶ前のまま見せる。 */
-    selectedMessage: TutorialMessage | null;
+    /** マスを選んだ後の一言。 */
+    selectedMessage: TutorialMessage;
     focusCellIndices: readonly number[];
-    selectedFocusCellIndices: readonly number[];
   };
 
 export type NumberPyramidTutorialSituation = TutorialSituation<
@@ -54,78 +52,80 @@ export type NumberPyramidTutorialHint = {
   message: TutorialMessage;
 };
 
+/** 2段上の数と、その下にあるいちばん下の段の3マス。`middle` の数は、`total` に2回足される。 */
+type NumberPyramidTutorialSpan = {
+  total: number;
+  /** 左から順に、すぐ下の2マス。 */
+  halves: readonly [left: number, right: number];
+  left: number;
+  middle: number;
+  right: number;
+};
+
 const clues = parseNumberPyramidBoard([
   ".",
-  ". 45",
+  ". .",
   ". . .",
-  "3 4 . .",
+  ". 8 . 16",
   ". . . . .",
+  "9 3 . . . .",
 ]);
 
 /** 遊ぶ人が入れる数を全部入れた盤面。残りのマスは、足し算で埋まる。 */
 const entered = parseNumberPyramidBoard([
   ".",
-  ". 45",
-  "7 . .",
-  "3 4 . 17",
-  "2 1 3 9 8",
+  ". .",
+  ". . .",
+  ". 8 . 16",
+  "12 . . . .",
+  "9 3 2 1 4 7",
 ]);
 
 const answer = fillNumberPyramidSums(entered);
 
-const operationCell = 8;
-const sumCell = 9;
-const sharedCell = 1;
-const baseCells = [0, 1, 2, 3, 4];
-/** 17 の下の2マス。2つの数の並びは、45 に合うかで決まる。 */
-const lastPairCells = [3, 4] as const;
-const lastPairTotalCell = 8;
-const lastPairCheckCell = 13;
-
-const pairMessage: TutorialMessage = {
-  headline: "足して3になる2つの数は1と2だけです",
-  detail: "1と2のうち4の下にも入る方を押します",
+const sumCell = 6;
+const baseCells = [0, 1, 2, 3, 4, 5];
+const guidedSpan: NumberPyramidTutorialSpan = {
+  total: 12,
+  halves: [7, 8],
+  left: 1,
+  middle: 2,
+  right: 3,
+};
+const releasedSpan: NumberPyramidTutorialSpan = {
+  total: 14,
+  halves: [9, 10],
+  left: 3,
+  middle: 4,
+  right: 5,
 };
 
 const steps: readonly NumberPyramidTutorialStep[] = [
   {
     message: {
-      headline: "マスを選んで下の数字を押します",
-      detail: "印のマスに17を入れます",
+      headline: "上のマスには\nすぐ下の2マスを足した数を入れます",
+      detail: "印のマスを選びます",
     },
     selectedMessage: {
-      headline: "1と7を続けて押すと17が入ります",
-      detail: null,
+      headline: "9と3を足した数を入れます",
+      detail: "2桁の数は盤面の下の数字を続けて押します",
     },
-    introducedRuleId: null,
-    cellIndex: operationCell,
-    guidesDigits: true,
-    focusCellIndices: [],
-    selectedFocusCellIndices: [],
-  },
-  {
-    message: {
-      headline: "上のマスには\nすぐ下の2マスを足した数を入れます",
-      detail: null,
-    },
-    selectedMessage: null,
     introducedRuleId: "sum",
     cellIndex: sumCell,
-    guidesDigits: false,
-    focusCellIndices: [sumCell, 5, 6],
-    selectedFocusCellIndices: [sumCell, 5, 6],
+    focusCellIndices: [sumCell, 0, 1],
   },
   {
     message: {
       headline: "いちばん下の段には\n1〜9から選んで全部違う数を入れます",
-      detail: "印のマスに入る数を考えます",
+      detail: "印のマスを選んで入る数を考えます",
     },
-    selectedMessage: pairMessage,
+    selectedMessage: {
+      headline: "選んだマスの数は上の2マスに入るので\n2段上の8には2回入ります",
+      detail: "3と選んだマス2つ分と右のマスを足すと\n8になります",
+    },
     introducedRuleId: "distinct",
-    cellIndex: sharedCell,
-    guidesDigits: false,
-    focusCellIndices: baseCells,
-    selectedFocusCellIndices: [5, 6, 0, 1, 2],
+    cellIndex: guidedSpan.middle,
+    focusCellIndices: [...listSpanCells(guidedSpan), ...baseCells],
   },
 ];
 
@@ -133,6 +133,16 @@ const sums = listNumberPyramidSums(clues.baseSize);
 
 // 手順の中では時刻を使わないので、いつ始めても同じ盤面になる値にする。
 const TUTORIAL_TIME = 0;
+
+function listSpanCells({
+  total,
+  halves,
+  left,
+  middle,
+  right,
+}: NumberPyramidTutorialSpan): number[] {
+  return [total, ...halves, left, middle, right];
+}
 
 function getCell(
   session: NumberPyramidSession,
@@ -167,42 +177,17 @@ function createGoalSession(): NumberPyramidSession {
   };
 }
 
-function isStepCellSelected(
-  step: NumberPyramidTutorialStep,
-  session: NumberPyramidSession,
-): boolean {
-  return session.selectedCellIndex === step.cellIndex;
-}
-
-/** 操作を教える手順で、次に押す数字。ほかの手順と、マスを選ぶ前は `null`。 */
-export function getNumberPyramidTutorialCuedDigit(
-  { step }: NumberPyramidTutorialSituation,
-  session: NumberPyramidSession,
-): NumberPyramidDigit | null {
-  if (!step?.guidesDigits || !isStepCellSelected(step, session)) {
-    return null;
-  }
-  const writtenLength = String(getCell(session, step.cellIndex) ?? "").length;
-  const digit = String(answer.cells[step.cellIndex])[writtenLength];
-  return digit === undefined ? null : (Number(digit) as NumberPyramidDigit);
-}
-
 function isStepAction(
-  situation: NumberPyramidTutorialSituation,
+  { step }: NumberPyramidTutorialSituation,
   session: NumberPyramidSession,
   action: NumberPyramidTutorialAction,
 ): boolean {
-  const { step } = situation;
   if (step === null) {
     return true;
   }
-  if (action.type === "select") {
-    return action.cellIndex === step.cellIndex;
-  }
-  return (
-    !step.guidesDigits ||
-    action.digit === getNumberPyramidTutorialCuedDigit(situation, session)
-  );
+  const cellIndex =
+    action.type === "select" ? action.cellIndex : session.selectedCellIndex;
+  return cellIndex === step.cellIndex;
 }
 
 function hasViolation(session: NumberPyramidSession): boolean {
@@ -210,6 +195,11 @@ function hasViolation(session: NumberPyramidSession): boolean {
     listNumberPyramidViolatingCells(findNumberPyramidSessionViolations(session))
       .size > 0
   );
+}
+
+/** 選んだままだと、次の手順の数字が、終えた手順のマスに入る。 */
+function deselectCell(session: NumberPyramidSession): NumberPyramidSession {
+  return { ...session, selectedCellIndex: null, editingCell: null };
 }
 
 function performNumberPyramidTutorialAction(
@@ -227,36 +217,32 @@ function performNumberPyramidTutorialAction(
     return { state, outcome: "solved" };
   }
   if (situation.step !== null && isAnswered(state, situation.step.cellIndex)) {
-    return { state, outcome: "stepped" };
+    return { state: deselectCell(state), outcome: "stepped" };
   }
   return { state, outcome: hasViolation(state) ? "violated" : "continued" };
 }
 
-/** 当てはまらない数だけが入っている手順で、そのわけを言う。 */
+/** 赤くならないが当てはまらない数が入っているときに、そのわけを言う。 */
 function describeMisfit(
   step: NumberPyramidTutorialStep,
   session: NumberPyramidSession,
 ): TutorialMessage | null {
+  const { total, left, middle } = guidedSpan;
   const value = getCell(session, step.cellIndex);
-  if (step.cellIndex !== sharedCell || value === null) {
+  if (step.cellIndex !== middle || value === null) {
     return null;
   }
-  const totals = sums
-    .filter(({ addendCellIndices }) => addendCellIndices.includes(sharedCell))
-    .map(({ totalCellIndex }) => clues.cells[totalCellIndex] ?? 0);
-  const unfilledTotal = totals.find((total) => total <= value);
-  if (unfilledTotal !== undefined) {
-    return {
-      headline: `${value}を入れると\n${unfilledTotal}の下のもう1マスが埋まりません`,
-      detail: pairMessage.headline,
-    };
-  }
-  const repeatedTotal = totals.find((total) => total === value * 2);
-  return repeatedTotal === undefined
-    ? null
+  const totalValue = clues.cells[total] ?? 0;
+  const leftValue = clues.cells[left] ?? 0;
+  const rightValue = totalValue - leftValue - value * 2;
+  return rightValue < 1
+    ? {
+        headline: `${value}を入れると\n足した数が${totalValue}より大きくなります`,
+        detail: step.selectedMessage.detail,
+      }
     : {
-        headline: `${value}を入れると${repeatedTotal}の下が${value}と${value}になります`,
-        detail: "いちばん下の段には全部違う数を入れます",
+        headline: `${value}を入れると右のマスは${rightValue}になります`,
+        detail: `いちばん下の段に${rightValue}が2つになるので\n別の数を考えます`,
       };
 }
 
@@ -270,22 +256,16 @@ export function describeNumberPyramidTutorialStep(
   }
   return (
     describeMisfit(step, session) ??
-    (isStepCellSelected(step, session) ? step.selectedMessage : null) ??
-    step.message
+    (session.selectedCellIndex === step.cellIndex
+      ? step.selectedMessage
+      : step.message)
   );
 }
 
-/** 手を決める物として、盤面の中で浮かび上がらせるマス。 */
-export function listNumberPyramidTutorialFocusCells(
-  { step }: NumberPyramidTutorialSituation,
-  session: NumberPyramidSession,
-): readonly number[] {
-  if (step === null) {
-    return [];
-  }
-  return isStepCellSelected(step, session)
-    ? step.selectedFocusCellIndices
-    : step.focusCellIndices;
+function listWrongCells({ puzzleState }: NumberPyramidSession): number[] {
+  return puzzleState.cells.flatMap((value, cellIndex) =>
+    value !== null && value !== answer.cells[cellIndex] ? [cellIndex] : [],
+  );
 }
 
 function listSumCells({
@@ -295,128 +275,184 @@ function listSumCells({
   return [totalCellIndex, ...addendCellIndices];
 }
 
-/** 合わない数は複数のマスに分かれるので、今触っているマスを先に直せるようにする。 */
-export function findNumberPyramidTutorialFixCell(
-  session: NumberPyramidSession,
-): number | null {
-  const wrongCells = session.puzzleState.cells.flatMap((value, cellIndex) =>
-    value !== null && value !== answer.cells[cellIndex] ? [cellIndex] : [],
-  );
-  const selected = session.selectedCellIndex;
-  return selected !== null && wrongCells.includes(selected)
-    ? selected
-    : (wrongCells[0] ?? null);
+/** そのマスに足し込まれる、いちばん下の段のマス。 */
+function listBaseCellsUnder(cellIndex: number): number[] {
+  const sum = sums.find(({ totalCellIndex }) => totalCellIndex === cellIndex);
+  return sum === undefined
+    ? [cellIndex]
+    : [...new Set(sum.addendCellIndices.flatMap(listBaseCellsUnder))];
 }
 
-function describeNumberPyramidTutorialViolation(
-  { step }: NumberPyramidTutorialSituation,
+export type NumberPyramidTutorialViolation = {
+  /** 直すマス。 */
+  cellIndex: number;
+  /** 一言が言う所のマス。 */
+  focusCellIndices: readonly number[];
+  message: TutorialMessage;
+};
+
+/** 一言が言う所と直すマスを、同じ違反から選ぶ。今触っているマスの違反を先に言う。 */
+export function findNumberPyramidTutorialViolation(
   session: NumberPyramidSession,
-): TutorialMessage {
-  const board = getNumberPyramidSessionBoard(session);
+): NumberPyramidTutorialViolation | null {
+  const { cells } = getNumberPyramidSessionBoard(session);
   const { mismatchedSums, repeatedBaseCellIndices } =
     findNumberPyramidSessionViolations(session);
-  const detail =
-    step === null
-      ? "印のマスを選んで別の数字を押します"
-      : "別の数字を押して変えます";
-  const [repeatedCell] = repeatedBaseCellIndices;
-  if (repeatedCell !== undefined) {
+  const selected = session.selectedCellIndex;
+  const wrongCells = listWrongCells(session).sort(
+    (left, right) => Number(right === selected) - Number(left === selected),
+  );
+
+  function explain(
+    cellIndex: number,
+    focusCellIndices: readonly number[],
+    headline: string,
+  ): NumberPyramidTutorialViolation {
     return {
-      headline: `いちばん下の段に${board.cells[repeatedCell]}が2つあります`,
-      detail,
+      cellIndex,
+      focusCellIndices,
+      message: {
+        headline,
+        detail:
+          cellIndex === selected
+            ? "別の数字を押すと数が変わります"
+            : "印のマスを選んで\n別の数字を押すと数が変わります",
+      },
     };
   }
-  const selected = session.selectedCellIndex;
-  const mismatched =
-    mismatchedSums.find(
-      (sum) => selected !== null && listSumCells(sum).includes(selected),
-    ) ?? mismatchedSums[0];
-  if (mismatched === undefined) {
-    throw new RangeError("Number pyramid tutorial has no violation");
-  }
-  const [left, right] = mismatched.addendCellIndices;
-  return {
-    headline: `${board.cells[left]}と${board.cells[right]}を足しても${board.cells[mismatched.totalCellIndex]}になりません`,
-    detail,
-  };
-}
 
-/** いちばん下の段のマスで、上のマスから隣のマスを引いて決まる所。 */
-function findSubtractionHint(
-  session: NumberPyramidSession,
-): NumberPyramidTutorialHint | null {
-  for (const sum of sums) {
-    const [left, right] = sum.addendCellIndices;
-    const total = getCell(session, sum.totalCellIndex);
-    for (const [cellIndex, neighbor] of [
-      [left, right],
-      [right, left],
-    ] as const) {
-      if (
-        baseCells.includes(cellIndex) &&
-        total !== null &&
-        getCell(session, cellIndex) === null &&
-        isAnswered(session, neighbor)
-      ) {
-        return {
-          cellIndex,
-          focusCellIndices: listSumCells(sum),
-          message: {
-            headline: `${total}から${getCell(session, neighbor)}を引くと\n印のマスの数が決まります`,
-            detail: null,
-          },
-        };
-      }
+  const repeatedCell = wrongCells.find((cellIndex) =>
+    repeatedBaseCellIndices.includes(cellIndex),
+  );
+  if (repeatedCell !== undefined) {
+    const count = repeatedBaseCellIndices.filter(
+      (cellIndex) => cells[cellIndex] === cells[repeatedCell],
+    ).length;
+    return explain(
+      repeatedCell,
+      repeatedBaseCellIndices,
+      `いちばん下の段に${cells[repeatedCell]}が${count}つあります`,
+    );
+  }
+  for (const cellIndex of wrongCells) {
+    const sum = mismatchedSums.find((mismatched) =>
+      listSumCells(mismatched).includes(cellIndex),
+    );
+    if (sum !== undefined) {
+      const [left, right] = sum.addendCellIndices;
+      return explain(
+        cellIndex,
+        listSumCells(sum),
+        `${cells[left]}と${cells[right]}を足しても${cells[sum.totalCellIndex]}になりません`,
+      );
+    }
+  }
+  for (const sum of mismatchedSums) {
+    const { totalCellIndex, addendCellIndices } = sum;
+    const baseCellIndices = listBaseCellsUnder(totalCellIndex);
+    const cellIndex = wrongCells.find((wrong) =>
+      baseCellIndices.includes(wrong),
+    );
+    if (cellIndex !== undefined) {
+      const [left, right] = addendCellIndices;
+      return explain(
+        cellIndex,
+        [...listSumCells(sum), ...baseCellIndices],
+        `いちばん下の段から足していくと\n${(cells[left] ?? 0) + (cells[right] ?? 0)}になり${cells[totalCellIndex]}と合いません`,
+      );
     }
   }
   return null;
+}
+
+function describeNumberPyramidTutorialViolation(
+  _: NumberPyramidTutorialSituation,
+  session: NumberPyramidSession,
+): TutorialMessage {
+  const violation = findNumberPyramidTutorialViolation(session);
+  if (violation === null) {
+    throw new RangeError("Number pyramid tutorial has no violation");
+  }
+  return violation.message;
+}
+
+function createRightCellHint(
+  session: NumberPyramidSession,
+  span: NumberPyramidTutorialSpan,
+): NumberPyramidTutorialHint {
+  const [total, left, middle] = [span.total, span.left, span.middle].map(
+    (cellIndex) => getCell(session, cellIndex),
+  );
+  return {
+    cellIndex: span.right,
+    focusCellIndices: listSpanCells(span),
+    message: {
+      headline: `${total}から${left}と${middle}と${middle}を引くと\n印のマスの数になります`,
+      detail: null,
+    },
+  };
+}
+
+function createMiddleCellHint(
+  session: NumberPyramidSession,
+  span: NumberPyramidTutorialSpan,
+): NumberPyramidTutorialHint {
+  const total = getCell(session, span.total);
+  return {
+    cellIndex: span.middle,
+    focusCellIndices: listSpanCells(span),
+    message: {
+      headline: `印のマスの数は上の2マスに入るので\n2段上の${total}には2回入ります`,
+      detail: `${getCell(session, span.left)}と印のマス2つ分と右のマスを足すと\n${total}になります`,
+    },
+  };
 }
 
 /** 手を離した後に求められたときだけ見せる、次に考える所。 */
 export function findNumberPyramidTutorialHint(
   session: NumberPyramidSession,
 ): NumberPyramidTutorialHint | null {
-  const changedCell = [operationCell, sumCell, sharedCell].find(
+  const nextCell = releasedCells.find(
     (cellIndex) => !isAnswered(session, cellIndex),
   );
-  if (changedCell !== undefined) {
+  // 間違った数から考えさせないよう、先に直す。
+  const wrongCell = listWrongCells(session).find(
+    (cellIndex) => cellIndex !== nextCell,
+  );
+  if (wrongCell !== undefined) {
     return {
-      cellIndex: changedCell,
+      cellIndex: wrongCell,
       focusCellIndices: [],
       message: {
-        headline: "印のマスの数をもう一度考えます",
-        detail: "別の数字を押すと数が変わります",
+        headline: "印のマスには別の数が入ります",
+        detail:
+          session.selectedCellIndex === wrongCell
+            ? "別の数字を押すと数が変わります"
+            : "印のマスを選んで\n別の数字を押すと数が変わります",
       },
     };
   }
-  const pairCell = lastPairCells.find(
-    (cellIndex) => !isAnswered(session, cellIndex),
-  );
-  return (
-    findSubtractionHint(session) ??
-    (pairCell === undefined
-      ? null
-      : {
-          cellIndex: pairCell,
-          focusCellIndices: [
-            ...lastPairCells,
-            lastPairTotalCell,
-            lastPairCheckCell,
-          ],
-          message: {
-            headline: "足して17になる2つの数は\n8と9だけです",
-            detail: "上へ足していくと45になる方を\n印のマスに入れます",
-          },
-        })
-  );
+  switch (nextCell) {
+    case guidedSpan.right:
+      return createRightCellHint(session, guidedSpan);
+    case releasedSpan.middle:
+      return createMiddleCellHint(session, releasedSpan);
+    case releasedSpan.right:
+      return createRightCellHint(session, releasedSpan);
+    default:
+      return null;
+  }
 }
 
-const releasedBaseCells = baseCells.filter(
-  (cellIndex) => cellIndex !== sharedCell,
-);
+/** 手を離した後に入れる、いちばん下の段のマス。左から順に決まる。 */
+const releasedCells: readonly number[] = [
+  guidedSpan.right,
+  releasedSpan.middle,
+  releasedSpan.right,
+];
 
 export const NUMBER_PYRAMID_TUTORIAL_PROGRESS_STEP_COUNT =
-  steps.length + releasedBaseCells.length;
+  steps.length + releasedCells.length;
 
 /** 答えと合うかは映さない。全部入れても、決まりに合わないうちは終わりまで進めない。 */
 export function getNumberPyramidTutorialProgressRatio(
@@ -424,7 +460,7 @@ export function getNumberPyramidTutorialProgressRatio(
   session: NumberPyramidSession,
 ): number {
   const finishedStepCount = step === null ? steps.length : steps.indexOf(step);
-  const filledCount = releasedBaseCells.filter(
+  const filledCount = releasedCells.filter(
     (cellIndex) => getCell(session, cellIndex) !== null,
   ).length;
   return (
@@ -435,6 +471,17 @@ export function getNumberPyramidTutorialProgressRatio(
   );
 }
 
+const rules: readonly TutorialRule<NumberPyramidTutorialRuleId>[] = [
+  { id: "sum", label: "上のマスにはすぐ下の2マスを足した数を入れます" },
+  { id: "distinct", label: "いちばん下の段には全部違う数を入れます" },
+];
+
+/** 解き終えたときに振り返る、ルールと考え方。 */
+export const NUMBER_PYRAMID_TUTORIAL_RECAP: readonly string[] = [
+  ...rules.map(({ label }) => label),
+  "2段上の数には真ん中のマスの数が2回入ります",
+];
+
 export const numberPyramidTutorial: Tutorial<
   NumberPyramidTutorialRuleId,
   NumberPyramidTutorialStep,
@@ -442,26 +489,25 @@ export const numberPyramidTutorial: Tutorial<
   NumberPyramidTutorialAction
 > = {
   intro: {
-    purpose: "下の2マスを足した数を上に入れて\nピラミッドを埋めるパズルです",
-    goalCaption: "全部のマスを埋めると完成です",
+    purpose: "下の2マスを足した数を\n上のマスに入れていくパズルです",
+    goalCaption: "色の付いた数を入れていきます",
   },
-  rules: [
-    { id: "sum", label: "上のマスにはすぐ下の2マスを足した数を入れます" },
-    { id: "distinct", label: "いちばん下の段には全部違う数を入れます" },
-  ],
+  rules,
   steps,
   freePlay: {
     headline: "いちばん下の段の残りも埋めます",
-    detail: "全部埋めると上の空いたマスも自動で埋まります",
+    detail: "いちばん下の段を全部埋めると\n上の空いたマスも自動で埋まります",
   },
   completion: {
     home: {
       headline: "完成です",
-      detail: "本番でも足し算と引き算で決まらないときは\n入る数の組を考えます",
+      detail:
+        "本番では入りそうな数をメモに書けます\n書き方は「遊び方」で見られます",
     },
     play: {
       headline: "完成です",
-      detail: "プレイ中の盤面と同じルールです",
+      detail:
+        "プレイ中の盤面も同じルールです\nメモの書き方は「遊び方」で見られます",
     },
   },
   start: () => createNumberPyramidSession({ clues }, TUTORIAL_TIME),

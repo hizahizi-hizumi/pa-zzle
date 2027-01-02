@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import {
+  NUMBER_PYRAMID_TUTORIAL_RECAP,
   type NumberPyramidTutorialAction,
   numberPyramidTutorial,
 } from "@/games/number-pyramid/tutorial/tutorial";
@@ -19,8 +20,8 @@ import {
   startTutorial,
 } from "@/games/tutorial";
 
-const { steps, freePlay, completion, rules } = numberPyramidTutorial;
-const [, sumStep] = steps;
+const { steps, freePlay, completion } = numberPyramidTutorial;
+const [, readingStep] = steps;
 
 const playing = finishTutorialIntro(startTutorial(numberPyramidTutorial));
 
@@ -47,20 +48,20 @@ function enter(
 }
 
 const beforeLastPair = enter(playing, [
-  [8, [1, 7]],
-  [9, [7]],
-  [1, [1]],
-  [0, [2]],
-  [2, [3]],
+  [6, [1, 2]],
+  [2, [2]],
+  [3, [1]],
 ]);
 const completed = completeTutorial(
   enter(beforeLastPair, [
-    [3, [9]],
-    [4, [8]],
+    [4, [4]],
+    [5, [7]],
   ]),
 );
 
-const operationCellName = "下から2段目の左から4番目、空き";
+const mismatchedHeadline =
+  "いちばん下の段から足していくと\n17になり16と合いません";
+const sumCellName = "下から2段目の左から1番目、空き";
 
 function pressCell(namePrefix: string): void {
   fireEvent.click(
@@ -70,6 +71,11 @@ function pressCell(namePrefix: string): void {
 
 function pressDigit(digit: number): void {
   fireEvent.click(screen.getByRole("button", { name: String(digit) }));
+}
+
+function isDigitDisabled(digit: number): boolean {
+  return screen.getByRole<HTMLButtonElement>("button", { name: String(digit) })
+    .disabled;
 }
 
 function queryShownText(text: string): HTMLElement | null {
@@ -110,48 +116,54 @@ describe("NumberPyramidTutorial", () => {
       );
     });
 
-    test("選ぶマスだけを指すこと", () => {
+    test("選ぶマスだけを指し、選ぶまで数字を押せないこと", () => {
       const cued = listCuedButtons();
 
-      expect(cued).toEqual([operationCellName]);
-    });
-
-    test("2桁の数を、押す順に1桁ずつ指すこと", () => {
-      pressCell(operationCellName);
-      const first = listCuedButtons();
-      pressDigit(1);
-      const second = listCuedButtons();
-
-      expect([first, second]).toEqual([["1"], ["7"]]);
+      expect(cued).toEqual([sumCellName]);
+      expect(isDigitDisabled(1)).toBe(true);
     });
 
     test("印の無いマスを押すと、印を濃くし直すこと", () => {
-      pressCell("下から1段目の左から1番目");
+      pressCell("下から1段目の左から3番目");
 
       const recalled = document.querySelector('[data-tutorial-cue="recall"]');
 
       expect(recalled?.closest("button")?.getAttribute("aria-label")).toBe(
-        operationCellName,
+        sumCellName,
       );
     });
 
     test("手順を終えると、入れた数を見せてから次の一言と印に替えること", () => {
-      pressCell(operationCellName);
+      pressCell(sumCellName);
       pressDigit(1);
-      pressDigit(7);
+      pressDigit(2);
       const lingering = {
-        shown: queryShownText(sumStep!.message.headline),
+        shown: queryShownText(readingStep!.message.headline),
         cued: listCuedButtons(),
       };
       act(() => {
         vi.advanceTimersByTime(900);
       });
 
-      const shown = queryShownText(sumStep!.message.headline);
+      const shown = queryShownText(readingStep!.message.headline);
 
       expect(lingering).toEqual({ shown: null, cued: [] });
       expect(shown).not.toBeNull();
-      expect(listCuedButtons()).toEqual(["下から3段目の左から1番目、空き"]);
+      expect(listCuedButtons()).toEqual(["下から1段目の左から3番目、空き"]);
+    });
+
+    test("手順を終えた後に続けて押した数字で、入れた数を変えないこと", () => {
+      pressCell(sumCellName);
+      pressDigit(1);
+      pressDigit(2);
+      pressDigit(2);
+
+      const entered = screen.queryByRole("button", {
+        name: "下から2段目の左から1番目、12",
+      });
+
+      expect(entered).not.toBeNull();
+      expect(isDigitDisabled(2)).toBe(true);
     });
   });
 
@@ -174,28 +186,28 @@ describe("NumberPyramidTutorial", () => {
 
     test("ヒントを求めると次のマスを指し、数を入れると消すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
-      pressCell("下から1段目の左から4番目");
+      pressCell("下から1段目の左から5番目");
       const hinted = listCuedButtons();
-      pressDigit(9);
+      pressDigit(4);
 
       const shown = queryShownText(freePlay.headline);
 
-      expect(hinted).toEqual(["下から1段目の左から4番目、空き"]);
+      expect(hinted).toEqual(["下から1段目の左から5番目、空き"]);
       expect(shown).not.toBeNull();
       expect(listCuedButtons()).toEqual([]);
     });
 
     test("最後の数で合わなくなると、足し算の数が埋まってからわけを言うこと", () => {
-      pressCell("下から1段目の左から4番目");
-      pressDigit(8);
       pressCell("下から1段目の左から5番目");
-      pressDigit(9);
-      const before = queryShownText("15と28を足しても45になりません");
+      pressDigit(5);
+      pressCell("下から1段目の左から6番目");
+      pressDigit(6);
+      const before = queryShownText(mismatchedHeadline);
       act(() => {
         vi.advanceTimersByTime(1000);
       });
 
-      const after = queryShownText("15と28を足しても45になりません");
+      const after = queryShownText(mismatchedHeadline);
 
       expect(before).toBeNull();
       expect(after).not.toBeNull();
@@ -221,7 +233,7 @@ describe("NumberPyramidTutorial", () => {
       fireEvent.click(screen.getByRole("button", { name: /を遊ぶ$/ }));
 
       expect(recap.map((item) => item.textContent)).toEqual(
-        rules.map(({ label }) => label),
+        NUMBER_PYRAMID_TUTORIAL_RECAP,
       );
       expect(onStart).toHaveBeenCalledOnce();
     });
