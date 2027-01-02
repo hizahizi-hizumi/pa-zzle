@@ -1,7 +1,6 @@
 import {
   getReagentColor,
   getReagentMark,
-  getReagentStreamColor,
 } from "@/games/water-sort/ui/board/test-tube/reagent";
 import { waterSortGroundDesign } from "@/games/water-sort/ui/water-sort-ground-design";
 import { createPlayColorMeter } from "@/testing/play-colors";
@@ -39,18 +38,4 @@ describe("getReagentColor", () => {
 
     expect(ratio).toBeGreaterThanOrEqual(1.27);
   });
-});
-
-describe("getReagentStreamColor", () => {
-  test.each(reagentIndexes)(
-    "番号 %i の注ぐ流れを、白いガラスの前で見せること",
-    (index) => {
-      const ratio = getContrastRatio(
-        getReagentStreamColor(index),
-        "color-mix(in oklab, var(--play-ground-color) 22%, white)",
-      );
-
-      expect(ratio).toBeGreaterThanOrEqual(3);
-    },
-  );
 });

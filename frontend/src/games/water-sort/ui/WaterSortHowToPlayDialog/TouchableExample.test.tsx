@@ -221,7 +221,7 @@ describe("TouchableExample", () => {
     );
 
     test.each([3, 5])(
-      "✕ の %i 本目を押すと、本番と同じく押した試験管が揺れて通らない音を鳴らし、選んだまま盤面・答え・わけを変えず、手がかりを消すこと",
+      "✕ の %i 本目を押すと、本番と同じく押した試験管が寄って通らない音を鳴らし、選んだまま盤面・答え・わけを変えず、手がかりを消すこと",
       (destination) => {
         fireEvent.click(getBottle(destination));
 
@@ -435,7 +435,7 @@ describe("TouchableExample", () => {
       expect(figure).not.toBeNull();
     });
 
-    test("注ぐ試験管を押すと、本番と同じく選べずに揺れて通らない音を鳴らすこと", () => {
+    test("注ぐ試験管を押すと、本番と同じく選べずに寄って通らない音を鳴らすこと", () => {
       fireEvent.click(getBottle(1));
 
       const pressed = getBottle(1).getAttribute("aria-pressed");
@@ -486,7 +486,7 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("本番と同じく揺らさずに押した試験管を一度暗くし、通らない音を鳴らすこと", () => {
+    test("本番と同じく寄せずに押した試験管を一度暗くし、通らない音を鳴らすこと", () => {
       fireEvent.click(getBottle(1));
 
       const bottle = getBottle(1);
@@ -516,7 +516,7 @@ describe("TouchableExample", () => {
       );
     });
 
-    test("空の試験管があっても、本番と同じく選べずに揺れること", () => {
+    test("空の試験管があっても、本番と同じく選べずに寄ること", () => {
       fireEvent.click(getBottle(1));
 
       const pressed = getBottle(1).getAttribute("aria-pressed");

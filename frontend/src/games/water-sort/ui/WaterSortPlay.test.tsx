@@ -7,8 +7,8 @@ import {
 } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
+import { CLEAR_HOLD_MS } from "@/games/play-motion";
 import type { WaterSortResult } from "@/games/water-sort/play/use-water-sort-play";
-import { CLEAR_FINALE_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
 import { WaterSortPlay } from "@/games/water-sort/ui/WaterSortPlay";
 
 /** 結果画面はブランドの帯からホームへ戻るリンクを持つので、ルーターの中で描く。 */
@@ -520,7 +520,7 @@ describe("WaterSortPlay", () => {
           clearingProps.onClearAnimationComplete.mock.calls.length;
         await animations.finishRunning();
         act(() => {
-          vi.advanceTimersByTime(CLEAR_FINALE_HOLD_MS);
+          vi.advanceTimersByTime(CLEAR_HOLD_MS);
         });
 
         expect(completedAfterPour).toBe(0);
@@ -532,6 +532,20 @@ describe("WaterSortPlay", () => {
         fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }));
 
         expect(clearingProps.onClearAnimationComplete).toHaveBeenCalledOnce();
+      });
+
+      test("結果へ進むと、そろった試験管だけを残すこと", () => {
+        rerender(<WaterSortPlay {...clearingProps} progress="result" />);
+
+        const bottles = screen.getAllByRole("button", { name: /^試験管/ });
+        const undoControls = screen
+          .getByRole("button", { name: "待った" })
+          .closest("footer");
+
+        expect(
+          bottles.map((bottle) => bottle.classList.contains("opacity-0")),
+        ).toEqual([true, false, true]);
+        expect(undoControls?.classList.contains("opacity-0")).toBe(true);
       });
 
       describe("片付ける演出の途中にリセットした場合", () => {
@@ -549,7 +563,7 @@ describe("WaterSortPlay", () => {
           );
           await animations.finishRunning();
           act(() => {
-            vi.advanceTimersByTime(CLEAR_FINALE_HOLD_MS);
+            vi.advanceTimersByTime(CLEAR_HOLD_MS);
           });
 
           expect(

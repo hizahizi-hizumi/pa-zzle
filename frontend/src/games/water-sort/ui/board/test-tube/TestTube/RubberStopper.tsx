@@ -1,5 +1,3 @@
-import type { RefObject } from "react";
-
 import { TubeFigure } from "@/games/water-sort/ui/board/test-tube/TestTube/TubeFigure";
 import {
   STOPPER_HEAD_TOP,
@@ -9,7 +7,6 @@ import {
 
 type RubberStopperProps = {
   geometry: TubeGeometry;
-  elementRef?: RefObject<SVGSVGElement | null>;
 };
 
 /** 口に差した栓だと分かるよう、頭を口より広く、差した所を管より細くし、間のガラスを見せる。 */
@@ -31,12 +28,11 @@ function getStopperPath({ inner: { left, right } }: TubeGeometry): string {
 }
 
 /** まだ解いていない試験管より目立たないよう、背景に近い色で塗る。 */
-export function RubberStopper({ geometry, elementRef }: RubberStopperProps) {
+export function RubberStopper({ geometry }: RubberStopperProps) {
   return (
     <TubeFigure
-      ref={elementRef}
       geometry={geometry}
-      className="origin-[50%_3%] fill-[color-mix(in_oklab,var(--play-ground-color)_55%,var(--play-line-color))]"
+      className="fill-[color-mix(in_oklab,var(--play-ground-color)_55%,var(--play-line-color))]"
     >
       <path data-rubber-stopper="" d={getStopperPath(geometry)} />
     </TubeFigure>

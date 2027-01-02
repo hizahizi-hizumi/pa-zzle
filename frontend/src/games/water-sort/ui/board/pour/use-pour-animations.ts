@@ -8,16 +8,15 @@ import {
 
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import { readHeldTubeLiftY } from "@/games/water-sort/ui/board/held-tube";
+import { createPourClocks } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import {
   addPourAnimation,
   createPourAnimation,
-  interruptPourAnimationsForBottle,
+  finishPourAnimation,
+  hurryPourAnimationsForBottle,
   type PourAnimation,
 } from "@/games/water-sort/ui/board/pour/pour-animation";
-import type {
-  BottleRect,
-  PourBounds,
-} from "@/games/water-sort/ui/board/pour/pour-path";
+import type { BottleRect } from "@/games/water-sort/ui/board/pour/pour-path";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type UsePourAnimationsOptions = {
@@ -34,6 +33,7 @@ export function usePourAnimations({
   onClearingPourEnd,
 }: UsePourAnimationsOptions) {
   const [animations, setAnimations] = useState<readonly PourAnimation[]>([]);
+  const [clocks] = useState(createPourClocks);
   const animationsRef = useRef<readonly PourAnimation[]>([]);
   const activeRef = useRef(false);
   const processedPourIdsRef = useRef(new Set<number>());
@@ -56,11 +56,11 @@ export function usePourAnimations({
     (animationId: number) => {
       const current = animationsRef.current;
       const animation = current.find(({ id }) => id === animationId);
-      if (!animation) {
+      if (!animation || animation.finished) {
         return;
       }
 
-      replaceAnimations(current.filter(({ id }) => id !== animationId));
+      replaceAnimations(finishPourAnimation(current, animationId));
       if (animation.isClearingMove) {
         onClearingPourEnd(animation.id);
       }
@@ -68,13 +68,21 @@ export function usePourAnimations({
     [onClearingPourEnd, replaceAnimations],
   );
 
-  const interruptForBottleInteraction = useCallback(
+  const hurryForBottleInteraction = useCallback(
     (bottleIndex: number) => {
       replaceAnimations(
-        interruptPourAnimationsForBottle(animationsRef.current, bottleIndex),
+        hurryPourAnimationsForBottle(animationsRef.current, bottleIndex),
       );
     },
     [replaceAnimations],
+  );
+
+  const getLiftY = useCallback(
+    (bottleIndex: number) => {
+      const bottle = bottleRefs.current[bottleIndex];
+      return bottle ? readHeldTubeLiftY(bottle) : 0;
+    },
+    [bottleRefs],
   );
 
   useLayoutEffect(() => {
@@ -107,12 +115,8 @@ export function usePourAnimations({
       return;
     }
 
-    const sourceLiftY = readHeldTubeLiftY(sourceBottle);
-    const sourceRect = captureRestingRect(sourceBottle, sourceLiftY);
-    const destinationRect = captureRestingRect(
-      destinationBottle,
-      readHeldTubeLiftY(destinationBottle),
-    );
+    const sourceRect = captureRestingRect(sourceBottle);
+    const destinationRect = captureRestingRect(destinationBottle);
     if (!sourceRect || !destinationRect) {
       if (operation.isClearingMove) {
         onClearingPourEnd(operation.id);
@@ -124,9 +128,8 @@ export function usePourAnimations({
       operation,
       {
         sourceRect,
-        sourceLiftY,
         destinationRect,
-        bounds: capturePourBounds(sourceBottle),
+        viewportWidth: document.documentElement.clientWidth,
       },
       animationsRef.current,
     );
@@ -142,16 +145,16 @@ export function usePourAnimations({
 
   return {
     animations,
+    clocks,
+    getLiftY,
     finishAnimation,
-    interruptForBottleInteraction,
+    hurryForBottleInteraction,
   };
 }
 
-function captureRestingRect(
-  element: HTMLElement,
-  liftY: number,
-): BottleRect | null {
+function captureRestingRect(element: HTMLElement): BottleRect | null {
   const rect = element.getBoundingClientRect();
+  const liftY = readHeldTubeLiftY(element);
   const restingRect = {
     left: rect.left,
     top: rect.top - liftY,
@@ -165,40 +168,3 @@ function captureRestingRect(
 
   return restingRect;
 }
-
-const POUR_EDGE_MARGIN_PX = 4;
-
-/** 見出しの余白ではなく、実際に描かれた文字とボタンにかからないようにする。 */
-function measureHeadingContentBottom(element: HTMLElement): number {
-  const main = element.closest("main");
-  const bottoms: number[] = [];
-  for (
-    let sibling = main?.previousElementSibling;
-    sibling;
-    sibling = sibling.previousElementSibling
-  ) {
-    const { position } = getComputedStyle(sibling);
-    if (position === "absolute" || position === "fixed") {
-      continue;
-    }
-    // 見出しは、文字の色を決める包みの中にもある。
-    const header = sibling.matches("header")
-      ? sibling
-      : sibling.querySelector("header");
-    for (const child of (header ?? sibling).children) {
-      bottoms.push(child.getBoundingClientRect().bottom);
-    }
-  }
-  return bottoms.length > 0 ? Math.max(...bottoms) : 0;
-}
-
-function capturePourBounds(element: HTMLElement): PourBounds {
-  const viewportWidth = document.documentElement.clientWidth;
-  return {
-    top: measureHeadingContentBottom(element) + POUR_EDGE_MARGIN_PX,
-    left: POUR_EDGE_MARGIN_PX,
-    right: viewportWidth - POUR_EDGE_MARGIN_PX,
-  };
-}
-
-export const _private = { measureHeadingContentBottom };

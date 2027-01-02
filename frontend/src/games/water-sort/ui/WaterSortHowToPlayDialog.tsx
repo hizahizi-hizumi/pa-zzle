@@ -193,7 +193,7 @@ export function WaterSortHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="注ぐ元の/試験管を/押して持ってから/注ぐ先の/試験管を/押します。/持っている/試験管を/もう一度押すと/元に戻します。/注げない/試験管を/押すと/かたかた揺れ、/持っている/試験管は/傾きかけて/戻ります。"
+                text="注ぐ元の/試験管を/押して持ってから/注ぐ先の/試験管を/押します。/持っている/試験管を/もう一度押すと/元に戻します。/注げない/試験管を/押すと/横に/少し動いて/戻り、/持っている/試験管は/持ったままです。"
                 arrangement="stacked"
                 examples={<TouchableExample example={pourOperationExample} />}
               />

@@ -6,14 +6,10 @@ import {
   screen,
   within,
 } from "@testing-library/react";
-
+import { REDUCED_MOTION_CLEAR_HOLD_MS } from "@/games/play-motion";
 import { applyWaterSortMove } from "@/games/water-sort/puzzle/rules";
 import type { WaterSortState } from "@/games/water-sort/puzzle/state";
-import { CLEAR_FINALE_REDUCED_MOTION_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
-import {
-  getPourTiming,
-  _private as pourTimingPrivate,
-} from "@/games/water-sort/ui/board/pour/pour-timing";
+import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
 import { getReagentName } from "@/games/water-sort/ui/board/test-tube/reagent";
 import { goalFigure } from "@/games/water-sort/ui/WaterSortHowToPlayDialog/figure-boards";
 import {
@@ -27,8 +23,12 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
   prefersReducedMotion: vi.fn(() => false),
 }));
 
-const { GOAL_START_HOLD_MS, goalPourStartTimes, getPourOperation } = _private;
-const { LONGEST_POUR_DURATION_MS } = pourTimingPrivate;
+const {
+  GOAL_POUR_GAP_MS,
+  GOAL_START_HOLD_MS,
+  goalPourStartTimes,
+  getPourOperation,
+} = _private;
 
 function describeBottles(state: WaterSortState): string[] {
   return state.map((bottle, bottleIndex) => {
@@ -77,7 +77,7 @@ const lastPourAt = goalPourStartTimes.at(-1) ?? GOAL_START_HOLD_MS;
 /** 動きを再生できない環境では ClearFinale の unanimatedHoldMs が使われる。 */
 function advanceUntilSettled(): void {
   advance(lastPourAt);
-  advance(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+  advance(REDUCED_MOTION_CLEAR_HOLD_MS);
 }
 
 afterEach(() => {
@@ -124,13 +124,11 @@ describe("goalPourStartTimes", () => {
   });
 
   test.each(pours.map((pour, index) => [index + 1, pour] as const))(
-    "%i手目の注ぐ動きを終えてから次の手を始め、いちばん長い注ぎの長さまでは待たないこと",
+    "%i手目の注ぐ動きを終え、間を空けてから次の手を始めること",
     (_step, { intervalMs, pourDurationMs }) => {
-      const waitsForPour = intervalMs >= pourDurationMs;
-      const shorterThanLongest = intervalMs < LONGEST_POUR_DURATION_MS;
+      const restMs = intervalMs - pourDurationMs;
 
-      expect(waitsForPour).toBe(true);
-      expect(shorterThanLongest).toBe(true);
+      expect(restMs).toBe(GOAL_POUR_GAP_MS);
     },
   );
 });
