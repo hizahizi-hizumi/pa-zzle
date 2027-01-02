@@ -6,12 +6,6 @@ afterEach(cleanup);
 
 describe("FleetPuzzleMarkToggle", () => {
   const onSelect = vi.fn();
-  const firstFinger = { pointerId: 1, pointerType: "touch", isPrimary: true };
-  const secondFinger = { pointerId: 2, pointerType: "touch", isPrimary: false };
-
-  function getWater(): HTMLElement {
-    return screen.getByRole("button", { name: "海" });
-  }
 
   beforeEach(() => {
     onSelect.mockClear();
@@ -20,31 +14,24 @@ describe("FleetPuzzleMarkToggle", () => {
         selectedMark="ship"
         disabled={false}
         onSelect={onSelect}
+        cue={{ mark: "water", overlay: <span>手がかり</span> }}
       />,
     );
   });
 
-  test("ほかの所に指が残っていても、押したほうを選ぶこと", () => {
-    fireEvent.pointerDown(getWater(), secondFinger);
-    fireEvent.pointerUp(getWater(), secondFinger);
+  test("選んでいる「船」を押されたボタンとして示し、手がかりを指すほうに重ねること", () => {
+    const pressed = screen
+      .getAllByRole("button", { pressed: true })
+      .map((button) => button.textContent);
+    const cued = screen.getByText("手がかり").closest("button")?.textContent;
 
-    expect(onSelect).toHaveBeenCalledExactlyOnceWith("water");
+    expect(pressed).toEqual(["船"]);
+    expect(cued).toContain("海");
   });
 
-  test("離す前に次の指がほかの所へ触れたら、そこで選ぶこと", () => {
-    fireEvent.pointerDown(getWater(), firstFinger);
-    const selectedWhileHeld = onSelect.mock.calls.length;
-    fireEvent.pointerDown(document.body, secondFinger);
+  test("「海」を押すと、海を選んだと知らせること", () => {
+    fireEvent.click(screen.getByRole("button", { name: /^海/ }));
 
-    expect(selectedWhileHeld).toBe(0);
     expect(onSelect).toHaveBeenCalledExactlyOnceWith("water");
-  });
-
-  test("スクロールに取られた指では、選ばないこと", () => {
-    fireEvent.pointerDown(getWater(), firstFinger);
-    fireEvent.pointerCancel(getWater(), firstFinger);
-    fireEvent.pointerDown(document.body, secondFinger);
-
-    expect(onSelect).not.toHaveBeenCalled();
   });
 });

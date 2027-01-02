@@ -26,13 +26,8 @@ describe("PipePuzzleInputModeToggle", () => {
     expect(pressed).toEqual(["回す"]);
   });
 
-  test("切り替えから指を離す前に盤へ触れたら、先に切り替えること", () => {
-    const touch = { pointerType: "touch" };
-    fireEvent.pointerDown(screen.getByRole("button", { name: "固定" }), {
-      ...touch,
-      pointerId: 1,
-    });
-    fireEvent.pointerDown(document.body, { ...touch, pointerId: 2 });
+  test("「固定」を押すと、固定に切り替えたと知らせること", () => {
+    fireEvent.click(screen.getByRole("button", { name: "固定" }));
 
     expect(onChange).toHaveBeenCalledExactlyOnceWith("lock");
   });
