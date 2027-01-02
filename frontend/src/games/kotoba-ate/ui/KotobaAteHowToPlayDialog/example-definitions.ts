@@ -1,9 +1,9 @@
+import { kanaKeyColumns } from "@/components/kana-key-layout";
 import type { Kana } from "@/games/kana";
 import type { KotobaAteProblem } from "@/games/kotoba-ate/problem/problem";
 import type { KotobaAteWord } from "@/games/kotoba-ate/puzzle/word";
 import type { KotobaAteKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
 import type { KotobaAteActionKeyName } from "@/games/kotoba-ate/ui/keyboard/key-labels";
-import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
 /** 例の中で押す1手。盤面の中の、文字の場所と、場所の決まらない文字も押す。 */
 export type KotobaAteExampleStep =
@@ -202,7 +202,7 @@ export const submitOperationExample: KotobaAteHowToPlayExample = {
   guesses: [],
   draft: "だんごう",
   guessLimit: 2,
-  columns: kotobaAteKeyColumns.flatMap(([top]) => top ?? []),
+  columns: kanaKeyColumns.flatMap(([top]) => top ?? []),
   actions: ["changeForm", "erase", "submit"],
   // 「決定」で、見えているキーの中の「ご」に結果が出るようにする。
   initialRowKana: "ご",

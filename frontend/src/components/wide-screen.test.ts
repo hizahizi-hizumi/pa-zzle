@@ -4,7 +4,7 @@ import {
   type RenderHookResult,
   renderHook,
 } from "@testing-library/react";
-import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
+import { useWideScreen } from "@/components/wide-screen";
 
 let matches: boolean;
 let listeners: Set<() => void>;

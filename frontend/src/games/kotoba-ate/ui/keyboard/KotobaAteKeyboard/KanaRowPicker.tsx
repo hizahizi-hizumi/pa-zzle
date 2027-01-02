@@ -1,4 +1,9 @@
 import type { ReactNode } from "react";
+import {
+  type KanaRowSelection,
+  kanaKeyColumns,
+} from "@/components/kana-key-layout";
+import type { KeyPressTiming } from "@/components/key-press";
 import { playPartStyles } from "@/components/play-part-styles";
 import { getKanaForms, type Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
@@ -10,11 +15,6 @@ import {
   findRowHintPlace,
   type RowHintPlace,
 } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/row-hint-place";
-import {
-  type KotobaAteRowSelection,
-  kotobaAteKeyColumns,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
-import type { KeyPressTiming } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 export type KanaRowPickerHint = {
@@ -23,7 +23,7 @@ export type KanaRowPickerHint = {
   content: ReactNode;
 };
 
-type KanaRowPickerProps = KotobaAteRowSelection & {
+type KanaRowPickerProps = KanaRowSelection & {
   kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   disabled: boolean;
   faded: boolean;
@@ -64,7 +64,7 @@ export function KanaRowPicker({
         aria-label="行"
         className="relative grid h-10 grid-cols-10"
       >
-        {kotobaAteKeyColumns.map(([top], rowIndex) => (
+        {kanaKeyColumns.map(([top], rowIndex) => (
           <KanaRowTab
             key={top}
             kana={top!}
@@ -82,7 +82,7 @@ export function KanaRowPicker({
         {renderHint(({ type }) => type === "every-row")}
       </div>
       <div className="grid h-15 grid-cols-5">
-        {kotobaAteKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
+        {kanaKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
           kana === null ? null : (
             <div
               key={kana}

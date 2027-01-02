@@ -1,11 +1,11 @@
 import { Eraser } from "lucide-react";
 import type { ReactNode } from "react";
-import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
-import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 import {
   type KeyPressTiming,
   useRepeatingHandlers,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
+} from "@/components/key-press";
+import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
+import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 
 type EraseKeyProps = {
   idle: boolean;

@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -15,6 +16,7 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import { TutorialSpotlight } from "@/components/TutorialSpotlight";
+import { useWideScreen } from "@/components/wide-screen";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
 import {
   getChangeableKotobaAteKana,
@@ -47,12 +49,7 @@ import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
 import { revealedKotobaAteWord } from "@/games/kotoba-ate/ui/board/use-word-reveal";
 import { KotobaAteHowToPlayDialog } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
-import {
-  findKotobaAteRowIndex,
-  kotobaAteKeyColumns,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
-import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { useKotobaAteReply } from "@/games/kotoba-ate/ui/use-kotoba-ate-reply";
 import { useKotobaAteSoundEffects } from "@/games/kotoba-ate/ui/use-kotoba-ate-sound-effects";
@@ -106,7 +103,7 @@ const gameProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-const allColumns = kotobaAteKeyColumns.flatMap(([top]) => top ?? []);
+const allColumns = kanaKeyColumns.flatMap(([top]) => top ?? []);
 const goalBoardState = kotobaAteTutorial.goal();
 
 /** 下のキーを指す指が一言に重ならないよう、キーの下に空ける高さ。 */
@@ -239,7 +236,7 @@ export function KotobaAteTutorial({
   const answerRowSelected =
     wide ||
     press?.answer.type !== "kana" ||
-    findKotobaAteRowIndex(press.answer.kana) === selectedRowIndex;
+    findKanaRowIndex(press.answer.kana) === selectedRowIndex;
   const keyCue = findKeyCue();
   // 「薄い文字」の意味を伝える手順でほかの文字まで薄めると、どの薄さのことかが分からなくなる。
   const explainsFaintKana = step?.introducedRuleId === "absent";

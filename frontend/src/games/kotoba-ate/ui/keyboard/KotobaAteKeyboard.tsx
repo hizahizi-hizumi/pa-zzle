@@ -1,4 +1,13 @@
 import type { CSSProperties, ReactNode } from "react";
+import {
+  type KanaRowSelection,
+  kanaKeyColumns,
+} from "@/components/kana-key-layout";
+import {
+  type KeyPressTiming,
+  useReleaseHandlers,
+} from "@/components/key-press";
+import { useWideScreen } from "@/components/wide-screen";
 import type { Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -18,15 +27,6 @@ import {
   KOTOBA_ATE_KEY_LABELS,
   type KotobaAteActionKeyName,
 } from "@/games/kotoba-ate/ui/keyboard/key-labels";
-import {
-  type KotobaAteRowSelection,
-  kotobaAteKeyColumns,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
-import {
-  type KeyPressTiming,
-  useReleaseHandlers,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
-import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { cn } from "@/lib/utils";
 
 export type KotobaAteKey =
@@ -57,7 +57,7 @@ type KotobaAteKeyboardProps = {
   kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   /** 「゛゜小」が効く文字。 */
   changeableKana: Kana | null;
-  rowSelection: KotobaAteRowSelection;
+  rowSelection: KanaRowSelection;
   /** 「消す」で消せる文字があるか。 */
   erasable: boolean;
   guessesLeft: number;
@@ -131,8 +131,8 @@ export function KotobaAteKeyboard({
   const hint = figure?.hint ?? null;
   const columns =
     figure === undefined
-      ? kotobaAteKeyColumns
-      : kotobaAteKeyColumns.filter(
+      ? kanaKeyColumns
+      : kanaKeyColumns.filter(
           ([top]) => top != null && figure.columns.includes(top),
         );
   const actions = figure?.actions ?? actionKeyNames;

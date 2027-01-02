@@ -8,8 +8,8 @@ import {
   within,
 } from "@testing-library/react";
 import { type ComponentProps, useState } from "react";
+import { kanaKeyColumns } from "@/components/kana-key-layout";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
-import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
 const onPressKana = vi.fn();
 const onSubmit = vi.fn();
@@ -186,9 +186,7 @@ describe("KotobaAteKeyboard", () => {
     test("行を選ばせずに、五十音をすべて出すこと", () => {
       const names = listKanaKeyNames();
 
-      expect(names).toHaveLength(
-        kotobaAteKeyColumns.flat().filter(Boolean).length,
-      );
+      expect(names).toHaveLength(kanaKeyColumns.flat().filter(Boolean).length);
       expect(screen.queryByRole("group", { name: "行" })).toBeNull();
     });
 
@@ -212,7 +210,7 @@ describe("KotobaAteKeyboard", () => {
         screen.getByRole("group", { name: "行" }),
       ).getAllByRole("button");
 
-      expect(rows).toHaveLength(kotobaAteKeyColumns.length);
+      expect(rows).toHaveLength(kanaKeyColumns.length);
     });
   });
 
@@ -355,7 +353,7 @@ describe("KotobaAteKeyboard", () => {
 
   describe.each([
     ["狭い画面", false, 5],
-    ["広い画面", true, kotobaAteKeyColumns.flat().filter(Boolean).length],
+    ["広い画面", true, kanaKeyColumns.flat().filter(Boolean).length],
   ])("%sで回数を使い切った場合", (_, wide, expectedKanaKeyCount) => {
     beforeEach(() => {
       stubWideScreen(wide);

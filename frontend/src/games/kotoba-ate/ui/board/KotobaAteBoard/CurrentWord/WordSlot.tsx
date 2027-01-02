@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { keyFocusClassName } from "@/components/key-focus";
+import { useReleaseHandlers } from "@/components/key-press";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { Kana } from "@/games/kana";
 import { usePassedKanaTint } from "@/games/kotoba-ate/ui/board/KotobaAteBoard/CurrentWord/WordSlot/use-passed-kana-tint";
@@ -8,8 +10,6 @@ import type {
   KotobaAteWordSlotView,
 } from "@/games/kotoba-ate/ui/board/word-slot-view";
 import { knownKanaWeightClassName } from "@/games/kotoba-ate/ui/kana-font";
-import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
-import { useReleaseHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { cn } from "@/lib/utils";
 

@@ -7,6 +7,7 @@ import {
   within,
 } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import { findKanaRowIndex } from "@/components/kana-key-layout";
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import {
@@ -15,7 +16,6 @@ import {
   kotobaAteTutorial,
 } from "@/games/kotoba-ate/tutorial/tutorial";
 import { KotobaAteTutorial } from "@/games/kotoba-ate/ui/KotobaAteTutorial";
-import { findKotobaAteRowIndex } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -132,7 +132,7 @@ async function press(name: string): Promise<void> {
 }
 
 async function pressKana(kana: string): Promise<void> {
-  const row = "あかさたなはまやらわ"[findKotobaAteRowIndex(kana)]!;
+  const row = "あかさたなはまやらわ"[findKanaRowIndex(kana)]!;
   await press(`${row}行`);
   await press(kana);
 }

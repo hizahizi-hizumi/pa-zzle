@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { getKanaForms, type Kana } from "@/games/kana";
-import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
-import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
+import { keyFocusClassName } from "@/components/key-focus";
 import {
   type KeyPressTiming,
   useTimedPressHandlers,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
+} from "@/components/key-press";
+import { getKanaForms, type Kana } from "@/games/kana";
+import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { describeKotobaAteKana } from "@/games/kotoba-ate/ui/mark-names";
 import { cn } from "@/lib/utils";
 

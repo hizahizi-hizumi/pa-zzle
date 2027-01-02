@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
-import { getNextKanaForm, type Kana } from "@/games/kana";
-import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
-import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
 import {
   type KeyPressTiming,
   useTimedPressHandlers,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
+} from "@/components/key-press";
+import { getNextKanaForm, type Kana } from "@/games/kana";
+import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
+import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
 
 type ChangeFormKeyProps = {
   changeableKana: Kana | null;

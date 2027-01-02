@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
+import { kanaKeyColumns } from "@/components/kana-key-layout";
+import type { KeyPressTiming } from "@/components/key-press";
 import { getKanaForms, type Kana } from "@/games/kana";
 import type { KotobaAteMark } from "@/games/kotoba-ate/puzzle/rules";
 import { KanaGlyph } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaGlyph";
 import { KanaKeyButton } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaKeyButton";
-import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
-import type { KeyPressTiming } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 type KanaTableProps = {
-  columns: typeof kotobaAteKeyColumns;
+  columns: typeof kanaKeyColumns;
   kanaMarks: ReadonlyMap<Kana, KotobaAteMark>;
   disabled: boolean;
   faded: boolean;
@@ -18,7 +18,7 @@ type KanaTableProps = {
 };
 
 // 一部の列だけを出すときも、1つずつの幅を全部並べたときと同じにする。
-const columnWidth = `calc((100% - ${kotobaAteKeyColumns.length - 1} * 2px) / ${kotobaAteKeyColumns.length})`;
+const columnWidth = `calc((100% - ${kanaKeyColumns.length - 1} * 2px) / ${kanaKeyColumns.length})`;
 
 /** 五十音を箱に入れずに並べたキー。使った文字の一覧を兼ねる。 */
 export function KanaTable({

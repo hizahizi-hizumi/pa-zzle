@@ -6,6 +6,10 @@ import {
   useState,
 } from "react";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import {
+  findKanaRowIndex,
+  type KanaRowSelection,
+} from "@/components/kana-key-layout";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import {
   type KotobaAteDraftInput,
@@ -20,17 +24,13 @@ import {
   isExampleChanged,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-board";
 import type { KotobaAteHowToPlayExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-import {
-  findKotobaAteRowIndex,
-  type KotobaAteRowSelection,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { completePlayClearAnimation } from "@/games/play";
 
 export type TouchableExampleControl = {
   state: KotobaAteDraftInputState;
   markedWords: readonly KotobaAteMarkedWord[];
   input: KotobaAteDraftInput;
-  rowSelection: KotobaAteRowSelection;
+  rowSelection: KanaRowSelection;
   completeClearAnimation: () => void;
 };
 
@@ -38,9 +38,7 @@ function getInitialRowIndex({
   draft,
   initialRowKana = draft.at(-1),
 }: KotobaAteHowToPlayExample): number {
-  return initialRowKana === undefined
-    ? 0
-    : findKotobaAteRowIndex(initialRowKana);
+  return initialRowKana === undefined ? 0 : findKanaRowIndex(initialRowKana);
 }
 
 export function useTouchableExample(

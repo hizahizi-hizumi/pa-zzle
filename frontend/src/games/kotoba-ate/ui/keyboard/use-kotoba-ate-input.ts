@@ -1,4 +1,6 @@
 import { type RefObject, useEffect, useEffectEvent, useState } from "react";
+import { useReleasedButtonFocus } from "@/components/released-button-focus";
+import { readRomajiLetter } from "@/components/romaji-key-event";
 import {
   canEraseKotobaAteDraft,
   countKotobaAteDraftRoom,
@@ -10,7 +12,6 @@ import {
   placeKanaInKotobaAteDraft,
   readKotobaAteDraftSlots,
 } from "@/games/kotoba-ate/puzzle/draft";
-import { useReleasedButtonFocus } from "@/games/kotoba-ate/ui/keyboard/use-released-button-focus";
 import { finishRomaji, readRomaji } from "@/games/romaji";
 
 type KotobaAteInputOptions = {
@@ -44,31 +45,6 @@ export type KotobaAteInput = {
   submit: () => void;
   discardPending: () => void;
 };
-
-const romajiLetterPattern = /^[a-z'-]$/;
-const physicalLetterPattern = /^Key([A-Z])$/;
-const physicalSymbols: Readonly<Record<string, string>> = {
-  Minus: "-",
-  Quote: "'",
-};
-
-function readPhysicalLetter(code: string): string | undefined {
-  return (
-    physicalSymbols[code] ??
-    physicalLetterPattern.exec(code)?.[1]?.toLowerCase()
-  );
-}
-
-function readRomajiLetter(event: KeyboardEvent): string | null {
-  // 日本語入力がオンのままだと key に打った文字が入らないので、キーの位置から読む。
-  const converting = event.isComposing || event.key === "Process";
-  const letter = converting
-    ? readPhysicalLetter(event.code)
-    : event.key.toLowerCase();
-  return letter !== undefined && romajiLetterPattern.test(letter)
-    ? letter
-    : null;
-}
 
 function isOnPressable(target: EventTarget | null): boolean {
   return target instanceof Element && target.closest("button, a") !== null;

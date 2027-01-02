@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
+import { keyFocusClassName } from "@/components/key-focus";
+import {
+  type KeyPressTiming,
+  useTimedPressHandlers,
+} from "@/components/key-press";
 import { playPartStyles } from "@/components/play-part-styles";
 import type { Kana } from "@/games/kana";
 import { kanaCenteringClassName } from "@/games/kotoba-ate/ui/kana-font";
 import { kanaKeyDividerClassName } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/KanaRowPicker/key-divider";
-import { keyFocusClassName } from "@/games/kotoba-ate/ui/keyboard/key-focus";
-import {
-  type KeyPressTiming,
-  useTimedPressHandlers,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 type KanaRowTabProps = {

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
+import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
 import type { Kana } from "@/games/kana";
 import type { KotobaAteDifficulty } from "@/games/kotoba-ate/difficulty";
 import type { KotobaAteOperation } from "@/games/kotoba-ate/play/kotoba-ate-play-state";
@@ -19,10 +20,6 @@ import { getKotobaAteBoardNotice } from "@/games/kotoba-ate/ui/board/board-notic
 import { KotobaAteClearAnimation } from "@/games/kotoba-ate/ui/board/clear/KotobaAteClearAnimation";
 import { KotobaAteBoard } from "@/games/kotoba-ate/ui/board/KotobaAteBoard";
 import { KotobaAteKeyboard } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard";
-import {
-  findKotobaAteRowIndex,
-  kotobaAteKeyColumns,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
 import { useKotobaAteInput } from "@/games/kotoba-ate/ui/keyboard/use-kotoba-ate-input";
 import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { KotobaAteResultScreen } from "@/games/kotoba-ate/ui/result/KotobaAteResultScreen";
@@ -190,9 +187,9 @@ export function KotobaAtePlay({
               kanaMarks={kanaMarks}
               changeableKana={getChangeableKotobaAteKana(draft)}
               rowSelection={{
-                selectedRowIndex: findKotobaAteRowIndex(selectedRowKana),
+                selectedRowIndex: findKanaRowIndex(selectedRowKana),
                 onSelectRow: (rowIndex) =>
-                  onSelectRow(kotobaAteKeyColumns[rowIndex]![0]!),
+                  onSelectRow(kanaKeyColumns[rowIndex]![0]!),
               }}
               erasable={input.erasable}
               guessesLeft={KOTOBA_ATE_GUESS_LIMIT - markedWords.length}

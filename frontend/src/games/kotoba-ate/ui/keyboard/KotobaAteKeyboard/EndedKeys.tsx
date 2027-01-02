@@ -1,9 +1,9 @@
-import { playMenuOperationItems } from "@/components/play-menu-operations";
-import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 import {
   useReleaseHandlers,
   useSettledPressGuard,
-} from "@/games/kotoba-ate/ui/keyboard/key-press";
+} from "@/components/key-press";
+import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
 
 type EndedKeysProps = {
   onReplay: () => void;

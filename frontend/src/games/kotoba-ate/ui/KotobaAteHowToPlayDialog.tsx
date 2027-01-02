@@ -11,6 +11,7 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { HowToPlaySymbolLegend } from "@/components/HowToPlaySymbolLegend";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
+import { useWideScreen } from "@/components/wide-screen";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import { KOTOBA_ATE_GUESS_LIMIT } from "@/games/kotoba-ate/puzzle/rules";
 import {
@@ -46,7 +47,6 @@ import { GoalPlayback } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/Goa
 import { MarkSymbol } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/MarkSymbol";
 import { TouchableExample } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/TouchableExample";
 import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
-import { useWideScreen } from "@/games/kotoba-ate/ui/keyboard/use-wide-screen";
 import { kotobaAteGameIdentity } from "@/games/kotoba-ate/ui/kotoba-ate-game-identity";
 import { kotobaAteMarkNames } from "@/games/kotoba-ate/ui/mark-names";
 import {

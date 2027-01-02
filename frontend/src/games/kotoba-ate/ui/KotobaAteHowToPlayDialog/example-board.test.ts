@@ -1,3 +1,4 @@
+import { kanaKeyColumns } from "@/components/kana-key-layout";
 import type { KotobaAteDraftInputState } from "@/games/kotoba-ate/play/draft-input";
 import {
   listKotobaAteMarkedWords,
@@ -21,7 +22,6 @@ import {
   submitOperationExample,
   typeOperationExample,
 } from "@/games/kotoba-ate/ui/KotobaAteHowToPlayDialog/example-definitions";
-import { kotobaAteKeyColumns } from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
 function pressSteps(
   example: KotobaAteHowToPlayExample,
@@ -36,9 +36,7 @@ function pressSteps(
 }
 
 function listColumnKana(columns: readonly string[]): (string | null)[] {
-  return kotobaAteKeyColumns
-    .filter(([top]) => columns.includes(top ?? ""))
-    .flat();
+  return kanaKeyColumns.filter(([top]) => columns.includes(top ?? "")).flat();
 }
 
 function canPress(

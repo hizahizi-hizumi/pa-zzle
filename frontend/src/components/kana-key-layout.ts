@@ -1,6 +1,6 @@
 import { getKanaForms, type Kana } from "@/games/kana";
 
-export const kotobaAteKeyColumns: readonly (readonly (Kana | null)[])[] = [
+export const kanaKeyColumns: readonly (readonly (Kana | null)[])[] = [
   ["あ", "い", "う", "え", "お"],
   ["か", "き", "く", "け", "こ"],
   ["さ", "し", "す", "せ", "そ"],
@@ -14,14 +14,14 @@ export const kotobaAteKeyColumns: readonly (readonly (Kana | null)[])[] = [
 ];
 
 /** 行を選んでから文字を押すキーで、選んでいる行。 */
-export type KotobaAteRowSelection = {
+export type KanaRowSelection = {
   selectedRowIndex: number;
   onSelectRow: (rowIndex: number) => void;
 };
 
 /** その文字のキーがある行の番号。「ば」のように形を変えた文字は、元の文字の行にある。 */
-export function findKotobaAteRowIndex(kana: Kana): number {
-  return kotobaAteKeyColumns.findIndex((column) =>
+export function findKanaRowIndex(kana: Kana): number {
+  return kanaKeyColumns.findIndex((column) =>
     column.some((key) => key !== null && getKanaForms(key).includes(kana)),
   );
 }

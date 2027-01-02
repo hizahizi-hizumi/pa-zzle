@@ -1,8 +1,5 @@
+import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
 import type { Kana } from "@/games/kana";
-import {
-  findKotobaAteRowIndex,
-  kotobaAteKeyColumns,
-} from "@/games/kotoba-ate/ui/keyboard/key-layout";
 
 export type RowHintPlace =
   | { type: "every-row" }
@@ -18,8 +15,8 @@ export function findRowHintPlace(
   choices: readonly Kana[],
   selectedRowIndex: number,
 ): RowHintPlace {
-  const rowIndex = findKotobaAteRowIndex(answer);
-  const positions = kotobaAteKeyColumns[rowIndex]!.flatMap((kana, position) =>
+  const rowIndex = findKanaRowIndex(answer);
+  const positions = kanaKeyColumns[rowIndex]!.flatMap((kana, position) =>
     kana !== null && (kana === answer || choices.includes(kana))
       ? position
       : [],

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
+import type { KeyPressHandlers } from "@/components/key-press";
 import { PlayToolButton } from "@/components/PlayToolButton";
-import type { KeyPressHandlers } from "@/games/kotoba-ate/ui/keyboard/key-press";
 import { cn } from "@/lib/utils";
 
 /** `waiting` は押せば理由を知らせ、`unavailable` は押しても何も起きない。 */
