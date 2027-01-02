@@ -78,7 +78,7 @@ Options:
   --deadline <s>     この秒数を過ぎたら新しい候補を流さず、調べた分を残して終える（終わっていなければ終了コード 3）
   --measure <s>      問題集を書かずに、この秒数だけ候補を調べ、レベルごとの1秒あたりの採れる数を出す（検査 E1）
   --verify           生成せず、同梱の問題集の全問を確かめ直す。埋め方は生成と別の手順で数え、プレイの判定に通し、分類・始めの
-                     向き・置き違える枚数の見込み・似た影・遊び方の影との重なりを確かめ、分布を出す`;
+                     向き・置き違える枚数の見込み・似た影・チュートリアルの影との重なりを確かめ、分布を出す`;
 
 const options = readToolOptions(usage, {
   values: [
@@ -631,9 +631,7 @@ function listLikenessFailures(
       look.shapeKey === tutorialSilhouette.look.shapeKey ||
       looksAlike(look, tutorialSilhouette.look, LOWEST_LIKENESS_ACROSS_LEVELS)
     ) {
-      failures.push(
-        `L${level} ${outline}: 遊び方とチュートリアルの影に似ている`,
-      );
+      failures.push(`L${level} ${outline}: チュートリアルの影に似ている`);
     }
     for (const other of silhouettes.slice(index + 1)) {
       const limit =
