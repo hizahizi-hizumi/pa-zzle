@@ -26,7 +26,9 @@ import type { TangramSolvedView } from "@/games/tangram/ui/board/clear/solved-vi
 import { TangramLandingPreview } from "@/games/tangram/ui/board/TangramBoard/TangramLandingPreview";
 import { TangramPieceButton } from "@/games/tangram/ui/board/TangramBoard/TangramPieceButton";
 import { TangramRejectionCue } from "@/games/tangram/ui/board/TangramBoard/TangramRejectionCue";
+import { TangramSeams } from "@/games/tangram/ui/board/TangramBoard/TangramSeams";
 import { TangramSilhouette } from "@/games/tangram/ui/board/TangramBoard/TangramSilhouette";
+import { TangramTrace } from "@/games/tangram/ui/board/TangramBoard/TangramTrace";
 import { useTangramInput } from "@/games/tangram/ui/board/use-tangram-input";
 import { useTangramKeyboard } from "@/games/tangram/ui/board/use-tangram-keyboard";
 import { cn } from "@/lib/utils";
@@ -149,6 +151,16 @@ export function TangramBoard({
       {...pointerHandlers}
     >
       <TangramSilhouette outline={outline} layout={layout} />
+      {puzzleState.map(({ position }, pieceIndex) => (
+        <TangramTrace
+          // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
+          key={pieceIndex}
+          layout={layout}
+          pieceIndex={pieceIndex}
+          shape={getTangramPieceShape(puzzleState, pieceIndex)}
+          shown={position !== null || carried?.pieceIndex === pieceIndex}
+        />
+      ))}
       {carried !== null && carried.landing !== null && (
         <TangramLandingPreview
           layout={layout}
@@ -195,7 +207,6 @@ export function TangramBoard({
               }
               carried={isCarried}
               pressed={pressedPieceIndex === pieceIndex}
-              solved={solvedView !== null}
               lightOrder={lightOrders?.[pieceIndex] ?? null}
               operation={newOperation}
               disabled={interactionDisabled}
@@ -204,6 +215,13 @@ export function TangramBoard({
           )
         );
       })}
+      <TangramSeams
+        outline={outline}
+        puzzleState={puzzleState}
+        layout={layout}
+        carriedPieceIndex={carried?.pieceIndex ?? null}
+        solvedView={solvedView}
+      />
       {newOperation?.type === "rejected" && (
         <TangramRejectionCue
           key={newOperation.id}

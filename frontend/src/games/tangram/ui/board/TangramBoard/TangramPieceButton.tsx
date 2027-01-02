@@ -11,7 +11,6 @@ import {
   type TraySlot,
 } from "@/games/tangram/ui/board/board-geometry";
 import {
-  CLEAR_CHORD_OFFSET_MS,
   CLEAR_LIGHT_DURATION_MS,
   getClearLightStartMs,
 } from "@/games/tangram/ui/board/clear/clear-timing";
@@ -33,7 +32,6 @@ type TangramPieceButtonProps = {
   slot: TraySlot | null;
   carried: boolean;
   pressed: boolean;
-  solved: boolean;
   /** 解き終えたときに光る順番。光らせなければ `null`。 */
   lightOrder: number | null;
   operation: TangramOperation | null;
@@ -50,7 +48,6 @@ export function TangramPieceButton({
   slot,
   carried,
   pressed,
-  solved,
   lightOrder,
   operation,
   disabled,
@@ -62,6 +59,10 @@ export function TangramPieceButton({
   const box = slot
     ? { x: slot.x, y: slot.y, width: slot.size, height: slot.size }
     : getPieceBounds(layout, shape, center);
+  // 運んでいる間は、画素へそろえると動きがかくつくので、そのままの位置に置く。
+  const align = carried ? (value: number) => value : Math.round;
+  const [left, top] = [align(box.x), align(box.y)];
+  const anchor = { x: align(center.x), y: align(center.y) };
   usePieceMotion({
     buttonRef,
     moveRef,
@@ -86,7 +87,7 @@ export function TangramPieceButton({
         // 詰まった隣のピースに、フォーカスの輪郭を隠させない。
         carried ? "z-20 cursor-grabbing" : "cursor-grab focus-visible:z-10",
       )}
-      style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+      style={{ left, top, width: box.width, height: box.height }}
       // 指とマウスの操作は盤面が受ける。ここでは、ポインターを使わない click（読み上げの操作など）だけを受ける。
       onClick={(event) => {
         if (event.detail === 0) {
@@ -98,16 +99,14 @@ export function TangramPieceButton({
         ref={moveRef}
         className={cn(
           "absolute",
-          solved && "tangram-piece-solved",
           lightOrder !== null && "tangram-piece-lighting",
         )}
         style={
           {
-            left: center.x - box.x,
-            top: center.y - box.y,
+            left: anchor.x - left,
+            top: anchor.y - top,
             "--tangram-light-delay": `${getClearLightStartMs(lightOrder ?? 0)}ms`,
             "--tangram-light-duration": `${CLEAR_LIGHT_DURATION_MS}ms`,
-            "--tangram-seam-delay": `${CLEAR_CHORD_OFFSET_MS}ms`,
           } as CSSProperties
         }
       >
@@ -120,6 +119,8 @@ export function TangramPieceButton({
         >
           <TangramPieceFace
             path={createPieceFacePath(layout, shape)}
+            offsetX={center.x - anchor.x}
+            offsetY={center.y - anchor.y}
             lifted={carried}
             touchMarginPx={getTouchMarginPx(pieceIndex, positionKey === "")}
           />

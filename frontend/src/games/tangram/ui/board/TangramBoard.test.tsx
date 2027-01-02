@@ -213,6 +213,24 @@ describe("TangramBoard", () => {
     });
   });
 
+  describe("手元の跡", () => {
+    function countTraces(puzzleState: TangramState): number {
+      renderBoard(puzzleState);
+      return getBoard().querySelectorAll("[data-trace]").length;
+    }
+
+    const cases = [
+      ["1枚を影に置いた盤面では1つ", placed, 1],
+      ["どのピースも手元にある盤面では0", initial, 0],
+    ] as const;
+
+    test.each(cases)("%s見せること", (_, puzzleState, expected) => {
+      const count = countTraces(puzzleState);
+
+      expect(count).toBe(expected);
+    });
+  });
+
   describe("置けない所でピースを離した場合", () => {
     const large = solution[0]!;
     const cases = [

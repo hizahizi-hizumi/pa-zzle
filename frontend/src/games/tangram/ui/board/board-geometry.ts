@@ -318,17 +318,12 @@ export function getPlacedCenter(
   return toBoardPoint(layout, { x: x + center.x, y: y + center.y });
 }
 
-/** ピースの中心を見せる所。手元では、形の端から端までが四角の真ん中に来るようにする。手元に置き場所の無いピースは `null`。 */
-export function getPieceCenter(
+/** 手元で、形の端から端までが四角の真ん中に来る、ピースの中心。手元に置き場所の無いピースは `null`。 */
+export function getHandCenter(
   layout: BoardLayout,
-  state: TangramState,
+  shape: TangramPolygon,
   pieceIndex: number,
 ): BoardPoint | null {
-  const shape = getTangramPieceShape(state, pieceIndex);
-  const position = state[pieceIndex]!.position;
-  if (position !== null) {
-    return getPlacedCenter(layout, shape, position);
-  }
   const slot = layout.traySlots[pieceIndex];
   if (slot === undefined) {
     return null;
@@ -338,6 +333,19 @@ export function getPieceCenter(
     x: slot.x + slot.size / 2 - x - width / 2,
     y: slot.y + slot.size / 2 - y - height / 2,
   };
+}
+
+/** ピースの中心を見せる所。手元に置き場所の無いピースは `null`。 */
+export function getPieceCenter(
+  layout: BoardLayout,
+  state: TangramState,
+  pieceIndex: number,
+): BoardPoint | null {
+  const shape = getTangramPieceShape(state, pieceIndex);
+  const position = state[pieceIndex]!.position;
+  return position === null
+    ? getHandCenter(layout, shape, pieceIndex)
+    : getPlacedCenter(layout, shape, position);
 }
 
 /** `center` に中心を置いた形の、外接する四角。 */
@@ -470,31 +478,10 @@ export function createOutlinePath(
   );
 }
 
-/** 隣り合うピースの境目が見えるよう、面をピースの縁からこれだけ内側に描く。 */
-const PIECE_FACE_INSET_PX = 0.75;
-
 /** ピースの面。ピースの中心を原点にした px で描く。 */
 export function createPieceFacePath(
   layout: BoardLayout,
   shape: TangramPolygon,
 ): string {
-  const corners = getPieceCorners(layout, shape);
-  return toPathData(
-    corners.map((corner, index) => {
-      const previous = corners[(index + corners.length - 1) % corners.length]!;
-      const next = corners[(index + 1) % corners.length]!;
-      const toPrevious = getUnitVector(corner, previous);
-      const toNext = getUnitVector(corner, next);
-      const sine = Math.abs(toPrevious.x * toNext.y - toPrevious.y * toNext.x);
-      return {
-        x: corner.x + ((toPrevious.x + toNext.x) / sine) * PIECE_FACE_INSET_PX,
-        y: corner.y + ((toPrevious.y + toNext.y) / sine) * PIECE_FACE_INSET_PX,
-      };
-    }),
-  );
-}
-
-function getUnitVector(from: BoardPoint, to: BoardPoint): BoardPoint {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
-  return { x: (to.x - from.x) / length, y: (to.y - from.y) / length };
+  return toPathData(getPieceCorners(layout, shape));
 }
