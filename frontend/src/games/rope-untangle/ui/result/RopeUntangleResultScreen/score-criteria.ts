@@ -47,7 +47,7 @@ export function getRopeUntangleScoreCriteria({
             ? []
             : [
                 {
-                  label: "どける先を決める読み",
+                  label: "じゃまなロープをどける前に考えておく先の手",
                   count: imaginedMoveCount,
                   unit: "手" as const,
                   durationMsPerUnit: ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
