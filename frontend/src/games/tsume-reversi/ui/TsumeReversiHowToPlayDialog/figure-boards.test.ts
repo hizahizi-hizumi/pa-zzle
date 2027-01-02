@@ -1,48 +1,125 @@
-import { TsumeReversiClearSearch } from "@/games/tsume-reversi/puzzle/clear-search";
 import {
-  applyTsumeReversiMove,
+  getTsumeReversiStone,
+  hasTsumeReversiCornerStone,
+} from "@/games/tsume-reversi/puzzle/board";
+import { countTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
+import {
   canTsumeReversiSideMove,
   findTsumeReversiMove,
   isTsumeReversiAllBlack,
 } from "@/games/tsume-reversi/puzzle/rules";
 import {
+  getTsumeReversiPassedSide,
+  getTsumeReversiSessionPhase,
+} from "@/games/tsume-reversi/session/session";
+import {
+  placeTsumeReversiUntimedStone,
+  playTsumeReversiUntimedWhiteMove,
+  startTsumeReversiUntimedPlay,
+} from "@/games/tsume-reversi/session/untimed-play";
+import {
+  canPlaceTsumeReversiExampleStone,
+  choiceExample,
+  completionRuleExample,
+  cornerExample,
   flipRuleExample,
-  goalBoard,
+  makesTsumeReversiWhitePass,
+  passRuleExample,
   replyRuleExample,
+  stuckFigureBoard,
   type TsumeReversiHowToPlayExample,
 } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog/figure-boards";
 
-function placeHinted({
+/** 指したとおりに置いていった、手ごとの番と休み。 */
+function followHints({
   initialBoard,
-  hintCellIndex,
+  hintCellIndices,
 }: TsumeReversiHowToPlayExample) {
-  const move = findTsumeReversiMove(initialBoard, "black", hintCellIndex)!;
-  return applyTsumeReversiMove(initialBoard, "black", move);
+  const turns: string[] = [];
+  let figure = startTsumeReversiUntimedPlay(initialBoard);
+  for (const cellIndex of hintCellIndices) {
+    figure = placeTsumeReversiUntimedStone(figure, cellIndex);
+    turns.push("黒");
+    if (getTsumeReversiPassedSide(figure.session) === "white") {
+      turns.push("白は休み");
+    }
+    while (getTsumeReversiSessionPhase(figure.session) === "white") {
+      figure = playTsumeReversiUntimedWhiteMove(figure);
+      turns.push("白");
+    }
+  }
+  return { turns, phase: getTsumeReversiSessionPhase(figure.session) };
 }
 
-test("はさみ方の例が、指したマスに置くと全部黒になること", () => {
-  const board = placeHinted(flipRuleExample);
+const followedCases = [
+  ["はさみ方", flipRuleExample, ["黒"], "cleared"],
+  ["完成", completionRuleExample, ["黒"], "cleared"],
+  ["打ち返し", replyRuleExample, ["黒", "白", "黒"], "cleared"],
+  ["休み", passRuleExample, ["黒", "白は休み", "黒"], "cleared"],
+  ["マスの選び方", choiceExample, ["黒", "白は休み", "黒"], "cleared"],
+  ["角", cornerExample, ["黒", "白"], "stuck"],
+] as const;
 
-  const allBlack = isTsumeReversiAllBlack(board);
+test.each(followedCases)(
+  "%sの例が、指したとおりに置くと、教えるとおりに進むこと",
+  (_, example, expectedTurns, expectedPhase) => {
+    const { turns, phase } = followHints(example);
 
-  expect(allBlack).toBe(true);
-});
+    expect(turns).toEqual(expectedTurns);
+    expect(phase).toBe(expectedPhase);
+  },
+);
 
-test("打ち返しの例が、指したマスに置くと白が打てて、その後に黒が1手で全部黒にできること", () => {
-  const board = placeHinted(replyRuleExample);
+test("はさみ方の例が、置けるマスと置けないマスに1つずつ印を付けること", () => {
+  const { initialBoard, markedCellIndices } = flipRuleExample;
 
-  const whiteCanMove = canTsumeReversiSideMove(board, "white");
-  const blackTurnCount = new TsumeReversiClearSearch().countBlackTurns(
-    board,
-    "white",
+  const placeable = markedCellIndices?.map((cellIndex) =>
+    canPlaceTsumeReversiExampleStone(initialBoard, cellIndex),
   );
 
-  expect(whiteCanMove).toBe(true);
-  expect(blackTurnCount).toBe(1);
+  expect(placeable).toEqual([true, false]);
 });
 
-test("ゴールの盤面が、全部黒であること", () => {
-  const allBlack = isTsumeReversiAllBlack(goalBoard);
+test("完成の例が、空いたマスを残して終わること", () => {
+  const { session } = placeTsumeReversiUntimedStone(
+    startTsumeReversiUntimedPlay(completionRuleExample.initialBoard),
+    completionRuleExample.hintCellIndices[0]!,
+  );
 
-  expect(allBlack).toBe(true);
+  const emptyCells = Array.from({ length: 36 }, (_, cellIndex) =>
+    getTsumeReversiStone(session.puzzleState, cellIndex),
+  ).filter((stone) => stone === null);
+
+  expect(emptyCells.length).toBeGreaterThan(0);
+});
+
+test("マスの選び方の例が、多く変わるマスでは白に角を取られ、少なく変わるマスでは白が休みになること", () => {
+  const { initialBoard, markedCellIndices } = choiceExample;
+
+  const outcomes = markedCellIndices?.map((cellIndex) => {
+    const { flipped } = findTsumeReversiMove(initialBoard, "black", cellIndex)!;
+    const placed = placeTsumeReversiUntimedStone(
+      startTsumeReversiUntimedPlay(initialBoard),
+      cellIndex,
+    );
+    const { session } = playTsumeReversiUntimedWhiteMove(placed);
+    return {
+      flippedCount: countTsumeReversiCells(flipped),
+      whitePasses: makesTsumeReversiWhitePass(initialBoard, cellIndex),
+      cornerTaken: hasTsumeReversiCornerStone(session.puzzleState, "white"),
+    };
+  });
+
+  expect(outcomes).toEqual([
+    { flippedCount: 3, whitePasses: false, cornerTaken: true },
+    { flippedCount: 1, whitePasses: true, cornerTaken: false },
+  ]);
+});
+
+test("どちらも打てないときの図が、白を残して黒も白も打てない盤であること", () => {
+  const blackMoves = canTsumeReversiSideMove(stuckFigureBoard, "black");
+  const whiteMoves = canTsumeReversiSideMove(stuckFigureBoard, "white");
+  const allBlack = isTsumeReversiAllBlack(stuckFigureBoard);
+
+  expect([blackMoves, whiteMoves, allBlack]).toEqual([false, false, false]);
 });

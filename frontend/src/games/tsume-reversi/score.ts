@@ -35,6 +35,13 @@ export type TsumeReversiPlayScore = PlayScore<
 /** 基準時間を決める問題の量。レベルは使わない。 */
 export type TsumeReversiScoredWorkload = TsumeReversiSolvingWork;
 
+/** 正確さが0点になる、はずれの手の回数。 */
+export function countTsumeReversiWrongMovesToZeroAccuracy(): number {
+  return Math.ceil(
+    TSUME_REVERSI_SCORE_MAXIMUMS.accuracy / TSUME_REVERSI_WRONG_MOVE_PENALTY,
+  );
+}
+
 type TsumeReversiPlayScoreInput = TsumeReversiSessionResult & {
   workload: TsumeReversiScoredWorkload;
 };

@@ -20,6 +20,7 @@ import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBo
 import { TsumeReversiResultScreen } from "@/games/tsume-reversi/ui/result/TsumeReversiResultScreen";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
+import { getTsumeReversiShownTurnSide } from "@/games/tsume-reversi/ui/turn-side";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -44,24 +45,6 @@ const passLabels = {
   black: "黒は休み",
   white: "白は休み",
 } as const satisfies Record<TsumeReversiSide, string>;
-
-function getTurnStoneSide(
-  phase: TsumeReversiSessionPhase,
-  operation: TsumeReversiOperation | null,
-  stuckShown: boolean,
-): TsumeReversiSide | null {
-  switch (phase) {
-    case "black":
-    case "white":
-      return phase;
-    case "stuck":
-      return !stuckShown && operation?.type === "placed"
-        ? operation.placement.side
-        : null;
-    case "cleared":
-      return null;
-  }
-}
 
 export function TsumeReversiPlay({
   difficulty,
@@ -122,7 +105,7 @@ export function TsumeReversiPlay({
         {/* 盤の一辺の12分の1の、次に打つ石と、盤との間を合わせた高さに収める。 */}
         <div className="flex w-[min(100cqw,(100cqh-var(--spacing-play-groups))*12/13,40rem)] flex-col items-center gap-play-groups">
           <TsumeReversiTurnStone
-            side={getTurnStoneSide(phase, operation, stuckShown)}
+            side={getTsumeReversiShownTurnSide(phase, operation, stuckShown)}
             passedSide={passedSide}
             operation={operation}
           />

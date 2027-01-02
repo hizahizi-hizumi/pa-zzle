@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 
 import {
+  countTsumeReversiWrongMovesToZeroAccuracy,
   TSUME_REVERSI_SCORE_MAXIMUMS,
   TSUME_REVERSI_WRONG_MOVE_PENALTY,
 } from "@/games/tsume-reversi/score";
@@ -37,23 +38,33 @@ describe("TsumeReversiHowToPlayDialog", () => {
     render(<TsumeReversiHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、はさみ方と完成・白の打ち返しと休みの順に並べること", () => {
+  test("ルールを、はさみ方・完成・白の打ち返し・休み・コツの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "黒と黒で白をはさめるマスに置くとはさんだ白が黒に変わります。白が無くなれば完成です。",
-      "黒を置くと白が打ち返します。打てる所が無いほうは休みになります。",
+      expect.stringContaining("白をはさめるマスに黒を置けます。"),
+      expect.stringContaining("白が無くなれば完成です。"),
+      expect.stringContaining("次は白が打ち返します。"),
+      expect.stringContaining("白が休みになって続けて黒を置けます。"),
+      "解き方のコツ",
     ]);
   });
 
-  test("操作のタブに、待ったとやり直しとキーボードを置くこと", () => {
+  test("操作のタブに、置き方・やり直し・どちらも打てないときを置き、打てない盤は押せない図にすること", () => {
     const panel = openTab("操作");
 
     const headings = listHeadings(panel);
-    const undo = within(panel).getByText(/「待った」で/);
+    const stuckBoard = panel
+      .querySelector("[data-remaining-stone]")
+      ?.closest("[inert]");
 
-    expect(headings).toEqual(["やり直し", "キーボード"]);
-    expect(undo).toBeTruthy();
+    expect(headings).toEqual([
+      "置き方",
+      "やり直し",
+      "どちらも打てないとき",
+      "キーボード",
+    ]);
+    expect(stuckBoard).not.toBeNull();
   });
 
   test("採点のタブに、満点と減点を score.ts の値で出すこと", () => {
@@ -66,7 +77,10 @@ describe("TsumeReversiHowToPlayDialog", () => {
       `速さ ${TSUME_REVERSI_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      `はずれの手1回ごとに${TSUME_REVERSI_WRONG_MOVE_PENALTY}点下がります。`,
+      `はずれの手${countTsumeReversiWrongMovesToZeroAccuracy()}回で0点です。`,
+    );
+    expect(panel.textContent).toContain(
+      `1回 −${TSUME_REVERSI_WRONG_MOVE_PENALTY}点`,
     );
   });
 });
