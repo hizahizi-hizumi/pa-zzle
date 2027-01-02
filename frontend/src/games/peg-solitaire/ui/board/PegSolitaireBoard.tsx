@@ -8,7 +8,6 @@ import {
   useState,
 } from "react";
 
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { PEG_SOLITAIRE_DISPLAY_NAME } from "@/games/peg-solitaire/display-name";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import type {
@@ -41,8 +40,6 @@ type PegSolitaireBoardProps = {
   embedded?: boolean;
   /** キーは穴の番号。 */
   holeOverlays?: ReadonlyMap<number, ReactNode>;
-  /** チュートリアルの覆いを盤に掛けるか。覆いから抜く穴は `holeOverlays` で渡す。 */
-  spotlighting?: boolean;
   onOperate: (action: PegSolitaireAction) => void;
 };
 
@@ -58,7 +55,6 @@ export function PegSolitaireBoard({
   interactionDisabled,
   embedded = false,
   holeOverlays,
-  spotlighting = false,
   onOperate,
 }: PegSolitaireBoardProps) {
   const boardRef = useRef<HTMLDivElement>(null);
@@ -90,7 +86,12 @@ export function PegSolitaireBoard({
   });
 
   useLayoutEffect(() => {
-    if (!operation || animatedOperationIdRef.current === operation.id) {
+    if (operation === null) {
+      // 遊び方のゴールの再生は、操作の無い始めの盤へ戻して、同じ番号の操作をもう一度見せる。
+      animatedOperationIdRef.current = null;
+      return;
+    }
+    if (animatedOperationIdRef.current === operation.id) {
       return;
     }
     animatedOperationIdRef.current = operation.id;
@@ -160,12 +161,15 @@ export function PegSolitaireBoard({
     [],
   );
 
-  function handleHoleClick(
-    holeIndex: number,
-    event: ReactMouseEvent<HTMLButtonElement>,
-  ) {
-    if (!isClickAfterPointer(event)) {
-      operate({ type: "press", holeIndex });
+  function handleClick(event: ReactMouseEvent<HTMLElement>) {
+    if (interactionDisabled || isClickAfterPointer(event)) {
+      return;
+    }
+    for (const [holeIndex, element] of holeElementsRef.current) {
+      if (element.contains(event.target as Node)) {
+        operate({ type: "press", holeIndex });
+        return;
+      }
     }
   }
 
@@ -193,13 +197,13 @@ export function PegSolitaireBoard({
 
   return (
     <div
-      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${PEG_SOLITAIRE_DISPLAY_NAME}盤面`}
       className={cn(
         "flex size-full select-none items-center justify-center [-webkit-touch-callout:none] [container-type:size]",
         !embedded && "touch-none",
       )}
+      onClick={handleClick}
       onKeyDown={handleKeyDown}
       {...handlers}
     >
@@ -227,7 +231,6 @@ export function PegSolitaireBoard({
             disabled={interactionDisabled}
             focusable={holeIndex === focusableHoleIndex}
             overlay={holeOverlays?.get(holeIndex)}
-            onClick={handleHoleClick}
             onFocus={setFocusableHoleIndex}
             onElementChange={handleHoleElementChange}
           />

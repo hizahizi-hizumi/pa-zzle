@@ -1,4 +1,4 @@
-import { type MouseEvent, type ReactNode, useCallback } from "react";
+import { memo, type ReactNode, useCallback } from "react";
 
 import {
   PLAY_LIFTED_SHADOW,
@@ -31,7 +31,6 @@ type PegSolitaireHoleProps = {
   disabled: boolean;
   focusable: boolean;
   overlay?: ReactNode;
-  onClick: (holeIndex: number, event: MouseEvent<HTMLButtonElement>) => void;
   onFocus: (holeIndex: number) => void;
   onElementChange: (
     holeIndex: number,
@@ -45,7 +44,7 @@ function getDiscStyle(diameter: number) {
   return { inset: `${((1 - diameter) / 2) * 100}%` };
 }
 
-export function PegSolitaireHole({
+function PegSolitaireHoleButton({
   board: { rowCount, columnCount },
   holeIndex,
   position: { row, column },
@@ -57,7 +56,6 @@ export function PegSolitaireHole({
   disabled,
   focusable,
   overlay,
-  onClick,
   onFocus,
   onElementChange,
 }: PegSolitaireHoleProps) {
@@ -75,12 +73,9 @@ export function PegSolitaireHole({
       aria-pressed={filled ? selected : undefined}
       disabled={disabled}
       tabIndex={focusable ? 0 : -1}
-      onClick={(event) => onClick(holeIndex, event)}
       onFocus={() => onFocus(holeIndex)}
       className={cn(
         "absolute rounded-full outline-none focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default",
-        // 送る画面の中の盤でも、ペグを引く指では画面を送らせない。
-        filled && "touch-none",
         // 重ねる物は穴の四角からはみ出すことがあるので、後に並ぶ穴の下に隠れないようにする。
         (held || raised || overlay != null) && "z-10",
       )}
@@ -91,6 +86,10 @@ export function PegSolitaireHole({
         height: `${100 / rowCount}%`,
       }}
     >
+      {/* 送る画面の中の盤でも、ペグを引く指では画面を送らせない。ボタンは丸く、四隅の押しを受けないので、四角い要素で覆う。 */}
+      {filled && (
+        <span aria-hidden="true" className="absolute inset-0 touch-none" />
+      )}
       <span
         aria-hidden="true"
         className={cn("absolute rounded-full", playPartStyles.slot)}
@@ -132,3 +131,6 @@ export function PegSolitaireHole({
     </button>
   );
 }
+
+/** 引いている間は指が動くたびに盤を描くので、引いているペグの穴だけを描き直す。 */
+export const PegSolitaireHole = memo(PegSolitaireHoleButton);

@@ -269,12 +269,12 @@ describe("PegSolitaireBoard", () => {
       to: 3,
     };
 
-    function renderOperation(operation: PegSolitaireOperation) {
+    function renderOperation(operation: PegSolitaireOperation | null) {
       return (
         <PegSolitaireBoard
           board={board}
-          pegs={operation.type === "jumped" ? jumpedPegs : pegs}
-          selectedHoleIndex={operation.type === "jumped" ? null : 0}
+          pegs={operation?.type === "jumped" ? jumpedPegs : pegs}
+          selectedHoleIndex={operation?.type === "jumped" ? null : 0}
           operation={operation}
           interactionDisabled={false}
           onOperate={onOperate}
@@ -299,17 +299,24 @@ describe("PegSolitaireBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    describe("動かす設定の場合", () => {
-      test("始めから渡された操作では、動かさないこと", () => {
+    describe("跳んだ後の盤を始めから描いた場合", () => {
+      beforeEach(() => {
         render(renderOperation(jumped));
+      });
 
+      test("動かさないこと", () => {
         const animated = listAnimatedHoles();
 
         expect(animated).toEqual([]);
       });
+    });
+
+    describe("ペグを選んだ盤の場合", () => {
+      beforeEach(() => {
+        ({ rerender } = render(renderOperation(selected)));
+      });
 
       test("跳ぶと、先の穴に着くペグと、跳び越されて消えるペグを動かすこと", () => {
-        ({ rerender } = render(renderOperation(selected)));
         rerender(renderOperation(jumped));
 
         const animated = listAnimatedHoles();
@@ -318,12 +325,22 @@ describe("PegSolitaireBoard", () => {
       });
 
       test("跳べない穴を押すと、選んだペグを揺らすこと", () => {
-        ({ rerender } = render(renderOperation(selected)));
         rerender(renderOperation(rejected));
 
         const animated = listAnimatedHoles();
 
         expect(animated).toEqual(["1行1列 ペグ"]);
+      });
+
+      test("操作の無い盤に戻した後は、同じ番号の操作でももう一度動かすこと", () => {
+        rerender(renderOperation(jumped));
+        rerender(renderOperation(null));
+        animate.mockClear();
+        rerender(renderOperation(jumped));
+
+        const animated = listAnimatedHoles();
+
+        expect(animated).toEqual(["1行3列 ペグ", "1行2列 空いた穴"]);
       });
     });
 
