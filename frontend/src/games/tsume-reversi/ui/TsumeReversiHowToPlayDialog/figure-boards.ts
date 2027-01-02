@@ -1,7 +1,8 @@
+import type { TsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 
 export type TsumeReversiHowToPlayExample = {
-  initialBoard: ReturnType<typeof parseTsumeReversiBoard>;
+  initialBoard: TsumeReversiBoard;
   /** 始めに指すマス。 */
   hintCellIndex: number;
 };

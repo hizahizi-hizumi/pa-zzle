@@ -13,6 +13,18 @@ import {
 /** 上3行と下3行の境目をまたぐマス。 */
 const borderCells = [0, 17, 18, 35];
 const border = createTsumeReversiCellSet(borderCells);
+const added = createTsumeReversiCellSet([1, 18]);
+const removed = createTsumeReversiCellSet([17, 18, 30]);
+const distinctSets = [
+  [],
+  [0],
+  [17],
+  [18],
+  [35],
+  [0, 18],
+  [17, 35],
+  borderCells,
+].map(createTsumeReversiCellSet);
 
 describe("TsumeReversiCellSet", () => {
   test("入れたマスだけを、番号の小さい順に取り出せること", () => {
@@ -37,14 +49,8 @@ describe("TsumeReversiCellSet", () => {
   });
 
   test("合わせると両方のマスを持ち、除くと除いたマスだけが無くなること", () => {
-    const united = uniteTsumeReversiCellSets(
-      border,
-      createTsumeReversiCellSet([1, 18]),
-    );
-    const subtracted = subtractTsumeReversiCellSet(
-      united,
-      createTsumeReversiCellSet([17, 18, 30]),
-    );
+    const united = uniteTsumeReversiCellSets(border, added);
+    const subtracted = subtractTsumeReversiCellSet(united, removed);
 
     expect(listTsumeReversiCells(united)).toEqual([0, 1, 17, 18, 35]);
     expect(listTsumeReversiCells(subtracted)).toEqual([0, 1, 35]);
@@ -80,12 +86,8 @@ describe("TsumeReversiCellSet", () => {
   });
 
   test("違う集まりに、違う数を返すこと", () => {
-    const sets = [[], [0], [17], [18], [35], [0, 18], [17, 35], borderCells];
+    const keys = distinctSets.map(toTsumeReversiCellSetKey);
 
-    const keys = sets.map((cells) =>
-      toTsumeReversiCellSetKey(createTsumeReversiCellSet(cells)),
-    );
-
-    expect(new Set(keys).size).toBe(sets.length);
+    expect(new Set(keys).size).toBe(distinctSets.length);
   });
 });

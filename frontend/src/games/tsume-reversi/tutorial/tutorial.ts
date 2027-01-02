@@ -29,12 +29,12 @@ export type TsumeReversiTutorialStep =
     cellIndex: number;
   };
 
-/** どの順に黒を置いても、白が打てないまま終わる盤を使う。 */
 export type TsumeReversiTutorialBoardState = {
   board: TsumeReversiBoard;
   lastPlacedCellIndex: number | null;
 };
 
+/** どの順に黒を置いても、白が打てないまま終わる盤。 */
 const initialBoard = parseTsumeReversiBoard(
   "BBBBBB/BBBBB./BBBBBB/BBBBB./BBWWWW/.B.B.B",
 );

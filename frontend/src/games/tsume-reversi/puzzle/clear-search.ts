@@ -19,7 +19,7 @@ import {
 
 const UNCLEARABLE = Number.POSITIVE_INFINITY;
 
-/** 白がどう打ち返しても全部黒にできるかを、終わりまで読む。一度読んだ盤を覚えるので、同じ問題の盤には同じ1つを使い回す。 */
+/** 白がどう打ち返しても全部黒にできるかを、終わりまで読む。読んだ盤は1つの探索器の中で覚え、もう一度聞かれたら読み直さない。 */
 export class TsumeReversiClearSearch {
   /** 黒番の盤の答え。石のあるマス、黒のマスの順に引く。 */
   readonly #blackTurnCounts = new Map<number, Map<number, number>>();

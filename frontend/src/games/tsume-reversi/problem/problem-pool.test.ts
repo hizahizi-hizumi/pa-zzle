@@ -15,8 +15,9 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 );
 
 describe("toTsumeReversiPooledProblem", () => {
+  const notation = "BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.";
+
   test("始めの盤を、問題と identity の両方に写すこと", () => {
-    const notation = "BW.B../BBWW../BBWW.W/BBBBW./BBBBW./BBBBB.";
     const pooled = toTsumeReversiPooledProblem([notation, 5]);
 
     expect(pooled).toEqual({

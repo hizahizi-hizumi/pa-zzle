@@ -115,6 +115,10 @@ describe("applyTsumeReversiMove", () => {
     return played;
   }
 
+  const whiteTurnBoard = parseTsumeReversiBoard(
+    "....../....../....../WBB.../....../......",
+  );
+  const whiteMove = findTsumeReversiMove(whiteTurnBoard, "white", 21)!;
   const playedMoves = ["a", "b", "c"].flatMap(playRandomGame);
 
   test("置いたマスと変わる石だけが、置いた側の色になること", () => {
@@ -145,18 +149,11 @@ describe("applyTsumeReversiMove", () => {
   });
 
   test("白が打つと、はさんだ黒を白に変えること", () => {
-    const board = parseTsumeReversiBoard(
-      "....../....../....../WBB.../....../......",
-    );
-    const after = applyTsumeReversiMove(
-      board,
-      "white",
-      findTsumeReversiMove(board, "white", 21)!,
-    );
+    const after = applyTsumeReversiMove(whiteTurnBoard, "white", whiteMove);
 
-    const notation = formatTsumeReversiBoard(after);
-
-    expect(notation).toBe("....../....../....../WWWW../....../......");
+    expect(formatTsumeReversiBoard(after)).toBe(
+      "....../....../....../WWWW../....../......",
+    );
   });
 });
 
