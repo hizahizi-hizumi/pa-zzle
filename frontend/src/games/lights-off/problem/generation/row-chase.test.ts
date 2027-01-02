@@ -21,6 +21,7 @@ describe("chaseLightsOffRows", () => {
       [5, 6, 7, 13, 15, 16, 18, 19, 23],
       false,
     ],
+    ["すぐ下が穴の明かりは、押さずに残る", ["-#-", "-.-", "---"], [], false],
   ] as const;
 
   test.each(cases)("%sこと", (_, rows, expectedCells, expectedAllOff) => {

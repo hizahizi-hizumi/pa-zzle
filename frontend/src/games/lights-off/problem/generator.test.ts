@@ -1,5 +1,10 @@
 import type { DifficultyLevel } from "@/games/difficulty";
+import { listLightsOffNonSquareBoards } from "@/games/lights-off/problem/board-shapes";
 import { toCellSet } from "@/games/lights-off/problem/generation/cell-set";
+import {
+  countChaseStarts,
+  getLightsOffReadingBoard,
+} from "@/games/lights-off/problem/generation/reading-board";
 import { listRowChaseClears } from "@/games/lights-off/problem/generation/row-chase";
 import {
   generateLightsOffCandidate,
@@ -9,18 +14,22 @@ import {
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 
-const candidateIndices = Array.from({ length: 60 }, (_, index) => index);
-
-function listAcceptedCandidates(group: LightsOffCandidateGroup) {
-  return candidateIndices.flatMap((index) => {
-    const result = generateLightsOffCandidate(group, index);
-    return result.status === "accepted" ? [result] : [];
-  });
+function listAcceptedCandidates(
+  group: LightsOffCandidateGroup,
+  candidateCount = 60,
+) {
+  return Array.from({ length: candidateCount }, (_, index) => index).flatMap(
+    (index) => {
+      const result = generateLightsOffCandidate(group, index);
+      return result.status === "accepted" ? [result] : [];
+    },
+  );
 }
 
+const board = { size: 6, holeCellIndices: [] };
 const groups = [
-  ["どこにでも置く組", { spread: "anywhere", size: 6, pressCount: 4 }],
-  ["4つの辺に置く組", { spread: "every-edge", size: 6, pressCount: 5 }],
+  ["押すマスが4つの組", { spread: "every-edge", board, pressCount: 4 }],
+  ["押すマスが5つの組", { spread: "every-edge", board, pressCount: 5 }],
 ] as const;
 
 describe("generateLightsOffCandidate", () => {
@@ -41,18 +50,31 @@ describe("generateLightsOffCandidate", () => {
     },
   );
 
-  const chases = [
-    ["どこにでも置く組は、上の段から", groups[0][1], 1],
-    ["4つの辺に置く組は、どの辺から", groups[1][1], 8],
-  ] as const;
+  const shapedGroup = {
+    spread: "two-chase-starts",
+    board: listLightsOffNonSquareBoards("4")[0]!,
+    pressCount: 7,
+  } as const;
 
-  test.each(chases)(
-    "%s追っても1回では消えない候補だけを採ること",
-    (_, group, orientationCount) => {
-      const board = { size: group.size };
+  test("四角でない盤の組は、どの向きから追っても、当てるマスが2つ以上要る候補だけを採ること", () => {
+    const startCounts = listAcceptedCandidates(shapedGroup, 150).map(
+      ({ solution }) =>
+        countChaseStarts(
+          getLightsOffReadingBoard(shapedGroup.board),
+          listFlaggedLightsOffCells(solution),
+        ),
+    );
+
+    expect(startCounts.length).toBeGreaterThan(0);
+    expect(Math.min(...startCounts)).toBeGreaterThanOrEqual(2);
+  });
+
+  test.each(groups)(
+    "%sで、どの辺から追っても1回では消えない候補だけを採ること",
+    (_, group) => {
       const clears = listAcceptedCandidates(group).flatMap(({ solution }) =>
         listRowChaseClears(
-          group.size,
+          board.size,
           toCellSet(
             listFlaggedLightsOffCells(
               applyLightsOffPresses(
@@ -62,7 +84,7 @@ describe("generateLightsOffCandidate", () => {
               ),
             ),
           ),
-        ).slice(0, orientationCount),
+        ),
       );
 
       expect(new Set(clears)).toEqual(new Set([false]));
@@ -72,8 +94,12 @@ describe("generateLightsOffCandidate", () => {
 
 describe("listLightsOffCandidateGroups", () => {
   const cases = [
-    ["1", "anywhere", ["5-3", "5-4", "5-5", "6-3", "6-4", "6-5"]],
-    ["2", "every-edge", ["5-4", "5-5", "6-4", "6-5"]],
+    ["1", "every-edge", ["5-4", "5-5", "6-4", "6-5"]],
+    [
+      "5",
+      "two-chase-starts",
+      ["6-6", "6-7", "6-8", "7-6", "7-7", "7-8", "7-6", "7-7", "7-8"],
+    ],
   ] as const satisfies readonly (readonly [
     DifficultyLevel,
     LightsOffCandidateGroup["spread"],
@@ -86,7 +112,9 @@ describe("listLightsOffCandidateGroups", () => {
       const listed = listLightsOffCandidateGroups(difficulty);
 
       expect(
-        listed.map(({ size, pressCount }) => `${size}-${pressCount}`),
+        listed.map(
+          ({ board: { size }, pressCount }) => `${size}-${pressCount}`,
+        ),
       ).toEqual(expected);
       expect(new Set(listed.map((group) => group.spread))).toEqual(
         new Set([spread]),

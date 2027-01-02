@@ -8,6 +8,7 @@ import {
 } from "@/games/lights-off/problem/generation/human-solver";
 import {
   areLightsOffLightsSolvable,
+  countChaseStarts,
   getLightsOffMinimumPressCount,
   getLightsOffReadingBoard,
 } from "@/games/lights-off/problem/generation/reading-board";
@@ -15,6 +16,7 @@ import type { LightsOffProblem } from "@/games/lights-off/problem/problem";
 import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
 
 /**
+ * - `chaseStartCount`: 1段ずつ追って押すときに、当てて押さないといけないマスの数。上下左右のうち、いちばん少ない向きの値。
  * - `glance`: 読まずに、見た目だけで消せるか。
  * - `readingDepth`: いちばん長く先を追う段の `depth`。
  * - `heaviestStepCellCount`: 1段の `checkedCellCount` のいちばん大きい値。
@@ -22,6 +24,8 @@ import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
  */
 export type LightsOffDifficultyFeatures = {
   size: number;
+  holeCount: number;
+  chaseStartCount: number;
   minimumPressCount: number;
   lightCount: number;
   glance: LightsOffGlanceResult;
@@ -46,20 +50,20 @@ export type LightsOffDifficultyAnalysis =
     };
 
 export function analyzeLightsOffDifficulty({
-  board: { size },
+  board,
   initialLights,
 }: LightsOffProblem): LightsOffDifficultyAnalysis {
-  const board = getLightsOffReadingBoard(size);
-  if (!areLightsOffLightsSolvable(board, initialLights)) {
+  const readingBoard = getLightsOffReadingBoard(board);
+  if (!areLightsOffLightsSolvable(readingBoard, initialLights)) {
     return { status: "invalid" };
   }
-  const { solved, steps } = readLightsOffProblem(board, initialLights);
+  const { solved, steps } = readLightsOffProblem(readingBoard, initialLights);
   const solution = steps
     .flatMap(({ pressedCells }) => pressedCells)
     .sort((left, right) => left - right);
   if (
     !solved ||
-    getLightsOffMinimumPressCount(board, solution) < solution.length
+    getLightsOffMinimumPressCount(readingBoard, solution) < solution.length
   ) {
     return { status: "unsupported" };
   }
@@ -67,10 +71,16 @@ export function analyzeLightsOffDifficulty({
   return {
     status: "analyzed",
     features: {
-      size,
+      size: board.size,
+      holeCount: board.holeCellIndices.length,
+      chaseStartCount: countChaseStarts(readingBoard, solution),
       minimumPressCount: solution.length,
       lightCount: listFlaggedLightsOffCells(initialLights).length,
-      glance: solveLightsOffAtGlance(board, initialLights, solution.length),
+      glance: solveLightsOffAtGlance(
+        readingBoard,
+        initialLights,
+        solution.length,
+      ),
       readingDepth: Math.max(...steps.map(({ depth }) => depth)),
       stepCount: steps.length,
       heaviestStepCellCount: Math.max(...cellCounts),

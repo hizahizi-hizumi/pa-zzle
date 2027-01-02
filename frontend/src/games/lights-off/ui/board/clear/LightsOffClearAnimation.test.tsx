@@ -15,6 +15,7 @@ afterEach(() => {
 });
 
 describe("LightsOffClearAnimation", () => {
+  const cellIndicesAroundCenterHole = [0, 1, 2, 3, 5, 6, 7, 8];
   const onComplete = vi.fn();
   let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
 
@@ -26,9 +27,8 @@ describe("LightsOffClearAnimation", () => {
         lastPressedCellIndex={0}
         onComplete={onComplete}
       >
-        {Array.from({ length: 9 }, (_, cellIndex) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: マスは入れ替わらない。
-          <span key={cellIndex} data-light="" />
+        {cellIndicesAroundCenterHole.map((cellIndex) => (
+          <span key={cellIndex} data-light={cellIndex} />
         ))}
       </LightsOffClearAnimation>,
     );
@@ -51,9 +51,7 @@ describe("LightsOffClearAnimation", () => {
     renderAnimation(true);
 
     const animated = animate.mock.contexts.map((light, call) => ({
-      cellIndex: Array.from(document.querySelectorAll("[data-light]")).indexOf(
-        light as Element,
-      ),
+      cellIndex: Number((light as HTMLElement).dataset.light),
       delay: (
         animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
       )?.delay,
@@ -62,7 +60,7 @@ describe("LightsOffClearAnimation", () => {
       Object.groupBy(animated, ({ delay }) => String(delay)),
     ).map((cells) => cells?.map(({ cellIndex }) => cellIndex));
 
-    expect(cellsInOrder).toEqual([[1, 3], [2, 4, 6], [5, 7], [8]]);
+    expect(cellsInOrder).toEqual([[1, 3], [2, 6], [5, 7], [8]]);
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {

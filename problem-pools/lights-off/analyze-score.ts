@@ -12,7 +12,10 @@ import {
   listLightsOffPoolEntries,
   toLightsOffPooledProblem,
 } from "@/games/lights-off/problem/problem-pool";
-import type { LightsOffCellFlags } from "@/games/lights-off/puzzle/board";
+import {
+  isLightsOffPressableCell,
+  type LightsOffCellFlags,
+} from "@/games/lights-off/puzzle/board";
 import { areAllLightsOff } from "@/games/lights-off/puzzle/rules";
 import { pressLightsOffCell } from "@/games/lights-off/puzzle/transitions";
 import {
@@ -115,7 +118,7 @@ function readProblem(
 ): Problem {
   const { board, initialLights } = pooled.problem;
   const { steps } = readLightsOffProblem(
-    getLightsOffReadingBoard(board.size),
+    getLightsOffReadingBoard(board),
     initialLights,
   );
   return {
@@ -128,8 +131,13 @@ function readProblem(
 
 /** 読んだとおりに押すが、`count` 回だけ、違うマスを押して次へ進み、後から押し直す。 */
 function reconsider({ pooled, presses }: Problem, count: number): Action[] {
-  const wrongCells = pooled.problem.initialLights
-    .flatMap((_, cellIndex) => (presses.includes(cellIndex) ? [] : [cellIndex]))
+  const { board, initialLights } = pooled.problem;
+  const wrongCells = initialLights
+    .flatMap((_, cellIndex) =>
+      isLightsOffPressableCell(board, cellIndex) && !presses.includes(cellIndex)
+        ? [cellIndex]
+        : [],
+    )
     .slice(0, count);
   return presses.flatMap((cellIndex, index) => {
     const wrongCell = wrongCells[index];
@@ -139,8 +147,11 @@ function reconsider({ pooled, presses }: Problem, count: number): Action[] {
   });
 }
 
-/** 上の段から追い、残ったら、残り方の表から上の段で押すマスを引いて、もう一度追う。 */
-function followProcedure({ pooled, presses }: Problem): Action[] {
+/**
+ * 上の段から追い、残ったら、残り方の表から上の段で押すマスを引いて、もう一度追う。
+ * 途中に穴があって追い切れない問題では、消せない。
+ */
+function followProcedure({ pooled, presses }: Problem): Action[] | null {
   const { board, initialLights } = pooled.problem;
   const first = chaseLightsOffRows(board, initialLights);
   if (areAllLightsOff(first.lights)) {
@@ -154,7 +165,9 @@ function followProcedure({ pooled, presses }: Problem): Action[] {
       first.lights,
     ),
   );
-  return [...first.pressedCells, ...topPresses, ...second.pressedCells];
+  return areAllLightsOff(second.lights)
+    ? [...first.pressedCells, ...topPresses, ...second.pressedCells]
+    : null;
 }
 
 function pressByGlance({ pooled }: Problem): Action[] | null {
@@ -168,7 +181,7 @@ function pressByGlance({ pooled }: Problem): Action[] | null {
     }
     const cellIndex = pickProblemValue(
       listMostCrossLikeCells(
-        getLightsOffReadingBoard(problem.board.size),
+        getLightsOffReadingBoard(problem.board),
         lights,
         actions.at(-1) ?? null,
         "ratio",
@@ -231,12 +244,14 @@ const players: readonly Player[] = [
     name: "段ごとに押していく手順で解く（直し方の表を覚えている）",
     play: (problem) => {
       const actions = followProcedure(problem);
-      return {
-        actions,
-        seconds:
-          referenceSeconds.graspBoard +
-          actions.length * referenceSeconds.mechanicalPress,
-      };
+      return (
+        actions && {
+          actions,
+          seconds:
+            referenceSeconds.graspBoard +
+            actions.length * referenceSeconds.mechanicalPress,
+        }
+      );
     },
   },
   {
@@ -307,6 +322,9 @@ function printPlayerTable(levels: readonly (readonly Problem[])[]): void {
               },
             ];
       });
+      if (inputs.length === 0) {
+        return "—（0%）";
+      }
       const score = getMedian(
         inputs.map((input) => calculateLightsOffPlayScore(input).total),
       );

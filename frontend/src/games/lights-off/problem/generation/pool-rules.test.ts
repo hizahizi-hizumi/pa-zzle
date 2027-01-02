@@ -29,6 +29,17 @@ describe("pickLightsOffPoolCandidates", () => {
     expect(picked).toEqual([threePresses[0], fourPresses[0], threePresses[2]]);
   });
 
+  test("押すマスが同じでも、盤の形が違う問題は両方採ること", () => {
+    const candidates = createCandidates([
+      "#-#--/-----/--#--/-----/-----",
+      "#-#--/-.---/--#--/-----/-----",
+    ]);
+
+    const picked = pickLightsOffPoolCandidates([candidates], 10);
+
+    expect(picked).toEqual(candidates);
+  });
+
   test("上限の数で止めること", () => {
     const picked = pickLightsOffPoolCandidates([threePresses, fourPresses], 3);
 

@@ -5,7 +5,11 @@ import {
   getHighestCell,
   toCellSet,
 } from "@/games/lights-off/problem/generation/cell-set";
-import { countLightsOffCells } from "@/games/lights-off/puzzle/board";
+import {
+  countLightsOffCells,
+  getLightsOffBoardKey,
+  type LightsOffBoard,
+} from "@/games/lights-off/puzzle/board";
 import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 
 /**
@@ -21,11 +25,10 @@ export type LightsOffKnownShape = {
 
 /**
  * 解法器が読む盤。
- * - `crosses`: マスの番号ごとの、そのマスを押すと入れ替わるマス。
+ * - `crosses`: マスの番号ごとの、そのマスを押すと入れ替わるマス。穴では空。
  * - `unchangingPresses`: 押しても明かりが変わらない押し方の全部。何も押さない押し方を含む。
  */
-export type LightsOffReadingBoard = {
-  size: number;
+export type LightsOffReadingBoard = LightsOffBoard & {
   cellCount: number;
   crosses: readonly (readonly number[])[];
   unchangingPresses: readonly CellSet[];
@@ -36,12 +39,11 @@ function listKnownShapes(
   size: number,
   crosses: readonly (readonly number[])[],
 ): LightsOffKnownShape[] {
-  const pressedCellGroups = crosses.flatMap((_, cellIndex) => [
-    [cellIndex],
-    ...(cellIndex % size < size - 1 ? [[cellIndex, cellIndex + 1]] : []),
-    ...(cellIndex + size < crosses.length
-      ? [[cellIndex, cellIndex + size]]
-      : []),
+  const pressedCellGroups = crosses.flatMap((cross, cellIndex) => [
+    ...(cross.length > 0 ? [[cellIndex]] : []),
+    ...[cellIndex + 1, cellIndex + size]
+      .filter((other) => cross.includes(other))
+      .map((other) => [cellIndex, other]),
   ]);
   return pressedCellGroups.map((pressedCells) => {
     const changedCells = pressedCells.flatMap(
@@ -68,6 +70,9 @@ function listUnchangingPresses(
   const basis = new Map<number, { affected: CellSet; presses: CellSet }>();
   let unchangingPresses: CellSet[] = [emptyCellSet];
   crosses.forEach((cross, cellIndex) => {
+    if (cross.length === 0) {
+      return;
+    }
     let affected = toCellSet(cross);
     let presses = toCellSet([cellIndex]);
     while (affected !== emptyCellSet) {
@@ -88,26 +93,30 @@ function listUnchangingPresses(
   return unchangingPresses;
 }
 
-const boardsBySize = new Map<number, LightsOffReadingBoard>();
+const readingBoards = new Map<string, LightsOffReadingBoard>();
 
-export function getLightsOffReadingBoard(size: number): LightsOffReadingBoard {
-  const known = boardsBySize.get(size);
+export function getLightsOffReadingBoard(
+  board: LightsOffBoard,
+): LightsOffReadingBoard {
+  const { size } = board;
+  const key = getLightsOffBoardKey(board);
+  const known = readingBoards.get(key);
   if (known !== undefined) {
     return known;
   }
-  const cellCount = countLightsOffCells({ size });
+  const cellCount = countLightsOffCells(board);
   const crosses = Array.from({ length: cellCount }, (_, cellIndex) =>
-    listLightsOffAffectedCells({ size }, cellIndex),
+    listLightsOffAffectedCells(board, cellIndex),
   );
-  const board = {
-    size,
+  const readingBoard = {
+    ...board,
     cellCount,
     crosses,
     unchangingPresses: listUnchangingPresses(crosses),
     knownShapes: listKnownShapes(size, crosses),
   };
-  boardsBySize.set(size, board);
-  return board;
+  readingBoards.set(key, readingBoard);
+  return readingBoard;
 }
 
 /** `solution` と同じ明かりを消せる押し方の、押すマスの数の最小。 */
@@ -131,5 +140,31 @@ export function areLightsOffLightsSolvable(
   );
   return unchangingPresses.every(
     (cells) => countCells(cells & litCells) % 2 === 0,
+  );
+}
+
+/**
+ * 1段ずつ追って消すときに、当てて押さないといけないマスの数の最小。
+ * 追うときは、すぐ手前のマスの明かりから、次に押すマスが決まる。手前にマスが無いと、当てて押すしかない。上下左右のどの向きから追うかと、
+ * `solution` と同じ明かりを消せるどの押し方にするかは、いちばん少なくなるように選べるとする。
+ */
+export function countChaseStarts(
+  { size, crosses, unchangingPresses }: LightsOffReadingBoard,
+  solution: readonly number[],
+): number {
+  const presses = toCellSet(solution);
+  const startsByDirection = [-size, size, -1, 1].map((offset) =>
+    toCellSet(
+      crosses.flatMap((cross, cellIndex) =>
+        cross.length > 0 && !cross.includes(cellIndex + offset)
+          ? [cellIndex]
+          : [],
+      ),
+    ),
+  );
+  return Math.min(
+    ...unchangingPresses.flatMap((cells) =>
+      startsByDirection.map((starts) => countCells((presses ^ cells) & starts)),
+    ),
   );
 }

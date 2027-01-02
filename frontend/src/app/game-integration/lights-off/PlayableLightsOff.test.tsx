@@ -24,9 +24,15 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-function getFirstConditions(difficulty: DifficultyLevel) {
+function getFirstProblem(difficulty: DifficultyLevel) {
   const [entry] = listLightsOffPoolEntries(difficulty);
-  return toLightsOffPooledProblem(entry!).identity.conditions;
+  return toLightsOffPooledProblem(entry!);
+}
+
+function listBoardCells(): HTMLElement[] {
+  return within(
+    screen.getByRole("group", { name: "ライツアウト盤面" }),
+  ).getAllByRole("button");
 }
 
 function renderPlay(difficulty: DifficultyLevel): void {
@@ -38,22 +44,21 @@ function renderPlay(difficulty: DifficultyLevel): void {
 
 describe("PlayableLightsOff", () => {
   describe("レベル 5 の問題の場合", () => {
-    const { size } = getFirstConditions("5");
+    const { size, holeCellIndices } = getFirstProblem("5").problem.board;
 
     beforeEach(() => {
       renderPlay("5");
     });
 
-    test("盤の全部のマスを表示すること", () => {
-      const cells = within(
-        screen.getByRole("group", { name: "ライツアウト盤面" }),
-      ).getAllByRole("button");
+    test("盤の、穴を除いた全部のマスを表示すること", () => {
+      const cells = listBoardCells();
 
-      expect(cells).toHaveLength(size * size);
+      expect(holeCellIndices.length).toBeGreaterThan(0);
+      expect(cells).toHaveLength(size * size - holeCellIndices.length);
     });
 
     test("マスを押すと、そのマスの明かりが入れ替わること", () => {
-      const cell = screen.getByRole("button", { name: /^1行1列 / });
+      const cell = listBoardCells()[0]!;
       const before = cell.getAttribute("aria-label");
       fireEvent.click(cell);
 
@@ -64,7 +69,7 @@ describe("PlayableLightsOff", () => {
   });
 
   describe("内部診断を使える環境の場合", () => {
-    const { size, pressCount } = getFirstConditions("4");
+    const { size, pressCount } = getFirstProblem("4").identity.conditions;
 
     beforeEach(() => {
       internalDiagnostics.available = true;

@@ -9,7 +9,10 @@ import {
   measureLightsOffCloseness,
 } from "@/games/lights-off/problem/generation/symmetry";
 import { decodeLightsOffSolution } from "@/games/lights-off/problem/problem-pool";
-import { listFlaggedLightsOffCells } from "@/games/lights-off/puzzle/board";
+import {
+  getLightsOffBoardKey,
+  listFlaggedLightsOffCells,
+} from "@/games/lights-off/puzzle/board";
 
 /** 並べるときに、似た問題どうしの間に置く問題の数。 */
 export const LIGHTS_OFF_SIMILAR_PROBLEM_GAP = 20;
@@ -18,7 +21,8 @@ export const LIGHTS_OFF_SIMILAR_PROBLEM_GAP = 20;
 export type LightsOffPoolCandidate = {
   encodedSolution: string;
   size: number;
-  /** 盤の大きさと押す数の組。 */
+  boardKey: string;
+  /** 盤の形と押す数の組。 */
   groupKey: string;
   solution: CellSet;
   solutionOrientations: readonly CellSet[];
@@ -27,13 +31,15 @@ export type LightsOffPoolCandidate = {
 export function createLightsOffPoolCandidate(
   encodedSolution: string,
 ): LightsOffPoolCandidate {
-  const { size, flags } = decodeLightsOffSolution(encodedSolution);
+  const { size, board, flags } = decodeLightsOffSolution(encodedSolution);
+  const boardKey = getLightsOffBoardKey(board);
   const pressedCells = listFlaggedLightsOffCells(flags);
   const solution = toCellSet(pressedCells);
   return {
     encodedSolution,
     size,
-    groupKey: `${size}-${pressedCells.length}`,
+    boardKey,
+    groupKey: `${boardKey}-${pressedCells.length}`,
     solution,
     solutionOrientations: listOrientations(size, solution),
   };
@@ -45,7 +51,7 @@ function isAsCloseAs(
   limit: LightsOffCloseness,
 ): boolean {
   return (
-    candidate.size === other.size &&
+    candidate.boardKey === other.boardKey &&
     measureLightsOffCloseness(
       candidate.size,
       candidate.solution,

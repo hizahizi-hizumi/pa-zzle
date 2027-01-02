@@ -19,7 +19,7 @@ export function listMostCrossLikeCells(
   view: LightsOffCrossView,
 ): number[] {
   const scores = crosses.map((cross, cellIndex) => {
-    if (cellIndex === lastPressedCell) {
+    if (cellIndex === lastPressedCell || cross.length === 0) {
       return 0;
     }
     const litCount = cross.filter((other) => lights[other]).length;

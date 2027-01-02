@@ -28,7 +28,7 @@ describe("toLightsOffPooledProblem", () => {
       ]);
 
     expect(problem).toEqual({
-      board: { size: 6 },
+      board: { size: 6, holeCellIndices: [] },
       initialLights: parseLightsOffGrid([
         "----##",
         "-----#",
@@ -50,7 +50,7 @@ describe("toLightsOffPooledProblem", () => {
   test("全問の最短の手数が、同じ明かりを消せるすべての押し方の中の最小であること", () => {
     const shortest = pooledProblems.map(({ problem, identity }) =>
       getLightsOffMinimumPressCount(
-        getLightsOffReadingBoard(problem.board.size),
+        getLightsOffReadingBoard(problem.board),
         listFlaggedLightsOffCells(decodeLightsOffSolution(identity.seed).flags),
       ),
     );

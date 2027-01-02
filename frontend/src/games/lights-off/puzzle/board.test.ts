@@ -1,11 +1,11 @@
 import {
   getLightsOffCellPosition,
-  isLightsOffCell,
+  isLightsOffPressableCell,
   type LightsOffBoard,
   listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 
-const board: LightsOffBoard = { size: 3 };
+const board: LightsOffBoard = { size: 3, holeCellIndices: [4] };
 
 describe("getLightsOffCellPosition", () => {
   test("左上から右へ数えた番号を、行と列に直すこと", () => {
@@ -15,19 +15,20 @@ describe("getLightsOffCellPosition", () => {
   });
 });
 
-describe("isLightsOffCell", () => {
+describe("isLightsOffPressableCell", () => {
   const cases = [
-    ["最初のマスは、盤のマスだ", 0, true],
-    ["最後のマスは、盤のマスだ", 8, true],
-    ["負の番号は、盤のマスでない", -1, false],
-    ["マスの数ちょうどの番号は、盤のマスでない", 9, false],
-    ["整数でない番号は、盤のマスでない", 0.5, false],
+    ["最初のマスは、押せる", 0, true],
+    ["最後のマスは、押せる", 8, true],
+    ["穴は、押せない", 4, false],
+    ["負の番号は、押せない", -1, false],
+    ["マスの数ちょうどの番号は、押せない", 9, false],
+    ["整数でない番号は、押せない", 0.5, false],
   ] as const;
 
   test.each(cases)("%sとみなすこと", (_, cellIndex, expected) => {
-    const isCell = isLightsOffCell(board, cellIndex);
+    const pressable = isLightsOffPressableCell(board, cellIndex);
 
-    expect(isCell).toBe(expected);
+    expect(pressable).toBe(expected);
   });
 });
 

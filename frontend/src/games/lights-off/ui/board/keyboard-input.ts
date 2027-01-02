@@ -1,5 +1,6 @@
 import {
   getLightsOffCellPosition,
+  isLightsOffHole,
   type LightsOffBoard,
 } from "@/games/lights-off/puzzle/board";
 
@@ -16,16 +17,23 @@ export const lightsOffArrowKeys: readonly LightsOffArrowKeyMove[] = [
   { key: "ArrowRight", rowOffset: 0, columnOffset: 1 },
 ];
 
-/** 盤の端では動かない。 */
+/** 穴は飛び越える。その向きに押せるマスが無ければ動かない。 */
 export function findNextLightsOffCell(
-  { size }: LightsOffBoard,
+  board: LightsOffBoard,
   cellIndex: number,
   { rowOffset, columnOffset }: LightsOffArrowKeyMove,
 ): number {
-  const position = getLightsOffCellPosition(size, cellIndex);
-  const row = position.row + rowOffset;
-  const column = position.column + columnOffset;
-  return row < 0 || row >= size || column < 0 || column >= size
-    ? cellIndex
-    : row * size + column;
+  const { size } = board;
+  let { row, column } = getLightsOffCellPosition(size, cellIndex);
+  for (;;) {
+    row += rowOffset;
+    column += columnOffset;
+    if (row < 0 || row >= size || column < 0 || column >= size) {
+      return cellIndex;
+    }
+    const nextCellIndex = row * size + column;
+    if (!isLightsOffHole(board, nextCellIndex)) {
+      return nextCellIndex;
+    }
+  }
 }
