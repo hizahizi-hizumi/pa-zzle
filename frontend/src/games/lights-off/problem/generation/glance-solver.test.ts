@@ -14,7 +14,7 @@ describe("listMostCrossLikeCells", () => {
     "---#-",
     "-----",
   ]);
-  const readingBoard = getLightsOffReadingBoard(board.size);
+  const readingBoard = getLightsOffReadingBoard(board);
   const views = [
     ["割合で見る人は、端で切れた十字の角", "ratio", null, [0]],
     ["数で見る人は、いちばん多く点いた内側のマス", "count", null, [13]],
@@ -55,7 +55,7 @@ describe("solveLightsOffAtGlance", () => {
   test.each(cases)("%sとすること", (_, rows, expected) => {
     const { board, flags } = parseLightsOffGrid(rows);
     const result = solveLightsOffAtGlance(
-      getLightsOffReadingBoard(board.size),
+      getLightsOffReadingBoard(board),
       applyLightsOffPresses(
         board,
         flags.map(() => false),

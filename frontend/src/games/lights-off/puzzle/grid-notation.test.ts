@@ -4,11 +4,11 @@ import {
 } from "@/games/lights-off/puzzle/grid-notation";
 
 describe("parseLightsOffGrid", () => {
-  test("行の並びから、盤の大きさ・`#` のマスを読むこと", () => {
-    const grid = parseLightsOffGrid(["#--", "---", "--#"]);
+  test("行の並びから、盤の大きさ・穴・`#` のマスを読むこと", () => {
+    const grid = parseLightsOffGrid(["#--", "-.-", "--#"]);
 
     expect(grid).toEqual({
-      board: { size: 3 },
+      board: { size: 3, holeCellIndices: [4] },
       flags: [true, false, false, false, false, false, false, false, true],
     });
   });
@@ -28,7 +28,7 @@ describe("parseLightsOffGrid", () => {
 
 describe("formatLightsOffGrid", () => {
   test("読み戻すと同じになる行に書くこと", () => {
-    const rows = ["#--", "---", "--#"];
+    const rows = ["#--", "-.-", "--#"];
 
     const formatted = formatLightsOffGrid(parseLightsOffGrid(rows));
 

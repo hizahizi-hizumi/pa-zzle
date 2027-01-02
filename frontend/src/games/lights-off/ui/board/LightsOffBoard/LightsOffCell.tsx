@@ -46,11 +46,11 @@ export function LightsOffCell({
       tabIndex={focusable ? 0 : -1}
       {...tapHandlers}
       onFocus={() => onFocus(cellIndex)}
-      className="relative min-h-0 min-w-0 touch-manipulation select-none outline-none [-webkit-touch-callout:none] focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default"
+      className="relative min-h-0 min-w-0 touch-manipulation select-none outline-none [-webkit-touch-callout:none] focus-visible:z-10 focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid disabled:cursor-default"
     >
       <span
         aria-hidden="true"
-        data-light=""
+        data-light={cellIndex}
         className={cn(
           "pointer-events-none absolute inset-0",
           playPartStyles.touch,

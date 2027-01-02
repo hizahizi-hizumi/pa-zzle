@@ -56,15 +56,20 @@ export function LightsOffClearAnimation({
           return [];
         }
         const steps = listStepsFromCell(size, lastPressedCellIndex);
-        const farthestStep = Math.max(...steps);
-        const lights =
-          containerRef.current?.querySelectorAll(lightSelector) ?? [];
-        return Array.from(lights).flatMap((light, cellIndex) => {
-          const step = steps[cellIndex] ?? 0;
+        const lights = Array.from(
+          containerRef.current?.querySelectorAll<HTMLElement>(lightSelector) ??
+            [],
+          (element) => ({
+            element,
+            step: steps[Number(element.dataset.light)] ?? 0,
+          }),
+        );
+        const farthestStep = Math.max(...lights.map(({ step }) => step));
+        return lights.flatMap(({ element, step }) => {
           // 押したマスまで光ると、消したばかりの明かりが点き直して見える。
           return step === 0
             ? []
-            : (light.animate?.(cellGlowKeyframes, {
+            : (element.animate?.(cellGlowKeyframes, {
                 duration: CELL_GLOW_MS,
                 delay: LIGHT_SPREAD_MS + ((step - 1) / farthestStep) * WAVE_MS,
               }) ?? []);

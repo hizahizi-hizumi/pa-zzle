@@ -9,7 +9,7 @@ import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 function readFromPresses(rows: readonly string[]) {
   const { board, flags } = parseLightsOffGrid(rows);
   const { solved, steps } = readLightsOffProblem(
-    getLightsOffReadingBoard(board.size),
+    getLightsOffReadingBoard(board),
     applyLightsOffPresses(
       board,
       flags.map(() => false),

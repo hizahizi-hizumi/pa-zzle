@@ -4,7 +4,7 @@ import type {
 } from "@/games/lights-off/puzzle/board";
 import { listLightsOffAffectedCells } from "@/games/lights-off/puzzle/rules";
 
-/** 盤の外のマスでは、渡された `lights` をそのまま返す。 */
+/** 押せないマスでは、渡された `lights` をそのまま返す。 */
 export function pressLightsOffCell(
   board: LightsOffBoard,
   lights: LightsOffCellFlags,

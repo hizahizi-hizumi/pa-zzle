@@ -1,9 +1,11 @@
 import { isInNumericRange } from "@/games/difficulty";
 import {
   assessLightsOffDifficulty,
+  LIGHTS_OFF_NON_SQUARE_MINIMUM_CHASE_STARTS,
   type LightsOffDifficulty,
   lightsOffLevelCombinations,
 } from "@/games/lights-off/difficulty";
+import { listLightsOffNonSquareBoards } from "@/games/lights-off/problem/board-shapes";
 import { analyzeLightsOffDifficulty } from "@/games/lights-off/problem/difficulty-analysis";
 import {
   type CellSet,
@@ -11,19 +13,16 @@ import {
   toCellSet,
 } from "@/games/lights-off/problem/generation/cell-set";
 import {
+  countChaseStarts,
   getLightsOffReadingBoard,
   type LightsOffReadingBoard,
 } from "@/games/lights-off/problem/generation/reading-board";
-import { listRowChaseClears } from "@/games/lights-off/problem/generation/row-chase";
-import { listOrientations } from "@/games/lights-off/problem/generation/symmetry";
-import {
-  type LightsOffGenerationConditions,
-  lightsOffBoardSizes,
-} from "@/games/lights-off/problem/problem";
+import { lightsOffBoardSizes } from "@/games/lights-off/problem/problem";
 import {
   createEmptyLightsOffCellFlags,
+  getLightsOffBoardKey,
+  type LightsOffBoard,
   type LightsOffCellFlags,
-  listFlaggedLightsOffCells,
 } from "@/games/lights-off/puzzle/board";
 import { applyLightsOffPresses } from "@/games/lights-off/puzzle/rules";
 import {
@@ -36,9 +35,15 @@ import {
 /** 押すマスを、もう選んだマスと十字が重なる所から選ぶ割合。候補番号の順に替え、十字の固まり方を1つに寄せない。 */
 const overlapRatios = [0, 0.5, 0.9] as const;
 
-/** 答えの押すマスの散らし方。`"every-edge"` は、盤の4つの辺のどれにも1つ以上置く。 */
-export type LightsOffCandidateGroup = LightsOffGenerationConditions & {
-  spread: "anywhere" | "every-edge";
+/**
+ * 答えの押すマスの散らし方。
+ * - `"every-edge"`: 盤の4つの辺のどれにも1つ以上置く。
+ * - `"two-chase-starts"`: どこにでも置き、どの向きから追っても、当てるマスが2つ以上要る候補だけを残す。
+ */
+export type LightsOffCandidateGroup = {
+  spread: "every-edge" | "two-chase-starts";
+  board: LightsOffBoard;
+  pressCount: number;
 };
 
 export type LightsOffCandidateResult =
@@ -46,6 +51,7 @@ export type LightsOffCandidateResult =
       status: "accepted";
       difficulty: LightsOffDifficulty;
       solution: LightsOffCellFlags;
+      readingDepth: number;
       checkedCellCount: number;
     }
   | {
@@ -55,7 +61,7 @@ export type LightsOffCandidateResult =
         | "unsupported"
         | "out-of-range"
         | "not-minimum"
-        | "cleared-by-row-chase";
+        | "few-chase-starts";
     };
 
 /** 上・下・左・右の辺のマス。角は2つの辺に入る。 */
@@ -70,11 +76,12 @@ function listEdges(size: number): number[][] {
 }
 
 function drawPresses(
-  { size, crosses }: LightsOffReadingBoard,
+  readingBoard: LightsOffReadingBoard,
   { spread, pressCount }: LightsOffCandidateGroup,
   overlapRatio: number,
   random: ProblemRandom,
 ): number[] {
+  const { size, crosses } = readingBoard;
   const presses = new Set<number>();
 
   function pressOneOf(cellIndices: readonly number[]): void {
@@ -104,7 +111,11 @@ function drawPresses(
     }
   }
   while (presses.size < pressCount) {
-    pressOneOf(crosses.map((_, cellIndex) => cellIndex));
+    pressOneOf(
+      crosses.flatMap((cross, cellIndex) =>
+        cross.length > 0 ? [cellIndex] : [],
+      ),
+    );
   }
   return [...presses];
 }
@@ -114,8 +125,8 @@ export function generateLightsOffCandidate(
   group: LightsOffCandidateGroup,
   candidateIndex: number,
 ): LightsOffCandidateResult {
-  const { spread, size, pressCount } = group;
-  const board = { size };
+  const { spread, board, pressCount } = group;
+  const readingBoard = getLightsOffReadingBoard(board);
   const noLights = createEmptyLightsOffCellFlags(board);
 
   function toFlags(cells: CellSet): LightsOffCellFlags {
@@ -123,13 +134,26 @@ export function generateLightsOffCandidate(
   }
 
   const presses = drawPresses(
-    getLightsOffReadingBoard(size),
+    readingBoard,
     group,
     overlapRatios[candidateIndex % overlapRatios.length]!,
     createProblemSeededRandom(
-      `lights-off:${spread}:${size}:${pressCount}:${candidateIndex}`,
+      [
+        "lights-off",
+        spread,
+        getLightsOffBoardKey(board),
+        pressCount,
+        candidateIndex,
+      ].join(":"),
     ),
   );
+  if (
+    spread === "two-chase-starts" &&
+    countChaseStarts(readingBoard, presses) <
+      LIGHTS_OFF_NON_SQUARE_MINIMUM_CHASE_STARTS
+  ) {
+    return { status: "rejected", reason: "few-chase-starts" };
+  }
   const initialLights = applyLightsOffPresses(
     board,
     noLights,
@@ -148,48 +172,39 @@ export function generateLightsOffCandidate(
   if (solution.length !== pressCount) {
     return { status: "rejected", reason: "not-minimum" };
   }
-  const clears = listRowChaseClears(
-    size,
-    toCellSet(listFlaggedLightsOffCells(initialLights)),
-  );
-  const unclearedSolutions = listOrientations(size, toCellSet(solution)).filter(
-    (_, orientation) => !clears[orientation],
-  );
-  const [firstSolution] = unclearedSolutions;
-  if (
-    firstSolution === undefined ||
-    (spread === "every-edge" && clears.includes(true))
-  ) {
-    return { status: "rejected", reason: "cleared-by-row-chase" };
-  }
   return {
     status: "accepted",
     difficulty: assessment.difficulty,
-    solution: toFlags(firstSolution),
+    solution: toFlags(toCellSet(solution)),
+    readingDepth: features.readingDepth,
     checkedCellCount: features.checkedCellCount,
   };
 }
 
 /**
  * そのレベルの問題を作る組。
- * 答えの押すマスが無い辺があると、その辺から1段ずつ追うだけで、形を読まずに最短の手数で消える。レベル2から上は、答えが4つの辺の
- * どれにもかかる組から作る。レベル1は十字を見つけるだけで消えるので、見えている向きで上から追っても消えなければよい。
+ * 四角い盤では、答えの押すマスが無い辺があると、その辺から1段ずつ追うだけで、形を読まずに最短の手数で消える。
+ * 答えが4つの辺のどれにもかかる組から作る。
  */
 export function listLightsOffCandidateGroups(
   difficulty: LightsOffDifficulty,
 ): LightsOffCandidateGroup[] {
-  const spread = difficulty === "1" ? "anywhere" : "every-edge";
   const { size, minimumPressCount } = lightsOffLevelCombinations[difficulty];
-  return lightsOffBoardSizes
-    .filter((value) => isInNumericRange(value, size))
-    .flatMap((value) =>
-      Array.from(
-        { length: minimumPressCount.maximum - minimumPressCount.minimum + 1 },
-        (_, index) => ({
-          spread,
-          size: value,
-          pressCount: minimumPressCount.minimum + index,
-        }),
-      ),
-    );
+  const nonSquareBoards = listLightsOffNonSquareBoards(difficulty);
+  const boards =
+    nonSquareBoards.length > 0
+      ? nonSquareBoards
+      : lightsOffBoardSizes
+          .filter((value) => isInNumericRange(value, size))
+          .map((value) => ({ size: value, holeCellIndices: [] }));
+  return boards.flatMap((board) =>
+    Array.from(
+      { length: minimumPressCount.maximum - minimumPressCount.minimum + 1 },
+      (_, index) => ({
+        spread: nonSquareBoards.length > 0 ? "two-chase-starts" : "every-edge",
+        board,
+        pressCount: minimumPressCount.minimum + index,
+      }),
+    ),
+  );
 }

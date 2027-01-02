@@ -33,7 +33,7 @@ function listMinimumSolutions(
   { board }: LightsOffFigureState,
   solution: readonly number[],
 ): number[][] {
-  const solutions = getLightsOffReadingBoard(board.size).unchangingPresses.map(
+  const solutions = getLightsOffReadingBoard(board).unchangingPresses.map(
     (cells) => cells ^ toCellSet(solution),
   );
   const minimumPressCount = Math.min(...solutions.map(countCells));

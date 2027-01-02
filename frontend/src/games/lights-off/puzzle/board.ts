@@ -1,8 +1,11 @@
-/** 正方形の盤。マスの番号は左上から右へ数える。 */
+/** 縦横 `size` マスの格子に収まる盤。マスの番号は、穴も含めて左上から右へ数える。 */
 export type LightsOffBoard = {
   size: number;
+  /** 明かりが無く、押せないマスの番号。小さい順に並べる。 */
+  holeCellIndices: readonly number[];
 };
 
+/** マスごとの値。穴はいつも `false`。 */
 export type LightsOffCellFlags = readonly boolean[];
 
 export type LightsOffCellPosition = { row: number; column: number };
@@ -18,14 +21,29 @@ export function countLightsOffCells({ size }: LightsOffBoard): number {
   return size * size;
 }
 
-export function isLightsOffCell(
+export function getLightsOffBoardKey({
+  size,
+  holeCellIndices,
+}: LightsOffBoard): string {
+  return [size, ...holeCellIndices].join(".");
+}
+
+export function isLightsOffHole(
+  { holeCellIndices }: LightsOffBoard,
+  cellIndex: number,
+): boolean {
+  return holeCellIndices.includes(cellIndex);
+}
+
+export function isLightsOffPressableCell(
   board: LightsOffBoard,
   cellIndex: number,
 ): boolean {
   return (
     Number.isInteger(cellIndex) &&
     cellIndex >= 0 &&
-    cellIndex < countLightsOffCells(board)
+    cellIndex < countLightsOffCells(board) &&
+    !isLightsOffHole(board, cellIndex)
   );
 }
 

@@ -2,18 +2,24 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useCallback,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
+import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import { playPartStyles } from "@/components/play-part-styles";
 import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
+import { getBoardLineUnit } from "@/games/board-line-unit";
 import { LIGHTS_OFF_DISPLAY_NAME } from "@/games/lights-off/display-name";
 import type { LightsOffOperation } from "@/games/lights-off/play/use-lights-off-play";
+import { lightsOffBoardSizes } from "@/games/lights-off/problem/problem";
 import {
+  createEmptyLightsOffCellFlags,
   getLightsOffCellPosition,
+  isLightsOffHole,
   type LightsOffBoard as LightsOffBoardShape,
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
@@ -43,10 +49,32 @@ function hasModifierKey(event: ReactKeyboardEvent): boolean {
   return event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 }
 
-/** 外枠を除いた区切りの線。マスの一辺を1とする。 */
-function createGridPath(size: number): string {
-  return Array.from({ length: size - 1 }, (_, index) => index + 1)
-    .map((line) => `M${line} 0v${size}M0 ${line}h${size}`)
+/** 隣り合うマスの間の線。マスの一辺を1とする。 */
+function createGridPath(board: LightsOffBoardShape): string {
+  return createEmptyLightsOffCellFlags(board)
+    .flatMap((_, cellIndex) => {
+      const { row, column } = getLightsOffCellPosition(board.size, cellIndex);
+      const affectedCells = listLightsOffAffectedCells(board, cellIndex);
+      return [
+        affectedCells.includes(cellIndex + 1) ? `M${column + 1} ${row}v1` : "",
+        affectedCells.includes(cellIndex + board.size)
+          ? `M${column} ${row + 1}h1`
+          : "",
+      ];
+    })
+    .join("");
+}
+
+/** 穴の並びを、つながった穴どうしの境目が出ない1つの図形にする。 */
+function createHolePath({
+  size,
+  holeCellIndices,
+}: LightsOffBoardShape): string {
+  return holeCellIndices
+    .map((cellIndex) => {
+      const { row, column } = getLightsOffCellPosition(size, cellIndex);
+      return `M${column} ${row}h1v1h-1z`;
+    })
     .join("");
 }
 
@@ -60,7 +88,11 @@ export function LightsOffBoard({
   onPressCell,
 }: LightsOffBoardProps) {
   const { size } = board;
-  const [focusableCellIndex, setFocusableCellIndex] = useState(0);
+  const holeFilterId = `lights-off-hole-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  // 描いている間に `board` の穴の並びは替わらないので、始めの盤からだけ決める。
+  const [focusableCellIndex, setFocusableCellIndex] = useState(() =>
+    lights.findIndex((_, cellIndex) => !isLightsOffHole(board, cellIndex)),
+  );
   const cellElementRefs = useRef(new Map<number, HTMLButtonElement>());
   const { getTapHandlers } = useOverlappingTouchTap();
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
@@ -146,9 +178,12 @@ export function LightsOffBoard({
     >
       {lights.map(function renderCell(lit, cellIndex) {
         const position = getLightsOffCellPosition(size, cellIndex);
-        return (
+        const key = `${position.row}:${position.column}`;
+        return isLightsOffHole(board, cellIndex) ? (
+          <span key={key} aria-hidden="true" />
+        ) : (
           <LightsOffCell
-            key={`${position.row}:${position.column}`}
+            key={key}
             cellIndex={cellIndex}
             position={position}
             lit={lit}
@@ -169,7 +204,24 @@ export function LightsOffBoard({
           playPartStyles.boardEdge,
         )}
       >
-        <path d={createGridPath(size)} className={playPartStyles.rule} />
+        {board.holeCellIndices.length > 0 && (
+          <>
+            <PlayRecessFilter
+              id={holeFilterId}
+              depth="deep"
+              unitsPerPixel={getBoardLineUnit({
+                columnCount: size,
+                minimumColumnCount: lightsOffBoardSizes[0],
+              })}
+            />
+            <path
+              d={createHolePath(board)}
+              filter={`url(#${holeFilterId})`}
+              className="fill-play-recess"
+            />
+          </>
+        )}
+        <path d={createGridPath(board)} className={playPartStyles.rule} />
       </svg>
     </div>
   );

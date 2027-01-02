@@ -26,6 +26,40 @@ describe("LightsOffBoard", () => {
     onPressCell.mockClear();
   });
 
+  describe("左上と真ん中が穴の盤の場合", () => {
+    const { board: holedBoard, flags } = parseLightsOffGrid([
+      ".#-",
+      "-.-",
+      "---",
+    ]);
+
+    beforeEach(() => {
+      render(
+        <LightsOffBoard
+          board={holedBoard}
+          lights={flags}
+          interactionDisabled={false}
+          onPressCell={onPressCell}
+        />,
+      );
+    });
+
+    test("穴を除いたマスだけをボタンにすること", () => {
+      const cells = within(screen.getByRole("group")).getAllByRole("button");
+
+      expect(cells).toHaveLength(7);
+    });
+
+    test("最初の押せるマスだけを Tab の止まり先にすること", () => {
+      const tabStops = within(screen.getByRole("group"))
+        .getAllByRole("button")
+        .filter((cell) => cell.tabIndex === 0)
+        .map((cell) => cell.getAttribute("aria-label"));
+
+      expect(tabStops).toEqual(["1行2列 点灯"]);
+    });
+  });
+
   describe("操作できる場合", () => {
     beforeEach(() => {
       render(

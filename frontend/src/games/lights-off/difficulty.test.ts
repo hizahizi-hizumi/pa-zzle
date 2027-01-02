@@ -7,6 +7,8 @@ import type { LightsOffDifficultyFeatures } from "@/games/lights-off/problem/dif
 
 const features: LightsOffDifficultyFeatures = {
   size: 6,
+  holeCount: 0,
+  chaseStartCount: 1,
   minimumPressCount: 5,
   lightCount: 12,
   glance: "never",
@@ -26,24 +28,34 @@ function assess(change: Partial<LightsOffDifficultyFeatures>) {
 }
 
 describe("assessLightsOffDifficulty", () => {
+  const shaped = { holeCount: 4, chaseStartCount: 2, minimumPressCount: 6 };
   const levels = [
-    ["いつも見た目だけで消せる", { glance: "always" }, "1"],
-    ["見た目だけで消せることがある", { glance: "sometimes" }, "2"],
-    ["見た目だけでは消せず、見れば決まる", {}, "3"],
+    ["見た目だけで消せることがある", { glance: "sometimes" }, "1"],
+    ["見た目だけでは消せず、見れば決まる", {}, "2"],
     [
-      "仮に決めて2つ先まで追う",
+      "四角い盤で、仮に決めて2つ先まで追う",
       { readingDepth: 2, heaviestStepCellCount: 5 },
+      "3",
+    ],
+    [
+      "四角い盤で、仮に決めて4つ先まで追う",
+      { readingDepth: 4, heaviestStepCellCount: 12 },
+      "3",
+    ],
+    [
+      "四角でない盤で、仮に決めて2つ先まで追う",
+      { ...shaped, readingDepth: 2, heaviestStepCellCount: 5 },
       "4",
     ],
     [
-      "仮に決めて4つ先まで追う",
-      { readingDepth: 4, heaviestStepCellCount: 12 },
+      "四角でない盤で、仮に決めて4つ先まで追う",
+      { ...shaped, readingDepth: 4, heaviestStepCellCount: 12 },
       "5",
     ],
   ] as const;
 
   test.each(levels)(
-    "大きさと押す数が同じでも、%s問題を、別のレベルに分けること",
+    "大きさが同じでも、%s問題を、その読みのレベルに分けること",
     (_, change, expected) => {
       const assessment = assess(change);
 
@@ -56,6 +68,23 @@ describe("assessLightsOffDifficulty", () => {
 
   test("仮に決めて頭に置くマスが多すぎる問題を、提供しないこと", () => {
     const { status } = assess({ readingDepth: 4, heaviestStepCellCount: 14 });
+
+    expect(status).toBe("out-of-range");
+  });
+
+  test("いつも見た目だけで消せる問題を、提供範囲の外とすること", () => {
+    const { status } = assess({ glance: "always" });
+
+    expect(status).toBe("out-of-range");
+  });
+
+  test("1つ当てれば追うだけで消える、四角でない盤の問題を、提供範囲の外とすること", () => {
+    const { status } = assess({
+      ...shaped,
+      chaseStartCount: 1,
+      readingDepth: 2,
+      heaviestStepCellCount: 5,
+    });
 
     expect(status).toBe("out-of-range");
   });
@@ -74,18 +103,19 @@ describe("lightsOffLevelCombinations", () => {
   const combinations = difficultyLevels.map(
     ({ id }) => lightsOffLevelCombinations[id],
   );
-  const keys = [
-    "size",
-    "minimumPressCount",
-    "readingDepth",
-    "heaviestStepCellCount",
+  const bounds = [
+    ["size", "minimum"],
+    ["size", "maximum"],
+    ["minimumPressCount", "minimum"],
+    ["minimumPressCount", "maximum"],
+    ["chaseStartCount", "minimum"],
+    ["readingDepth", "minimum"],
+    ["heaviestStepCellCount", "minimum"],
   ] as const;
 
-  test.each(keys)("上のレベルほど、%s の下限と上限を下げないこと", (key) => {
-    const minimums = combinations.map((ranges) => ranges[key].minimum);
-    const maximums = combinations.map((ranges) => ranges[key].maximum);
+  test.each(bounds)("上のレベルほど、%s の %s を下げないこと", (key, bound) => {
+    const values = combinations.map((ranges) => ranges[key][bound]);
 
-    expect(minimums).toEqual([...minimums].sort((left, right) => left - right));
-    expect(maximums).toEqual([...maximums].sort((left, right) => left - right));
+    expect(values).toEqual([...values].sort((left, right) => left - right));
   });
 });

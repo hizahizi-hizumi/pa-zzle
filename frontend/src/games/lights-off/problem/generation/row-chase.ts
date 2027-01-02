@@ -5,6 +5,7 @@ import {
 import { listOrientations } from "@/games/lights-off/problem/generation/symmetry";
 import {
   createEmptyLightsOffCellFlags,
+  isLightsOffPressableCell,
   type LightsOffBoard,
   type LightsOffCellFlags,
 } from "@/games/lights-off/puzzle/board";
@@ -20,7 +21,10 @@ export function chaseLightsOffRows(
   const pressedCells: number[] = [];
   let lights = initialLights;
   for (let cellIndex = 0; cellIndex < size * (size - 1); cellIndex += 1) {
-    if (lights[cellIndex]) {
+    if (
+      lights[cellIndex] &&
+      isLightsOffPressableCell(board, cellIndex + size)
+    ) {
       pressedCells.push(cellIndex + size);
       lights = pressLightsOffCell(board, lights, cellIndex + size);
     }
@@ -28,9 +32,9 @@ export function chaseLightsOffRows(
   return { lights, pressedCells };
 }
 
-/** 盤の回転・裏返しの8通りごとの、上の段から1回追うだけで消えるか。並びは `listOrientations` と同じ。 */
+/** 四角い盤の、回転・裏返しの8通りごとの、上の段から1回追うだけで消えるか。並びは `listOrientations` と同じ。 */
 export function listRowChaseClears(size: number, lights: CellSet): boolean[] {
-  const board = { size };
+  const board = { size, holeCellIndices: [] };
   return listOrientations(size, lights).map((orientation) => {
     const initialLights = createEmptyLightsOffCellFlags(board).map(
       (_, cellIndex) => hasCell(orientation, cellIndex),
