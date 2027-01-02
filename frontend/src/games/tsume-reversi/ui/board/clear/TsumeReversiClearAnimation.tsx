@@ -16,7 +16,7 @@ import { playAnimations } from "@/lib/motion";
 
 type TsumeReversiClearAnimationProps = {
   active: boolean;
-  /** 全部黒にした手。読み込み直した直後は無い。 */
+  /** 全部黒にした手。最後の操作が石を置いた手でなければ null。 */
   lastMove: TsumeReversiMove | null;
   onComplete: () => void;
   children: ReactNode;

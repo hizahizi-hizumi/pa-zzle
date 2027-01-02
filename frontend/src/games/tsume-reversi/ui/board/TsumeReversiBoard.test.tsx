@@ -299,6 +299,17 @@ describe("TsumeReversiBoard", () => {
         expect(cancel).toHaveBeenCalledTimes(startedCount);
       });
 
+      test("始めの盤へ戻した後に、同じ番号の操作をもう一度渡すと、もう一度動かすこと", () => {
+        rerender(renderOperation(placed));
+        rerender(renderOperation(null));
+        animate.mockClear();
+        rerender(renderOperation(placed));
+
+        const moved = listAnimatedCells("[data-stone]");
+
+        expect(moved).toEqual(["1行4列 黒", "1行2列 黒", "1行3列 黒"]);
+      });
+
       test("置けないマスを続けて押すと、押すたびにそのマスに石を出すこと", () => {
         rerender(renderOperation({ id: 2, type: "rejected", cellIndex: 9 }));
         rerender(renderOperation({ id: 3, type: "rejected", cellIndex: 9 }));

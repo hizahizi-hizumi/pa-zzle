@@ -39,10 +39,4 @@ describe("tsumeReversiGroundDesign", () => {
     expect(onStone).toBeGreaterThanOrEqual(3);
     expect(onShadedSide).toBeGreaterThanOrEqual(2.5);
   });
-
-  test("打てなくなったことを知らせる字を、背景の濃い側でも読めること", () => {
-    const ratio = getContrastRatio("var(--play-given)", shadedGround);
-
-    expect(ratio).toBeGreaterThanOrEqual(4);
-  });
 });

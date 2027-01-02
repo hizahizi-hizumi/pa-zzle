@@ -18,7 +18,10 @@ import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBo
 import { TsumeReversiResultScreen } from "@/games/tsume-reversi/ui/result/TsumeReversiResultScreen";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
-import { getTsumeReversiShownTurnSide } from "@/games/tsume-reversi/ui/turn-side";
+import {
+  getTsumeReversiShownTurnSide,
+  isTsumeReversiInputPaused,
+} from "@/games/tsume-reversi/ui/turn-side";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -119,7 +122,7 @@ export function TsumeReversiPlay({
                 board={board}
                 lastPlacedCellIndex={lastPlacedCellIndex}
                 interactionDisabled={progress !== "playing"}
-                inputPaused={phase === "white"}
+                inputPaused={isTsumeReversiInputPaused(phase, stuckShown)}
                 remainingWhitesShown={stuckShown}
                 operation={operation}
                 passedSide={passedSide}

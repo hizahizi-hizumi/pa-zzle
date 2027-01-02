@@ -1,4 +1,7 @@
-import { getTsumeReversiCellPosition } from "@/games/tsume-reversi/puzzle/board";
+import {
+  getTsumeReversiCellPosition,
+  type TsumeReversiSide,
+} from "@/games/tsume-reversi/puzzle/board";
 import { listTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
 import type { TsumeReversiMove } from "@/games/tsume-reversi/puzzle/rules";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
@@ -91,6 +94,16 @@ export function getTsumeReversiFlipsDurationMs(move: TsumeReversiMove): number {
   return Math.max(
     ...listTsumeReversiStoneFlips(move).map(({ delayMs }) => delayMs + FLIP_MS),
   );
+}
+
+/** 石を置いてから、裏返りと、休みになった側の揺れを見せ終わるまで。 */
+export function getTsumeReversiPlacementDurationMs(
+  move: TsumeReversiMove,
+  passedSide: TsumeReversiSide | null,
+): number {
+  return passedSide === null
+    ? getTsumeReversiFlipsDurationMs(move)
+    : PASS_SHAKE_START_MS + SHAKE_MS;
 }
 
 /** 円い石を、`angleDeg` の向きへ起こして寝かせたときの、真上から見た形。 */

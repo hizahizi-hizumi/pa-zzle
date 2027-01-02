@@ -38,7 +38,7 @@ type TsumeReversiBoardProps = {
   board: TsumeReversiBoardStones;
   lastPlacedCellIndex?: number | null;
   interactionDisabled: boolean;
-  /** 白の番の間、盤に触れても石を置かないか。フォーカスは残す。 */
+  /** 盤に触れても石を置かないか。フォーカスは残す。 */
   inputPaused?: boolean;
   /** どちらも打てなくなって残った白を、囲んで揺らすか。この間は、どこを押しても、残った白を揺らす。 */
   remainingWhitesShown?: boolean;
@@ -110,6 +110,8 @@ export function TsumeReversiBoard({
       for (const cellIndex of animationsRef.current.keys()) {
         replaceAnimations(cellIndex, () => []);
       }
+      // 遊び方の見せ直しは、同じ番号の操作を始めからもう一度渡す。
+      animatedOperationIdRef.current = null;
       return;
     }
     const startsShowingRemaining =
@@ -191,6 +193,17 @@ export function TsumeReversiBoard({
       }}
       onKeyDown={handleKeyDown}
     >
+      {/* 揺れてマスの外へ出た石が線の下に潜らないよう、マスより先に描く。 */}
+      <svg
+        viewBox={`0 0 ${TSUME_REVERSI_BOARD_SIZE} ${TSUME_REVERSI_BOARD_SIZE}`}
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-0 size-full",
+          playPartStyles.boardEdge,
+        )}
+      >
+        <path d={gridPath} className={playPartStyles.rule} />
+      </svg>
       {cellIndices.map(function renderCell(cellIndex) {
         const stone = getTsumeReversiStone(board, cellIndex);
         return (
@@ -213,16 +226,6 @@ export function TsumeReversiBoard({
           />
         );
       })}
-      <svg
-        viewBox={`0 0 ${TSUME_REVERSI_BOARD_SIZE} ${TSUME_REVERSI_BOARD_SIZE}`}
-        aria-hidden="true"
-        className={cn(
-          "pointer-events-none absolute inset-0 size-full",
-          playPartStyles.boardEdge,
-        )}
-      >
-        <path d={gridPath} className={playPartStyles.rule} />
-      </svg>
     </div>
   );
 }

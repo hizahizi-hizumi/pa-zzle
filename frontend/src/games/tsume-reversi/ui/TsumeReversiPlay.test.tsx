@@ -189,6 +189,17 @@ describe("TsumeReversiPlay", () => {
       expect(flipping).toEqual({ turnSide: "white", remaining: 0 });
       expect(settled).toEqual({ turnSide: undefined, remaining: 4 });
     });
+
+    test("残った白を囲むまで盤を押しても受けず、囲んだ後は受けること", () => {
+      const cell = screen.getByRole("button", { name: "6行3列 空き" });
+      fireEvent.click(cell);
+      const pressCountWhileFlipping = callbacks.onPlaceStone.mock.calls.length;
+      act(() => vi.advanceTimersByTime(flipsMs));
+      fireEvent.click(cell);
+
+      expect(pressCountWhileFlipping).toBe(0);
+      expect(callbacks.onPlaceStone).toHaveBeenCalledOnce();
+    });
   });
 
   describe("白が休みになった場合", () => {
