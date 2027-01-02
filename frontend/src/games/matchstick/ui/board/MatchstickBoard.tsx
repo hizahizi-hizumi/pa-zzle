@@ -20,7 +20,6 @@ import {
 } from "@/games/matchstick/puzzle/board";
 import {
   liftMatchstick,
-  listMatchstickDestinations,
   type MatchstickPuzzle,
 } from "@/games/matchstick/puzzle/moves";
 import {
@@ -35,6 +34,7 @@ import {
 import { findNextTargetIndex } from "@/games/matchstick/ui/board/keyboard-input";
 import { Matchstick } from "@/games/matchstick/ui/board/MatchstickBoard/Matchstick";
 import { MatchstickFlame } from "@/games/matchstick/ui/board/MatchstickBoard/MatchstickFlame";
+import { MatchstickRecesses } from "@/games/matchstick/ui/board/MatchstickBoard/MatchstickRecesses";
 import { getMatchstickTargetLabel } from "@/games/matchstick/ui/board/place-label";
 import { listKeyboardTargets } from "@/games/matchstick/ui/board/press-target";
 import { useMatchstickPointerInput } from "@/games/matchstick/ui/board/use-matchstick-pointer-input";
@@ -252,26 +252,13 @@ export function MatchstickBoard({
               className="fill-play-dot"
             />
           ))}
-          {traces.map((place) => (
-            <Matchstick
-              key={getMatchstickPlaceKey(place)}
-              pose={getPlacePose(scene, place)}
-              appearance="trace"
-            />
-          ))}
-          {shownLiftedStick !== null &&
-            listMatchstickDestinations(board, shownLiftedStick).map((place) => (
-              <Matchstick
-                key={getMatchstickPlaceKey(place)}
-                pose={getPlacePose(scene, place)}
-                appearance={
-                  drag?.dropPlace &&
-                  isSameMatchstickPlace(place, drag.dropPlace)
-                    ? "drop-place"
-                    : "open-place"
-                }
-              />
-            ))}
+          <MatchstickRecesses
+            tracePoses={traces.map((place) => getPlacePose(scene, place))}
+            openPoses={shownLiftedStick === null ? [] : targetPoses}
+            dropPose={
+              drag?.dropPlace ? getPlacePose(scene, drag.dropPlace) : null
+            }
+          />
           {listPlacedMatchsticks(shownBoard).map((place) => (
             <Matchstick
               key={getMatchstickPlaceKey(place)}
