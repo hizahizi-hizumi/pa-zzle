@@ -65,10 +65,7 @@ export function typeRomajiInWadoKaichinDraft(
   if (isFull(started.kana) || (typed === "" && reading.pending === "")) {
     return draft;
   }
-  const kana = (started.kana + typed).slice(
-    0,
-    WADO_KAICHIN_READING_MAX_LENGTH,
-  );
+  const kana = (started.kana + typed).slice(0, WADO_KAICHIN_READING_MAX_LENGTH);
   return {
     ...started,
     kana,
