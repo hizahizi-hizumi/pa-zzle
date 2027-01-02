@@ -5,6 +5,7 @@ import {
   useRef,
 } from "react";
 
+import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { NUMBER_PYRAMID_DISPLAY_NAME } from "@/games/number-pyramid/display-name";
 import {
   getNumberPyramidCellPosition,
@@ -36,6 +37,8 @@ type NumberPyramidBoardProps = {
   selectedCellIndex: number | null;
   violations: NumberPyramidViolations;
   interactionDisabled: boolean;
+  /** 盤面を覆い、`renderCellOverlay` で抜いたマスだけを浮かび上がらせるか。 */
+  spotlighting?: boolean;
   renderCellOverlay?: (cellIndex: number) => ReactNode;
   onSelectCell: (cellIndex: number) => void;
 };
@@ -48,6 +51,7 @@ export function NumberPyramidBoard({
   selectedCellIndex,
   violations,
   interactionDisabled,
+  spotlighting = false,
   renderCellOverlay,
   onSelectCell,
 }: NumberPyramidBoardProps) {
@@ -107,6 +111,7 @@ export function NumberPyramidBoard({
         ref={boardRef}
         role="group"
         aria-label={`${NUMBER_PYRAMID_DISPLAY_NAME}盤面`}
+        {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
         className="grid aspect-square touch-manipulation select-none [-webkit-touch-callout:none]"
         style={
           {
