@@ -1049,7 +1049,7 @@ function printEveryExclusion(problemsByLevel: ProblemsByLevel): void {
 }
 
 /** 図鑑の絞り込みで、まっすぐの数をまとめる幅。 */
-const straightCountRangeWidth = 3;
+const straightCountRangeWidth = 2;
 
 function printZukanFeatures(problemsByLevel: ProblemsByLevel): void {
   console.log("\n## 図鑑の特徴の値の分かれ方");

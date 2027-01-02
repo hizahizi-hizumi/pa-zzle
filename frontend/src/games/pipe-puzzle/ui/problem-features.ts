@@ -13,7 +13,7 @@ export const pipePuzzleProblemFeatureAxisDisplays = {
   "board-size": { label: "盤面", valueFormat: { kind: "board-size" } },
   "straight-count": {
     label: "まっすぐ",
-    valueFormat: { kind: "count", unit: "本", rangeWidth: 3 },
+    valueFormat: { kind: "count", unit: "本", rangeWidth: 2 },
   },
   "corner-end-count": {
     label: "四隅の行き止まり",
