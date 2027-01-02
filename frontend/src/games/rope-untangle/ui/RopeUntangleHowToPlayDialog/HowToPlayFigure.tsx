@@ -27,6 +27,7 @@ import type {
 } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/example-state";
 import type { RopeUntangleFigureMove } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 import { ropeUntangleGroundDesign } from "@/games/rope-untangle/ui/rope-untangle-ground-design";
+import { cn } from "@/lib/utils";
 
 type HowToPlayFigureSize = "example" | "goal";
 
@@ -85,8 +86,11 @@ const boardCenter: RopeUntanglePoint = {
 /** 穴の中心から、盤の外側へ離して置く、印の中心までの長さ。盤の座標。 */
 const MARK_DISTANCE = 30;
 const MARK_SIZE_PX = 14;
-/** 運ぶ手の手がかりで囲む枠の、端と穴から広げる長さ。指と矢印を、ロープの無い、端より下の側に置く。盤の座標。 */
-const carryHintMargin = { top: 16, right: 18, bottom: 34, left: 18 };
+/**
+ * 運ぶ手の手がかりで囲む枠の、端と穴から広げる長さ。枠の線は箱より内側に引かれるので、端と空いた穴から離れるまで広げる。
+ * 指と矢印は、ロープの無い、端より下の側に置く。盤の座標。
+ */
+const carryHintMargin = { top: 26, right: 30, bottom: 40, left: 30 };
 
 const cornerDirections = [
   ["bottom-right", { x: 1, y: 1 }],
@@ -147,7 +151,8 @@ export function HowToPlayFigure({
       Math.max(...points.map(({ y }) => y)) + carryHintMargin.bottom;
     return (
       <span
-        className="pointer-events-none absolute"
+        // 運んでいる間は、空いた穴に付く輪を隠さない。
+        className="pointer-events-none absolute group-has-[[data-target-hole]]/figure:invisible"
         style={{
           left: toPercent(left, ROPE_UNTANGLE_BOARD_WIDTH),
           top: toPercent(top, ROPE_UNTANGLE_BOARD_HEIGHT),
@@ -170,7 +175,12 @@ export function HowToPlayFigure({
       <span
         key={hole}
         data-end-verdict={`${hole}:${verdict}`}
-        className="pointer-events-none absolute -translate-1/2"
+        className={cn(
+          "pointer-events-none absolute -translate-1/2",
+          // 留めてある板を囲む線に、印を重ねない。
+          board.pinnedHoles.includes(hole) &&
+            "group-has-[[data-blocking-pin]]/figure:invisible",
+        )}
         style={{
           left: toPercent(
             x + outward.x * MARK_DISTANCE,
@@ -192,7 +202,7 @@ export function HowToPlayFigure({
   return (
     <div
       {...scene}
-      className="shrink-0"
+      className="group/figure shrink-0"
       style={{ ...scene.style, ...figureStyles[size] }}
     >
       <div className="relative" style={{ aspectRatio: boardRatio }}>

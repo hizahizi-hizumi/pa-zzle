@@ -44,12 +44,6 @@ export const untangledRuleExample: RopeUntangleHowToPlayExample = {
   hint: { gesture: "press", holes: [1, 11] },
 };
 
-/** ほどけているロープを、ほどけたまま動かせる盤。 */
-export const remainingRuleExample: RopeUntangleHowToPlayExample = {
-  figure: parseRopeUntangleArrangement("10:36-05-89:"),
-  hint: { gesture: "press", holes: [8, 7] },
-};
-
 /** いちばん上のロープの、片方の端だけが留めてある盤。 */
 export const pinRuleExample: RopeUntangleHowToPlayExample = {
   figure: parseRopeUntangleArrangement("10:36-05-18:8"),

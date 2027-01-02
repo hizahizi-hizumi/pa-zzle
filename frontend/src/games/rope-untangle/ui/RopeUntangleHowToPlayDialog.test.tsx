@@ -36,15 +36,14 @@ describe("RopeUntangleHowToPlayDialog", () => {
     render(<RopeUntangleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、動かせるロープ・上に乗ること・完成・色の変化・残るロープ・留めた端の順に並べること", () => {
+  test("ルールを、動かせるロープ・上に乗ること・完成・色の変化・留めた端の順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
       "上に何も乗っていないロープなら端を動かせます。",
-      "端を動かしたロープはいちばん上に乗ります。",
-      "どのロープもほかのロープと重ならないようにすると完成です。",
+      "端を動かすとそのロープがいちばん上に乗ります。",
+      "ロープの重なりを全部なくすと完成です。",
       "ほかのロープと重ならなくなったロープは色が変わります。",
-      "色が変わったロープも消えずに残り端を動かせます。",
       "四角い板で留めた端",
     ]);
   });
@@ -75,13 +74,13 @@ describe("RopeUntangleHowToPlayDialog", () => {
       `速さ ${ROPE_UNTANGLE_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      "最短より1手多いと73点・2手多いと67点・10手多いと40点と",
+      "最短より1手多いと73点・2手多いと67点・10手多いと40点です。",
     );
   });
 
   test.each([
-    ["1", "レベル1の問題は"],
-    ["5", "レベル5の問題は"],
+    ["1", "レベル1は"],
+    ["5", "レベル5は"],
   ] as const)(
     "レベル%sの基準時間の幅を、問題集のとおりに言うこと",
     (level, lead) => {

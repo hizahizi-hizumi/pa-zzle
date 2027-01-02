@@ -1,11 +1,9 @@
-import {
-  type HowToPlayCaptionLayer,
-  HowToPlayCaptionLayers,
-} from "@/components/HowToPlayCaptionLayers";
+import type { ReactNode } from "react";
+
+import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
-import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
-import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
+import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import {
   findExampleHint,
   judgeExampleEnds,
@@ -17,34 +15,33 @@ import { useTouchableExample } from "@/games/rope-untangle/ui/RopeUntangleHowToP
 
 type TouchableExampleProps = {
   example: RopeUntangleHowToPlayExample;
-  /** 重なりが残る間に例の下へ添える物。端ごとに動かせるかの印の凡例か、まだ完成していないこと。 */
-  caption?: "marks" | "unfinished";
+  /** 例の下へ添える物。端ごとに動かせるかの印の凡例か、完成までの途中であること。 */
+  caption?: "marks" | "progress";
 };
 
 const endLabels = { allowed: "動かせる", disallowed: "動かせない" };
+const solvedLabels = { allowed: "完成", disallowed: "完成していない" };
 
-function listCaptionLayers(
+function renderCaption(
   caption: TouchableExampleProps["caption"],
   endVerdicts: RopeUntangleEndVerdicts,
   solved: boolean,
-): HowToPlayCaptionLayer[] {
+): ReactNode {
+  if (caption === "progress") {
+    return (
+      <HowToPlayVerdict
+        verdict={solved ? "allowed" : "incomplete"}
+        labels={solvedLabels}
+      />
+    );
+  }
   const verdicts = [...endVerdicts.values()];
-  // 教えることの手がかりから外れても、全部ほどけたら本番と同じく盤が終わるので、どの例でもそのことを言う。
-  const solvedLayer = {
-    id: "solved",
-    shown: solved,
-    content: (
-      <HowToPlayVerdictLine mark={<HowToPlayVerdictMark verdict="allowed" />}>
-        完成
-      </HowToPlayVerdictLine>
-    ),
-  };
-  switch (caption) {
-    case "marks":
-      return [
+  return (
+    <HowToPlayCaptionLayers
+      layers={[
         {
           id: "marks",
-          shown: !solved,
+          shown: caption === "marks" && !solved,
           content: (
             <HowToPlayMarkLegend
               labels={endLabels}
@@ -55,20 +52,15 @@ function listCaptionLayers(
             />
           ),
         },
-        solvedLayer,
-      ];
-    case "unfinished":
-      return [
+        // 教えることの手がかりから外れても、全部ほどけたら本番と同じく盤が終わるので、どの例でもそのことを言う。
         {
-          id: "unfinished",
-          shown: !solved,
-          content: <span className="text-muted-foreground">途中</span>,
+          id: "solved",
+          shown: solved,
+          content: <HowToPlayVerdict verdict="allowed" labels={solvedLabels} />,
         },
-        solvedLayer,
-      ];
-    default:
-      return [solvedLayer];
-  }
+      ]}
+    />
+  );
 }
 
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
@@ -106,11 +98,7 @@ export function TouchableExample({ example, caption }: TouchableExampleProps) {
           }
         />
       }
-      caption={
-        <HowToPlayCaptionLayers
-          layers={listCaptionLayers(caption, endVerdicts, solved)}
-        />
-      }
+      caption={renderCaption(caption, endVerdicts, solved)}
     />
   );
 }

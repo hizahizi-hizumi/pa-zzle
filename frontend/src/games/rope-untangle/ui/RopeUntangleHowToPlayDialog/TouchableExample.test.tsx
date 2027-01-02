@@ -39,7 +39,7 @@ const selections = createHowToPlayExampleSelections();
 
 function renderExample(
   example: RopeUntangleHowToPlayExample,
-  caption?: "marks" | "unfinished",
+  caption?: "marks" | "progress",
 ): void {
   render(
     <HowToPlayExampleSelectionsContext value={selections}>
@@ -207,7 +207,7 @@ describe("TouchableExample", () => {
   describe("完成の例の場合", () => {
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-      renderExample(solvedRuleExample, "unfinished");
+      renderExample(solvedRuleExample, "progress");
     });
 
     test("重なりがある間は、途中と言うこと", () => {
@@ -291,6 +291,16 @@ describe("TouchableExample", () => {
 
       expect(label).toBe("穴5 ロープ2の端 動かせる");
       expect(hasCarryHint()).toBe(false);
+      expect(listPlayedSounds()).toEqual(["rope-plugged"]);
+    });
+
+    test("ふさがった穴で離すと、動かさずに本番の音を鳴らすこと", () => {
+      carry(5, 7);
+
+      const label = getHole(5).getAttribute("aria-label");
+
+      expect(label).toBe("穴6 ロープ2の端 動かせる");
+      expect(listPlayedSounds()).toEqual(["rope-held"]);
     });
   });
 });

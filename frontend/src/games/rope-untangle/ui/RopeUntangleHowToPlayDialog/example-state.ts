@@ -98,6 +98,20 @@ export function releaseExampleSelection(
   };
 }
 
+/** 手がかりが、すぐ前に押させた端か。赤を見直そうとしてもう一度押しても、次の手がかりを残す。 */
+function isPressedHint(
+  { hint }: RopeUntangleHowToPlayExample,
+  { followedHintCount, rebuffed }: RopeUntangleExampleState,
+  hole: number,
+): boolean {
+  return (
+    hint.gesture === "press" &&
+    followedHintCount !== null &&
+    !rebuffed &&
+    hint.holes[followedHintCount - 1] === hole
+  );
+}
+
 export function pressExampleHole(
   example: RopeUntangleHowToPlayExample,
   state: RopeUntangleExampleState,
@@ -113,6 +127,9 @@ export function pressExampleHole(
   }
   const followed = followHint(example, state.followedHintCount, [hole]);
   if (followed === null && play.notice?.type === "blocked") {
+    if (isPressedHint(example, state, hole)) {
+      return { ...state, play };
+    }
     return {
       ...releaseExampleSelection(example, state),
       play,
@@ -139,7 +156,8 @@ export function dropExampleEnd(
     return {
       ...releaseExampleSelection(example, state),
       play,
-      rebuffed: play.notice?.type === "refused",
+      // 前の操作で弾かれた知らせが残っていても、穴の無い所で離したときは弾かれていない。
+      rebuffed: toHole !== null && toHole !== fromHole,
     };
   }
   const isSelected = state.play.selectedHole === fromHole;

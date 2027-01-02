@@ -31,7 +31,6 @@ import {
   coverRuleExample,
   pinRuleExample,
   pressOperationExample,
-  remainingRuleExample,
   solvedRuleExample,
   topRuleExample,
   untangledRuleExample,
@@ -46,7 +45,7 @@ const { undo, restart } = PLAY_OPERATION_LABELS;
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: `ロープだけを/最初の形に/戻します。/時間と手数は/戻らず/「${undo}」で/取り消すことも/できません。`,
+    text: `ロープを/最初の形に/戻して/時間と手数は/そのまま/続けます。/戻した後は/「${undo}」で/取り消せません。`,
   },
   {
     item: playMenuOperationItems.replay,
@@ -59,12 +58,12 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
 ];
 
 const keyboardKeys: readonly HowToPlayKey[] = [
-  { keys: ["Tab"], description: "何回か/押すと/盤面の穴へ/移ります。" },
-  { keys: ["↑", "↓", "←", "→"], description: "隣の穴へ/移ります。" },
+  { keys: ["Tab"], description: "何回か/押すと/盤面の穴に/枠が/付きます。" },
+  { keys: ["↑", "↓", "←", "→"], description: "枠が/隣の穴へ/移ります。" },
   {
     keys: ["Enter", "Space"],
     description:
-      "今いる穴に/あるロープの端を/選びます。/空いた穴へ/移って/もう一度/押すと/端を/動かせます。",
+      "枠の付いた端を/選びます。/空いた穴へ/枠を/移して/もう一度/押すと/端を/そこへ/動かせます。",
   },
   { keys: ["Esc"], description: "端を/選ぶのを/やめます。" },
 ];
@@ -95,8 +94,8 @@ const speedReferenceTimes = {
 } as const;
 
 const scoreLeads = {
-  efficiency: `手数が/最短なら/満点です。/最短より/1手/多いと/${calculateEfficiencyAfterExtraMoves(1)}点・/2手/多いと/${calculateEfficiencyAfterExtraMoves(2)}点・/10手/多いと/${calculateEfficiencyAfterExtraMoves(10)}点と/だんだん/ゆるやかに/下がります。`,
-  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/だんだん/点が/下がります。/基準時間の${ROPE_UNTANGLE_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`,
+  efficiency: `手数が/最短なら/満点です。/最短より/1手/多いと/${calculateEfficiencyAfterExtraMoves(1)}点・/2手/多いと/${calculateEfficiencyAfterExtraMoves(2)}点・/10手/多いと/${calculateEfficiencyAfterExtraMoves(10)}点です。`,
+  speed: `問題ごとの基準時間/以内なら/満点です。/超えると/だんだん/点が/下がって/基準時間の${ROPE_UNTANGLE_SPEED_ZERO_SCORE_RATIO}倍で/0点に/なります。`,
 } as const satisfies Record<keyof typeof ROPE_UNTANGLE_SCORE_MAXIMUMS, string>;
 
 const scoreRows = {
@@ -104,18 +103,18 @@ const scoreRows = {
     <>
       <HowToPlayScoreRow
         measure="手数"
-        text="ロープの端を/動かすたびに/1手と/数えます。/動かせない端を/押したときと/元の穴へ/戻ったときは/数えません。"
+        text="ロープの端を/動かすたびに/1手と/数えます。/動かせない端を/押したときと/運んだ端が/元の穴へ/戻ったときは/数えません。"
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・/「${restart}」`}
-        text="押しても/手数は/増えません。/取り消した手と/盤面を/戻す前の手は/手数から/減らないので/その分/点が/下がります。"
+        text="押しても/手数は/増えも/減りも/しません。/戻す前に/動かした分も/手数に/残るので/その分/点が/下がります。"
       />
     </>
   ),
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text={`最短の手数や/先の手まで/考える場面が/多い問題ほど/長くなります。/レベル1の問題は/${speedReferenceTimes["1"].shortest}から/${speedReferenceTimes["1"].longest}・/レベル5の問題は/${speedReferenceTimes["5"].shortest}から/${speedReferenceTimes["5"].longest}です。`}
+      text={`最短でも/手数が/多い問題や/先の手まで/考える場面が/多い問題ほど/長くなります。/レベル1は/${speedReferenceTimes["1"].shortest}から/${speedReferenceTimes["1"].longest}で/レベル5は/${speedReferenceTimes["5"].shortest}から/${speedReferenceTimes["5"].longest}です。`}
     />
   ),
 } as const satisfies Record<
@@ -142,40 +141,35 @@ export function RopeUntangleHowToPlayDialog({
         <>
           <HowToPlayRule
             text="上に/何も/乗っていない/ロープなら/端を/動かせます。"
-            note="動かせない/ロープの端を/押すと/上に/乗っているロープが/赤くなります。"
+            note="上に/ロープが/乗っていて/動かせない端を/押すと/乗っているロープが/赤くなります。"
             arrangement="stacked"
             examples={
               <TouchableExample example={coverRuleExample} caption="marks" />
             }
           />
           <HowToPlayRule
-            text="端を/動かしたロープは/いちばん上に/乗ります。"
+            text="端を/動かすと/そのロープが/いちばん上に/乗ります。"
+            note="下に/なったロープの端は/動かせなくなります。"
             arrangement="stacked"
             examples={
               <TouchableExample example={topRuleExample} caption="marks" />
             }
           />
           <HowToPlayRule
-            text="どのロープも/ほかのロープと/重ならないように/すると/完成です。"
+            text="ロープの重なりを/全部/なくすと/完成です。"
             arrangement="stacked"
             examples={
               <TouchableExample
                 example={solvedRuleExample}
-                caption="unfinished"
+                caption="progress"
               />
             }
           />
           <HowToPlayRule
             text="ほかのロープと/重ならなくなった/ロープは/色が/変わります。"
-            note="始めから/重なっていない/ロープも/同じ色です。"
+            note="色が/変わった後も/端を/動かせます。"
             arrangement="stacked"
             examples={<TouchableExample example={untangledRuleExample} />}
-          />
-          <HowToPlayRule
-            text="色が/変わったロープも/消えずに/残り/端を/動かせます。"
-            note="残っているロープの端がある/穴へは/ほかの端を/動かせません。"
-            arrangement="stacked"
-            examples={<TouchableExample example={remainingRuleExample} />}
           />
           <HowToPlaySection
             title="四角い板で/留めた端"
@@ -184,8 +178,8 @@ export function RopeUntangleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="片方の端を/四角い板で/留めてあるロープは/反対の端だけを/動かせます。"
-                note="四角い板を/押すと/まわりに/赤い線が/出ます。/上に/ロープが/乗っていても/赤くなるのは/板の/まわりだけです。"
+                text="片方の端が/四角い板で/留めてあるロープは/反対の端だけ/動かせます。"
+                note="四角い板を/押すと/板のまわりに/赤い線が/出ます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample example={pinRuleExample} caption="marks" />
@@ -201,8 +195,8 @@ export function RopeUntangleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="ロープの端を/押したまま/空いた穴まで/運んで/離すと/動かせます。/空いた穴なら/どこへでも/動かせます。"
-                note="運んでいる間は/空いた穴に/輪が/付きます。/空いた穴以外で/離すと/端が/元の穴へ/戻ります。"
+                text="ロープの端を/押したまま/運んで/空いた穴で/離すと/端が/その穴へ/動きます。"
+                note="端を/運んでいる間と/選んでいる間は/動かせる穴に/輪が/付きます。/ほかの所で/離すと/端が/元の穴へ/戻ります。"
                 arrangement="stacked"
                 examples={<TouchableExample example={carryOperationExample} />}
               />
@@ -210,8 +204,8 @@ export function RopeUntangleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="運ぶ代わりに/ロープの端を/押して/選んでから/空いた穴を/押しても/動かせます。"
-                note="ほかの動かせる端を/押すと/その端を/選び直せます。/選ぶのを/やめるときは/選んだ端か/動かせない端か/穴の無い所を/押します。"
+                text="端を/運ばずに/押すだけでも/動かせます。/ロープの端を/押して/選んでから/空いた穴を/押します。"
+                note="ほかの動かせる端を/押すと/選んだ端が/そちらに/変わります。/選んだ端・/動かせない端・/穴の無い所の/どれかを/押すと/選ぶのを/やめられます。"
                 arrangement="stacked"
                 examples={<TouchableExample example={pressOperationExample} />}
               />
@@ -219,7 +213,7 @@ export function RopeUntangleHowToPlayDialog({
           </HowToPlaySection>
           <HowToPlaySection
             title="やり直し"
-            lead="途中で/解けなくなることは/ありません。/どの形からでも/最後まで/ほどけます。"
+            lead="途中で/どんな形に/なっても/そこから/全部/ほどけます。"
           >
             <HowToPlayOperationRow
               visual={

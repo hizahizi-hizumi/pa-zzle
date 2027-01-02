@@ -22,14 +22,30 @@ import {
 
 const { GOAL_START_HOLD_MS, GOAL_MOVE_INTERVAL_MS } = _private;
 
+const clearAnimationLabel = "クリア演出の終わり";
 const replayLabel = "始まりの盤面から見せ直す";
 
 // ロープが動く途中は本番の盤の部品が描くので、ここでは渡された盤だけを見る。
 vi.mock(
   "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/HowToPlayFigure",
   () => ({
-    HowToPlayFigure: ({ figure }: { figure: RopeUntangleArrangement }) => (
-      <span data-figure={formatRopeUntangleArrangement(figure)} />
+    HowToPlayFigure: ({
+      figure,
+      clearing,
+      onClearAnimationComplete,
+    }: {
+      figure: RopeUntangleArrangement;
+      clearing: boolean;
+      onClearAnimationComplete: () => void;
+    }) => (
+      <>
+        <span data-figure={formatRopeUntangleArrangement(figure)} />
+        {clearing && (
+          <button type="button" onClick={onClearAnimationComplete}>
+            クリア演出の終わり
+          </button>
+        )}
+      </>
     ),
   }),
 );
@@ -78,6 +94,31 @@ describe("GoalPlayback", () => {
       }
 
       expect(shownFigures).toEqual(figures);
+    });
+
+    test("再生している間は、クリア演出を見せず、見せ直すボタンも押せないこと", () => {
+      const replayButton = screen.getByRole<HTMLButtonElement>("button", {
+        name: replayLabel,
+      });
+
+      expect(replayButton.disabled).toBe(true);
+      expect(screen.queryByText(clearAnimationLabel)).toBeNull();
+    });
+
+    test("最後の手の後にクリア演出を見せ、終わると見せ直すボタンを押せるようにすること", () => {
+      for (const _ of goalMoves) {
+        act(() => {
+          vi.advanceTimersByTime(GOAL_START_HOLD_MS);
+        });
+      }
+      fireEvent.click(screen.getByText(clearAnimationLabel));
+
+      const replayButton = screen.getByRole<HTMLButtonElement>("button", {
+        name: replayLabel,
+      });
+
+      expect(replayButton.disabled).toBe(false);
+      expect(screen.queryByText(clearAnimationLabel)).toBeNull();
     });
 
     describe("途中で盤面を押した場合", () => {

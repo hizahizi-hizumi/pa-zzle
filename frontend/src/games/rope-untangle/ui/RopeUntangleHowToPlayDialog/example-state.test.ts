@@ -61,6 +61,11 @@ describe("手がかり", () => {
     ["ほかの端を選ぶと、消えること", [0], null],
     ["ほかの端の選びを外すと、始めの穴を指すこと", [0, 0], 2],
     ["手がかりに無い動かせない端を押すと、消えること", [7], null],
+    [
+      "手がかりの動かせない端をもう一度押しても、次の穴を指したままにすること",
+      [2, 2],
+      4,
+    ],
     ["弾かれた後に選び直すと、また出ること", [7, 2], 4],
     ["ほかの穴へ動かした端を始めの穴へ戻すと、また出ること", [0, 1, 1, 0], 2],
   ] as const)("%s", (_, holes, expectedHole) => {
@@ -132,4 +137,13 @@ describe("端を運ぶ例", () => {
       expect([moved, hinted]).toEqual([expectedMoved, expectedHinted]);
     },
   );
+
+  test("ふさがった穴で離した後に、穴の無い所で離すと、手がかりをまた出すこと", () => {
+    const refused = dropExampleEnd(carryOperationExample, start, 5, 7, 0);
+    const released = dropExampleEnd(carryOperationExample, refused, 5, null, 1);
+
+    const hint = findExampleHint(carryOperationExample, released);
+
+    expect(hint?.type).toBe("carry");
+  });
 });
