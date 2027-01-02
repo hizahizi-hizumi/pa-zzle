@@ -32,7 +32,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
   ] as const;
 
   test.each(singleNumberCases)(
-    "%s問題を、正しく見分けること（%j、%i 回より少ない）",
+    "%s問題（%j）を、%i 回より少ない読みで解けるかで見分けること",
     (_, rows, readingCount, expected) => {
       const solves = solvesNumberPyramidWithFewerReadings(
         parseNumberPyramidBoard(rows),
@@ -117,7 +117,7 @@ describe("solvesNumberPyramidWithFewerReadings", () => {
   ] as const;
 
   test.each(scopeCases)(
-    "%s問題を、2回の読みで解けるかで見分けること（%j）",
+    "%s問題（%j）を、2回の読みで解けるかで見分けること",
     (_, rows, expected) => {
       const solves = solvesNumberPyramidWithFewerReadings(
         parseNumberPyramidBoard(rows),

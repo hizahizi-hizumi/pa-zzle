@@ -120,6 +120,11 @@ describe("assessNumberPyramidDifficulty", () => {
 
   const outOfRangeCases = [
     ["足し引きだけで解ける", [".", "20 .", "13 . 10", ". . . 7"], "too-easy"],
+    [
+      "空きの数が、下の段のマスの数と同じ",
+      ["21", "8 13", "3 5 8", ". . . ."],
+      "repeated-layout",
+    ],
     ["足し引きが長い", [".", ". 9", "10 . .", ". 3 . ."], "calculation-heavy"],
     [
       "3桁の数をいくつも入れる",
