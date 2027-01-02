@@ -20,6 +20,7 @@ paths:
 - 描いている間に設定が変わったら見た目を切り替える画面は、`subscribePrefersReducedMotion` で設定の変化に追従する。
 - 操作が通らなかったことを返す揺れは `@/lib/motion` の `playRejectionShake` で再生する。
   - 揺れ方・長さ・イージングはゲームが渡す。
+  - 1回だけ寄せて戻すときは `playRefusalNudge` を使う。
 
 ## 適用除外
 

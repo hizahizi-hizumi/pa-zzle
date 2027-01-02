@@ -132,3 +132,40 @@ export function playRejectionShake(
     ...(delayMs === undefined ? {} : { delay: delayMs }),
   });
 }
+
+/** 通らない操作で、物が寄ってから元の所に落ち着くまで。 */
+export const REFUSAL_NUDGE_MS = 360;
+const NUDGE_PEAK_OFFSET = 0.2;
+/** 通らない操作で、物がいちばん寄るまで。当たった音を合わせるときに使う。 */
+export const REFUSAL_NUDGE_PEAK_MS = REFUSAL_NUDGE_MS * NUDGE_PEAK_OFFSET;
+const NUDGE_DISTANCE_PX = 5;
+const NUDGE_SETTLE_EASING = "cubic-bezier(0.4, 0, 0.25, 1)";
+
+type RefusalNudgeOptions = {
+  /** 寄る向き（長さ 1）。進もうとした向きを渡す。 */
+  toward: { x: number; y: number };
+};
+
+/** 通らなかったことを、物が1回だけ寄って元の所へ静かに戻る動きで返す。 */
+export function playRefusalNudge(
+  element: Element | null | undefined,
+  { toward }: RefusalNudgeOptions,
+): Animation | null {
+  if (typeof element?.animate !== "function" || prefersReducedMotion()) {
+    return null;
+  }
+
+  // 傾きや大きさを決めている `transform` を打ち消さないよう、`translate` で動かす。
+  return element.animate(
+    [
+      { translate: "0px 0px", easing: MOTION_EASING.enter },
+      {
+        offset: NUDGE_PEAK_OFFSET,
+        translate: `${toward.x * NUDGE_DISTANCE_PX}px ${toward.y * NUDGE_DISTANCE_PX}px`,
+        easing: NUDGE_SETTLE_EASING,
+      },
+      { translate: "0px 0px" },
+    ],
+    { duration: REFUSAL_NUDGE_MS },
+  );
+}
