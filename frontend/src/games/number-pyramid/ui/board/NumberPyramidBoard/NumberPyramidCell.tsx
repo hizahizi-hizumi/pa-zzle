@@ -10,7 +10,7 @@ import {
   getNumberPyramidCellToneClassName,
   type NumberPyramidNumberSource,
 } from "@/games/number-pyramid/ui/board/cell-tone";
-import { NumberPyramidCellMemo } from "@/games/number-pyramid/ui/board/NumberPyramidCellMemo";
+import { NumberPyramidCellMemo } from "@/games/number-pyramid/ui/board/NumberPyramidBoard/NumberPyramidCell/NumberPyramidCellMemo";
 import { cn } from "@/lib/utils";
 
 type NumberPyramidCellProps = {
