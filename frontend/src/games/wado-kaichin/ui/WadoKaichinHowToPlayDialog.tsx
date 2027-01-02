@@ -14,12 +14,12 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
-import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/problem/guide-examples";
 import {
   WADO_KAICHIN_MISMATCHED_KANJI_PENALTY,
   WADO_KAICHIN_SCORE_MAXIMUMS,
   WADO_KAICHIN_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/wado-kaichin/score";
+import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/tutorial/guide-examples";
 import { WADO_KAICHIN_MISMATCHED_KANJI_LABEL } from "@/games/wado-kaichin/ui/score-vocabulary";
 import { FigureCoin } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/FigureCoin";
 import { GoalPlayback } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/GoalPlayback";

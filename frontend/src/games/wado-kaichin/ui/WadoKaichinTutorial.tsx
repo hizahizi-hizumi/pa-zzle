@@ -14,7 +14,13 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
-import type { WadoKaichinReadingDraft } from "@/games/wado-kaichin/puzzle/reading-draft";
+import {
+  addKanaToWadoKaichinDraft,
+  changeKanaFormInWadoKaichinDraft,
+  eraseWadoKaichinDraft,
+  typeRomajiInWadoKaichinDraft,
+  type WadoKaichinReadingDraft,
+} from "@/games/wado-kaichin/puzzle/reading-draft";
 import {
   findWadoKaichinTutorialTarget,
   WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT,
@@ -67,10 +73,7 @@ export function WadoKaichinTutorial({
     setProgress(moved);
   }
 
-  function editDraft(
-    edit: (draft: WadoKaichinReadingDraft) => WadoKaichinReadingDraft,
-  ): void {
-    const draft = edit(boardState.draft);
+  function writeReading(draft: WadoKaichinReadingDraft): void {
     if (draft !== boardState.draft) {
       act({ type: "write-reading", draft });
     }
@@ -147,7 +150,18 @@ export function WadoKaichinTutorial({
               ),
             }
           }
-          onEditDraft={editDraft}
+          onPressKana={(kana) =>
+            writeReading(addKanaToWadoKaichinDraft(boardState.draft, kana))
+          }
+          onTypeRomaji={(letter) =>
+            writeReading(typeRomajiInWadoKaichinDraft(boardState.draft, letter))
+          }
+          onChangeKanaForm={() =>
+            writeReading(changeKanaFormInWadoKaichinDraft(boardState.draft))
+          }
+          onEraseKana={() =>
+            writeReading(eraseWadoKaichinDraft(boardState.draft))
+          }
           onChooseKanji={(kanji) => act({ type: "place-kanji", kanji })}
         />
       )}

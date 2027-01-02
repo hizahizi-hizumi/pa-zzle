@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
-import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/problem/guide-examples";
+import { wadoKaichinGuideExamples } from "@/games/wado-kaichin/tutorial/guide-examples";
 import { FigureCoin } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/FigureCoin";
 
 const GOAL_FRAME_MS = 1_200;

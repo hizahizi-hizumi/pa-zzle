@@ -5,11 +5,11 @@ import {
   isWadoKaichinSolved,
   listWadoKaichinMatchedPlaces,
 } from "@/games/wado-kaichin/puzzle/rules";
-
-export type WadoKaichinState = {
-  /** 真ん中の穴に入れた漢字。 */
-  center: string | null;
-};
+import {
+  emptyWadoKaichinState,
+  placeWadoKaichinKanji,
+  type WadoKaichinState,
+} from "@/games/wado-kaichin/puzzle/state";
 
 export type WadoKaichinSession = GameSession<
   WadoKaichinProblem,
@@ -31,7 +31,7 @@ export function createWadoKaichinSession(
   return {
     status: "playing",
     problem,
-    puzzleState: { center: null },
+    puzzleState: emptyWadoKaichinState,
     startedAt,
     clearedAt: null,
     mismatchedKanji: [],
@@ -44,12 +44,13 @@ export function placeWadoKaichinSessionKanji(
   dictionary: WadoKaichinDictionary,
   placedAt: number,
 ): WadoKaichinSession {
-  const { status, problem, puzzleState, mismatchedKanji } = session;
-  if (status !== "playing" || kanji === puzzleState.center) {
+  const { status, problem, mismatchedKanji } = session;
+  const puzzleState = placeWadoKaichinKanji(session.puzzleState, kanji);
+  if (status !== "playing" || puzzleState === session.puzzleState) {
     return session;
   }
 
-  const placed = { ...session, puzzleState: { center: kanji } };
+  const placed = { ...session, puzzleState };
   const matchedPlaces = listWadoKaichinMatchedPlaces(
     problem.surroundings,
     kanji,

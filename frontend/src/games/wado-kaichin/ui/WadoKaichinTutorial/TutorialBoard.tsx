@@ -1,15 +1,9 @@
 import { useRef } from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import type { TutorialStageBoardIntro } from "@/components/TutorialOverlay";
-import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/problem/guide-examples";
-import {
-  addKanaToWadoKaichinDraft,
-  changeKanaFormInWadoKaichinDraft,
-  eraseWadoKaichinDraft,
-  getWadoKaichinDraftReading,
-  typeRomajiInWadoKaichinDraft,
-  type WadoKaichinReadingDraft,
-} from "@/games/wado-kaichin/puzzle/reading-draft";
+import type { Kana } from "@/games/kana";
+import { getWadoKaichinDraftReading } from "@/games/wado-kaichin/puzzle/reading-draft";
+import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
 import {
   listWadoKaichinTutorialMatchedPlaces,
   type WadoKaichinTutorialBoardState,
@@ -25,9 +19,10 @@ type TutorialBoardProps = {
   boardState: WadoKaichinTutorialBoardState;
   interactionDisabled: boolean;
   cue: ReadingCue | null;
-  onEditDraft: (
-    edit: (draft: WadoKaichinReadingDraft) => WadoKaichinReadingDraft,
-  ) => void;
+  onPressKana: (kana: Kana) => void;
+  onTypeRomaji: (letter: string) => void;
+  onChangeKanaForm: () => void;
+  onEraseKana: () => void;
   onChooseKanji: (kanji: string) => void;
 };
 
@@ -38,7 +33,10 @@ export function TutorialBoard({
   boardState,
   interactionDisabled,
   cue,
-  onEditDraft,
+  onPressKana,
+  onTypeRomaji,
+  onChangeKanaForm,
+  onEraseKana,
   onChooseKanji,
 }: TutorialBoardProps) {
   const keyboardAreaRef = useRef<HTMLElement>(null);
@@ -46,17 +44,12 @@ export function TutorialBoard({
   // 導入の間は盤面を押せない。キーは盤面の外で受けるので、同じ条件で止める。
   const inputDisabled = interactionDisabled || scene !== null;
 
-  function erase() {
-    onEditDraft(eraseWadoKaichinDraft);
-  }
-
   useReadingKeyboard({
     areaRef: keyboardAreaRef,
     candidatesRef,
     disabled: inputDisabled,
-    onTypeRomaji: (letter) =>
-      onEditDraft((draft) => typeRomajiInWadoKaichinDraft(draft, letter)),
-    onErase: erase,
+    onTypeRomaji,
+    onErase: onEraseKana,
   });
 
   function renderCoin(state: WadoKaichinTutorialBoardState) {
@@ -65,7 +58,7 @@ export function TutorialBoard({
         <div className="size-[min(100cqw,100cqh)]">
           <WadoKaichinCoin
             surroundings={state.surroundings}
-            center={state.center}
+            center={state.puzzleState.center}
             matchedPlaces={listWadoKaichinTutorialMatchedPlaces(state)}
           />
         </div>
@@ -86,17 +79,13 @@ export function TutorialBoard({
             candidates={wadoKaichinGuideDictionary.listKanjiByReading(
               getWadoKaichinDraftReading(state.draft),
             )}
-            placedKanji={state.center}
+            placedKanji={state.puzzleState.center}
             disabled={inputDisabled}
             cue={cue}
             candidatesRef={candidatesRef}
-            onPressKana={(kana) =>
-              onEditDraft((draft) => addKanaToWadoKaichinDraft(draft, kana))
-            }
-            onChangeKanaForm={() =>
-              onEditDraft(changeKanaFormInWadoKaichinDraft)
-            }
-            onErase={erase}
+            onPressKana={onPressKana}
+            onChangeKanaForm={onChangeKanaForm}
+            onErase={onEraseKana}
             onChooseKanji={onChooseKanji}
           />
         </div>

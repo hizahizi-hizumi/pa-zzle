@@ -1,9 +1,9 @@
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/problem/guide-examples";
 import {
   listWadoKaichinMatchedPlaces,
   type WadoKaichinSurroundings,
 } from "@/games/wado-kaichin/puzzle/rules";
+import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
 import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { wadoKaichinGroundDesign } from "@/games/wado-kaichin/ui/wado-kaichin-ground-design";
 
@@ -19,15 +19,11 @@ export function FigureCoin({ surroundings, center }: FigureCoinProps) {
         <WadoKaichinCoin
           surroundings={surroundings}
           center={center}
-          matchedPlaces={
-            center === null
-              ? []
-              : listWadoKaichinMatchedPlaces(
-                  surroundings,
-                  center,
-                  wadoKaichinGuideDictionary,
-                )
-          }
+          matchedPlaces={listWadoKaichinMatchedPlaces(
+            surroundings,
+            center,
+            wadoKaichinGuideDictionary,
+          )}
         />
       </div>
     </div>

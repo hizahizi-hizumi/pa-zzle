@@ -17,12 +17,15 @@ export function isWadoKaichinPlaceBeforeCenter(
   return placesBeforeCenter.includes(place);
 }
 
-/** 真ん中の字と熟語になる漢字の位置。 */
+/** 真ん中の字と熟語になる漢字の位置。字が無ければ、どこも熟語にならない。 */
 export function listWadoKaichinMatchedPlaces(
   surroundings: WadoKaichinSurroundings,
-  center: string,
+  center: string | null,
   { isWord }: Pick<WadoKaichinDictionary, "isWord">,
 ): readonly WadoKaichinPlace[] {
+  if (center === null) {
+    return [];
+  }
   return wadoKaichinPlaces.filter((place) =>
     isWadoKaichinPlaceBeforeCenter(place)
       ? isWord(surroundings[place], center)

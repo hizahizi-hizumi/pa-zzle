@@ -15,6 +15,7 @@ describe("listWadoKaichinMatchedPlaces", () => {
   test.each([
     ["4つとも熟語になる", "生", ["left", "top", "right", "bottom"]],
     ["熟語が1つも無い", "石", []],
+    ["入れていない", null, []],
     ["左の漢字の前に置くと熟語になるだけの", "命", []],
   ])("%s字の、熟語になる漢字の位置を返すこと", (_, center, expected) => {
     const places = listWadoKaichinMatchedPlaces(

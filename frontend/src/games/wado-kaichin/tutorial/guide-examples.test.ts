@@ -1,14 +1,14 @@
 import { difficultyLevels } from "@/games/difficulty";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
-import {
-  wadoKaichinGuideDictionary,
-  wadoKaichinGuideDictionaryFile,
-  wadoKaichinGuideExamples,
-} from "@/games/wado-kaichin/problem/guide-examples";
 import { formatWadoKaichinSurroundings } from "@/games/wado-kaichin/problem/problem";
 import { listWadoKaichinPoolEntries } from "@/games/wado-kaichin/problem/problem-pool";
 import { createWadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import { listWadoKaichinMatchedPlaces } from "@/games/wado-kaichin/puzzle/rules";
+import {
+  wadoKaichinGuideDictionary,
+  wadoKaichinGuideDictionaryFile,
+  wadoKaichinGuideExamples,
+} from "@/games/wado-kaichin/tutorial/guide-examples";
 
 const { practice, solved } = wadoKaichinGuideExamples;
 

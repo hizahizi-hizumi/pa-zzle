@@ -7,10 +7,6 @@ import type {
   TutorialStep,
 } from "@/games/tutorial";
 import {
-  wadoKaichinGuideDictionary,
-  wadoKaichinGuideExamples,
-} from "@/games/wado-kaichin/problem/guide-examples";
-import {
   emptyWadoKaichinReadingDraft,
   markWadoKaichinDraftUsed,
   type WadoKaichinReadingDraft,
@@ -21,6 +17,15 @@ import {
   type WadoKaichinPlace,
   type WadoKaichinSurroundings,
 } from "@/games/wado-kaichin/puzzle/rules";
+import {
+  emptyWadoKaichinState,
+  placeWadoKaichinKanji,
+  type WadoKaichinState,
+} from "@/games/wado-kaichin/puzzle/state";
+import {
+  wadoKaichinGuideDictionary,
+  wadoKaichinGuideExamples,
+} from "@/games/wado-kaichin/tutorial/guide-examples";
 
 export type WadoKaichinTutorialRuleId = "all-four-words";
 
@@ -30,7 +35,7 @@ export type WadoKaichinTutorialStep =
 
 export type WadoKaichinTutorialBoardState = {
   surroundings: WadoKaichinSurroundings;
-  center: string | null;
+  puzzleState: WadoKaichinState;
   draft: WadoKaichinReadingDraft;
 };
 
@@ -79,15 +84,13 @@ export const wadoKaichinTutorialRecap: readonly string[] = [
 
 export function listWadoKaichinTutorialMatchedPlaces({
   surroundings,
-  center,
+  puzzleState,
 }: WadoKaichinTutorialBoardState): readonly WadoKaichinPlace[] {
-  return center === null
-    ? []
-    : listWadoKaichinMatchedPlaces(
-        surroundings,
-        center,
-        wadoKaichinGuideDictionary,
-      );
+  return listWadoKaichinMatchedPlaces(
+    surroundings,
+    puzzleState.center,
+    wadoKaichinGuideDictionary,
+  );
 }
 
 function getWrittenKana({ kana, used }: WadoKaichinReadingDraft): string {
@@ -147,7 +150,7 @@ function perform(
   }
   const placed = {
     ...state,
-    center: action.kanji,
+    puzzleState: placeWadoKaichinKanji(state.puzzleState, action.kanji),
     draft: markWadoKaichinDraftUsed(state.draft),
   };
   return {
@@ -182,14 +185,14 @@ export const wadoKaichinTutorial: Tutorial<
   start() {
     return {
       surroundings: wadoKaichinGuideExamples.practice,
-      center: null,
+      puzzleState: emptyWadoKaichinState,
       draft: emptyWadoKaichinReadingDraft,
     };
   },
   goal() {
     return {
       surroundings: wadoKaichinGuideExamples.solved,
-      center: "日",
+      puzzleState: placeWadoKaichinKanji(emptyWadoKaichinState, "日"),
       draft: emptyWadoKaichinReadingDraft,
     };
   },

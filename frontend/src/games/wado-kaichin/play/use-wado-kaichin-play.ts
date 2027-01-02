@@ -131,10 +131,7 @@ export function useWadoKaichinPlay(
   const { center } = session.puzzleState;
 
   const matchedPlaces = useMemo(
-    () =>
-      center === null
-        ? []
-        : listWadoKaichinMatchedPlaces(surroundings, center, dictionary),
+    () => listWadoKaichinMatchedPlaces(surroundings, center, dictionary),
     [surroundings, center, dictionary],
   );
 
