@@ -86,6 +86,25 @@ function sumPegDistances(position: PegPosition): number {
   return sum;
 }
 
+/** ペグごとの、最も近いほかのペグまでの距離の和。 */
+function sumNearestPegDistances(position: PegPosition): number {
+  const pegHoles = listPegHoles(position);
+  if (pegHoles.length === 1) {
+    return 0;
+  }
+  return pegHoles.reduce((sum, holeIndex) => {
+    const distances = holeDistances[holeIndex]!;
+    return (
+      sum +
+      Math.min(
+        ...pegHoles.map((other) =>
+          other === holeIndex ? Number.POSITIVE_INFINITY : distances[other]!,
+        ),
+      )
+    );
+  }, 0);
+}
+
 function measureFrameArea(position: PegPosition): number {
   const pegs = listPegHoles(position).map((holeIndex) => holes[holeIndex]!);
   const rows = pegs.map(({ row }) => row);
@@ -126,6 +145,7 @@ type ReadingStyle = (before: PegPosition, after: PegPosition) => number;
  * 浅く解ける問題を見つけるために使う。
  * - `gather`: ペグどうしを近づける。
  * - `lonely`: 離れたペグだけを減らす。
+ * - `nearest`: どのペグも、最も近いペグの近くに置く。同じならペグどうしを近づける。
  * - `frame`: ペグを囲む四角を狭くする。
  * - `pairs`: 隣り合う組を多く残す。
  * - `moves`: 跳べる手を多く残す。
@@ -137,6 +157,8 @@ export const readingStyles = {
     countLonelyPegs(after) * SECONDARY_SCALE + sumPegDistances(after),
   gather: (_, after) => sumPegDistances(after),
   lonely: (_, after) => countLonelyPegs(after),
+  nearest: (_, after) =>
+    sumNearestPegDistances(after) * SECONDARY_SCALE + sumPegDistances(after),
   frame: (_, after) => measureFrameArea(after),
   pairs: (_, after) => -countAdjacentPairs(after),
   moves: (_, after) => -listNextPositions(after).length,

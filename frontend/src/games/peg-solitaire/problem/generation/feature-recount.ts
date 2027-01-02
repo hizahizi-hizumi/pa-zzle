@@ -131,6 +131,19 @@ export function recountPegSolitaireFeatures({
     natural: (_, { pegs }) => [countLonely(pegs), sumDistances(pegs)],
     gather: (_, { pegs }) => [sumDistances(pegs)],
     lonely: (_, { pegs }) => [countLonely(pegs)],
+    nearest: (_, { pegs }) => {
+      const cells = listPegs(pegs);
+      const nearestDistances = cells.map((cell) =>
+        cells
+          .filter((other) => other !== cell)
+          .map((other) => getDistance(cell, other))
+          .reduce((nearest, distance) => Math.min(nearest, distance), 99),
+      );
+      return [
+        cells.length === 1 ? 0 : sum(nearestDistances),
+        sumDistances(pegs),
+      ];
+    },
     frame: (_, { pegs }) => {
       const cells = listPegs(pegs);
       return [

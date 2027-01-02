@@ -1,6 +1,7 @@
 import { assessPegSolitaireDifficulty } from "@/games/peg-solitaire/difficulty";
 import { analyzePegPosition } from "@/games/peg-solitaire/problem/difficulty-analysis";
 import {
+  listPegHoles,
   readPegPosition,
   toPegSolitairePegs,
 } from "@/games/peg-solitaire/problem/generation/peg-position";
@@ -8,18 +9,21 @@ import {
   arrangePegSolitairePool,
   createPegSolitairePoolCandidate,
   findPegSolitaireSimilarity,
+  orientPegSolitairePoolPosition,
   type PegSolitairePickOutcome,
   type PegSolitairePoolCandidate,
   pegSolitairePoolPlans,
   pickPegSolitairePool,
 } from "@/games/peg-solitaire/problem/generation/pool-rules";
 import { createPositionReader } from "@/games/peg-solitaire/problem/generation/position-reader";
+import { toCanonicalPosition } from "@/games/peg-solitaire/problem/generation/symmetry";
 import { listPegSolitaireCandidates } from "@/games/peg-solitaire/problem/generator";
 import {
   decodePegSolitairePegs,
   encodePegSolitairePegs,
   listPegSolitairePoolEntries,
 } from "@/games/peg-solitaire/problem/problem-pool";
+import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 const reader = createPositionReader();
 
@@ -129,7 +133,9 @@ describe("pickPegSolitairePool", () => {
       );
 
       const arranged = arrangePegSolitairePool(picked).map(({ position }) =>
-        encodePegSolitairePegs(toPegSolitairePegs(position)),
+        encodePegSolitairePegs(
+          toPegSolitairePegs(orientPegSolitairePoolPosition(position)),
+        ),
       );
 
       expect(arranged).toEqual(
@@ -220,5 +226,37 @@ describe("arrangePegSolitairePool", () => {
     );
     expect(Math.max(...pegCounts) - Math.min(...pegCounts)).toBeLessThan(2);
     expect(closest).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("orientPegSolitairePoolPosition", () => {
+  const positions = listPegSolitaireCandidates(6).get(6)!;
+  const oriented = positions.map(orientPegSolitairePoolPosition);
+
+  test("回転・裏返しだけを変え、いつも同じ向きを選ぶこと", () => {
+    const canonical = oriented.map(toCanonicalPosition);
+    const orientedAgain = positions.map(orientPegSolitairePoolPosition);
+
+    expect(canonical).toEqual(positions);
+    expect(orientedAgain).toEqual(oriented);
+  });
+
+  test("盤の上下左右のどの端にも、同じくらいの数の問題でペグを置くこと", () => {
+    const { holes } = pegSolitaireCrossBoard;
+    const edges = [
+      holes.map(({ row }) => row === 0),
+      holes.map(({ row }) => row === 6),
+      holes.map(({ column }) => column === 0),
+      holes.map(({ column }) => column === 6),
+    ];
+
+    const shares = edges.map(
+      (edge) =>
+        oriented.filter((position) =>
+          listPegHoles(position).some((holeIndex) => edge[holeIndex]),
+        ).length / oriented.length,
+    );
+
+    expect(Math.max(...shares) - Math.min(...shares)).toBeLessThan(0.05);
   });
 });

@@ -24,6 +24,7 @@ import {
   countSameCrux,
   createPegSolitairePoolCandidate,
   findPegSolitaireSimilarity,
+  orientPegSolitairePoolPosition,
   type PegSolitairePoolCandidate,
   pegSolitairePoolPlans,
   pickPegSolitairePool,
@@ -44,6 +45,7 @@ import {
   toPegSolitairePooledProblem,
 } from "@/games/peg-solitaire/problem/problem-pool";
 import { selectPegSolitaireProblemById } from "@/games/peg-solitaire/problem-selection";
+import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 import { createProblemSeededRandom } from "@/games/problem-seed";
 import { countOccurrences } from "../toolkit/counts";
 import { appendJsonLines, resumeJsonLines } from "../toolkit/jsonl";
@@ -71,7 +73,7 @@ const usage = `Usage: bun run --cwd problem-pools generate peg-solitaire [option
 
 Options:
   --jobs <n>         並列ワーカー数 (default: 4)
-  --cache-dir <d>    分けた結果を <d> へ書き足し、あれば続きから作る
+  --cache-dir <d>    分けた結果を <d> へ書き足し、あれば続きから作る。分け方を変えたら、別の <d> にする
   --deadline <s>     この秒数を過ぎたら新しい候補を分けず、分けた所までを残して終える（終わっていなければ終了コード 3）
   --verify           生成せず、同梱の問題集の全問を、盤だけから別の手順で数え直してレベルと読む量を確かめ、似た問題・同じ山場・並びを
                      全部の組から数え直し、分布・素朴な解き方・代表の問題・大きさ・選ぶ時間を出す`;
@@ -165,6 +167,11 @@ const playStyles = [
   { label: "3手先まで読み、残りからでたらめ", styleId: null, depth: 3 },
   { label: "2手先まで読み、囲む四角を狭くする", styleId: "frame", depth: 2 },
   { label: "1手先まで読み、外側のペグから跳ばす", styleId: "outer", depth: 1 },
+  { label: "近い仲間。読まない", styleId: "nearest", depth: 0 },
+  { label: "近い仲間。1手先まで読む", styleId: "nearest", depth: 1 },
+  { label: "近い仲間。2手先", styleId: "nearest", depth: 2 },
+  { label: "近い仲間。3手先", styleId: "nearest", depth: 3 },
+  { label: "近い仲間。4手先", styleId: "nearest", depth: 4 },
 ] as const;
 
 const retractionTrialCount = 5;
@@ -407,7 +414,9 @@ async function generatePool(): Promise<void> {
       `- L${difficulty} ${picked.length}問: ${describeCounts(outcomes)}`,
     );
     return arrangePegSolitairePool(picked).map(({ position }) => [
-      encodePegSolitairePegs(toPegSolitairePegs(position)),
+      encodePegSolitairePegs(
+        toPegSolitairePegs(orientPegSolitairePoolPosition(position)),
+      ),
       readPositionCounts.get(position)!,
     ]);
   }
@@ -527,6 +536,34 @@ function describeProblem({ encodedPegs, features }: VerifiedProblem): string {
     features.readPositionCount,
   ]);
   return `ペグ${features.pegCount} 深さ${features.readingDepth} 読む並び${features.heaviestReadPositionCount}（合計${features.readPositionCount}） 間違いになる所${features.trapCount} /puzzles/peg-solitaire/play/${createProblemId(identity)} ${encodedPegs}`;
+}
+
+/** 盤の行と列ごとに、ペグが1つ以上ある問題の数。 */
+function printPegPlacement(problems: readonly VerifiedProblem[]): void {
+  const pegCells = problems.map(({ encodedPegs }) => {
+    const pegs = decodePegSolitairePegs(encodedPegs);
+    return pegSolitaireCrossBoard.holes.filter(
+      (_, holeIndex) => pegs[holeIndex],
+    );
+  });
+  const lineNumbers = Array.from(
+    { length: pegSolitaireCrossBoard.rowCount },
+    (_, index) => index,
+  );
+  console.log("\n## ペグがある問題の数（E2）");
+  console.log(`| | ${lineNumbers.map((line) => line + 1).join(" | ")} |`);
+  console.log(`|---|${lineNumbers.map(() => "---").join("|")}|`);
+  for (const [label, axis] of [
+    ["行", "row"],
+    ["列", "column"],
+  ] as const) {
+    const counts = lineNumbers.map(
+      (line) =>
+        pegCells.filter((cells) => cells.some((cell) => cell[axis] === line))
+          .length,
+    );
+    console.log(`| ${label} | ${counts.join(" | ")} |`);
+  }
 }
 
 function printNotableProblems(problems: readonly VerifiedProblem[]): void {
@@ -710,6 +747,7 @@ async function verifyPool(): Promise<void> {
         describeShare(group, (problem) => getLevelShift(problem) > 1),
     },
   ]);
+  printPegPlacement(problems);
   printNotableProblems(problems);
 
   const json = readFileSync(outputPath);

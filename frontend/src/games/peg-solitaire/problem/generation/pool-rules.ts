@@ -6,6 +6,7 @@ import {
 } from "@/games/peg-solitaire/problem/generation/peg-position";
 import type { PositionReader } from "@/games/peg-solitaire/problem/generation/position-reader";
 import {
+  listOrientedPositions,
   type PegFigure,
   toPegFigure,
 } from "@/games/peg-solitaire/problem/generation/symmetry";
@@ -30,8 +31,8 @@ export type PegSolitairePoolCandidate = {
 /** レベルごとの問題の数と、同じ山場の問題を入れてよい数。 */
 export const pegSolitairePoolPlans = {
   "1": { problemCount: 200, sameCruxLimit: Number.POSITIVE_INFINITY },
-  // 山場の種類が少なく、問題を増やすと、2手先を読まずに覚えた形で跳べるようになる。
-  "2": { problemCount: 150, sameCruxLimit: 3 },
+  // 山場の種類が少なく、どの見方でも浅く解けない問題は、同じ山場を4問まで入れても132問で尽きる。
+  "2": { problemCount: 130, sameCruxLimit: 4 },
   "3": { problemCount: 300, sameCruxLimit: 2 },
   "4": { problemCount: 300, sameCruxLimit: 2 },
   "5": { problemCount: 500, sameCruxLimit: 1 },
@@ -266,8 +267,7 @@ function assignPlaces(
 }
 
 /**
- * 図鑑の番号の順に並べる。ペグの数を問題の数の割合どおりに混ぜ、同じ山場の問題は番号を離すので、番号順に開いても似た問題が続かず、
- * 番号から難しさも分からない。
+ * 図鑑の番号の順に並べる。ペグの数を問題の数の割合どおりに混ぜ、同じ山場の問題は番号を離す。
  */
 export function arrangePegSolitairePool(
   candidates: readonly PegSolitairePoolCandidate[],
@@ -307,4 +307,18 @@ export function arrangePegSolitairePool(
     queue.doneCount += 1;
   }
   return arranged;
+}
+
+/**
+ * 問題集に書き出す向き。候補は、回転・裏返しで重なる並びのうち数が最も小さいものなので、そのまま出すと、ペグが盤の上と左に寄る。
+ */
+export function orientPegSolitairePoolPosition(
+  position: PegPosition,
+): PegPosition {
+  const orientedPositions = listOrientedPositions(position);
+  return orientedPositions[
+    Math.floor(
+      pickPoolOrder(`orientation:${position}`) * orientedPositions.length,
+    )
+  ]!;
 }

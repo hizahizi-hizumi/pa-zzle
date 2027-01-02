@@ -82,8 +82,8 @@ describe("decodePegSolitairePegs", () => {
 });
 
 const entry: PegSolitaireProblemPoolEntry = [
-  ".../.../..##.#./.#..#.#/#..#.../.../...",
-  7,
+  ".../.#./...#.../..#..../####.../.#./...",
+  9,
 ];
 
 describe("toPegSolitairePooledProblem", () => {
@@ -99,7 +99,7 @@ describe("toPegSolitairePooledProblem", () => {
       seed: entry[0],
       conditions: { pegCount: 8 },
     });
-    expect(workload).toEqual({ pegCount: 8, readPositionCount: 7 });
+    expect(workload).toEqual({ pegCount: 8, readPositionCount: 9 });
   });
 });
 
@@ -127,7 +127,7 @@ describe("findPegSolitairePoolProblemFeatures", () => {
   test("始めのペグの数と、上下左右につながったまとまりの数を返すこと", () => {
     const features = findPegSolitairePoolProblemFeatures("3", problemId);
 
-    expect(features).toEqual({ pegCount: 8, clusterCount: 7 });
+    expect(features).toEqual({ pegCount: 8, clusterCount: 2 });
   });
 
   test("問題集に無い問題には null を返すこと", () => {

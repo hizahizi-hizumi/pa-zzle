@@ -1,4 +1,8 @@
-import { assessPegSolitaireDifficulty } from "@/games/peg-solitaire/difficulty";
+import { difficultyLevels } from "@/games/difficulty";
+import {
+  assessPegSolitaireDifficulty,
+  pegSolitaireLevelCombinations,
+} from "@/games/peg-solitaire/difficulty";
 import { analyzePegSolitaireDifficulty } from "@/games/peg-solitaire/problem/difficulty-analysis";
 import reference from "@/games/peg-solitaire/problem/generation/difficulty-reference.json";
 import { recountPegSolitaireFeatures } from "@/games/peg-solitaire/problem/generation/feature-recount";
@@ -6,7 +10,8 @@ import { decodePegSolitairePegs } from "@/games/peg-solitaire/problem/problem-po
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 // difficulty-reference.json は、docs/パズル/導入調査/ペグソリティア/調査コード/peg_solitaire_difficulty.expected.json の全105問から、
-// レベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。
+// レベル（どれにも当たらなければ null）、始めの並び、特徴の順に並べたもの。最後の数は、調査に無い見方 `nearest` の読みの深さで、
+// ゲームのコードを使わない別のスクリプトで数えた。99 は、8手先まで読んでも必ずは解けないこと。
 
 /** レベルと、`listFeatureValues` と同じ順の特徴。 */
 type ReferenceRow = [
@@ -16,14 +21,30 @@ type ReferenceRow = [
 ];
 
 const problems = (reference as ReferenceRow[]).map(
-  ([difficulty, encodedPegs, ...features]) => ({
-    difficulty,
-    problem: {
-      board: pegSolitaireCrossBoard,
-      initialPegs: decodePegSolitairePegs(encodedPegs),
-    },
-    features,
-  }),
+  ([researchedDifficulty, encodedPegs, ...numbers]) => {
+    const nearestReadingDepth = numbers.at(-1)!;
+    const [readingDepth, shallowestOtherReadingDepth, ...features] =
+      numbers.slice(0, -1);
+    const difficulty = difficultyLevels.find(
+      ({ id }) => Number(id) === researchedDifficulty,
+    )?.id;
+    const isShortcut =
+      difficulty !== undefined &&
+      nearestReadingDepth <
+        pegSolitaireLevelCombinations[difficulty].readingDepth.minimum;
+    return {
+      difficulty: isShortcut ? undefined : difficulty,
+      problem: {
+        board: pegSolitaireCrossBoard,
+        initialPegs: decodePegSolitairePegs(encodedPegs),
+      },
+      features: [
+        readingDepth,
+        Math.min(shallowestOtherReadingDepth!, nearestReadingDepth),
+        ...features,
+      ],
+    };
+  },
 );
 
 function roundRatio(ratio: number): number {
@@ -60,14 +81,14 @@ describe("analyzePegSolitaireDifficulty", () => {
     expect(values).toEqual(problems.map(({ features }) => features));
   });
 
-  test("調査で分けた105問のレベルと、どのレベルにも当たらないことが一致すること", () => {
+  test("調査で分けた105問のレベルと、近い仲間に寄せるだけで浅く解ける問題を除いて一致すること", () => {
     const levels = problems.map(({ problem }) => {
       const assessment = assessPegSolitaireDifficulty(
         analyzePegSolitaireDifficulty(problem),
       );
       return assessment.status === "classified"
-        ? Number(assessment.difficulty)
-        : null;
+        ? assessment.difficulty
+        : undefined;
     });
 
     expect(levels).toEqual(problems.map(({ difficulty }) => difficulty));

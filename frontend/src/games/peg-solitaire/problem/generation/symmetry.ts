@@ -28,7 +28,7 @@ const PART_HOLE_COUNT = 11;
 const PART_SIZE = 2 ** PART_HOLE_COUNT;
 const partCount = holes.length / PART_HOLE_COUNT;
 
-const orientationTables = orientations.slice(1).map((orient) => {
+const orientationTables = orientations.map((orient) => {
   const moved = holes.map(
     (hole) => 2 ** findPegSolitaireHole(pegSolitaireCrossBoard, orient(hole))!,
   );
@@ -44,19 +44,20 @@ const orientationTables = orientations.slice(1).map((orient) => {
   });
 });
 
-/** 盤の回転・裏返しで重なる並びの中で、数が最も小さい並び。 */
-function toCanonicalPosition(position: PegPosition): PegPosition {
+/** 盤の回転・裏返しの8通りの向きにした並び。1つ目は、渡した並び。 */
+export function listOrientedPositions(position: PegPosition): PegPosition[] {
   const first = position % PART_SIZE;
   const second = Math.floor(position / PART_SIZE) % PART_SIZE;
   const third = Math.floor(position / PART_SIZE ** 2);
-  let canonical = position;
-  for (const [firstTable, secondTable, thirdTable] of orientationTables) {
-    canonical = Math.min(
-      canonical,
+  return orientationTables.map(
+    ([firstTable, secondTable, thirdTable]) =>
       firstTable![first]! + secondTable![second]! + thirdTable![third]!,
-    );
-  }
-  return canonical;
+  );
+}
+
+/** 盤の回転・裏返しで重なる並びの中で、数が最も小さい並び。 */
+export function toCanonicalPosition(position: PegPosition): PegPosition {
+  return Math.min(...listOrientedPositions(position));
 }
 
 export function listCanonicalPositions(
