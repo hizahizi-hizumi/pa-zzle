@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" fill-rule="evenodd" d="M43 9A34 34 0 1 1 43 77A34 34 0 1 1 43 9ZM28 28V58H58V28Z"/>
+  <rect data-tone="plate" x="57" y="57" width="38" height="38"/>
+  <rect data-tone="accent" x="61" y="61" width="30" height="30"/>
+</svg>
