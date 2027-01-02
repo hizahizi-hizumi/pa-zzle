@@ -239,7 +239,7 @@ export function NumberPyramidHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="上のマスには/2桁や3桁の数も/数字を/1つずつ/続けて/押すと/メモに/書けます。/12と13なら/1・2・1・3の順に/押します。"
-                note={`桁の足りない数には/「_」が/付きます。/選んだマスを/もう一度押すと/次の数字から/別の数に/なります。/上のマスのメモは/1マスに/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つまで/書けます。/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つ/書いた後は/どれか1つを/消すと/別の数を/書けます。`}
+                note={`桁の足りない数には/「_」が/付きます。/選んだマスを/もう一度押すと/次の数字から/別の数に/なります。/上のマスのメモは/1マスに/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つまで/書けます。`}
                 arrangement={multiDigitMemoOperationExample.arrangement}
                 examples={
                   <TouchableExample example={multiDigitMemoOperationExample} />

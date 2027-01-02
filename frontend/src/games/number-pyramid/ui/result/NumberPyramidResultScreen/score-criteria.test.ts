@@ -24,7 +24,7 @@ describe("getNumberPyramidScoreCriteria", () => {
     const [, accuracy] = getNumberPyramidScoreCriteria(result);
 
     expect(accuracy?.description).toContain(
-      "30点から、入れ直し1回につき5点を減らす。",
+      "30点から、入れ直し1回につき6点を減らす。",
     );
   });
 });

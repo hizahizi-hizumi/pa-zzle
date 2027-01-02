@@ -27,8 +27,8 @@ describe("NUMBER_PYRAMID_SCORE_MAXIMUMS", () => {
 describe("calculateNumberPyramidPlayScore", () => {
   const cases = [
     ["入れ直しが無く、基準時間ちょうど", {}, 70, 30],
-    ["2回入れ直した", { correctionCount: 2 }, 70, 20],
-    ["減点が満点を超えた", { correctionCount: 7 }, 70, 0],
+    ["2回入れ直した", { correctionCount: 2 }, 70, 18],
+    ["減点が満点を超えた", { correctionCount: 6 }, 70, 0],
     ["基準時間の2倍かかった", { elapsedMs: 200_000 }, 35, 30],
     ["基準時間の3倍かかった", { elapsedMs: 300_000 }, 0, 30],
   ] as const;

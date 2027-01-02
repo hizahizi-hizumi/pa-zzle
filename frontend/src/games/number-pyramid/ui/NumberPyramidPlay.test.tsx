@@ -232,7 +232,7 @@ describe("NumberPyramidPlay", () => {
     });
 
     test("スコアと時間と入れ直しの回数を表示すること", () => {
-      const score = screen.getByText("90点（100点満点）");
+      const score = screen.getByText("88点（100点満点）");
       const elapsedTime = screen.getByText("01:20");
       const correctionCount = screen.getByText("2回");
 

@@ -67,7 +67,7 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
     .find(({ id }) => id === "correction-count")
     ?.getValue(record);
 
-  expect(score).toBe(55);
+  expect(score).toBe(53);
   expect(timeDelta).toBe(100_000);
   expect(correctionCount).toBe(2);
 });
@@ -139,7 +139,7 @@ describe("restoreNumberPyramidRecordedResult", () => {
         ...performance,
         workload,
         timeDeltaMs: 100_000,
-        score: { total: 55 },
+        score: { total: 53 },
       },
     });
   });
@@ -161,7 +161,7 @@ describe("restoreNumberPyramidRecordedResult", () => {
       const score = getNumberPyramidPlayRecordScore(olderRecord);
       const restored = restoreNumberPyramidRecordedResult(olderRecord);
 
-      expect(score).toBe(55);
+      expect(score).toBe(53);
       expect(restored).toBeNull();
     });
   });
