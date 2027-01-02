@@ -1,5 +1,7 @@
 import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
+import { assessMatchstickDifficulty } from "@/games/matchstick/difficulty";
+import { analyzeMatchstickDifficulty } from "@/games/matchstick/problem/difficulty-analysis";
 import { createMatchstickProblem } from "@/games/matchstick/problem/problem";
 import {
   findMatchstickPoolProblemFeatures,
@@ -19,7 +21,12 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 
 describe("toMatchstickPooledProblem", () => {
   test("始めの式と答えの式の差を、動かす本数にすること", () => {
-    const pooled = toMatchstickPooledProblem(["12-16=7", "12=19-7", 22.5]);
+    const pooled = toMatchstickPooledProblem([
+      "12-16=7",
+      "12=19-7",
+      22.5,
+      32.5,
+    ]);
 
     expect(pooled).toEqual({
       problem: { startBoard: createMatchstickBoard("12-16=7"), moveLimit: 2 },
@@ -44,11 +51,32 @@ describe("toMatchstickPooledProblem", () => {
     expect(unsolved).toEqual([]);
   });
 
+  test("レベルごとに抜き出した問題が、今の基準でも同じレベルになり、計算する式の数も同じこと", () => {
+    const sampled = difficultyLevels.flatMap(({ id }) =>
+      listMatchstickPoolEntries(id)
+        .filter((_, index) => index % 50 === 0)
+        .map((entry) => ({ difficulty: id, entry })),
+    );
+
+    const assessed = sampled.map(({ entry }) => {
+      const assessment = assessMatchstickDifficulty(
+        analyzeMatchstickDifficulty(toMatchstickPooledProblem(entry).problem),
+      );
+      return assessment.status === "classified"
+        ? [assessment.difficulty, assessment.features.calculationCount]
+        : [assessment.status];
+    });
+
+    expect(assessed).toEqual(
+      sampled.map(({ difficulty, entry }) => [difficulty, entry[2]]),
+    );
+  });
+
   const unsupportedEntries = [
-    ["1-1=1", "8-8=0", 1],
-    ["7-1=8", "1-1=8", 1],
-    ["1-1=8", "7-1=8", 1],
-    ["7-1=6", "7-1=6", 1],
+    ["1-1=1", "8-8=0", 1, 1],
+    ["7-1=8", "1-1=8", 1, 1],
+    ["1-1=8", "7-1=8", 1, 1],
+    ["7-1=6", "7-1=6", 1, 1],
   ] as const;
 
   test.each(unsupportedEntries)(

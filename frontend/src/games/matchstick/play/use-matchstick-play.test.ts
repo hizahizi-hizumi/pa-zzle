@@ -25,6 +25,7 @@ const pooledProblem: MatchstickPooledProblem = toMatchstickPooledProblem([
   "7+1=2",
   "7-1=6",
   4,
+  4,
 ]);
 const problemId = createProblemId(pooledProblem.identity);
 const plusVertical: MatchstickPlace = {
