@@ -12,6 +12,7 @@ import {
   type MatchstickBoard as MatchstickBoardCells,
   type MatchstickPlace,
   matchstickDigitSlots,
+  matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
 import type { MatchstickPuzzle } from "@/games/matchstick/puzzle/moves";
 import { getBoardFrame } from "@/games/matchstick/ui/board/board-geometry";
@@ -59,13 +60,15 @@ function getFigureStyle(
     : { width: `calc(${width})` };
 }
 
-/** 手がかりの指が、隣の棒の頭に重ならない角。 */
+/** 手がかりの指が、隣の棒の頭にも、「−」に縦の棒を足す場所の下にある「−」にも重ならない角。 */
 function getHintCorner(
   board: MatchstickBoardCells,
   { cellIndex, slot }: MatchstickPlace,
 ): HowToPlayPressHintCorner {
   if (board[cellIndex]?.kind === "operator") {
-    return "bottom-left";
+    return matchstickOperatorSlots[slot] === "vertical"
+      ? "top-left"
+      : "bottom-left";
   }
   switch (matchstickDigitSlots[slot]) {
     case "top":

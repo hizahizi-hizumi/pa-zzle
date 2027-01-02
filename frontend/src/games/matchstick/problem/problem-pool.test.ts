@@ -55,7 +55,7 @@ describe("toMatchstickPooledProblem", () => {
     expect(unsolved).toEqual([]);
   });
 
-  test("レベルごとに抜き出した問題が、今の基準でも同じレベルになり、計算する式の数も同じこと", () => {
+  test("レベルごとに抜き出した問題が、今の解き方と基準でも同じ答え・レベル・式の数になること", () => {
     const sampled = difficultyLevels.flatMap(({ id }) =>
       listMatchstickPoolEntries(id)
         .filter((_, index) => index % 50 === 0)
@@ -63,16 +63,28 @@ describe("toMatchstickPooledProblem", () => {
     );
 
     const assessed = sampled.map(({ entry }) => {
-      const assessment = assessMatchstickDifficulty(
-        analyzeMatchstickDifficulty(toMatchstickPooledProblem(entry).problem),
+      const analysis = analyzeMatchstickDifficulty(
+        toMatchstickPooledProblem(entry).problem,
       );
-      return assessment.status === "classified"
-        ? [assessment.difficulty, assessment.features.calculationCount]
-        : [assessment.status];
+      const assessment = assessMatchstickDifficulty(analysis);
+      if (
+        analysis.status !== "analyzed" ||
+        assessment.status !== "classified"
+      ) {
+        return [assessment.status];
+      }
+      const { calculationCount, unfilteredCalculationCount } =
+        assessment.features;
+      return [
+        assessment.difficulty,
+        analysis.answerEquation,
+        calculationCount,
+        unfilteredCalculationCount,
+      ];
     });
 
     expect(assessed).toEqual(
-      sampled.map(({ difficulty, entry }) => [difficulty, entry[2]]),
+      sampled.map(({ difficulty, entry }) => [difficulty, ...entry.slice(1)]),
     );
   });
 

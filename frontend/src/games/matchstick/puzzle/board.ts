@@ -148,7 +148,6 @@ export function listPlacedMatchsticks(
   return listPlaces(board, listFilledSlots);
 }
 
-/** 持てる棒の全部。 */
 export function listMatchstickSticks(
   board: MatchstickBoard,
 ): MatchstickPlace[] {

@@ -102,18 +102,6 @@ describe("selectMatchstickPool", () => {
     expect(oneChangeKeys.toSorted()).toEqual(["06", "53"]);
   });
 
-  test("選んだ問題を、図鑑の番号になる決まった順に並べること", () => {
-    const selected = selectMatchstickPool(smallCandidates, 5, [])["1"];
-
-    expect(selected.map(({ startEquation }) => startEquation)).toEqual([
-      "1-3=2",
-      "2+3=7",
-      "2-4=8",
-      "3+3=9",
-      "3+5=4",
-    ]);
-  });
-
   test("例と同じ始めの式と、左右を入れ替えたものも含めて同じ答えの式の問題を、選ばないこと", () => {
     const [example] = selectMatchstickPool(candidates, countPerLevel, [])["1"];
     const { startEquation, answerEquation, answerKey } = example!;

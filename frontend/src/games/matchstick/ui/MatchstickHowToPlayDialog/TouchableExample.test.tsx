@@ -2,13 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
-  equalsExample,
   incompleteExamples,
   limitExample,
   type MatchstickHowToPlayExample,
   moveExample,
   plusExample,
-  putBackExample,
   replaceExample,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/TouchableExample";
@@ -66,40 +64,38 @@ function hasCaption(name: string): boolean {
 }
 
 describe("TouchableExample", () => {
-  const guidedExamples = [
-    ["決められた本数", limitExample, "あと2本"],
-    ["「＋」に変わる", plusExample, "あと1本"],
-    ["「＝」の場所が変わる", equalsExample, "あと1本"],
-    ["棒の動かし方", moveExample, "あと1本"],
-    ["置き直し", replaceExample, "あと0本"],
-    ["もとの場所に戻す", putBackExample, "あと0本"],
+  // 手がかりどおりに動かすと完成することは、例ごとに `listSolvingFigures` のテストで確かめる。
+  const startCaptions = [
+    ["2本動かす", limitExample, "あと2本"],
+    ["1本動かす", plusExample, "あと1本"],
+    ["本数を使い切った所から始める", replaceExample, "あと0本"],
   ] as const;
 
-  test.each(guidedExamples)(
-    "%sの例は、触る前に動かせる本数を見せ、手がかりどおりに押すと完成して手がかりが消えること",
+  test.each(startCaptions)(
+    "%s例は、触る前に、動かせる残りの本数を見せること",
     (_, example, caption) => {
       renderExample(example);
-      const startsWithCaption = hasCaption(caption);
-      for (let pressed = 0; pressed < 8; pressed += 1) {
-        const name = getHintedTargetName();
-        if (name === null) {
-          break;
-        }
-        press(name);
-      }
 
-      const solved = hasCaption("完成");
-      const hinted = getHintedTargetName();
+      const shown = hasCaption(caption);
 
-      expect(startsWithCaption).toBe(true);
-      expect(solved).toBe(true);
-      expect(hinted).toBeNull();
+      expect(shown).toBe(true);
     },
   );
 
   describe("1本動かす例の場合", () => {
     beforeEach(() => {
       renderExample(moveExample);
+    });
+
+    test("手がかりの棒を手がかりの場所に置くと、完成と見せて、手がかりを消すこと", () => {
+      press(getHintedTargetName()!);
+      press(getHintedTargetName()!);
+
+      const solved = hasCaption("完成");
+      const hinted = getHintedTargetName();
+
+      expect(solved).toBe(true);
+      expect(hinted).toBeNull();
     });
 
     test("手がかりの棒をへこんだ場所に置くと、置く音だけを鳴らし、クリアの音を鳴らさないこと", () => {

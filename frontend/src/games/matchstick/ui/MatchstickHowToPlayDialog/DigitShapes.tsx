@@ -1,22 +1,10 @@
 import { HowToPlayExample } from "@/components/HowToPlayExample";
-import type { MatchstickBoard } from "@/games/matchstick/puzzle/board";
+import { DigitFigure } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/DigitShapes/DigitFigure";
 import {
   plainDigitBoards,
   variantDigitFigures,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
-import { HowToPlayFigure } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/HowToPlayFigure";
 
-function DigitFigure({ board }: { board: MatchstickBoard }) {
-  return (
-    <HowToPlayFigure
-      puzzle={{ startBoard: board, moveLimit: 1 }}
-      figure={{ board, liftedStick: null }}
-      size="example"
-    />
-  );
-}
-
-/** 数字の形の一覧。 */
 export function DigitShapes() {
   return (
     <>
