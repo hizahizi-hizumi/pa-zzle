@@ -77,6 +77,10 @@ export function useReadingKeyboard({
       return;
     }
     if (event.repeat) {
+      // 候補へ移った Enter を押し続けても、移った先の漢字を入れない。
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
       return;
     }
     if (event.key === "Enter") {

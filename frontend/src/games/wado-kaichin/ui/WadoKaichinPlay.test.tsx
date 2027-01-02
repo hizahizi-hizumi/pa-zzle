@@ -166,6 +166,15 @@ describe("WadoKaichinPlay", () => {
     describe("候補にフォーカスがある場合", () => {
       beforeEach(() => getCandidate("世").focus());
 
+      test("Enter を押し続けた分では、漢字を入れないこと", () => {
+        const notPrevented = fireEvent.keyDown(getCandidate("世"), {
+          key: "Enter",
+          repeat: true,
+        });
+
+        expect(notPrevented).toBe(false);
+      });
+
       test.each([
         ["ArrowRight", "背"],
         ["ArrowDown", "勢"],
