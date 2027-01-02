@@ -162,6 +162,30 @@ describe("usePipePuzzlePlay", () => {
         workload: pooledProblem.workload,
       });
     });
+
+    test("完成演出の間は、切り替えを受け付けないこと", () => {
+      act(() => result.current.pressCell(3));
+      act(() => result.current.changeInputMode("lock"));
+      const { inputMode } = result.current;
+
+      expect(inputMode).toBe("turn");
+    });
+  });
+
+  describe("固定に切り替えた途中の盤面の場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(lockedSession, "lock");
+    });
+
+    test("同じ問題を始め直すと、回す側に戻すこと", () => {
+      act(() => result.current.replay());
+      const { boardState, inputMode } = result.current;
+
+      expect(boardState).toEqual(initialSession.puzzleState);
+      expect(inputMode).toBe("turn");
+    });
   });
 
   describe("クリアした盤面を読み戻した場合", () => {
