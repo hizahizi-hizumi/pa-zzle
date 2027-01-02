@@ -64,6 +64,7 @@ type DrawnRope = {
   path: string;
   lightPaths: readonly string[];
   litPaths: readonly string[];
+  litOpacity: number;
 };
 
 const viewBox = `0 0 ${ROPE_UNTANGLE_BOARD_WIDTH} ${ROPE_UNTANGLE_BOARD_HEIGHT}`;
@@ -92,7 +93,6 @@ export function RopeUntangleFigure({
       ? blockNotice.block.coveringRopeIds
       : [];
   const untangledRopeIds = listUntangledRopeIds(coloredRopes);
-  const isCleared = untangledRopeIds.length === ropes.length;
   const grippedRope =
     grippedHole === null ? null : findRopeAtHole(ropes, grippedHole);
 
@@ -147,8 +147,8 @@ export function RopeUntangleFigure({
         listRopeLights(rope.id).map(([start, end]) =>
           getRopeCurveSectionPath(curve, start, end),
         ),
-      litPaths:
-        rippled?.passedPaths ?? (isCleared && ripple === null ? [path] : []),
+      litPaths: rippled?.litPaths ?? [],
+      litOpacity: rippled?.litOpacity ?? 0,
     };
   }
 
@@ -172,6 +172,7 @@ export function RopeUntangleFigure({
     path,
     lightPaths,
     litPaths,
+    litOpacity,
   }: DrawnRope) {
     const uppers = drawnRopes
       .slice(drawnRopes.findIndex((drawn) => drawn.rope === rope) + 1)
@@ -187,6 +188,7 @@ export function RopeUntangleFigure({
           path={path}
           lightPaths={lightPaths}
           litPaths={litPaths}
+          litOpacity={litOpacity}
           gapMaskId={uppers.length > 0 ? gapMaskId : null}
           ends={ends}
           tone={getTone(rope.id)}

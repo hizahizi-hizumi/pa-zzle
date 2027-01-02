@@ -17,6 +17,8 @@ const RIPPLE_MS = 640;
 /** 弾んだ端から、反対の端までロープを波が走る長さ。 */
 const WAVE_MS = 440;
 const PEG_BOUNCE_MS = 260;
+/** 波が走り終えたロープの明かりが、ほどけた色へ引く長さ。演出の最後に盤を見せる間に引き終える。 */
+const LIT_FADE_MS = 360;
 
 /** 両回りの弾みが、輪の反対側で出会う時刻。 */
 export const CLEAR_FINISH_MS = RIPPLE_START_MS + RIPPLE_MS;
@@ -100,8 +102,10 @@ export type RippledRope = {
   path: string;
   /** 波の頂に乗って走る光の線。 */
   lightPaths: readonly string[];
-  /** 波が通り過ぎて、明るく残る所。 */
-  passedPaths: readonly string[];
+  /** 波が通り過ぎて、明るくなった所。 */
+  litPaths: readonly string[];
+  /** 明るくなった所の濃さ。走り終えると薄くなり、ほどけた色だけを残す。 */
+  litOpacity: number;
 };
 
 /** 両端の弾みがロープを走る途中と、走り終えた後の形。波が走り出す前は `null`。 */
@@ -115,6 +119,8 @@ export function rippleRope(
   if (passedSections.length === 0) {
     return null;
   }
+  const wavedMs = elapsedMs - Math.max(...bounceStartMs) - WAVE_MS;
+  const litOpacity = Math.min(1, Math.max(0, 1 - wavedMs / LIT_FADE_MS));
   const crests = [progresses[0], 1 - progresses[1]].filter(isRunning);
   const direction = getSagDirection(curve);
   const length = getDistance(curve.from, curve.to);
@@ -148,8 +154,12 @@ export function rippleRope(
     lightPaths: crests.map((crest) =>
       trace(Math.max(0, crest - reach), Math.min(1, crest + reach)),
     ),
-    passedPaths: passedSections.map(([start, end]) => trace(start, end)),
+    litPaths:
+      litOpacity === 0
+        ? []
+        : passedSections.map(([start, end]) => trace(start, end)),
+    litOpacity,
   };
 }
 
-export const _private = { RIPPLE_START_MS };
+export const _private = { RIPPLE_START_MS, LIT_FADE_MS };

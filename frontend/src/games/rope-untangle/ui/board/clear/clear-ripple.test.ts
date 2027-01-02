@@ -8,7 +8,10 @@ import {
   rippleRope,
 } from "@/games/rope-untangle/ui/board/clear/clear-ripple";
 
-const { RIPPLE_START_MS } = _private;
+import { _private as clearRipplePrivate } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-clear-ripple";
+
+const { RIPPLE_START_MS, LIT_FADE_MS } = _private;
+const { CLEAR_HOLD_MS } = clearRipplePrivate;
 
 describe("getBounceStartMs", () => {
   const cases = [
@@ -54,11 +57,25 @@ describe("rippleRope", () => {
     expect(rippled).toBeNull();
   });
 
-  test("波が走り終えた後は、走る光を消し、ロープの全体を明るく残すこと", () => {
+  test("波が走り終えたとき、走る光を消し、ロープの全体を明るくしていること", () => {
     const rippled = rippleRope(curve, bounceStartMs, CLEAR_MOTION_MS);
 
     expect(rippled?.lightPaths).toEqual([]);
-    expect(rippled?.passedPaths).toEqual([rippled?.path]);
+    expect(rippled?.litPaths).toEqual([rippled?.path]);
+    expect(rippled?.litOpacity).toBe(1);
+  });
+
+  test("走り終えてから明かりを引き、ほどけた色だけを残すこと", () => {
+    const [fading, settled] = [LIT_FADE_MS / 2, LIT_FADE_MS].map((passedMs) =>
+      rippleRope(curve, bounceStartMs, CLEAR_MOTION_MS + passedMs),
+    );
+
+    expect(fading?.litOpacity).toBe(0.5);
+    expect(settled?.litPaths).toEqual([]);
+  });
+
+  test("明かりを、演出の最後に盤を見せる間に引き終えること", () => {
+    expect(LIT_FADE_MS).toBeLessThan(CLEAR_HOLD_MS);
   });
 
   test("両端から来た波がすれ違う所で、ロープを折らないこと", () => {
