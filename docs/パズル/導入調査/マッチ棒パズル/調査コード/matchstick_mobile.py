@@ -5,7 +5,7 @@
     python3 <このファイル> operator  # 「−」のますの2つの置き場所の離し方と、押し当てられる割合
     python3 <このファイル> problems  # 答えが1つの問題を作り、答えの動かし方を押し当てられる割合・動かす距離・「＝」の移動
     python3 <このファイル> switch    # 持っている間の、置く・持ち替えるの分け方
-    python3 <このファイル> misses    # 持ち替えの決まりごとに、1問を一度も外さず動かせる割合（約2分）
+    python3 <このファイル> misses    # 持ち替えの決まりごとに、1問を一度も外さず動かせる割合（約1分）
     python3 <このファイル> scroll    # 棒の長さを保って横に送るとき、持つ棒と置き場所が同時に見えるか
     python3 <このファイル> all       # 上の全部
     python3 <このファイル> browser [--shots <ディレクトリ>]  # Chromium（node と Playwright が要る）
@@ -504,7 +504,7 @@ def cmd_misses() -> None:
     pts = [(x, y) for x, y, _ in blur(8)[::6]]
     gaps = (0, 4, math.inf)
     rows = []
-    for shape in ("1+1=1", "11+1=1", "11+1=11"):
+    for shape in ("1+1=1", "11+1=1", "1+1=11", "11+1=11", "11+11=1", "1+11=11"):
         _, _, size, g1 = best(device, (shape,))
         for k in (1, 2):
             got = make(shape, k, 60, 6000, random.Random(f"{SEED}{shape}{k}"))
@@ -528,8 +528,9 @@ def cmd_misses() -> None:
                             ok += near <= slot and other * size + gap >= near * size
                         share *= ok / len(pts)
                     clean[i].append(share)
-            rows.append([f"{counts(shape)[0]}・{counts(shape)[1]}", k, len(got)] + [pct(statistics.mean(c)) for c in clean])
-    table(["数字・記号", "動かす本数", "問題数", "b=0（見本）", "b=4", "持ち替え無し"], rows)
+            moved = statistics.mean(x.index("=") != y.index("=") for x, y, _ in got)
+            rows.append([f"{counts(shape)[0]}・{counts(shape)[1]}", shape, k, len(got), pct(moved)] + [pct(statistics.mean(c)) for c in clean])
+    table(["数字・記号", "形", "動かす本数", "問題数", "「＝」の場所が変わる問題 %", "b=0（見本）", "b=4", "持ち替え無し"], rows)
 
 
 def cmd_scroll() -> None:
