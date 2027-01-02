@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   ROPE_UNTANGLE_BOARD_WIDTH,
+  ROPE_UNTANGLE_END_RADIUS,
   ROPE_UNTANGLE_ROPE_WIDTH,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
@@ -40,7 +41,6 @@ type RopeUntangleRopeShapeProps = {
 };
 
 // 長さはどれも盤の座標。
-const END_RADIUS = 9.5;
 const LIFTED_END_RADIUS = 13;
 const PIN_SIZE = 24;
 /** 光が通り過ぎた所の明かりの太さの、ロープの太さに対する割合。ほどけた色を両脇に残し、走る光と見分けられるようにする。 */
@@ -113,7 +113,7 @@ function renderEnd(
         key={hole}
         cx={point.x}
         cy={point.y}
-        r={(lifted ? LIFTED_END_RADIUS : END_RADIUS) * scale}
+        r={(lifted ? LIFTED_END_RADIUS : ROPE_UNTANGLE_END_RADIUS) * scale}
         className={cn(
           ropeUntangleToneClassNames.end,
           selected && ropeUntangleToneClassNames.selectedEnd,

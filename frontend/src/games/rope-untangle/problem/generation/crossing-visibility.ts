@@ -3,6 +3,7 @@ import {
   getDistance,
   getHolePoints,
   getRopeCurvePoint,
+  ROPE_UNTANGLE_END_RADIUS,
   ROPE_UNTANGLE_ROPE_GAP,
   ROPE_UNTANGLE_ROPE_WIDTH,
   type RopeUntanglePoint,
@@ -14,7 +15,8 @@ const DISTINCT_STRAND_LENGTH = ROPE_UNTANGLE_ROPE_WIDTH;
 /** 上に重なるロープは、太さの半分と、下のロープを切る隙間の分を隠す。 */
 const HIDDEN_BY_ROPE_DISTANCE =
   ROPE_UNTANGLE_ROPE_WIDTH / 2 + ROPE_UNTANGLE_ROPE_GAP;
-const HIDDEN_BY_END_DISTANCE = 10;
+/** 端の丸は、その半径を整数へ切り上げた範囲を隠すとみなす。 */
+const HIDDEN_BY_END_DISTANCE = Math.ceil(ROPE_UNTANGLE_END_RADIUS);
 
 const CURVE_SEGMENT_COUNT = 80;
 /** 見える長さを測るときに、下のロープを分ける数。 */

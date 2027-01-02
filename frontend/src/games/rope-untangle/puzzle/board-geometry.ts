@@ -13,6 +13,9 @@ export const ROPE_UNTANGLE_ROPE_WIDTH = 10;
 /** 重なりで、下のロープを、上のロープの縁の手前で切る長さ。短いと等倍の画面で見えず、長いと、近い重なりで残る切れ端が短くなる。 */
 export const ROPE_UNTANGLE_ROPE_GAP = 3;
 
+/** 動かせる端の丸の半径。 */
+export const ROPE_UNTANGLE_END_RADIUS = 9.5;
+
 /** 穴の中心から盤の縁まで。 */
 const RING_INSET = 22;
 /** ロープを盤の中心へ寄せる割合。まっすぐ引くと、ほかの穴に重なる。 */
@@ -76,7 +79,7 @@ export function getHolePoints(holeCount: number): readonly RopeUntanglePoint[] {
 }
 
 /** 2つの端を結ぶ2次曲線の、中ほどを引き寄せる点。 */
-export function getRopeControlPoint(
+function getRopeControlPoint(
   from: RopeUntanglePoint,
   to: RopeUntanglePoint,
 ): RopeUntanglePoint {

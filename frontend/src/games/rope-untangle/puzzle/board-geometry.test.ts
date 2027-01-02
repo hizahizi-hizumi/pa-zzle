@@ -1,8 +1,9 @@
 import type { RopeUntangleRope } from "@/games/rope-untangle/puzzle/board";
 import {
+  createRopeCurve,
   getDistance,
   getHolePoints,
-  getRopeControlPoint,
+  getRopeCurvePoint,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
   type RopeUntanglePoint,
@@ -15,19 +16,10 @@ function traceRope(
   points: readonly RopeUntanglePoint[],
   { holes }: RopeUntangleRope,
 ): RopeUntanglePoint[] {
-  const from = points[holes[0]]!;
-  const to = points[holes[1]]!;
-  const control = getRopeControlPoint(from, to);
-  return Array.from({ length: curveSegmentCount + 1 }, (_, index) => {
-    const t = index / curveSegmentCount;
-    function blend(start: number, middle: number, end: number): number {
-      return (1 - t) ** 2 * start + 2 * t * (1 - t) * middle + t ** 2 * end;
-    }
-    return {
-      x: blend(from.x, control.x, to.x),
-      y: blend(from.y, control.y, to.y),
-    };
-  });
+  const curve = createRopeCurve(points[holes[0]]!, points[holes[1]]!);
+  return Array.from({ length: curveSegmentCount + 1 }, (_, index) =>
+    getRopeCurvePoint(curve, index / curveSegmentCount),
+  );
 }
 
 function getSide(
