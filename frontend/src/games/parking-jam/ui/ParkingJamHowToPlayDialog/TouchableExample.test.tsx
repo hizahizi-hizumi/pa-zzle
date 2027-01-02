@@ -18,7 +18,7 @@ import {
 } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/parking-jam/ui/ParkingJamHowToPlayDialog/TouchableExample";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
+import { playRefusalNudge, prefersReducedMotion } from "@/lib/motion";
 
 vi.mock("@/lib/audio/sound-effects", () => ({
   REPEATED_SOUND_VARIATION: {},
@@ -29,12 +29,14 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 
 vi.mock("@/lib/motion", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/motion")>()),
+  playRefusalNudge: vi.fn(),
   prefersReducedMotion: vi.fn(() => false),
 }));
 
 afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
+  vi.mocked(playRefusalNudge).mockClear();
   vi.mocked(prefersReducedMotion).mockReturnValue(false);
 });
 
@@ -188,18 +190,17 @@ describe("TouchableExample", () => {
       expect(hint).toEqual({ vehicle: "a", target: "vehicle", swipe: "right" });
     });
 
-    test("右へスワイプすると、本番と同じく車を当てて揺らし当たる音を鳴らし、試した向きと出られないわけを添えて手がかりを消し、元に戻すを出さないこと", () => {
+    test("右へスワイプすると、本番と同じく車を当てて寄せ当たる音を鳴らし、試した向きと出られないわけを添えて手がかりを消し、元に戻すを出さないこと", () => {
       swipe(getCar(roadCar), 60, 0);
 
-      const shaken = getCar(roadCar).querySelector(
-        ".parking-jam-car--blocked-right",
-      );
+      const [[shaken, shake] = []] = vi.mocked(playRefusalNudge).mock.calls;
       const sounds = listSoundNames();
       const figure = queryFigure("右へ出られない・進む先に出口がない");
       const hint = readHint();
       const resetVisible = isResetVisible();
 
-      expect(shaken).not.toBeNull();
+      expect(shaken?.closest('[role="button"]')).toBe(getCar(roadCar));
+      expect(shake?.toward).toEqual({ x: 1, y: 0 });
       expect(sounds).toEqual(["blocked"]);
       expect(figure).not.toBeNull();
       expect(hint).toBeNull();

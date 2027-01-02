@@ -21,15 +21,10 @@ vi.mock("@/lib/motion", async (importOriginal) => ({
 
 const { GOAL_START_HOLD_MS, GOAL_EXIT_INTERVAL_MS, goalStates } = _private;
 
-function readGoalCars(): { name: string | null; exiting: boolean }[] {
+function readGoalCars(): (string | null)[] {
   return within(screen.getByRole("img", { name: "ゴールの盤面" }))
     .queryAllByLabelText(/向きの車/)
-    .map((car) => ({
-      name: car.getAttribute("aria-label"),
-      exiting: [...car.classList].some((name) =>
-        name.startsWith("parking-jam-car--exit-"),
-      ),
-    }));
+    .map((car) => car.getAttribute("aria-label"));
 }
 
 function describeVehicle(vehicleId: string): string {
@@ -40,18 +35,12 @@ function describeVehicle(vehicleId: string): string {
   return `${vehicle.orientation === "horizontal" ? "横向き" : "縦向き"}の車 行${vehicle.row + 1} 列${vehicle.column + 1}`;
 }
 
-function expectedCars(step: number): { name: string; exiting: boolean }[] {
+function expectedCars(step: number): string[] {
   const remaining = goalStates[step]?.remainingVehicleIds ?? [];
-  const exitingId = goalFigure.moves[step - 1]?.vehicleId;
-  const parkedIds = goalFigure.board.vehicles
+  return goalFigure.board.vehicles
     .map(({ id }) => id)
-    .filter((id) => remaining.includes(id));
-  return [...parkedIds, ...(exitingId === undefined ? [] : [exitingId])].map(
-    (id) => ({
-      name: describeVehicle(id),
-      exiting: id === exitingId,
-    }),
-  );
+    .filter((id) => remaining.includes(id))
+    .map(describeVehicle);
 }
 
 function getReplayButton(): HTMLButtonElement {
@@ -94,7 +83,7 @@ describe("GoalPlayback", () => {
       expect(replayDisabled).toBe(true);
     });
 
-    test("始まりの盤面を見せた後、1台目を本番の走り去る動きで出すこと", () => {
+    test("始まりの盤面を見せた後、1台目を消すこと", () => {
       advance(GOAL_START_HOLD_MS);
 
       const cars = readGoalCars();
@@ -102,7 +91,7 @@ describe("GoalPlayback", () => {
       expect(cars).toEqual(expectedCars(1));
     });
 
-    test("最後の車を出す時刻に、最後の車だけを本番の走り去る動きで出すこと", () => {
+    test("最後の車を出す時刻に、最後の車を消すこと", () => {
       advance(lastExitAt);
 
       const cars = readGoalCars();

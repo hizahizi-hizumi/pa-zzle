@@ -2,8 +2,8 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
-  useEffect,
-  useId,
+  type RefObject,
+  useLayoutEffect,
   useRef,
 } from "react";
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
@@ -13,14 +13,11 @@ import type { ParkingJamOperation } from "@/games/parking-jam/play/use-parking-j
 import type {
   ParkingJamBoard as ParkingJamBoardDefinition,
   ParkingJamDirection,
-  ParkingJamMove,
   ParkingJamState,
   ParkingJamVehicle,
   ParkingJamVehicleId,
 } from "@/games/parking-jam/puzzle/board";
 import { ParkingJamBlockerMark } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamBlockerMark";
-import { ParkingJamExitMask } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamExitMask";
-import { ParkingJamFloorLight } from "@/games/parking-jam/ui/board/ParkingJamBoard/ParkingJamFloorLight";
 import { ParkingJamCar } from "@/games/parking-jam/ui/board/ParkingJamCar";
 import {
   getParkingJamDirectionControls,
@@ -31,9 +28,18 @@ import {
   type ParkingJamBoardFrame,
   parkingJamBoardGeometry,
 } from "@/games/parking-jam/ui/board/parking-jam-board-geometry";
-import { useEarlierExits } from "@/games/parking-jam/ui/board/use-earlier-exits";
 import { useVehicleTouchLock } from "@/games/parking-jam/ui/board/use-vehicle-touch-lock";
-import { playAnimations } from "@/lib/motion";
+import {
+  animateClearVanish,
+  CLEAR_HOLD_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
+import {
+  measureSvgUnitsPerScreenPx,
+  playAnimations,
+  playRefusalNudge,
+  prefersReducedMotion,
+} from "@/lib/motion";
 
 import "@/games/parking-jam/ui/board/parking-jam-board.css";
 
@@ -50,24 +56,27 @@ type ParkingJamBoardProps = {
     direction: ParkingJamDirection,
   ) => void;
   onClearAnimationComplete: () => void;
+  /** 盤の外の操作。最後の車が出たら、床の印と一緒に消す。 */
+  controlsRef?: RefObject<HTMLElement | null>;
   departures?: readonly ParkingJamDeparture[];
   frame?: ParkingJamBoardFrame;
   /** 送る画面の例では、車と矢印以外からスクロールできるようにする。 */
   touchLock?: "board" | "vehicles";
 };
 
-export type ParkingJamDeparture = ParkingJamMove & { delayMs: number };
-
-/** `parking-jam-board.css` の出ていく動き（`pj-exit`）の長さ。 */
-export const PARKING_JAM_EXIT_MS = 520;
-/** `parking-jam-board.css` の、空になった床を照らす動き（`pj-floor-light`）の長さ。 */
-export const PARKING_JAM_FLOOR_LIGHT_MS = 420;
-
-/** 空になった床を、結果へ進める前に見せておく時間。 */
-const CLEARED_FLOOR_HOLD_MS = 260;
-const REDUCED_MOTION_CLEARED_FLOOR_HOLD_MS = 500;
+export type ParkingJamDeparture = {
+  vehicleId: ParkingJamVehicleId;
+  delayMs: number;
+};
 
 const SWIPE_THRESHOLD = 18;
+
+const directionVectors = {
+  up: { x: 0, y: -1 },
+  right: { x: 1, y: 0 },
+  down: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+} as const satisfies Record<ParkingJamDirection, { x: number; y: number }>;
 
 function getSwipeDirection(
   vehicle: ParkingJamVehicle,
@@ -128,6 +137,7 @@ export function ParkingJamBoard({
   onSelectVehicle,
   onMove,
   onClearAnimationComplete,
+  controlsRef,
   departures = [],
   frame = "play",
   touchLock = "board",
@@ -143,50 +153,55 @@ export function ParkingJamBoard({
   const selectedVehicle = board.vehicles.find(
     (vehicle) => vehicle.id === selectedVehicleId && remaining.has(vehicle.id),
   );
-  const exitMaskId = `parking-jam-exit-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const exitMask = `url(#${exitMaskId})`;
-  const { earlierExits, forgetExit } = useEarlierExits(operation);
-  const exits = [
-    ...[...earlierExits, operation].flatMap((exit) =>
-      exit?.type === "exited"
-        ? [{ ...exit, operationId: exit.id, delayMs: 0 }]
-        : [],
-    ),
-    ...departures.map((departure) => ({
-      ...departure,
-      operationId: undefined,
-    })),
-  ].flatMap(({ vehicleId, ...exit }) => {
-    const vehicle = board.vehicles.find(({ id }) => id === vehicleId);
-    return vehicle && !remaining.has(vehicleId)
-      ? [{ ...exit, vehicle, key: `${vehicleId}-${exit.operationId}` }]
-      : [];
-  });
-  const exitingCarRef = useRef<SVGGElement>(null);
-  const floorLightRef = useRef<SVGRectElement>(null);
   const boardRef = useRef<SVGSVGElement>(null);
   useVehicleTouchLock(boardRef, touchLock === "vehicles");
 
-  useEffect(() => {
+  const blockedCarRef = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    if (operation?.type !== "blocked") {
+      return;
+    }
+    const car = blockedCarRef.current;
+    playRefusalNudge(car, {
+      toward: directionVectors[operation.direction],
+      unitsPerScreenPx: measureSvgUnitsPerScreenPx(car),
+    });
+  }, [operation]);
+
+  useLayoutEffect(() => {
     if (!clearing) {
       return;
     }
 
     return playAnimations({
-      // 出ていく動きは CSS アニメーションなので、要素に付いた Animation を待つ。
-      animate: () =>
-        [exitingCarRef.current, floorLightRef.current].flatMap(
-          (element) => element?.getAnimations?.() ?? [],
-        ),
-      completion: {
-        type: "after-animations",
-        holdMs: CLEARED_FLOOR_HOLD_MS,
+      animate() {
+        return [
+          boardRef.current?.querySelector("[data-lot-marks]"),
+          controlsRef?.current,
+        ].flatMap((element) => animateClearVanish(element));
       },
-      reducedMotionHoldMs: REDUCED_MOTION_CLEARED_FLOOR_HOLD_MS,
+      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
+      reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onClearAnimationComplete,
     });
-  }, [clearing, onClearAnimationComplete]);
+  }, [clearing, controlsRef, onClearAnimationComplete]);
+
+  const lastDepartureMs = departures.at(-1)?.delayMs;
+  useLayoutEffect(() => {
+    if (lastDepartureMs === undefined || prefersReducedMotion()) {
+      return;
+    }
+    const animations = animateClearVanish(
+      boardRef.current?.querySelector("[data-lot-marks]"),
+      lastDepartureMs,
+    );
+    return () => {
+      for (const animation of animations) {
+        animation.cancel();
+      }
+    };
+  }, [lastDepartureMs]);
 
   function handlePointerDown(
     event: PointerEvent<SVGGElement>,
@@ -242,28 +257,21 @@ export function ParkingJamBoard({
       viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
       className={`parking-jam-board${frame === "figure" ? " parking-jam-board--figure" : ""}${touchLock === "vehicles" ? " parking-jam-board--vehicle-touch-lock" : ""}`}
       style={
-        { "--parking-jam-lifted-shadow": PLAY_LIFTED_SHADOW } as CSSProperties
+        {
+          "--parking-jam-lifted-shadow": PLAY_LIFTED_SHADOW,
+        } as CSSProperties
       }
     >
-      <ParkingJamExitMask id={exitMaskId} board={board} frame={frame} />
-      {remaining.size === 0 && exits.length > 0 && (
-        <ParkingJamFloorLight
-          board={board}
-          delayMs={
-            Math.max(...exits.map(({ delayMs }) => delayMs)) +
-            PARKING_JAM_EXIT_MS
-          }
-          ref={floorLightRef}
-        />
-      )}
-      <ParkingJamLot board={board} frame={frame} />
+      <ParkingJamLot
+        board={board}
+        frame={frame}
+        cleared={remaining.size === 0 && departures.length === 0}
+      />
       {board.vehicles.map((vehicle) => {
         if (!remaining.has(vehicle.id)) return null;
         const selected = selectedVehicleId === vehicle.id;
         const blocked =
-          operation?.type === "blocked" && operation.vehicleId === vehicle.id
-            ? operation
-            : null;
+          operation?.type === "blocked" && operation.vehicleId === vehicle.id;
         return (
           <g
             key={vehicle.id}
@@ -276,15 +284,7 @@ export function ParkingJamBoard({
             onPointerUp={(event) => handlePointerUp(event, vehicle)}
             onKeyDown={(event) => handleKeyDown(event, vehicle)}
           >
-            <g
-              // 続けて当たるたびに揺らし直す。車のボタンを作り直すとキーボードの選択が外れるので、中身だけを作り直す。
-              key={blocked?.id}
-              className={
-                blocked
-                  ? `parking-jam-car--blocked-${blocked.direction}`
-                  : undefined
-              }
-            >
+            <g ref={blocked ? blockedCarRef : undefined}>
               {touchLock === "vehicles" ? (
                 <rect
                   {...parkingJamBoardGeometry.getVehicleBody(
@@ -299,37 +299,20 @@ export function ParkingJamBoard({
           </g>
         );
       })}
-      <g mask={exitMask}>
-        {exits.map(({ key, vehicle, direction, delayMs, operationId }) => {
-          const translation = parkingJamBoardGeometry.getVehicleExitTranslation(
-            board,
-            vehicle,
-            direction,
-            pixelLength,
-          );
-          return (
-            <g
-              key={key}
-              ref={operationId === operation?.id ? exitingCarRef : undefined}
-              role="img"
-              aria-label={getVehicleLabel(vehicle)}
-              className={`parking-jam-car parking-jam-car--exit-${direction}`}
-              style={
-                {
-                  "--parking-jam-exit-x": `${translation.x}px`,
-                  "--parking-jam-exit-y": `${translation.y}px`,
-                  animationDelay: `${delayMs}ms`,
-                } as CSSProperties
-              }
-              onAnimationEnd={() => {
-                if (operationId !== undefined) forgetExit(operationId);
-              }}
-            >
-              <ParkingJamCar vehicle={vehicle} pixelLength={pixelLength} />
-            </g>
-          );
-        })}
-      </g>
+      {departures.map(({ vehicleId, delayMs }) => {
+        const vehicle = board.vehicles.find(({ id }) => id === vehicleId);
+        return vehicle && !remaining.has(vehicleId) ? (
+          <g
+            key={vehicleId}
+            role="img"
+            aria-label={getVehicleLabel(vehicle)}
+            className="parking-jam-car--departing"
+            style={{ animationDelay: `${delayMs}ms` }}
+          >
+            <ParkingJamCar vehicle={vehicle} pixelLength={pixelLength} />
+          </g>
+        ) : null;
+      })}
       {operation?.type === "blocked" ? (
         <ParkingJamBlockerMark
           key={operation.id}

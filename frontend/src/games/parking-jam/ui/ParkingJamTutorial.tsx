@@ -33,8 +33,6 @@ import {
   parkingJamTutorial,
 } from "@/games/parking-jam/tutorial/tutorial";
 import {
-  PARKING_JAM_EXIT_MS,
-  PARKING_JAM_FLOOR_LIGHT_MS,
   ParkingJamBoard,
   type ParkingJamDeparture,
 } from "@/games/parking-jam/ui/board/ParkingJamBoard";
@@ -48,6 +46,7 @@ import { ParkingJamTutorialGoalScene } from "@/games/parking-jam/ui/ParkingJamTu
 import { parkingJamGameIdentity } from "@/games/parking-jam/ui/parking-jam-game-identity";
 import { useParkingJamSoundEffects } from "@/games/parking-jam/ui/use-parking-jam-sound-effects";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_CHANGE_END_MS, CLEAR_HOLD_MS } from "@/games/play-motion";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -80,23 +79,24 @@ type BoardFocus = {
 
 const noFocus: BoardFocus = { spotlights: [], mark: null };
 
-const EXIT_STEP_HOLD_MS = PARKING_JAM_EXIT_MS + 180;
+/** 車が出た盤面を見せてから、次の一言に替えるまで。 */
+const STEP_RESULT_HOLD_MS = 500;
 
-// 入口のゴールの場面で、盤面が見えきってから車を動かす。
+// 入口のゴールの場面で、盤面が見えきってから車を出す。
 const DEPARTURE_START_MS = 900;
-const DEPARTURE_INTERVAL_MS = 300;
+const DEPARTURE_INTERVAL_MS = 450;
 
 const goalDepartures: readonly ParkingJamDeparture[] =
-  listParkingJamTutorialSolution().map((move, index) => ({
-    ...move,
+  listParkingJamTutorialSolution().map(({ vehicleId }, index) => ({
+    vehicleId,
     delayMs: DEPARTURE_START_MS + index * DEPARTURE_INTERVAL_MS,
   }));
 
 const GOAL_SCENE_MS =
   DEPARTURE_START_MS +
   (goalDepartures.length - 1) * DEPARTURE_INTERVAL_MS +
-  PARKING_JAM_EXIT_MS +
-  PARKING_JAM_FLOOR_LIGHT_MS;
+  CLEAR_CHANGE_END_MS +
+  CLEAR_HOLD_MS;
 
 const goalState = parkingJamTutorial.goal().puzzle;
 
@@ -258,7 +258,7 @@ export function ParkingJamTutorial({
     if (stepped) {
       holdTimerRef.current = window.setTimeout(
         () => setSteppedHold(null),
-        prefersReducedMotion() ? 0 : EXIT_STEP_HOLD_MS,
+        prefersReducedMotion() ? 0 : STEP_RESULT_HOLD_MS,
       );
     }
   }
@@ -359,9 +359,9 @@ export function ParkingJamTutorial({
     ];
   }
 
-  // 覆いは走る車より手前にしか出せず、車の一部だけが暗くなるので、車が出ていく間は覆わない。
+  // 車が出た盤面を見せている間は、開いた道を見渡せるよう、覆わない。
   const spotlights = playing && !holdingStep ? getSpotlights() : [];
-  // 覆いは、消えていく間も最後に抜いた所を残す。走り出した車の跡が残らないよう、抜く所の無い覆いに描き直してから消す。
+  // 覆いは、消えていく間も最後に抜いた所を残す。出た車の跡が残らないよう、抜く所の無い覆いに描き直してから消す。
   const settledHoldingStep = useDeferredValue(holdingStep);
   const clearingSpotlights = holdingStep && !settledHoldingStep;
 
@@ -470,3 +470,5 @@ export function ParkingJamTutorial({
     />
   );
 }
+
+export const _private = { STEP_RESULT_HOLD_MS };

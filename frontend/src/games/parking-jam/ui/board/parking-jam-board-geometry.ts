@@ -38,12 +38,6 @@ const PLAY_BOARD_AREA_PX = {
   height: 454,
 } as const;
 
-/** 出ていく車を、出口の外のどこまで見せるか。盤面のまわりの余白に収め、見出しや操作に重ねない。 */
-const EXIT_PATH_LENGTH_PX = 24;
-
-/** 出ていく車が見えなくなるまでに走る距離。 */
-const EXIT_RUN_OUT = 114;
-
 const VEHICLE_BODY_INSET_PX = { along: 3, across: 3 } as const;
 const VEHICLE_CORNER_RADIUS = 13 * PARKING_JAM_CELL_UNIT;
 const TRUCK_BOX_CORNER_RADIUS_PX = 2;
@@ -243,48 +237,6 @@ function getLaneCurb(
   );
 }
 
-/** 出ていく車が見える、出口の外の範囲。 */
-function getExitPath(
-  opening: ParkingJamRoadOpening,
-  board: ParkingJamBoard,
-  frame: ParkingJamBoardFrame,
-): ParkingJamRectGeometry {
-  return getOutsideRect(
-    board,
-    opening.side,
-    getOpeningSegment(opening),
-    EXIT_PATH_LENGTH_PX * getPixelLength(board, frame),
-  );
-}
-
-/** 出ていく車が見える範囲を、すべて囲む四角。 */
-function getExitPathsBounds(
-  board: ParkingJamBoard,
-  frame: ParkingJamBoardFrame,
-): ParkingJamRectGeometry {
-  const length = EXIT_PATH_LENGTH_PX * getPixelLength(board, frame);
-  return {
-    x: -length,
-    y: -length,
-    width: board.width * PARKING_JAM_CELL + length * 2,
-    height: board.height * PARKING_JAM_CELL + length * 2,
-  };
-}
-
-/** 縁石までの、出口の外を含まない駐車場。 */
-function getLotArea(
-  board: ParkingJamBoard,
-  frame: ParkingJamBoardFrame,
-): ParkingJamRectGeometry {
-  const curbWidth = CURB_WIDTH_PX * getPixelLength(board, frame);
-  return {
-    x: -curbWidth,
-    y: -curbWidth,
-    width: board.width * PARKING_JAM_CELL + curbWidth * 2,
-    height: board.height * PARKING_JAM_CELL + curbWidth * 2,
-  };
-}
-
 /** 車が入れないマスの1つずつに立つ柱。 */
 function getPillarRect({
   row,
@@ -354,45 +306,6 @@ function getVehicleBody(
   };
 }
 
-function getVehicleExitTranslation(
-  board: ParkingJamBoard,
-  vehicle: ParkingJamVehicle,
-  direction: ParkingJamDirection,
-  pixelLength: number,
-): { x: number; y: number } {
-  const {
-    x,
-    y,
-    width: vehicleWidth,
-    height: vehicleHeight,
-  } = getVehicleBody(vehicle, pixelLength);
-  const boardWidth = board.width * PARKING_JAM_CELL;
-  const boardHeight = board.height * PARKING_JAM_CELL;
-
-  if (direction === "left") {
-    return {
-      x: -(x + vehicleWidth + EXIT_RUN_OUT),
-      y: 0,
-    };
-  }
-  if (direction === "right") {
-    return {
-      x: boardWidth + EXIT_RUN_OUT - x,
-      y: 0,
-    };
-  }
-  if (direction === "up") {
-    return {
-      x: 0,
-      y: -(y + vehicleHeight + EXIT_RUN_OUT),
-    };
-  }
-  return {
-    x: 0,
-    y: boardHeight + EXIT_RUN_OUT - y,
-  };
-}
-
 const oppositeSides = {
   up: "down",
   right: "left",
@@ -442,16 +355,12 @@ export const parkingJamBoardGeometry = {
   findBlockingCurb,
   getBoundaryCurbs,
   getLaneCurb,
-  getLotArea,
   getLotMarksPath,
   getOpeningCurbs,
   getPixelLength,
-  getExitPath,
-  getExitPathsBounds,
   getPillarRect,
   getVehicleBody,
   getVehicleCornerRadii,
-  getVehicleExitTranslation,
   getViewBox,
   listPillarRects,
 };

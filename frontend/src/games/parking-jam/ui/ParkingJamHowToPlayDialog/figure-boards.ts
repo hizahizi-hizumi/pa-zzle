@@ -26,7 +26,7 @@ type ParkingJamHowToPlayGoal = {
   moves: readonly ParkingJamMove[];
 };
 
-/** 空いたマスで止まらず道路まで走り抜けることを見せる。 */
+/** 空いたマスで止まらず道路まで出ることを見せる。 */
 export const straightRuleExample: ParkingJamHowToPlayExample = {
   board: parseParkingJamBoardNotation({
     rows: [".a.", ".a.", "..."],

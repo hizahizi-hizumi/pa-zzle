@@ -90,30 +90,6 @@ describe("findBlockingCurb", () => {
   });
 });
 
-describe("getExitPath", () => {
-  const [, rightOpening] = board.roadOpenings;
-  const [openingCurb] = parkingJamBoardGeometry.getOpeningCurbs(
-    opening,
-    board,
-    "play",
-  );
-
-  test.each([
-    ["上の出口", opening, { x: 100, width: 200 }],
-    ["右の出口", rightOpening!, { y: 100, height: 100 }],
-  ])("%sと同じ幅で、駐車場の縁から外の範囲を返すこと", (_, side, span) => {
-    const path = parkingJamBoardGeometry.getExitPath(side, board, "play");
-
-    expect(path).toMatchObject(span);
-  });
-
-  test("出口の両端の縁石より先まで延ばすこと", () => {
-    const path = parkingJamBoardGeometry.getExitPath(opening, board, "play");
-
-    expect(path.y).toBeLessThan(openingCurb?.y ?? 0);
-  });
-});
-
 describe("getLaneCurb", () => {
   test("車の進む先をふさぐ縁石のうち、車の幅の分だけを返すこと", () => {
     const curb = parkingJamBoardGeometry.getLaneCurb(
@@ -163,28 +139,6 @@ describe("getViewBox", () => {
 
       expect(viewBox).toEqual({ x: -50, y: -20, width: 400, height: 240 });
     });
-  });
-});
-
-describe("getVehicleExitTranslation", () => {
-  const vehicle = {
-    id: "exit-car",
-    row: 2,
-    column: 1,
-    orientation: "horizontal",
-    length: 2,
-  } as const;
-
-  test("今の位置から盤外へ抜ける距離を返すこと", () => {
-    const translation = parkingJamBoardGeometry.getVehicleExitTranslation(
-      board,
-      vehicle,
-      "left",
-      1,
-    );
-
-    expect(translation.x).toBeLessThan(-(vehicle.column * PARKING_JAM_CELL));
-    expect(translation.y).toBe(0);
   });
 });
 

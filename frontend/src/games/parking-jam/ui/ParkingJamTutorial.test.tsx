@@ -15,7 +15,10 @@ import {
   type ParkingJamTutorialRuleId,
   parkingJamTutorial,
 } from "@/games/parking-jam/tutorial/tutorial";
-import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
+import {
+  _private,
+  ParkingJamTutorial,
+} from "@/games/parking-jam/ui/ParkingJamTutorial";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -23,6 +26,12 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { playRefusalNudge } from "@/lib/motion";
+
+vi.mock("@/lib/motion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/motion")>()),
+  playRefusalNudge: vi.fn(),
+}));
 
 type Progress = TutorialProgress<
   ParkingJamTutorialRuleId,
@@ -89,7 +98,7 @@ const completedProgress = completeTutorial(
   performAll(beforeSolvedProgress, [lastMove]),
 );
 
-const exitStepHoldMs = 700;
+const exitStepHoldMs = _private.STEP_RESULT_HOLD_MS;
 
 const longIdleMs = 10000;
 
@@ -118,6 +127,7 @@ const recapLabels = [
 
 afterEach(() => {
   cleanup();
+  vi.mocked(playRefusalNudge).mockClear();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -325,9 +335,7 @@ describe("ParkingJamTutorial", () => {
       const recall = queryRecall();
       const cued = getCuedVehicles();
 
-      expect(vehicle?.getAttribute("class")).not.toContain(
-        "parking-jam-car--exit",
-      );
+      expect(vehicle).not.toBeNull();
       expect(headline).not.toBeNull();
       expect(recall).not.toBeNull();
       expect(cued).toEqual(["a"]);
@@ -425,9 +433,7 @@ describe("ParkingJamTutorial", () => {
         const vehicle = queryVehicle("b");
         const headline = screen.queryByText(firstHeadline);
 
-        expect(vehicle?.getAttribute("class")).not.toContain(
-          "parking-jam-car--exit",
-        );
+        expect(vehicle).not.toBeNull();
         expect(headline).not.toBeNull();
       });
     });
@@ -438,17 +444,17 @@ describe("ParkingJamTutorial", () => {
       renderTutorial(roadStepProgress);
     });
 
-    test("進む先に道路がない向きへ動かすと、出さずに、本番と同じく揺らして、道路がないことと反対の向きへ出すことを言うこと", () => {
+    test("進む先に道路がない向きへ動かすと、出さずに、本番と同じく寄せて、道路がないことと反対の向きへ出すことを言うこと", () => {
       moveVehicle(["b", "ArrowLeft"]);
 
       const vehicle = queryVehicle("b");
+      const [[shaken, shake] = []] = vi.mocked(playRefusalNudge).mock.calls;
       const headline = screen.queryByText(noRoadHeadline);
       const detail = screen.queryByText(oppositeDetail);
       const cued = getCuedVehicles();
 
-      expect(
-        vehicle?.querySelector(".parking-jam-car--blocked-left"),
-      ).not.toBeNull();
+      expect(vehicle?.contains(shaken ?? null)).toBe(true);
+      expect(shake?.toward).toEqual({ x: -1, y: 0 });
       expect(headline).not.toBeNull();
       expect(detail).not.toBeNull();
       expect(cued).toEqual(["b"]);
@@ -539,9 +545,7 @@ describe("ParkingJamTutorial", () => {
         const scrim = getScrim();
         const spotlit = getSpotlitTargets();
 
-        expect(vehicle?.getAttribute("class")).not.toContain(
-          "parking-jam-car--exit",
-        );
+        expect(vehicle).not.toBeNull();
         expect(headline).not.toBeNull();
         expect(scrim).toBeNull();
         expect(spotlit).toEqual([]);
@@ -586,17 +590,17 @@ describe("ParkingJamTutorial", () => {
       expect(hintButton).toBeNull();
     });
 
-    test("ほかの車がある向きへ動かすと、本番と同じく揺らし、ぶつかったものと、ぶつかる車を先に出すことを言うこと", () => {
+    test("ほかの車がある向きへ動かすと、本番と同じく寄せ、ぶつかったものと、ぶつかる車を先に出すことを言うこと", () => {
       moveVehicle(["h", "ArrowLeft"]);
 
       const vehicle = queryVehicle("h");
+      const [[shaken, shake] = []] = vi.mocked(playRefusalNudge).mock.calls;
       const headline = screen.queryByText("ほかの車にぶつかりました");
       const detail = screen.queryByText(clearTheWayText);
       const spotlit = getSpotlitTargets();
 
-      expect(
-        vehicle?.querySelector(".parking-jam-car--blocked-left"),
-      ).not.toBeNull();
+      expect(vehicle?.contains(shaken ?? null)).toBe(true);
+      expect(shake?.toward).toEqual({ x: -1, y: 0 });
       expect(headline).not.toBeNull();
       expect(detail).not.toBeNull();
       expect(spotlit).toEqual(["vehicle-h", "vehicle-g"]);
