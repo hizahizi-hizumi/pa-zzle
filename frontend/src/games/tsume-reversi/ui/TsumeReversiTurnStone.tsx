@@ -4,13 +4,14 @@ import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import {
   animateStoneFlip,
+  animateStoneShake,
   FLIP_MS,
   getStoneTilt,
   showStoneBack,
   stoneSelector,
 } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiStone } from "@/games/tsume-reversi/ui/board/TsumeReversiStone";
-import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion } from "@/lib/motion";
 
 type TsumeReversiTurnStoneProps = {
   /** 次に打つ側。どちらも打てないときは null。 */
@@ -22,7 +23,6 @@ type TsumeReversiTurnStoneProps = {
 
 /** 休みの側の色に裏返ってから、打てずに揺れるまで。 */
 const PASS_SHAKE_START_MS = 480;
-const PASS_SHAKE_MS = 240;
 /** 白が打つときに石を置くのと同じ頃に、次に打つ側の色へ戻る。 */
 const PASS_RETURN_MS = 800;
 const PASS_MS = PASS_RETURN_MS + FLIP_MS;
@@ -43,14 +43,6 @@ const passKeyframes: Keyframe[] = [
   })),
 ];
 
-const passShakeKeyframes: Keyframe[] = [
-  { translate: "0" },
-  { translate: "-18%" },
-  { translate: "18%" },
-  { translate: "-8%" },
-  { translate: "0" },
-];
-
 /** 打てる所が無くて休む側の色を見せてから、次に打つ側の色へ戻す。動きを減らす設定では、色だけを替える。 */
 function animatePass(stone: Element): Animation[] {
   const back = showStoneBack(stone, FLIP_MS / 2, PASS_RETURN_MS + FLIP_MS / 2);
@@ -58,11 +50,7 @@ function animatePass(stone: Element): Animation[] {
     ? []
     : [
         stone.animate?.(passKeyframes, { duration: PASS_MS }),
-        stone.animate?.(passShakeKeyframes, {
-          delay: PASS_SHAKE_START_MS,
-          duration: PASS_SHAKE_MS,
-          easing: MOTION_EASING.standard,
-        }),
+        animateStoneShake(stone, PASS_SHAKE_START_MS),
       ];
   return [back, ...motions].filter((animation) => animation !== undefined);
 }

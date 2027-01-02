@@ -30,6 +30,16 @@ const rejectionKeyframes: Keyframe[] = [
 ];
 const stillRejectionKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
 
+const SHAKE_MS = 240;
+const shakeKeyframes: Keyframe[] = [
+  { translate: "0" },
+  { translate: "-18%" },
+  { translate: "18%" },
+  { translate: "-8%" },
+  { translate: "0" },
+];
+const stillShakeKeyframes: Keyframe[] = [{ opacity: 0.6 }, { opacity: 0.6 }];
+
 export type TsumeReversiStoneDirection = {
   /** 縦・横・斜めに隣り合うマスを1歩と数えた遠さ。 */
   stepCount: number;
@@ -138,8 +148,30 @@ export function animateStonePlacement(stone: Element): Animation[] {
   return landing ? [landing] : [];
 }
 
-/** 置けない空きマスに、石が触れて離れる。動きを減らす設定では、石を出して消すだけにする。 */
+/** 打てないことを、石が揺れて知らせる。 */
+export function animateStoneShake(
+  stone: Element,
+  delayMs: number,
+): Animation | undefined {
+  return stone.animate?.(shakeKeyframes, {
+    delay: delayMs,
+    duration: SHAKE_MS,
+    easing: MOTION_EASING.standard,
+  });
+}
+
+/**
+ * 置けない空きマスでは石が触れて離れ、石のあるマスではその石が囲みごと揺れる。
+ * 動きを減らす設定では、触れる石は出して消すだけ、揺れる石は薄くして戻すだけにする。
+ */
 export function animateStoneRejection(cell: Element): Animation[] {
+  const stonePlace = cell.querySelector(stoneSelector)?.parentElement;
+  if (stonePlace) {
+    const shake = prefersReducedMotion()
+      ? stonePlace.animate?.(stillShakeKeyframes, { duration: SHAKE_MS })
+      : animateStoneShake(stonePlace, 0);
+    return shake ? [shake] : [];
+  }
   const rejection = cell
     .querySelector(rejectedStoneSelector)
     ?.animate?.(

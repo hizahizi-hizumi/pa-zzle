@@ -153,15 +153,16 @@ function placeStone(
   operationId: number,
 ): TsumeReversiPlayState {
   const phase = getTsumeReversiSessionPhase(current.session);
-  const acceptsPress = phase === "black" || phase === "stuck";
+  const isEmpty =
+    isTsumeReversiCell(cellIndex) &&
+    getTsumeReversiStone(current.session.puzzleState, cellIndex) === null;
   // 石のあるマスは見れば置けないと分かるので、置けないと知らせるのは空きマスだけにする。
-  if (
-    !acceptsPress ||
-    !isTsumeReversiCell(cellIndex) ||
-    getTsumeReversiStone(current.session.puzzleState, cellIndex) !== null
-  ) {
-    return current;
-  }
+  // どちらも打てなくなった盤は石で埋まっていることがあり、どこを押しても何も起きないと、押せていないように見える。
+  const acceptsPress =
+    phase === "stuck"
+      ? isTsumeReversiCell(cellIndex)
+      : phase === "black" && isEmpty;
+  if (!acceptsPress) return current;
 
   const session = placeTsumeReversiSessionStone(
     current.session,

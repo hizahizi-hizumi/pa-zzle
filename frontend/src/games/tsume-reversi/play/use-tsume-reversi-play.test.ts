@@ -268,6 +268,13 @@ describe("useTsumeReversiPlay", () => {
         cellIndex: stuckEmptyCell,
       });
     });
+
+    test("石のあるマスを押しても、置けないことを知らせること", () => {
+      act(() => result.current.placeStone(0));
+      const { operation } = result.current;
+
+      expect(operation).toMatchObject({ type: "rejected", cellIndex: 0 });
+    });
   });
 
   describe("はずれの手を打って白が打ち返した盤面の場合", () => {

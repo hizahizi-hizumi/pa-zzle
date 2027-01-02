@@ -300,6 +300,14 @@ describe("TsumeReversiBoard", () => {
 
         expect(cells).toEqual(["2行4列 空き", "2行4列 空き"]);
       });
+
+      test("置けないと知らせるマスに石があると、その石を動かすこと", () => {
+        rerender(renderOperation({ id: 2, type: "rejected", cellIndex: 0 }));
+
+        const cells = listAnimatedCells("*");
+
+        expect(cells).toEqual(["1行1列 黒"]);
+      });
     });
 
     describe("動きを減らす設定の場合", () => {
