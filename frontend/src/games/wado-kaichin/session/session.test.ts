@@ -29,7 +29,8 @@ function placeAll(
   );
 }
 
-const cleared = placeAll(initial, ["断", "定"]);
+const placed = placeAll(initial, ["断"]);
+const cleared = placeAll(placed, ["定"]);
 
 describe("placeWadoKaichinSessionKanji", () => {
   test("4つとも熟語になる漢字を入れると、その時刻でクリアにすること", () => {
@@ -62,7 +63,6 @@ describe("placeWadoKaichinSessionKanji", () => {
   );
 
   test("もう入っている漢字は受け付けないこと", () => {
-    const placed = placeAll(initial, ["断"]);
     const again = placeAll(placed, ["断"]);
 
     expect(again).toBe(placed);
