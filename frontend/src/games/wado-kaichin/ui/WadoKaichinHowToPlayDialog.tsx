@@ -14,7 +14,11 @@ import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { useWideScreen } from "@/components/wide-screen";
-import { ERASE_BUTTON_NAME, SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
+import {
+  CHANGE_KANA_FORM_INPUT_LABEL,
+  ERASE_BUTTON_NAME,
+  SCORE_ITEM_LABELS,
+} from "@/games/play-vocabulary";
 import {
   WADO_KAICHIN_MISMATCHED_KANJI_PENALTY,
   WADO_KAICHIN_SCORE_MAXIMUMS,
@@ -198,7 +202,7 @@ export function WadoKaichinHowToPlayDialog({
               },
             )}
             {renderOperation(
-              "「゛゜小」を/押すと/最後に/打った文字が/「が」「ぱ」や/小さい「ょ」などに/変わります。",
+              `「${CHANGE_KANA_FORM_INPUT_LABEL}」を/押すと/最後に/打った文字が/「が」「ぱ」や/小さい「ょ」などに/変わります。`,
               changeFormOperationExample,
               {
                 note: "押すたびに/「は」「ば」「ぱ」と/順に/変わります。",

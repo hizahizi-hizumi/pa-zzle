@@ -23,6 +23,8 @@ export const MEMO_INPUT_LABEL = "メモ";
 export const MEMO_BUTTON_NAME = "鉛筆のボタン";
 export const ERASE_BUTTON_NAME = "消しゴムのボタン";
 export const ERASE_INPUT_LABEL = "消す";
+/** 最後に入れたかなを、濁点・半濁点の付く字や小さい字に替えるキーの名前。 */
+export const CHANGE_KANA_FORM_INPUT_LABEL = "゛゜小";
 
 export const SCORE_ITEM_LABELS = {
   accuracy: "正確さ",

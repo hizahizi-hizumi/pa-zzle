@@ -5,7 +5,10 @@ import type { KanaRowSelection } from "@/components/kana-key-layout";
 import type { KeyPressTiming } from "@/components/key-press";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { Kana } from "@/games/kana";
-import { ERASE_INPUT_LABEL } from "@/games/play-vocabulary";
+import {
+  CHANGE_KANA_FORM_INPUT_LABEL,
+  ERASE_INPUT_LABEL,
+} from "@/games/play-vocabulary";
 import {
   canEraseWadoKaichinDraft,
   getChangeableWadoKaichinKana,
@@ -70,7 +73,7 @@ export function ReadingPanel({
   const changeFormButton = (
     <PlayToolButton
       round
-      accessibleName="゛゜小"
+      accessibleName={CHANGE_KANA_FORM_INPUT_LABEL}
       disabled={disabled}
       unavailable={getChangeableWadoKaichinKana(draft) === null}
       overlay={cue?.target.type === "change-form" ? cue.content : null}

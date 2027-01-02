@@ -1,5 +1,8 @@
 import { getKanaForms, type Kana } from "@/games/kana";
-import { ERASE_BUTTON_NAME } from "@/games/play-vocabulary";
+import {
+  CHANGE_KANA_FORM_INPUT_LABEL,
+  ERASE_BUTTON_NAME,
+} from "@/games/play-vocabulary";
 import { readRomaji } from "@/games/romaji";
 import type {
   Tutorial,
@@ -110,7 +113,7 @@ const compareStep: WadoKaichinTutorialStep = {
   message: {
     headline:
       "「本音」ができて\n「本」の矢印だけが太くなりました\n次はもっと多くの熟語を作ります",
-    detail: "「は」を「゛゜小」で「ば」に変えて\n「ばん」と打ちます",
+    detail: `「は」を「${CHANGE_KANA_FORM_INPUT_LABEL}」で「ば」に変えて\n「ばん」と打ちます`,
   },
   introducedRuleId: "match-together",
   reading: "ばん",
