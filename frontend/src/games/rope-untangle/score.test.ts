@@ -4,13 +4,13 @@ import {
   ROPE_UNTANGLE_SCORE_MAXIMUMS,
 } from "@/games/rope-untangle/score";
 
-/** 基準時間は 10秒 + 6×8秒 + 2×3×6秒 = 94秒。 */
+/** 基準時間は 10秒 + 6×8秒 + 2×3×3秒 = 76秒。 */
 const workload = {
   minimumMoveCount: 6,
   lookaheadMoveCount: 3,
   setAsideMoveCount: 2,
 };
-const perfectPlay = { elapsedMs: 94_000, moveCount: 6, workload };
+const perfectPlay = { elapsedMs: 76_000, moveCount: 6, workload };
 
 describe("ROPE_UNTANGLE_SCORE_MAXIMUMS", () => {
   test("合計が100点になること", () => {
@@ -29,8 +29,8 @@ describe("calculateRopeUntanglePlayScore", () => {
     ["最短より1手多い", { moveCount: 7 }, 73, 20],
     ["最短より10手多い", { moveCount: 16 }, 40, 20],
     ["最短より30手多い", { moveCount: 36 }, 20, 20],
-    ["基準時間の2倍かかった", { elapsedMs: 188_000 }, 80, 10],
-    ["基準時間の3倍かかった", { elapsedMs: 282_000 }, 80, 0],
+    ["基準時間の2倍かかった", { elapsedMs: 152_000 }, 80, 10],
+    ["基準時間の3倍かかった", { elapsedMs: 228_000 }, 80, 0],
   ] as const;
 
   test.each(cases)(
@@ -76,7 +76,7 @@ describe("calculateRopeUntanglePlayScore の、手数と速さの釣り合い", 
 describe("calculateRopeUntangleTimeDeltaMs", () => {
   test("最短手数と読みの量から決まる基準時間との差を返すこと", () => {
     const delta = calculateRopeUntangleTimeDeltaMs({
-      elapsedMs: 89_000,
+      elapsedMs: 71_000,
       workload,
     });
 

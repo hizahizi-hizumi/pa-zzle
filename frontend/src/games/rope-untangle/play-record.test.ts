@@ -12,7 +12,7 @@ const { getRopeUntanglePlayRecordScore, getRopeUntanglePlayRecordTimeDelta } =
   _private;
 
 const performance = {
-  elapsedMs: 104_000,
+  elapsedMs: 86_000,
   moveCount: 9,
   completionMoveCount: 7,
   undoCount: 2,
@@ -34,7 +34,7 @@ const record = createRopeUntanglePlayRecord({
   difficulty: "4",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 105_000,
+  completedAt: 87_000,
   result: { ...performance, workload },
 });
 
@@ -50,7 +50,7 @@ function withPerformance(
 test("評価値を保存せず、評価元の事実だけを保存用記録へ写すこと", () => {
   const { id, payloadVersion, payload } = record;
 
-  expect(id).toBe("rope-untangle:1000:105000:13:1c-24-03-6b-59-8a:ab");
+  expect(id).toBe("rope-untangle:1000:87000:13:1c-24-03-6b-59-8a:ab");
   expect(payloadVersion).toBe(1);
   expect(payload).toEqual({
     difficulty: "4",
@@ -80,7 +80,7 @@ test("難易度を自己ベストの比較単位にし、最短と比べる完�
 
   expect(comparisonKey).toBe("4");
   expect(clearPerformance).toEqual({
-    elapsedMs: 104_000,
+    elapsedMs: 86_000,
     moves: { completionMoveCount: 7, optimalMoveCount: 6 },
   });
 });

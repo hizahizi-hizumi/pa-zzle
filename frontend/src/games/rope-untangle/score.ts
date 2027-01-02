@@ -24,8 +24,11 @@ export const ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES = 10;
 export const ROPE_UNTANGLE_SPEED_READING_MS = 10_000;
 /** 動かすロープと穴を選び、運ぶ時間。 */
 export const ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS = 8_000;
-/** ロープをどけておく先を決めるのに、頭の中で1手進める時間。 */
-export const ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS = 6_000;
+/**
+ * ロープをどけておく先を決めるのに、頭の中で1手進める時間。
+ * これより長いと、上のレベルで基準時間の過半を読みが占め、同じ速さで解く人の点が上のレベルほど甘くなる。
+ */
+export const ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS = 3_000;
 /** 先を読む遊びの箱入り娘・詰将棋・一筆書き・ミラーパズルと同じ倍率。基準時間の2倍で速さは半分残る。 */
 export const ROPE_UNTANGLE_SPEED_ZERO_SCORE_RATIO = 3;
 

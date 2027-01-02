@@ -16,7 +16,7 @@ const tangled = parseRopeUntangleArrangement("8:03-25:");
 const solved = parseRopeUntangleArrangement("8:03-45:");
 const result = createRopeUntangleResult(
   {
-    elapsedMs: 94_000,
+    elapsedMs: 76_000,
     moveCount: 8,
     completionMoveCount: 7,
     undoCount: 1,
@@ -151,7 +151,7 @@ describe("RopeUntanglePlay", () => {
 
     test("スコアと時間と、最短との差を添えた手数を表示すること", () => {
       const score = screen.getByText("87点（100点満点）");
-      const elapsedTime = screen.getByText("01:34");
+      const elapsedTime = screen.getByText("01:16");
       const moveCount = screen.getByText("8手");
       const moveDelta = screen.getByText(/\+2手/);
 

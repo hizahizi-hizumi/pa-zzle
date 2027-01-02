@@ -25,7 +25,7 @@ describe("getRopeUntangleScoreCriteria", () => {
     const [, speed] = getRopeUntangleScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面を読む10秒 + 最短6手 × 8秒 + どける先を決める読み6手 × 6秒。",
+      "基準時間は盤面を読む10秒 + 最短6手 × 8秒 + どける先を決める読み6手 × 3秒。",
     );
   });
 
