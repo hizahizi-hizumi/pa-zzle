@@ -66,12 +66,12 @@ const replyProgress = perform(
   { type: "proceed" },
   { type: "proceed" },
 );
-const passProgress = perform(
+const replyResultProgress = perform(
   replyProgress,
   { type: "press", cellIndex: 35 },
   { type: "proceed" },
-  { type: "advance" },
 );
+const passProgress = perform(replyResultProgress, { type: "advance" });
 const releasedProgress = perform(
   passProgress,
   { type: "press", cellIndex: 19 },
@@ -229,16 +229,27 @@ describe("TsumeReversiTutorial", () => {
       expect(listCuedCells("pointer")).toEqual([]);
     });
 
-    test("白が休みになる手を見届けてから結果の一言を見せ、次へを押すと次の一言に替えること", () => {
+    test("白が休みになる手を見届けてから、結果の一言を見せること", () => {
       fireEvent.click(getButton("6行6列 空き"));
       const headlineOnPlaced = queryShownText(steps[1]?.message.headline);
       advance(STEP_SETTLED_MS);
-      const result = queryShownText(steps[1]?.resultMessage?.headline);
-      fireEvent.click(getButton("次へ"));
 
       expect(headlineOnPlaced).not.toBeNull();
-      expect(result).not.toBeNull();
-      expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
+      expect(queryShownText(steps[1]?.resultMessage?.headline)).not.toBeNull();
+    });
+  });
+
+  describe("結果の一言を読む間の場合", () => {
+    beforeEach(() => {
+      renderTutorial(replyResultProgress);
+    });
+
+    test("次へを押すと、次の手順の一言に替えること", () => {
+      fireEvent.click(getButton("次へ"));
+
+      const headline = queryShownText(steps[2]?.message.headline);
+
+      expect(headline).not.toBeNull();
     });
   });
 
@@ -288,19 +299,31 @@ describe("TsumeReversiTutorial", () => {
       expect(getButton("待った").disabled).toBe(true);
     });
 
-    test("ヒントを押すと、置くマスに輪郭だけを付けてわけを言い、次の手で消すこと", () => {
+    test("ヒントを押すと、置くマスに輪郭だけを付けて、わけを言うこと", () => {
       fireEvent.click(getButton("ヒント"));
-      const hintHeadline = queryShownText(
-        "このマスに黒を置くと\n白が休みになります",
-      );
+
       const marks = listCuedCells("mark");
-      const pointers = listCuedCells("pointer");
+
+      expect(marks).toEqual(["5行1列 空き"]);
+      expect(listCuedCells("pointer")).toEqual([]);
+      expect(
+        queryShownText("このマスに黒を置くと\n白が休みになります"),
+      ).not.toBeNull();
+    });
+  });
+
+  describe("ヒントを出している場合", () => {
+    beforeEach(() => {
+      renderTutorial(releasedProgress);
+      fireEvent.click(getButton("ヒント"));
+    });
+
+    test("次の手を置くと、印を消して元の一言に戻すこと", () => {
       fireEvent.click(getButton("5行1列 空き"));
 
-      expect(hintHeadline).not.toBeNull();
-      expect(marks).toEqual(["5行1列 空き"]);
-      expect(pointers).toEqual([]);
-      expect(listCuedCells("mark")).toEqual([]);
+      const marks = listCuedCells("mark");
+
+      expect(marks).toEqual([]);
       expect(queryShownText(freePlay.headline)).not.toBeNull();
     });
   });

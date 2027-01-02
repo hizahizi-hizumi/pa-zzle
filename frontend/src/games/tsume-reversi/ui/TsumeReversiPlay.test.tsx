@@ -190,15 +190,21 @@ describe("TsumeReversiPlay", () => {
       expect(settled).toEqual({ turnSide: undefined, remaining: 4 });
     });
 
-    test("残った白を囲むまで盤を押しても受けず、囲んだ後は受けること", () => {
-      const cell = screen.getByRole("button", { name: "6行3列 空き" });
-      fireEvent.click(cell);
-      const pressCountWhileFlipping = callbacks.onPlaceStone.mock.calls.length;
-      act(() => vi.advanceTimersByTime(flipsMs));
-      fireEvent.click(cell);
+    test("残った白を囲むまでは、盤を押しても受けないこと", () => {
+      fireEvent.click(screen.getByRole("button", { name: "6行3列 空き" }));
 
-      expect(pressCountWhileFlipping).toBe(0);
-      expect(callbacks.onPlaceStone).toHaveBeenCalledOnce();
+      const pressCount = callbacks.onPlaceStone.mock.calls.length;
+
+      expect(pressCount).toBe(0);
+    });
+
+    test("残った白を囲んだ後は、盤を押すと受けること", () => {
+      act(() => vi.advanceTimersByTime(flipsMs));
+      fireEvent.click(screen.getByRole("button", { name: "6行3列 空き" }));
+
+      const pressCount = callbacks.onPlaceStone.mock.calls.length;
+
+      expect(pressCount).toBe(1);
     });
   });
 
