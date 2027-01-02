@@ -23,11 +23,17 @@ function assessBoard(text: string): string {
 }
 
 describe("assessRopeUntangleDifficulty", () => {
-  test.each(difficultyLevels)(
-    "レベル $id の条件で作った候補の分類が、評価できない候補も含めて、調査コードと同じになること",
-    ({ id }) => {
+  const groups = difficultyLevels.flatMap(({ id }) => [
+    [id, "評価できる", false] as const,
+    [id, "評価できない", true] as const,
+  ]);
+
+  test.each(groups)(
+    "レベル %s の条件で作った候補のうち、%s候補の分類が、調査コードと同じになること",
+    (id, _, unsupported) => {
       const candidates = researchCases.candidates.filter(
-        ({ level }) => level === id,
+        ({ level, outcome }) =>
+          level === id && (outcome === "unsupported") === unsupported,
       );
 
       const outcomes = candidates.map(({ board }) => assessBoard(board));

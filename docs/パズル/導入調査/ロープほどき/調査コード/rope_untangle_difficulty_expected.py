@@ -14,7 +14,25 @@ from rope_untangle_difficulty import analyze, classify, seeded_random, symmetric
 from rope_untangle_difficulty_pool import candidate, conditions
 
 PATH = pathlib.Path(__file__).with_name("rope_untangle_difficulty.expected.json")
-COUNT = {1: 120, 2: 120, 3: 120, 4: 240, 5: 300}
+COUNT = {1: 120, 2: 120, 3: 120, 4: 600, 5: 600}
+# 分類を問わずに残す、始めの候補の数
+HEAD = 30
+# 始めの候補より後からは、次の理由の候補だけを、理由ごとにこの数まで残す
+KEEP = {"採る": 8, "trial で落ちる": 4, "open で落ちる": 4, "評価できない": 3, "重すぎる": 2}
+
+
+def reason(status, f, result):
+    """始めの候補より後からも残す理由。trial・open で落ちる = その条件さえ無ければ、レベル4か5に入る。"""
+    if status != "analyzed":
+        return "評価できない" if status == "unsupported" else None
+    if result in (4, 5):
+        return "採る"
+    if f["trial"] is not None and classify({**f, "trial": 0}) in (4, 5):
+        return "trial で落ちる"
+    # horizon_open が2以下の候補では trial を測っていないので、落ちないことにして比べる
+    if classify({**f, "horizon_open": f["horizon"], "trial": f["trial"] or 0}) in (4, 5):
+        return "open で落ちる"
+    return "重すぎる" if result == "too-heavy" else None
 
 
 def build():
@@ -25,14 +43,17 @@ def build():
            "caps": {"distanceNodes": core.NODE_CAP, "solve": core.SOLVE_CAP, "horizon": 60_000, "detour": 60_000, "out": 40_000},
            "levels": {str(k): v for k, v in core.LEVELS.items()}, "conditions": {}, "counts": {}, "candidates": {}}
     for level, count in COUNT.items():
-        conds, tally, rows = conditions(level), Counter(), []
+        conds, tally, kept, rows = conditions(level), Counter(), Counter(), []
         for i in range(count):
             board, s, _ = candidate(level, i, conds)
             status, f = analyze(board, s)
             result = classify(f) if status == "analyzed" else status
             tally[str(result)] += 1
-            if i >= 30 and result not in (4, 5, "unsupported", "too-heavy") or len(rows) >= 50:
-                continue
+            if i >= HEAD:
+                why = reason(status, f, result)
+                if why is None or kept[why] >= KEEP[why]:
+                    continue
+                kept[why] += 1
             row = {"i": i, "holes": board.M, "ropes": [divmod(r, board.M) for r in s], "pins": sorted(board.pins), "result": result}
             if status == "analyzed":
                 row["features"] = f
