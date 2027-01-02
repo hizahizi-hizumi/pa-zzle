@@ -18,6 +18,7 @@ import {
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import { isPegSolitaireStuck } from "@/games/peg-solitaire/puzzle/rules";
 import {
+  describePegSolitaireTutorialHint,
   findPegSolitaireTutorialHint,
   PEG_SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
   type PegSolitaireTutorialAction,
@@ -106,13 +107,13 @@ export function PegSolitaireTutorial({
   const lingering = playing && finishedStep?.progress === progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
   const guide = step?.guide ?? null;
-  const hintRequestable =
-    playing && guide === null && !lingering && !progress.violated;
-  const hintShown = hintRequestable && hintRequested;
-  const stuckNoticeShown = useStuckNotice(
-    isPegSolitaireStuck(pegSolitaireTutorialBoard, boardState.pegs),
+  const isStuck = isPegSolitaireStuck(
+    pegSolitaireTutorialBoard,
     boardState.pegs,
   );
+  const hintRequestable = playing && guide === null && !lingering && !isStuck;
+  const hintShown = hintRequestable && hintRequested;
+  const stuckNoticeShown = useStuckNotice(isStuck, boardState.pegs);
   usePegSolitaireSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
@@ -136,31 +137,34 @@ export function PegSolitaireTutorial({
   function handleAction(action: PegSolitaireTutorialAction): void {
     const current = latestProgressRef.current;
     const next = performTutorialAction(pegSolitaireTutorial, current, action);
+    const currentGuide = getTutorialSituation(pegSolitaireTutorial, current)
+      .step?.guide;
+    const { operation: nextOperation, refusal } = next.boardState;
+    const missed =
+      next === current ||
+      refusal === "off-guide" ||
+      nextOperation?.type === "returned";
+    if (missed && (currentGuide || current.violated)) {
+      recallIdRef.current += 1;
+      setRecall({ progress: next, id: recallIdRef.current });
+    }
     if (next === current) {
-      const { step: currentStep } = getTutorialSituation(
-        pegSolitaireTutorial,
-        current,
-      );
-      if (currentStep?.guide || current.violated) {
-        recallIdRef.current += 1;
-        setRecall({ progress: current, id: recallIdRef.current });
-      }
       return;
     }
     latestProgressRef.current = next;
     operationIdRef.current += 1;
     setOperation(
-      next.boardState.operation && {
-        id: operationIdRef.current,
-        ...next.boardState.operation,
-      },
+      nextOperation && { id: operationIdRef.current, ...nextOperation },
     );
     // 指したペグを選んだだけではヒントを消さず、跳ぶ先の穴を続けて指す。
     if (next.boardState.pegs !== current.boardState.pegs) {
       setHintRequested(false);
     }
     if (next.stepIndex !== current.stepIndex) {
-      setFinishedStep({ progress: next, previous: current });
+      setFinishedStep({
+        progress: next,
+        previous: { ...current, violated: false },
+      });
     }
     setProgress(next);
   }
@@ -196,23 +200,21 @@ export function PegSolitaireTutorial({
 
   const recallId = recall?.progress === progress ? recall.id : null;
 
-  function renderCueAt(
+  function createHoleCue(
     holeIndex: number,
     cue: ReactNode,
-  ): ReadonlyMap<number, ReactNode> {
-    return new Map([
-      [
-        holeIndex,
-        <span
-          key="cue"
-          aria-hidden="true"
-          data-hole-cue=""
-          className="pointer-events-none absolute inset-0 rounded-full"
-        >
-          {cue}
-        </span>,
-      ],
-    ]);
+  ): [holeIndex: number, cue: ReactNode] {
+    return [
+      holeIndex,
+      <span
+        key="cue"
+        aria-hidden="true"
+        data-hole-cue=""
+        className="pointer-events-none absolute inset-0 rounded-full"
+      >
+        {cue}
+      </span>,
+    ];
   }
 
   function renderCues(): ReadonlyMap<number, ReactNode> | undefined {
@@ -223,27 +225,36 @@ export function PegSolitaireTutorial({
       return undefined;
     }
     if (guide?.gesture === "drag" && selectedHoleIndex === null) {
-      return renderCueAt(
-        jump.from,
+      return new Map([
+        createHoleCue(
+          jump.from,
+          <TutorialCue
+            kind="pointer"
+            placement="center"
+            outlined={false}
+            swipe="up"
+            swipeSpan={2}
+            recallId={recallId}
+            ground="light"
+          />,
+        ),
+        createHoleCue(
+          jump.to,
+          <TutorialCue kind="mark" recallId={recallId} ground="light" />,
+        ),
+      ]);
+    }
+    return new Map([
+      createHoleCue(
+        selectedHoleIndex === jump.from ? jump.to : jump.from,
         <TutorialCue
           kind="pointer"
           placement="center"
-          swipe="up"
-          swipeSpan={2}
           recallId={recallId}
           ground="light"
         />,
-      );
-    }
-    return renderCueAt(
-      selectedHoleIndex === jump.from ? jump.to : jump.from,
-      <TutorialCue
-        kind="pointer"
-        placement="center"
-        recallId={recallId}
-        ground="light"
-      />,
-    );
+      ),
+    ]);
   }
 
   function renderBoard({
@@ -294,16 +305,23 @@ export function PegSolitaireTutorial({
     );
   }
 
+  const message = getTutorialMessage(pegSolitaireTutorial, shownProgress, {
+    entry: finish.entry,
+    // 行き詰まりは、最後のペグが着いてから言う。
+    violationSettled: !isStuck || stuckNoticeShown,
+  });
+  const hintMessage =
+    hintShown && !progress.violated
+      ? describePegSolitaireTutorialHint(boardState)
+      : null;
+
   return (
     <TutorialOverlay
       open={open}
       game={pegSolitaireGameIdentity}
       intro={pegSolitaireTutorial.intro}
       recap={pegSolitaireTutorial.rules.map((rule) => rule.label)}
-      message={getTutorialMessage(pegSolitaireTutorial, shownProgress, {
-        entry: finish.entry,
-        violationSettled: stuckNoticeShown,
-      })}
+      message={hintMessage ?? message}
       phase={progress.phase}
       progress={
         progress.phase === "solved" || progress.phase === "completed"

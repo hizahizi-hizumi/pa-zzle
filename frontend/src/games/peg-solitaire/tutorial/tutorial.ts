@@ -20,6 +20,7 @@ import { applyPegSolitaireJump } from "@/games/peg-solitaire/puzzle/transitions"
 import { PLAY_OPERATION_LABELS } from "@/games/play-vocabulary";
 import type {
   Tutorial,
+  TutorialMessage,
   TutorialMoveOutcome,
   TutorialSituation,
   TutorialStep,
@@ -41,9 +42,14 @@ export type PegSolitaireTutorialStep =
     guide: PegSolitaireTutorialGuide | null;
   };
 
+/** `off-guide` は、ルールでは跳べるが手本と違う手。`unreachable` は、ルールで跳べない手。 */
+type PegSolitaireTutorialRefusal = "off-guide" | "unreachable";
+
 export type PegSolitaireTutorialBoardState = PegSolitaireBoardState & {
   /** 直前に成り立った操作。 */
   operation: PegSolitaireOperationDetail | null;
+  /** 直前の操作を受けなかったわけ。 */
+  refusal: PegSolitaireTutorialRefusal | null;
   /** 自分で選んだ手を取り消すときに戻る並び。新しいものほど後ろ。 */
   undoPegs: readonly PegSolitairePegs[];
 };
@@ -88,8 +94,8 @@ function getHole(row: number, column: number): number {
 const steps: readonly PegSolitaireTutorialStep[] = [
   {
     message: {
-      headline: "ペグを押してから\n2つ先の穴を押します",
-      detail: "跳び越えたペグは消えます",
+      headline: "ペグを押してから\n2つ先の穴を押して跳ばします",
+      detail: "縦か横の隣のペグを跳び越えます\n跳び越されたペグは消えます",
     },
     introducedRuleId: "jump",
     guide: {
@@ -99,8 +105,8 @@ const steps: readonly PegSolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline: "ペグを引いても跳ばせます",
-      detail: "2つ先の穴まで引いて離します",
+      headline: "穴を押すだけでなく\nペグを動かしても跳ばせます",
+      detail: "ペグを押さえたまま\n2つ先の穴まで動かして離します",
     },
     introducedRuleId: null,
     guide: {
@@ -110,8 +116,8 @@ const steps: readonly PegSolitaireTutorialStep[] = [
   },
   {
     message: {
-      headline: "離れたペグが残ると\n跳べなくなります",
-      detail: "跳ばした後の並びを思い描いて\n跳ばすペグを選びます",
+      headline: "ペグどうしが離れると\n跳べなくなります",
+      detail: "跳ばした後の並びを考えて\nペグが隣り合う手を選びます",
     },
     introducedRuleId: "apart",
     guide: null,
@@ -122,7 +128,13 @@ function createBoardState(
   pegs: PegSolitairePegs,
   undoPegs: readonly PegSolitairePegs[] = [],
 ): PegSolitaireTutorialBoardState {
-  return { pegs, selectedHoleIndex: null, operation: null, undoPegs };
+  return {
+    pegs,
+    selectedHoleIndex: null,
+    operation: null,
+    refusal: null,
+    undoPegs,
+  };
 }
 
 function isGuidedAction(
@@ -133,6 +145,44 @@ function isGuidedAction(
   return action.type === "drop"
     ? action.from === from && action.to === to
     : action.holeIndex === (selectedHoleIndex === null ? from : to);
+}
+
+/** 手本と違う操作。引いたペグは、本番と同じ動きで元の穴へ戻す。 */
+function refuseUnguidedAction(
+  state: PegSolitaireTutorialBoardState,
+  action: PegSolitaireAction,
+): { state: PegSolitaireTutorialBoardState; outcome: TutorialMoveOutcome } {
+  const change = operatePegSolitaireBoard(
+    pegSolitaireTutorialBoard,
+    state,
+    action,
+  );
+  if (change?.operation.type === "jumped") {
+    return {
+      state: {
+        ...state,
+        selectedHoleIndex:
+          action.type === "drop" ? null : state.selectedHoleIndex,
+        operation:
+          action.type === "drop"
+            ? { type: "returned", holeIndex: action.from, refusedBy: null }
+            : null,
+        refusal: "off-guide",
+      },
+      outcome: "violated",
+    };
+  }
+  return change?.operation.type === "returned"
+    ? {
+        state: {
+          ...state,
+          ...change.state,
+          operation: change.operation,
+          refusal: null,
+        },
+        outcome: "continued",
+      }
+    : { state, outcome: "ignored" };
 }
 
 function undoPegSolitaireTutorialJump(state: PegSolitaireTutorialBoardState): {
@@ -159,7 +209,7 @@ function performPegSolitaireTutorialAction(
   const { pegs, selectedHoleIndex, undoPegs } = state;
   const guide = step?.guide ?? null;
   if (guide !== null && !isGuidedAction(guide, selectedHoleIndex, action)) {
-    return { state, outcome: "ignored" };
+    return refuseUnguidedAction(state, action);
   }
   const change = operatePegSolitaireBoard(
     pegSolitaireTutorialBoard,
@@ -171,15 +221,24 @@ function performPegSolitaireTutorialAction(
   }
   const { operation } = change;
   if (operation.type !== "jumped") {
+    const unreachable =
+      operation.type === "rejected" ||
+      (operation.type === "returned" && operation.refusedBy !== null);
     return {
-      state: { ...change.state, operation, undoPegs },
-      outcome: "continued",
+      state: {
+        ...change.state,
+        operation,
+        refusal: unreachable ? "unreachable" : null,
+        undoPegs,
+      },
+      outcome: unreachable ? "violated" : "continued",
     };
   }
-  const next = {
+  const next: PegSolitaireTutorialBoardState = {
     ...change.state,
     operation,
-    undoPegs: guide === null ? [...undoPegs, pegs] : [],
+    refusal: null,
+    undoPegs: [...undoPegs, pegs],
   };
   if (isPegSolitaireCleared(next.pegs)) {
     return { state: next, outcome: "solved" };
@@ -187,7 +246,10 @@ function performPegSolitaireTutorialAction(
   if (isPegSolitaireStuck(pegSolitaireTutorialBoard, next.pegs)) {
     return { state: next, outcome: "violated" };
   }
-  return { state: next, outcome: step === null ? "continued" : "stepped" };
+  // 一言と盤が食い違わないよう、終えた手順の前へは戻さない。
+  return step === null
+    ? { state: next, outcome: "continued" }
+    : { state: { ...next, undoPegs: [] }, outcome: "stepped" };
 }
 
 function findClearingJump(pegs: PegSolitairePegs): PegSolitaireJump | null {
@@ -206,6 +268,43 @@ export function findPegSolitaireTutorialHint({
   return findClearingJump(pegs);
 }
 
+/** ヒントで指した手を選ぶわけ。 */
+export function describePegSolitaireTutorialHint({
+  pegs,
+}: PegSolitaireTutorialBoardState): TutorialMessage | null {
+  const jump = findClearingJump(pegs);
+  return (
+    jump && {
+      headline: isPegSolitaireCleared(applyPegSolitaireJump(pegs, jump))
+        ? "このペグを跳ばすと\n最後の1つになります"
+        : "このペグを跳ばすと\nほかのペグと隣り合います",
+      detail: null,
+    }
+  );
+}
+
+function describeRefusal({
+  refusal,
+}: PegSolitaireTutorialBoardState): TutorialMessage {
+  switch (refusal) {
+    case "off-guide":
+      return {
+        headline: "その穴へも跳ばせます",
+        detail: "ここでは指の印のとおりに跳ばします",
+      };
+    case "unreachable":
+      return {
+        headline: "縦か横の隣のペグを跳び越えて\n2つ先の空いた穴へ跳ばせます",
+        detail: null,
+      };
+    case null:
+      return {
+        headline: "ペグどうしが離れて\n跳べなくなりました",
+        detail: `「${undo}」を押して1手取り消します`,
+      };
+  }
+}
+
 export const PEG_SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 export const pegSolitaireTutorial: Tutorial<
@@ -215,33 +314,32 @@ export const pegSolitaireTutorial: Tutorial<
   PegSolitaireTutorialAction
 > = {
   intro: {
-    purpose: "ペグを跳ばして消していき\n最後の1つにするパズルです",
+    purpose: "ペグを跳ばして減らしていき\n最後の1つにするパズルです",
     goalCaption: "どの穴に残っても完成です",
   },
   rules: [
-    { id: "jump", label: "隣のペグを跳び越えるとそのペグが消えます" },
-    { id: "apart", label: "離れたペグが残ると跳べなくなります" },
+    { id: "jump", label: "縦か横の隣のペグを跳び越えて消します" },
+    { id: "apart", label: "ペグどうしが離れると跳べなくなります" },
   ],
   steps,
   freePlay: {
     headline: "最後の1つになるまで跳ばします",
-    detail: `跳べなくなったら「${undo}」で1手を取り消します`,
+    detail: `跳べなくなったら盤の下の\n「${undo}」を押して1手取り消します`,
   },
   completion: {
     home: {
       headline: "最後の1つになって完成です",
-      detail: "本番も跳ばした後の並びを\n思い描いて跳ばします",
+      detail:
+        "本番は何手か先の並びまで考えて\n取り消す手が少ないほど高得点です",
     },
     play: {
       headline: "最後の1つになって完成です",
-      detail: "プレイ中の盤面も跳ばした後の並びを\n思い描いて跳ばします",
+      detail:
+        "プレイ中の盤面も何手か先まで考えて\n取り消す手が少ないほど高得点です",
     },
   },
   start: () => createBoardState(start.pegs),
   goal: () => createBoardState(goal.pegs),
   perform: performPegSolitaireTutorialAction,
-  describeViolation: () => ({
-    headline: "離れたペグが残って\n跳べなくなりました",
-    detail: `「${undo}」を押すと1手を取り消します`,
-  }),
+  describeViolation: (_, state) => describeRefusal(state),
 };

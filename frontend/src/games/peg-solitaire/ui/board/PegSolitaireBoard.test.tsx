@@ -308,6 +308,17 @@ describe("PegSolitaireBoard", () => {
       expect(peg.style.transform).toBe("");
       expect(peg.style.filter).toBe("");
     });
+
+    test("指で押すと、後に続く click とあわせて1回だけ押したと知らせること", () => {
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(2) });
+      fireEvent.pointerUp(getArea(), { ...touch, ...at(2) });
+      fireEvent.click(getHole("1行3列 ペグ"), { detail: 1 });
+
+      expect(onOperate).toHaveBeenCalledExactlyOnceWith({
+        type: "press",
+        holeIndex: 2,
+      });
+    });
   });
 
   describe("操作した後の動き", () => {

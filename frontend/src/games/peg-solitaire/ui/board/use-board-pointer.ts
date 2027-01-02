@@ -189,7 +189,10 @@ export function useBoardPointer({
   }
 
   function handlePointerUp(event: ReactPointerEvent<HTMLElement>) {
-    lastPointerEndAtRef.current = event.timeStamp;
+    // 受けない間の押しは、pointer のイベントでは知らせていないので、後に届く click に任せる。
+    if (!disabled) {
+      lastPointerEndAtRef.current = event.timeStamp;
+    }
     const press = pressRef.current;
     if (press?.pointerId !== event.pointerId) {
       return;

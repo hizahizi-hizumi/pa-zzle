@@ -40,7 +40,7 @@ type Progress = TutorialProgress<
 
 const { intro, steps, freePlay, completion } = pegSolitaireTutorial;
 const nextStepDelayMs = 900;
-const stuckHeadline = "離れたペグが残って\n跳べなくなりました";
+const stuckHeadline = "ペグどうしが離れて\n跳べなくなりました";
 
 function operate(
   progress: Progress,
@@ -90,9 +90,27 @@ function press(position: string): void {
 function getCuedHole(): string | undefined {
   return within(getScreen())
     .getAllByRole("button")
-    .find((button) => button.querySelector("[data-hole-cue]"))
+    .find((button) =>
+      button.querySelector("[data-hole-cue] [data-tutorial-cue-hand]"),
+    )
     ?.getAttribute("aria-label")
     ?.split(" ")[0];
+}
+
+const intervalPx = 100;
+
+function point(type: "Down" | "Move" | "Up", position: string): void {
+  const [row, column] = position.match(/\d/g)!.map(Number);
+  fireEvent[`pointer${type}`](
+    within(getScreen()).getByRole("group", { name: "ペグソリティア盤面" }),
+    {
+      pointerId: 1,
+      pointerType: "mouse",
+      buttons: 1,
+      clientX: (column! - 0.5) * intervalPx,
+      clientY: (row! - 0.5) * intervalPx,
+    },
+  );
 }
 
 function pressUndo(): void {
@@ -122,6 +140,7 @@ afterEach(() => {
   cleanup();
   vi.mocked(playSound).mockClear();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 describe("PegSolitaireTutorial", () => {
@@ -177,6 +196,19 @@ describe("PegSolitaireTutorial", () => {
       expect(cuedHole).toBe("2行4列");
     });
 
+    test("手本と違う跳べる穴を押すと、その穴へも跳べると言い、指している穴の枠を濃くし直すこと", () => {
+      press("2行2列");
+      press("4行2列");
+
+      const headline = queryShownText("その穴へも跳ばせます");
+
+      expect(headline).not.toBeNull();
+      expect(getCuedHole()).toBe("2行4列");
+      expect(
+        getScreen().querySelector('[data-tutorial-cue="recall"]'),
+      ).not.toBeNull();
+    });
+
     test("ほかのペグを押しても盤面を変えず、指しているペグの枠を濃くし直すこと", () => {
       press("4行3列");
 
@@ -216,6 +248,40 @@ describe("PegSolitaireTutorial", () => {
 
       expect(headline).not.toBeNull();
       expect(getCuedHole()).toBe("2行3列");
+    });
+  });
+
+  describe("引く手順の場合", () => {
+    beforeEach(() => {
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+        new DOMRect(0, 0, 5 * intervalPx, 5 * intervalPx),
+      );
+      renderTutorial(operate(playingProgress, { type: "drop", ...pressJump! }));
+    });
+
+    test("引き始めるペグを指で指し、着く穴に枠を付けること", () => {
+      const cuedHoles = [
+        ...getScreen().querySelectorAll("[data-hole-cue]"),
+      ].map((cue) => cue.closest("button")?.getAttribute("aria-label"));
+
+      expect(getCuedHole()).toBe("4行3列");
+      expect(cuedHoles).toEqual(["2行3列 空いた穴", "4行3列 ペグ"]);
+    });
+
+    test("違う穴で離すと、ペグを戻して音で断り、印を濃くし直すこと", () => {
+      point("Down", "4行3列");
+      point("Move", "4行5列");
+      point("Up", "4行5列");
+
+      const peg = within(getScreen()).queryByRole("button", {
+        name: "4行3列 ペグ",
+      });
+
+      expect(peg).not.toBeNull();
+      expect(listPlayedSounds()).toEqual(["refused"]);
+      expect(
+        getScreen().querySelector('[data-tutorial-cue="recall"]'),
+      ).not.toBeNull();
     });
   });
 
@@ -278,8 +344,13 @@ describe("PegSolitaireTutorial", () => {
       finishJump();
     });
 
-    test("盤を押すと、待ったの枠を濃くし直すこと", () => {
-      press("2行5列");
+    test("盤を指かマウスで押すと、待ったの枠を濃くし直すこと", () => {
+      point("Down", "2行5列");
+      point("Up", "2行5列");
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: /^2行5列 / }),
+        { detail: 1 },
+      );
 
       const recall = getUndoCue()?.querySelector(
         '[data-tutorial-cue="recall"]',
@@ -318,6 +389,9 @@ describe("PegSolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(cueBefore).toBeUndefined();
       expect(hintedHole).toBe("2行2列");
+      expect(
+        queryShownText("このペグを跳ばすと\nほかのペグと隣り合います"),
+      ).not.toBeNull();
     });
 
     test("跳ぶと、本番と同じ音を鳴らすこと", () => {
