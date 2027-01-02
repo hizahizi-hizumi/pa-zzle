@@ -164,6 +164,59 @@ describe("TangramTutorial", () => {
     });
   });
 
+  describe("置けない所で離した後の場合", () => {
+    const rejected = {
+      pieceIndex: parallelogramIndex,
+      obstacle: "outside",
+    } as const;
+    const violationHeadline = "影からはみ出しました";
+
+    test("受け付けない手を続けると、前の違反ではなく、今の手順ですることを言うこと", () => {
+      render(
+        <TangramTutorial
+          open
+          initialProgress={{
+            ...chooseStep,
+            violated: true,
+            boardState: { ...chooseStep.boardState, rejected },
+          }}
+          onClose={onClose}
+        />,
+      );
+      const before = within(getScreen()).queryByText(violationHeadline);
+
+      fireEvent.click(getPiece(/^中くらいの三角形 /));
+
+      expect(before).not.toBeNull();
+      expect(within(getScreen()).queryByText(violationHeadline)).toBeNull();
+      expect(
+        within(getScreen()).queryByText(
+          tangramTutorial.steps[chooseStep.stepIndex]!.offStepMessage.headline,
+        ),
+      ).not.toBeNull();
+    });
+
+    test("ヒントを押すと、違反の一言をヒントの一言に替えること", () => {
+      render(
+        <TangramTutorial
+          open
+          initialProgress={{
+            ...freePlay,
+            violated: true,
+            boardState: { ...freePlay.boardState, rejected },
+          }}
+          onClose={onClose}
+        />,
+      );
+      const before = within(getScreen()).queryByText(violationHeadline);
+
+      fireEvent.click(getPiece(/^ヒント$/));
+
+      expect(before).not.toBeNull();
+      expect(within(getScreen()).queryByText(violationHeadline)).toBeNull();
+    });
+  });
+
   describe("手を離した後の場合", () => {
     beforeEach(() => {
       render(

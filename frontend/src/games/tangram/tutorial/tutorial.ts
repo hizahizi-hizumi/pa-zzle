@@ -154,7 +154,7 @@ const steps: readonly TangramTutorialStep[] = [
     introducedRuleId: "corner",
     offStepMessage: {
       headline: "先に印の角を埋めます",
-      detail: "角の形と見比べて入るピースを選びます",
+      detail: "角の形と見比べて\nピースと向きを選びます",
     },
   },
 ];

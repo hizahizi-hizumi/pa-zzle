@@ -155,7 +155,7 @@ export function TangramTutorial({
   }
 
   function getMessage(): TutorialMessage {
-    if (!lingering && !progress.violated) {
+    if (!lingering) {
       if (guide !== null && guide.message !== null) {
         return guide.message;
       }
@@ -165,7 +165,8 @@ export function TangramTutorial({
     }
     return getTutorialMessage(tangramTutorial, shownProgress, {
       entry: finish.entry,
-      violationSettled: !lingering,
+      // 違反の後に受け付けない手が続いたら、前の違反の一言を残さない。
+      violationSettled: !lingering && recallId === null,
     });
   }
 
