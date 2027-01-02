@@ -1,6 +1,6 @@
 import type { WadoKaichinWordLinks } from "@/games/wado-kaichin/problem/generation/word-links";
 import {
-  isWadoKaichinPlaceBeforeCenter,
+  joinWadoKaichinWord,
   type WadoKaichinPlace,
   type WadoKaichinSurroundings,
   wadoKaichinPlaces,
@@ -39,14 +39,6 @@ export function listWadoKaichinNearMisses(
     if (place === undefined || others.length > 0) {
       return [];
     }
-    const shown = surroundings[place];
-    return [
-      {
-        kanji,
-        word: isWadoKaichinPlaceBeforeCenter(place)
-          ? shown + kanji
-          : kanji + shown,
-      },
-    ];
+    return [{ kanji, word: joinWadoKaichinWord(surroundings, place, kanji) }];
   });
 }

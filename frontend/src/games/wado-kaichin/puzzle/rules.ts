@@ -17,6 +17,17 @@ export function isWadoKaichinPlaceBeforeCenter(
   return placesBeforeCenter.includes(place);
 }
 
+/** まわりの漢字と真ん中の字を、矢印の向きに並べた言葉。 */
+export function joinWadoKaichinWord(
+  surroundings: WadoKaichinSurroundings,
+  place: WadoKaichinPlace,
+  center: string,
+): string {
+  return isWadoKaichinPlaceBeforeCenter(place)
+    ? surroundings[place] + center
+    : center + surroundings[place];
+}
+
 /** 真ん中の字と熟語になる漢字の位置。字が無ければ、どこも熟語にならない。 */
 export function listWadoKaichinMatchedPlaces(
   surroundings: WadoKaichinSurroundings,

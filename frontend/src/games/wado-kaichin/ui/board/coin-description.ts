@@ -1,5 +1,5 @@
 import {
-  isWadoKaichinPlaceBeforeCenter,
+  joinWadoKaichinWord,
   type WadoKaichinPlace,
   type WadoKaichinSurroundings,
   wadoKaichinPlaces,
@@ -25,9 +25,7 @@ export function describeWadoKaichinCoin(
     return `${around}。真ん中は空き`;
   }
   const words = matchedPlaces.map((place) =>
-    isWadoKaichinPlaceBeforeCenter(place)
-      ? surroundings[place] + center
-      : center + surroundings[place],
+    joinWadoKaichinWord(surroundings, place, center),
   );
   return `${around}。真ん中に${center}。${
     words.length === 0 ? "熟語は無い" : `熟語は${words.join("、")}`

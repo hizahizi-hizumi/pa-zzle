@@ -8,7 +8,7 @@ import {
   type WadoKaichinReadingDraft,
 } from "@/games/wado-kaichin/puzzle/reading-draft";
 import {
-  isWadoKaichinPlaceBeforeCenter,
+  joinWadoKaichinWord,
   listWadoKaichinMatchedPlaces,
   type WadoKaichinSurroundings,
 } from "@/games/wado-kaichin/puzzle/rules";
@@ -179,10 +179,9 @@ export function listMadeWords(
   center: string | null,
   dictionary: WadoKaichinDictionary,
 ): string[] {
-  return listWadoKaichinMatchedPlaces(surroundings, center, dictionary).map(
-    (place) =>
-      isWadoKaichinPlaceBeforeCenter(place)
-        ? surroundings[place] + center
-        : center + surroundings[place],
-  );
+  return center === null
+    ? []
+    : listWadoKaichinMatchedPlaces(surroundings, center, dictionary).map(
+        (place) => joinWadoKaichinWord(surroundings, place, center),
+      );
 }

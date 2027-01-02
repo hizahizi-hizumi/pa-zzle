@@ -1,6 +1,7 @@
 import { createWadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import {
   isWadoKaichinSolved,
+  joinWadoKaichinWord,
   listWadoKaichinMatchedPlaces,
   wadoKaichinPlaces,
 } from "@/games/wado-kaichin/puzzle/rules";
@@ -25,6 +26,19 @@ describe("listWadoKaichinMatchedPlaces", () => {
     );
 
     expect(places).toEqual(expected);
+  });
+});
+
+describe("joinWadoKaichinWord", () => {
+  test.each([
+    ["left", "人生"],
+    ["top", "学生"],
+    ["right", "生命"],
+    ["bottom", "生物"],
+  ] as const)("%s の漢字と、矢印の向きに並べること", (place, expected) => {
+    const word = joinWadoKaichinWord(surroundings, place, "生");
+
+    expect(word).toBe(expected);
   });
 });
 
