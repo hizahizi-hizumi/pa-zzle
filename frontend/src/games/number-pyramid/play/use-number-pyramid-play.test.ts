@@ -44,6 +44,13 @@ const clearedSession = inputNumberPyramidSessionDigit(
   3_000,
 );
 
+const partialSession = inputNumberPyramidSessionDigit(
+  selectNumberPyramidSessionCell(selectedSession, upperCell),
+  "value",
+  1,
+  2_000,
+);
+
 const { createPlayState } = _private;
 
 type HookResult = { current: ReturnType<typeof useNumberPyramidPlay> };
@@ -155,6 +162,22 @@ describe("useNumberPyramidPlay", () => {
         expect(board).toEqual(clues);
       },
     );
+  });
+
+  describe("桁の足りない数を書いた途中で読み戻した場合", () => {
+    let result: HookResult;
+
+    beforeEach(() => {
+      result = renderRestoredPlay(partialSession);
+    });
+
+    test("次の数字から新しい数を始めること", () => {
+      act(() => result.current.inputDigit(9));
+      const { board, selectedCellIndex } = result.current;
+
+      expect(board.cells[upperCell]).toBe(9);
+      expect(selectedCellIndex).toBe(upperCell);
+    });
   });
 
   describe("クリアした盤面を読み戻した場合", () => {

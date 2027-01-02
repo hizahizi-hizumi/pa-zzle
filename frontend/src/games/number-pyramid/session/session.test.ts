@@ -6,12 +6,14 @@ import {
   canUndoNumberPyramidSession,
   createNumberPyramidSession,
   eraseNumberPyramidSessionCell,
+  findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
   listNumberPyramidSessionInputDigits,
   type NumberPyramidSession,
   restartNumberPyramidSession,
+  resumeNumberPyramidSession,
   selectNumberPyramidSessionCell,
   undoNumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
@@ -50,67 +52,126 @@ function shownCells(session: NumberPyramidSession) {
   return getNumberPyramidSessionBoard(session).cells;
 }
 
+const wrongBaseInputs: readonly Input[] = [
+  { select: 1 },
+  2,
+  { select: 2 },
+  6,
+  { select: 3 },
+  4,
+];
+
 describe("inputNumberPyramidSessionDigit", () => {
-  test.each([
-    ["どのマスも選んでいない", []],
-    ["最初からある数を選んでいる", [{ select: clueCell }]],
-  ] as const)("%sと、受けないこと", (_, inputs) => {
-    const session = play(started, inputs);
-    const next = inputNumberPyramidSessionDigit(session, "value", 1, 2_000);
+  const cases: readonly [string, NumberPyramidSession, "value" | "memo"][] = [
+    ["どのマスも選んでいないとき", started, "value"],
+    [
+      "最初からある数を選んでいるとき",
+      play(started, [{ select: clueCell }]),
+      "value",
+    ],
+    [
+      "数の入ったマスへのメモ",
+      play(started, [{ select: upperLeft }, 8]),
+      "memo",
+    ],
+  ];
+
+  test.each(cases)("%sは受けないこと", (_, session, mode) => {
+    const next = inputNumberPyramidSessionDigit(session, mode, 7, 2_000);
 
     expect(next).toBe(session);
   });
 
-  test("別のマスへ移っても書いた所までを残し、戻ると続きから書けること", () => {
+  test("別のマスへ移っても、書いた所までを残すこと", () => {
     const left = play(started, [{ select: top }, 2, { select: upperLeft }]);
-    const returned = play(left, [{ select: top }, 1]);
 
     expect(left.puzzleState.cells[top]).toBe(2);
-    expect(returned.puzzleState.cells[top]).toBe(21);
   });
 
-  test("数の入ったマスにはメモを書かないこと", () => {
-    const entered = play(started, [{ select: upperLeft }, 8]);
-    const next = inputNumberPyramidSessionDigit(entered, "memo", 7, 2_000);
+  describe("桁の足りない数のマスを選び直した場合", () => {
+    const reselected = play(started, [
+      { select: top },
+      2,
+      { select: upperLeft },
+      { select: top },
+    ]);
+    const numberCases: readonly [string, readonly Input[], number][] = [
+      ["最初の数字から新しい数を始める", [1, 9], 19],
+      ["同じ数字から始めても、次の数字をその続きにする", [2, 1], 21],
+      ["1桁戻した後は、残った桁の続きにする", [1, 9, "erase", 8], 18],
+    ];
 
-    expect(next).toBe(entered);
+    test.each(numberCases)("%sこと", (_, inputs, expected) => {
+      const session = play(reselected, inputs);
+
+      expect(session.puzzleState.cells[top]).toBe(expected);
+    });
+
+    test("同じ数字から書き直した数を、1回の待ったで元の数に戻すこと", () => {
+      const session = play(reselected, [2, 1, "undo"]);
+
+      expect(session.puzzleState.cells[top]).toBe(2);
+    });
+  });
+
+  test("書きかけのメモのマスを選び直すと、書きかけを捨てて新しい数を始めること", () => {
+    const session = play(
+      started,
+      [{ select: top }, 2, { select: upperLeft }, { select: top }, 1, 9],
+      "memo",
+    );
+
+    expect(session.puzzleState.memos[top]).toEqual({
+      numbers: [19],
+      draft: null,
+    });
   });
 
   test("いちばん下の段がそろうと、答えと違っていても上の空きを足し算で埋めること", () => {
-    const session = play(started, [
-      { select: 1 },
-      2,
-      { select: 2 },
-      6,
-      { select: 3 },
-      4,
-    ]);
+    const session = play(started, wrongBaseInputs);
 
     expect(shownCells(session)).toEqual([5, 2, 6, 4, 7, 8, 5, 12, 13, 25]);
     expect(session.status).toBe("playing");
   });
 
-  test("いちばん下の段を1つ変えると、足し算で埋まった数を足し直すこと", () => {
-    const filled = play(started, [
-      { select: 1 },
-      2,
-      { select: 2 },
-      6,
-      { select: 3 },
-      4,
-    ]);
-    const changed = play(filled, [{ select: 1 }, 7]);
-    const erased = play(filled, [{ select: 1 }, "erase"]);
+  const changeCases: readonly [string, Input, readonly (number | null)[]][] = [
+    ["変えると足し直す", 7, [12, 13, 5, 12, 18, 30]],
+    ["消すと一緒に消す", "erase", [null, null, 5, 12, null, null]],
+  ];
 
-    expect(shownCells(changed).slice(4)).toEqual([12, 13, 5, 12, 18, 30]);
-    expect(shownCells(erased).slice(4)).toEqual([
-      null,
-      null,
-      5,
-      12,
-      null,
-      null,
-    ]);
+  test.each(changeCases)(
+    "足し算で埋まった数を、いちばん下の段を1つ%sこと",
+    (_, input, expected) => {
+      const session = play(started, [...wrongBaseInputs, { select: 1 }, input]);
+
+      expect(shownCells(session).slice(4)).toEqual(expected);
+    },
+  );
+});
+
+describe("resumeNumberPyramidSession", () => {
+  const session = play(started, [{ select: top }, 2]);
+
+  test("選んだマスを残し、次の数字から新しい数を始めること", () => {
+    const resumed = resumeNumberPyramidSession(session);
+    const next = play(resumed, [1]);
+
+    expect(resumed.selectedCellIndex).toBe(top);
+    expect(next.puzzleState.cells[top]).toBe(1);
+  });
+});
+
+describe("findNumberPyramidSessionViolations", () => {
+  const filled = play(started, [{ select: 1 }, 9, { select: upperLeft }, 1]);
+  const cases = [
+    ["選んでいる間は調べない", filled, 0],
+    ["ほかのマスを選ぶと調べる", play(filled, [{ select: top }]), 1],
+  ] as const;
+
+  test.each(cases)("桁の足りない数を、%sこと", (_, session, expected) => {
+    const { mismatchedSums } = findNumberPyramidSessionViolations(session);
+
+    expect(mismatchedSums).toHaveLength(expected);
   });
 });
 
@@ -122,17 +183,13 @@ describe("答えの最後の1マスを残した盤面の場合", () => {
     1,
     { select: 3 },
   ]);
+  const cleared = play(beforeLast, [4]);
 
   test("最後の桁を押した時刻でクリアし、選んだマスを外すこと", () => {
-    const cleared = inputNumberPyramidSessionDigit(
-      beforeLast,
-      "value",
-      4,
-      61_000,
-    );
-    const result = getNumberPyramidSessionResult(cleared);
+    const next = inputNumberPyramidSessionDigit(beforeLast, "value", 4, 61_000);
+    const result = getNumberPyramidSessionResult(next);
 
-    expect(cleared).toMatchObject({
+    expect(next).toMatchObject({
       status: "cleared",
       clearedAt: 61_000,
       selectedCellIndex: null,
@@ -145,26 +202,7 @@ describe("答えの最後の1マスを残した盤面の場合", () => {
     });
   });
 
-  test("間違えて入れた上の段の数を消し、足し算で全部合えばクリアになること", () => {
-    const wrongUpper = play(started, [
-      { select: upperMiddle },
-      7,
-      { select: 1 },
-      3,
-      { select: 2 },
-      1,
-      { select: 3 },
-      4,
-      { select: upperMiddle },
-    ]);
-    const erased = eraseNumberPyramidSessionCell(wrongUpper, 61_000);
-
-    expect(wrongUpper.status).toBe("playing");
-    expect(erased.status).toBe("cleared");
-  });
-
   test("クリアの後は、どの操作も受けないこと", () => {
-    const cleared = play(beforeLast, [4]);
     const operated = [
       play(cleared, [{ select: 1 }]),
       play(cleared, [5]),
@@ -177,6 +215,27 @@ describe("答えの最後の1マスを残した盤面の場合", () => {
   });
 });
 
+describe("eraseNumberPyramidSessionCell", () => {
+  const wrongUpper = play(started, [
+    { select: upperMiddle },
+    7,
+    { select: 1 },
+    3,
+    { select: 2 },
+    1,
+    { select: 3 },
+    4,
+    { select: upperMiddle },
+  ]);
+
+  test("間違えて入れた上の段の数を消し、足し算で全部合えばクリアになること", () => {
+    const erased = eraseNumberPyramidSessionCell(wrongUpper, 61_000);
+
+    expect(wrongUpper.status).toBe("playing");
+    expect(erased.status).toBe("cleared");
+  });
+});
+
 describe("undoNumberPyramidSession", () => {
   const cases: readonly [string, readonly Input[], number | null][] = [
     ["続けて押した桁を1回で戻す", [2, 1, "undo"], null],
@@ -184,8 +243,8 @@ describe("undoNumberPyramidSession", () => {
     ["続けて消した桁を1回で戻す", [2, 1, "erase", "erase", "undo"], 21],
     ["消した桁を押し直した分も1回で戻す", [2, 1, "erase", 0, "undo"], 21],
     [
-      "別のマスへ移る前に書いた桁までを残す",
-      [2, { select: upperLeft }, { select: top }, 1, "undo"],
+      "選び直して書いた数を、選び直す前の数に戻す",
+      [2, { select: upperLeft }, { select: top }, 1, 9, "undo"],
       2,
     ],
     [
@@ -201,14 +260,30 @@ describe("undoNumberPyramidSession", () => {
     expect(session.puzzleState.cells[top]).toBe(expected);
   });
 
-  test("いちばん下の段の最後の数と、足し算で埋まった数を、まとめて戻すこと", () => {
-    const beforeLast = play(started, [{ select: 1 }, 2, { select: 2 }, 6]);
-    const filled = play(beforeLast, [{ select: 3 }, 4]);
-    const undone = undoNumberPyramidSession(filled);
+  describe("いちばん下の段がそろい、足し算で埋まった盤面の場合", () => {
+    const beforeLast = play(started, wrongBaseInputs.slice(0, -2));
+    const filled = play(started, wrongBaseInputs);
 
-    expect(shownCells(undone)).toEqual(shownCells(beforeLast));
-    expect(undone.undoCount).toBe(1);
+    test("最後の数と、足し算で埋まった数を、まとめて戻すこと", () => {
+      const undone = undoNumberPyramidSession(filled);
+
+      expect(shownCells(undone)).toEqual(shownCells(beforeLast));
+      expect(undone.undoCount).toBe(1);
+    });
   });
+
+  test.each(["value", "memo"] as const)(
+    "%s の入力を戻すと、戻ったマスを選ぶこと",
+    (mode) => {
+      const { selectedCellIndex } = play(
+        started,
+        [{ select: upperLeft }, 8, { select: top }, "undo"],
+        mode,
+      );
+
+      expect(selectedCellIndex).toBe(upperLeft);
+    },
+  );
 
   test("押した1桁をすぐ消して元に戻ったら、戻せる手を残さないこと", () => {
     const session = play(started, [{ select: top }, 2, "erase"]);
@@ -272,9 +347,9 @@ describe("correctionCount", () => {
     ],
     ["入れた直後の待ったを数えない", [2, 1, "undo"], 0],
     [
-      "書きかけの続きを書くのを数えない",
-      [2, { select: upperLeft }, { select: top }, 1],
-      0,
+      "桁の足りないまま移った数も、選び直して変えると数える",
+      [2, { select: upperLeft }, { select: top }, 1, 9],
+      1,
     ],
     [
       "続けて直した2マスを1回と数える",
@@ -297,10 +372,11 @@ describe("correctionCount", () => {
         1,
         { select: upperLeft },
         "undo",
-        7,
-        { select: top },
+        2,
+        1,
         { select: upperLeft },
-        6,
+        { select: top },
+        "erase",
       ],
       2,
     ],
@@ -312,11 +388,14 @@ describe("correctionCount", () => {
     expect(correctionCount).toBe(expected);
   });
 
-  test("盤面を戻して消えた数を、まとめて1回と数えること", () => {
+  describe("2マスに数を入れた盤面の場合", () => {
     const entered = play(started, [{ select: top }, 2, 1, { select: 1 }, 2]);
-    const { correctionCount } = restartNumberPyramidSession(entered);
 
-    expect(correctionCount).toBe(1);
+    test("盤面を戻して消えた数を、まとめて1回と数えること", () => {
+      const { correctionCount } = restartNumberPyramidSession(entered);
+
+      expect(correctionCount).toBe(1);
+    });
   });
 });
 
@@ -335,6 +414,11 @@ describe("listNumberPyramidSessionInputDigits", () => {
       [1, 2, 3, 4, 5, 6, 7, 8, 9, 0],
     ],
     [
+      "桁の足りない数のマスを選び直すと、0 を押せない",
+      [{ select: top }, 2, { select: upperLeft }, { select: top }],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    ],
+    [
       "もう入っている数字も押せる",
       [{ select: upperLeft }, 8],
       [1, 2, 3, 4, 5, 6, 7, 8, 9],
@@ -350,37 +434,34 @@ describe("listNumberPyramidSessionInputDigits", () => {
     expect(digits).toEqual(expected);
   });
 
-  test("上の段のメモが4個でいっぱいなら、書いてある数を消す数字だけを押せること", () => {
+  describe("上の段のメモが4個でいっぱいの場合", () => {
     const full = play(
       started,
       [{ select: upperLeft }, 9, 1, 2, 1, 4, 1, 6],
       "memo",
     );
-    const first = listNumberPyramidSessionInputDigits(full, "memo");
-    const second = listNumberPyramidSessionInputDigits(
-      play(full, [1], "memo"),
-      "memo",
-    );
+    const fullCases = [
+      ["最初の数字", full, [1, 9]],
+      ["書きかけの続き", play(full, [1], "memo"), [2, 4, 6]],
+    ] as const;
 
-    expect(first).toEqual([1, 9]);
-    expect(second).toEqual([2, 4, 6]);
+    test.each(fullCases)(
+      "%sは、書いてある数を消すものだけを押せること",
+      (_, session, expected) => {
+        const digits = listNumberPyramidSessionInputDigits(session, "memo");
+
+        expect(digits).toEqual(expected);
+      },
+    );
   });
 });
 
 describe("canEraseNumberPyramidSessionCell", () => {
-  const filled: readonly Input[] = [
-    { select: 1 },
-    2,
-    { select: 2 },
-    6,
-    { select: 3 },
-    4,
-  ];
   const cases: readonly [string, readonly Input[], boolean][] = [
     ["自分で入れた数", [{ select: top }, 2], true],
     ["空いたマス", [{ select: top }], false],
     ["最初からある数", [{ select: clueCell }], false],
-    ["足し算で埋まった数", [...filled, { select: top }], false],
+    ["足し算で埋まった数", [...wrongBaseInputs, { select: top }], false],
   ];
 
   test.each(cases)("%sを消せるかに正しく答えること", (_, inputs, expected) => {

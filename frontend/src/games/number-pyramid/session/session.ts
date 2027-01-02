@@ -36,9 +36,11 @@ type NumberPyramidSessionHistoryEntry = {
   cellIndex: number;
 };
 
-/** ほかのマスを選ぶまで、続けて書いているマス。 */
+/** マスを選んでから、ほかのマスを選ぶまでに変えたマス。 */
 type NumberPyramidEditingCell = {
   cellIndex: number;
+  /** 続けて書いている物。次の数字が、桁の足りない数の続きになる。 */
+  writingMode: NumberPyramidInputMode | null;
   /** 次の桁を、履歴の最後の1手の続きにできるか。 */
   continuesLastMove: boolean;
 };
@@ -104,6 +106,15 @@ export function findNumberPyramidSessionViolations(
   );
 }
 
+/** 保存した途中の盤面を開き直したとき、選んでいたマスを、選び直したときと同じに扱う。 */
+export function resumeNumberPyramidSession(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  return session.editingCell === null
+    ? session
+    : { ...session, editingCell: null };
+}
+
 export function selectNumberPyramidSessionCell(
   session: NumberPyramidSession,
   cellIndex: number,
@@ -118,7 +129,6 @@ export function selectNumberPyramidSessionCell(
   return { ...session, selectedCellIndex: cellIndex, editingCell: null };
 }
 
-/** 桁の足りない数は、入れ終わっていないので、直しても数えない。 */
 function countCorrection(
   session: NumberPyramidSession,
   cellIndex: number,
@@ -133,17 +143,14 @@ function countCorrection(
   if (departed === null) {
     return { correctionCount, correcting: false };
   }
-  const { row } = getNumberPyramidCellPosition(puzzleState.baseSize, cellIndex);
-  const corrected =
-    session.editingCell?.cellIndex !== cellIndex &&
-    !isPartialNumberPyramidNumber(row, departed);
+  const corrected = session.editingCell?.cellIndex !== cellIndex;
   return {
     correctionCount: correctionCount + (corrected && !correcting ? 1 : 0),
     correcting: correcting || corrected,
   };
 }
 
-function isWritingPartially(
+function hasPartialNumber(
   puzzleState: NumberPyramidState,
   cellIndex: number,
   inputMode: NumberPyramidInputMode,
@@ -161,6 +168,18 @@ function isWritingPartially(
   );
 }
 
+function isWritingNumber(
+  { puzzleState, editingCell }: NumberPyramidSession,
+  cellIndex: number,
+  inputMode: NumberPyramidInputMode,
+): boolean {
+  return (
+    editingCell?.cellIndex === cellIndex &&
+    editingCell.writingMode === inputMode &&
+    hasPartialNumber(puzzleState, cellIndex, inputMode)
+  );
+}
+
 /** 1つの数を書き終えるまでに続けて押した桁を、1手にまとめる。 */
 function editCell(
   session: NumberPyramidSession,
@@ -170,14 +189,23 @@ function editCell(
   editedAt: number,
 ): NumberPyramidSession {
   if (puzzleState === session.puzzleState) {
-    return session;
+    // 桁の足りない数と同じ数字から書き始めると、盤面は変わらないが、次の数字はその続きになる。
+    return hasPartialNumber(puzzleState, cellIndex, inputMode)
+      ? {
+          ...session,
+          editingCell: {
+            cellIndex,
+            writingMode: inputMode,
+            continuesLastMove: false,
+          },
+        }
+      : session;
   }
   const lastMove = session.history.at(-1);
   const continues =
     lastMove !== undefined &&
-    session.editingCell?.cellIndex === cellIndex &&
-    session.editingCell.continuesLastMove &&
-    isWritingPartially(session.puzzleState, cellIndex, inputMode);
+    session.editingCell?.continuesLastMove === true &&
+    isWritingNumber(session, cellIndex, inputMode);
   const cancelled =
     continues && isSameNumberPyramidState(lastMove.puzzleState, puzzleState);
   const edited: NumberPyramidSession = {
@@ -189,7 +217,11 @@ function editCell(
       : continues
         ? session.history
         : [...session.history, { puzzleState: session.puzzleState, cellIndex }],
-    editingCell: { cellIndex, continuesLastMove: !cancelled },
+    editingCell: {
+      cellIndex,
+      writingMode: inputMode,
+      continuesLastMove: !cancelled,
+    },
   };
   return isNumberPyramidSolved(getNumberPyramidSessionBoard(edited))
     ? {
@@ -219,14 +251,25 @@ function inputDigitToCell(
   cellIndex: number,
   inputMode: NumberPyramidInputMode,
   digit: NumberPyramidDigit,
-): NumberPyramidState {
+): NumberPyramidState | null {
   const { puzzleState } = session;
+  const continuesWriting = isWritingNumber(session, cellIndex, inputMode);
   if (inputMode === "value") {
-    return enterNumberPyramidDigit(puzzleState, cellIndex, digit);
+    return enterNumberPyramidDigit(
+      puzzleState,
+      cellIndex,
+      digit,
+      continuesWriting,
+    );
   }
   return getNumberPyramidSessionBoard(session).cells[cellIndex] === null
-    ? writeNumberPyramidMemoDigit(puzzleState, cellIndex, digit)
-    : puzzleState;
+    ? writeNumberPyramidMemoDigit(
+        puzzleState,
+        cellIndex,
+        digit,
+        continuesWriting,
+      )
+    : null;
 }
 
 export function inputNumberPyramidSessionDigit(
@@ -236,15 +279,13 @@ export function inputNumberPyramidSessionDigit(
   inputAt: number,
 ): NumberPyramidSession {
   const cellIndex = findEditableCell(session);
-  return cellIndex === null
+  const puzzleState =
+    cellIndex === null
+      ? null
+      : inputDigitToCell(session, cellIndex, inputMode, digit);
+  return cellIndex === null || puzzleState === null
     ? session
-    : editCell(
-        session,
-        cellIndex,
-        inputMode,
-        inputDigitToCell(session, cellIndex, inputMode, digit),
-        inputAt,
-      );
+    : editCell(session, cellIndex, inputMode, puzzleState, inputAt);
 }
 
 /** 選んだマスに今押せる数字。もう入っている数字を押しても盤面は変わらないが、押せるものとして返す。 */
@@ -257,10 +298,7 @@ export function listNumberPyramidSessionInputDigits(
     ? []
     : NUMBER_PYRAMID_DIGITS.filter(
         (digit) =>
-          inputDigitToCell(session, cellIndex, inputMode, digit) !==
-            session.puzzleState ||
-          (inputMode === "value" &&
-            session.puzzleState.cells[cellIndex] === digit),
+          inputDigitToCell(session, cellIndex, inputMode, digit) !== null,
       );
 }
 
@@ -293,7 +331,7 @@ export function eraseNumberPyramidSessionCell(
   erasedAt: number,
 ): NumberPyramidSession {
   const cellIndex = findEditableCell(session);
-  return cellIndex === null
+  return cellIndex === null || !canEraseNumberPyramidSessionCell(session)
     ? session
     : editCell(
         session,
@@ -311,6 +349,7 @@ export function canUndoNumberPyramidSession({
   return status === "playing" && history.length > 0;
 }
 
+/** どこが戻ったかが分かるよう、戻ったマスを選ぶ。 */
 export function undoNumberPyramidSession(
   session: NumberPyramidSession,
 ): NumberPyramidSession {
@@ -323,8 +362,9 @@ export function undoNumberPyramidSession(
     ...session,
     ...countCorrection(session, cellIndex, puzzleState),
     puzzleState,
+    selectedCellIndex: cellIndex,
     history: session.history.slice(0, -1),
-    editingCell: { cellIndex, continuesLastMove: false },
+    editingCell: { cellIndex, writingMode: null, continuesLastMove: false },
     undoCount: session.undoCount + 1,
   };
 }

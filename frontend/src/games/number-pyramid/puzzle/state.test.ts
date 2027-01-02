@@ -15,95 +15,149 @@ const empty = createNumberPyramidInitialState(
   parseNumberPyramidBoard([".", ". .", ". . .", ". . . ."]),
 );
 
+/** 受けない数字を渡したら、テストの準備の誤りとして落とす。 */
+function applyDigits(
+  state: NumberPyramidState,
+  digits: readonly NumberPyramidDigit[],
+  apply: (
+    current: NumberPyramidState,
+    digit: NumberPyramidDigit,
+  ) => NumberPyramidState | null,
+): NumberPyramidState {
+  return digits.reduce((current, digit) => {
+    const next = apply(current, digit);
+    if (next === null) {
+      throw new Error(`Digit ${digit} must be accepted`);
+    }
+    return next;
+  }, state);
+}
+
+function enterNumber(
+  state: NumberPyramidState,
+  cellIndex: number,
+  digits: readonly NumberPyramidDigit[],
+): NumberPyramidState {
+  return applyDigits(state, digits, (current, digit) =>
+    enterNumberPyramidDigit(current, cellIndex, digit, true),
+  );
+}
+
 function writeMemo(
   state: NumberPyramidState,
   cellIndex: number,
   digits: readonly NumberPyramidDigit[],
 ): NumberPyramidState {
-  return digits.reduce(
-    (current, digit) => writeNumberPyramidMemoDigit(current, cellIndex, digit),
-    state,
+  return applyDigits(state, digits, (current, digit) =>
+    writeNumberPyramidMemoDigit(current, cellIndex, digit, true),
   );
 }
 
 const fullMemo = writeMemo(empty, upperCell, [1, 6, 9, 1, 2, 1, 4]);
+const fullMemoWithDraft = writeMemo(fullMemo, upperCell, [1]);
 
 describe("enterNumberPyramidDigit", () => {
-  test("書きかけの数に桁を足すこと", () => {
-    const first = enterNumberPyramidDigit(empty, upperCell, 1);
-    const second = enterNumberPyramidDigit(first, upperCell, 2);
+  const partial = enterNumber(empty, upperCell, [1]);
 
-    expect([first, second].map(({ cells }) => cells[upperCell])).toEqual([
-      1, 12,
-    ]);
+  test.each([
+    ["続けて書いている数には桁を足す", true, 12],
+    ["続けて書いていなければ、桁の足りない数からも新しい数を始める", false, 2],
+  ])("%sこと", (_, continuesWriting, expected) => {
+    const next = enterNumberPyramidDigit(
+      partial,
+      upperCell,
+      2,
+      continuesWriting,
+    );
+
+    expect(next?.cells[upperCell]).toBe(expected);
   });
 
   test("同じ数をもう一度入れても盤面を変えないこと", () => {
-    const entered = enterNumberPyramidDigit(empty, baseCell, 5);
-    const repeated = enterNumberPyramidDigit(entered, baseCell, 5);
+    const repeated = enterNumberPyramidDigit(partial, upperCell, 1, false);
 
-    expect(repeated).toBe(entered);
+    expect(repeated).toBe(partial);
+  });
+
+  test("0 から始まる数を受けないこと", () => {
+    const next = enterNumberPyramidDigit(partial, upperCell, 0, false);
+
+    expect(next).toBeNull();
   });
 });
 
 describe("writeNumberPyramidMemoDigit", () => {
-  test("下の段には 1〜9 を9個とも書けること", () => {
-    const written = writeMemo(empty, baseCell, [9, 8, 7, 6, 5, 4, 3, 2, 1]);
+  const writtenCases = [
+    [
+      "下の段には 1〜9 を9個とも書ける",
+      empty,
+      baseCell,
+      [9, 8, 7, 6, 5, 4, 3, 2, 1],
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    ],
+    [
+      "上の段には、桁がそろうごとに小さい順に書く",
+      empty,
+      upperCell,
+      [1, 6, 9, 1, 2, 1, 4],
+      [9, 12, 14, 16],
+    ],
+    ["もう書いてある数を書くと消す", fullMemo, upperCell, [1, 2], [9, 14, 16]],
+  ] as const;
 
-    expect(written.memos[baseCell]).toEqual({
-      numbers: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+  test.each(writtenCases)("%sこと", (_, state, cellIndex, digits, expected) => {
+    const written = writeMemo(state, cellIndex, digits);
+
+    expect(written.memos[cellIndex]).toEqual({
+      numbers: expected,
       draft: null,
     });
   });
 
-  test("上の段には、桁がそろうごとに小さい順に書くこと", () => {
-    expect(fullMemo.memos[upperCell]).toEqual({
-      numbers: [9, 12, 14, 16],
-      draft: null,
-    });
-  });
+  test.each([
+    ["1桁の数", fullMemo, 8],
+    ["書きかけの続き", fullMemoWithDraft, 3],
+  ] as const)(
+    "上の段が4個でいっぱいなら、新しい数になる%sを受けないこと",
+    (_, state, digit) => {
+      const next = writeNumberPyramidMemoDigit(state, upperCell, digit, true);
 
-  test("もう書いてある数を書くと消すこと", () => {
-    const written = writeMemo(fullMemo, upperCell, [1, 2]);
+      expect(next).toBeNull();
+    },
+  );
 
-    expect(written.memos[upperCell]).toEqual({
-      numbers: [9, 14, 16],
-      draft: null,
-    });
-  });
+  test("続けて書いていなければ、書きかけを捨てて新しい数を始めること", () => {
+    const next = writeNumberPyramidMemoDigit(
+      writeMemo(empty, upperCell, [1]),
+      upperCell,
+      9,
+      false,
+    );
 
-  test("上の段が4個でいっぱいなら、新しい数を受けないこと", () => {
-    const oneDigit = writeNumberPyramidMemoDigit(fullMemo, upperCell, 8);
-    const draft = writeMemo(fullMemo, upperCell, [1]);
-    const twoDigits = writeNumberPyramidMemoDigit(draft, upperCell, 3);
-
-    expect(oneDigit).toBe(fullMemo);
-    expect(twoDigits).toBe(draft);
+    expect(next?.memos[upperCell]).toEqual({ numbers: [9], draft: null });
   });
 });
 
 describe("eraseNumberPyramidCell", () => {
-  const entered = enterNumberPyramidDigit(
-    enterNumberPyramidDigit(fullMemo, upperCell, 1),
-    upperCell,
-    2,
-  );
+  const eraseCases = [
+    [
+      "入れた数を1桁だけ消す",
+      enterNumber(fullMemo, upperCell, [1, 2]),
+      enterNumber(fullMemo, upperCell, [1]),
+    ],
+    [
+      "最後の桁を消してもメモを残す",
+      enterNumber(fullMemo, upperCell, [1]),
+      fullMemo,
+    ],
+    ["書きかけのメモを1桁だけ消す", fullMemoWithDraft, fullMemo],
+    ["書き終えたメモをまとめて消す", fullMemo, empty],
+  ] as const;
 
-  test("入れた数を1桁ずつ消し、メモを残すこと", () => {
-    const once = eraseNumberPyramidCell(entered, upperCell);
-    const twice = eraseNumberPyramidCell(once, upperCell);
+  test.each(eraseCases)("%sこと", (_, state, expected) => {
+    const erased = eraseNumberPyramidCell(state, upperCell);
 
-    expect(once.cells[upperCell]).toBe(1);
-    expect(twice).toEqual(fullMemo);
-  });
-
-  test("書きかけのメモは1桁だけ消し、書き終えたメモはまとめて消すこと", () => {
-    const draft = writeMemo(fullMemo, upperCell, [1]);
-    const withoutDraft = eraseNumberPyramidCell(draft, upperCell);
-    const withoutMemo = eraseNumberPyramidCell(withoutDraft, upperCell);
-
-    expect(withoutDraft).toEqual(fullMemo);
-    expect(withoutMemo).toEqual(empty);
+    expect(erased).toEqual(expected);
   });
 
   test("何も無いマスでは盤面を変えないこと", () => {
@@ -120,9 +174,9 @@ describe("isSameNumberPyramidState", () => {
       writeMemo(empty, upperCell, [1, 6, 9, 1, 2, 1, 4]),
       true,
     ],
-    ["数が違う盤面", enterNumberPyramidDigit(fullMemo, baseCell, 1), false],
+    ["数が違う盤面", enterNumber(fullMemo, baseCell, [1]), false],
     ["メモが違う盤面", writeMemo(fullMemo, upperCell, [1, 2]), false],
-    ["書きかけのメモが違う盤面", writeMemo(fullMemo, upperCell, [1]), false],
+    ["書きかけのメモが違う盤面", fullMemoWithDraft, false],
   ] as const;
 
   test.each(cases)("%sに、同じかを正しく答えること", (_, other, expected) => {

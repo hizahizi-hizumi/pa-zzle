@@ -24,14 +24,17 @@ export function isPartialNumberPyramidNumber(
   return false;
 }
 
-/** 書きかけの数には桁を足し、できあがった数からは新しい数を始める。0 から始まる数になるときは `null` を返す。 */
+/**
+ * `writing` は続けて書いている数。桁が足りなければ足し、できあがっていれば新しい数を始める。
+ * 0 から始まる数になるときは `null` を返す。
+ */
 export function appendNumberPyramidDigit(
   row: number,
-  current: number | null,
+  writing: number | null,
   digit: NumberPyramidDigit,
 ): number | null {
-  if (current !== null && isPartialNumberPyramidNumber(row, current)) {
-    return current * 10 + digit;
+  if (writing !== null && isPartialNumberPyramidNumber(row, writing)) {
+    return writing * 10 + digit;
   }
   return digit === 0 ? null : digit;
 }

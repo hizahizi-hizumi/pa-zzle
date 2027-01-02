@@ -95,34 +95,46 @@ function replaceMemo(
   cellIndex: number,
   memo: NumberPyramidMemo,
 ): NumberPyramidState {
-  return { ...state, memos: replaceAt(state.memos, cellIndex, memo) };
+  return isSameMemo(memo, getNumberPyramidMemo(state, cellIndex))
+    ? state
+    : { ...state, memos: replaceAt(state.memos, cellIndex, memo) };
 }
 
+/** `continuesWriting` でなければ、桁の足りない数が入っていても新しい数を始める。受けない数字には `null` を返す。 */
 export function enterNumberPyramidDigit(
   state: NumberPyramidState,
   cellIndex: number,
   digit: NumberPyramidDigit,
-): NumberPyramidState {
+  continuesWriting: boolean,
+): NumberPyramidState | null {
   const { row } = getNumberPyramidCellPosition(state.baseSize, cellIndex);
   const value = appendNumberPyramidDigit(
     row,
-    state.cells[cellIndex] ?? null,
+    continuesWriting ? (state.cells[cellIndex] ?? null) : null,
     digit,
   );
-  return value === null ? state : replaceCell(state, cellIndex, value);
+  return value === null ? null : replaceCell(state, cellIndex, value);
 }
 
-/** もう書いてある数をもう一度書くと消す。下の段は決まった位置に9個とも書け、上の段は狭いので個数を限る。 */
+/**
+ * もう書いてある数をもう一度書くと消す。下の段は決まった位置に9個とも書け、上の段は狭いので個数を限る。
+ * `continuesWriting` でなければ、書きかけを捨てて新しい数を始める。受けない数字には `null` を返す。
+ */
 export function writeNumberPyramidMemoDigit(
   state: NumberPyramidState,
   cellIndex: number,
   digit: NumberPyramidDigit,
-): NumberPyramidState {
+  continuesWriting: boolean,
+): NumberPyramidState | null {
   const { row } = getNumberPyramidCellPosition(state.baseSize, cellIndex);
   const { numbers, draft } = getNumberPyramidMemo(state, cellIndex);
-  const value = appendNumberPyramidDigit(row, draft, digit);
+  const value = appendNumberPyramidDigit(
+    row,
+    continuesWriting ? draft : null,
+    digit,
+  );
   if (value === null) {
-    return state;
+    return null;
   }
   const full = row > 0 && numbers.length >= NUMBER_PYRAMID_UPPER_MEMO_LIMIT;
 
@@ -133,7 +145,7 @@ export function writeNumberPyramidMemoDigit(
       numbers.some((written) => String(written).startsWith(String(value)));
     return canFinish
       ? replaceMemo(state, cellIndex, { numbers, draft: value })
-      : state;
+      : null;
   }
   if (numbers.includes(value)) {
     return replaceMemo(state, cellIndex, {
@@ -142,7 +154,7 @@ export function writeNumberPyramidMemoDigit(
     });
   }
   return full
-    ? state
+    ? null
     : replaceMemo(state, cellIndex, {
         numbers: [...numbers, value].sort((left, right) => left - right),
         draft: null,
