@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
+import { KanaFormMark } from "@/components/KanaFormMark";
 import {
   type KeyPressTiming,
   useTimedPressHandlers,
 } from "@/components/key-press";
 import { getNextKanaForm, type Kana } from "@/games/kana";
 import { ActionKey } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ActionKey";
-import { ChangeFormLabel } from "@/games/kotoba-ate/ui/keyboard/KotobaAteKeyboard/ChangeFormLabel";
+import { KOTOBA_ATE_KEY_LABELS } from "@/games/kotoba-ate/ui/keyboard/key-labels";
 
 type ChangeFormKeyProps = {
   changeableKana: Kana | null;
@@ -41,7 +42,8 @@ export function ChangeFormKey({
       handlers={handlers}
       overlay={overlay}
     >
-      <ChangeFormLabel />
+      <span className="sr-only">{KOTOBA_ATE_KEY_LABELS.changeForm}</span>
+      <KanaFormMark />
     </ActionKey>
   );
 }
