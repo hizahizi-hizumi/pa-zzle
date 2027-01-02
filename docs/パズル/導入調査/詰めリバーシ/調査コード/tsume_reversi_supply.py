@@ -11,6 +11,7 @@
     python3 <このファイル> bias <件数> <jsonl…>    # 正解の1手目の場所・返す向き・空きの形の偏りと、並び
     python3 <このファイル> size <件数> <jsonl…>    # 1問の表し方ごとの問題集の大きさ
     python3 <このファイル> days                    # 件数ごとの、集め終わる日数と、次の1問が新しい割合
+    python3 <このファイル> expected                # 採用した除き方と並べ方の、移植の期待値を書き出す
 
 言葉:
 - 違うマス: 回転と反転の8通りで重ね、黒・白・空きが違うマスがいちばん少ない向きでの、その数。
@@ -25,6 +26,7 @@ import gzip
 import json
 import statistics
 import sys
+import tempfile
 import time
 from collections import Counter, defaultdict
 from multiprocessing import Pool
@@ -458,6 +460,22 @@ def days():
         print(f"{n}問: 1日1/3/5/10問で集め終わる日数 {n}/{-(-n // 3)}/{-(-n // 5)}/{-(-n // 10)}、30/100/300回の後に次が新しい {' '.join(f'{100 * c:.0f}%' for c in chance)}、1問で進む割合 {100 / n:.2f}%、台紙 {columns}列×{-(-n // columns)}行 {-(-n // columns) * square}px")
 
 
+def expected(pool, games=12_000, target=10):
+    """対局 0〜games-1 から、採用した決まりで各レベル target 問を採り、並べた結果"""
+    with tempfile.NamedTemporaryFile(suffix=".jsonl") as file:
+        mine(pool, 0, games, file.name)
+        rows = load([file.name])
+        by = pools(pool, target, [file.name])
+    data = {
+        "note": "対局 0〜games-1 を作り、L5 から L1 の順に、対局の番号の小さい方から採る。1局から採るのは全レベルで1問。全レベルの採った問題と、違うマスが3以下か手順が同じものを除く。白が必ず打つ問題と打たない問題を比で均等に混ぜ、20問ごとの中を seed order:<レベル> で並べ替えた後の順",
+        "games": games,
+        "levelCounts": {str(k): v for k, v in sorted(Counter(r["level"] for r in rows).items())},
+        "chosen": {str(k): [{"game": r["game"], "board": r["board"], "line": list(r["line"])} for r in blocks(v, k)] for k, v in by.items()},
+    }
+    path = Path(__file__).with_suffix(".expected.json")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
     name, *rest = sys.argv[1:]
     with Pool(WORKERS) as workers:
@@ -477,3 +495,5 @@ if __name__ == "__main__":
             size(workers, int(rest[0]), rest[1:])
         elif name == "days":
             days()
+        elif name == "expected":
+            expected(workers)
