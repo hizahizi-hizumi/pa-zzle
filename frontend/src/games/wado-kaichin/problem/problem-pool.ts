@@ -12,6 +12,7 @@ import {
   type WADO_KAICHIN_GENERATOR_VERSION,
   type WadoKaichinIdentifiedProblem,
   type WadoKaichinProblemIdentity,
+  type WadoKaichinSolveWorkload,
 } from "@/games/wado-kaichin/problem/problem";
 import problemPoolJson from "@/games/wado-kaichin/problem/problem-pool.json";
 
@@ -32,11 +33,23 @@ export type WadoKaichinProblemPool = {
 
 const problemPool = problemPoolJson as unknown as WadoKaichinProblemPool;
 
+export type WadoKaichinPooledProblem = WadoKaichinIdentifiedProblem & {
+  workload: WadoKaichinSolveWorkload;
+};
+
 export function toWadoKaichinPooledProblem([
   surroundings,
-]: WadoKaichinProblemPoolEntry): WadoKaichinIdentifiedProblem {
+  ,
+  earliestRank,
+  secondRank,
+  fewestContinuationCount,
+]: WadoKaichinProblemPoolEntry): WadoKaichinPooledProblem {
   const problem = { surroundings: parseWadoKaichinSurroundings(surroundings) };
-  return { problem, identity: createWadoKaichinProblemIdentity(problem) };
+  return {
+    problem,
+    identity: createWadoKaichinProblemIdentity(problem),
+    workload: { earliestRank, secondRank, fewestContinuationCount },
+  };
 }
 
 export function getWadoKaichinPoolLevelFeatures([

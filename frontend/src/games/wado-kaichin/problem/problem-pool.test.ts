@@ -59,6 +59,19 @@ describe("問題集", () => {
   });
 });
 
+describe("toWadoKaichinPooledProblem", () => {
+  test("まわりの漢字と、答えの思いつきにくさを取り出すこと", () => {
+    const pooled = toWadoKaichinPooledProblem(["決限住着", 1, 2, 4, 6, 3]);
+
+    expect(pooled).toMatchObject({
+      problem: {
+        surroundings: { left: "決", top: "限", right: "住", bottom: "着" },
+      },
+      workload: { earliestRank: 2, secondRank: 4, fewestContinuationCount: 6 },
+    });
+  });
+});
+
 describe("findWadoKaichinPoolEntry", () => {
   const [entry] = listWadoKaichinPoolEntries("3");
 

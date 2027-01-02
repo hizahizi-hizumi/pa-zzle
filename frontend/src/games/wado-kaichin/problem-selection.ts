@@ -3,7 +3,6 @@ import { selectProblemPoolEntry } from "@/games/problem-selection";
 import type { WadoKaichinDifficulty } from "@/games/wado-kaichin/difficulty";
 import {
   isCurrentWadoKaichinProblemIdentity,
-  type WadoKaichinIdentifiedProblem,
   type WadoKaichinRecordedProblemIdentity,
 } from "@/games/wado-kaichin/problem/problem";
 import {
@@ -11,12 +10,13 @@ import {
   findWadoKaichinPoolEntryByProblemId,
   listWadoKaichinPoolEntries,
   toWadoKaichinPooledProblem,
+  type WadoKaichinPooledProblem,
 } from "@/games/wado-kaichin/problem/problem-pool";
 
 export function selectWadoKaichinProblemForDifficulty(
   difficulty: WadoKaichinDifficulty,
   seed: ProblemSeed,
-): WadoKaichinIdentifiedProblem {
+): WadoKaichinPooledProblem {
   const entry = selectProblemPoolEntry(
     listWadoKaichinPoolEntries(difficulty),
     seed,
@@ -27,7 +27,7 @@ export function selectWadoKaichinProblemForDifficulty(
 
 export function restoreWadoKaichinProblem(
   identity: WadoKaichinRecordedProblemIdentity,
-): WadoKaichinIdentifiedProblem | null {
+): WadoKaichinPooledProblem | null {
   const entry = isCurrentWadoKaichinProblemIdentity(identity)
     ? findWadoKaichinPoolEntry(identity)
     : null;
@@ -37,7 +37,7 @@ export function restoreWadoKaichinProblem(
 export function selectWadoKaichinProblemById(
   difficulty: WadoKaichinDifficulty,
   problemId: string,
-): WadoKaichinIdentifiedProblem | null {
+): WadoKaichinPooledProblem | null {
   const entry = findWadoKaichinPoolEntryByProblemId(difficulty, problemId);
   return entry ? toWadoKaichinPooledProblem(entry) : null;
 }

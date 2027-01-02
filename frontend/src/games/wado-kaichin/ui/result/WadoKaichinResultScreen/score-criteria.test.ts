@@ -2,9 +2,17 @@ import { createWadoKaichinResult } from "@/games/wado-kaichin/play/use-wado-kaic
 import { getWadoKaichinScoreCriteria } from "@/games/wado-kaichin/ui/result/WadoKaichinResultScreen/score-criteria";
 
 describe("getWadoKaichinScoreCriteria", () => {
-  const result = createWadoKaichinResult({
-    elapsedMs: 40_000,
-    mismatchedKanjiCount: 2,
+  const result = createWadoKaichinResult(
+    { elapsedMs: 40_000, mismatchedKanjiCount: 2 },
+    { earliestRank: 2, secondRank: 4, fewestContinuationCount: 6 },
+  );
+
+  test("基準時間が何から決まるかを、式ではなく言葉で示すこと", () => {
+    const [speed] = getWadoKaichinScoreCriteria(result);
+
+    expect(speed?.description).toContain(
+      "基準時間は、答えの思いつきにくさで決まる。",
+    );
   });
 
   test("速さの次に、合わなかった字で減る点を示すこと", () => {

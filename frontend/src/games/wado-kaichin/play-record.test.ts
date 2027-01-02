@@ -10,10 +10,12 @@ import { createWadoKaichinProblemIdentity } from "@/games/wado-kaichin/problem/p
 const problemIdentity = createWadoKaichinProblemIdentity({
   surroundings: { left: "決", top: "限", right: "住", bottom: "着" },
 });
+const workload = { earliestRank: 2, secondRank: 4, fewestContinuationCount: 6 };
 const performance = { elapsedMs: 90_000, mismatchedKanjiCount: 1 };
 const record = createWadoKaichinPlayRecord({
   difficulty: "2",
   problemIdentity,
+  workload,
   startedAt: 1_000,
   completedAt: 91_000,
   result: performance,
@@ -27,7 +29,12 @@ describe("createWadoKaichinPlayRecord", () => {
   test("完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
     const { payload } = record;
 
-    expect(payload).toEqual({ difficulty: "2", problemIdentity, performance });
+    expect(payload).toEqual({
+      difficulty: "2",
+      problemIdentity,
+      workload,
+      performance,
+    });
     expect(payload.problemIdentity).not.toBe(problemIdentity);
   });
 });
@@ -41,6 +48,12 @@ describe("isWadoKaichinPlayRecord", () => {
       withPayload({ problemIdentity: { ...problemIdentity, seed: "決限" } }),
       false,
     ],
+    [
+      "答えの順番が 0 の",
+      withPayload({ workload: { ...workload, earliestRank: 0 } }),
+      false,
+    ],
+    ["思いつきにくさが無い", withPayload({ workload: undefined }), false],
     [
       "合わなかった字の数が無い",
       withPayload({ performance: { elapsedMs: 90_000 } }),
@@ -68,8 +81,8 @@ describe("restoreWadoKaichinRecordedResult", () => {
 
     expect(restored?.result).toMatchObject({
       ...performance,
-      timeDeltaMs: 60_000,
-      score: { total: 55 },
+      timeDeltaMs: 64_400,
+      score: { total: 45 },
     });
   });
 
@@ -89,8 +102,8 @@ describe("restoreWadoKaichinRecordedResult", () => {
 
 describe("wadoKaichinPlayRecordDefinition", () => {
   test.each([
-    ["play-score", 55],
-    ["time-delta-ms", 60_000],
+    ["play-score", 45],
+    ["time-delta-ms", 64_400],
   ] as const)("%s の指標を保存した事実から求めること", (metricId, expected) => {
     const value = getPlayRecordMetricValue(
       record,

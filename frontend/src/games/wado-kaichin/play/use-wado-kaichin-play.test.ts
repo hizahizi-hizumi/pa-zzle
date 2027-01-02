@@ -21,6 +21,7 @@ const problem = {
 const identified = {
   problem,
   identity: createWadoKaichinProblemIdentity(problem),
+  workload: { earliestRank: 2, secondRank: 4, fewestContinuationCount: 6 },
 };
 const problemId = createProblemId(identified.identity);
 const initial = createPlayState(identified, 1_000);
@@ -143,6 +144,7 @@ describe("useWadoKaichinPlay", () => {
       expect(progress).toBe("clearing");
       expect(played).toMatchObject({
         mismatchedKanjiCount: 1,
+        speedRule: { fullScoreMs: 25_600 },
         score: { breakdown: { accuracy: 15 } },
       });
     });

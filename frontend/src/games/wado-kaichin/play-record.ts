@@ -20,8 +20,10 @@ import {
 import {
   isCurrentWadoKaichinProblemIdentity,
   isWadoKaichinRecordedProblemIdentity,
+  isWadoKaichinSolveWorkload,
   type WadoKaichinProblemIdentity,
   type WadoKaichinRecordedProblemIdentity,
+  type WadoKaichinSolveWorkload,
 } from "@/games/wado-kaichin/problem/problem";
 import {
   calculateWadoKaichinPlayScore,
@@ -35,6 +37,7 @@ const WADO_KAICHIN_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type WadoKaichinPlayRecordPayload = {
   difficulty: WadoKaichinDifficulty;
   problemIdentity: WadoKaichinRecordedProblemIdentity;
+  workload: WadoKaichinSolveWorkload;
   performance: WadoKaichinSessionResult;
 };
 
@@ -47,6 +50,7 @@ export type WadoKaichinPlayRecord = PlayRecord & {
 type CreateWadoKaichinPlayRecordInput = {
   difficulty: WadoKaichinDifficulty;
   problemIdentity: WadoKaichinProblemIdentity;
+  workload: WadoKaichinSolveWorkload;
   startedAt: number;
   completedAt: number;
   result: WadoKaichinSessionResult;
@@ -73,11 +77,12 @@ export function isWadoKaichinPlayRecord(
     return false;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return (
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isWadoKaichinRecordedProblemIdentity(problemIdentity) &&
+    isWadoKaichinSolveWorkload(workload) &&
     isWadoKaichinPerformance(performance)
   );
 }
@@ -98,17 +103,18 @@ export function restoreWadoKaichinRecordedResult(
     return null;
   }
 
-  const { difficulty, problemIdentity, performance } = record.payload;
+  const { difficulty, problemIdentity, workload, performance } = record.payload;
   return {
     difficulty,
     problemIdentity,
-    result: createWadoKaichinResult(performance),
+    result: createWadoKaichinResult(performance, workload),
   };
 }
 
 export function createWadoKaichinPlayRecord({
   difficulty,
   problemIdentity,
+  workload,
   startedAt,
   completedAt,
   result,
@@ -130,6 +136,11 @@ export function createWadoKaichinPlayRecord({
         ...problemIdentity,
         conditions: { ...problemIdentity.conditions },
       },
+      workload: {
+        earliestRank: workload.earliestRank,
+        secondRank: workload.secondRank,
+        fewestContinuationCount: workload.fewestContinuationCount,
+      },
       performance: {
         elapsedMs: result.elapsedMs,
         mismatchedKanjiCount: result.mismatchedKanjiCount,
@@ -140,14 +151,17 @@ export function createWadoKaichinPlayRecord({
 
 export const getWadoKaichinPlayRecordScore = createPlayRecordValueReader(
   isWadoKaichinPlayRecord,
-  ({ payload: { performance } }) =>
-    calculateWadoKaichinPlayScore(performance).total,
+  ({ payload: { workload, performance } }) =>
+    calculateWadoKaichinPlayScore({ ...performance, workload }).total,
 );
 
 export const getWadoKaichinPlayRecordTimeDelta = createPlayRecordValueReader(
   isWadoKaichinPlayRecord,
-  ({ payload: { performance } }) =>
-    calculateWadoKaichinTimeDeltaMs(performance.elapsedMs),
+  ({ payload: { workload, performance } }) =>
+    calculateWadoKaichinTimeDeltaMs({
+      elapsedMs: performance.elapsedMs,
+      workload,
+    }),
 );
 
 export const wadoKaichinPlayRecordDefinition = createPlayRecordDefinition({

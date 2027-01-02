@@ -1,16 +1,23 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
-import { usePlayableGame } from "@/app/game-integration/playable-game";
+import {
+  type CompletedGamePlay,
+  usePlayableGame,
+} from "@/app/game-integration/playable-game";
 import { useRequestedProblem } from "@/app/game-integration/requested-problem";
 import { wadoKaichinCatalogEntry } from "@/app/game-integration/wado-kaichin/wado-kaichin-catalog-entry";
 import { createWadoKaichinDiagnosticSnapshot } from "@/games/wado-kaichin/diagnostics";
 import type { WadoKaichinDifficulty } from "@/games/wado-kaichin/difficulty";
-import { useWadoKaichinPlay } from "@/games/wado-kaichin/play/use-wado-kaichin-play";
+import {
+  useWadoKaichinPlay,
+  type WadoKaichinResult,
+} from "@/games/wado-kaichin/play/use-wado-kaichin-play";
 import { createWadoKaichinPlayAttemptProgress } from "@/games/wado-kaichin/play-attempt";
 import {
   createWadoKaichinPlayRecord,
   wadoKaichinPlayRecordDefinition,
 } from "@/games/wado-kaichin/play-record";
 import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
+import type { WadoKaichinProblemIdentity } from "@/games/wado-kaichin/problem/problem";
 import { selectWadoKaichinProblemById } from "@/games/wado-kaichin/problem-selection";
 import { WadoKaichinDiagnostics } from "@/games/wado-kaichin/ui/WadoKaichinDiagnostics";
 import { WadoKaichinPlay } from "@/games/wado-kaichin/ui/WadoKaichinPlay";
@@ -19,6 +26,19 @@ type PlayableWadoKaichinProps = {
   difficulty: WadoKaichinDifficulty;
   problemId: ProblemId;
 };
+
+function createPlayRecord(
+  completed: CompletedGamePlay<
+    WadoKaichinDifficulty,
+    WadoKaichinProblemIdentity,
+    WadoKaichinResult
+  >,
+) {
+  return createWadoKaichinPlayRecord({
+    ...completed,
+    workload: completed.result.workload,
+  });
+}
 
 export function PlayableWadoKaichin({
   difficulty,
@@ -39,7 +59,7 @@ export function PlayableWadoKaichin({
     game: wadoKaichinCatalogEntry,
     play,
     playRecordDefinition: wadoKaichinPlayRecordDefinition,
-    createPlayRecord: createWadoKaichinPlayRecord,
+    createPlayRecord,
     createPlayAttemptProgress: createWadoKaichinPlayAttemptProgress,
     createDiagnosticSnapshot(buildRevision) {
       return createWadoKaichinDiagnosticSnapshot({
@@ -75,3 +95,5 @@ export function PlayableWadoKaichin({
     </>
   );
 }
+
+export const _private = { createPlayRecord };

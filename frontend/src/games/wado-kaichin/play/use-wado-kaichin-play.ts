@@ -10,7 +10,7 @@ import {
   getNextOperationId,
   type SoundOperation,
 } from "@/games/play-sound-effects";
-import type { SpeedScoreRule } from "@/games/score";
+import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
   defineGamePlay,
@@ -19,9 +19,10 @@ import {
 } from "@/games/use-game-play";
 import type { WadoKaichinDifficulty } from "@/games/wado-kaichin/difficulty";
 import type {
-  WadoKaichinIdentifiedProblem,
   WadoKaichinProblemIdentity,
+  WadoKaichinSolveWorkload,
 } from "@/games/wado-kaichin/problem/problem";
+import type { WadoKaichinPooledProblem } from "@/games/wado-kaichin/problem/problem-pool";
 import type { WadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import {
   addKanaToWadoKaichinDraft,
@@ -39,9 +40,8 @@ import {
 } from "@/games/wado-kaichin/puzzle/rules";
 import {
   calculateWadoKaichinPlayScore,
-  calculateWadoKaichinTimeDeltaMs,
+  calculateWadoKaichinSpeedScoreRule,
   type WadoKaichinPlayScore,
-  wadoKaichinSpeedScoreRule,
 } from "@/games/wado-kaichin/score";
 import {
   createWadoKaichinSession,
@@ -52,6 +52,7 @@ import {
 } from "@/games/wado-kaichin/session/session";
 
 export type WadoKaichinResult = WadoKaichinSessionResult & {
+  workload: WadoKaichinSolveWorkload;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
   score: WadoKaichinPlayScore;
@@ -59,12 +60,15 @@ export type WadoKaichinResult = WadoKaichinSessionResult & {
 
 export function createWadoKaichinResult(
   sessionResult: WadoKaichinSessionResult,
+  workload: WadoKaichinSolveWorkload,
 ): WadoKaichinResult {
+  const speedRule = calculateWadoKaichinSpeedScoreRule(workload);
   return {
     ...sessionResult,
-    speedRule: wadoKaichinSpeedScoreRule,
-    timeDeltaMs: calculateWadoKaichinTimeDeltaMs(sessionResult.elapsedMs),
-    score: calculateWadoKaichinPlayScore(sessionResult),
+    workload,
+    speedRule,
+    timeDeltaMs: calculateTimeDeltaMs(sessionResult.elapsedMs, speedRule),
+    score: calculateWadoKaichinPlayScore({ ...sessionResult, workload }),
   };
 }
 
@@ -94,6 +98,7 @@ export type WadoKaichinPlay = GamePlay<
 
 type WadoKaichinPlayState = {
   problemIdentity: WadoKaichinProblemIdentity;
+  workload: WadoKaichinSolveWorkload;
   session: WadoKaichinSession;
   progress: GameProgress;
   draft: WadoKaichinReadingDraft;
@@ -101,11 +106,12 @@ type WadoKaichinPlayState = {
 };
 
 function createPlayState(
-  { problem, identity }: WadoKaichinIdentifiedProblem,
+  { problem, identity, workload }: WadoKaichinPooledProblem,
   startedAt: number,
 ): WadoKaichinPlayState {
   return {
     problemIdentity: identity,
+    workload,
     session: createWadoKaichinSession(problem, startedAt),
     progress: "playing",
     draft: emptyWadoKaichinReadingDraft,
@@ -155,17 +161,18 @@ const wadoKaichinPlayDefinition = defineGamePlay({
     operation: null,
   }),
   getSessionResult: getWadoKaichinSessionResult,
-  createResult: createWadoKaichinResult,
+  createResult: (sessionResult, { workload }) =>
+    createWadoKaichinResult(sessionResult, workload),
 });
 
 export function useWadoKaichinPlay(
   difficulty: WadoKaichinDifficulty,
-  identifiedProblem: WadoKaichinIdentifiedProblem,
+  pooledProblem: WadoKaichinPooledProblem,
   problemId: ProblemId,
   dictionary: WadoKaichinDictionary,
 ): WadoKaichinPlay {
   const [play, setPlay] = useState(() =>
-    restoreGamePlay(wadoKaichinPlayDefinition, identifiedProblem, problemId),
+    restoreGamePlay(wadoKaichinPlayDefinition, pooledProblem, problemId),
   );
   const gamePlay = useGamePlay(wadoKaichinPlayDefinition, {
     difficulty,

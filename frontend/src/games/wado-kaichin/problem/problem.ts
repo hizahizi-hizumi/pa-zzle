@@ -1,4 +1,4 @@
-import { isRecordObject } from "@pa-zzle/shared/type-guards";
+import { isPositiveInteger, isRecordObject } from "@pa-zzle/shared/type-guards";
 import type { ProblemSeed } from "@/games/problem-seed";
 import {
   isRecordedProblemIdentity,
@@ -29,6 +29,24 @@ export type WadoKaichinIdentifiedProblem = {
   problem: WadoKaichinProblem;
   identity: WadoKaichinProblemIdentity;
 };
+
+/** 答えを思いつくまでに、どれだけ思い浮かべるかを決める量。意味は難易度の分類に使う同じ名前の特徴と同じ。 */
+export type WadoKaichinSolveWorkload = {
+  earliestRank: number;
+  secondRank: number;
+  fewestContinuationCount: number;
+};
+
+export function isWadoKaichinSolveWorkload(
+  value: unknown,
+): value is WadoKaichinSolveWorkload {
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.earliestRank) &&
+    isPositiveInteger(value.secondRank) &&
+    isPositiveInteger(value.fewestContinuationCount)
+  );
+}
 
 const surroundingsPattern = /^\p{Script=Han}{4}$/u;
 

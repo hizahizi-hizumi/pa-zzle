@@ -20,6 +20,9 @@ export function getWadoKaichinScoreCriteria({
       describeSpeedScoreCriterion({
         maximum: WADO_KAICHIN_SCORE_MAXIMUMS.speed,
         rule: speedRule,
+        notes: [
+          "基準時間は、答えの思いつきにくさで決まる。4つの漢字から思い浮かぶ字が多く、よく使う言葉の後に答えが出てくる問題ほど長い。",
+        ],
       }),
     ),
     createScoreItemCriterion(

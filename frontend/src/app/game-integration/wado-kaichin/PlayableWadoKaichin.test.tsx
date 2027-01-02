@@ -1,10 +1,15 @@
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { renderPlayable } from "@/app/game-integration/playable-game.test-support";
-import { PlayableWadoKaichin } from "@/app/game-integration/wado-kaichin/PlayableWadoKaichin";
+import {
+  _private,
+  PlayableWadoKaichin,
+} from "@/app/game-integration/wado-kaichin/PlayableWadoKaichin";
 import { wadoKaichinCatalogEntry } from "@/app/game-integration/wado-kaichin/wado-kaichin-catalog-entry";
 import type { DifficultyLevel } from "@/games/difficulty";
+import { createWadoKaichinResult } from "@/games/wado-kaichin/play/use-wado-kaichin-play";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
 import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
+import { createWadoKaichinProblemIdentity } from "@/games/wado-kaichin/problem/problem";
 
 // プレイ画面は熟語と読みの一覧を読み込んだ後に描かれるので、ファイルの内容を先に置いておく。
 wadoKaichinDictionaryFile.store(dictionaryJson);
@@ -74,5 +79,32 @@ describe("PlayableWadoKaichin", () => {
 
       expect(within(dialog).getByText("レベル 2")).toBeTruthy();
     });
+  });
+});
+
+describe("createPlayRecord", () => {
+  const { createPlayRecord } = _private;
+  const workload = {
+    earliestRank: 2,
+    secondRank: 4,
+    fewestContinuationCount: 6,
+  };
+  const completed = {
+    difficulty: "3",
+    problemIdentity: createWadoKaichinProblemIdentity({
+      surroundings: { left: "決", top: "限", right: "住", bottom: "着" },
+    }),
+    startedAt: 1_000,
+    completedAt: 41_000,
+    result: createWadoKaichinResult(
+      { elapsedMs: 40_000, mismatchedKanjiCount: 1 },
+      workload,
+    ),
+  } as const;
+
+  test("結果の基準時間を決めた量を記録に残すこと", () => {
+    const record = createPlayRecord(completed);
+
+    expect(record.payload.workload).toEqual(workload);
   });
 });
