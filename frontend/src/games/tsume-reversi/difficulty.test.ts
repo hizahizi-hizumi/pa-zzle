@@ -26,13 +26,14 @@ function assess({
         standard: readingDepth,
         ignoringFlips: readingDepth,
         seeingFixedStones: readingDepth,
+        seeingLostEdges: readingDepth,
         facingBestReplies: readingDepth,
         ...otherDepths,
       },
       forcedReplyCount: 1,
       forcedChoiceCount: 1,
       answerSplitCount: 1,
-      randomClearRate: 0.01,
+      randomClearRate: 0.004,
       mostFlipsClearRate: 0,
       readPositionCount: 100,
       ...changes,
@@ -72,7 +73,7 @@ describe("assessTsumeReversiDifficulty", () => {
     ["白が一度も打たない短い問題", levelOne, "1"],
     [
       "多く返す手でも解ける短い問題",
-      { ...levelOne, mostFlipsClearRate: 1, randomClearRate: 0.9 },
+      { ...levelOne, mostFlipsClearRate: 1, randomClearRate: 0.8 },
       "1",
     ],
     [
@@ -80,10 +81,15 @@ describe("assessTsumeReversiDifficulty", () => {
       { mostFlipsClearRate: 0.5 },
       "unlisted-combination",
     ],
+    [
+      "どこに打ってもほぼ解ける短い問題",
+      { ...levelOne, mostFlipsClearRate: 1, randomClearRate: 0.81 },
+      "unlisted-combination",
+    ],
     ["どこにもはずれの手が無い問題", { randomClearRate: 1 }, "no-wrong-move"],
     [
       "乱数で当たりやすいレベル3の問題",
-      { readingDepth: 2, randomClearRate: 0.11 },
+      { readingDepth: 2, randomClearRate: 0.051 },
       "unlisted-combination",
     ],
     [
@@ -112,6 +118,7 @@ describe("assessTsumeReversiDifficulty", () => {
   const styles = [
     "ignoringFlips",
     "seeingFixedStones",
+    "seeingLostEdges",
     "facingBestReplies",
   ] as const;
 

@@ -1,6 +1,5 @@
 {
   "about": "導入調査の移植の期待値 tsume_reversi_supply.expected.json の、採った問題と除いた問題。candidates は [対局の番号, レベル, 盤, 白が必ず打つか] で、調べた順。chosen は、レベルごとの並べた後の [対局の番号, 手順]。dropped は、除いた順の [レベル, 対局の番号, 盤, 理由, 比べた相手のレベル]",
-  "perLevel": 30,
   "candidates": [
     [51, 1, "BBBBBB/BBBBB./BBBBW./BBBBWW/WBBBBB/.WWWWB", false],
     [51, 1, "BBBBBB/BBBBB./BBWBW./BBBWWW/WBBBWB/.WWWW.", false],

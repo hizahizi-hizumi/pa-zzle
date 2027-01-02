@@ -6,6 +6,7 @@ import {
 import {
   arrangeTsumeReversiPool,
   describeTsumeReversiProblem,
+  getTsumeReversiPoolQuota,
   pickTsumeReversiPool,
 } from "@/games/tsume-reversi/problem/generation/pool-rules";
 import researchCases from "@/games/tsume-reversi/problem/generation/research-supply-cases.json";
@@ -38,7 +39,14 @@ const picked = pickTsumeReversiPool(
     "4": listCandidates("4"),
     "5": listCandidates("5"),
   },
-  researchCases.perLevel,
+  // 調査の配分。レベル2と3は、調査の後に、白が必ず打つ問題を増やした。
+  {
+    "1": { forced: 0, free: 30 },
+    "2": { forced: 8, free: 22 },
+    "3": { forced: 15, free: 15 },
+    "4": { forced: 30, free: 0 },
+    "5": { forced: 30, free: 0 },
+  },
 );
 
 describe("pickTsumeReversiPool", () => {
@@ -55,6 +63,25 @@ describe("pickTsumeReversiPool", () => {
 
     expect(dropped).toEqual(researchCases.dropped);
   });
+});
+
+describe("getTsumeReversiPoolQuota", () => {
+  const cases = [
+    ["1", { forced: 0, free: 500 }],
+    ["2", { forced: 250, free: 250 }],
+    ["3", { forced: 375, free: 125 }],
+    ["4", { forced: 500, free: 0 }],
+    ["5", { forced: 500, free: 0 }],
+  ] as const;
+
+  test.each(cases)(
+    "レベル %s の500問を、白が必ず打つ問題とほかの問題に分けること",
+    (difficulty, expected) => {
+      const quota = getTsumeReversiPoolQuota(difficulty, 500);
+
+      expect(quota).toEqual(expected);
+    },
+  );
 });
 
 describe("arrangeTsumeReversiPool", () => {

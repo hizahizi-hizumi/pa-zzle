@@ -12,8 +12,8 @@ import {
 } from "@/games/tsume-reversi/problem/difficulty-analysis";
 import {
   arrangeTsumeReversiPool,
-  countTsumeReversiForcedReplyProblems,
   describeTsumeReversiProblem,
+  getTsumeReversiPoolQuota,
   getTsumeReversiSimilarity,
   pickTsumeReversiPool,
   TSUME_REVERSI_SHUFFLED_BLOCK_LENGTH,
@@ -50,7 +50,7 @@ import {
 import { defineWorkers, isWorkerProcess } from "../toolkit/workers";
 
 const defaultPerLevel = 500;
-const defaultGameCount = 500_000;
+const defaultGameCount = 900_000;
 /** 1つの仕事で作る対局の数。 */
 const gamesPerBlock = 500;
 /** 途中経過を書き足すまでに、ワーカー1つに渡す仕事の数。 */
@@ -257,7 +257,13 @@ async function generatePool(): Promise<void> {
       "4": listCandidates("4"),
       "5": listCandidates("5"),
     },
-    perLevel,
+    {
+      "1": getTsumeReversiPoolQuota("1", perLevel),
+      "2": getTsumeReversiPoolQuota("2", perLevel),
+      "3": getTsumeReversiPoolQuota("3", perLevel),
+      "4": getTsumeReversiPoolQuota("4", perLevel),
+      "5": getTsumeReversiPoolQuota("5", perLevel),
+    },
   );
 
   console.log("\n## 採った問題");
@@ -442,30 +448,61 @@ function describeProblem(problem: VerifiedProblem): string {
 
 function printNotableProblems(problems: readonly VerifiedProblem[]): void {
   console.log(
-    "\n## 代表・端の問題（弱い・強いは、読む局面の数。境界は、手数5・空き8で隣のレベルに分かれた対）",
+    "\n## 代表・端の問題（弱い・強いは、読む局面の数。空き8・空き10は、空きの数をそろえた中の代表）",
   );
   for (const { id } of difficultyLevels) {
     const level = problems.filter(({ difficulty }) => difficulty === id);
     const byReading = level.toSorted(
       (left, right) => measures.読む局面(left) - measures.読む局面(right),
     );
-    const boundary = listTypicalFirst(
-      level.filter(
-        ({ features }) =>
-          features.blackTurnCount === 5 && features.emptyCellCount === 8,
-      ),
-    );
+    function findTypicalWithEmptyCells(emptyCellCount: number) {
+      return listTypicalFirst(
+        level.filter(
+          ({ features }) => features.emptyCellCount === emptyCellCount,
+        ),
+      )[0];
+    }
     const notable = [
       ["弱い", byReading.at(0)],
       ["代表", listTypicalFirst(level)[0]],
       ["強い", byReading.at(-1)],
-      ["境界", boundary[0]],
+      ["空き8", findTypicalWithEmptyCells(8)],
+      ["空き10", findTypicalWithEmptyCells(10)],
     ] as const;
     for (const [label, problem] of notable) {
       if (problem !== undefined) {
         console.log(`- L${id} ${label}: ${describeProblem(problem)}`);
       }
     }
+  }
+}
+
+/** 打つ順を、黒と白の並びだけにしたもの。 */
+function getTurnPattern({ turnLine }: TsumeReversiProblemShape): string {
+  return turnLine.map((turn) => (turn > 0 ? "黒" : "白")).join("");
+}
+
+function printMonotony(
+  problems: readonly VerifiedProblem[],
+  shapes: readonly { shape: TsumeReversiProblemShape }[],
+): void {
+  for (const { id } of difficultyLevels) {
+    const level = problems.flatMap((problem, index) =>
+      problem.difficulty === id
+        ? [{ problem, pattern: getTurnPattern(shapes[index]!.shape) }]
+        : [],
+    );
+    const allRightCount = level.filter(
+      ({ problem: { features } }) =>
+        features.firstMoveCount === features.rightFirstMoveCount,
+    ).length;
+    const patterns = countOccurrences(
+      level.map(({ pattern }) => pattern),
+    ).toSorted(([, left], [, right]) => right - left);
+    const [commonest, commonestCount] = patterns[0] ?? ["", 0];
+    console.log(
+      `- L${id}: 始めに置ける所が全部正しい ${allRightCount} 問、打つ順の型 ${patterns.length} 種（いちばん多い ${commonest} ${commonestCount} 問）`,
+    );
   }
 }
 
@@ -483,11 +520,12 @@ function listSupplyFailures(problems: readonly VerifiedProblem[]): string[] {
       return reason === null ? [] : [`${label} と ${other.label}: ${reason}`];
     }),
   );
+  printMonotony(problems, shapes);
   const games = new Set(problems.map(({ entry }) => entry[0]));
   const shareFailures = difficultyLevels.flatMap(({ id }) => {
     const level = problems.filter(({ difficulty }) => difficulty === id);
     const forced = level.map(({ features }) => features.forcedReplyCount > 0);
-    const expected = countTsumeReversiForcedReplyProblems(id, level.length);
+    const { forced: expected } = getTsumeReversiPoolQuota(id, level.length);
     const actual = forced.filter(Boolean).length;
     const blockShares = Array.from(
       {

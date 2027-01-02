@@ -16,24 +16,30 @@ import { countTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
 /**
  * 人によって分かれる読み方。基準は `standard` で、ほかの読み方でレベルが変わる問題は、難易度を決められない。
  * - `ignoringFlips`: 一目の手で、返す数を比べない。
- * - `seeingFixedStones`: 角のほかの、二度と黒にならない白も、目で分かる負けとする。
+ * - `seeingFixedStones`: 角のほかの、通る4本の線が全部埋まった白も、目で分かる負けとする。
+ * - `seeingLostEdges`: さらに、もう黒にならない辺の白も、目で分かる負けとする。
  * - `facingBestReplies`: 白の打ち返しを、アプリの白が選ぶ手だけに備える。
  */
 const readingStyles = {
-  standard: { comparesFlips: true, seesFixedStones: false, replies: "every" },
+  standard: { comparesFlips: true, visibleLoss: "corners", replies: "every" },
   ignoringFlips: {
     comparesFlips: false,
-    seesFixedStones: false,
+    visibleLoss: "corners",
     replies: "every",
   },
   seeingFixedStones: {
     comparesFlips: true,
-    seesFixedStones: true,
+    visibleLoss: "fixed-stones",
+    replies: "every",
+  },
+  seeingLostEdges: {
+    comparesFlips: true,
+    visibleLoss: "lost-edges",
     replies: "every",
   },
   facingBestReplies: {
     comparesFlips: true,
-    seesFixedStones: false,
+    visibleLoss: "corners",
     replies: "best",
   },
 } as const satisfies Record<string, TsumeReversiReadingStyle>;

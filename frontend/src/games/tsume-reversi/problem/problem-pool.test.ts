@@ -31,18 +31,26 @@ describe("toTsumeReversiPooledProblem", () => {
     });
   });
 
-  test("全問が、白がどう打ち返しても、書いてある手数で全部黒にできること", () => {
-    const counted = pooledProblems.map(({ problem }) =>
-      new TsumeReversiClearSearch().countBlackTurns(
-        problem.initialBoard,
-        "black",
-      ),
-    );
+  const levels = difficultyLevels.map(({ id }) => id);
 
-    expect(counted).toEqual(
-      pooledProblems.map(({ blackTurnCount }) => blackTurnCount),
-    );
-  });
+  test.each(levels)(
+    "レベル %s の全問が、白がどう打ち返しても、書いてある手数で全部黒にできること",
+    (difficulty) => {
+      const pooled = listTsumeReversiPoolEntries(difficulty).map(
+        toTsumeReversiPooledProblem,
+      );
+      const counted = pooled.map(({ problem }) =>
+        new TsumeReversiClearSearch().countBlackTurns(
+          problem.initialBoard,
+          "black",
+        ),
+      );
+
+      expect(counted).toEqual(
+        pooled.map(({ blackTurnCount }) => blackTurnCount),
+      );
+    },
+  );
 });
 
 describe("readTsumeReversiProblemFeatures", () => {

@@ -91,20 +91,24 @@ export function getTsumeReversiSimilarity(
     : null;
 }
 
-/** 白が必ず1回は打つ問題の割合。打つ所を与えない順番を読む問題から、打ち返しの後まで読む問題へ移す。 */
+/** 白が必ず1回は打つ問題の割合。レベル1は、白に打つ所を与えない手だけを覚える。上ほど、打たせた後まで読む問題を増やす。 */
 const forcedReplyShares = {
   "1": 0,
-  "2": 0.25,
-  "3": 0.5,
+  "2": 0.5,
+  "3": 0.75,
   "4": 1,
   "5": 1,
 } as const satisfies Record<TsumeReversiDifficulty, number>;
 
-export function countTsumeReversiForcedReplyProblems(
+/** 1つのレベルで採る数。`forced` は、黒がどう進めても白が1回は打つ問題、`free` はほかの問題。 */
+export type TsumeReversiPoolQuota = { forced: number; free: number };
+
+export function getTsumeReversiPoolQuota(
   difficulty: TsumeReversiDifficulty,
   perLevel: number,
-): number {
-  return Math.round(perLevel * forcedReplyShares[difficulty]);
+): TsumeReversiPoolQuota {
+  const forced = Math.round(perLevel * forcedReplyShares[difficulty]);
+  return { forced, free: perLevel - forced };
 }
 
 /** 数の少ない上のレベルから採る。下から採ると、同じ対局の上のレベルの問題が使えなくなる。 */
@@ -123,13 +127,12 @@ export type TsumeReversiPick<Candidate> = {
 
 /**
  * レベルごとの候補を、対局の番号の小さい順に採る。全レベルを通して、1つの対局から採るのは1問にし、採った問題と似た候補は除く。
- * 白が必ず打つ問題と打たない問題の数は、レベルごとに決めた割合にそろえる。
  */
 export function pickTsumeReversiPool<
   Candidate extends TsumeReversiPoolCandidate,
 >(
   candidates: Readonly<Record<TsumeReversiDifficulty, readonly Candidate[]>>,
-  perLevel: number,
+  quotas: Readonly<Record<TsumeReversiDifficulty, TsumeReversiPoolQuota>>,
 ): TsumeReversiPick<Candidate> {
   const levels: TsumeReversiPick<Candidate>["levels"] = {
     "1": [],
@@ -146,13 +149,9 @@ export function pickTsumeReversiPool<
   }[] = [];
 
   function pickLevel(difficulty: TsumeReversiDifficulty): void {
-    const forcedCount = countTsumeReversiForcedReplyProblems(
-      difficulty,
-      perLevel,
-    );
-    const vacancies = { forced: forcedCount, free: perLevel - forcedCount };
+    const vacancies = { ...quotas[difficulty] };
     for (const candidate of candidates[difficulty]) {
-      if (levels[difficulty].length >= perLevel) return;
+      if (vacancies.forced + vacancies.free === 0) return;
       const kind = candidate.forcesReply ? "forced" : "free";
       if (vacancies[kind] === 0) continue;
       const gameLevel = pickedGames.get(candidate.gameIndex);

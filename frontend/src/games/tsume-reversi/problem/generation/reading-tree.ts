@@ -1,3 +1,4 @@
+import { hasLostTsumeReversiEdge } from "@/games/tsume-reversi/problem/generation/edge-loss";
 import {
   getTsumeReversiCellPosition,
   getTsumeReversiOccupiedCells,
@@ -90,6 +91,7 @@ export class TsumeReversiReadingTree {
     TsumeReversiJudgedMove[]
   >();
   readonly #fixedWhites = new Map<TsumeReversiReadingPosition, boolean>();
+  readonly #lostEdges = new Map<TsumeReversiReadingPosition, boolean>();
 
   getPosition(board: TsumeReversiBoard): TsumeReversiReadingPosition {
     const blackKey = toTsumeReversiCellSetKey(board.black);
@@ -209,5 +211,15 @@ export class TsumeReversiReadingTree {
       this.#fixedWhites.set(position, hasFixed);
     }
     return hasFixed;
+  }
+
+  /** もう黒にならない白のある辺があるか。角の白も、その辺の白に含む。 */
+  hasLostEdge(position: TsumeReversiReadingPosition): boolean {
+    let hasLost = this.#lostEdges.get(position);
+    if (hasLost === undefined) {
+      hasLost = hasLostTsumeReversiEdge(position.board);
+      this.#lostEdges.set(position, hasLost);
+    }
+    return hasLost;
   }
 }

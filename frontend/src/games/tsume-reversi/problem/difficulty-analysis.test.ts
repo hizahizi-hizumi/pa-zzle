@@ -3,6 +3,7 @@ import {
   type TsumeReversiDifficultyFeatures,
 } from "@/games/tsume-reversi/problem/difficulty-analysis";
 import researchCases from "@/games/tsume-reversi/problem/generation/research-difficulty-cases.json";
+import { listTsumeReversiOrientations } from "@/games/tsume-reversi/problem/generation/symmetry";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 
 // 期待値は docs/パズル/導入調査/詰めリバーシ/調査コード/tsume_reversi_difficulty.py の結果。
@@ -78,6 +79,7 @@ describe("analyzeTsumeReversiDifficulty", () => {
         standard: 1,
         ignoringFlips: 3,
         seeingFixedStones: 1,
+        seeingLostEdges: 1,
         facingBestReplies: 1,
       },
     ],
@@ -88,6 +90,7 @@ describe("analyzeTsumeReversiDifficulty", () => {
         standard: 5,
         ignoringFlips: 5,
         seeingFixedStones: 2,
+        seeingLostEdges: 2,
         facingBestReplies: 5,
       },
     ],
@@ -98,6 +101,7 @@ describe("analyzeTsumeReversiDifficulty", () => {
         standard: 2,
         ignoringFlips: 2,
         seeingFixedStones: 2,
+        seeingLostEdges: 2,
         facingBestReplies: 1,
       },
     ],
@@ -111,6 +115,21 @@ describe("analyzeTsumeReversiDifficulty", () => {
       expect(features?.readingDepths).toEqual(depths);
     },
   );
+
+  test("乱数で解ける割合が、盤をどの向きにしても同じ値になること", () => {
+    const orientations = listTsumeReversiOrientations(
+      parseTsumeReversiBoard("BBBBBB/BBBBBB/BBBBBB/.WWWBB/..W.BB/...W.B"),
+    );
+
+    const rates = orientations.map((initialBoard) => {
+      const analysis = analyzeTsumeReversiDifficulty({ initialBoard });
+      return analysis.status === "analyzed"
+        ? analysis.features.randomClearRate
+        : null;
+    });
+
+    expect(rates).toEqual(orientations.map(() => 0.05));
+  });
 
   const invalidCases = [
     [

@@ -46,6 +46,9 @@ function createScorer(
   }
 }
 
+/** 足す順による小数の誤差を落とす桁。残すと、レベルの境目ちょうどの問題が、盤の向きで別のレベルになる。 */
+const RATE_DIGITS = 12;
+
 /** 待ったを使わずに解ける割合。同じ良さに見える手は等しい確率で選び、白はいちばん困る手を打つ。 */
 export function measureTsumeReversiNaiveClearRate(
   tree: TsumeReversiReadingTree,
@@ -79,7 +82,7 @@ export function measureTsumeReversiNaiveClearRate(
     return rate;
   }
 
-  return measure(start);
+  return Number(measure(start).toFixed(RATE_DIGITS));
 }
 
 export type TsumeReversiTrialResult = {

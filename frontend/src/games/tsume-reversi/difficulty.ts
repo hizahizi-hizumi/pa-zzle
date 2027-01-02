@@ -47,7 +47,8 @@ function atMost(maximum: number): NumericRange {
  * 外れる → 白の打つ所を減らす手も外れ、次の自分の手まで読む → 必ず打ち返され、その先まで読む → 打ち返しで次の正しい手が変わる。
  * - レベル1と2は `mostFlipsClearRate` と手数・置ける所で、2から5は `readingDepth` で分かれ、どの組み合わせも重ならない。
  * - 手数と空きの数は許す範囲で、隣のレベルと重ねる。3から5は同じ範囲にする。
- * - `randomClearRate` の上限で、各レベルの弱い問題を外す。
+ * - `randomClearRate` の上限で、各レベルの弱い問題を外す。2から上は、1つ下のレベルの中央値より低くして、下のレベルの並の問題より
+ *   当てずっぽうで解けやすい問題を入れない。1は、どこに打ってもほぼ解ける問題を外す。
  * 境界は人間の実プレイで確かめる前の暫定値。
  */
 export const tsumeReversiLevelCombinations = {
@@ -58,7 +59,7 @@ export const tsumeReversiLevelCombinations = {
     readingDepth: exactly(1),
     forcedReplyCount: exactly(0),
     answerSplitCount: atLeast(0),
-    randomClearRate: atMost(1),
+    randomClearRate: atMost(0.8),
     mostFlipsClearRate: atMost(1),
   },
   "2": {
@@ -78,7 +79,7 @@ export const tsumeReversiLevelCombinations = {
     readingDepth: exactly(2),
     forcedReplyCount: atLeast(0),
     answerSplitCount: atLeast(0),
-    randomClearRate: atMost(0.1),
+    randomClearRate: atMost(0.05),
     mostFlipsClearRate: exactly(0),
   },
   "4": {
@@ -88,7 +89,7 @@ export const tsumeReversiLevelCombinations = {
     readingDepth: exactly(3),
     forcedReplyCount: atLeast(1),
     answerSplitCount: atLeast(0),
-    randomClearRate: atMost(0.03),
+    randomClearRate: atMost(0.0125),
     mostFlipsClearRate: exactly(0),
   },
   "5": {
@@ -98,7 +99,7 @@ export const tsumeReversiLevelCombinations = {
     readingDepth: between(4, 5),
     forcedReplyCount: atLeast(1),
     answerSplitCount: atLeast(1),
-    randomClearRate: atMost(0.01),
+    randomClearRate: atMost(0.004),
     mostFlipsClearRate: exactly(0),
   },
 } as const satisfies Record<
