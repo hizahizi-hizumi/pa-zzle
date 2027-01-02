@@ -63,6 +63,14 @@ function pressKey(name: string): void {
   });
 }
 
+function chooseMenuItem(name: string): void {
+  fireEvent.pointerDown(screen.getByRole("button", { name: "その他の操作" }), {
+    button: 0,
+    ctrlKey: false,
+  });
+  fireEvent.click(screen.getByRole("menuitem", { name }));
+}
+
 function readReading(): string | null {
   return screen.getByRole("status", { name: "読み" }).textContent;
 }
@@ -107,6 +115,21 @@ describe("WadoKaichinPlay", () => {
       );
 
       expect(buttons).toEqual(["true", "true"]);
+    });
+  });
+
+  describe("別の行を選んである場合", () => {
+    beforeEach(() => {
+      renderPlay();
+      pressKey("か行");
+    });
+
+    test("リセットすると、始めた直後と同じ「あ」の行に戻すこと", () => {
+      chooseMenuItem("リセット");
+
+      const row = screen.getByRole("button", { name: "あ行" });
+
+      expect(row.getAttribute("aria-pressed")).toBe("true");
     });
   });
 

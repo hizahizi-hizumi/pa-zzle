@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { Kana } from "@/games/kana";
 import type { GamePlayScreenProps } from "@/games/play";
@@ -64,6 +64,8 @@ export function WadoKaichinPlay({
 }: WadoKaichinPlayProps) {
   const playAreaRef = useRef<HTMLElement>(null);
   const candidatesRef = useRef<HTMLDivElement>(null);
+  /** リセットした回数。選んだ行のキーも、始めた直後に戻す。 */
+  const [replayCount, setReplayCount] = useState(0);
   const interactionDisabled = progress !== "playing";
   useWadoKaichinSoundEffects(operation, progress);
   useReadingKeyboard({
@@ -74,6 +76,11 @@ export function WadoKaichinPlay({
     onErase: onEraseKana,
   });
 
+  function handleReplay(): void {
+    setReplayCount((count) => count + 1);
+    onReplay();
+  }
+
   return (
     <GamePlayFrame
       ref={playAreaRef}
@@ -81,7 +88,7 @@ export function WadoKaichinPlay({
       result={result}
       game={wadoKaichinGameIdentity}
       metrics={[{ type: "elapsed-time", elapsedMs }]}
-      onReplay={onReplay}
+      onReplay={handleReplay}
       onStartNewProblem={onStartNewProblem}
       onOpenGameHome={onOpenGameHome}
       onBackToAppHome={onBackToAppHome}
@@ -114,6 +121,7 @@ export function WadoKaichinPlay({
         </main>
         <footer className="mx-auto w-full max-w-md shrink-0 px-6 pb-play-controls lg:landscape:mx-0 lg:landscape:w-[40vw] lg:landscape:p-0">
           <ReadingPanel
+            key={replayCount}
             draft={draft}
             candidates={candidates}
             placedKanji={center}
