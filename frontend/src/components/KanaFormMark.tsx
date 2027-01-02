@@ -6,7 +6,8 @@ export function KanaFormMark() {
   return (
     <span
       aria-hidden="true"
-      className="flex items-start gap-[0.2em] pr-[0.28em] font-medium text-[length:calc(var(--action-height,3rem)*0.29)]"
+      // 濁点は字の行の上のほうに寄るので、上に余白を足して、絵の全体を丸の中央に置く。
+      className="flex items-start gap-[0.2em] pt-[0.2em] font-medium text-[length:calc(var(--action-height,3rem)*0.29)]"
     >
       <svg
         viewBox="-1 -7 21 9"
