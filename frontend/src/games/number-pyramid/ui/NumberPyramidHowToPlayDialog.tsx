@@ -66,7 +66,7 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "入れた数も/メモも/全部消して/最初の盤面に/戻します。/時間と/入れ直しの回数は/0に戻らず/続きから/数えます。",
+    text: "入れた数も/メモも/全部消して/最初の盤面に/戻します。/時間と/入れ直しの回数は/0に戻さず/続きから/数えます。",
   },
   {
     item: playMenuOperationItems.replay,
@@ -115,7 +115,7 @@ const scoreItems = Object.entries(NUMBER_PYRAMID_SCORE_MAXIMUMS) as [
 
 const scoreLeads = {
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/点が/少しずつ/下がって/基準時間の${NUMBER_PYRAMID_SPEED_ZERO_SCORE_RATIO}倍で/0点に/なります。`,
-  accuracy: `入れ直しのたびに/${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/引きます。/0点より下には/なりません。`,
+  accuracy: `${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/始まって/入れ直しのたびに/点が/下がります。/0点より下には/なりません。`,
 } as const satisfies Record<keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS, string>;
 
 function renderScoreRows(item: keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS) {
@@ -129,16 +129,16 @@ function renderScoreRows(item: keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS) {
       <HowToPlayScoreRow
         measure="入れ直し"
         deduction={`1回 −${NUMBER_PYRAMID_CORRECTION_PENALTY}点`}
-        text="一度/入れた数を/後で/消すか/変えると/画面の上の「入れ直し」が/増えます。/ほかのマスを/選ぶ前なら/1マスにつき/1回だけは/消しても/変えても/増えません。"
+        text="一度/入れた数を/消すか/変えると/画面の上の「入れ直し」が/増えます。/入れた後に/ほかのマスを/選ばずに/消すか/変えるなら/1マスにつき/1回までは/増えません。"
         figure={<CorrectionFlows />}
       />
       <HowToPlayScoreRow
-        measure="まとめて1回に/なる直し"
-        text="次の数を/入れるまでに/続けて/消した数は/いくつでも/1回です。/直した数に/合わせて/上のマスも/直したときと/いちばん下の段で/2マスの数を/入れ替えたときも/1回です。"
+        measure="まとめて1回と/数える入れ直し"
+        text="次の数を/入れるまでは/数を/いくつ/続けて/消しても/1回と/数えます。/1つの数を/変えて/それに/合わせて/上か下のマスの数も/変えたときや/いちばん下の段の/2マスの数を/入れ替えたときも/1回と/数えます。"
       />
       <HowToPlayScoreRow
         measure={`「${undo}」・「${restart}」`}
-        text={`「${undo}」で/数が/消えたときも/同じ数え方で/増えます。/「${restart}」では/数が/いくつ/消えても/1回だけ/増えます。`}
+        text={`「${undo}」で/数が/消えたときも/${ERASE_BUTTON_NAME}で/消したときと/同じように/「入れ直し」が/増えます。/「${restart}」を/押したときは/数が/いくつ/消えても/「入れ直し」は/1回だけ/増えます。`}
       />
     </>
   );
@@ -161,21 +161,21 @@ export function NumberPyramidHowToPlayDialog({
         <>
           <HowToPlayRule
             text="上のマスには/すぐ下の2マスを/足した数を/入れます。"
-            note="上のマスと/すぐ下の2マスが/埋まって/足し算が/合っていないと/3マスとも/赤くなります。"
+            note="上のマスと/すぐ下の2マスに/数が/入って/足し算が/合っていないと/3マスとも/赤くなります。"
             arrangement={sumRuleExample.arrangement}
             examples={<TouchableExample example={sumRuleExample} rule="sum" />}
           />
           <HowToPlayRule
             text="いちばん下の段には/1〜9から/選んで/全部違う数を/入れます。"
-            note="いちばん下の段に/同じ数が/あると/その数が/赤くなります。/答えと/違う数でも/それだけでは/赤くなりません。"
+            note="いちばん下の段に/同じ数が/あると/その数が/赤くなります。/同じ数や/足し算の合わない所が/なければ/答えと/違う数でも/赤くなりません。"
             arrangement={distinctRuleExample.arrangement}
             examples={
               <TouchableExample example={distinctRuleExample} rule="distinct" />
             }
           />
           <HowToPlayRule
-            text="いちばん下の段を/全部/埋めると/下の2マスを/足した数で/上の空いたマスも/自動で/埋まります。"
-            note="上のマスから/先に/入れても/かまいません。"
+            text="いちばん下の段を/全部/埋めると/上の空いたマスも/自動で/埋まります。/すぐ下の2マスを/足した数が/入ります。"
+            note="上のマスから/先に/数を/入れても/かまいません。"
             arrangement={fillRuleExample.arrangement}
             examples={<TouchableExample example={fillRuleExample} />}
           />
@@ -206,7 +206,8 @@ export function NumberPyramidHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="数を/入れたマスを/選んで/別の数字を/押すと/新しい数に/変わります。"
+                text="数を/入れたマスを/選んで/別の数字を/押すと/前の数が/消えて/新しい数に/変わります。"
+                note="自動で/埋まった数も/同じように/変えられます。"
                 arrangement={changeOperationExample.arrangement}
                 examples={<TouchableExample example={changeOperationExample} />}
               />
@@ -214,7 +215,8 @@ export function NumberPyramidHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`数を/入れたマスを/選んで/${ERASE_BUTTON_NAME}を/押すと/入れた数が/1桁ずつ/消えます。`}
+                text={`数を/入れたマスを/選んで/${ERASE_BUTTON_NAME}を/押すたびに/入れた数が/1桁ずつ/消えます。`}
+                note="自動で/埋まった数は/消せません。/いちばん下の段の数を/変えると/自動で/変わります。"
                 arrangement={eraseOperationExample.arrangement}
                 examples={<TouchableExample example={eraseOperationExample} />}
               />
@@ -227,8 +229,8 @@ export function NumberPyramidHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="マスを/選んで/数字を/押すと/入りそうな数を/小さく/書けます。"
-                note="同じ数字を/もう一度押すと/そのメモが/消えます。/数の入ったマスには/メモを/書けないので/数字を/押せません。"
+                text="マスを/選んで/数字を/押すと/入りそうな数を/メモとして/小さく/書けます。"
+                note="同じ数字を/もう一度押すと/そのメモが/消えます。/メモを/書くときは/数の入ったマスを/選んでも/数字を/押せません。"
                 arrangement={memoOperationExample.arrangement}
                 examples={<TouchableExample example={memoOperationExample} />}
               />
@@ -236,8 +238,8 @@ export function NumberPyramidHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="上のマスには/2桁や3桁のメモも/続けて/押して/書けます。/12と13なら/1・2・1・3と/押します。"
-                note={`上のマスのメモは/1マスに/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つまでです。/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つ書いた後は/書いた数を/消す数字だけ/押せます。`}
+                text="上のマスには/2桁や3桁の数も/数字を/1つずつ/続けて/押すと/メモに/書けます。/12と13なら/1・2・1・3の順に/押します。"
+                note={`上のマスのメモは/1マスに/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つまで/書けます。/${NUMBER_PYRAMID_UPPER_MEMO_LIMIT}つ/書いた後は/どれか1つを/消すと/別の数を/書けます。`}
                 arrangement={multiDigitMemoOperationExample.arrangement}
                 examples={
                   <TouchableExample example={multiDigitMemoOperationExample} />
@@ -277,7 +279,7 @@ export function NumberPyramidHowToPlayDialog({
                   <UndoButton disabled={false} onUndo={ignoreFigurePress} />
                 </span>
               }
-              text={`「${undo}」を/押すと/盤面が/1つ前に/戻ります。/入れた数も/メモも/戻せます。`}
+              text={`「${undo}」を/押すと/1つ前の盤面に/戻ります。/数だけでなく/メモも/戻ります。`}
               note="時間と/入れ直しの回数は/戻りません。"
             />
             <HowToPlayMenuOperations operations={menuOperations} />

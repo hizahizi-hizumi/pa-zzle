@@ -220,6 +220,15 @@ describe("いちばん下の段のルールの例", () => {
     expect(cells).toEqual(readCells(1));
     expect(readVerdicts()[0]).toBe("同じ数がある 4が2つ");
   });
+
+  test("いちばん下の段が空くと、途中と出すこと", () => {
+    fireEvent.click(listCells()[5]!);
+    fireEvent.keyDown(listCells()[5]!, { key: "Backspace" });
+
+    const [verdict] = readVerdicts();
+
+    expect(verdict).toBe("途中");
+  });
 });
 
 describe("いちばん下の段のルールの例で、足し算を合わなくした場合", () => {
@@ -242,6 +251,20 @@ describe("いちばん下の段のルールの例で、足し算を合わなく�
     const [verdict] = readVerdicts();
 
     expect(verdict).toBe("同じ数がある 4が2つ");
+  });
+});
+
+describe("いちばん下の段のルールの例で、判定しない上のマスを書きかけにした場合", () => {
+  beforeEach(() => {
+    renderExample(distinctRuleExample, "distinct");
+    fireEvent.click(listCells()[1]!);
+    pressDigit(1);
+  });
+
+  test("いちばん下の段が全部違う数なら、判定を変えないこと", () => {
+    const [verdict] = readVerdicts();
+
+    expect(verdict).toBe("全部違う数");
   });
 });
 

@@ -225,28 +225,20 @@ export type NumberPyramidExampleVerdict = {
   otherRuleReason: string | null;
 };
 
-/** 全部埋まっていなければ、合っていない所が無い間は `incomplete`。 */
-function toShapeVerdict(
-  session: NumberPyramidSession,
-  violated: boolean,
-): NumberPyramidExampleVerdict["verdict"] {
-  if (violated) {
-    return "disallowed";
-  }
-  const filled = getNumberPyramidSessionBoard(session).cells.every(
-    (value) => value !== null,
-  );
-  return filled && !isWritingPartialNumber(session) ? "allowed" : "incomplete";
-}
-
 /** 上のマスが、下の2マスを足した数になっているか。わけは、合っていない所の、無ければいちばん上のマスの足し算。 */
 export function judgeNumberPyramidExampleSums(
   session: NumberPyramidSession,
 ): NumberPyramidExampleVerdict {
-  const { mismatchedSums, repeatedBaseCellIndices } =
-    findNumberPyramidSessionViolations(session);
-  const verdict = toShapeVerdict(session, mismatchedSums.length > 0);
+  const { mismatchedSums } = findNumberPyramidSessionViolations(session);
   const { baseSize, cells } = getNumberPyramidSessionBoard(session);
+  const filled =
+    cells.every((value) => value !== null) && !isWritingPartialNumber(session);
+  const verdict =
+    mismatchedSums.length > 0
+      ? "disallowed"
+      : filled
+        ? "allowed"
+        : "incomplete";
   const topCellIndex = cells.length - 1;
   const [left, right] = (
     mismatchedSums[0]?.addendCellIndices ?? [topCellIndex - 2, topCellIndex - 1]
@@ -263,10 +255,7 @@ export function judgeNumberPyramidExampleSums(
       verdict !== "incomplete" && summable
         ? `${left}＋${right}＝${left + right}`
         : null,
-    otherRuleReason:
-      verdict !== "disallowed" && repeatedBaseCellIndices.length > 0
-        ? "同じ数がある"
-        : null,
+    otherRuleReason: null,
   };
 }
 
@@ -277,9 +266,11 @@ export function judgeNumberPyramidExampleBase(
   const { mismatchedSums, repeatedBaseCellIndices } =
     findNumberPyramidSessionViolations(session);
   const [repeated] = repeatedBaseCellIndices;
-  const { cells } = getNumberPyramidSessionBoard(session);
+  const { baseSize, cells } = getNumberPyramidSessionBoard(session);
+  const filled = cells.slice(0, baseSize).every((value) => value !== null);
   return {
-    verdict: toShapeVerdict(session, repeated !== undefined),
+    verdict:
+      repeated !== undefined ? "disallowed" : filled ? "allowed" : "incomplete",
     reason:
       repeated === undefined
         ? null
