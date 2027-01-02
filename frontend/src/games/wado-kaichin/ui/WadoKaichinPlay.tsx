@@ -118,6 +118,7 @@ export function WadoKaichinPlay({
             candidates={candidates}
             placedKanji={center}
             disabled={interactionDisabled}
+            ended={interactionDisabled}
             candidatesRef={candidatesRef}
             onPressKana={onPressKana}
             onChangeKanaForm={onChangeKanaForm}

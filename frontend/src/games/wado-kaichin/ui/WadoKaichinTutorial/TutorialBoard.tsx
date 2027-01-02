@@ -3,6 +3,7 @@ import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntro
 import type { TutorialStageBoardIntro } from "@/components/TutorialOverlay";
 import type { Kana } from "@/games/kana";
 import { getWadoKaichinDraftReading } from "@/games/wado-kaichin/puzzle/reading-draft";
+import { isWadoKaichinSolved } from "@/games/wado-kaichin/puzzle/rules";
 import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
 import {
   listWadoKaichinTutorialMatchedPlaces,
@@ -87,6 +88,9 @@ export function TutorialBoard({
             )}
             placedKanji={state.puzzleState.center}
             disabled={inputDisabled}
+            ended={isWadoKaichinSolved(
+              listWadoKaichinTutorialMatchedPlaces(state),
+            )}
             cue={cue}
             candidatesRef={candidatesRef}
             onPressKana={onPressKana}

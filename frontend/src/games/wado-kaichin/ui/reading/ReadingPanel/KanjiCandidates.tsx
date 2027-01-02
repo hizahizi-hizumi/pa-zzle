@@ -10,6 +10,8 @@ type KanjiCandidatesProps = {
   candidates: readonly string[];
   placedKanji: string | null;
   disabled: boolean;
+  /** 解き終えた後か。押せない物として面を消し、字だけを薄く残す。 */
+  ended: boolean;
   /** 1段だけ見せるか。 */
   compact: boolean;
   cue: ReadingCue | null;
@@ -25,6 +27,7 @@ export function KanjiCandidates({
   candidates,
   placedKanji,
   disabled,
+  ended,
   compact,
   cue,
   ref,
@@ -59,11 +62,18 @@ export function KanjiCandidates({
             aria-pressed={kanji === placedKanji}
             className={cn(
               "relative h-11 min-w-0 snap-start touch-manipulation select-none text-[1.625rem] leading-none focus-visible:-outline-offset-2",
-              playPartStyles.touch,
               playPartStyles.own,
-              kanji === placedKanji
-                ? playPartStyles.selectedFace
-                : !disabled && playPartStyles.touchHover,
+              ended
+                ? "bg-transparent opacity-50"
+                : kanji === placedKanji
+                  ? playPartStyles.selectedFace
+                  : [
+                      playPartStyles.touch,
+                      !disabled && [
+                        playPartStyles.touchHover,
+                        "active:bg-play-related",
+                      ],
+                    ],
               keyFocusClassName,
             )}
             {...getTapHandlers(() => onChoose(kanji))}

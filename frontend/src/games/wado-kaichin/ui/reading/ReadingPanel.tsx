@@ -21,6 +21,7 @@ type ReadingPanelProps = {
   /** 硬貨の真ん中に入っている漢字。 */
   placedKanji: string | null;
   disabled: boolean;
+  ended: boolean;
   /** 背の低い置き場所に収める形。読みを直すボタンを省き、候補の漢字を1段だけ見せる。 */
   compact?: boolean;
   cue?: ReadingCue | null;
@@ -37,6 +38,7 @@ export function ReadingPanel({
   candidates,
   placedKanji,
   disabled,
+  ended,
   compact = false,
   cue = null,
   candidatesRef,
@@ -83,12 +85,14 @@ export function ReadingPanel({
         candidates={candidates}
         placedKanji={placedKanji}
         disabled={disabled}
+        ended={ended}
         compact={compact}
         cue={cue}
         onChoose={onChooseKanji}
       />
       <KanaKeys
         disabled={disabled}
+        ended={ended}
         compact={compact}
         cue={cue}
         onPress={onPressKana}

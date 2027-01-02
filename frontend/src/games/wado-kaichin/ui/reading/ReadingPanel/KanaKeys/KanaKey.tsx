@@ -14,6 +14,8 @@ type KanaKeyProps = {
   joined?: boolean;
   place?: { row?: number; column?: number };
   disabled: boolean;
+  /** 解き終えた後のキーか。押せない物として面を消し、字だけを薄く残す。 */
+  ended: boolean;
   cue: ReactNode;
   onPress: () => void;
 };
@@ -25,6 +27,7 @@ export function KanaKey({
   joined = false,
   place,
   disabled,
+  ended,
   cue,
   onPress,
 }: KanaKeyProps) {
@@ -37,12 +40,24 @@ export function KanaKey({
       disabled={disabled}
       style={{ gridRow: place?.row, gridColumn: place?.column }}
       className={cn(
-        "relative h-10 min-w-0 touch-manipulation select-none font-medium font-ui text-[1.25rem] text-play-given leading-none",
+        "relative h-10 min-w-0 touch-manipulation select-none font-ui text-[1.25rem] leading-none",
         joined &&
           "h-full border-play-rule-strong not-first:border-l-(length:--border-width-play-rule)",
-        selected
-          ? playPartStyles.selectedFace
-          : [playPartStyles.touch, !disabled && playPartStyles.touchHover],
+        // 読みに入る字は、遊ぶ人が入れる物の色にする。行を選ぶキーの字は操作の名前なので分ける。
+        selected === undefined
+          ? ["font-semibold text-play-own", joined && "text-[1.5625rem]"]
+          : "font-medium text-play-given",
+        ended
+          ? "opacity-50"
+          : selected
+            ? playPartStyles.selectedFace
+            : [
+                playPartStyles.touch,
+                !disabled && [
+                  playPartStyles.touchHover,
+                  "active:bg-play-related",
+                ],
+              ],
         keyFocusClassName,
       )}
       {...pressHandlers}

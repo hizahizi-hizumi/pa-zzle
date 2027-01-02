@@ -8,13 +8,20 @@ import { cn } from "@/lib/utils";
 
 type KanaKeysProps = {
   disabled: boolean;
+  ended: boolean;
   compact: boolean;
   cue: ReadingCue | null;
   onPress: (kana: Kana) => void;
 };
 
 /** 狭い画面では、行を選んでからその行の字を選ぶ2段にする。広い画面では、五十音を全部並べる。 */
-export function KanaKeys({ disabled, compact, cue, onPress }: KanaKeysProps) {
+export function KanaKeys({
+  disabled,
+  ended,
+  compact,
+  cue,
+  onPress,
+}: KanaKeysProps) {
   const wide = useWideScreen();
   const [selectedRowIndex, setSelectedRowIndex] = useState(0);
   const cuedKana = cue?.target.type === "kana" ? cue.target.kana : null;
@@ -37,6 +44,7 @@ export function KanaKeys({ disabled, compact, cue, onPress }: KanaKeysProps) {
                   kana={kana}
                   place={{ row: row + 1 }}
                   disabled={disabled}
+                  ended={ended}
                   cue={kana === cuedKana ? cue?.content : null}
                   onPress={() => onPress(kana)}
                 />
@@ -65,6 +73,7 @@ export function KanaKeys({ disabled, compact, cue, onPress }: KanaKeysProps) {
             joined
             selected={rowIndex === selectedRowIndex}
             disabled={disabled}
+            ended={ended}
             cue={
               cuedRowIndex === rowIndex && cuedRowIndex !== selectedRowIndex
                 ? cue?.content
@@ -84,6 +93,7 @@ export function KanaKeys({ disabled, compact, cue, onPress }: KanaKeysProps) {
               joined
               place={{ column: position + 1 }}
               disabled={disabled}
+              ended={ended}
               cue={kana === cuedKana ? cue?.content : null}
               onPress={() => onPress(kana)}
             />
