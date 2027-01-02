@@ -149,52 +149,63 @@ const answers = (
   Array.from({ length: 10 }, () => createAnswerGrid(columns, rows, random)),
 );
 
+function turnAnswers(turnedRatio: number): Grid[] {
+  return answers.map((answer) => turnRandomPipes(answer, turnedRatio, random));
+}
+
 describe("listPipePuzzleWaterSteps", () => {
-  test("水の出る所から、両方の口が向き合ったパイプだけをたどって数えること", () => {
-    const { board, turns } = parsePipePuzzleGrid(["┌─╴", "╵└─", "╶─╴"]);
-
-    const steps = listPipePuzzleWaterSteps(board, turns);
-
+  const grids = [
     // 真ん中の曲がりは上と右に開くが、上のまっすぐは下に開いていない。
-    expect(steps).toEqual([null, null, null, null, 0, 1, null, null, null]);
-  });
+    [
+      "両方の口が向き合ったパイプだけをたどる",
+      parsePipePuzzleGrid(["┌─╴", "╵└─", "╶─╴"]),
+      [null, null, null, null, 0, 1, null, null, null],
+    ],
+    [
+      "盤面の端の口から、向かいの端へ水を流さない",
+      parsePipePuzzleGrid(["──╶"]),
+      [1, 0, null],
+    ],
+    [
+      "輪になった所でも数え終え、近いほうの本数にする",
+      parsePipePuzzleGrid(["┌┐╷", "└┤╵"]),
+      [2, 1, null, 1, 0, null],
+    ],
+  ] as const;
 
-  test("盤面の端の口から、向かいの端へ水を流さないこと", () => {
-    const { board, turns } = parsePipePuzzleGrid(["──╶"]);
-
+  test.each(grids)("%sこと", (_, { board, turns }, expected) => {
     const steps = listPipePuzzleWaterSteps(board, turns);
 
-    expect(steps).toEqual([1, 0, null]);
+    expect(steps).toEqual(expected);
   });
 
-  test("輪になった所でも数え終え、近いほうの本数にすること", () => {
-    const { board, turns } = parsePipePuzzleGrid(["┌┐╷", "└┤╵"]);
+  const turnedGrids = [
+    ["少しだけ回した", turnAnswers(0.1)],
+    ["全部を無作為に回した", turnAnswers(1)],
+  ] as const;
 
-    const steps = listPipePuzzleWaterSteps(board, turns);
-
-    expect(steps).toEqual([2, 1, null, 1, 0, null]);
-  });
-
-  test.each([
-    ["少しだけ回した", 0.1],
-    ["全部を無作為に回した", 1],
-  ])(
+  test.each(turnedGrids)(
     "%s盤で、升に塗り分けて広げた結果と同じマスに水を届けること",
-    (_, turnedRatio) => {
-      const grids = answers.map((answer) =>
-        turnRandomPipes(answer, turnedRatio, random),
-      );
-
-      const watered = grids.map(({ board, turns }) =>
+    (_, turned) => {
+      const watered = turned.map(({ board, turns }) =>
         listPipePuzzleWaterSteps(board, turns).map((step) => step !== null),
       );
 
-      expect(watered).toEqual(grids.map(listWateredCellsByPainting));
+      expect(watered).toEqual(turned.map(listWateredCellsByPainting));
     },
   );
 });
 
 describe("isPipePuzzleSolved", () => {
+  const [{ board: answerBoard, turns: answerTurns }] = answers as [Grid];
+  const singleTurnedAnswers = answerTurns.map((_, turnedCell) =>
+    answerTurns.map((turn, cell) =>
+      cell === turnedCell
+        ? (turn + 1) % countPipeTurns(answerBoard.pipes[cell]!)
+        : turn,
+    ),
+  );
+
   test("全部のマスをつないだ答えの向きで、解けたとみなすこと", () => {
     const solved = answers.map(({ board, turns }) =>
       isPipePuzzleSolved(board, turns),
@@ -204,19 +215,10 @@ describe("isPipePuzzleSolved", () => {
   });
 
   test("答えの向きから1本だけ回した盤を、解けたとみなさないこと", () => {
-    const [{ board, turns }] = answers as [Grid];
-
-    const solved = turns.map((_, turnedCell) =>
-      isPipePuzzleSolved(
-        board,
-        turns.map((turn, cell) =>
-          cell === turnedCell
-            ? (turn + 1) % countPipeTurns(board.pipes[cell]!)
-            : turn,
-        ),
-      ),
+    const solved = singleTurnedAnswers.map((turns) =>
+      isPipePuzzleSolved(answerBoard, turns),
     );
 
-    expect(solved).toEqual(turns.map(() => false));
+    expect(solved).toEqual(answerTurns.map(() => false));
   });
 });

@@ -3,8 +3,6 @@ import type { PipePuzzleProblemIdentity } from "@/games/pipe-puzzle/problem/prob
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
 
-const { board } = parsePipePuzzleGrid(["╶┬╴"]);
-
 function createIdentity(
   seed: string,
   difficulty: PipePuzzleProblemIdentity["conditions"]["difficulty"] = "1",
@@ -17,31 +15,33 @@ function createIdentity(
 }
 
 describe("createPipePuzzleInitialTurns", () => {
+  /** 64通りの向きのうち2通りで全部に水が届く。 */
+  const easilySolvedBoard = parsePipePuzzleGrid(["╶┬╴"]).board;
+  const everyKindBoard = parsePipePuzzleGrid(["╵│└├"]).board;
+  const wideBoard = parsePipePuzzleGrid(["┌─╴", "├┤╷", "╵└┘"]).board;
   const seeds = Array.from({ length: 200 }, (_, seed) => String(seed));
 
   test("同じ identity からは、いつも同じ向きを作ること", () => {
     const [first, second] = [0, 1].map(() =>
-      createPipePuzzleInitialTurns(board, createIdentity("7")),
+      createPipePuzzleInitialTurns(wideBoard, createIdentity("7")),
     );
 
     expect(second).toEqual(first);
   });
 
   test("seed が同じでも、狙ったレベルの違う問題には別の向きを作ること", () => {
-    const grid = parsePipePuzzleGrid(["┌─╴", "├┤╷", "╵└┘"]);
     const [first, second] = (["4", "5"] as const).map((difficulty) =>
-      createPipePuzzleInitialTurns(grid.board, createIdentity("2", difficulty)),
+      createPipePuzzleInitialTurns(wideBoard, createIdentity("2", difficulty)),
     );
 
     expect(second).not.toEqual(first);
   });
 
-  // この盤は 64 通りの向きのうち3通りで解けるので、200回のうちに何度も引く。
   test("最初から全部に水が届いている向きを作らないこと", () => {
     const solved = seeds.filter((seed) =>
       isPipePuzzleSolved(
-        board,
-        createPipePuzzleInitialTurns(board, createIdentity(seed)),
+        easilySolvedBoard,
+        createPipePuzzleInitialTurns(easilySolvedBoard, createIdentity(seed)),
       ),
     );
 
@@ -49,12 +49,11 @@ describe("createPipePuzzleInitialTurns", () => {
   });
 
   test("どの種類のパイプも、取りうる向きを全部使うこと", () => {
-    const mixed = parsePipePuzzleGrid(["╵│└├"]).board;
     const turns = seeds.map((seed) =>
-      createPipePuzzleInitialTurns(mixed, createIdentity(seed)),
+      createPipePuzzleInitialTurns(everyKindBoard, createIdentity(seed)),
     );
 
-    const usedTurns = mixed.pipes.map((_, cellIndex) =>
+    const usedTurns = everyKindBoard.pipes.map((_, cellIndex) =>
       [...new Set(turns.map((row) => row[cellIndex]))].toSorted(),
     );
 

@@ -45,10 +45,11 @@ describe("getNextPipeTurn", () => {
       }
       const openings = turns.map((turn) => listPipeOpenings(kind, turn));
       const returned = getNextPipeTurn(kind, turns.at(-1)!);
+      const turnCount = countPipeTurns(kind);
 
       expect(openings).toEqual(expected);
       expect(returned).toBe(0);
-      expect(countPipeTurns(kind)).toBe(expected.length);
+      expect(turnCount).toBe(expected.length);
     },
   );
 });
