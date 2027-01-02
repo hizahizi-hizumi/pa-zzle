@@ -68,8 +68,12 @@ const dryCellCases = [
     settledNeighborExample,
     [0, 3],
   ],
-  ["行き止まりの例では、向き合った2本にだけ", facingEndsExample, [0, 1]],
-  ["輪の例では、輪の外の4本にだけ", loopExample, [0, 3, 4, 7]],
+  [
+    "行き止まりの例では、向き合った2本のほかのすべてに",
+    facingEndsExample,
+    [0, 1, 2, 5, 6, 7, 8],
+  ],
+  ["輪の例では、左右の4本にだけ", loopExample, [0, 3, 4, 7]],
 ] as const;
 
 test.each(dryCellCases)("%s、水が届いていないこと", (_, example, expected) => {

@@ -11,34 +11,42 @@ import {
 } from "@/games/pipe-puzzle/play/operation";
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
 import {
+  hasPipePuzzleShapeFlaw,
+  type PipePuzzleShapeFlaw,
+} from "@/games/pipe-puzzle/puzzle/shape-flaws";
+import {
   type PipePuzzleExamplePress,
   type PipePuzzleFigureState,
   type PipePuzzleHowToPlayExample,
   pressPipePuzzleFigure,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-boards";
-import {
-  hasPipePuzzleFigureFlaw,
-  type PipePuzzleFigureFlaw,
-} from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-flaws";
 import { HowToPlayFigure } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/HowToPlayFigure";
 import { ExampleInputModeToggle } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/TouchableExample/ExampleInputModeToggle";
 import { usePipePuzzleSoundEffects } from "@/games/pipe-puzzle/ui/use-pipe-puzzle-sound-effects";
 
 type TouchableExampleProps = {
   example: PipePuzzleHowToPlayExample;
-  /** 例の下に添える判定。`completion` は全部に水が届いたかだけを言い、ほかは、その形の間は ✕ にする。 */
-  judgement?: "completion" | PipePuzzleFigureFlaw;
+  /** 例の下に判定を添えるか。 */
+  judged?: boolean;
+  /** 例が見せる、当てはまらない形。どの例でも見る形より先に言う。 */
+  shownFlaw?: PipePuzzleShapeFlaw;
   showsInputModeToggle?: boolean;
   hintGesture?: HowToPlayPressHintGesture;
 };
 
-const unsolvableLabels = {
-  completion: "未完成",
+const flawLabels = {
   outside: "外を向いている",
-  unanswered: "口の無い隣を向いている",
+  unanswered: "隣の口と向き合っていない",
   "facing-ends": "ほかとつながらない",
   loop: "輪になっている",
-} as const satisfies Record<"completion" | PipePuzzleFigureFlaw, string>;
+} as const satisfies Record<PipePuzzleShapeFlaw, string>;
+
+/** 同じ形を、ある例では ✕、別の例では途中と言わないよう、どの例でも見る形。 */
+const commonFlaws = [
+  "outside",
+  "facing-ends",
+  "loop",
+] as const satisfies readonly PipePuzzleShapeFlaw[];
 
 function hasSameState(
   { boardState: left }: PipePuzzleFigureState,
@@ -65,23 +73,10 @@ function findFollowedCount(
   return null;
 }
 
-function judgeFigure(
-  figure: PipePuzzleFigureState,
-  judgement: "completion" | PipePuzzleFigureFlaw,
-  solved: boolean,
-) {
-  if (solved) {
-    return "allowed";
-  }
-  return judgement !== "completion" &&
-    hasPipePuzzleFigureFlaw(figure, judgement)
-    ? "disallowed"
-    : "incomplete";
-}
-
 export function TouchableExample({
   example,
-  judgement,
+  judged = false,
+  shownFlaw,
   showsInputModeToggle = false,
   hintGesture,
 }: TouchableExampleProps) {
@@ -112,12 +107,15 @@ export function TouchableExample({
     const next = pressPipePuzzleFigure(latestFigureRef.current, press);
     const followed = latestFollowedCountRef.current;
     const hinted = followed === null ? null : example.hintedPresses[followed];
-    const nextFollowedCount =
+    const followsHint =
       followed !== null &&
       hinted?.cellIndex === cellIndex &&
-      hinted.inputMode === requestedMode
-        ? followed + 1
-        : findFollowedCount(example, next);
+      hinted.inputMode === requestedMode &&
+      followed + 1 < example.hintedPresses.length;
+    // 最後まで押した後に始めの図へ戻る例では、手がかりを始めから出し直す。
+    const nextFollowedCount = followsHint
+      ? followed + 1
+      : findFollowedCount(example, next);
     latestFigureRef.current = next;
     latestFollowedCountRef.current = nextFollowedCount;
     operationIdRef.current += 1;
@@ -140,6 +138,11 @@ export function TouchableExample({
   }
 
   const solved = isPipePuzzleSolved(figure.board, figure.boardState.turns);
+  const flaw = [shownFlaw, ...commonFlaws].find(
+    (candidate) =>
+      candidate !== undefined &&
+      hasPipePuzzleShapeFlaw(figure.board, figure.boardState.turns, candidate),
+  );
   const nextPress =
     followedCount === null ? undefined : example.hintedPresses[followedCount];
   const switchesFirst =
@@ -176,12 +179,18 @@ export function TouchableExample({
         )
       }
       caption={
-        judgement ? (
+        judged ? (
           <HowToPlayVerdict
-            verdict={judgeFigure(figure, judgement, solved)}
+            verdict={
+              solved
+                ? "allowed"
+                : flaw === undefined
+                  ? "incomplete"
+                  : "disallowed"
+            }
             labels={{
               allowed: "完成",
-              disallowed: unsolvableLabels[judgement],
+              disallowed: flawLabels[flaw ?? shownFlaw ?? "outside"],
             }}
           />
         ) : undefined

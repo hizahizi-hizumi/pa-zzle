@@ -9,7 +9,7 @@ import {
 } from "@/games/pipe-puzzle/puzzle/pipe";
 
 /** 隣どうしの両方の口が向き合った、つながっているマス。 */
-function listConnectedCells(
+export function listConnectedPipePuzzleCells(
   board: PipePuzzleBoard,
   turns: readonly number[],
   cellIndex: number,
@@ -41,7 +41,7 @@ export function listPipePuzzleWaterSteps(
     reached = [
       ...new Set(
         reached.flatMap((cellIndex) =>
-          listConnectedCells(board, turns, cellIndex),
+          listConnectedPipePuzzleCells(board, turns, cellIndex),
         ),
       ),
     ].filter((cellIndex) => steps[cellIndex] === null);
@@ -69,7 +69,7 @@ export function listPipePuzzleWaterRoutes(
     const route = [endCell];
     for (let previous = step - 1; previous >= 0; previous -= 1) {
       route.unshift(
-        listConnectedCells(board, turns, route[0]!).find(
+        listConnectedPipePuzzleCells(board, turns, route[0]!).find(
           (cellIndex) => steps[cellIndex] === previous,
         )!,
       );

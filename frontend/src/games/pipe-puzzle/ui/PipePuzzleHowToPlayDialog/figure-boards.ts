@@ -53,8 +53,8 @@ export const flowRuleExample: PipePuzzleHowToPlayExample = {
 };
 
 export const solvedRuleExample: PipePuzzleHowToPlayExample = {
-  figure: createFigure(["┌┬╷", "╴└╴"]),
-  hintedPresses: turnCells(2, 3),
+  figure: createFigure(["╶┬┐", "╵┘╴"]),
+  hintedPresses: turnCells(3, 5),
 };
 
 /** 角の曲がりと端のまっすぐが、盤面の外を向いている例。 */
@@ -75,16 +75,16 @@ export const wateredEdgeExample: PipePuzzleHowToPlayExample = {
   hintedPresses: turnCells(0),
 };
 
-/** 上の左2つの行き止まりが向き合って、ほかとつながらなくなっている例。 */
+/** しずくのマスと左の行き止まりが向き合って、ほかとつながらなくなっている例。 */
 export const facingEndsExample: PipePuzzleHowToPlayExample = {
-  figure: createFigure(["╶╴╷", "└┴┘"]),
-  hintedPresses: turnCells(0, 1, 1, 1),
+  figure: createFigure(["╶┬┐", "╶╴│", "└─┘"]),
+  hintedPresses: turnCells(3, 4),
 };
 
-/** 真ん中の4本が輪になり、両端の4本へ水が出ていかない例。 */
+/** 上の真ん中の4本が輪になり、左右の4本へ水が出ていかない例。 */
 export const loopExample: PipePuzzleHowToPlayExample = {
-  figure: createFigure(["┌┌┐┐", "╵└┘╵"]),
-  hintedPresses: turnCells(1, 2, 2, 2),
+  figure: createFigure(["╷┌┐╷", "└├┘┘", "╶┴─╴"]),
+  hintedPresses: turnCells(5, 5, 6),
 };
 
 /** 合う向きを1回通り過ぎた行き止まりを、3回押して合う向きに戻す例。 */

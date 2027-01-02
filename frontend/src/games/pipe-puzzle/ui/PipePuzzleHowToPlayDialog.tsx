@@ -79,7 +79,10 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     keys: pipePuzzleArrowKeys.map(({ key }) => arrowKeyLabels[key]),
     description: "マスを/選びます。",
   },
-  { keys: ["Enter", "Space"], description: "選んだマスのパイプを/押します。" },
+  {
+    keys: ["Enter", "Space"],
+    description: `選んだマスのパイプを/回します。/「${lockLabel}」に/切り替えているときは/固定します。`,
+  },
   {
     keys: [PIPE_PUZZLE_LOCK_KEY],
     description:
@@ -110,24 +113,20 @@ export function PipePuzzleHowToPlayDialog({
           <HowToPlayRule
             text="しずくのマスから/流れる水が/全部のパイプに/届いたら/完成です。"
             arrangement="stacked"
-            examples={
-              <TouchableExample
-                example={solvedRuleExample}
-                judgement="completion"
-              />
-            }
+            examples={<TouchableExample example={solvedRuleExample} judged />}
           />
           <HowToPlaySection title="解き方のコツ">
             <li>
               <HowToPlayRule
                 headingLevel={4}
                 text="まず/盤面の端のパイプから/向きを/決めます。"
-                note="角の曲がったパイプと/端のまっすぐなパイプは/口が/盤面の外を/向かない向きが/1つだけです。"
+                note="盤面の四隅に/ある/曲がったパイプと/端に/ある/まっすぐなパイプや/口が/3つのパイプは/口が/盤面の外を/向かないように/回すと/向きが/1つに/決まります。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
                     example={edgeFirstExample}
-                    judgement="outside"
+                    judged
+                    shownFlaw="outside"
                   />
                 }
               />
@@ -136,12 +135,13 @@ export function PipePuzzleHowToPlayDialog({
               <HowToPlayRule
                 headingLevel={4}
                 text="次に/向きが/決まったパイプを/見て/隣のパイプの向きを/決めます。"
-                note="隣から/口が/向いていたら/口を/向き合わせます。/隣に/口が/無い側へは/口の無い側を/向けます。"
+                note="決まったパイプの口が/隣を/向いていたら/隣のパイプも/口を/向けます。/向いていなければ/隣のパイプは/口の無い側を/向けます。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
                     example={settledNeighborExample}
-                    judgement="unanswered"
+                    judged
+                    shownFlaw="unanswered"
                   />
                 }
               />
@@ -155,7 +155,8 @@ export function PipePuzzleHowToPlayDialog({
                 examples={
                   <TouchableExample
                     example={wateredEdgeExample}
-                    judgement="outside"
+                    judged
+                    shownFlaw="outside"
                   />
                 }
               />
@@ -163,12 +164,13 @@ export function PipePuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="行き止まりのパイプどうしを/向き合わせると/その2本は/ほかのパイプと/つながりません。"
+                text="口が/1つだけの/行き止まりのパイプどうしを/向き合わせると/その2本は/ほかのパイプと/つながらなくなります。"
                 arrangement="stacked"
                 examples={
                   <TouchableExample
                     example={facingEndsExample}
-                    judgement="facing-ends"
+                    judged
+                    shownFlaw="facing-ends"
                   />
                 }
               />
@@ -176,10 +178,14 @@ export function PipePuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text="パイプを/輪に/つなげると/ほかへ/つなぐ口が/足りなくなり/水の届かないパイプが/残ります。"
+                text="パイプを/輪に/つなげると/ほかのパイプへ/つなぐ口が/足りなくなり/水の届かないパイプが/残ります。"
                 arrangement="stacked"
                 examples={
-                  <TouchableExample example={loopExample} judgement="loop" />
+                  <TouchableExample
+                    example={loopExample}
+                    judged
+                    shownFlaw="loop"
+                  />
                 }
               />
             </li>
@@ -202,8 +208,8 @@ export function PipePuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`盤面の下の「${lockLabel}」に/切り替えて/パイプを/押すか/パイプを/長押しすると/固定されて/押しても/回らなくなります。/もう一度/同じように/押すと/固定が/外れます。`}
-                note="向きが/決まったパイプを/固定しておくと/うっかり/回さずに/済みます。"
+                text={`盤面の下の「${lockLabel}」に/切り替えて/パイプを/押すと/固定されて/回らなくなります。/もう一度/押すと/固定が/外れます。`}
+                note={`「${lockLabel}」に/切り替えなくても/パイプを/長押しすると/固定したり/固定を/外したり/できます。/向きが/決まったパイプを/固定しておくと/うっかり/回さずに/済みます。`}
                 arrangement="stacked"
                 examples={
                   <TouchableExample
@@ -216,7 +222,7 @@ export function PipePuzzleHowToPlayDialog({
             <li className={howToPlayAvailabilityClassNames["fine-pointer"]}>
               <HowToPlayRule
                 headingLevel={4}
-                text="パイプを/右クリックしても/固定できます。/もう一度/右クリックすると/固定が/外れます。"
+                text={`「${lockLabel}」に/切り替えなくても/パイプを/右クリックすると/固定できます。/もう一度/右クリックすると/固定が/外れます。`}
                 arrangement="stacked"
                 examples={
                   <TouchableExample
