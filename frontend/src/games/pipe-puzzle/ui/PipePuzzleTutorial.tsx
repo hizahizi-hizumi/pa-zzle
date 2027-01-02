@@ -1,4 +1,10 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -46,6 +52,9 @@ type PipePuzzleTutorialProps = {
   onClose: () => void;
 };
 
+/** 回したパイプに水が流れたのを見届けてから、次の一言と、次に回すパイプの印へ替える。 */
+const NEXT_STEP_DELAY_MS = 900;
+
 const soundProgressByPhase = {
   intro: "playing",
   playing: "playing",
@@ -69,6 +78,14 @@ export function PipePuzzleTutorial({
   useLayoutEffect(() => {
     latestProgressRef.current = progress;
   }, [progress]);
+  const [finishedStep, setFinishedStep] = useState<{
+    progress: PipePuzzleTutorialProgress;
+    previous: PipePuzzleTutorialProgress;
+  } | null>(null);
+  const [lingerEndedProgress, setLingerEndedProgress] =
+    useState<PipePuzzleTutorialProgress | null>(null);
+  // 手の結果を見せている間に押されたことを、描き直す前の関数からも見分ける。
+  const lingeringProgressRef = useRef<PipePuzzleTutorialProgress | null>(null);
   const [hintRequestedProgress, setHintRequestedProgress] =
     useState<PipePuzzleTutorialProgress | null>(null);
   const [recall, setRecall] = useState<{
@@ -85,15 +102,36 @@ export function PipePuzzleTutorial({
   const { boardState } = progress;
   const playing = progress.phase === "playing";
   const solved = progress.phase === "solved" || progress.phase === "completed";
+  const lingering =
+    playing &&
+    finishedStep?.progress === progress &&
+    lingerEndedProgress !== progress;
+  // 答えの向きになった後に、まだ合っていないと言い続けないよう、手順の一言へ戻す。
+  const shownProgress = lingering
+    ? { ...finishedStep.previous, violated: false }
+    : progress;
   const { step } = getTutorialSituation(pipePuzzleTutorial, progress);
-  const hintRequestable = playing && step === null;
+  const hintRequestable = playing && step === null && !lingering;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findPipePuzzleTutorialHint(boardState)
       : null;
-  const cuedCellIndex = playing
-    ? (step?.cellIndex ?? hint?.cellIndex ?? null)
+  const cuedCellIndex =
+    playing && !lingering ? (step?.cellIndex ?? hint?.cellIndex ?? null) : null;
+  const acknowledgedCellIndex = lingering
+    ? (operation?.cellIndex ?? null)
     : null;
+
+  useEffect(() => {
+    if (!open || !lingering) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      lingeringProgressRef.current = null;
+      setLingerEndedProgress(progress);
+    }, NEXT_STEP_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, progress, lingering]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -101,6 +139,10 @@ export function PipePuzzleTutorial({
 
   function handlePressCell(cellIndex: number): void {
     const current = latestProgressRef.current;
+    // 続けて押しても、決まったばかりのパイプを回し過ぎないよう、結果を見せている間は受けない。
+    if (lingeringProgressRef.current === current) {
+      return;
+    }
     const next = performTutorialAction(pipePuzzleTutorial, current, {
       cellIndex,
     });
@@ -112,10 +154,17 @@ export function PipePuzzleTutorial({
     latestProgressRef.current = next;
     operationIdRef.current += 1;
     setOperation({ id: operationIdRef.current, kind: "turned", cellIndex });
+    if (next.stepIndex !== current.stepIndex) {
+      lingeringProgressRef.current = next;
+      setFinishedStep({ progress: next, previous: current });
+    }
     setProgress(next);
   }
 
   function reset(): void {
+    lingeringProgressRef.current = null;
+    setFinishedStep(null);
+    setLingerEndedProgress(null);
     setHintRequestedProgress(null);
     setRecall(null);
     setOperation(null);
@@ -143,8 +192,8 @@ export function PipePuzzleTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
-  function renderCue() {
-    return (
+  function renderOverlay() {
+    return acknowledgedCellIndex === null ? (
       <span
         aria-hidden="true"
         data-cell-cue=""
@@ -157,8 +206,18 @@ export function PipePuzzleTutorial({
           ground="light"
         />
       </span>
+    ) : (
+      <span aria-hidden="true" className="pointer-events-none absolute inset-1">
+        <TutorialCue
+          kind="acknowledgement"
+          id={acknowledgedCellIndex}
+          ground="light"
+        />
+      </span>
     );
   }
+
+  const overlaidCellIndex = acknowledgedCellIndex ?? cuedCellIndex;
 
   function renderBoard({
     scene,
@@ -181,14 +240,16 @@ export function PipePuzzleTutorial({
           >
             {(showsGoal) => (
               <PipePuzzleBoard
+                // 始まりの盤面へ替えるときに、全部のパイプを回す動きを流さない。
+                key={showsGoal ? "goal" : "playing"}
                 board={pipePuzzleTutorialBoard}
                 boardState={showsGoal ? goalBoardState : boardState}
                 interactionDisabled={showsGoal || !playing}
                 solved={showsGoal || solved}
                 cellOverlays={
-                  showsGoal || cuedCellIndex === null
+                  showsGoal || overlaidCellIndex === null
                     ? undefined
-                    : new Map([[cuedCellIndex, renderCue()]])
+                    : new Map([[overlaidCellIndex, renderOverlay()]])
                 }
                 onPressCell={handlePressCell}
               />
@@ -207,7 +268,7 @@ export function PipePuzzleTutorial({
       recap={pipePuzzleTutorial.rules.map((rule) => rule.label)}
       message={
         hint?.message ??
-        getTutorialMessage(pipePuzzleTutorial, progress, {
+        getTutorialMessage(pipePuzzleTutorial, shownProgress, {
           entry: finish.entry,
           violationSettled: true,
         })

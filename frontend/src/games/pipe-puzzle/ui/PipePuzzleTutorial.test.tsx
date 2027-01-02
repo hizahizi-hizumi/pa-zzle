@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -37,11 +38,13 @@ function pressCells(progress: Progress, cellIndices: readonly number[]) {
 }
 
 const playingProgress = finishTutorialIntro(startTutorial(pipePuzzleTutorial));
-const releasedProgress = pressCells(
-  playingProgress,
-  steps.map(({ cellIndex }) => cellIndex),
+/** 手順ごとに、答えの向きになるまで押すマス。 */
+const stepPresses = [[6], [0, 0], [3, 3, 3], [5, 5]] as const;
+const releasedProgress = pressCells(playingProgress, stepPresses.flat());
+const lastPressProgress = pressCells(
+  releasedProgress,
+  [4, 7, 8, 9, 11, 12, 12, 13, 13, 13, 14, 14, 15, 15],
 );
-const lastPressProgress = pressCells(releasedProgress, [2, 3, 4, 9]);
 const completedProgress = completeTutorial(pressCells(lastPressProgress, [15]));
 
 function getScreen(): HTMLElement {
@@ -115,21 +118,74 @@ describe("PipePuzzleTutorial", () => {
     });
   });
 
-  describe("最初の手順の場合", () => {
+  describe("手を引いている場合", () => {
+    const NEXT_STEP_DELAY_MS = 900;
+
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderTutorial(playingProgress);
     });
 
-    test("指したパイプを回すと、水を流し、次の一言とパイプへ替えること", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function waitForNextStep() {
+      act(() => {
+        vi.advanceTimersByTime(NEXT_STEP_DELAY_MS);
+      });
+    }
+
+    test("指したパイプを回すと、水の流れた結果を見せてから、次の一言とパイプへ替えること", () => {
       const before = getCell("2行3列").getAttribute("aria-label");
       fireEvent.click(getCell("2行3列"));
+      const after = getCell("2行3列").getAttribute("aria-label");
+      const keptHeadline = queryShownText(steps[0]?.message.headline);
+      const cuesInBetween = getCuedCells();
+      waitForNextStep();
 
-      const headline = queryShownText(steps[1]?.message.headline);
+      const nextHeadline = queryShownText(steps[1]?.message.headline);
 
       expect(before).toMatch(/水なし/);
-      expect(getCell("2行3列").getAttribute("aria-label")).toMatch(/水あり/);
-      expect(headline).not.toBeNull();
+      expect(after).toMatch(/水あり/);
+      expect(keptHeadline).not.toBeNull();
+      expect(cuesInBetween).toEqual([]);
+      expect(nextHeadline).not.toBeNull();
       expect(getCuedCells()).toEqual(["1行1列"]);
+    });
+
+    test("結果を見せている間に続けて押しても、決まったパイプを回し過ぎないこと", () => {
+      fireEvent.click(getCell("2行3列"));
+      const settled = getCell("2行3列").getAttribute("aria-label");
+      fireEvent.click(getCell("2行3列"));
+
+      const pressedAgain = getCell("2行3列").getAttribute("aria-label");
+
+      expect(pressedAgain).toBe(settled);
+    });
+
+    test("まだ合っていない向きのときは、合っていない所を言い、同じパイプを指し続けること", () => {
+      fireEvent.click(getCell("2行3列"));
+      waitForNextStep();
+      fireEvent.click(getCell("1行1列"));
+
+      const midwayHeadline = queryShownText(steps[1]?.midwayMessage?.headline);
+
+      expect(midwayHeadline).not.toBeNull();
+      expect(getCuedCells()).toEqual(["1行1列"]);
+    });
+
+    test("合う向きになったら、まだ合っていないと言うのをやめること", () => {
+      fireEvent.click(getCell("2行3列"));
+      waitForNextStep();
+      fireEvent.click(getCell("1行1列"));
+      fireEvent.click(getCell("1行1列"));
+
+      const midwayHeadline = queryShownText(steps[1]?.midwayMessage?.headline);
+      const stepHeadline = queryShownText(steps[1]?.message.headline);
+
+      expect(midwayHeadline).toBeNull();
+      expect(stepHeadline).not.toBeNull();
     });
 
     test("ほかのパイプを押しても回さず、指しているパイプの枠を濃くし直すこと", () => {
@@ -156,16 +212,18 @@ describe("PipePuzzleTutorial", () => {
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
-      const hintHeadline = queryShownText("このパイプの向きが違います");
+      const hintHeadline = queryShownText(
+        "このパイプは口が盤面の外を向いています",
+      );
       const hintedCues = getCuedCells();
-      fireEvent.click(getCell("1行3列"));
+      fireEvent.click(getCell("2行4列"));
 
       const cues = getCuedCells();
 
       expect(freePlayHeadline).not.toBeNull();
       expect(cuesBefore).toEqual([]);
       expect(hintHeadline).not.toBeNull();
-      expect(hintedCues).toEqual(["1行3列"]);
+      expect(hintedCues).toEqual(["2行4列"]);
       expect(cues).toEqual([]);
     });
   });
