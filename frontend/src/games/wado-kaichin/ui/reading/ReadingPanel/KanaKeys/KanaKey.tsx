@@ -12,6 +12,8 @@ type KanaKeyProps = {
   selected?: boolean;
   /** 隣のキーとすき間なくつなぐか。 */
   joined?: boolean;
+  /** すぐ左のキーとの間に、区切りの線を引くか。 */
+  divided?: boolean;
   place?: { row?: number; column?: number };
   disabled: boolean;
   /** 解き終えた後のキーか。押せない物として面を消し、字だけを薄く残す。 */
@@ -25,6 +27,7 @@ export function KanaKey({
   kana,
   selected,
   joined = false,
+  divided = false,
   place,
   disabled,
   ended,
@@ -41,8 +44,10 @@ export function KanaKey({
       style={{ gridRow: place?.row, gridColumn: place?.column }}
       className={cn(
         "relative h-10 min-w-0 touch-manipulation select-none font-ui text-[1.25rem] leading-none",
-        joined &&
-          "h-full border-play-rule-strong not-first:border-l-(length:--border-width-play-rule)",
+        joined && "h-full",
+        divided &&
+          !ended &&
+          "border-l-(length:--border-width-play-rule) border-play-rule-strong",
         // 読みに入る字は、遊ぶ人が入れる物の色にする。行を選ぶキーの字は操作の名前なので分ける。
         selected === undefined
           ? ["font-semibold text-play-own", joined && "text-[1.5625rem]"]

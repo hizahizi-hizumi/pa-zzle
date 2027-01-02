@@ -71,6 +71,7 @@ export function KanaKeys({
             name={`${top}行`}
             kana={top!}
             joined
+            divided={rowIndex > 0}
             selected={rowIndex === selectedRowIndex}
             disabled={disabled}
             ended={ended}
@@ -84,13 +85,14 @@ export function KanaKeys({
         ))}
       </div>
       <div className="grid grid-cols-5">
-        {kanaKeyColumns[selectedRowIndex]!.map((kana, position) =>
+        {kanaKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
           kana === null ? null : (
             <KanaKey
               key={kana}
               name={kana}
               kana={kana}
               joined
+              divided={position > 0 && row[position - 1] !== null}
               place={{ column: position + 1 }}
               disabled={disabled}
               ended={ended}
