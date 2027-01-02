@@ -19,9 +19,9 @@ describe("wadoKaichinGuideDictionary", () => {
     ["練習の硬貨に「大」", practice, "大", ["bottom"]],
     ["練習の硬貨に「生」", practice, "生", ["left", "top", "right", "bottom"]],
     [
-      "解き終えた硬貨に「日」",
+      "解き終えた硬貨に「物」",
       solved,
-      "日",
+      "物",
       ["left", "top", "right", "bottom"],
     ],
   ])(

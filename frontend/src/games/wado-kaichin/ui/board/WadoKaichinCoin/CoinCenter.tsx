@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import {
   playLargeDigitClassNames,
   playPartStyles,
@@ -11,13 +11,15 @@ type CoinCenterProps = {
   kanji: string | null;
   /** 4つとも熟語になったか。 */
   solved: boolean;
+  /** 札に重ねる印。 */
+  overlay?: ReactNode;
 };
 
 const { holeHalfSize, centerKanjiSize, radius } = coinGeometry;
 const holeStyle = { inset: `${50 - (50 * holeHalfSize) / radius}%` };
 
 /** 硬貨の穴。入れた漢字は、穴をちょうどふさぐ札として見せる。 */
-export function CoinCenter({ kanji, solved }: CoinCenterProps) {
+export function CoinCenter({ kanji, solved, overlay }: CoinCenterProps) {
   const tileRef = useRef<HTMLDivElement>(null);
   const shownKanjiRef = useRef(kanji);
 
@@ -62,6 +64,7 @@ export function CoinCenter({ kanji, solved }: CoinCenterProps) {
           </svg>
         </div>
       )}
+      {overlay}
     </div>
   );
 }

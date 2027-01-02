@@ -1,4 +1,10 @@
-import { useEffect, useEffectEvent, useId, useRef } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useRef,
+} from "react";
 import {
   playLargeDigitClassNames,
   playPartStyles,
@@ -24,6 +30,8 @@ type WadoKaichinCoinProps = {
   surroundings: WadoKaichinSurroundings;
   center: string | null;
   matchedPlaces: readonly WadoKaichinPlace[];
+  /** 真ん中の漢字に重ねる印。 */
+  centerOverlay?: ReactNode;
   /** 完成を見せる動きを始めるか。 */
   clearing?: boolean;
   onClearAnimationComplete?: () => void;
@@ -36,6 +44,7 @@ export function WadoKaichinCoin({
   surroundings,
   center,
   matchedPlaces,
+  centerOverlay,
   clearing = false,
   onClearAnimationComplete,
 }: WadoKaichinCoinProps) {
@@ -97,7 +106,7 @@ export function WadoKaichinCoin({
           </g>
         ))}
       </svg>
-      <CoinCenter kanji={center} solved={solved} />
+      <CoinCenter kanji={center} solved={solved} overlay={centerOverlay} />
     </div>
   );
 }

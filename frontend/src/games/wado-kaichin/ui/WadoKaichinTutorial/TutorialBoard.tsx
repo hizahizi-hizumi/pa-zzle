@@ -1,4 +1,5 @@
 import { type ReactNode, useRef } from "react";
+import type { KanaRowSelection } from "@/components/kana-key-layout";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import type { TutorialStageBoardIntro } from "@/components/TutorialOverlay";
 import { useWideScreen } from "@/components/wide-screen";
@@ -22,8 +23,13 @@ type TutorialBoardProps = {
   dictionary: WadoKaichinDictionary;
   interactionDisabled: boolean;
   clearing: boolean;
+  /** 完成を見せ終えて、振り返りを出しているか。 */
+  completed: boolean;
   onClearAnimationComplete: () => void;
   cue: ReadingCue | null;
+  /** 手順の漢字を入れた直後に、真ん中の漢字へ重ねる合図。 */
+  acknowledgement: ReactNode;
+  rowSelection: KanaRowSelection;
   onPressKana: (kana: Kana) => void;
   onTypeRomaji: (letter: string) => void;
   onChangeKanaForm: () => void;
@@ -38,8 +44,11 @@ export function TutorialBoard({
   dictionary,
   interactionDisabled,
   clearing,
+  completed,
   onClearAnimationComplete,
   cue,
+  acknowledgement,
+  rowSelection,
   onPressKana,
   onTypeRomaji,
   onChangeKanaForm,
@@ -79,6 +88,7 @@ export function TutorialBoard({
             surroundings={state.surroundings}
             center={state.puzzleState.center}
             matchedPlaces={listMatchedPlaces(state)}
+            centerOverlay={state === boardState ? acknowledgement : null}
             clearing={clears}
             onClearAnimationComplete={onClearAnimationComplete}
           />
@@ -103,6 +113,7 @@ export function TutorialBoard({
         disabled={inputDisabled}
         ended={isWadoKaichinSolved(listMatchedPlaces(state))}
         cue={cue}
+        rowSelection={rowSelection}
         candidatesRef={candidatesRef}
         onPressKana={onPressKana}
         onChangeKanaForm={onChangeKanaForm}
@@ -113,6 +124,14 @@ export function TutorialBoard({
   }
 
   function renderBoard(state: WadoKaichinTutorialBoardState) {
+    if (completed && !wide) {
+      // 振り返りで残りの高さが減るので、使い終えたキーをしまい、完成した硬貨を大きく見せる。
+      return (
+        <div className="size-full animate-in fade-in-0 duration-(--duration-slow) motion-reduce:animate-none">
+          {renderCoin(state, false)}
+        </div>
+      );
+    }
     return wide ? (
       <div className="flex size-full items-center justify-center gap-10">
         <div className="h-full max-w-120 flex-1">
@@ -139,7 +158,7 @@ export function TutorialBoard({
         keyboardAreaRef.current =
           element?.closest<HTMLElement>("[role=dialog]") ?? null;
       }}
-      className="size-full pb-2"
+      className="size-full py-2"
     >
       <TutorialCrossFadeIntroScene
         scene={scene}

@@ -42,7 +42,9 @@ export function KanjiCandidates({
       className={cn(
         "[--peek:0.4375rem]",
         // 次の段は、字に掛からない札の端だけを見せて、縦に送れば続きがあると分かるようにする。
-        "h-[calc(var(--rows)*(2.75rem+var(--spacing-play-pieces))+var(--peek))]",
+        // 送る枠は端で切るので、漢字に重ねた印の縁が入るだけ、位置を変えずに枠を広げる。
+        "-mx-1 -mt-1 scroll-pt-1 px-1 pt-1",
+        "h-[calc(var(--rows)*(2.75rem+var(--spacing-play-pieces))+var(--peek)+0.25rem)]",
         // 背の低い画面では、硬貨の大きさを先に取る。
         rows === 1
           ? "[--rows:1]"

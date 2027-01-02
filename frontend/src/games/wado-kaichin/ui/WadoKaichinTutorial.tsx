@@ -1,4 +1,5 @@
 import { type ReactNode, useMemo, useRef, useState } from "react";
+import { findKanaRowIndex } from "@/components/kana-key-layout";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
@@ -92,6 +93,9 @@ export function WadoKaichinTutorial({
   const [recallId, setRecallId] = useState<number | null>(null);
   /** 手を離した後に「ヒント」を求めてから、まだ漢字を入れていないか。 */
   const [hintRequested, setHintRequested] = useState(false);
+  const [selectedRowIndex, setSelectedRowIndex] = useState(0);
+  /** 直前に手順の漢字を入れた操作の番号。 */
+  const [acknowledgedId, setAcknowledgedId] = useState<number | null>(null);
   const [operation, setOperation] = useState<WadoKaichinOperation | null>(null);
   const nextOperationIdRef = useRef(0);
   const { phase, stepIndex, boardState } = progress;
@@ -122,16 +126,24 @@ export function WadoKaichinTutorial({
       recall();
       return;
     }
-    setRecallId(null);
     setProgress(moved);
+    setAcknowledgedId(null);
     if (action.type !== "place-kanji") {
+      setRecallId(null);
       return;
     }
     setHintRequested(false);
     const { surroundings, puzzleState } = moved.boardState;
-    if (puzzleState !== boardState.puzzleState) {
+    if (puzzleState === boardState.puzzleState) {
+      recall();
+    } else {
+      setRecallId(null);
+      const id = nextOperationIdRef.current++;
+      if (moved.stepIndex > stepIndex) {
+        setAcknowledgedId(id);
+      }
       setOperation({
-        id: nextOperationIdRef.current++,
+        id,
         madeWordCount: listWadoKaichinMatchedPlaces(
           surroundings,
           puzzleState.center,
@@ -152,7 +164,21 @@ export function WadoKaichinTutorial({
     act({ type: "write-reading", draft });
   }
 
+  /** 手順の間は、次に打つ字のある行だけを選べる。 */
+  function selectRow(rowIndex: number): void {
+    if (
+      step !== null &&
+      (target?.type !== "kana" || findKanaRowIndex(target.kana) !== rowIndex)
+    ) {
+      recall();
+      return;
+    }
+    setSelectedRowIndex(rowIndex);
+  }
+
   function restart(): void {
+    setSelectedRowIndex(0);
+    setAcknowledgedId(null);
     setRecallId(null);
     setHintRequested(false);
     setOperation(null);
@@ -188,11 +214,13 @@ export function WadoKaichinTutorial({
       intro={tutorial.intro}
       recap={wadoKaichinTutorialRecap}
       message={
-        hint?.message ??
-        getTutorialMessage(tutorial, progress, {
-          entry: finish.entry,
-          violationSettled: true,
-        })
+        // 本番の一覧が無くて始めから出している手がかりより、外れた漢字への一言を先に見せる。
+        hint && (hintRequested || !progress.violated)
+          ? hint.message
+          : getTutorialMessage(tutorial, progress, {
+              entry: finish.entry,
+              violationSettled: true,
+            })
       }
       phase={phase}
       progress={
@@ -208,8 +236,15 @@ export function WadoKaichinTutorial({
           boardState={boardState}
           interactionDisabled={!open || phase !== "playing"}
           clearing={open && phase === "solved"}
+          completed={phase === "completed"}
           onClearAnimationComplete={() => setProgress(completeTutorial)}
           cue={target && { target, content: renderCue(target, recallId) }}
+          acknowledgement={
+            acknowledgedId === null ? null : (
+              <TutorialCue kind="acknowledgement" id={acknowledgedId} />
+            )
+          }
+          rowSelection={{ selectedRowIndex, onSelectRow: selectRow }}
           onPressKana={(kana) =>
             writeReading(addKanaToWadoKaichinDraft(boardState.draft, kana))
           }

@@ -46,7 +46,7 @@ describe("WadoKaichinHowToPlayDialog", () => {
     });
 
     expect(coin?.getAttribute("aria-label")).toContain(
-      "熟語は毎日、今日、日本、日時",
+      "熟語は本物、動物、物質、物語",
     );
   });
 

@@ -26,7 +26,7 @@ export type WadoKaichinHowToPlayExample = {
 const { practice, solved } = wadoKaichinGuideExamples;
 
 /** 4つとも熟語になった硬貨。 */
-export const solvedFigure = { surroundings: solved, center: "日" } as const;
+export const solvedFigure = { surroundings: solved, center: "物" } as const;
 
 export const missingWordRuleExample: WadoKaichinHowToPlayExample = {
   surroundings: practice,

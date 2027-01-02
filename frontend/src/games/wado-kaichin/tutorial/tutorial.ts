@@ -17,6 +17,7 @@ import {
 import {
   isWadoKaichinSolved,
   listWadoKaichinMatchedPlaces,
+  type WadoKaichinPlace,
   type WadoKaichinSurroundings,
   wadoKaichinPlaces,
 } from "@/games/wado-kaichin/puzzle/rules";
@@ -36,14 +37,14 @@ export type WadoKaichinTutorialStep =
     kanji: string;
     /** 並んだ漢字のどれを押すかを、自分で決めさせるか。 */
     choosesKanji: boolean;
-    /** 自分で決めさせる手順で外れた漢字を入れた後の、直し方。 */
-    correction: string | null;
   };
 
 export type WadoKaichinTutorialBoardState = {
   surroundings: WadoKaichinSurroundings;
   puzzleState: WadoKaichinState;
   draft: WadoKaichinReadingDraft;
+  /** 直前に、手順で示していない漢字を押したか。押しても硬貨には入れない。 */
+  pressedOutsideStep: boolean;
 };
 
 export type WadoKaichinTutorialAction =
@@ -74,55 +75,61 @@ type WadoKaichinTutorialSituation = TutorialSituation<
   WadoKaichinTutorialStep
 >;
 
-const { lesson, solved } = wadoKaichinGuideExamples;
+const { lesson, practice } = wadoKaichinGuideExamples;
 
-const steps: readonly WadoKaichinTutorialStep[] = [
+const steps: readonly [
+  WadoKaichinTutorialStep,
+  WadoKaichinTutorialStep,
+  WadoKaichinTutorialStep,
+] = [
   {
     message: {
-      headline: "漢字は読みを打って入れます",
-      detail: "印のキーで「しな」と打って\n並んだ「品」を押します",
+      headline: "漢字の読みを打つと\nその読みの漢字が並びます",
+      detail:
+        "印のキーで「つき」と打って\n並んだ「月」を押して真ん中に入れます",
     },
     introducedRuleId: null,
-    reading: "しな",
-    kanji: "品",
+    reading: "つき",
+    kanji: "月",
     choosesKanji: false,
-    correction: null,
   },
   {
     message: {
-      headline: "「品質」ができたので\n間の矢印が太くなりました",
-      detail: "「ひと」と打って「本」の後に続き\n熟語になる漢字を押します",
+      headline:
+        "「月曜」という熟語ができて\n「月」と「曜」の間の矢印が\n太くなりました",
+      detail:
+        "熟語は矢印の向きに読みます\n「ね」と打って\n「本」から始まる熟語を作ります",
     },
     introducedRuleId: "reading-order",
-    reading: "ひと",
-    kanji: "人",
+    reading: "ね",
+    kanji: "音",
     choosesKanji: true,
-    correction: "「本」の後に続いて\n熟語になる漢字を押します",
   },
   {
     message: {
-      headline: "上の「動」の矢印だけが\n細いままです",
+      headline: "「音」に入れ替えると\n「本」の矢印だけが太くなりました",
       detail:
-        "「たい」と打って「動」と「質」の\n両方と熟語になる漢字を押します",
+        "「け」と打って\nまわりの4つの漢字を見比べて\n矢印がいちばん多く太くなる漢字を押します",
     },
     introducedRuleId: "match-together",
-    reading: "たい",
-    kanji: "体",
+    reading: "け",
+    kanji: "気",
     choosesKanji: true,
-    correction: "「動」と「質」の両方と\n熟語になる漢字を押します",
   },
 ];
+const [, orderStep, compareStep] = steps;
 
-/** 手を離した後に探す漢字。 */
-const answer = { reading: "もの", kanji: "物" } as const;
+/** 手を離した後に探す漢字の読み。 */
+const ANSWER_READING = "ひ";
 
 /** 手順と、手を離した後に自分で探す1字。 */
 export const WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
 export const wadoKaichinTutorialRecap: readonly string[] = [
   "熟語は矢印の向きに読む",
-  "熟語になると間の矢印が太くなる",
+  "2つの漢字が熟語になると間の矢印が太くなる",
   "4つとも熟語になればクリア",
+  "濁る音・送りがなの打ち方は「遊び方」へ",
 ];
 
 /** 読みを最後まで打ってあるか。漢字を入れた後も、並んだ漢字は残る。 */
@@ -160,27 +167,30 @@ export function findWadoKaichinTutorialTarget(
 export function findWadoKaichinTutorialHint({
   draft,
 }: WadoKaichinTutorialBoardState): WadoKaichinTutorialHint {
-  const headline = `「${answer.reading}」と読む漢字です`;
-  if (hasWritten(draft, answer.reading)) {
+  const headline = `真ん中には\n「${ANSWER_READING}」と読む漢字が入ります`;
+  if (hasWritten(draft, ANSWER_READING)) {
     return {
       message: {
         headline,
-        detail: "並んだ漢字から\n4つすべてと熟語になる漢字を押します",
+        detail: "まわりの4つの漢字すべてと\n熟語になる漢字を押します",
       },
       target: { type: "any-kanji" },
     };
   }
-  const nextKana = findNextKana(draft, answer.reading);
+  const nextKana = findNextKana(draft, ANSWER_READING);
   return nextKana === null
     ? {
         message: {
           headline,
-          detail: `${ERASE_BUTTON_NAME}を押して\n打った読みを消します`,
+          detail: `${ERASE_BUTTON_NAME}を押して\n打った文字を1つずつ消します`,
         },
         target: { type: "erase" },
       }
     : {
-        message: { headline, detail: "印のキーを押して読みを打ちます" },
+        message: {
+          headline,
+          detail: `印のキーで「${ANSWER_READING}」と打ちます`,
+        },
         target: { type: "kana", kana: nextKana },
       };
 }
@@ -207,54 +217,95 @@ function followsReading(
 export function followsWadoKaichinTutorialHint(
   draft: WadoKaichinReadingDraft,
 ): boolean {
-  return followsReading(draft, answer.reading);
+  return followsReading(draft, ANSWER_READING);
 }
 
-/** 細いままの矢印を、つながる漢字で言う。 */
-function describeThinArrows(
-  { surroundings, puzzleState }: WadoKaichinTutorialBoardState,
+/** 真ん中に、前の手順で入れた漢字と違う漢字が入っているか。 */
+function hasMissedKanji(
+  step: WadoKaichinTutorialStep | null,
+  { puzzleState }: WadoKaichinTutorialBoardState,
+): boolean {
+  const stepIndex = step === null ? steps.length : steps.indexOf(step);
+  return puzzleState.center !== (steps[stepIndex - 1]?.kanji ?? null);
+}
+
+function describeMissedOrder(
+  kanji: string,
   dictionary: WadoKaichinDictionary,
+): TutorialMessage {
+  const first = lesson.left;
+  const rule = dictionary.isWord(kanji, first)
+    ? `「${kanji}${first}」は矢印と逆向きです`
+    : "熟語は矢印の向きに読みます";
+  return {
+    headline: `「${kanji}」では「${first}」の矢印が\n太くなりません`,
+    detail: `${rule}\n「${first}」から始まる熟語を作ります`,
+  };
+}
+
+/** 真ん中の漢字では太くならない矢印を、つながる漢字で言う。 */
+function describeThinArrows(
+  kanji: string,
+  matchedPlaces: readonly WadoKaichinPlace[],
 ): string {
-  const { center } = puzzleState;
-  const matched = listWadoKaichinMatchedPlaces(
-    surroundings,
-    center,
-    dictionary,
-  );
   const thin = wadoKaichinPlaces
-    .filter((place) => !matched.includes(place))
-    .map((place) => `「${surroundings[place]}」`);
+    .filter((place) => !matchedPlaces.includes(place))
+    .map((place) => `「${lesson[place]}」`);
   return thin.length === wadoKaichinPlaces.length
-    ? `「${center}」では\nどの矢印も細いままです`
-    : `「${center}」では${thin.join("")}の\n矢印が細いままです`;
+    ? `「${kanji}」では\nどの矢印も太くなりません`
+    : `「${kanji}」では${thin.join("")}の\n矢印が太くなりません`;
 }
 
 /** 手順の間は、その手順の読みだけを打てる。`dictionary` は、入れた漢字の判定に使う。 */
 export function createWadoKaichinTutorial(
   dictionary: WadoKaichinDictionary,
 ): WadoKaichinTutorial {
+  function listMatchedPlaces({
+    surroundings,
+    puzzleState,
+  }: WadoKaichinTutorialBoardState): readonly WadoKaichinPlace[] {
+    return listWadoKaichinMatchedPlaces(
+      surroundings,
+      puzzleState.center,
+      dictionary,
+    );
+  }
+
   function perform(
     { step }: WadoKaichinTutorialSituation,
     state: WadoKaichinTutorialBoardState,
     action: WadoKaichinTutorialAction,
   ): { state: WadoKaichinTutorialBoardState; outcome: TutorialMoveOutcome } {
-    const ignored = { state, outcome: "ignored" } as const;
     if (action.type === "write-reading") {
-      return step === null || followsReading(action.draft, step.reading)
-        ? { state: { ...state, draft: action.draft }, outcome: "continued" }
-        : ignored;
+      const written = {
+        ...state,
+        draft: action.draft,
+        pressedOutsideStep: false,
+      };
+      if (step !== null && !followsReading(action.draft, step.reading)) {
+        return { state, outcome: "ignored" };
+      }
+      // 外れた漢字が入っている間は、次の読みを打っても、その漢字に合う一言を残す。
+      return {
+        state: written,
+        outcome: hasMissedKanji(step, state) ? "violated" : "continued",
+      };
     }
     if (
       step !== null &&
       (!hasWritten(state.draft, step.reading) ||
         (!step.choosesKanji && action.kanji !== step.kanji))
     ) {
-      return ignored;
+      return {
+        state: { ...state, pressedOutsideStep: true },
+        outcome: "violated",
+      };
     }
     const placed = {
       ...state,
       puzzleState: placeWadoKaichinKanji(state.puzzleState, action.kanji),
       draft: markWadoKaichinDraftUsed(state.draft),
+      pressedOutsideStep: false,
     };
     if (step !== null) {
       return {
@@ -262,14 +313,41 @@ export function createWadoKaichinTutorial(
         outcome: action.kanji === step.kanji ? "stepped" : "violated",
       };
     }
-    const matchedPlaces = listWadoKaichinMatchedPlaces(
-      placed.surroundings,
-      action.kanji,
-      dictionary,
-    );
     return {
       state: placed,
-      outcome: isWadoKaichinSolved(matchedPlaces) ? "solved" : "violated",
+      outcome: isWadoKaichinSolved(listMatchedPlaces(placed))
+        ? "solved"
+        : "violated",
+    };
+  }
+
+  function describeViolation(
+    { step }: WadoKaichinTutorialSituation,
+    state: WadoKaichinTutorialBoardState,
+  ): TutorialMessage {
+    if (state.pressedOutsideStep && step !== null) {
+      return {
+        headline: "今は印の付いた所を押します",
+        detail: step.message.detail,
+      };
+    }
+    const kanji = state.puzzleState.center ?? "";
+    const matchedPlaces = listMatchedPlaces(state);
+    if (step === orderStep) {
+      return describeMissedOrder(kanji, dictionary);
+    }
+    if (step === compareStep) {
+      return {
+        headline:
+          matchedPlaces.length === 0
+            ? describeThinArrows(kanji, matchedPlaces)
+            : `「${kanji}」で太くなる矢印は\n${matchedPlaces.length}本です`,
+        detail: "並んだ中に\nもっと多くの矢印が太くなる漢字があります",
+      };
+    }
+    return {
+      headline: describeThinArrows(kanji, matchedPlaces),
+      detail: "まわりの4つの漢字すべてと\n熟語になる漢字をもう一度探します",
     };
   }
 
@@ -277,7 +355,8 @@ export function createWadoKaichinTutorial(
     intro: {
       purpose:
         "まわりの4つの漢字すべてと\n熟語になる漢字を\n硬貨の真ん中に入れるパズルです",
-      goalCaption: "「日」で熟語が4つできました",
+      goalCaption:
+        "「生」を入れて「人生」「学生」\n「生命」「生物」ができました",
     },
     rules: [
       { id: "reading-order", label: "熟語は矢印の向きに読む" },
@@ -285,33 +364,33 @@ export function createWadoKaichinTutorial(
     ],
     steps,
     freePlay: {
-      headline: "4つの漢字を見比べて\nすべてと熟語になる漢字を探します",
-      detail: "思いついた漢字の読みを打ちます",
+      headline: "「気」では「曜」の矢印だけが\n太くなりません",
+      detail:
+        "思いついた漢字の読みを打って\nまわりの4つの漢字すべてと\n熟語になる漢字を入れます",
     },
     completion: {
       home: {
         headline: "4つとも熟語になりました",
-        detail: "本番も4つの漢字を見比べて\n漢字を1つ探します",
+        detail: "本番は合わない漢字を\n入れないほど高評価です",
       },
       play: {
         headline: "4つとも熟語になりました",
-        detail: "プレイ中の問題も同じルールです",
+        detail: "プレイ中の問題は合わない漢字を\n入れないほど高評価です",
       },
     },
     start: () => ({
       surroundings: lesson,
       puzzleState: emptyWadoKaichinState,
       draft: emptyWadoKaichinReadingDraft,
+      pressedOutsideStep: false,
     }),
     goal: () => ({
-      surroundings: solved,
-      puzzleState: placeWadoKaichinKanji(emptyWadoKaichinState, "日"),
+      surroundings: practice,
+      puzzleState: placeWadoKaichinKanji(emptyWadoKaichinState, "生"),
       draft: emptyWadoKaichinReadingDraft,
+      pressedOutsideStep: false,
     }),
     perform,
-    describeViolation: ({ step }, state) => ({
-      headline: describeThinArrows(state, dictionary),
-      detail: step?.correction ?? "4つの漢字を見比べて\nほかの漢字を探します",
-    }),
+    describeViolation,
   };
 }
