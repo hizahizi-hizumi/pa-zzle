@@ -213,4 +213,21 @@ describe("PlayHeader", () => {
       expect(fact).toBeTruthy();
     });
   });
+
+  describe("単位の付く回数を計測値に渡した場合", () => {
+    beforeEach(() => {
+      render(
+        <PlayHeader
+          {...createProps()}
+          metrics={[{ type: "count", label: "あと", count: 2, unit: "本" }]}
+        />,
+      );
+    });
+
+    test("数のすぐ後に単位を付けて表示すること", () => {
+      const count = screen.getByText("2本");
+
+      expect(count).toBeTruthy();
+    });
+  });
 });

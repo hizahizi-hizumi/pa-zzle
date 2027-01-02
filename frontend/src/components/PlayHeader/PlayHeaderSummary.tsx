@@ -77,7 +77,7 @@ export function PlayHeaderSummary({ title, metrics }: PlayHeaderSummaryProps) {
                 {metric.type === "count" ? (
                   <PlayMetric
                     label={metric.label}
-                    value={String(metric.count)}
+                    value={`${metric.count}${metric.unit ?? ""}`}
                     reservedDigits={
                       metric.reservedDigits ?? defaultCountReservedDigits
                     }
