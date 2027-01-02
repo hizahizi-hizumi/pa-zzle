@@ -5,34 +5,36 @@ import {
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 import {
-  type MatchstickMoveLimit,
   type MatchstickPuzzle,
   moveMatchstick,
 } from "@/games/matchstick/puzzle/moves";
 import { findNextMatchstickTarget } from "@/games/matchstick/puzzle/next-step";
+import {
+  type MatchstickGuideExample,
+  matchstickGuideExamples,
+} from "@/games/matchstick/tutorial/guide-examples";
 
 export type MatchstickHowToPlayExample = {
   puzzle: MatchstickPuzzle;
   answerBoard: MatchstickBoard;
 };
 
-function createExample(
-  startEquation: string,
-  answerEquation: string,
-  moveLimit: MatchstickMoveLimit,
-): MatchstickHowToPlayExample {
+function createExample({
+  startEquation,
+  answerEquation,
+  moveLimit,
+}: MatchstickGuideExample): MatchstickHowToPlayExample {
   return {
     puzzle: { startBoard: createMatchstickBoard(startEquation), moveLimit },
     answerBoard: createMatchstickBoard(answerEquation),
   };
 }
 
-export const changeRuleExample = createExample("5+3=7", "5+2=7", 1);
+export const changeRuleExample = createExample(matchstickGuideExamples.change);
 
-/** 「＋」と「＝」が入れ替わり、「＝」の場所が変わる例。 */
-export const limitRuleExample = createExample("2+1=1", "2=1+1", 2);
+export const limitRuleExample = createExample(matchstickGuideExamples.limit);
 
-export const goalExample = createExample("9-1=5", "6-1=5", 1);
+export const goalExample = createExample(matchstickGuideExamples.goal);
 
 export type MatchstickFigureState = {
   board: MatchstickBoard;

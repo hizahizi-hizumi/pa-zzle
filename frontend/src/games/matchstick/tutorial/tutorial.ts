@@ -15,6 +15,7 @@ import {
   moveMatchstick,
 } from "@/games/matchstick/puzzle/moves";
 import { findNextMatchstickTarget } from "@/games/matchstick/puzzle/next-step";
+import { matchstickGuideExamples } from "@/games/matchstick/tutorial/guide-examples";
 import type {
   Tutorial,
   TutorialMessage,
@@ -54,12 +55,15 @@ export type MatchstickTutorialHint = {
   message: TutorialMessage;
 };
 
+const { startEquation, answerEquation, moveLimit } =
+  matchstickGuideExamples.tutorial;
+
 export const matchstickTutorialPuzzle: MatchstickPuzzle = {
-  startBoard: createMatchstickBoard("7+1=2"),
-  moveLimit: 2,
+  startBoard: createMatchstickBoard(startEquation),
+  moveLimit,
 };
 
-const answerBoard = createMatchstickBoard("7-1=6");
+const answerBoard = createMatchstickBoard(answerEquation);
 
 const plusStick: MatchstickPlace = {
   cellIndex: 1,
