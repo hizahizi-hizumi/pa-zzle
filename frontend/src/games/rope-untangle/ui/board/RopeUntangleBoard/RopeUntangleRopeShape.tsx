@@ -1,11 +1,15 @@
+import type { CSSProperties } from "react";
+
 import { playPartStyles } from "@/components/play-part-styles";
 import {
   getRopeControlPoint,
+  ROPE_UNTANGLE_BOARD_WIDTH,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
   type RopeUntangleRopeTone,
   ropeUntangleRopeTones,
+  ropeUntangleToneClassNames,
 } from "@/games/rope-untangle/ui/board/rope-untangle-tone";
 import { cn } from "@/lib/utils";
 
@@ -21,17 +25,44 @@ export type RopeUntangleRopeEnd = {
 type RopeUntangleRopeShapeProps = {
   ends: readonly [RopeUntangleRopeEnd, RopeUntangleRopeEnd];
   tone: RopeUntangleRopeTone;
+  lifted: boolean;
 };
 
 // 長さはどれも盤の座標。
 const ROPE_WIDTH = 10;
-const OUTLINE_WIDTH = 1.3;
 const END_RADIUS = 9.5;
 const SELECTED_END_RADIUS = 13;
 const PIN_SIZE = 24;
 const PIN_NAIL_RADIUS = 3.5;
-const PIN_NOTICE_GAP = 1.5;
-const PIN_NOTICE_WIDTH = 3;
+
+type RopeEdge = { className: string; width: string };
+
+// 線の輪郭だけを引く方法が SVG に無いので、太い線に面の色の細い線を重ねて縁を残す。
+// 縁を `playPartStyles.outlinedTouch` や `playLiftedOutlineClassNames` の線で引けないので、色と太さだけをそろえる。
+const ropeEdges = {
+  outline: {
+    className: "stroke-play-line",
+    width: "var(--border-width-play-line)",
+  },
+  /** 濃い面のロープを持ち上げたときの囲み。明るい面のロープは、`outline` がそのまま囲みになる。 */
+  liftedOnDarkFace: {
+    className: "stroke-play-touch",
+    width: "var(--border-width-play-barrier)",
+  },
+} as const satisfies Record<string, RopeEdge>;
+
+/** 縁の太さを画面の画素でそろえられるよう、ロープの太さも画面の長さにする。 */
+const ropeScreenWidth = `${(ROPE_WIDTH / ROPE_UNTANGLE_BOARD_WIDTH) * 100}cqw`;
+const ropeLineClassName = "fill-none [vector-effect:non-scaling-stroke]";
+
+/** 留めてある板を囲む赤い線と、板との間に挟む線。内側の半分は板に隠れるので、太さの2倍で引く。 */
+const pinNoticeOutlines = [
+  {
+    className: "stroke-play-wrong",
+    reach: "(var(--border-width-play-line) + var(--border-width-play-wrong))",
+  },
+  { className: "stroke-play-touch", reach: "var(--border-width-play-line)" },
+] as const;
 
 function createRopePath(
   from: RopeUntanglePoint,
@@ -41,18 +72,20 @@ function createRopePath(
   return `M${from.x} ${from.y}Q${control.x} ${control.y} ${to.x} ${to.y}`;
 }
 
-function renderSquare(
+function renderPinPlate(
   { x, y }: RopeUntanglePoint,
-  size: number,
   className: string,
+  style?: CSSProperties,
 ) {
   return (
     <rect
-      x={x - size / 2}
-      y={y - size / 2}
-      width={size}
-      height={size}
+      key={className}
+      x={x - PIN_SIZE / 2}
+      y={y - PIN_SIZE / 2}
+      width={PIN_SIZE}
+      height={PIN_SIZE}
       className={className}
+      style={style}
     />
   );
 }
@@ -71,10 +104,9 @@ function renderEnd({
         cx={point.x}
         cy={point.y}
         r={selected ? SELECTED_END_RADIUS : END_RADIUS}
-        strokeWidth={OUTLINE_WIDTH}
         className={cn(
-          "stroke-play-line",
-          selected ? "fill-play-selected" : "fill-play-touch",
+          ropeUntangleToneClassNames.end,
+          selected && ropeUntangleToneClassNames.selectedEnd,
         )}
       />
     );
@@ -83,19 +115,16 @@ function renderEnd({
     <g key={hole}>
       {blocking && (
         <g data-blocking-pin={hole}>
-          {renderSquare(
-            point,
-            PIN_SIZE + (PIN_NOTICE_GAP + PIN_NOTICE_WIDTH) * 2,
-            playPartStyles.wrongFace,
-          )}
-          {renderSquare(
-            point,
-            PIN_SIZE + PIN_NOTICE_GAP * 2,
-            playPartStyles.touch,
+          {pinNoticeOutlines.map(({ className, reach }) =>
+            renderPinPlate(
+              point,
+              cn("fill-none [vector-effect:non-scaling-stroke]", className),
+              { strokeWidth: `calc(${reach} * 2)` },
+            ),
           )}
         </g>
       )}
-      {renderSquare(point, PIN_SIZE, "fill-play-fixed")}
+      {renderPinPlate(point, "fill-play-fixed")}
       <circle
         cx={point.x}
         cy={point.y}
@@ -109,29 +138,34 @@ function renderEnd({
 export function RopeUntangleRopeShape({
   ends,
   tone,
+  lifted,
 }: RopeUntangleRopeShapeProps) {
   const path = createRopePath(ends[0].point, ends[1].point);
+  const edge =
+    lifted && tone === "untangled"
+      ? ropeEdges.liftedOnDarkFace
+      : ropeEdges.outline;
+  const faceStyle = {
+    strokeWidth: `calc(${ropeScreenWidth} - ${edge.width} * 2)`,
+  };
   return (
     <g data-rope-tone={tone}>
       <path
         d={path}
-        fill="none"
-        strokeWidth={ROPE_WIDTH}
-        className="stroke-play-line"
+        className={cn(ropeLineClassName, edge.className)}
+        style={{ strokeWidth: ropeScreenWidth }}
       />
       <path
         d={path}
-        fill="none"
-        strokeWidth={ROPE_WIDTH - OUTLINE_WIDTH * 2}
-        className={ropeUntangleRopeTones[tone]}
+        className={cn(ropeLineClassName, ropeUntangleRopeTones[tone])}
+        style={faceStyle}
       />
       <path
         data-rope-light=""
         d={path}
-        fill="none"
-        strokeWidth={ROPE_WIDTH - OUTLINE_WIDTH * 2}
         opacity={0}
-        className="stroke-play-touch"
+        className={cn(ropeLineClassName, "stroke-play-touch")}
+        style={faceStyle}
       />
       {ends.map(renderEnd)}
     </g>

@@ -37,7 +37,10 @@ import {
 } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/RopeUntangleRopeShape";
 import { useBoardInput } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-board-input";
 import { useShownBlock } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
-import type { RopeUntangleRopeTone } from "@/games/rope-untangle/ui/board/rope-untangle-tone";
+import {
+  type RopeUntangleRopeTone,
+  ropeUntangleToneClassNames,
+} from "@/games/rope-untangle/ui/board/rope-untangle-tone";
 
 type RopeUntangleBoardProps = {
   board: RopeUntangleBoardShape;
@@ -54,7 +57,6 @@ type RopeUntangleBoardProps = {
 // 長さはどれも盤の座標。
 const EMPTY_HOLE_RADIUS = 9.5;
 const TARGET_RING_RADIUS = 14;
-const TARGET_RING_WIDTH = 1.3;
 
 const viewBox = `0 0 ${ROPE_UNTANGLE_BOARD_WIDTH} ${ROPE_UNTANGLE_BOARD_HEIGHT}`;
 
@@ -150,6 +152,7 @@ export function RopeUntangleBoard({
         key={id}
         ends={[createEnd(holes[0]), createEnd(holes[1])]}
         tone={getTone(id)}
+        lifted={id === liftedRope?.id}
       />
     );
   }
@@ -187,56 +190,57 @@ export function RopeUntangleBoard({
       onKeyDown={handleKeyDown}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <svg
-        viewBox={viewBox}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full overflow-visible"
-      >
-        <PlayRecessFilter
-          id={recessFilterId}
-          depth="shallow"
-          unitsPerPixel={1}
-        />
-        {holePoints.map(({ x, y }, hole) => (
-          <circle
-            // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
-            key={hole}
-            cx={x}
-            cy={y}
-            r={EMPTY_HOLE_RADIUS}
-            filter={`url(#${recessFilterId})`}
-            className="fill-play-recess"
+      <div className="pointer-events-none absolute inset-0 [container-type:inline-size]">
+        <svg
+          viewBox={viewBox}
+          aria-hidden="true"
+          className="absolute inset-0 size-full overflow-visible"
+        >
+          <PlayRecessFilter
+            id={recessFilterId}
+            depth="shallow"
+            unitsPerPixel={1}
           />
-        ))}
-        {liftedRope !== null &&
-          emptyHoles.map((hole) => (
+          {holePoints.map(({ x, y }, hole) => (
             <circle
+              // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
               key={hole}
-              data-target-hole={hole}
-              cx={holePoints[hole]!.x}
-              cy={holePoints[hole]!.y}
-              r={TARGET_RING_RADIUS}
-              strokeWidth={TARGET_RING_WIDTH}
-              className="fill-none stroke-play-line"
+              cx={x}
+              cy={y}
+              r={EMPTY_HOLE_RADIUS}
+              filter={`url(#${recessFilterId})`}
+              className="fill-play-recess"
             />
           ))}
-        {ropes.filter(({ id }) => id !== liftedRope?.id).map(renderRope)}
-      </svg>
-      {liftedRope !== null && (
-        // 持ち上げた影を画面の画素の長さで落とすため、HTML の要素で囲む。
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ filter: PLAY_LIFTED_SHADOW }}
-        >
-          <svg
-            viewBox={viewBox}
-            aria-hidden="true"
-            className="size-full overflow-visible"
+          {liftedRope !== null &&
+            emptyHoles.map((hole) => (
+              <circle
+                key={hole}
+                data-target-hole={hole}
+                cx={holePoints[hole]!.x}
+                cy={holePoints[hole]!.y}
+                r={TARGET_RING_RADIUS}
+                className={ropeUntangleToneClassNames.targetRing}
+              />
+            ))}
+          {ropes.filter(({ id }) => id !== liftedRope?.id).map(renderRope)}
+        </svg>
+        {liftedRope !== null && (
+          // 持ち上げた影を画面の画素の長さで落とすため、HTML の要素で囲む。
+          <div
+            className="absolute inset-0"
+            style={{ filter: PLAY_LIFTED_SHADOW }}
           >
-            {renderRope(liftedRope)}
-          </svg>
-        </div>
-      )}
+            <svg
+              viewBox={viewBox}
+              aria-hidden="true"
+              className="size-full overflow-visible"
+            >
+              {renderRope(liftedRope)}
+            </svg>
+          </div>
+        )}
+      </div>
       {listRopeUntangleHoles(board).map((hole) => (
         <RopeUntangleHoleButton
           key={hole}

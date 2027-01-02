@@ -1,3 +1,5 @@
+import { playPartStyles } from "@/components/play-part-styles";
+
 /** ロープの面の色。`stroke` に付ける。 */
 export const ropeUntangleRopeTones = {
   tangled: "stroke-play-touch",
@@ -9,3 +11,11 @@ export const ropeUntangleRopeTones = {
 } as const;
 
 export type RopeUntangleRopeTone = keyof typeof ropeUntangleRopeTones;
+
+export const ropeUntangleToneClassNames = {
+  end: playPartStyles.outlinedTouch,
+  selectedEnd: playPartStyles.selectedFace,
+  /** 選んだ端を動かせる先の穴を囲む輪。 */
+  targetRing:
+    "fill-none stroke-play-line stroke-(length:--border-width-play-line) [vector-effect:non-scaling-stroke]",
+} as const;
