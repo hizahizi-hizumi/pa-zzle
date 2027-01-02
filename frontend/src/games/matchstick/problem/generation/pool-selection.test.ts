@@ -64,11 +64,11 @@ describe("selectMatchstickPool", () => {
   const similarGroups = [
     ["3+3=0", "3+3=9"],
     ["2+3=3", "2+3=7"],
-    ["3+1=8", "5+1=8"],
-    ["1-1=8"],
-    ["2-8=8"],
+    ["3+5=4", "3-6=4"],
+    ["2-4=8"],
+    ["1-3=2"],
   ] as const;
-  const unsteadyEquations = ["8-0=1", "5-3=8"];
+  const unsteadyEquations = ["1-1=8", "2-8=8"];
   const smallCandidates = listCandidates(
     [...similarGroups.flat(), ...unsteadyEquations],
     1,
@@ -89,7 +89,7 @@ describe("selectMatchstickPool", () => {
 
   // 1つの字だけが変わる問題は、5が3になる2問と、0が6になる1問。
   const repeatedChangeCandidates = listCandidates(
-    ["1-1=8", "2-8=8", "3+1=8", "0+1=8", "5-5=2", "6-5=3", "2+4=0"],
+    ["3+5=4", "2-4=8", "1-3=2", "5-5=2", "9-5=6", "0-1=5"],
     1,
   );
 
@@ -106,11 +106,11 @@ describe("selectMatchstickPool", () => {
     const selected = selectMatchstickPool(smallCandidates, 5, [])["1"];
 
     expect(selected.map(({ startEquation }) => startEquation)).toEqual([
-      "1-1=8",
-      "2+3=3",
-      "3+3=0",
-      "2-8=8",
-      "5+1=8",
+      "1-3=2",
+      "2+3=7",
+      "2-4=8",
+      "3+3=9",
+      "3+5=4",
     ]);
   });
 

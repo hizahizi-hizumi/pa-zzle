@@ -84,15 +84,15 @@ describe("findPreferredSwappedStart", () => {
 
 describe("createMatchstickPoolCandidate", () => {
   test("字の変わり方・式の並び・記号の変わり方をまとめること", () => {
-    const result = evaluateMatchstickCandidate("9+20=51", 2);
+    const result = evaluateMatchstickCandidate("5+18=68", 2);
     const candidate =
       result.status === "accepted"
         ? createMatchstickPoolCandidate(result.candidate)
         : null;
 
     expect(candidate).toMatchObject({
-      answerEquation: "3+28=31",
-      changes: ["08", "53", "93"],
+      answerEquation: "5+78=83",
+      changes: ["17", "68", "83"],
       shape: "d+dd=dd",
       operatorChangeKey: "none",
       carries: true,

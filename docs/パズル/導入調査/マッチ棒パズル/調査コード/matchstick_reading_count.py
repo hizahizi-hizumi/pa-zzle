@@ -1,14 +1,19 @@
 """マッチ棒パズルの計算の回数を、製品のコードとも matchstick_difficulty.py とも別の手順で数える（標準ライブラリだけ）。
 
-  python3 matchstick_reading_count.py 77+7=6/2             # 1問の回数と、紙に書く計算の並び（/ の後は動かす本数）
+  python3 matchstick_reading_count.py 77+7=6/2             # 1問の回数と、計算する式の並び（/ の後は動かす本数）
   python3 matchstick_reading_count.py reference --out FILE # 製品のテストの期待値を作る
 
-棒を1本ずつ動かして式を作り、計算する紙の上の1行を1つずつ集めて数える。
-けた数の見当と繰り上がりは、範囲の式を使わず、当てはまる数を全部入れて確かめる。
+数え方（マッチ棒パズル難易度.md の「読むモデル」）
+1. ちょうど決められた本数を動かして、ふつうの形の字だけで書ける式を全部並べる。0で始まる数の入った式は除く。
+2. 十の位と記号をそのままにして、一の位をどう変えても両辺が同じにならない式を捨てる。
+3. 残った式を1つずつ計算して確かめる。変わる字のうち端の1つは、計算して出すので、そこだけが違う式は1回で済む。
+4. 変わる字が少ない組から順に確かめるのと、順を気にせずに確かめるのの、答えに当たるまでの平均が少ない方を採る。
+変わる字が少ない組から確かめるときの回数は、2 の代わりに、けた数と記号だけで両辺が同じにならない式を捨てて数える。
+
+2 は範囲の式を使わず、当てはまる数を全部入れて確かめる。平均は、組の中で答えが何番目にあるかを全部の場合で足して出す。
 成り立たない問題の理由と、突き合わせる問題は matchstick_difficulty.expected.json から読み、境目の近くの問題を足す。
 """
 import argparse, itertools, json, os, re
-from fractions import Fraction
 from functools import lru_cache
 
 # 数字の棒は 上, 左上, 右上, 中, 左下, 右下, 下 の順。2つ目からは、書き方が少し違う形
@@ -24,43 +29,44 @@ REASONS = {'fewer': 'solvable-with-fewer-moves', 'none': 'no-answer', 'many': 's
            'zero-head': 'zero-led-answer', 'loose-only': 'variant-shape-answer', 'wide': 'other-reading'}
 # レベル: 動かす本数, 変わる字の数, 計算の回数, 変わる字が少ない組から確かめるときの回数
 LEVELS = {
-    '1': (1, (1, 2), (2, 5.5), (2, 12.5)),
-    '2': (2, (2, 2), (5, 9.5), (5, 24.5)),
-    '3': (2, (2, 3), (10, 17.5), (20, 54.5)),
-    '4': (2, (3, 4), (18, 27.5), (35, 84.5)),
-    '5': (2, (3, 4), (28, 59.5), (65, 199.5)),
+    '1': (1, (1, 2), (1.5, 3), (1.5, 12)),
+    '2': (2, (2, 2), (2.5, 4), (3.5, 20)),
+    '3': (2, (2, 3), (4.5, 6), (13, 42)),
+    '4': (2, (3, 4), (6.5, 8.5), (24, 62)),
+    '5': (2, (3, 4), (9, 29.5), (44, 199.5)),
 }
 # 計算の回数か、変わる字が少ない組から確かめるときの回数が、レベルの範囲の端かすぐ外にある問題と、
 # 計算で出す字の端を変えるとレベルが変わる問題
 NEAR_BOUNDARIES = """
-    25+6=51/1 9+86=77/1 79+3=83/1 91-7=92/1 8-3=2-1/1 56+7=72/1 26+9=19/1 86+7=19/1 50+46=7/2 51-5=41/2
-    21-15=1/2 5+13=94/2 37+1=82/2 74+2=23/2 63-24=3/2 70-45=3/2 75+32=9/2 20+6=71/2 6+86=30/2 92-1=81/2
-    11-75=3/2 11+5=35/2 99+83=4/2 85-38=2/2 4-68=19/2 56+63=9/2 6-53=54/2 49-3=24/2 36+33=9/2 31-7=49/2
-    6-47=45/2 19-65=3/2 5+57=49/2 89-7=39/2 33+2=58/2 65+8=49/2 95-8=52/2 87-6=66/2 90-8=22/2 83-66=8/2
+    48-9=30/1 62+6=87/1 12-7=3/1 91-2=96/1 78-3=13/1 54-9=86/1 59-94=9/1 73+9=65/1 39-77=7/2 24+8=56/2
+    42+39=3/2 44+5=29/2 64-5=42/2 62-46=3/2 24+9=49/2 90-4=23/2 3-53=85/2 9-65=99/2 4-33=31/2 39-77=4/2
+    34+38=7/2 63-40=1/2 29+28=4/2 7-54=59/2 4-38=86/2 12-77=6/2 11-75=5/2 40+3=60/2 89-0=14/2 9-65=82/2
+    85-3=26/2 91+89=4/2 79-5=26/2 20+3=36/2 28+9=80/2 60-8=93/2 59-6=38/2 65-98=5/2 82-0=97/2 52-0=67/2
 """.split()
 
 
 @lru_cache(None)
-def change_cell(cell):
+def change_cell(cell, plain):
     """(取る本数, 足す本数) ごとに、読める字"""
     out = {}
+    ordinary = {shapes[0] for shapes in (*DIGITS.values(), *SIGNS.values())}
     full, empty = ([i for i, x in enumerate(cell) if x == v] for v in '10')
     for r, a in itertools.product(range(3), repeat=2):
         for off in itertools.combinations(full, r):
             for on in itertools.combinations(empty, a):
                 s = ''.join('0' if i in off else '1' if i in on else x for i, x in enumerate(cell))
-                if s in READ[len(cell)]:
+                if s in READ[len(cell)] and (s in ordinary or not plain):
                     out.setdefault((r, a), set()).add(READ[len(cell)][s])
     return out
 
 
-def readable(start, k):
-    """ちょうど k 本を動かして読める式"""
+def readable(start, k, plain=False):
+    """ちょうど k 本を動かして読める式。plain なら、ふつうの形の字だけで書ける式"""
     table = {(0, 0): {''}}
     for c in start:
         grown = {}
         for (r, a), texts in table.items():
-            for (dr, da), chars in change_cell((DIGITS.get(c) or SIGNS[c])[0]).items():
+            for (dr, da), chars in change_cell((DIGITS.get(c) or SIGNS[c])[0], plain).items():
                 if r + dr <= k and a + da <= k:
                     grown.setdefault((r + dr, a + da), set()).update(t + x for t in texts for x in chars)
         table = grown
@@ -106,54 +112,47 @@ def changed(a, b):
     return sum(x != y for x, y in zip(a, b))
 
 
-def equations_to_calculate(start, k):
-    return [e for e in readable(start, k)
-            if e != start and not any(len(n) > 1 and n[0] == '0' for n in numbers(e)) and sizes_can_match(e)]
+def possible(start, k):
+    return [e for e in readable(start, k, plain=True)
+            if not any(len(n) > 1 and n[0] == '0' for n in numbers(e)) and sizes_can_match(e)]
 
 
-def lines_for(eq, start, way, end):
-    """その式を確かめるときに、紙に書く計算。計算で出す端の1字は書かない"""
-    cut = (lambda s: s[:-1]) if end == 'last' else (lambda s: s[1:])
-    if way == 'changes':
-        places = [i for i, c in enumerate(eq) if c != start[i]]
-        i = places[-1 if end == 'last' else 0]
-        return [eq[:i] + '_' + eq[i + 1:]]
-    signs = re.sub(r'\d', '', eq)
-    ones = ''.join(n[-1] for n in numbers(eq))
-    tens = ''.join(n[0] for n in numbers(eq) if len(n) > 1)
-    if way == 'ones':
-        fits = balance(eq, [int(n[-1]) for n in numbers(eq)]) % 10 == 0
-        return [f'一の位 {cut(ones)} {signs}'] + [f'一の位 {ones}・十の位 {cut(tens)} {signs}'] * bool(tens and fits)
-    return [f'十の位 {cut(tens)} {signs}'] + [f'十の位 {tens}・一の位 {cut(ones)} {signs}'] * tens_can_match(eq)
+def write_line(eq, start, end):
+    """その式を確かめるときに計算する式。端の1字は、計算して出すので _ と書く"""
+    places = [i for i, c in enumerate(eq) if c != start[i]]
+    i = places[-1 if end == 'last' else 0]
+    return eq[:i] + '_' + eq[i + 1:]
 
 
-def worksheet(equations, start, way, end):
-    """変わる字の数ごとに、初めて書く計算"""
-    written, pages = set(), {}
-    for eq in sorted(equations, key=lambda e: changed(start, e)):
-        for line in lines_for(eq, start, way, end):
-            if line not in written:
-                written.add(line)
-                pages.setdefault(changed(start, eq), []).append(line)
-    return pages
+def work_through(groups, answer, start, end):
+    """組の順に計算を書いていき、答えの計算を書いた所で止める。組の中の順は決まらないので、答えの計算が
+    何番目に来るかを全部の場合で平均する"""
+    written = []
+    for group in groups:
+        lines = list(dict.fromkeys(write_line(e, start, end) for e in group))
+        if answer in group:
+            places = [len(written) + 1 + i for i in range(len(lines))]
+            return sum(places) / len(places), written, lines
+        written += lines
+    raise ValueError(answer)
 
 
-def average(pages, answer_changes):
-    """答えより変わる字が少ない組を全部書き、同じ字数の組の真ん中で答えに当たる"""
-    before = sum(len(lines) for n, lines in pages.items() if n < answer_changes)
-    return float(before + Fraction(len(pages.get(answer_changes, [])) + 1, 2))
+def by_changes(equations, start):
+    return [[e for e in equations if changed(start, e) == n] for n in range(1, len(start) + 1)]
 
 
 def measure(start, k):
-    equations = equations_to_calculate(start, k)
+    equations = possible(start, k)
     [answer] = [e for e in equations if balance(e, map(int, numbers(e))) == 0]
-    n = changed(start, answer)
-    ways = ['changes', 'ones'] + ['tens'] * bool(re.search(r'\d\d', start))
-    sheets = {(way, end): worksheet(equations, start, way, end) for way in ways for end in ('first', 'last')}
-    counts = {key: average(pages, n) for key, pages in sheets.items()}
-    first, last = (min(v for (_, end), v in counts.items() if end == x) for x in ('first', 'last'))
-    return dict(answer=answer, changed=n, reads=len(readable(start, k)), first=first, last=last,
-                unfiltered=min(counts['changes', 'first'], counts['changes', 'last']), counts=counts, sheets=sheets)
+    narrowed = [e for e in equations if tens_can_match(e)]
+    ways = {'字の少ない順': by_changes(narrowed, start), '順を気にしない': [narrowed]}
+    sheets = {(name, end): work_through(groups, answer, start, end)
+              for name, groups in ways.items() for end in ('first', 'last')}
+    first, last = (min(v[0] for (_, end), v in sheets.items() if end == x) for x in ('first', 'last'))
+    unfiltered = {end: work_through(by_changes(equations, start), answer, start, end) for end in ('first', 'last')}
+    sheets.update({('十の位で絞らない', end): sheet for end, sheet in unfiltered.items()})
+    return dict(answer=answer, changed=changed(start, answer), reads=len(readable(start, k)), first=first, last=last,
+                unfiltered=min(sheet[0] for sheet in unfiltered.values()), sheets=sheets)
 
 
 def sign_change(start, answer):
@@ -215,6 +214,6 @@ if __name__ == '__main__':
         for target in options.targets:
             start, k = target.split('/')
             result = measure(start, int(k))
-            print(target, {key: v for key, v in result.items() if key not in ('counts', 'sheets')})
-            for key, pages in result['sheets'].items():
-                print('  ', *key, result['counts'][key], pages)
+            print(target, {key: v for key, v in result.items() if key != 'sheets'})
+            for (name, end), (count, written, lines) in result['sheets'].items():
+                print(f'  {name}・{end}を計算で出す {count}回: 先に全部 {written} / 答えの組 {lines}')

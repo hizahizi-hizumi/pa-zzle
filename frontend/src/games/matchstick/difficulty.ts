@@ -24,7 +24,7 @@ export type MatchstickLevelCombination = {
 
 /**
  * 境目は、人が遊んで確かめる前の暫定値。計算する式の数は 0.5 きざみなので、`calculationCount` の範囲は隣とすき間なく続くか重なる。
- * `unfilteredCalculationCount` の範囲は、位で絞ることに気づかない人にも、問題が隣のレベルの真ん中より重く（軽く）ならないように置く。
+ * `unfilteredCalculationCount` の範囲は、十の位で絞ることに気づかない人にも、問題が隣のレベルの真ん中より重く（軽く）ならないように置く。
  * 式の長さはどのレベルでも同じ範囲を許す。長くしても計算が増えるだけで、一緒に変わる字は増えない。
  * 記号が変わるかどうかでは分けない。分けると、レベルを見ただけで記号が変わると分かる。
  */
@@ -33,33 +33,32 @@ export const matchstickLevelCombinations = {
     // 1本だけ動かす問題は、式を長くしても、読める式を順に試すだけで解ける。
     moveLimit: 1,
     changedCharacterCount: { minimum: 1, maximum: 2 },
-    calculationCount: { minimum: 2, maximum: 5.5 },
-    unfilteredCalculationCount: { minimum: 2, maximum: 12.5 },
+    calculationCount: { minimum: 1.5, maximum: 3 },
+    unfilteredCalculationCount: { minimum: 1.5, maximum: 12 },
   },
   "2": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 2, maximum: 2 },
-    calculationCount: { minimum: 5, maximum: 9.5 },
-    unfilteredCalculationCount: { minimum: 5, maximum: 24.5 },
+    calculationCount: { minimum: 2.5, maximum: 4 },
+    unfilteredCalculationCount: { minimum: 3.5, maximum: 20 },
   },
   "3": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 2, maximum: 3 },
-    calculationCount: { minimum: 10, maximum: 17.5 },
-    unfilteredCalculationCount: { minimum: 20, maximum: 54.5 },
+    calculationCount: { minimum: 4.5, maximum: 6 },
+    unfilteredCalculationCount: { minimum: 13, maximum: 42 },
   },
   "4": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 3, maximum: 4 },
-    // 3つの字が変わる問題は、ここから上のほとんどで、けた数を見ても記号が変わるかが決まらない。
-    calculationCount: { minimum: 18, maximum: 27.5 },
-    unfilteredCalculationCount: { minimum: 35, maximum: 84.5 },
+    calculationCount: { minimum: 6.5, maximum: 8.5 },
+    unfilteredCalculationCount: { minimum: 24, maximum: 62 },
   },
   "5": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 3, maximum: 4 },
-    calculationCount: { minimum: 28, maximum: 59.5 },
-    unfilteredCalculationCount: { minimum: 65, maximum: 199.5 },
+    calculationCount: { minimum: 9, maximum: 29.5 },
+    unfilteredCalculationCount: { minimum: 44, maximum: 199.5 },
   },
 } as const satisfies Record<MatchstickDifficulty, MatchstickLevelCombination>;
 

@@ -1,6 +1,7 @@
 import {
   isCorrectLenientEquation,
   listLenientMatchstickSolutions,
+  listPlainMatchstickEquations,
   listReadableMatchstickEquations,
   readLenientMatchstickCell,
 } from "@/games/matchstick/problem/generation/readable-equations";
@@ -28,6 +29,26 @@ describe("listReadableMatchstickEquations", () => {
       expect(equations.map((texts) => texts.toSorted())).toEqual(moved);
     },
   );
+});
+
+describe("listPlainMatchstickEquations", () => {
+  const plainCases = [
+    ["棒を足すだけになる式を除く", "5-1=5", "6-1=5", false],
+    [
+      "ちょうど1本を動かして、ふつうの形だけで書ける式を含める",
+      "9-1=5",
+      "6-1=5",
+      true,
+    ],
+    ["上の棒が無い6を使わないと書けない式を除く", "5+1=6", "9+1=6", false],
+    ["0で始まる数の入った式を除く", "66-5=1", "06-5=1", false],
+  ] as const;
+
+  test.each(plainCases)("%sこと", (_, startEquation, equation, expected) => {
+    const equations = listPlainMatchstickEquations(startEquation, 1);
+
+    expect(equations.includes(equation)).toBe(expected);
+  });
 });
 
 describe("listLenientMatchstickSolutions", () => {

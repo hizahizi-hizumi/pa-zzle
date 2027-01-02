@@ -337,7 +337,7 @@ type Level = readonly VerifiedProblem[];
 
 const distributionRows = {
   計算する式の数: ({ features }) => features.calculationCount,
-  位で絞らない人の計算する式の数: ({ features }) =>
+  十の位で絞らない人の計算する式の数: ({ features }) =>
     features.unfilteredCalculationCount,
   読める式の数: ({ features }) => features.readableEquationCount,
   考えると何倍少ないか: ({ features }) => features.readingGain,
@@ -400,7 +400,7 @@ function printDistributions(levels: readonly Level[]): void {
   );
   printTable(
     ["量", "L1→2", "L2→3", "L3→4", "L4→5"],
-    (["計算する式の数", "位で絞らない人の計算する式の数"] as const).map(
+    (["計算する式の数", "十の位で絞らない人の計算する式の数"] as const).map(
       (label) => [
         label,
         ...levels
@@ -538,7 +538,7 @@ function describeProblem({
 function sortByTypicality(level: Level): VerifiedProblem[] {
   const measures = [
     distributionRows.計算する式の数,
-    distributionRows.位で絞らない人の計算する式の数,
+    distributionRows.十の位で絞らない人の計算する式の数,
   ];
   const middles = measures.map((measure) =>
     exceedingQuantile(sortAscending(level.map(measure)), 0.5),
@@ -565,7 +565,7 @@ function printNotableProblems(levels: readonly Level[]): void {
     return level.toSorted((left, right) => weigh(left) - weigh(right));
   }
   console.log(
-    "\n## 代表・端の問題（計算する式の数 / 位で絞らない人の計算する式の数）",
+    "\n## 代表・端の問題（計算する式の数 / 十の位で絞らない人の計算する式の数）",
   );
   levels.forEach((level, index) => {
     const label = `L${index + 1}`;

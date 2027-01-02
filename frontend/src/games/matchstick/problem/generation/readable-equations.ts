@@ -79,9 +79,12 @@ function listDistinctChanges(
   ];
 }
 
+/** `plain` はふつうの形の字だけ、`readable` はアプリが認める形、`lenient` は人がそう読むかもしれない形まで。 */
+type ShapeScope = "plain" | "readable" | "lenient";
+
 function listCharacterChanges(
   character: string,
-  lenient: boolean,
+  scope: ShapeScope,
 ): CharacterChange[] {
   const [from] = listMatchstickCharacterCells(character);
   if (from === undefined) {
@@ -89,11 +92,11 @@ function listCharacterChanges(
   }
   const changes = (digits.includes(character) ? digits : operators).flatMap(
     (text) =>
-      listMatchstickCharacterCells(text).map((to) =>
-        createChange(from, to, text),
-      ),
+      listMatchstickCharacterCells(text)
+        .slice(0, scope === "plain" ? 1 : undefined)
+        .map((to) => createChange(from, to, text)),
   );
-  if (!lenient) {
+  if (scope !== "lenient") {
     return listDistinctChanges(changes);
   }
   const lenientChanges =
@@ -107,17 +110,18 @@ function listCharacterChanges(
   return listDistinctChanges([...changes, ...lenientChanges]);
 }
 
-function createCharacterChanges(lenient: boolean): CharacterChanges {
+function createCharacterChanges(scope: ShapeScope): CharacterChanges {
   return new Map(
     [...digits, ...operators].map((character) => [
       character,
-      listCharacterChanges(character, lenient),
+      listCharacterChanges(character, scope),
     ]),
   );
 }
 
-const strictChanges = createCharacterChanges(false);
-const lenientChanges = createCharacterChanges(true);
+const plainChanges = createCharacterChanges("plain");
+const readableChanges = createCharacterChanges("readable");
+const lenientChanges = createCharacterChanges("lenient");
 
 /** 棒を1本から `moveLimit` 本まで動かして書ける字の並びを、動かす本数の少ない順に、本数ごとに分ける。 */
 function listReachableTexts(
@@ -164,8 +168,19 @@ export function listReadableMatchstickEquations(
   startEquation: string,
   moveLimit: number,
 ): string[][] {
-  return listReachableTexts(startEquation, moveLimit, strictChanges).map(
+  return listReachableTexts(startEquation, moveLimit, readableChanges).map(
     (texts) => [...texts].filter((text) => text.split("=").length === 2),
+  );
+}
+
+/** ちょうど `moveLimit` 本を動かして、ふつうの形の字だけで書ける式。計算が合うかは問わず、0で始まる数の入った式は除く。 */
+export function listPlainMatchstickEquations(
+  startEquation: string,
+  moveLimit: number,
+): string[] {
+  const texts = listReachableTexts(startEquation, moveLimit, plainChanges);
+  return [...(texts.at(-1) ?? [])].filter(
+    (text) => text.split("=").length === 2 && !/(?<!\d)0\d/.test(text),
   );
 }
 

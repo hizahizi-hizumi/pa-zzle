@@ -1,13 +1,15 @@
 import {
   listLenientMatchstickSolutions,
+  listPlainMatchstickEquations,
   listReadableMatchstickEquations,
 } from "@/games/matchstick/problem/generation/readable-equations";
 import {
   type CalculatedEnd,
+  canBalanceByDigitCounts,
+  canBalanceByTens,
   countCalculationsByChanges,
-  countCalculationsByColumn,
+  countCalculationsInAnyOrder,
   countChangedCharacters,
-  listEquationsToCalculate,
 } from "@/games/matchstick/problem/generation/reading-model";
 import type { MatchstickProblem } from "@/games/matchstick/problem/problem";
 import { countMissingMatchsticks } from "@/games/matchstick/puzzle/board";
@@ -34,11 +36,14 @@ export type MatchstickDifficultyFeatures = {
   operatorChange: MatchstickOperatorChange;
   /** ちょうど `moveLimit` 本を動かして書ける式の数。計算が合うかは問わない。 */
   readableEquationCount: number;
-  /** 取る棒と足す棒の数が合い、けた数だけでは答えでないと分からない式を計算で確かめるとき、答えに当たるまでに計算する式の数の平均。0.5 きざみ。 */
+  /**
+   * 棒の数・けた数・十の位のどれを見ても捨てられない式を、1つずつ計算で確かめるとき、答えに当たるまでに計算する数の平均。0.5 きざみ。
+   * 変わる字が少ない組から順に確かめるのと、順を気にせずに確かめるのの、少なく済む方。
+   */
   calculationCount: number;
   /** `calculationCount` のうち、変わる字の左端か右端のどちらを計算で出すかを決めて数えたもの。 */
   calculationCountByEnd: Readonly<Record<CalculatedEnd, number>>;
-  /** 位で絞ることに気づかず、変わる字が少ない組から順に確かめる人の、計算する式の数の平均。 */
+  /** 十の位で絞ることに気づかず、変わる字が少ない組から順に確かめる人の、計算する数の平均。 */
   unfilteredCalculationCount: number;
   /** 読める式を順に試すときの回数の平均が、`calculationCount` の何倍か。1に近いと、考えても試しても同じ。 */
   readingGain: number;
@@ -115,27 +120,35 @@ function measureFeatures(
     startEquation,
     answerEquation,
   );
-  const equationsToCalculate = listEquationsToCalculate(
+  const possibleEquations = listPlainMatchstickEquations(
     startEquation,
-    readableEquations,
-  );
-  function countBothWays(calculatedEnd: CalculatedEnd) {
-    const args = [
+    moveLimit,
+  ).filter(canBalanceByDigitCounts);
+  const narrowedEquations = possibleEquations.filter(canBalanceByTens);
+  function countByChanges(
+    equations: readonly string[],
+    calculatedEnd: CalculatedEnd,
+  ): number {
+    return countCalculationsByChanges(
       startEquation,
-      equationsToCalculate,
+      equations,
       changedCharacterCount,
       calculatedEnd,
-    ] as const;
-    return {
-      byChanges: countCalculationsByChanges(...args),
-      byColumn: countCalculationsByColumn(...args),
-    };
+    );
   }
-  const first = countBothWays("first");
-  const last = countBothWays("last");
+  function countNarrowed(calculatedEnd: CalculatedEnd): number {
+    return Math.min(
+      countByChanges(narrowedEquations, calculatedEnd),
+      countCalculationsInAnyOrder(
+        startEquation,
+        narrowedEquations,
+        calculatedEnd,
+      ),
+    );
+  }
   const calculationCountByEnd = {
-    first: Math.min(first.byChanges, first.byColumn),
-    last: Math.min(last.byChanges, last.byColumn),
+    first: countNarrowed("first"),
+    last: countNarrowed("last"),
   };
   const calculationCount = Math.min(
     calculationCountByEnd.first,
@@ -148,7 +161,10 @@ function measureFeatures(
     readableEquationCount: readableEquations.length,
     calculationCount,
     calculationCountByEnd,
-    unfilteredCalculationCount: Math.min(first.byChanges, last.byChanges),
+    unfilteredCalculationCount: Math.min(
+      countByChanges(possibleEquations, "first"),
+      countByChanges(possibleEquations, "last"),
+    ),
     readingGain: (readableEquations.length + 1) / 2 / calculationCount,
     plainAnswer: findPlainAnswer(answerEquation),
   };

@@ -18,11 +18,11 @@ describe("listWrongMatchstickEquations", () => {
 
 describe("evaluateMatchstickCandidate", () => {
   test("レベルに入る問題を、答えと一緒に採ること", () => {
-    const result = evaluateMatchstickCandidate("1-1=8", 1);
+    const result = evaluateMatchstickCandidate("9-1=5", 1);
 
     expect(result).toMatchObject({
       status: "accepted",
-      candidate: { answerEquation: "7-1=6", difficulty: "1", steady: true },
+      candidate: { answerEquation: "6-1=5", difficulty: "1", steady: true },
     });
   });
 

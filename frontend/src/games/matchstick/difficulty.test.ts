@@ -9,8 +9,8 @@ const features: MatchstickDifficultyFeatures = {
   changedCharacterCount: 3,
   operatorChange: "none",
   readableEquationCount: 300,
-  calculationCount: 30,
-  calculationCountByEnd: { first: 30, last: 30 },
+  calculationCount: 10,
+  calculationCountByEnd: { first: 10, last: 10 },
   unfilteredCalculationCount: 100,
   readingGain: 5,
   plainAnswer: null,
@@ -29,59 +29,55 @@ describe("assessMatchstickDifficulty", () => {
   const twoChanges = { changedCharacterCount: 2 };
   const levelCases = [
     [
-      "1本で、計算が 2 回の",
-      { ...oneStick, calculationCount: 2, unfilteredCalculationCount: 2 },
+      "1本で、計算が 1.5 回の",
+      { ...oneStick, calculationCount: 1.5, unfilteredCalculationCount: 1.5 },
       "1",
     ],
     [
-      "1本で、計算が 5.5 回の",
-      { ...oneStick, calculationCount: 5.5, unfilteredCalculationCount: 12.5 },
+      "1本で、計算が 3 回の",
+      { ...oneStick, calculationCount: 3, unfilteredCalculationCount: 12 },
       "1",
     ],
     [
-      "2本で2つの字を直し、計算が 5 回の",
-      { ...twoChanges, calculationCount: 5, unfilteredCalculationCount: 5 },
+      "2本で2つの字を直し、計算が 2.5 回の",
+      { ...twoChanges, calculationCount: 2.5, unfilteredCalculationCount: 3.5 },
       "2",
     ],
     [
-      "2本で2つの字を直し、計算が 9.5 回の",
-      {
-        ...twoChanges,
-        calculationCount: 9.5,
-        unfilteredCalculationCount: 24.5,
-      },
+      "2本で2つの字を直し、計算が 4 回の",
+      { ...twoChanges, calculationCount: 4, unfilteredCalculationCount: 20 },
       "2",
     ],
     [
-      "2本で2つの字を直し、計算が 10 回の",
-      { ...twoChanges, calculationCount: 10, unfilteredCalculationCount: 20 },
+      "2本で2つの字を直し、計算が 4.5 回の",
+      { ...twoChanges, calculationCount: 4.5, unfilteredCalculationCount: 13 },
       "3",
     ],
     [
-      "2本で3つの字を直し、計算が 17.5 回の",
-      { calculationCount: 17.5, unfilteredCalculationCount: 54.5 },
+      "2本で3つの字を直し、計算が 6 回の",
+      { calculationCount: 6, unfilteredCalculationCount: 42 },
       "3",
     ],
     [
-      "2本で3つの字を直し、計算が 18 回の",
-      { calculationCount: 18, unfilteredCalculationCount: 35 },
+      "2本で3つの字を直し、計算が 6.5 回の",
+      { calculationCount: 6.5, unfilteredCalculationCount: 24 },
       "4",
     ],
     [
-      "2本で3つの字を直し、計算が 27.5 回の",
-      { calculationCount: 27.5, unfilteredCalculationCount: 84.5 },
+      "2本で3つの字を直し、計算が 8.5 回の",
+      { calculationCount: 8.5, unfilteredCalculationCount: 62 },
       "4",
     ],
     [
-      "2本で3つの字を直し、計算が 28 回の",
-      { calculationCount: 28, unfilteredCalculationCount: 65 },
+      "2本で3つの字を直し、計算が 9 回の",
+      { calculationCount: 9, unfilteredCalculationCount: 44 },
       "5",
     ],
     [
-      "2本で4つの字を直し、計算が 59.5 回の",
+      "2本で4つの字を直し、計算が 29.5 回の",
       {
         changedCharacterCount: 4,
-        calculationCount: 59.5,
+        calculationCount: 29.5,
         unfilteredCalculationCount: 199.5,
       },
       "5",
@@ -108,25 +104,25 @@ describe("assessMatchstickDifficulty", () => {
       { readingGain: 1.4 },
       "little-reading-gain",
     ],
-    ["計算する式が多すぎる", { calculationCount: 60 }, "unlisted-combination"],
+    ["計算する式が多すぎる", { calculationCount: 30 }, "unlisted-combination"],
     [
       "計算する式が少ない割に、多くの字が変わる",
-      { calculationCount: 9.5, unfilteredCalculationCount: 20 },
+      { calculationCount: 4, unfilteredCalculationCount: 13 },
       "unlisted-combination",
     ],
     [
       "1本で、計算がほとんど要らない",
-      { ...oneStick, calculationCount: 1.5, unfilteredCalculationCount: 1.5 },
+      { ...oneStick, calculationCount: 1, unfilteredCalculationCount: 1 },
       "unlisted-combination",
     ],
     [
-      "位で絞らない人には、レベル3より軽い",
-      { calculationCount: 18, unfilteredCalculationCount: 34.5 },
+      "十の位で絞らない人には、レベル3より軽い",
+      { calculationCount: 6.5, unfilteredCalculationCount: 23.5 },
       "unlisted-combination",
     ],
     [
-      "位で絞らない人には、レベル4より重い",
-      { calculationCount: 17.5, unfilteredCalculationCount: 55 },
+      "十の位で絞らない人には、レベル4より重い",
+      { calculationCount: 6, unfilteredCalculationCount: 42.5 },
       "unlisted-combination",
     ],
   ] as const satisfies readonly (readonly [
@@ -161,10 +157,10 @@ describe("isSteadyMatchstickLevel", () => {
   const steadyCases = [
     [
       "どちらの端の字を計算で出しても同じレベル",
-      { first: 30, last: 59.5 },
+      { first: 10, last: 29.5 },
       true,
     ],
-    ["右端の字を計算で出すとレベル4", { first: 30, last: 27.5 }, false],
+    ["右端の字を計算で出すとレベル4", { first: 10, last: 8.5 }, false],
   ] as const;
 
   test.each(steadyCases)(
