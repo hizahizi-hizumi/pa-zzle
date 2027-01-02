@@ -1,76 +1,105 @@
 import { difficultyLevels } from "@/games/difficulty";
+import { readPegPosition } from "@/games/peg-solitaire/problem/generation/peg-position";
+import { pegSolitairePoolPlans } from "@/games/peg-solitaire/problem/generation/pool-rules";
+import { createPositionReader } from "@/games/peg-solitaire/problem/generation/position-reader";
+import { PEG_SOLITAIRE_GENERATOR_VERSION } from "@/games/peg-solitaire/problem/problem";
 import {
+  decodePegSolitairePegs,
+  encodePegSolitairePegs,
   findPegSolitairePoolEntryByProblemId,
   findPegSolitairePoolProblemFeatures,
   listPegSolitairePoolEntries,
   listPegSolitairePoolProblemIds,
+  type PegSolitaireProblemPoolEntry,
   toPegSolitairePooledProblem,
 } from "@/games/peg-solitaire/problem/problem-pool";
-import type { PegSolitairePegs } from "@/games/peg-solitaire/puzzle/board";
+import problemPoolJson from "@/games/peg-solitaire/problem/problem-pool.json";
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
-import {
-  isPegSolitaireCleared,
-  listPegSolitaireJumps,
-} from "@/games/peg-solitaire/puzzle/rules";
-import { applyPegSolitaireJump } from "@/games/peg-solitaire/puzzle/transitions";
+import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notation";
 
 const pooledProblems = difficultyLevels.flatMap(({ id }) =>
   listPegSolitairePoolEntries(id).map(toPegSolitairePooledProblem),
 );
 
-function canClear(
-  pegs: PegSolitairePegs,
-  triedPegs = new Set<string>(),
-): boolean {
-  const key = pegs.map(Number).join("");
-  if (triedPegs.has(key)) {
-    return false;
-  }
-  triedPegs.add(key);
-  return (
-    isPegSolitaireCleared(pegs) ||
-    listPegSolitaireJumps(pegSolitaireCrossBoard, pegs).some((jump) =>
-      canClear(applyPegSolitaireJump(pegs, jump), triedPegs),
-    )
-  );
-}
-
 describe("問題集", () => {
-  test("どのレベルにも問題があること", () => {
+  test("今の生成器の版で作った問題集であること", () => {
+    const { generatorVersion } = problemPoolJson;
+
+    expect(generatorVersion).toBe(PEG_SOLITAIRE_GENERATOR_VERSION);
+  });
+
+  test("レベルごとに、決めた数の問題があること", () => {
     const counts = difficultyLevels.map(
       ({ id }) => listPegSolitairePoolProblemIds(id).length,
     );
 
-    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(counts).toEqual(
+      difficultyLevels.map(({ id }) => pegSolitairePoolPlans[id].problemCount),
+    );
   });
 
-  test("どの問題も、十字の33穴の盤で始まること", () => {
-    const boards = pooledProblems.map(({ problem }) => problem.board);
+  test("どの問題の ID も、互いに異なること", () => {
+    const problemIds = difficultyLevels.flatMap(({ id }) =>
+      listPegSolitairePoolProblemIds(id),
+    );
 
-    expect(boards).toEqual(pooledProblems.map(() => pegSolitaireCrossBoard));
+    expect(new Set(problemIds).size).toBe(problemIds.length);
   });
 
   test("どの問題も、最後の1つまで跳べること", () => {
+    const reader = createPositionReader();
     const unclearableSeeds = pooledProblems
-      .filter(({ problem }) => !canClear(problem.initialPegs))
+      .filter(
+        ({ problem }) =>
+          !reader.isClearable(readPegPosition(problem.initialPegs)),
+      )
       .map(({ identity }) => identity.seed);
 
     expect(unclearableSeeds).toEqual([]);
   });
 });
 
+describe("decodePegSolitairePegs", () => {
+  test("行を / で区切った文字列から、十字の盤のペグの並びへ、もれなく往復すること", () => {
+    const encoded = "..#/#../......#/###.#../..#..../.../#..";
+    const pegs = decodePegSolitairePegs(encoded);
+
+    const encodedAgain = encodePegSolitairePegs(pegs);
+
+    expect(pegs).toEqual(
+      parsePegSolitaireGrid([
+        "  ..#  ",
+        "  #..  ",
+        "......#",
+        "###.#..",
+        "..#....",
+        "  ...  ",
+        "  #..  ",
+      ]).pegs,
+    );
+    expect(encodedAgain).toBe(encoded);
+  });
+});
+
+const entry: PegSolitaireProblemPoolEntry = [
+  ".../.../..##.#./.#..#.#/#..#.../.../...",
+  7,
+];
+
 describe("toPegSolitairePooledProblem", () => {
   test("始めの並びの文字列を identity の seed にし、ペグの数と読む量を問題の量にすること", () => {
-    const [entry] = listPegSolitairePoolEntries("3");
+    const { problem, identity, workload } = toPegSolitairePooledProblem(entry);
 
-    const { identity, workload } = toPegSolitairePooledProblem(entry!);
-
+    expect(problem).toEqual({
+      board: pegSolitaireCrossBoard,
+      initialPegs: decodePegSolitairePegs(entry[0]),
+    });
     expect(identity).toEqual({
       generatorVersion: "1",
-      seed: entry![0],
-      conditions: { pegCount: 10 },
+      seed: entry[0],
+      conditions: { pegCount: 8 },
     });
-    expect(workload).toEqual({ pegCount: 10, readPositionCount: 9 });
+    expect(workload).toEqual({ pegCount: 8, readPositionCount: 7 });
   });
 });
 
@@ -90,12 +119,15 @@ describe("findPegSolitairePoolEntryByProblemId", () => {
 });
 
 describe("findPegSolitairePoolProblemFeatures", () => {
-  const [problemId] = listPegSolitairePoolProblemIds("3");
+  const problemIndex = listPegSolitairePoolEntries("3").findIndex(
+    ([encodedPegs]) => encodedPegs === entry[0],
+  );
+  const problemId = listPegSolitairePoolProblemIds("3")[problemIndex]!;
 
   test("始めのペグの数と、上下左右につながったまとまりの数を返すこと", () => {
-    const features = findPegSolitairePoolProblemFeatures("3", problemId!);
+    const features = findPegSolitairePoolProblemFeatures("3", problemId);
 
-    expect(features).toEqual({ pegCount: 10, clusterCount: 1 });
+    expect(features).toEqual({ pegCount: 8, clusterCount: 7 });
   });
 
   test("問題集に無い問題には null を返すこと", () => {
