@@ -118,6 +118,24 @@ describe("operatePegSolitaireBoard", () => {
     });
   });
 
+  const stuckCases = [
+    ["ペグを押しても", { type: "press", holeIndex: 2 }],
+    ["ペグを引いて離しても", { type: "drop", from: 2, to: 3 }],
+  ] as const;
+
+  test.each(stuckCases)(
+    "どのペグも跳べない盤では、%s、何も起きないこと",
+    (_, action) => {
+      const change = operatePegSolitaireBoard(
+        board,
+        { pegs: jumpedPegs, selectedHoleIndex: null },
+        action,
+      );
+
+      expect(change).toBeNull();
+    },
+  );
+
   const ignoredCases = [
     [
       "選んでいないときに、空いた穴を押した",

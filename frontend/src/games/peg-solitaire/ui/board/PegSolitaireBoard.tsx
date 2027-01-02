@@ -83,7 +83,7 @@ export function PegSolitaireBoard({
     boardRef,
     board,
     pegs,
-    disabled: interactionDisabled,
+    disabled: interactionDisabled || stuck,
     onOperate: operate,
     onRelease(released) {
       releasedPegRef.current = released;

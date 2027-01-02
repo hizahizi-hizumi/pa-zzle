@@ -4,6 +4,7 @@ import type {
 } from "@/games/peg-solitaire/puzzle/board";
 import {
   findPegSolitaireJump,
+  isPegSolitaireStuck,
   type PegSolitaireJump,
 } from "@/games/peg-solitaire/puzzle/rules";
 import { applyPegSolitaireJump } from "@/games/peg-solitaire/puzzle/transitions";
@@ -99,12 +100,15 @@ function dropPeg(
     : jump(state, found, true);
 }
 
-/** 何も起きない操作では null。 */
+/** 何も起きない操作では null。どのペグも跳べないと知らせた後は、動かせるように見せないよう、ペグを選ばせも引かせもしない。 */
 export function operatePegSolitaireBoard(
   board: PegSolitaireBoard,
   state: PegSolitaireBoardState,
   action: PegSolitaireAction,
 ): PegSolitaireBoardChange | null {
+  if (isPegSolitaireStuck(board, state.pegs)) {
+    return null;
+  }
   return action.type === "press"
     ? pressHole(board, state, action.holeIndex)
     : dropPeg(board, state, action.from, action.to);

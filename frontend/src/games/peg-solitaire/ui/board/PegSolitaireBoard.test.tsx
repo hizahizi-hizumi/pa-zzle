@@ -273,6 +273,30 @@ describe("PegSolitaireBoard", () => {
     });
   });
 
+  describe("どのペグも跳べない場合", () => {
+    beforeEach(() => {
+      render(
+        <PegSolitaireBoard
+          board={board}
+          pegs={jumpedPegs}
+          selectedHoleIndex={null}
+          interactionDisabled={false}
+          onOperate={onOperate}
+        />,
+      );
+    });
+
+    test("ペグを引いても、持ち上げて見せないこと", () => {
+      const peg =
+        getHole("1行3列 ペグ").querySelector<HTMLElement>("[data-peg]")!;
+      fireEvent.pointerDown(getArea(), { ...touch, ...at(2) });
+      fireEvent.pointerMove(getArea(), { ...touch, ...at(3) });
+
+      expect(peg.style.transform).toBe("");
+      expect(peg.style.filter).toBe("");
+    });
+  });
+
   describe("操作した後の動き", () => {
     let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
     let rerender: ReturnType<typeof render>["rerender"];
