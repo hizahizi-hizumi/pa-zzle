@@ -1,5 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 
+import { PlayAttention } from "@/components/PlayAttention";
+import { playGroundTextClassName } from "@/components/play-ground-text";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
@@ -16,9 +18,10 @@ import {
   getMatchstickPlaceKey,
   type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
-import { canLiftMatchstick } from "@/games/matchstick/puzzle/moves";
+import { countRemainingMatchstickMoves } from "@/games/matchstick/puzzle/moves";
 import {
   findMatchstickTutorialHint,
+  getMatchstickFreePlayMessage,
   MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT,
   type MatchstickTutorialAction,
   type MatchstickTutorialBoardState,
@@ -42,6 +45,7 @@ import {
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { cn } from "@/lib/utils";
 
 type MatchstickTutorialProgress = TutorialProgress<
   MatchstickTutorialRuleId,
@@ -107,6 +111,11 @@ export function MatchstickTutorial({
     ? (step?.target ?? hint?.target ?? null)
     : null;
 
+  const freePlayMessage =
+    hintRequestable && !progress.violated
+      ? getMatchstickFreePlayMessage(boardState)
+      : null;
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -118,18 +127,12 @@ export function MatchstickTutorial({
       if (getTutorialSituation(matchstickTutorial, current).step !== null) {
         recallIdRef.current += 1;
         setRecall({ progress: current, id: recallIdRef.current });
-      } else if (
-        action.kind === "lift" &&
-        !canLiftMatchstick(
-          matchstickTutorialPuzzle,
-          current.boardState.board,
-          action.stick,
-        )
-      ) {
-        feedbackIdRef.current += 1;
-        setRefusal({ id: feedbackIdRef.current, stick: action.stick });
       }
       return;
+    }
+    if (action.kind === "lift" && next.violated) {
+      feedbackIdRef.current += 1;
+      setRefusal({ id: feedbackIdRef.current, stick: action.stick });
     }
     if (
       action.kind === "move" &&
@@ -194,35 +197,51 @@ export function MatchstickTutorial({
             {(showsGoal) => {
               const shown = showsGoal ? goalBoardState : boardState;
               return (
-                <MatchstickBoard
-                  puzzle={matchstickTutorialPuzzle}
-                  board={shown.board}
-                  liftedStick={shown.liftedStick}
-                  refusal={showsGoal ? null : refusal}
-                  interactionDisabled={showsGoal || !playing}
-                  placeOverlays={
-                    showsGoal || cuedPlace === null
-                      ? undefined
-                      : new Map([
-                          [
-                            getMatchstickPlaceKey(cuedPlace),
-                            <TutorialCue
-                              key="cue"
-                              kind="pointer"
-                              recallId={
-                                recall?.progress === progress ? recall.id : null
-                              }
-                              ground="light"
-                            />,
-                          ],
-                        ])
-                  }
-                  onLiftStick={(stick) => perform({ kind: "lift", stick })}
-                  onReleaseStick={() => perform({ kind: "release" })}
-                  onMoveStick={(stick, destination) =>
-                    perform({ kind: "move", stick, destination })
-                  }
-                />
+                <>
+                  <p
+                    className={cn(
+                      "mb-4 text-center",
+                      playGroundTextClassName,
+                      showsGoal && "invisible",
+                    )}
+                  >
+                    あと
+                    <PlayAttention attentionId={refusal?.id}>
+                      {`${countRemainingMatchstickMoves(matchstickTutorialPuzzle, shown.board)}本`}
+                    </PlayAttention>
+                  </p>
+                  <MatchstickBoard
+                    puzzle={matchstickTutorialPuzzle}
+                    board={shown.board}
+                    liftedStick={shown.liftedStick}
+                    refusal={showsGoal ? null : refusal}
+                    interactionDisabled={showsGoal || !playing}
+                    placeOverlays={
+                      showsGoal || cuedPlace === null
+                        ? undefined
+                        : new Map([
+                            [
+                              getMatchstickPlaceKey(cuedPlace),
+                              <TutorialCue
+                                key="cue"
+                                kind="pointer"
+                                recallId={
+                                  recall?.progress === progress
+                                    ? recall.id
+                                    : null
+                                }
+                                ground="light"
+                              />,
+                            ],
+                          ])
+                    }
+                    onLiftStick={(stick) => perform({ kind: "lift", stick })}
+                    onReleaseStick={() => perform({ kind: "release" })}
+                    onMoveStick={(stick, destination) =>
+                      perform({ kind: "move", stick, destination })
+                    }
+                  />
+                </>
               );
             }}
           </TutorialCrossFadeIntroScene>
@@ -239,6 +258,7 @@ export function MatchstickTutorial({
       recap={matchstickTutorial.rules.map((rule) => rule.label)}
       message={
         hint?.message ??
+        freePlayMessage ??
         getTutorialMessage(matchstickTutorial, progress, {
           entry: finish.entry,
           violationSettled: true,

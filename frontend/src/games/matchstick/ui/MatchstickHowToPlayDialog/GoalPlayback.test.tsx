@@ -53,8 +53,8 @@ describe("GoalPlayback", () => {
 
       expect(shownSticks).toHaveLength(3);
       expect(start).toContain("1文字目 右上の棒");
-      expect(held).toContain("1文字目 右上の持ち上げた棒");
-      expect(held).toContain("1文字目 左下の置き場所");
+      expect(held).toContain("1文字目 右上の持っている棒");
+      expect(held).toContain("1文字目 左下のへこんだ場所");
       expect(solved).toContain("1文字目 左下の棒");
       expect(solved).not.toContain("1文字目 右上の棒");
       expect(skippableBefore).not.toBeNull();

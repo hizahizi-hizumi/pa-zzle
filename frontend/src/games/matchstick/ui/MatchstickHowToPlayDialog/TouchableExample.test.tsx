@@ -103,7 +103,7 @@ describe("TouchableExample", () => {
     });
 
     test("手がかりの棒をへこんだ場所に置くと、置く音だけを鳴らし、クリアの音を鳴らさないこと", () => {
-      press("3文字目 右下の棒", "3文字目 左下の置き場所");
+      press("3文字目 右下の棒", "3文字目 左下のへこんだ場所");
 
       const sounds = listPlayedSounds();
 
@@ -111,7 +111,7 @@ describe("TouchableExample", () => {
     });
 
     test("違う場所に置いても、正しくないとは言わず、動かせる本数だけを見せること", () => {
-      press("3文字目 右下の棒", "3文字目 左上の置き場所");
+      press("3文字目 右下の棒", "3文字目 左上のへこんだ場所");
 
       const shown = hasCaption("あと0本");
 
@@ -121,9 +121,9 @@ describe("TouchableExample", () => {
     test("動かした棒をもとの場所に戻すと、動かせる本数も戻ること", () => {
       press(
         "3文字目 右下の棒",
-        "3文字目 左上の置き場所",
+        "3文字目 左上のへこんだ場所",
         "3文字目 左上の棒",
-        "3文字目 右下の置き場所",
+        "3文字目 右下のへこんだ場所",
       );
 
       const shown = hasCaption("あと1本");
@@ -136,7 +136,7 @@ describe("TouchableExample", () => {
         name: resetLabel,
       });
       const disabledBefore = resetButton.disabled;
-      press("3文字目 右下の棒", "3文字目 左下の置き場所", resetLabel);
+      press("3文字目 右下の棒", "3文字目 左下のへこんだ場所", resetLabel);
 
       const shown = hasCaption("あと1本");
       const hinted = getHintedTargetName();
@@ -156,7 +156,7 @@ describe("TouchableExample", () => {
       press("1文字目 上の棒");
 
       const sounds = listPlayedSounds();
-      const places = screen.queryAllByRole("button", { name: /置き場所$/ });
+      const places = screen.queryAllByRole("button", { name: /へこんだ場所$/ });
       const hinted = getHintedTargetName();
 
       expect(sounds).toEqual(["refused"]);
@@ -186,9 +186,9 @@ describe("TouchableExample", () => {
       renderExample(limitExample);
       press(
         "5文字目 上の棒",
-        "5文字目 右上の置き場所",
+        "5文字目 右上のへこんだ場所",
         "5文字目 下の棒",
-        "2文字目 下の横の置き場所",
+        "2文字目 下の横のへこんだ場所",
         "5文字目 右上の棒",
       );
 
@@ -219,7 +219,7 @@ describe("TouchableExample", () => {
     test("棒を動かすと、触る前の形のわけを消し、動かせる本数を見せること", () => {
       const { example, reason } = incompleteExamples[0];
       renderExample(example, reason);
-      press("1文字目 右下の棒", "1文字目 左下の置き場所");
+      press("1文字目 右下の棒", "1文字目 左下のへこんだ場所");
 
       const shown = hasCaption("あと0本");
 

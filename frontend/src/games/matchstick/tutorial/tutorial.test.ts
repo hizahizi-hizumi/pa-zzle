@@ -1,15 +1,25 @@
-import { listMatchstickSticks } from "@/games/matchstick/puzzle/board";
+import {
+  listMatchstickSticks,
+  matchstickDigitSlots,
+} from "@/games/matchstick/puzzle/board";
 import {
   isMatchstickSolved,
   readMatchstickEquation,
 } from "@/games/matchstick/puzzle/equation";
 import {
+  listMatchstickDestinations,
+  moveMatchstick,
+} from "@/games/matchstick/puzzle/moves";
+import {
   findMatchstickTutorialHint,
+  getMatchstickFreePlayMessage,
   type MatchstickTutorialAction,
   matchstickTutorial,
+  matchstickTutorialPuzzle,
 } from "@/games/matchstick/tutorial/tutorial";
 import {
   finishTutorialIntro,
+  getTutorialMessage,
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
@@ -48,9 +58,35 @@ describe("matchstickTutorial", () => {
     expect(step).toBeNull();
     expect(handedOver).toMatchObject({
       phase: "playing",
-      earnedRuleIds: ["change"],
+      earnedRuleIds: ["digit", "symbol"],
       boardState: { liftedStick: null },
     });
+  });
+
+  test("示すとおりに動かすと、始めに数字が、次に記号が変わり、まだ正しい式にならないこと", () => {
+    const equation = readMatchstickEquation(handedOver.boardState.board);
+    const solved = isMatchstickSolved(handedOver.boardState.board);
+
+    expect(equation).toBe("6=4=2");
+    expect(solved).toBe(false);
+  });
+
+  test("残りの1本で正しい式になるのは、2つ目の「＝」の棒を動かしたときだけであること", () => {
+    const { board } = handedOver.boardState;
+    const solvingMoves = listMatchstickSticks(board).flatMap((stick) =>
+      listMatchstickDestinations(board, stick)
+        .filter((destination) =>
+          isMatchstickSolved(
+            moveMatchstick(matchstickTutorialPuzzle, board, stick, destination),
+          ),
+        )
+        .map((destination) => [stick.cellIndex, destination.cellIndex]),
+    );
+
+    expect(solvingMoves).toEqual([
+      [3, 3],
+      [3, 3],
+    ]);
   });
 
   const ignoredActions = [
@@ -69,7 +105,7 @@ describe("matchstickTutorial", () => {
       {
         kind: "move",
         stick: liftStep!.target,
-        destination: { ...placeStep!.target, slot: 5 },
+        destination: { ...placeStep!.target, cellIndex: 3 },
       },
     ],
     [
@@ -97,6 +133,55 @@ describe("matchstickTutorial", () => {
   );
 });
 
+describe("手を離した後に、残りの1本を違う場所へ動かした場合", () => {
+  const unmovedStick = listMatchstickSticks(handedOver.boardState.board)[0]!;
+  const misplaced = performTutorialAction(matchstickTutorial, handedOver, {
+    kind: "move",
+    stick: { cellIndex: 4, slot: matchstickDigitSlots.indexOf("top") },
+    destination: {
+      cellIndex: 4,
+      slot: matchstickDigitSlots.indexOf("upper-left"),
+    },
+  });
+
+  test("残りの本数ではなく、置き直すことを伝えること", () => {
+    const { headline } = getMatchstickFreePlayMessage(misplaced.boardState);
+
+    expect(headline).toBe("動かした棒を\nほかの場所に置き直します");
+  });
+
+  test("動かしていない棒を押すと、盤面を変えずに、持てるのは動かした棒だけだと伝えること", () => {
+    const refused = performTutorialAction(matchstickTutorial, misplaced, {
+      kind: "lift",
+      stick: unmovedStick,
+    });
+    const { headline } = getTutorialMessage(matchstickTutorial, refused, {
+      entry: "home",
+      violationSettled: true,
+    });
+
+    expect(refused.boardState).toBe(misplaced.boardState);
+    expect(headline).toBe("あと0本のときは\n動かした棒だけ持てます");
+  });
+
+  test("ヒントに従い続けると、正しい式になって解き終えること", () => {
+    let progress = misplaced;
+    for (let count = 0; count < 6 && progress.phase === "playing"; count += 1) {
+      const { liftedStick } = progress.boardState;
+      const { target } = findMatchstickTutorialHint(progress.boardState)!;
+      progress = performTutorialAction(
+        matchstickTutorial,
+        progress,
+        liftedStick === null
+          ? { kind: "lift", stick: target }
+          : { kind: "move", stick: liftedStick, destination: target },
+      );
+    }
+
+    expect(progress.phase).toBe("solved");
+  });
+});
+
 describe("findMatchstickTutorialHint", () => {
   test("手順の後に、示すとおりに棒を持って置くと、正しい式になって解き終えること", () => {
     const stick = findMatchstickTutorialHint(handedOver.boardState)!.target;
@@ -112,6 +197,6 @@ describe("findMatchstickTutorialHint", () => {
     });
 
     expect(solved.phase).toBe("solved");
-    expect(readMatchstickEquation(solved.boardState.board)).toBe("5-5=0");
+    expect(readMatchstickEquation(solved.boardState.board)).toBe("6=4+2");
   });
 });

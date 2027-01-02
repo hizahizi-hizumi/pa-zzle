@@ -68,6 +68,14 @@ function pressTarget(name: string): void {
   );
 }
 
+/** 一言は改行の所で要素が分かれるので、画面の文をつないで探す。 */
+function hasMessage(text: string): boolean {
+  return screen
+    .getByRole("dialog")
+    .textContent.replaceAll(/\s/g, "")
+    .includes(text);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
 });
@@ -81,7 +89,7 @@ describe("MatchstickTutorial", () => {
     });
 
     test("示した棒を押すと、置く手順へ進むこと", () => {
-      pressTarget("2文字目 縦の棒");
+      pressTarget("1文字目 右上の棒");
 
       const message = screen.getByText(placeStep!.message.headline);
 
@@ -103,11 +111,11 @@ describe("MatchstickTutorial", () => {
     });
 
     test("示した場所を押すと、残りの1本を任せること", () => {
-      pressTarget("5文字目 左上の置き場所");
+      pressTarget("2文字目 下の横のへこんだ場所");
 
-      const message = screen.getByText(matchstickTutorial.freePlay.headline);
+      const shown = hasMessage("あと1本動かして正しい式にします");
 
-      expect(message).toBeTruthy();
+      expect(shown).toBe(true);
     });
   });
 
@@ -122,6 +130,19 @@ describe("MatchstickTutorial", () => {
       const message = screen.getByText("この棒を動かします");
 
       expect(message).toBeTruthy();
+    });
+  });
+
+  describe("残りの1本を、正しい式にならない場所へ動かした場合", () => {
+    test("動かしていない棒を押すと、持てるのは動かした棒だけだと伝えること", () => {
+      renderTutorial(handedOver);
+      pressTarget("5文字目 上の棒");
+      pressTarget("5文字目 左上のへこんだ場所");
+      pressTarget("3文字目 真ん中の棒");
+
+      const shown = hasMessage("あと0本のときは動かした棒だけ持てます");
+
+      expect(shown).toBe(true);
     });
   });
 

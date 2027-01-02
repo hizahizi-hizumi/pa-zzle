@@ -46,12 +46,12 @@ describe("MatchstickHowToPlayDialog", () => {
       within(panel).getAllByRole("button", { name: "3文字目 右下の棒" })[0]!,
     );
     const held = within(panel).queryAllByRole("button", {
-      name: /持ち上げた棒$/,
+      name: /持っている棒$/,
     });
     fireEvent.keyDown(document.body, { key: "Escape" });
 
     const heldAfter = within(panel).queryAllByRole("button", {
-      name: /持ち上げた棒$/,
+      name: /持っている棒$/,
     });
 
     expect(held).toHaveLength(1);

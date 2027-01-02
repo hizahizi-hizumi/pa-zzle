@@ -16,12 +16,12 @@ describe("getMatchstickTargetLabel", () => {
     [
       { cellIndex: 1, slot: matchstickOperatorSlots.indexOf("vertical") },
       "open-place",
-      "2文字目 縦の置き場所",
+      "2文字目 縦のへこんだ場所",
     ],
     [
       { cellIndex: 3, slot: matchstickOperatorSlots.indexOf("parallel") },
       "lifted-stick",
-      "4文字目 下の横の持ち上げた棒",
+      "4文字目 下の横の持っている棒",
     ],
     [
       { cellIndex: 3, slot: matchstickOperatorSlots.indexOf("center") },

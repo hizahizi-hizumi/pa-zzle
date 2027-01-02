@@ -28,8 +28,8 @@ export type MatchstickTargetKind = "stick" | "lifted-stick" | "open-place";
 
 const targetLabels = {
   stick: "の棒",
-  "lifted-stick": "の持ち上げた棒",
-  "open-place": "の置き場所",
+  "lifted-stick": "の持っている棒",
+  "open-place": "のへこんだ場所",
 } as const satisfies Record<MatchstickTargetKind, string>;
 
 /** 数字や記号に読める形かどうかは、途中で知らせないので言わない。 */

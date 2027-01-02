@@ -39,11 +39,11 @@ describe("PlayableMatchstick", () => {
       renderPlay("5");
     });
 
-    test("棒を押すと、置き場所が選べるようになること", () => {
+    test("棒を押すと、へこんだ場所が選べるようになること", () => {
       fireEvent.click(listBoardTargets()[0]!);
 
       const places = listBoardTargets().filter((target) =>
-        target.getAttribute("aria-label")?.endsWith("置き場所"),
+        target.getAttribute("aria-label")?.endsWith("へこんだ場所"),
       );
 
       expect(places.length).toBeGreaterThan(0);

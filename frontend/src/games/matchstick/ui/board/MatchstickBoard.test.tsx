@@ -279,7 +279,7 @@ describe("MatchstickBoard", () => {
       expect(names.every((name) => !name?.endsWith("文字目 上の棒"))).toBe(
         true,
       );
-      expect(names).toContain("5文字目 上の持ち上げた棒");
+      expect(names).toContain("5文字目 上の持っている棒");
     });
 
     test("置き場所を押すと、持った棒をそこに置くこと", () => {
@@ -296,7 +296,7 @@ describe("MatchstickBoard", () => {
     });
 
     test("Escape で、持った棒を放すこと", () => {
-      fireEvent.keyDown(getTarget("5文字目 上の持ち上げた棒"), {
+      fireEvent.keyDown(getTarget("5文字目 上の持っている棒"), {
         key: "Escape",
       });
 
@@ -304,7 +304,7 @@ describe("MatchstickBoard", () => {
     });
 
     test("選んだ置き場所を Enter で押すと、持った棒をそこに置くこと", () => {
-      fireEvent.click(getTarget("1文字目 上の置き場所"));
+      fireEvent.click(getTarget("1文字目 上のへこんだ場所"));
 
       expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(eightTop, firstTop);
     });
