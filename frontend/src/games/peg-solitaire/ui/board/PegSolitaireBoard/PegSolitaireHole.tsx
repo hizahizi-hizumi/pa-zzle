@@ -73,6 +73,8 @@ function PegSolitaireHoleButton({
   );
   const held = selected || carriedOffsetPx !== null;
 
+  const draggable = filled && !disabled && !stuck;
+
   return (
     <button
       ref={buttonRef}
@@ -85,7 +87,7 @@ function PegSolitaireHoleButton({
       className={cn(
         "absolute rounded-full outline-none focus-visible:outline-3 focus-visible:outline-play-line focus-visible:outline-solid focus-visible:-outline-offset-3 disabled:cursor-default",
         // 送る画面の中の盤でも、ペグを引く指では画面を送らせない。
-        filled && "touch-none",
+        draggable && "touch-none",
         // 重ねる物は穴の四角からはみ出すことがあるので、後に並ぶ穴の下に隠れないようにする。
         (held || raised || overlay != null) && "z-10",
       )}
@@ -97,7 +99,7 @@ function PegSolitaireHoleButton({
       }}
     >
       {/* 丸いボタンは四隅に触れた指を受けないので、四角い要素で受ける。 */}
-      {filled && (
+      {draggable && (
         <span aria-hidden="true" className="absolute inset-0 touch-none" />
       )}
       <span

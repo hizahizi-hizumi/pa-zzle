@@ -263,6 +263,35 @@ describe("PegSolitaireBoard", () => {
     });
   });
 
+  const undraggableCases = [
+    ["操作を受け付けない盤", pegs, true],
+    ["どのペグも跳べない盤", jumpedPegs, false],
+  ] as const;
+
+  describe.each(undraggableCases)(
+    "送る画面の中に並べた、%sの場合",
+    (_, shownPegs, interactionDisabled) => {
+      beforeEach(() => {
+        render(
+          <PegSolitaireBoard
+            board={board}
+            pegs={shownPegs}
+            selectedHoleIndex={null}
+            interactionDisabled={interactionDisabled}
+            embedded
+            onOperate={onOperate}
+          />,
+        );
+      });
+
+      test("引けないペグの上では、指の送りを止めないこと", () => {
+        const stopping = getArea().querySelector(".touch-none");
+
+        expect(stopping).toBeNull();
+      });
+    },
+  );
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       render(
