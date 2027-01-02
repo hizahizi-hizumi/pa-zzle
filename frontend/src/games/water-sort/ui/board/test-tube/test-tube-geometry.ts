@@ -18,12 +18,12 @@ export type TubeGeometry = {
 };
 
 export const TUBE_HEIGHT = 203;
-/** ガラスの口の高さ。傾けた液は、ここからあふれ始める。 */
+/** ガラスの口の高さ。 */
 export const TUBE_MOUTH_Y = 6;
 /** 試験管の箱の左右の端から、胴までの空き。 */
 export const TUBE_SIDE_INSET = 3.5;
 /** 4段を満たした液面の高さ。ここより上に、栓が入る。 */
-export const TUBE_FULL_SURFACE_Y = 29;
+const TUBE_FULL_SURFACE_Y = 29;
 export const TUBE_SLOT_COUNT = 4;
 export const STOPPER_HEAD_TOP = -5;
 /** 口の縁が外へ反る幅と、反り始める高さ。 */
@@ -163,19 +163,4 @@ export function getLiquidBoxStyle(geometry: TubeGeometry): CSSProperties {
     bottom: 0,
     borderRadius: `0 0 50% 50% / 0 0 ${bottomRadius} ${bottomRadius}`,
   };
-}
-
-export function getTubeOutlinePoints({
-  width,
-  height,
-  inner,
-  bottomArcTop,
-}: TubeGeometry): readonly TubePoint[] {
-  return [
-    [0, 0],
-    [width, 0],
-    [inner.left, bottomArcTop],
-    [inner.right, bottomArcTop],
-    [width / 2, height],
-  ];
 }

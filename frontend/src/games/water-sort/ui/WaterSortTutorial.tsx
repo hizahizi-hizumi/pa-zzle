@@ -330,6 +330,7 @@ export function WaterSortTutorial({
                 onPourAnimationActivityChange={
                   showsGoal ? undefined : handlePourAnimationActivityChange
                 }
+                cleared={!showsGoal && progress.phase === "completed"}
                 onClearAnimationComplete={
                   showsGoal ? undefined : handleClearAnimationComplete
                 }

@@ -64,6 +64,7 @@ export function WaterSortPlay({
 }: WaterSortPlayProps) {
   const [hasActivePourAnimation, setHasActivePourAnimation] = useState(false);
   const bottlesRef = useRef<HTMLFieldSetElement>(null);
+  const controlsRef = useRef<HTMLElement>(null);
   const bottlesSize = useElementSize(bottlesRef);
   const showDeadlockNotice = isDeadlocked && !hasActivePourAnimation;
   useWaterSortSoundEffects(operation, progress);
@@ -108,16 +109,20 @@ export function WaterSortPlay({
           onSelectBottle={onSelectBottle}
           interactionDisabled={progress !== "playing"}
           onPourAnimationActivityChange={setHasActivePourAnimation}
+          cleared={progress === "result"}
           onClearAnimationComplete={onClearAnimationComplete}
+          controlsRef={controlsRef}
         />
       </main>
       <footer
+        ref={controlsRef}
         className={cn(
           "grid h-[calc(4.5625rem+clamp(0.5rem,100svh-39.5rem,1.6875rem))] shrink-0 px-4",
           showDeadlockNotice
             ? // 知らせの文字が試験管の底に詰まらないよう、試験管の側から空ける。
               "content-start pt-[clamp(0.75rem,100svh-39.5rem,1.0625rem)]"
             : "content-end pb-[clamp(0.5rem,100svh-39.5rem,1.6875rem)]",
+          progress === "result" && "opacity-0",
         )}
       >
         {showDeadlockNotice ? (

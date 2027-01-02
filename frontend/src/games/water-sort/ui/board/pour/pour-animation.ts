@@ -2,7 +2,6 @@ import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-
 import type { WaterSortBottle } from "@/games/water-sort/puzzle/state";
 import {
   type BottleRect,
-  type PourBounds,
   type PourPath,
   planPourPath,
 } from "@/games/water-sort/ui/board/pour/pour-path";
@@ -29,14 +28,18 @@ export type PourAnimation = {
   isClearingMove: boolean;
   timing: PourTiming;
   path: PourPath;
+  /** 次の操作で使われた。注ぎ元をすぐ戻し、残りの液をすぐ入れ終える。 */
+  hurried: boolean;
+  /** 注ぎ元は盤面に戻り、注ぎ先の液だけを、同じ注ぎ先へのほかの注ぎと一緒に描いている。 */
+  finished: boolean;
+  /** この注ぎでは描かなくなった試験管。盤面か、後の注ぎが描く。 */
+  releasedBottleIndexes: readonly number[];
 };
 
 export type PourPlacement = {
   sourceRect: BottleRect;
-  /** viewport の px、上が負。 */
-  sourceLiftY: number;
   destinationRect: BottleRect;
-  bounds: PourBounds;
+  viewportWidth: number;
 };
 
 export function getPouredSlotCount(operation: PourOperation): number {
@@ -59,7 +62,8 @@ export function createPourAnimation(
   const timing = getPourTiming(getPouredSlotCount(operation));
   const occupying = active.findLast(
     (animation) =>
-      animation.destination.bottleIndex === operation.destinationBottleIndex,
+      animation.destination.bottleIndex === operation.destinationBottleIndex &&
+      !animation.releasedBottleIndexes.includes(animation.source.bottleIndex),
   );
 
   return {
@@ -79,14 +83,16 @@ export function createPourAnimation(
     colorIndex,
     isClearingMove: operation.isClearingMove,
     timing,
+    hurried: false,
+    finished: false,
+    releasedBottleIndexes: [],
     path: planPourPath({
       source: placement.sourceRect,
-      liftY: placement.sourceLiftY,
       destination: placement.destinationRect,
-      bounds: placement.bounds,
       sourceSlotsBefore: sourceBefore.length,
       sourceSlotsAfter: sourceAfter.length,
       timing,
+      viewportWidth: placement.viewportWidth,
       occupiedDirection: occupying?.path.direction ?? null,
     }),
   };
@@ -97,19 +103,92 @@ export function addPourAnimation(
   next: PourAnimation,
 ): readonly PourAnimation[] {
   return [
-    ...current.filter((active) => canAnimateConcurrently(active, next)),
+    ...current.map((active) =>
+      canAnimateConcurrently(active, next)
+        ? active
+        : releaseBottles(
+            active,
+            involves(active, next.source.bottleIndex)
+              ? [next.source.bottleIndex]
+              : [],
+          ),
+    ),
     next,
   ];
 }
 
-export function interruptPourAnimationsForBottle(
+/** 終えた注ぎを外す。注ぎ先の液を減らして見せないよう、同じ注ぎ先への注ぎがすべて終わるまで残す。 */
+export function finishPourAnimation(
+  current: readonly PourAnimation[],
+  animationId: number,
+): readonly PourAnimation[] {
+  const next = current.map((animation) =>
+    animation.id === animationId
+      ? {
+          ...animation,
+          finished: true,
+          releasedBottleIndexes: [
+            ...animation.releasedBottleIndexes,
+            animation.source.bottleIndex,
+          ],
+        }
+      : animation,
+  );
+  return next.filter(
+    (animation) =>
+      !animation.finished ||
+      next.some(
+        (other) =>
+          !other.finished &&
+          other.destination.bottleIndex === animation.destination.bottleIndex,
+      ),
+  );
+}
+
+/** 選んだ試験管が関わる注ぎを急がせる。 */
+export function hurryPourAnimationsForBottle(
   current: readonly PourAnimation[],
   bottleIndex: number,
 ): readonly PourAnimation[] {
-  return current.filter(
-    (animation) =>
-      animation.source.bottleIndex !== bottleIndex &&
-      animation.destination.bottleIndex !== bottleIndex,
+  return current.map((active) =>
+    involves(active, bottleIndex) ? releaseBottles(active, []) : active,
+  );
+}
+
+function involves(animation: PourAnimation, bottleIndex: number): boolean {
+  return (
+    animation.source.bottleIndex === bottleIndex ||
+    animation.destination.bottleIndex === bottleIndex
+  );
+}
+
+function releaseBottles(
+  animation: PourAnimation,
+  bottleIndexes: readonly number[],
+): PourAnimation {
+  return {
+    ...animation,
+    hurried: true,
+    releasedBottleIndexes: [
+      ...new Set([
+        ...animation.releasedBottleIndexes,
+        animation.source.bottleIndex,
+        ...bottleIndexes,
+      ]),
+    ],
+  };
+}
+
+/** 注ぐ演出が、盤面の代わりに描いている試験管。 */
+export function getAnimatedBottleIndexes(
+  animations: readonly PourAnimation[],
+): ReadonlySet<number> {
+  return new Set(
+    animations.flatMap((animation) =>
+      [animation.source.bottleIndex, animation.destination.bottleIndex].filter(
+        (index) => !animation.releasedBottleIndexes.includes(index),
+      ),
+    ),
   );
 }
 
@@ -120,6 +199,9 @@ export function groupPourAnimationsByDestination(
 
   for (const animation of animations) {
     const destinationBottleIndex = animation.destination.bottleIndex;
+    if (animation.releasedBottleIndexes.includes(destinationBottleIndex)) {
+      continue;
+    }
     const current = groups.get(destinationBottleIndex) ?? [];
     current.push(animation);
     groups.set(destinationBottleIndex, current);

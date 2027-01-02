@@ -34,6 +34,7 @@ type HowToPlayBoardProps = {
   operation: WaterSortOperation | null;
   onSelectBottle?: (bottleIndex: number) => void;
   hintedBottleIndex?: number | null;
+  cleared?: boolean;
   onClearAnimationComplete?: () => void;
   ref?: Ref<HTMLDivElement>;
 };
@@ -58,6 +59,7 @@ export function HowToPlayBoard({
   operation,
   onSelectBottle,
   hintedBottleIndex = null,
+  cleared,
   onClearAnimationComplete,
   ref,
 }: HowToPlayBoardProps) {
@@ -92,11 +94,11 @@ export function HowToPlayBoard({
         operation={operation}
         onSelectBottle={onSelectBottle ?? ignoreBottleSelection}
         interactionDisabled={onSelectBottle === undefined}
+        cleared={cleared}
+        clearFinaleSkippableByTouch={false}
         onClearAnimationComplete={onClearAnimationComplete}
         layout="single-row"
         spacing="howToPlay"
-        // ゴールの盤面は専用のスキップを持つ。
-        clearFinaleSkippableByTouch={false}
       />
       {hintedBottleIndex === null ? null : (
         <span
