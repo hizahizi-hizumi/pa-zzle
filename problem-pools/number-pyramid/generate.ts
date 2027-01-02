@@ -79,8 +79,8 @@ const usage = `Usage: bun run --cwd problem-pools generate number-pyramid [optio
 
 レベルと下の段のマスの数ごとに、そのレベルに分類された問題を集め、似た問題（答えが同じ・見た目が近い・考え始める盤の
 形が同じ問題が多い）を除いて、決めた件数まで採る。レベルの中は、大きさと盤の形が固まらないように並べる。
-レベル 2・3 と、レベル 4 の下の段5マスは、全部の問題を書き出してから選び、ほかは候補を番号順に作る。
-レベル 4 の下の段5マスが足りない分は、下の段6マスで採る。ほかに足りない所があれば、採れた分を書き出して、終了コード 1 で終わる。
+レベル 2・3 は、全部の問題を書き出してから選び、ほかは候補を番号順に作る。
+足りない所があれば、採れた分を書き出して、終了コード 1 で終わる。
 
 Options:
   --jobs <n>      候補を作る・問題を確かめる子プロセスの数。結果は数に依らない (default: ${defaultJobCount})
@@ -117,57 +117,26 @@ type PoolSource = {
   baseSize: NumberPyramidBaseSize;
   /** レベルの件数のうち、この大きさの割合。 */
   share: number;
-  /** `share` の件数のうち、考え始める盤の形が同じ問題の上限の割合。 */
-  positionShare: number;
-  /** `share` の件数に足りなければ、採れた数までにして、残りを同じレベルの次の大きさで採る。 */
-  fallsShort?: true;
   /** `enumerate` は全部書き出してから選び、`search` は候補を番号順に作る。 */
   method: "enumerate" | "search";
 };
 
 /** 作れる答えが少ないものから採る。 */
 const poolSources: readonly PoolSource[] = [
-  {
-    level: "4",
-    baseSize: 5,
-    share: 0.2,
-    positionShare: 0.1,
-    fallsShort: true,
-    method: "enumerate",
-  },
-  {
-    level: "2",
-    baseSize: 5,
-    share: 1,
-    positionShare: 0.1,
-    method: "enumerate",
-  },
-  { level: "1", baseSize: 5, share: 0.5, positionShare: 0.1, method: "search" },
-  { level: "1", baseSize: 4, share: 0.5, positionShare: 0.1, method: "search" },
-  {
-    level: "3",
-    baseSize: 5,
-    share: 1,
-    positionShare: 0.05,
-    method: "enumerate",
-  },
-  {
-    level: "4",
-    baseSize: 6,
-    share: 0.8,
-    positionShare: 0.05,
-    method: "search",
-  },
-  { level: "5", baseSize: 6, share: 1, positionShare: 0.05, method: "search" },
+  { level: "2", baseSize: 5, share: 1, method: "enumerate" },
+  { level: "1", baseSize: 5, share: 0.5, method: "search" },
+  { level: "1", baseSize: 4, share: 0.5, method: "search" },
+  { level: "3", baseSize: 5, share: 1, method: "enumerate" },
+  { level: "4", baseSize: 6, share: 1, method: "search" },
+  { level: "5", baseSize: 6, share: 1, method: "search" },
 ];
 
 function getSourceCount({ level, share }: PoolSource): number {
   return Math.round(getLevelCount(level) * share);
 }
 
-function getPositionLimit(source: PoolSource): number {
-  return Math.max(1, Math.floor(getSourceCount(source) * source.positionShare));
-}
+/** 同じレベル・同じ大きさで、考え始める盤の形が同じ問題の上限。レベルの件数を変えても、採る問題の選び方は変えない。 */
+const positionLimit = Math.max(1, Math.floor(25 * countRatio));
 
 /** 作り方か分類が変われば、古い記録を使わない。 */
 const recordVersion = `${NUMBER_PYRAMID_GENERATOR_VERSION}/${NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION}`;
@@ -501,40 +470,12 @@ function mirrorHalf(
   );
 }
 
-/** 先の大きさで足りなかった分を足した件数。 */
-function countWanted(
-  source: PoolSource,
-  accepted: readonly NumberPyramidPoolProblem[],
-): number {
-  const shortCount = poolSources
-    .filter(
-      ({ level, fallsShort }) =>
-        fallsShort && level === source.level && !source.fallsShort,
-    )
-    .reduce(
-      (sum, short) =>
-        sum +
-        getSourceCount(short) -
-        accepted.filter((problem) => isFromSource(problem, short)).length,
-      0,
-    );
-  return getSourceCount(source) + shortCount;
-}
-
-function isFromSource(
-  { difficulty, candidate }: NumberPyramidPoolProblem,
-  { level, baseSize }: PoolSource,
-): boolean {
-  return difficulty === level && candidate.baseValues.length === baseSize;
-}
-
 /** 似た問題を除きながら、件数まで採る。 */
 function createSelection(
   source: PoolSource,
   accepted: NumberPyramidPoolProblem[],
 ) {
-  const count = countWanted(source, accepted);
-  const positionLimit = getPositionLimit(source);
+  const count = getSourceCount(source);
   const label = `L${source.level} 下の段${source.baseSize}`;
   const taken: NumberPyramidPoolProblem[] = [];
   const decisions: NumberPyramidPoolDecision[] = [];
@@ -554,7 +495,7 @@ function createSelection(
     },
     getProgress: () => `${label}: ${taken.length} / ${count}`,
     finish(): NumberPyramidPoolProblem[] {
-      if (taken.length < count && !source.fallsShort) {
+      if (taken.length < count) {
         console.error(`${label}: ${count - taken.length} 問足りない`);
         process.exitCode = 1;
       }
@@ -724,14 +665,15 @@ function verifySource(
   faces: readonly PooledFace[],
 ): string[] {
   const label = `L${source.level} 下の段${source.baseSize}`;
+  const count = getSourceCount(source);
   const problems = [...Map.groupBy(faces, ({ position }) => position)]
-    .filter(([, group]) => group.length > getPositionLimit(source))
+    .filter(([, group]) => group.length > positionLimit)
     .map(
       ([position, group]) =>
         `${label}: ${group.length} problems open as ${position}`,
     );
-  if (source.fallsShort && faces.length > getSourceCount(source)) {
-    problems.push(`${label}: ${faces.length} problems`);
+  if (faces.length !== count) {
+    problems.push(`${label}: ${faces.length} / ${count} problems`);
   }
   const risingCount = faces.filter(
     ({ baseValues }) => baseValues.at(0)! < baseValues.at(-1)!,
@@ -747,25 +689,6 @@ function verifySource(
   return problems;
 }
 
-/** 足りなくてよい大きさがあるレベルは合計だけを、ほかは大きさごとに数える。 */
-function listCountMismatches(
-  level: NumberPyramidDifficulty,
-  sizes: readonly number[],
-): string[] {
-  const sources = poolSources.filter((source) => source.level === level);
-  const mismatches = sources.some(({ fallsShort }) => fallsShort)
-    ? []
-    : sources.flatMap((source) => {
-        const count = sizes.filter((size) => size === source.baseSize).length;
-        return count === getSourceCount(source)
-          ? []
-          : [`L${level} 下の段${source.baseSize}: ${count} problems`];
-      });
-  return sizes.length === getLevelCount(level)
-    ? mismatches
-    : [...mismatches, `L${level}: ${sizes.length} problems`];
-}
-
 function verifyOrder(
   level: NumberPyramidDifficulty,
   faces: readonly PooledFace[],
@@ -773,10 +696,12 @@ function verifyOrder(
   const sizes = faces.map(({ baseSize }) => baseSize);
   const interleaved = interleaveNumberPyramidSizes(sizes, (size) => size);
   return [
-    ...listCountMismatches(level, sizes),
     ...(interleaved.join() === sizes.join()
       ? []
       : [`L${level}: sizes are not interleaved`]),
+    ...(sizes.length === getLevelCount(level)
+      ? []
+      : [`L${level}: ${sizes.length} / ${getLevelCount(level)} problems`]),
     ...faces.flatMap((face, index) => {
       const previous = faces[index - 1];
       return previous?.baseSize === face.baseSize &&
