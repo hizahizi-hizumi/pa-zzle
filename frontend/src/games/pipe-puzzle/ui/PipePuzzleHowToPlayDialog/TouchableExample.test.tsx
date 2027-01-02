@@ -2,9 +2,15 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
+  edgeFirstExample,
+  facingEndsExample,
   lockOperationExample,
+  loopExample,
   type PipePuzzleHowToPlayExample,
+  secondaryLockExample,
+  settledNeighborExample,
   solvedRuleExample,
+  wateredEdgeExample,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/TouchableExample";
 import { playSound } from "@/lib/audio/sound-effects";
@@ -41,9 +47,15 @@ afterEach(() => {
 function renderExample(example: PipePuzzleHowToPlayExample) {
   render(
     <HowToPlayExamplePanel resettable>
-      <TouchableExample example={example} judged />
+      <TouchableExample example={example} judgement="completion" />
     </HowToPlayExamplePanel>,
   );
+}
+
+function getShownVerdict(): string | null | undefined {
+  return document.querySelector(
+    "[data-how-to-play-caption-layer][aria-hidden='false']",
+  )?.textContent;
 }
 
 /** 同じ所を続けて押したとみなす範囲より離れている。 */
@@ -63,6 +75,31 @@ describe("TouchableExample", () => {
       hints.push(listHintedCells());
 
       expect(hints).toEqual([["1行3列"], ["2行1列"], []]);
+    });
+
+    test("手がかりと違うマスを押すと手がかりを消し、元の向きに戻ると出し直すこと", () => {
+      const strayCell = getCell("2行3列");
+      fireEvent.click(strayCell);
+      const hintsAfterStray = listHintedCells();
+      for (let press = 0; press < 3; press += 1) {
+        fireEvent.click(strayCell);
+      }
+
+      const hintsAfterReturn = listHintedCells();
+
+      expect(hintsAfterStray).toEqual([]);
+      expect(hintsAfterReturn).toEqual(["1行3列"]);
+    });
+
+    test("最後のマスを押すと、回し終えるのを待たずに、全部のパイプを水の届いた色にすること", () => {
+      fireEvent.click(getCell("1行3列"));
+      const dryBefore = document.querySelectorAll(".text-play-touch").length;
+      fireEvent.click(getCell("2行1列"));
+
+      const dryAfter = document.querySelectorAll(".text-play-touch").length;
+
+      expect(dryBefore).toBeGreaterThan(0);
+      expect(dryAfter).toBe(0);
     });
 
     test("全部に水が届いても、回す音だけを鳴らし、クリア音を鳴らさないこと", () => {
@@ -107,6 +144,59 @@ describe("TouchableExample", () => {
     });
   });
 
+  describe("当てはまらない形から始まる例の場合", () => {
+    const flawCases = [
+      [
+        "端から決める例",
+        edgeFirstExample,
+        "outside",
+        ["外を向いている", "外を向いている", "完成"],
+      ],
+      [
+        "決まったパイプの隣の例",
+        settledNeighborExample,
+        "unanswered",
+        ["口の無い隣を向いている", "完成"],
+      ],
+      [
+        "水の届いた端の例",
+        wateredEdgeExample,
+        "outside",
+        ["外を向いている", "完成"],
+      ],
+      [
+        "行き止まりの例",
+        facingEndsExample,
+        "facing-ends",
+        ["ほかとつながらない", "途中", "途中", "途中", "完成"],
+      ],
+      [
+        "輪の例",
+        loopExample,
+        "loop",
+        ["輪になっている", "途中", "途中", "途中", "完成"],
+      ],
+    ] as const;
+
+    test.each(flawCases)(
+      "%sで、その形の間だけ形の名前を言い、手がかりのとおりに押し終えると完成にすること",
+      (_, example, judgement, expected) => {
+        render(
+          <HowToPlayExamplePanel resettable>
+            <TouchableExample example={example} judgement={judgement} />
+          </HowToPlayExamplePanel>,
+        );
+        const verdicts = [getShownVerdict()];
+        for (const _press of example.hintedPresses) {
+          fireEvent.click(getCell(listHintedCells()[0]!));
+          verdicts.push(getShownVerdict());
+        }
+
+        expect(verdicts).toEqual(expected);
+      },
+    );
+  });
+
   describe("固定の例の場合", () => {
     function getModeButton(name: string): HTMLElement {
       return screen.getByRole("button", { name });
@@ -141,6 +231,27 @@ describe("TouchableExample", () => {
 
         expect(hintedBefore).toEqual([true, false]);
         expect(hintedAfter).toEqual([false, true]);
+      });
+
+      test("固定した後に、「回す」で押すことと、固定を外すことを、順に指すこと", () => {
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(getCell("1行1列"));
+        const turnHinted = isHinted(getModeButton("回す"));
+        fireEvent.click(getModeButton("回す"));
+        const pressHinted = isHinted(getCell("1行1列"));
+        fireEvent.click(getCell("1行1列"));
+        const lockHinted = isHinted(getModeButton("固定"));
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(getCell("1行1列"));
+
+        const hintsAtEnd = listHintedCells();
+
+        expect([turnHinted, pressHinted, lockHinted]).toEqual([
+          true,
+          true,
+          true,
+        ]);
+        expect(hintsAtEnd).toEqual([]);
       });
 
       test("付けたとき・外したとき・固定したパイプを回そうとしたときに、別の音を鳴らすこと", () => {
@@ -184,7 +295,7 @@ describe("TouchableExample", () => {
     });
 
     test("右クリックでも、固定を付け外しすること", () => {
-      renderExample(lockOperationExample);
+      renderExample(secondaryLockExample);
       fireEvent.contextMenu(getCell("1行1列"));
       const locked = getCell("1行1列").getAttribute("aria-label");
       fireEvent.contextMenu(getCell("1行1列"));

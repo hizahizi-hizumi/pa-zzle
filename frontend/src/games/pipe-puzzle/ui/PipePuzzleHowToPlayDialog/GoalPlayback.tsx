@@ -4,7 +4,7 @@ import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import { PipePuzzleClearAnimation } from "@/games/pipe-puzzle/ui/board/clear/PipePuzzleClearAnimation";
 import {
   goalFigure,
-  goalPressedCells,
+  goalPresses,
   type PipePuzzleFigureState,
   pressPipePuzzleFigure,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-boards";
@@ -14,14 +14,12 @@ import { prefersReducedMotion } from "@/lib/motion";
 const GOAL_START_HOLD_MS = 900;
 const GOAL_PRESS_INTERVAL_MS = 800;
 
-const goalPressCount = goalPressedCells.length;
+const goalPressCount = goalPresses.length;
 
 function listGoalFigures(): PipePuzzleFigureState[] {
   const figures = [goalFigure];
-  for (const cellIndex of goalPressedCells) {
-    figures.push(
-      pressPipePuzzleFigure(figures.at(-1) ?? goalFigure, cellIndex),
-    );
+  for (const press of goalPresses) {
+    figures.push(pressPipePuzzleFigure(figures.at(-1) ?? goalFigure, press));
   }
   return figures;
 }

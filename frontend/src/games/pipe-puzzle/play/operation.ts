@@ -24,6 +24,17 @@ type PipePuzzlePress = {
   pressedAt: number;
 };
 
+/** 押したマスが、押した後に固定されているかから決める。 */
+export function getPipePuzzlePressKind(
+  inputMode: PipePuzzleInputMode,
+  locked: boolean,
+): PipePuzzleOperationKind {
+  if (inputMode === "turn") {
+    return locked ? "blocked" : "turned";
+  }
+  return locked ? "locked" : "unlocked";
+}
+
 /** 何も起きない押し（盤の外、クリアの後）では、`kind` を `null` にして session をそのまま返す。 */
 export function pressPipePuzzleSessionCell(
   session: PipePuzzleSession,
@@ -34,14 +45,12 @@ export function pressPipePuzzleSessionCell(
       ? togglePipePuzzleSessionLock(session, cellIndex)
       : turnPipePuzzleSessionPipe(session, cellIndex, pressedAt);
   const locked = next.puzzleState.locks[cellIndex] === true;
-  if (next === session) {
-    return {
-      session,
-      kind: session.status === "playing" && locked ? "blocked" : null,
-    };
-  }
-  if (inputMode === "turn") {
-    return { session: next, kind: "turned" };
-  }
-  return { session: next, kind: locked ? "locked" : "unlocked" };
+  const blocked = session.status === "playing" && locked;
+  return {
+    session: next,
+    kind:
+      next === session && !blocked
+        ? null
+        : getPipePuzzlePressKind(inputMode, locked),
+  };
 }

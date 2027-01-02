@@ -20,10 +20,14 @@ function createFigure(rows: readonly string[]): PipePuzzleFigureState {
   return { board, boardState: createUnlockedPipePuzzleState(turns) };
 }
 
+export type PipePuzzleExamplePress = {
+  cellIndex: number;
+  inputMode: PipePuzzleInputMode;
+};
+
 export function pressPipePuzzleFigure(
   { board, boardState }: PipePuzzleFigureState,
-  cellIndex: number,
-  inputMode: PipePuzzleInputMode = "turn",
+  { cellIndex, inputMode }: PipePuzzleExamplePress,
 ): PipePuzzleFigureState {
   const press =
     inputMode === "lock" ? togglePipePuzzleLock : turnPipePuzzlePipe;
@@ -32,60 +36,84 @@ export function pressPipePuzzleFigure(
 
 export type PipePuzzleHowToPlayExample = {
   figure: PipePuzzleFigureState;
-  /** 手がかりで順に指すマス。同じマスを続けて押すときは、押す数だけ並べる。 */
-  hintCellIndices: readonly number[];
-  /** 手がかりのマスを押したときにすること。 */
-  hintInputMode: PipePuzzleInputMode;
+  /** 手がかりで順に示す押し方。 */
+  hintedPresses: readonly PipePuzzleExamplePress[];
 };
+
+function turnCells(
+  ...cellIndices: readonly number[]
+): readonly PipePuzzleExamplePress[] {
+  return cellIndices.map((cellIndex) => ({ cellIndex, inputMode: "turn" }));
+}
 
 /** 右の行き止まりを1回回すと、真ん中から水が届く例。 */
 export const flowRuleExample: PipePuzzleHowToPlayExample = {
   figure: createFigure(["╶─╷"]),
-  hintCellIndices: [2],
-  hintInputMode: "turn",
+  hintedPresses: turnCells(2),
 };
 
 export const solvedRuleExample: PipePuzzleHowToPlayExample = {
   figure: createFigure(["┌┬╷", "╴└╴"]),
-  hintCellIndices: [2, 3],
-  hintInputMode: "turn",
+  hintedPresses: turnCells(2, 3),
+};
+
+/** 角の曲がりと端のまっすぐが、盤面の外を向いている例。 */
+export const edgeFirstExample: PipePuzzleHowToPlayExample = {
+  figure: createFigure(["└│┐", "╵╶┘"]),
+  hintedPresses: turnCells(0, 1),
+};
+
+/** 上の真ん中の曲がりが、水は届いているのに、左を向いた口の無い右のパイプを向いている例。 */
+export const settledNeighborExample: PipePuzzleHowToPlayExample = {
+  figure: createFigure(["┌┌╷", "╵└┘"]),
+  hintedPresses: turnCells(1),
 };
 
 /** 左上の角のパイプが、水は届いているのに盤面の外を向いている例。 */
-export const edgeReadingExample: PipePuzzleHowToPlayExample = {
+export const wateredEdgeExample: PipePuzzleHowToPlayExample = {
   figure: createFigure(["└┬╴", "╵└╴"]),
-  hintCellIndices: [0],
-  hintInputMode: "turn",
+  hintedPresses: turnCells(0),
 };
 
 /** 上の左2つの行き止まりが向き合って、ほかとつながらなくなっている例。 */
 export const facingEndsExample: PipePuzzleHowToPlayExample = {
   figure: createFigure(["╶╴╷", "└┴┘"]),
-  hintCellIndices: [0, 1, 1, 1],
-  hintInputMode: "turn",
+  hintedPresses: turnCells(0, 1, 1, 1),
 };
 
 /** 真ん中の4本が輪になり、両端の4本へ水が出ていかない例。 */
 export const loopExample: PipePuzzleHowToPlayExample = {
   figure: createFigure(["┌┌┐┐", "╵└┘╵"]),
-  hintCellIndices: [1, 2, 2, 2],
-  hintInputMode: "turn",
+  hintedPresses: turnCells(1, 2, 2, 2),
 };
 
-/** 4回押すと、1周して始めの向きに戻る例。 */
+/** 合う向きを1回通り過ぎた行き止まりを、3回押して合う向きに戻す例。 */
 export const turnOperationExample: PipePuzzleHowToPlayExample = {
-  figure: createFigure(["╶┬╴"]),
-  hintCellIndices: [1, 1, 1, 1],
-  hintInputMode: "turn",
+  figure: createFigure(["╶─╵"]),
+  hintedPresses: turnCells(2, 2, 2),
 };
 
-/** 固定を付けて、もう一度押して外す例。 */
+const lockFigure = createFigure(["╶─╷"]);
+
+/** 固定し、押しても回らないことを確かめてから、固定を外す例。 */
 export const lockOperationExample: PipePuzzleHowToPlayExample = {
-  figure: createFigure(["╶─╷"]),
-  hintCellIndices: [0, 0],
-  hintInputMode: "lock",
+  figure: lockFigure,
+  hintedPresses: [
+    { cellIndex: 0, inputMode: "lock" },
+    { cellIndex: 0, inputMode: "turn" },
+    { cellIndex: 0, inputMode: "lock" },
+  ],
+};
+
+/** 右クリックで、固定を付けて外す例。 */
+export const secondaryLockExample: PipePuzzleHowToPlayExample = {
+  figure: lockFigure,
+  hintedPresses: [
+    { cellIndex: 0, inputMode: "lock" },
+    { cellIndex: 0, inputMode: "lock" },
+  ],
 };
 
 export const goalFigure = createFigure(["╶└╴", "├┤╶", "╴└┘"]);
 
-export const goalPressedCells = [1, 0, 6, 5] as const;
+export const goalPresses = turnCells(1, 0, 6, 5);

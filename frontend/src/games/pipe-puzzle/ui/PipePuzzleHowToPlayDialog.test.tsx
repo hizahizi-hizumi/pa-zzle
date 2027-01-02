@@ -38,8 +38,8 @@ describe("PipePuzzleHowToPlayDialog", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "隣のパイプと口が向き合うと水が流れます。",
-      "しずくのマスから全部のパイプに水が届いたら完成です。",
+      "隣どうしのパイプの口が向き合うと水が流れます。",
+      "しずくのマスから流れる水が全部のパイプに届いたら完成です。",
       "解き方のコツ",
     ]);
   });

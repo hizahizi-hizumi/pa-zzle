@@ -62,6 +62,30 @@ describe("GoalPlayback", () => {
       expect(dryCounts).toEqual([5, 3, 2, 1, 0]);
     });
 
+    test("最後まで見せ終えてから、見せ直すボタンを使えるようにすること", async () => {
+      Element.prototype.animate = vi.fn<Element["animate"]>(
+        () =>
+          ({
+            cancel: vi.fn(),
+            finished: Promise.resolve(),
+          }) as unknown as Animation,
+      );
+      const replay = screen.getByLabelText("始まりの盤面から見せ直す");
+      const disabledWhilePlaying = replay.hasAttribute("disabled");
+      advance(GOAL_START_HOLD_MS);
+      for (let pressed = 2; pressed <= goalPressCount; pressed += 1) {
+        advance(GOAL_PRESS_INTERVAL_MS);
+      }
+      await act(async () => {
+        await vi.runAllTimersAsync();
+      });
+
+      const disabledAfterClear = replay.hasAttribute("disabled");
+
+      expect(disabledWhilePlaying).toBe(true);
+      expect(disabledAfterClear).toBe(false);
+    });
+
     test("途中で盤面を押すと、全部に水が届いた盤面へ飛ばし、見せ直すボタンで最初の盤面に戻ること", () => {
       advance(GOAL_START_HOLD_MS);
       fireEvent.click(screen.getByLabelText("全部に水が届いた姿まで飛ばす"));
