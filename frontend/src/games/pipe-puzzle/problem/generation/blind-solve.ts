@@ -5,7 +5,7 @@ import {
 } from "@/games/pipe-puzzle/problem/generation/opening-masks";
 import {
   createPipePuzzleReadingState,
-  type PipePuzzleReadingState,
+  PipePuzzleReadingState,
   readWithoutTrial,
 } from "@/games/pipe-puzzle/problem/generation/reading-state";
 import type { PipePuzzleBoard } from "@/games/pipe-puzzle/puzzle/board";
@@ -22,42 +22,59 @@ export function measureBlindSolveChance(
   answer: readonly OpeningMask[],
 ): number {
   const chances = new Map<string, number>();
+  const progress = { stepCount: 0, settledCount: 0 };
+  /** 添字は、当てたパイプの数。同じ深さでは使い回せるので、選び方ごとに作らない。 */
+  const states = [createPipePuzzleReadingState(board)];
 
-  function measureFrom(state: PipePuzzleReadingState): number {
-    const key = state.orientations.join();
+  function getNextState(depth: number): PipePuzzleReadingState {
+    const current = states[depth]!;
+    const next = states[depth + 1] ?? new PipePuzzleReadingState(current.grid);
+    states[depth + 1] = next;
+    next.copyFrom(current);
+    return next;
+  }
+
+  function listFewestChoiceCells({
+    grid,
+    orientations,
+  }: PipePuzzleReadingState): { cells: number[]; choiceCount: number } {
+    let choiceCount = Number.POSITIVE_INFINITY;
+    let cells: number[] = [];
+    for (const cell of grid.cells) {
+      if (isSettled(orientations[cell]!)) {
+        continue;
+      }
+      const count = listOpeningsInSet(orientations[cell]!).length;
+      if (count < choiceCount) {
+        choiceCount = count;
+        cells = [];
+      }
+      if (count === choiceCount) {
+        cells.push(cell);
+      }
+    }
+    return { cells, choiceCount };
+  }
+
+  function measureFrom(depth: number): number {
+    const key = String.fromCharCode(...states[depth]!.orientations);
     const known = chances.get(key);
     if (known !== undefined) {
       return known;
     }
-    let fewestCount = Number.POSITIVE_INFINITY;
-    let cells: number[] = [];
-    for (const cell of state.grid.cells) {
-      const orientations = state.orientations[cell]!;
-      if (isSettled(orientations)) {
-        continue;
-      }
-      const count = listOpeningsInSet(orientations).length;
-      if (count < fewestCount) {
-        fewestCount = count;
-        cells = [];
-      }
-      if (count === fewestCount) {
-        cells.push(cell);
-      }
-    }
+    const { cells, choiceCount } = listFewestChoiceCells(states[depth]!);
     let total = 0;
     for (const cell of cells) {
-      const next = state.clone();
+      const next = getNextState(depth);
       next.orientations[cell] = 1 << answer[cell]!;
-      readWithoutTrial(next, { stepCount: 0, settledCount: 0 }, [cell]);
-      total += measureFrom(next) / fewestCount;
+      readWithoutTrial(next, progress, [cell]);
+      total += measureFrom(depth + 1) / choiceCount;
     }
     const chance = cells.length === 0 ? 1 : total / cells.length;
     chances.set(key, chance);
     return chance;
   }
 
-  const state = createPipePuzzleReadingState(board);
-  readWithoutTrial(state, { stepCount: 0, settledCount: 0 });
-  return Math.round(measureFrom(state) * CHANCE_SCALE) / CHANCE_SCALE;
+  readWithoutTrial(states[0]!, progress);
+  return Math.round(measureFrom(0) * CHANCE_SCALE) / CHANCE_SCALE;
 }

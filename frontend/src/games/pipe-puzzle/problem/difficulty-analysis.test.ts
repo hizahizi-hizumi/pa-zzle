@@ -1,4 +1,3 @@
-import { difficultyLevels } from "@/games/difficulty";
 import {
   analyzePipePuzzleDifficulty,
   createPipePuzzleSolveWorkload,
@@ -9,44 +8,32 @@ import researchCases from "@/games/pipe-puzzle/problem/generation/research-readi
 import { decodePipePuzzleBoard } from "@/games/pipe-puzzle/problem/problem-pool";
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 
-function summarizeAnalysis(encodedPipes: string) {
-  const analysis = analyzePipePuzzleDifficulty(
-    decodePipePuzzleBoard(encodedPipes),
-  );
-  if (analysis.status !== "analyzed") {
-    return analysis;
-  }
-  const { trace, features } = analysis;
-  return {
-    pipes: encodedPipes,
-    answer: trace.answer.map((openings) => openings.toString(16)).join(""),
-    edge: trace.edgePipeCount,
-    neighbor: trace.neighborPipeCount,
-    shape: trace.shapePipeCount,
-    shapeReadings: trace.shapeReadingCount,
-    steps: trace.stepCount,
-    trials: trace.trials.map(({ stepCount, pipeCount }) => [
-      stepCount,
-      pipeCount,
-    ]),
-    blindSolveChance: features.blindSolveChance,
-  };
-}
-
 describe("analyzePipePuzzleDifficulty", () => {
-  test.each(difficultyLevels)(
-    "調査でレベル $id とした全部の問題で、調査と同じ読みの道筋と、当てずっぽうで解ける見込みを返すこと",
-    ({ id }) => {
-      const cases = researchCases.filter(({ level }) => level === id);
-
-      const analyses = cases.map(({ pipes }) => summarizeAnalysis(pipes));
-
-      expect(analyses).toEqual(
-        cases.map(({ level: _, blindSolveChance, ...expected }) => ({
-          ...expected,
-          blindSolveChance: expect.closeTo(blindSolveChance, 5),
-        })),
+  test.each(researchCases)(
+    "調査と同じ読みの道筋と、当てずっぽうで解ける見込みを返すこと（$source）",
+    ({ pipes, answer, trials, blindSolveChance, ...expected }) => {
+      const analysis = analyzePipePuzzleDifficulty(
+        decodePipePuzzleBoard(pipes),
       );
+
+      expect(analysis).toMatchObject({
+        status: "analyzed",
+        features: { blindSolveChance: expect.closeTo(blindSolveChance, 5) },
+        trace: {
+          answer: Array.from(answer, (openings) =>
+            Number.parseInt(openings, 16),
+          ),
+          edgePipeCount: expected.edge,
+          neighborPipeCount: expected.neighbor,
+          shapePipeCount: expected.shape,
+          shapeReadingCount: expected.shapeReadings,
+          stepCount: expected.steps,
+          trials: trials.map(([stepCount, pipeCount]) => ({
+            stepCount,
+            pipeCount,
+          })),
+        },
+      });
     },
   );
 

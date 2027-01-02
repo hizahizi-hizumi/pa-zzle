@@ -1,4 +1,5 @@
 import {
+  allOpenings,
   countOpenings,
   DIRECTION_COUNT,
   getEveryOrientation,
@@ -212,16 +213,14 @@ function decideBorder(
 export function readEdgesAndNeighbors(
   state: PipePuzzleReadingState,
   progress: PipePuzzleReadingProgress,
-  startCells: Iterable<number> = state.grid.cells,
+  startCells: readonly number[] = state.grid.cells,
 ): boolean {
   const { orientations, openedMasks, closedMasks, grid } = state;
+  const { neighbors, cellCount } = grid;
   let cells = startCells;
   while (true) {
-    const impliedOpenings: [
-      cell: number,
-      direction: number,
-      isOpen: boolean,
-    ][] = [];
+    // 値は `マスの番号 * DIRECTION_COUNT * 2 + 向きの番号 * 2 + 開くなら 1`。
+    const impliedOpenings: number[] = [];
     let settledCount = 0;
     for (const cell of cells) {
       const kept = state.filterOrientations(cell);
@@ -232,15 +231,18 @@ export function readEdgesAndNeighbors(
         orientations[cell] = kept;
         settledCount += isSettled(kept) ? 1 : 0;
       }
-      const unknown = ~(openedMasks[cell]! | closedMasks[cell]!);
+      const unknown = allOpenings & ~(openedMasks[cell]! | closedMasks[cell]!);
+      const opening = unknown & sharedOpenings[kept]!;
+      const implied = opening | (unknown & ~possibleOpenings[kept]!);
+      if (implied === 0) {
+        continue;
+      }
       for (let direction = 0; direction < DIRECTION_COUNT; direction += 1) {
-        if (((unknown >> direction) & 1) === 0) {
-          continue;
-        }
-        if (((sharedOpenings[kept]! >> direction) & 1) === 1) {
-          impliedOpenings.push([cell, direction, true]);
-        } else if (((possibleOpenings[kept]! >> direction) & 1) === 0) {
-          impliedOpenings.push([cell, direction, false]);
+        if (((implied >> direction) & 1) === 1) {
+          impliedOpenings.push(
+            (cell * DIRECTION_COUNT + direction) * 2 +
+              ((opening >> direction) & 1),
+          );
         }
       }
     }
@@ -248,13 +250,25 @@ export function readEdgesAndNeighbors(
     if (impliedOpenings.length === 0) {
       return true;
     }
-    const touchedCells = new Set<number>();
-    for (const [cell, direction, isOpen] of impliedOpenings) {
-      if (!decideBorder(state, cell, direction, isOpen)) {
+    const touchedMarks = new Uint8Array(cellCount);
+    const touchedCells: number[] = [];
+    for (const packed of impliedOpenings) {
+      const slot = packed >> 1;
+      const cell = Math.floor(slot / DIRECTION_COUNT);
+      if (
+        !decideBorder(state, cell, slot % DIRECTION_COUNT, (packed & 1) === 1)
+      ) {
         return false;
       }
-      touchedCells.add(cell);
-      touchedCells.add(grid.neighbors[cell * DIRECTION_COUNT + direction]!);
+      if (touchedMarks[cell] === 0) {
+        touchedMarks[cell] = 1;
+        touchedCells.push(cell);
+      }
+      const neighbor = neighbors[slot]!;
+      if (touchedMarks[neighbor] === 0) {
+        touchedMarks[neighbor] = 1;
+        touchedCells.push(neighbor);
+      }
     }
     cells = touchedCells;
   }
@@ -297,7 +311,7 @@ function excludeBrokenShapes(
 export function readWithoutTrial(
   state: PipePuzzleReadingState,
   progress: PipePuzzleReadingProgress,
-  startCells?: Iterable<number>,
+  startCells?: readonly number[],
 ): number | null {
   if (!readEdgesAndNeighbors(state, progress, startCells)) {
     return null;

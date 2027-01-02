@@ -1,10 +1,13 @@
-import { difficultyLevels } from "@/games/difficulty";
 import { assessPipePuzzleDifficulty } from "@/games/pipe-puzzle/difficulty";
 import {
-  analyzePipePuzzleDifficulty,
+  createPipePuzzleReadingFeatures,
   type PipePuzzleDifficultyAnalysis,
   type PipePuzzleDifficultyFeatures,
 } from "@/games/pipe-puzzle/problem/difficulty-analysis";
+import {
+  type PipePuzzleHumanSolve,
+  solvePipePuzzleAsHuman,
+} from "@/games/pipe-puzzle/problem/generation/human-solver";
 import researchCases from "@/games/pipe-puzzle/problem/generation/research-reading-cases.json";
 import { decodePipePuzzleBoard } from "@/games/pipe-puzzle/problem/problem-pool";
 
@@ -61,16 +64,26 @@ const deepTrial = {
 };
 
 describe("assessPipePuzzleDifficulty", () => {
-  test.each(difficultyLevels)(
-    "調査でレベル $id とした全部の問題を、同じレベルに分類すること",
-    ({ id }) => {
-      const cases = researchCases.filter(({ level }) => level === id);
+  // 当てずっぽうで解ける見込みは求めるのが重いので、analyzePipePuzzleDifficulty のテストで突き合わせた調査の値を使う。
+  test.each(researchCases)(
+    "調査と同じレベルに分類すること（$source）",
+    ({ level, pipes, blindSolveChance }) => {
+      const board = decodePipePuzzleBoard(pipes);
+      const { status: _, ...trace } = solvePipePuzzleAsHuman(board) as Extract<
+        PipePuzzleHumanSolve,
+        { status: "solved" }
+      >;
 
-      const levels = cases.map(({ pipes }) =>
-        classify(analyzePipePuzzleDifficulty(decodePipePuzzleBoard(pipes))),
-      );
+      const classified = classify({
+        status: "analyzed",
+        features: {
+          ...createPipePuzzleReadingFeatures(board, trace),
+          blindSolveChance,
+        },
+        trace,
+      });
 
-      expect(new Set(levels)).toEqual(new Set([id]));
+      expect(classified).toBe(level);
     },
   );
 

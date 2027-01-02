@@ -15,7 +15,7 @@ export type OrientationSet = number;
 
 export const DIRECTION_COUNT = pipeDirections.length;
 
-const allOpenings: OpeningMask = (1 << DIRECTION_COUNT) - 1;
+export const allOpenings: OpeningMask = (1 << DIRECTION_COUNT) - 1;
 const orientationSetCount = 1 << (allOpenings + 1);
 
 export const oppositeDirections: readonly number[] = pipeDirections.map(
