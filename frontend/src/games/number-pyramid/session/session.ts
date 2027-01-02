@@ -96,13 +96,14 @@ export function getNumberPyramidSessionBoard({
   return fillNumberPyramidSums({ baseSize, cells });
 }
 
-/** 選んでいるマスは書きかけとして扱い、桁が足りない間は調べない。 */
+/** 桁の足りない数は、続けて書いている間だけ調べない。選び直しただけなら、数字を押すまで調べる。 */
 export function findNumberPyramidSessionViolations(
   session: NumberPyramidSession,
 ): NumberPyramidViolations {
+  const { editingCell } = session;
   return findNumberPyramidViolations(
     getNumberPyramidSessionBoard(session),
-    session.selectedCellIndex,
+    editingCell?.writingMode === "value" ? editingCell.cellIndex : null,
   );
 }
 

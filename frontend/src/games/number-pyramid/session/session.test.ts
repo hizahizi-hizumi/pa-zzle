@@ -164,8 +164,18 @@ describe("resumeNumberPyramidSession", () => {
 describe("findNumberPyramidSessionViolations", () => {
   const filled = play(started, [{ select: 1 }, 9, { select: upperLeft }, 1]);
   const cases = [
-    ["選んでいる間は調べない", filled, 0],
+    ["書いている間は調べない", filled, 0],
     ["ほかのマスを選ぶと調べる", play(filled, [{ select: top }]), 1],
+    [
+      "選び直しただけなら調べる",
+      play(filled, [{ select: top }, { select: upperLeft }]),
+      1,
+    ],
+    [
+      "選び直して新しい数を書き始めたら調べない",
+      play(filled, [{ select: top }, { select: upperLeft }, 1]),
+      0,
+    ],
   ] as const;
 
   test.each(cases)("桁の足りない数を、%sこと", (_, session, expected) => {
