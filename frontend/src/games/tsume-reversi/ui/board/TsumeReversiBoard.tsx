@@ -8,7 +8,6 @@ import {
 } from "react";
 
 import { playPartStyles } from "@/components/play-part-styles";
-import { TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE } from "@/components/TutorialSpotlight";
 import { useOverlappingTouchTap } from "@/components/touch-tap";
 import { TSUME_REVERSI_DISPLAY_NAME } from "@/games/tsume-reversi/display-name";
 import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
@@ -48,8 +47,6 @@ type TsumeReversiBoardProps = {
   passedSide?: TsumeReversiSide | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
-  /** チュートリアルの覆いを盤に掛けるか。覆いから抜くマスは `cellOverlays` で渡す。 */
-  spotlighting?: boolean;
   onPressCell: (cellIndex: number) => void;
 };
 
@@ -83,7 +80,6 @@ export function TsumeReversiBoard({
   operation = null,
   passedSide = null,
   cellOverlays,
-  spotlighting = false,
   onPressCell,
 }: TsumeReversiBoardProps) {
   const [focusableCellIndex, setFocusableCellIndex] = useState(0);
@@ -187,7 +183,6 @@ export function TsumeReversiBoard({
 
   return (
     <div
-      {...(spotlighting && { [TUTORIAL_SPOTLIGHT_AREA_ATTRIBUTE]: "" })}
       role="group"
       aria-label={`${TSUME_REVERSI_DISPLAY_NAME}盤面`}
       className="relative grid aspect-square w-full"

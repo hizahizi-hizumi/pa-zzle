@@ -60,24 +60,26 @@ const playingProgress = finishTutorialIntro(
 );
 const replyProgress = perform(
   playingProgress,
-  { type: "press", cellIndex: 13 },
+  { type: "press", cellIndex: 28 },
   { type: "proceed" },
 );
 const passProgress = perform(
   replyProgress,
-  { type: "press", cellIndex: 6 },
+  { type: "press", cellIndex: 35 },
   { type: "proceed" },
+  { type: "advance" },
 );
 const releasedProgress = perform(
   passProgress,
-  { type: "press", cellIndex: 5 },
+  { type: "press", cellIndex: 19 },
   { type: "proceed" },
+  { type: "advance" },
 );
 const completedProgress = completeTutorial(
   perform(
     releasedProgress,
-    { type: "press", cellIndex: 2 },
-    { type: "press", cellIndex: 0 },
+    { type: "press", cellIndex: 24 },
+    { type: "press", cellIndex: 31 },
   ),
 );
 
@@ -159,15 +161,15 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(playingProgress);
     });
 
-    test("指したマスに置くと音が鳴り、間を置いて白が打ち返してから、次の一言に替えること", () => {
-      fireEvent.click(getButton("3行2列 空き"));
+    test("指したマスに置くと音が鳴り、間を置いて白が置いてから、次の一言に替えること", () => {
+      fireEvent.click(getButton("5行5列 空き"));
       const soundCountOnPlaced = vi.mocked(playSound).mock.calls.length;
       const headlineOnPlaced = queryShownText(steps[0]?.message.headline);
       advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
 
       expect(soundCountOnPlaced).toBeGreaterThan(0);
       expect(headlineOnPlaced).not.toBeNull();
-      expect(getButton("3行1列 白")).toBeDefined();
+      expect(getButton("5行6列 白")).toBeDefined();
       expect(queryShownText(steps[1]?.message.headline)).not.toBeNull();
     });
   });
@@ -177,12 +179,15 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(replyProgress);
     });
 
-    test("白が休みになる手を見届けてから、次の一言に替えること", () => {
-      fireEvent.click(getButton("2行1列 空き"));
+    test("白が休みになる手を見届けてから結果の一言を見せ、次へを押すと次の一言に替えること", () => {
+      fireEvent.click(getButton("6行6列 空き"));
       const headlineOnPlaced = queryShownText(steps[1]?.message.headline);
       advance(PASS_SETTLE_MS);
+      const result = queryShownText(steps[1]?.resultMessage?.headline);
+      fireEvent.click(getButton("次へ"));
 
       expect(headlineOnPlaced).not.toBeNull();
+      expect(result).not.toBeNull();
       expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
     });
   });
@@ -192,26 +197,19 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(passProgress);
     });
 
-    test("白に角を取られると、白が続けて打つ間も、角のことを言い続けること", () => {
-      const cornerHeadline = "角の白ははさめないので\nもう黒にできません";
-      fireEvent.click(getButton("2行2列 空き"));
-      advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
-      const shownOnCornerTaken = queryShownText(cornerHeadline);
-      advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
-
-      expect(shownOnCornerTaken).not.toBeNull();
-      expect(queryShownText(cornerHeadline)).not.toBeNull();
-    });
-
     test("白に角を取られると待ったを押せるようになり、押すと手順の始めに戻ること", () => {
       const disabledOnStart = getButton("待った").disabled;
-      fireEvent.click(getButton("2行2列 空き"));
+      fireEvent.click(getButton("5行1列 空き"));
       advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
+      const cornerHeadline = queryShownText(
+        "角の白ははさめないので\n最後まで白のまま残ります",
+      );
       const disabledOnLost = getButton("待った").disabled;
       fireEvent.click(getButton("待った"));
 
       expect([disabledOnStart, disabledOnLost]).toEqual([true, false]);
-      expect(getButton("2行2列 空き")).toBeDefined();
+      expect(cornerHeadline).not.toBeNull();
+      expect(getButton("5行1列 空き")).toBeDefined();
       expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
     });
   });
@@ -221,20 +219,30 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(releasedProgress);
     });
 
-    test("黒を置いて白も打った後でも、まだ打てる間は残りを解かせる一言のままにすること", () => {
-      fireEvent.click(getButton("2行2列 空き"));
-      advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
+    test("手を離したときの盤では、待ったを押せないこと", () => {
+      const undo = getButton("待った");
+
+      expect(undo.disabled).toBe(true);
+    });
+
+    test("ヒントを押すと、置くマスのわけを言い、次の手で元の一言に戻すこと", () => {
+      fireEvent.click(getButton("ヒント"));
+      const hintHeadline = queryShownText(
+        "このマスに黒を置くと\n白が休みになります",
+      );
+      fireEvent.click(getButton("5行1列 空き"));
 
       const headline = queryShownText(freePlay.headline);
 
+      expect(hintHeadline).not.toBeNull();
       expect(headline).not.toBeNull();
     });
 
     test("白が残って行き詰まると、裏返り終えてから、そのことを言うこと", () => {
-      const stuckHeadline = "白が残ったまま\n黒も白も打てなくなりました";
-      fireEvent.click(getButton("2行2列 空き"));
+      const stuckHeadline = "白が残っているのに\n黒も白も置けなくなりました";
+      fireEvent.click(getButton("6行1列 空き"));
       advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
-      fireEvent.click(getButton("1行1列 空き"));
+      fireEvent.click(getButton("6行2列 空き"));
       const shownOnPlaced = queryShownText(stuckHeadline);
       advance(STUCK_SETTLED_MS);
 

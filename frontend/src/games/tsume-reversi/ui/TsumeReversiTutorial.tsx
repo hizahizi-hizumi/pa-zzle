@@ -80,7 +80,7 @@ const soundProgressByPhase = {
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
 
-type CellCue = "choice" | "press" | "acknowledgement";
+type CellCue = "mark" | "press" | "acknowledgement";
 
 function renderCellCue(
   cue: CellCue,
@@ -98,7 +98,7 @@ function renderCellCue(
           id={acknowledgementId}
           ground="light"
         />
-      ) : cue === "choice" ? (
+      ) : cue === "mark" ? (
         <TutorialCue kind="mark" recallId={recallId} ground="light" />
       ) : (
         <TutorialCue
@@ -132,7 +132,7 @@ export function TsumeReversiTutorial({
   const recallIdRef = useRef(0);
 
   const { boardState } = progress;
-  const { session, operation, operationCount, settling } = boardState;
+  const { session, operation, operationCount, stage } = boardState;
   const situation = getTutorialSituation(tsumeReversiTutorial, progress);
   const { step } = situation;
   const playing = progress.phase === "playing";
@@ -148,7 +148,9 @@ export function TsumeReversiTutorial({
   );
   useTsumeReversiSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
-  const awaitsPress = playing && boardPhase === "black" && !settling;
+  const awaitsPress = playing && boardPhase === "black" && stage === "choosing";
+  const resultMessage =
+    playing && stage === "reading" ? step?.resultMessage : undefined;
   const hintRequestable = playing && step === null && boardPhase !== "white";
   const hint =
     hintRequestable && hintRequestedProgress === progress
@@ -159,13 +161,16 @@ export function TsumeReversiTutorial({
     boardPhase !== "stuck" ||
     stuckShown ||
     hasTsumeReversiCornerStone(session.puzzleState, "white");
-  const undoCued = undoable && ((lost && lossShown) || hint?.type === "undo");
+  const undoCued =
+    undoable && ((lost && lossShown) || hint?.target.type === "undo");
   const recallId = recall?.progress === progress ? recall.id : null;
 
   const proceed = useEffectEvent(() => perform({ type: "proceed" }));
   // 白が続けて打つときと、待ったで戻した後も間を置き直すよう、進める盤ごとに待つ。
   const sessionToProceed =
-    open && playing && (boardPhase === "white" || settling) ? session : null;
+    open && playing && (boardPhase === "white" || stage === "settling")
+      ? session
+      : null;
   useEffect(() => {
     if (sessionToProceed === null) return;
 
@@ -227,19 +232,20 @@ export function TsumeReversiTutorial({
   function listCellCues(): ReadonlyMap<number, CellCue> {
     const rightCellIndex = step?.cellIndices[0];
     if (
-      settling &&
+      stage === "settling" &&
       rightCellIndex !== undefined &&
       session.blackTurns.at(-1)?.cellIndex === rightCellIndex
     ) {
       return new Map([[rightCellIndex, "acknowledgement"]]);
     }
-    if (hint?.type === "cell") {
-      return new Map([[hint.cellIndex, "press"]]);
+    if (hint?.target.type === "cell") {
+      // 指を出すと、そのマスに置いて変わる隣の白を隠す。
+      return new Map([[hint.target.cellIndex, "mark"]]);
     }
     if (!awaitsPress || lost || step === null) {
       return new Map();
     }
-    const cue = step.cellIndices.length === 1 ? "press" : "choice";
+    const cue = step.cellIndices.length === 1 ? "press" : "mark";
     return new Map(step.cellIndices.map((cellIndex) => [cellIndex, cue]));
   }
 
@@ -338,10 +344,14 @@ export function TsumeReversiTutorial({
       game={tsumeReversiGameIdentity}
       intro={tsumeReversiTutorial.intro}
       recap={tsumeReversiTutorial.rules.map((rule) => rule.label)}
-      message={getTutorialMessage(tsumeReversiTutorial, progress, {
-        entry: finish.entry,
-        violationSettled: lossShown,
-      })}
+      message={
+        resultMessage ??
+        hint?.message ??
+        getTutorialMessage(tsumeReversiTutorial, progress, {
+          entry: finish.entry,
+          violationSettled: lossShown,
+        })
+      }
       phase={progress.phase}
       progress={
         progress.phase === "solved" || progress.phase === "completed"
@@ -361,6 +371,7 @@ export function TsumeReversiTutorial({
           ? () => setHintRequestedProgress(progress)
           : null
       }
+      onAdvance={resultMessage ? () => perform({ type: "advance" }) : null}
       onClose={handleClose}
     />
   );

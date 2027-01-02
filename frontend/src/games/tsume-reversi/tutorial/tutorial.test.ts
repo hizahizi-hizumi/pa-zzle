@@ -48,7 +48,7 @@ function playBlack(progress: Progress, cellIndex: number): Progress {
   let next = perform(progress, { type: "press", cellIndex });
   while (
     next.phase === "playing" &&
-    (next.boardState.settling ||
+    (next.boardState.stage === "settling" ||
       getTsumeReversiSessionPhase(next.boardState.session) === "white")
   ) {
     next = perform(next, { type: "proceed" });
@@ -83,7 +83,9 @@ const playing = finishTutorialIntro(startTutorial(tsumeReversiTutorial));
 /** 手順ごとの、その手順を始めたときの進み具合。最後は手を離したとき。 */
 const stepStarts = [playing];
 for (const { cellIndices } of steps) {
-  stepStarts.push(playBlack(stepStarts.at(-1)!, cellIndices[0]));
+  stepStarts.push(
+    perform(playBlack(stepStarts.at(-1)!, cellIndices[0]), { type: "advance" }),
+  );
 }
 const [, replyStart, passStart, released] = stepStarts as [
   Progress,
@@ -141,11 +143,42 @@ describe("手を引く間", () => {
   });
 
   test("手の結果を見届ける間は、一言を替えず、次のマスも受けないこと", () => {
-    const placed = perform(playing, { type: "press", cellIndex: 13 });
-    const pressedAgain = perform(placed, { type: "press", cellIndex: 6 });
+    const placed = perform(playing, { type: "press", cellIndex: 28 });
+    const pressedAgain = perform(placed, { type: "press", cellIndex: 35 });
 
     expect(getHeadline(placed)).toBe(getHeadline(playing));
     expect(pressedAgain).toBe(placed);
+  });
+
+  test("結果の一言を読む間は、次のマスを受けず、どの空いたマスにも白を置けないこと", () => {
+    const settled = [
+      playBlack(replyStart, steps[1]!.cellIndices[0]),
+      playBlack(passStart, steps[2]!.cellIndices[0]),
+    ];
+
+    const results = settled.map((progress) => ({
+      stage: progress.boardState.stage,
+      pressed: perform(progress, { type: "press", cellIndex: 24 }) === progress,
+      whiteMoves: listTsumeReversiMoves(getBoard(progress), "white"),
+    }));
+
+    expect(results).toEqual([
+      { stage: "reading", pressed: true, whiteMoves: [] },
+      { stage: "reading", pressed: true, whiteMoves: [] },
+    ]);
+  });
+
+  test("最後の手順で選ばなかったマスに置くと、一言のとおり左下の角を取られること", () => {
+    const lostBoard = getBoard(playBlack(passStart, steps[2]!.cellIndices[1]!));
+
+    expect(getTsumeReversiStone(lostBoard, 30)).toBe("white");
+  });
+
+  test("角を取られた後も、黒が休みにならないこと", () => {
+    const lost = playBlack(passStart, steps[2]!.cellIndices[1]!);
+
+    expect(lost.boardState.session.lastPlacement?.side).toBe("white");
+    expect(canTsumeReversiSideMove(getBoard(lost), "black")).toBe(true);
   });
 
   test("はさめないマスを選ぶと、盤を変えずに、はさめないことを言うこと", () => {
@@ -161,7 +194,7 @@ describe("手を引く間", () => {
     const undone = perform(lost, { type: "undo" });
 
     expect(getHeadline(lost)).toBe(
-      "角の白ははさめないので\nもう黒にできません",
+      "角の白ははさめないので\n最後まで白のまま残ります",
     );
     expect(getBoard(undone)).toBe(getBoard(passStart));
     expect(getHeadline(undone)).toBe(steps[2]!.message.headline);
@@ -231,56 +264,66 @@ describe("手を離した後", () => {
 
     const described = stuckTurns.map((stuck) => {
       let progress = stuck;
-      while (isTsumeReversiTutorialLost(progress.boardState)) {
+      while (
+        canUndoTsumeReversiTutorial(
+          getTutorialSituation(tsumeReversiTutorial, progress),
+          progress.boardState,
+        )
+      ) {
         progress = perform(progress, { type: "undo" });
       }
       return {
         headline: getHeadline(stuck),
-        hint: findTsumeReversiTutorialHint(progress.boardState).type,
+        hint: findTsumeReversiTutorialHint(progress.boardState).target.type,
       };
     });
 
     expect(stuckTurns.length).toBeGreaterThan(0);
     expect(described).toEqual(
       stuckTurns.map(() => ({
-        headline: "白が残ったまま\n黒も白も打てなくなりました",
+        headline: "白が残っているのに\n黒も白も置けなくなりました",
         hint: "cell",
       })),
     );
   });
 
-  test("待ったで戻しても全部黒にできない間は、もう1手戻すよう言うこと", () => {
-    const undone = turns
-      .filter(
-        ({ boardState }) =>
-          getTsumeReversiSessionPhase(boardState.session) === "stuck",
-      )
-      .map((stuck) => perform(stuck, { type: "undo" }))
-      .find(({ boardState }) => boardState.stillLost);
+  test("待ったを何度しても、手を離したときの盤より前には戻らないこと", () => {
+    let progress = playBlack(released, 24);
+    for (let count = 0; count < 3; count += 1) {
+      progress = perform(progress, { type: "undo" });
+    }
 
-    expect(getHeadline(undone!)).toBe("この盤面からは\nまだ全部黒にできません");
+    expect(getBoard(progress)).toBe(getBoard(released));
+    expect(progress.violated).toBe(false);
+  });
+
+  test("ヒントのマスに置くと、一言のとおり白が休みになること", () => {
+    const whitePasses = turns.flatMap((progress) => {
+      const { target } = findTsumeReversiTutorialHint(progress.boardState);
+      return target.type === "cell"
+        ? [passesWhite(progress, target.cellIndex)]
+        : [];
+    });
+
+    expect(whitePasses.length).toBeGreaterThan(0);
+    expect(whitePasses).not.toContain(false);
   });
 
   test("置けない空きマスを押すと、盤を変えずに、はさめないことを言うこと", () => {
-    const board = getBoard(released);
-    const unplaceable = Array.from({ length: 36 }, (_, index) => index).find(
-      (cellIndex) =>
-        getTsumeReversiStone(board, cellIndex) === null &&
-        findTsumeReversiMove(board, "black", cellIndex) === null,
-    );
+    const progress = playBlack(released, 24);
 
-    const violated = playBlack(released, unplaceable!);
+    const violated = playBlack(progress, 30);
 
-    expect(violated.violated).toBe(true);
-    expect(getBoard(violated)).toBe(board);
+    expect(getHeadline(violated)).toBe("そのマスに置いても\n白をはさめません");
+    expect(getBoard(violated)).toBe(getBoard(progress));
   });
 
   test("ヒントのマスに置き続けると、解き終えること", () => {
     let progress = released;
     while (progress.phase === "playing") {
-      const hint = findTsumeReversiTutorialHint(progress.boardState);
-      if (hint.type === "undo") break;
-      progress = playBlack(progress, hint.cellIndex);
+      const { target } = findTsumeReversiTutorialHint(progress.boardState);
+      if (target.type === "undo") break;
+      progress = playBlack(progress, target.cellIndex);
     }
 
     expect(progress.phase).toBe("solved");
