@@ -108,27 +108,91 @@ describe("TouchableExample", () => {
   });
 
   describe("固定の例の場合", () => {
-    beforeEach(() => {
+    function getModeButton(name: string): HTMLElement {
+      return screen.getByRole("button", { name });
+    }
+
+    function isHinted(button: HTMLElement): boolean {
+      return button.querySelector("[data-how-to-play-press-hint]") !== null;
+    }
+
+    describe("切り替えを添えたとき", () => {
+      beforeEach(() => {
+        render(
+          <HowToPlayExamplePanel resettable>
+            <TouchableExample
+              example={lockOperationExample}
+              showsInputModeToggle
+            />
+          </HowToPlayExamplePanel>,
+        );
+      });
+
+      test("先に「固定」を指し、切り替えるとパイプを指すこと", () => {
+        const hintedBefore = [
+          isHinted(getModeButton("固定")),
+          isHinted(getCell("1行1列")),
+        ];
+        fireEvent.click(getModeButton("固定"));
+        const hintedAfter = [
+          isHinted(getModeButton("固定")),
+          isHinted(getCell("1行1列")),
+        ];
+
+        expect(hintedBefore).toEqual([true, false]);
+        expect(hintedAfter).toEqual([false, true]);
+      });
+
+      test("付けたとき・外したとき・固定したパイプを回そうとしたときに、別の音を鳴らすこと", () => {
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(getCell("1行1列"));
+        fireEvent.click(getModeButton("回す"));
+        fireEvent.click(getCell("1行1列"));
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(getCell("1行1列"));
+
+        const sounds = listPlayedSounds();
+
+        expect(sounds).toEqual([
+          "pipe-locked",
+          "pipe-blocked",
+          "pipe-unlocked",
+        ]);
+      });
+
+      test("固定したパイプを「回す」で押しても、向きと固定を変えないこと", () => {
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(getCell("1行1列"));
+        const locked = getCell("1行1列").getAttribute("aria-label");
+        fireEvent.click(getModeButton("回す"));
+        fireEvent.click(getCell("1行1列"));
+
+        const pressed = getCell("1行1列").getAttribute("aria-label");
+
+        expect(locked).toMatch(/固定$/);
+        expect(pressed).toBe(locked);
+      });
+
+      test("切り替えただけでも、元に戻すボタンで「回す」に戻せること", () => {
+        fireEvent.click(getModeButton("固定"));
+        fireEvent.click(screen.getByLabelText("例を元に戻す"));
+
+        const pressed = getModeButton("回す").getAttribute("aria-pressed");
+
+        expect(pressed).toBe("true");
+      });
+    });
+
+    test("右クリックでも、固定を付け外しすること", () => {
       renderExample(lockOperationExample);
-    });
+      fireEvent.contextMenu(getCell("1行1列"));
+      const locked = getCell("1行1列").getAttribute("aria-label");
+      fireEvent.contextMenu(getCell("1行1列"));
 
-    test("付けたときと外したときに、別の音を鳴らすこと", () => {
-      fireEvent.click(getCell("1行1列"));
-      fireEvent.click(getCell("1行1列"));
+      const unlocked = getCell("1行1列").getAttribute("aria-label");
 
-      const sounds = listPlayedSounds();
-
-      expect(sounds).toEqual(["pipe-locked", "pipe-unlocked"]);
-    });
-
-    test("押すと向きを変えずに固定し、外すために同じマスを指し続けること", () => {
-      const before = getCell("1行1列").getAttribute("aria-label");
-      fireEvent.click(getCell("1行1列"));
-
-      const after = getCell("1行1列").getAttribute("aria-label");
-
-      expect(after).toBe(`${before} 固定`);
-      expect(listHintedCells()).toEqual(["1行1列"]);
+      expect(locked).toMatch(/固定$/);
+      expect(unlocked).not.toMatch(/固定$/);
     });
   });
 });

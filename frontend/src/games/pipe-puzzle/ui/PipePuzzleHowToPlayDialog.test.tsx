@@ -34,23 +34,23 @@ describe("PipePuzzleHowToPlayDialog", () => {
     render(<PipePuzzleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、回し方と水の流れ・完成・解き方のコツの順に並べること", () => {
+  test("ルールを、水の流れ・完成・解き方のコツの順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "パイプを押すと右に90度回ります。隣のパイプと口が向き合うと水が流れます。",
+      "隣のパイプと口が向き合うと水が流れます。",
       "しずくのマスから全部のパイプに水が届いたら完成です。",
       "解き方のコツ",
     ]);
   });
 
-  test("操作のタブに、固定・やり直し・キーボードを置き、待ったを置かないこと", () => {
+  test("操作のタブに、回し方・固定・やり直し・キーボードを置き、待ったを置かないこと", () => {
     const panel = openTab("操作");
 
     const headings = listHeadings(panel);
     const undo = within(panel).queryByText(/待った/);
 
-    expect(headings).toEqual(["固定", "やり直し", "キーボード"]);
+    expect(headings).toEqual(["回し方", "固定", "やり直し", "キーボード"]);
     expect(undo).toBeNull();
   });
 

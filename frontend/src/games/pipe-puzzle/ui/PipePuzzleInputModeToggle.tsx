@@ -11,6 +11,7 @@ type PipePuzzleInputModeToggleProps = {
   inputMode: PipePuzzleInputMode;
   disabled: boolean;
   onChange: (inputMode: PipePuzzleInputMode) => void;
+  renderOverlay?: (inputMode: PipePuzzleInputMode) => ReactNode;
 };
 
 const options: readonly { mode: PipePuzzleInputMode; icon: ReactNode }[] = [
@@ -24,6 +25,7 @@ export function PipePuzzleInputModeToggle({
   inputMode,
   disabled,
   onChange,
+  renderOverlay,
 }: PipePuzzleInputModeToggleProps) {
   const { getTapHandlers } = useHeldTouchTap();
 
@@ -39,6 +41,7 @@ export function PipePuzzleInputModeToggle({
           <PlayToolButton
             active={mode === inputMode}
             disabled={disabled}
+            overlay={renderOverlay?.(mode)}
             onClick={leaveToWrapper}
           >
             {icon}
