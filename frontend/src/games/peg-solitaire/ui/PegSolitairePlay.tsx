@@ -14,6 +14,7 @@ import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBo
 import { PegSolitaireUndoBar } from "@/games/peg-solitaire/ui/PegSolitaireUndoBar";
 import { pegSolitaireGameIdentity } from "@/games/peg-solitaire/ui/peg-solitaire-game-identity";
 import { PegSolitaireResultScreen } from "@/games/peg-solitaire/ui/result/PegSolitaireResultScreen";
+import { useStuckNotice } from "@/games/peg-solitaire/ui/use-stuck-notice";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -59,6 +60,8 @@ export function PegSolitairePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PegSolitairePlayProps) {
+  const stuckNoticeShown = useStuckNotice(isStuck, pegs);
+
   return (
     <GamePlayFrame
       progress={progress}
@@ -106,7 +109,7 @@ export function PegSolitairePlay({
       </main>
       <footer className="shrink-0 px-4 pb-play-controls">
         <PegSolitaireUndoBar
-          isStuck={isStuck}
+          stuckNoticeShown={stuckNoticeShown}
           canUndo={canUndo}
           onUndo={onUndo}
         />

@@ -3,13 +3,13 @@ import { UndoButton } from "@/components/UndoButton";
 import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck-notice";
 
 type PegSolitaireUndoBarProps = {
-  isStuck: boolean;
+  stuckNoticeShown: boolean;
   canUndo: boolean;
   onUndo: () => void;
 };
 
 export function PegSolitaireUndoBar({
-  isStuck,
+  stuckNoticeShown,
   canUndo,
   onUndo,
 }: PegSolitaireUndoBarProps) {
@@ -18,11 +18,17 @@ export function PegSolitaireUndoBar({
     <div className="grid h-12 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
       <p
         role="status"
-        className="text-right text-play-context [overflow-wrap:anywhere] [word-break:keep-all]"
+        className="text-right text-play-context text-play-given [overflow-wrap:anywhere] [word-break:keep-all]"
       >
-        {isStuck && <PhrasedText text={PEG_SOLITAIRE_STUCK_NOTICE_LABEL} />}
+        {stuckNoticeShown && (
+          <PhrasedText text={PEG_SOLITAIRE_STUCK_NOTICE_LABEL} />
+        )}
       </p>
-      <UndoButton disabled={!canUndo} onUndo={onUndo} />
+      <UndoButton
+        nameShown={stuckNoticeShown}
+        disabled={!canUndo}
+        onUndo={onUndo}
+      />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-oper
 import { listPegSolitaireJumpsFrom } from "@/games/peg-solitaire/puzzle/rules";
 import {
   type BoardPoint,
-  findLandingHole,
+  findDroppedHole,
   findTouchedHole,
   getCarriedPegCenter,
   getHoleCenter,
@@ -116,7 +116,7 @@ export function useBoardPointer({
     onOperate({
       type: "drop",
       from: holeIndex,
-      to: findLandingHole(
+      to: findDroppedHole(
         board,
         landings,
         pointer,

@@ -15,16 +15,16 @@ export type PegSolitaireBoardState = {
 
 export type PegSolitaireAction =
   | { type: "press"; holeIndex: number }
-  /** ペグを引いて離した。`to` が null なら、跳べる穴の近くでない所で離した。 */
+  /** ペグを引いて離した。`to` は離した所の穴で、盤の外なら null。 */
   | { type: "drop"; from: number; to: number | null };
 
 export type PegSolitaireOperationDetail =
   | { type: "peg-selected" | "peg-deselected"; holeIndex: number }
-  | { type: "jumped"; jump: PegSolitaireJump }
+  | { type: "jumped"; jump: PegSolitaireJump; dragged: boolean }
   /** 選んだペグが跳べない穴を押した。 */
   | { type: "rejected"; from: number; to: number }
-  /** 引いたペグを元の穴へ戻した。 */
-  | { type: "returned"; holeIndex: number };
+  /** 引いたペグを元の穴へ戻した。`refused` は、跳べない穴で離したとき。元の穴か盤の外で離したなら、跳ぶのをやめただけ。 */
+  | { type: "returned"; holeIndex: number; refused: boolean };
 
 export type PegSolitaireBoardChange = {
   state: PegSolitaireBoardState;
@@ -34,13 +34,14 @@ export type PegSolitaireBoardChange = {
 function jump(
   { pegs }: PegSolitaireBoardState,
   jumpMove: PegSolitaireJump,
+  dragged: boolean,
 ): PegSolitaireBoardChange {
   return {
     state: {
       pegs: applyPegSolitaireJump(pegs, jumpMove),
       selectedHoleIndex: null,
     },
-    operation: { type: "jumped", jump: jumpMove },
+    operation: { type: "jumped", jump: jumpMove, dragged },
   };
 }
 
@@ -70,7 +71,7 @@ function pressHole(
         state,
         operation: { type: "rejected", from: selectedHoleIndex, to: holeIndex },
       }
-    : jump(state, found);
+    : jump(state, found, false);
 }
 
 function dropPeg(
@@ -89,9 +90,13 @@ function dropPeg(
     ? {
         // 引くことは、そのペグに選び直すこととみなすので、前に選んでいた別のペグの選択も外す。
         state: { pegs, selectedHoleIndex: null },
-        operation: { type: "returned", holeIndex: from },
+        operation: {
+          type: "returned",
+          holeIndex: from,
+          refused: to !== null && to !== from,
+        },
       }
-    : jump(state, found);
+    : jump(state, found, true);
 }
 
 /** 何も起きない操作では null。 */

@@ -4,6 +4,7 @@ import {
   type ReactNode,
   useCallback,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -15,6 +16,7 @@ import type {
   PegSolitairePegs,
 } from "@/games/peg-solitaire/puzzle/board";
 import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
+import { isPegSolitaireStuck } from "@/games/peg-solitaire/puzzle/rules";
 import { getHoleCenter } from "@/games/peg-solitaire/ui/board/board-geometry";
 import { findHoleByArrowKey } from "@/games/peg-solitaire/ui/board/keyboard-input";
 import { PegSolitaireHole } from "@/games/peg-solitaire/ui/board/PegSolitaireBoard/PegSolitaireHole";
@@ -23,6 +25,7 @@ import {
   playRejection,
   playRemoval,
   playSettle,
+  playStuck,
 } from "@/games/peg-solitaire/ui/board/peg-motion";
 import {
   type CarriedPeg,
@@ -65,6 +68,8 @@ export function PegSolitaireBoard({
   const [focusableHoleIndex, setFocusableHoleIndex] = useState(() =>
     Math.floor(board.holes.length / 2),
   );
+
+  const stuck = useMemo(() => isPegSolitaireStuck(board, pegs), [board, pegs]);
 
   function operate(action: PegSolitaireAction) {
     // 受けられなかった引く操作で離した所を、次に押して跳ばした動きに使わない。
@@ -115,12 +120,14 @@ export function PegSolitaireBoard({
 
     switch (operation.type) {
       case "jumped": {
-        const { from, over, to } = operation.jump;
+        const {
+          jump: { from, over, to },
+          dragged,
+        } = operation;
         const peg = findPart(to, "[data-peg]");
-        const losingPeg = findPart(over, "[data-losing-peg]");
+        const lostPeg = findPart(over, "[data-lost-peg]");
         const offsetPx = getOffsetPx(from, to);
-        const dragged = released?.holeIndex === from;
-        if (peg && dragged) {
+        if (peg && released?.holeIndex === from) {
           playSettle(peg, {
             x: offsetPx.x + released.offsetPx.x,
             y: offsetPx.y + released.offsetPx.y,
@@ -128,8 +135,15 @@ export function PegSolitaireBoard({
         } else if (peg) {
           playJump(peg, offsetPx);
         }
-        if (losingPeg) {
-          playRemoval(losingPeg, dragged);
+        if (lostPeg) {
+          playRemoval(lostPeg, dragged);
+        }
+        if (stuck) {
+          for (const stuckPeg of boardRef.current?.querySelectorAll(
+            "[data-peg]",
+          ) ?? []) {
+            playStuck(stuckPeg);
+          }
         }
         return;
       }
@@ -148,7 +162,7 @@ export function PegSolitaireBoard({
         return;
       }
     }
-  }, [board, operation]);
+  }, [board, operation, stuck]);
 
   const handleHoleElementChange = useCallback(
     (holeIndex: number, element: HTMLButtonElement | null) => {
@@ -211,7 +225,8 @@ export function PegSolitaireBoard({
         ref={boardRef}
         className="relative shrink-0"
         style={{
-          width: `min(100cqw, 100cqh * ${board.columnCount / board.rowCount})`,
+          // 穴の間隔を整数の px にする。端数があると、穴ごとに違う向きへ丸められて、丸の縦と横の長さがずれる。
+          width: `round(down, min(100cqw, 100cqh * ${board.columnCount / board.rowCount}), ${board.columnCount}px)`,
           aspectRatio: `${board.columnCount} / ${board.rowCount}`,
         }}
       >
@@ -222,11 +237,11 @@ export function PegSolitaireBoard({
             holeIndex={holeIndex}
             position={position}
             filled={pegs[holeIndex] === true}
+            stuck={stuck}
             selected={holeIndex === selectedHoleIndex}
             carriedOffsetPx={
               carried?.holeIndex === holeIndex ? carried.offsetPx : null
             }
-            losingPeg={jump?.over === holeIndex && !pegs[holeIndex]}
             raised={jump?.to === holeIndex}
             disabled={interactionDisabled}
             focusable={holeIndex === focusableHoleIndex}

@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -9,6 +10,7 @@ import { MemoryRouter } from "react-router";
 
 import { createPegSolitaireResult } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notation";
+import { JUMP_END_MS } from "@/games/peg-solitaire/ui/board/jump-timing";
 import { PegSolitairePlay } from "@/games/peg-solitaire/ui/PegSolitairePlay";
 import type { GameProgress } from "@/games/play";
 
@@ -25,7 +27,10 @@ const result = createPegSolitaireResult(
   { pegCount: 10, readPositionCount: 21 },
 );
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("PegSolitairePlay", () => {
   const callbacks = {
@@ -123,17 +128,31 @@ describe("PegSolitairePlay", () => {
 
   describe("どのペグも跳べない場合", () => {
     beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
       renderPlay("playing", { isStuck: true });
     });
 
-    test("跳べないことを知らせ、待ったを押せるままにすること", () => {
-      const notice = screen.getByRole("status").textContent;
-      const undo = screen.getByRole<HTMLButtonElement>("button", {
-        name: "待った",
+    test("最後の手の動きが終わってから、跳べないことを知らせ、待ったの名前を添えること", () => {
+      const noticeDuringJump = screen.getByRole("status").textContent;
+      act(() => {
+        vi.advanceTimersByTime(JUMP_END_MS);
       });
 
+      const notice = screen.getByRole("status").textContent;
+      const undoName = screen.getByText("待った");
+
+      expect(noticeDuringJump).toBe("");
       expect(notice).toBe("どのペグも跳べない");
-      expect(undo.disabled).toBe(false);
+      expect(undoName).not.toBeNull();
+    });
+
+    test("待ったの名前を押しても、1手戻すこと", () => {
+      act(() => {
+        vi.advanceTimersByTime(JUMP_END_MS);
+      });
+      fireEvent.click(screen.getByText("待った"));
+
+      expect(callbacks.onUndo).toHaveBeenCalledOnce();
     });
   });
 

@@ -14,6 +14,11 @@ import {
   HOLE_DIAMETER,
   PEG_DIAMETER,
 } from "@/games/peg-solitaire/ui/board/board-geometry";
+import {
+  CARRIED_PEG_GAP,
+  CARRIED_PEG_SCALE,
+  createOffsetTransform,
+} from "@/games/peg-solitaire/ui/board/peg-motion";
 import { cn } from "@/lib/utils";
 
 type PegSolitaireHoleProps = {
@@ -24,8 +29,8 @@ type PegSolitaireHoleProps = {
   selected: boolean;
   /** 引いている間の、穴の真ん中からのずれ。 */
   carriedOffsetPx: BoardPoint | null;
-  /** 直前の手で跳び越されて消えるペグを、消える動きの間だけ描くか。 */
-  losingPeg: boolean;
+  /** どのペグも跳べなくなった盤か。 */
+  stuck: boolean;
   /** 直前の操作で動くペグを、ほかのペグの上に描くか。 */
   raised: boolean;
   disabled: boolean;
@@ -41,7 +46,7 @@ type PegSolitaireHoleProps = {
 const SELECTED_TRANSFORM = "translateY(-10%) scale(1.06)";
 
 function getDiscStyle(diameter: number) {
-  return { inset: `${((1 - diameter) / 2) * 100}%` };
+  return { inset: `round(${((1 - diameter) / 2) * 100}%, 1px)` };
 }
 
 function PegSolitaireHoleButton({
@@ -51,7 +56,7 @@ function PegSolitaireHoleButton({
   filled,
   selected,
   carriedOffsetPx,
-  losingPeg,
+  stuck,
   raised,
   disabled,
   focusable,
@@ -97,10 +102,11 @@ function PegSolitaireHoleButton({
         className={cn("absolute rounded-full", playPartStyles.slot)}
         style={getDiscStyle(HOLE_DIAMETER)}
       />
-      {losingPeg && (
+      {/* 跳び越されて消えるときと、完成の演出の間だけ、動きで見せる。 */}
+      {!filled && (
         <span
           aria-hidden="true"
-          data-losing-peg=""
+          data-lost-peg=""
           className={cn(
             "absolute rounded-full opacity-0",
             playPartStyles.touch,
@@ -114,18 +120,20 @@ function PegSolitaireHoleButton({
           data-peg=""
           className={cn(
             "absolute rounded-full",
-            playPartStyles.touch,
+            // 跳べるペグが無いことを、動かせない壁と同じ塗りで見せる。残った白い物は、次に押す「待った」だけになる。
+            stuck ? "bg-play-wall" : playPartStyles.touch,
             held && `outline-solid ${playLiftedOutlineClassNames.onLightFace}`,
           )}
           style={{
             ...getDiscStyle(PEG_DIAMETER),
             ...(held && { filter: PLAY_LIFTED_SHADOW }),
+            ...(carriedOffsetPx && { boxShadow: CARRIED_PEG_GAP }),
             transform:
               carriedOffsetPx === null
                 ? selected
                   ? SELECTED_TRANSFORM
                   : undefined
-                : `translate(${carriedOffsetPx.x}px, ${carriedOffsetPx.y}px)`,
+                : createOffsetTransform(carriedOffsetPx, CARRIED_PEG_SCALE),
           }}
         />
       )}

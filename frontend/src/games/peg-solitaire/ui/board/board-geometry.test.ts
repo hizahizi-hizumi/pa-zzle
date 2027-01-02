@@ -1,7 +1,7 @@
 import { findPegSolitaireHole } from "@/games/peg-solitaire/puzzle/board";
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 import {
-  findLandingHole,
+  findDroppedHole,
   findTouchedHole,
   getCarriedPegCenter,
   getHoleCenter,
@@ -36,12 +36,11 @@ describe("findTouchedHole", () => {
   });
 });
 
-describe("findLandingHole", () => {
+describe("findDroppedHole", () => {
   const above = getHole(1, 3);
   const right = getHole(3, 5);
   const landings = [above, right];
   const origin = getHoleCenter({ row: 3, column: 3 });
-  const aboveCenter = getHoleCenter({ row: 1, column: 3 });
   const cases = [
     ["指が跳び先に届けば、その穴", { x: 3.5, y: 2.2 }, origin, above],
     ["浮いたペグが跳び先に届けば、その穴", origin, { x: 3.5, y: 0.8 }, above],
@@ -51,11 +50,22 @@ describe("findLandingHole", () => {
       { x: 3.5, y: 2.1 },
       right,
     ],
-    ["0.75間隔より遠ければ、どの穴でもない", { x: 3.5, y: 2.3 }, origin, null],
+    [
+      "跳び先が0.75間隔より遠ければ、いちばん近い跳べない穴",
+      { x: 3.5, y: 2.3 },
+      { x: 3.5, y: 2.3 },
+      getHole(2, 3),
+    ],
+    [
+      "どの穴からも0.75間隔より遠ければ、どの穴でもない",
+      { x: 0.6, y: 0.6 },
+      { x: 0.6, y: 0.6 },
+      null,
+    ],
   ] as const;
 
-  test.each(cases)("%sに入れること", (_, pointer, peg, expected) => {
-    const holeIndex = findLandingHole(
+  test.each(cases)("%sとみなすこと", (_, pointer, peg, expected) => {
+    const holeIndex = findDroppedHole(
       pegSolitaireCrossBoard,
       landings,
       pointer,
@@ -63,17 +73,6 @@ describe("findLandingHole", () => {
     );
 
     expect(holeIndex).toBe(expected);
-  });
-
-  test("跳べない穴は、真上で離しても跳び先にしないこと", () => {
-    const holeIndex = findLandingHole(
-      pegSolitaireCrossBoard,
-      [right],
-      aboveCenter,
-      aboveCenter,
-    );
-
-    expect(holeIndex).toBeNull();
   });
 });
 

@@ -52,18 +52,24 @@ describe("operatePegSolitaireBoard", () => {
   );
 
   const jumpCases = [
-    ["ペグを選んで跳べる穴を押す", 0, { type: "press", holeIndex: 2 }],
-    ["ペグを引いて跳べる穴で離す", null, { type: "drop", from: 0, to: 2 }],
+    ["ペグを選んで跳べる穴を押す", 0, { type: "press", holeIndex: 2 }, false],
+    [
+      "ペグを引いて跳べる穴で離す",
+      null,
+      { type: "drop", from: 0, to: 2 },
+      true,
+    ],
     [
       "別のペグを選んだまま、ペグを引いて跳べる穴で離す",
       4,
       { type: "drop", from: 0, to: 2 },
+      true,
     ],
   ] as const;
 
   test.each(jumpCases)(
     "%sと、跳ばして選ぶのをやめること",
-    (_, selectedHoleIndex, action) => {
+    (_, selectedHoleIndex, action, dragged) => {
       const change = operatePegSolitaireBoard(
         board,
         { pegs, selectedHoleIndex },
@@ -72,19 +78,20 @@ describe("operatePegSolitaireBoard", () => {
 
       expect(change).toEqual({
         state: { pegs: jumpedPegs, selectedHoleIndex: null },
-        operation: { type: "jumped", jump },
+        operation: { type: "jumped", jump, dragged },
       });
     },
   );
 
   const returnCases = [
-    ["跳べる穴の近くでない所", null],
-    ["跳べない穴", 3],
+    ["盤の外", null, false],
+    ["元の穴", 0, false],
+    ["跳べない穴", 3, true],
   ] as const;
 
   test.each(returnCases)(
-    "引いたペグを%sで離すと、元の穴へ戻すこと",
-    (_, to) => {
+    "引いたペグを%sで離すと、元の穴へ戻し、跳べなかったかどうかを知らせること",
+    (_, to, refused) => {
       const change = operatePegSolitaireBoard(
         board,
         { pegs, selectedHoleIndex: null },
@@ -93,7 +100,7 @@ describe("operatePegSolitaireBoard", () => {
 
       expect(change).toEqual({
         state: { pegs, selectedHoleIndex: null },
-        operation: { type: "returned", holeIndex: 0 },
+        operation: { type: "returned", holeIndex: 0, refused },
       });
     },
   );
@@ -107,7 +114,7 @@ describe("operatePegSolitaireBoard", () => {
 
     expect(change).toEqual({
       state: { pegs, selectedHoleIndex: null },
-      operation: { type: "returned", holeIndex: 0 },
+      operation: { type: "returned", holeIndex: 0, refused: false },
     });
   });
 

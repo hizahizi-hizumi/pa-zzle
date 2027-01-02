@@ -129,12 +129,12 @@ describe("PegSolitaireBoard", () => {
       ["指を跳び先に合わせて", at(2), 2],
       ["跳び先の近くまで指を引いて", at(2, { dx: -70 }), 2],
       ["浮いたペグを跳び先に合わせて", at(2, { dy: 66 }), 2],
-      ["跳べない穴の上で", at(4, { dx: -60 }), null],
+      ["跳べない穴の上で", at(4, { dx: -60 }), 3],
       ["盤から離れた所で", at(2, { dy: 400 }), null],
     ] as const;
 
     test.each(dropCases)(
-      "引いたペグを%s離すと、跳び先かどうかを知らせること",
+      "引いたペグを%s離すと、離した所の穴を知らせること",
       (_, released, to) => {
         fireEvent.pointerDown(getArea(), { ...touch, ...at(0) });
         fireEvent.pointerMove(getArea(), { ...touch, ...released });
@@ -286,19 +286,29 @@ describe("PegSolitaireBoard", () => {
       id: 2,
       type: "jumped",
       jump: { from: 0, over: 1, to: 2 },
+      dragged: false,
     };
     const rejected: PegSolitaireOperation = {
       id: 2,
       type: "rejected",
       from: 0,
-      to: 3,
+      to: 4,
     };
+    /** 0 のペグが 2 へ跳んだ後、2 のペグが 3 を跳び越えて 4 へ跳べる。 */
+    const continuing = {
+      before: parsePegSolitaireGrid(["##.#."]).pegs,
+      after: parsePegSolitaireGrid(["..##."]).pegs,
+    };
+    const stuck = { before: pegs, after: jumpedPegs };
 
-    function renderOperation(operation: PegSolitaireOperation | null) {
+    function renderOperation(
+      operation: PegSolitaireOperation | null,
+      { before, after } = continuing,
+    ) {
       return (
         <PegSolitaireBoard
           board={board}
-          pegs={operation?.type === "jumped" ? jumpedPegs : pegs}
+          pegs={operation?.type === "jumped" ? after : before}
           selectedHoleIndex={operation?.type === "jumped" ? null : 0}
           operation={operation}
           interactionDisabled={false}
@@ -366,6 +376,26 @@ describe("PegSolitaireBoard", () => {
         const animated = listAnimatedHoles();
 
         expect(animated).toEqual(["1行3列 ペグ", "1行2列 空いた穴"]);
+      });
+    });
+
+    describe("跳ぶと行き詰まる盤の場合", () => {
+      beforeEach(() => {
+        ({ rerender } = render(renderOperation(selected, stuck)));
+      });
+
+      test("跳ぶ動きに続けて、残ったペグを全部動かすこと", () => {
+        rerender(renderOperation(jumped, stuck));
+
+        const animated = listAnimatedHoles();
+
+        expect(animated.slice(0, 2)).toEqual([
+          "1行3列 ペグ",
+          "1行2列 空いた穴",
+        ]);
+        expect(new Set(animated.slice(2))).toEqual(
+          new Set(["1行3列 ペグ", "1行5列 ペグ"]),
+        );
       });
     });
 

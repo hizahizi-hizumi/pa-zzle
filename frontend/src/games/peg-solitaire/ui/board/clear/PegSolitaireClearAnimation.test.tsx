@@ -12,7 +12,12 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "animate");
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
+
+function getHoleX(element: Element): number {
+  return Number(element.closest<HTMLElement>("[data-x]")?.dataset.x);
+}
 
 describe("PegSolitaireClearAnimation", () => {
   const onComplete = vi.fn();
@@ -21,7 +26,14 @@ describe("PegSolitaireClearAnimation", () => {
   function renderAnimation(active: boolean) {
     render(
       <PegSolitaireClearAnimation active={active} onComplete={onComplete}>
-        <span data-peg="" />
+        {[0, 300, 100].map((x) => (
+          <div key={x} data-x={x}>
+            <span data-lost-peg="" />
+          </div>
+        ))}
+        <div data-x={400}>
+          <span data-peg="" />
+        </div>
       </PegSolitaireClearAnimation>,
     );
   }
@@ -36,15 +48,26 @@ describe("PegSolitaireClearAnimation", () => {
         }) as unknown as Animation,
     );
     Element.prototype.animate = animate;
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function getRect(this: Element) {
+        return new DOMRect(getHoleX(this), 0, 50, 50);
+      },
+    );
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
-  test("完成したら、残ったペグを動かすこと", () => {
+  test("完成したら、空いた穴のペグを残ったペグから遠い順に見せてから、残ったペグを動かすこと", () => {
     renderAnimation(true);
 
-    const animated = animate.mock.contexts;
+    const order = animate.mock.calls
+      .map(([, options], index) => ({
+        x: getHoleX(animate.mock.contexts[index] as Element),
+        delay: (options as KeyframeAnimationOptions).delay ?? 0,
+      }))
+      .sort((left, right) => Number(left.delay) - Number(right.delay))
+      .map(({ x }) => x);
 
-    expect(animated).toEqual([document.querySelector("[data-peg]")]);
+    expect(order).toEqual([0, 100, 300, 400]);
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {

@@ -1,3 +1,4 @@
+import { playFigureProportions } from "@/components/play-figure-proportions";
 import {
   findPegSolitaireHole,
   type PegSolitaireBoard,
@@ -8,8 +9,8 @@ import {
 export type BoardPoint = { x: number; y: number };
 
 /** ペグと穴の直径の、間隔に対する比。ペグが刺さると、下の穴が全部隠れる。 */
-export const PEG_DIAMETER = 0.72;
-export const HOLE_DIAMETER = 0.48;
+export const PEG_DIAMETER = 2 * playFigureProportions.largestDiscRadius;
+export const HOLE_DIAMETER = 2 * playFigureProportions.smallestDiscRadius;
 
 /** 指で引いている間、ペグの下の端を、指の真ん中からこれだけ上に浮かせる。 */
 const TOUCH_CLEARANCE_PX = 30;
@@ -70,14 +71,19 @@ export function findTouchedHole(
 /**
  * 引いたペグを離したときの跳び先。指を跳び先に合わせる人と、浮いて見えているペグを合わせる人の
  * どちらでも入るよう、どちらか近い方で決める。`landings` は跳べる穴で、互いに2間隔より離れている。
+ * 跳べる穴が近くに無ければ、いちばん近い穴。盤の外では null。
  */
-export function findLandingHole(
+export function findDroppedHole(
   board: PegSolitaireBoard,
   landings: readonly number[],
   pointer: BoardPoint,
   peg: BoardPoint,
 ): number | null {
-  return findNearestOf(board, landings, [pointer, peg], LANDING_REACH);
+  const points = [pointer, peg];
+  return (
+    findNearestOf(board, landings, points, LANDING_REACH) ??
+    findNearestOf(board, [...board.holes.keys()], points, LANDING_REACH)
+  );
 }
 
 /** 引いている間のペグの真ん中。指では、ペグと跳び先が指に隠れないよう浮かせる。 */
