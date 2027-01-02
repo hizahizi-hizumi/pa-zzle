@@ -16,8 +16,8 @@ const changeCountShares: Readonly<
   Record<MatchstickDifficulty, readonly (readonly [number, number])[]>
 > = {
   "1": [
-    [1, 5],
-    [2, 5],
+    [1, 3],
+    [2, 7],
   ],
   "2": [[2, 10]],
   "3": [
@@ -25,12 +25,12 @@ const changeCountShares: Readonly<
     [3, 7],
   ],
   "4": [
-    [3, 8],
-    [4, 2],
+    [3, 7],
+    [4, 3],
   ],
   "5": [
-    [3, 3],
-    [4, 7],
+    [3, 5],
+    [4, 5],
   ],
 };
 

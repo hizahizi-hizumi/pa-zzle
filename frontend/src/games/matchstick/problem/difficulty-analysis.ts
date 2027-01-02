@@ -7,6 +7,7 @@ import {
   countCalculationsByChanges,
   countCalculationsByColumn,
   countChangedCharacters,
+  listEquationsToCalculate,
 } from "@/games/matchstick/problem/generation/reading-model";
 import type { MatchstickProblem } from "@/games/matchstick/problem/problem";
 import { countMissingMatchsticks } from "@/games/matchstick/puzzle/board";
@@ -33,7 +34,7 @@ export type MatchstickDifficultyFeatures = {
   operatorChange: MatchstickOperatorChange;
   /** ちょうど `moveLimit` 本を動かして書ける式の数。計算が合うかは問わない。 */
   readableEquationCount: number;
-  /** 取る棒と足す棒の数が合う式だけを計算で確かめるとき、答えに当たるまでに計算する式の数の平均。0.5 きざみ。 */
+  /** 取る棒と足す棒の数が合い、けた数だけでは答えでないと分からない式を計算で確かめるとき、答えに当たるまでに計算する式の数の平均。0.5 きざみ。 */
   calculationCount: number;
   /** `calculationCount` のうち、変わる字の左端か右端のどちらを計算で出すかを決めて数えたもの。 */
   calculationCountByEnd: Readonly<Record<CalculatedEnd, number>>;
@@ -114,10 +115,14 @@ function measureFeatures(
     startEquation,
     answerEquation,
   );
+  const equationsToCalculate = listEquationsToCalculate(
+    startEquation,
+    readableEquations,
+  );
   function countBothWays(calculatedEnd: CalculatedEnd) {
     const args = [
       startEquation,
-      readableEquations,
+      equationsToCalculate,
       changedCharacterCount,
       calculatedEnd,
     ] as const;

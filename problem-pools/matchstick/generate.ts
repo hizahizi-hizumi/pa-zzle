@@ -26,6 +26,7 @@ import {
   listReadableMatchstickEquations,
   readLenientMatchstickCell,
 } from "@/games/matchstick/problem/generation/readable-equations";
+import { canBalanceByDigitCounts } from "@/games/matchstick/problem/generation/reading-model";
 import {
   countStickPlacements,
   listTextsByMovingSticks,
@@ -346,6 +347,8 @@ const distributionRows = {
 const shareRows = {
   変わる字の数: ({ features }) => features.changedCharacterCount,
   記号の変わり方: ({ candidate }) => candidate.operatorChangeKey,
+  始めの式のけた数だけで記号が変わると: ({ entry: [startEquation] }) =>
+    canBalanceByDigitCounts(startEquation) ? "分からない" : "分かる",
   数字と記号の数: ({ entry: [startEquation] }) => {
     const digitCount = startEquation.replace(/\D/g, "").length;
     return `${digitCount}・${startEquation.length - digitCount}`;
@@ -413,6 +416,15 @@ function printDistributions(levels: readonly Level[]): void {
   );
 }
 
+function describeCorrelation(
+  left: readonly number[],
+  right: readonly number[],
+): string {
+  return new Set(left).size === 1
+    ? "—"
+    : correlateRanks(left, right).toFixed(2);
+}
+
 function printCorrelations(levels: readonly Level[]): void {
   const problems = levels.flat();
   console.log("\n## 順位相関（A5・B2・B4・C2）");
@@ -428,21 +440,19 @@ function printCorrelations(levels: readonly Level[]): void {
       [
         "式の字の数と計算する式の数",
         ...levels.map((level) =>
-          correlateRanks(
+          describeCorrelation(
             level.map(distributionRows.式の字の数),
             level.map(distributionRows.計算する式の数),
-          ).toFixed(2),
+          ),
         ),
       ],
       [
         "変わる字の数と計算する式の数",
         ...levels.map((level) =>
-          new Set(level.map(shareRows.変わる字の数)).size === 1
-            ? "—"
-            : correlateRanks(
-                level.map(shareRows.変わる字の数),
-                level.map(distributionRows.計算する式の数),
-              ).toFixed(2),
+          describeCorrelation(
+            level.map(shareRows.変わる字の数),
+            level.map(distributionRows.計算する式の数),
+          ),
         ),
       ],
     ],

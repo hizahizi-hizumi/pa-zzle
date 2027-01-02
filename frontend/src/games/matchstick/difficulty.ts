@@ -22,13 +22,9 @@ export type MatchstickLevelCombination = {
   NumericRange
 >;
 
-const anyCount: NumericRange = {
-  minimum: 0,
-  maximum: Number.POSITIVE_INFINITY,
-};
-
 /**
- * 境目は、人が遊んで確かめる前の暫定値。計算する式の数は 0.5 きざみなので、どのレベルの範囲も、隣とすき間なく続くか重なる。
+ * 境目は、人が遊んで確かめる前の暫定値。計算する式の数は 0.5 きざみなので、`calculationCount` の範囲は隣とすき間なく続くか重なる。
+ * `unfilteredCalculationCount` の範囲は、位で絞ることに気づかない人にも、問題が隣のレベルの真ん中より重く（軽く）ならないように置く。
  * 式の長さはどのレベルでも同じ範囲を許す。長くしても計算が増えるだけで、一緒に変わる字は増えない。
  * 記号が変わるかどうかでは分けない。分けると、レベルを見ただけで記号が変わると分かる。
  */
@@ -37,36 +33,33 @@ export const matchstickLevelCombinations = {
     // 1本だけ動かす問題は、式を長くしても、読める式を順に試すだけで解ける。
     moveLimit: 1,
     changedCharacterCount: { minimum: 1, maximum: 2 },
-    calculationCount: { minimum: 1, maximum: 5.5 },
-    unfilteredCalculationCount: anyCount,
+    calculationCount: { minimum: 2, maximum: 5.5 },
+    unfilteredCalculationCount: { minimum: 2, maximum: 12.5 },
   },
   "2": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 2, maximum: 2 },
-    calculationCount: { minimum: 5, maximum: 11.5 },
-    unfilteredCalculationCount: anyCount,
+    calculationCount: { minimum: 5, maximum: 9.5 },
+    unfilteredCalculationCount: { minimum: 5, maximum: 24.5 },
   },
   "3": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 2, maximum: 3 },
-    calculationCount: { minimum: 12, maximum: 19.5 },
-    unfilteredCalculationCount: anyCount,
+    calculationCount: { minimum: 10, maximum: 17.5 },
+    unfilteredCalculationCount: { minimum: 20, maximum: 54.5 },
   },
   "4": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 3, maximum: 4 },
-    calculationCount: { minimum: 20, maximum: 34.5 },
-    unfilteredCalculationCount: anyCount,
+    // 3つの字が変わる問題は、ここから上のほとんどで、けた数を見ても記号が変わるかが決まらない。
+    calculationCount: { minimum: 18, maximum: 27.5 },
+    unfilteredCalculationCount: { minimum: 35, maximum: 84.5 },
   },
   "5": {
     moveLimit: 2,
     changedCharacterCount: { minimum: 3, maximum: 4 },
-    calculationCount: { minimum: 35, maximum: 69.5 },
-    // 位で絞ることに気づかない人にも、レベル4より軽くならないようにする。
-    unfilteredCalculationCount: {
-      minimum: 65,
-      maximum: Number.POSITIVE_INFINITY,
-    },
+    calculationCount: { minimum: 28, maximum: 59.5 },
+    unfilteredCalculationCount: { minimum: 65, maximum: 199.5 },
   },
 } as const satisfies Record<MatchstickDifficulty, MatchstickLevelCombination>;
 
