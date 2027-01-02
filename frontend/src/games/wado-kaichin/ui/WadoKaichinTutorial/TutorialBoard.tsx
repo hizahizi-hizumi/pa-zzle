@@ -15,6 +15,13 @@ import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
 import { useReadingKeyboard } from "@/games/wado-kaichin/ui/reading/use-reading-keyboard";
+import { useCompletedCoinMotion } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/use-completed-coin-motion";
+
+/**
+ * 始めに見せる硬貨の大きさ。「はじめる」を押すと一言の欄が縮むので、広がった高さに合わせて大きくならないよう、
+ * 欄が出ている間の残りの高さ（画面から上部と欄を除いた分）までにする。
+ */
+const goalCoinClassName = "size-[min(100cqw,100cqh,calc(100svh-23.5rem))]";
 
 type TutorialBoardProps = {
   intro: TutorialStageBoardIntro;
@@ -56,11 +63,13 @@ export function TutorialBoard({
   onChooseKanji,
 }: TutorialBoardProps) {
   const wide = useWideScreen();
+  const coinRef = useRef<HTMLDivElement>(null);
   const keyboardAreaRef = useRef<HTMLElement>(null);
   const candidatesRef = useRef<HTMLDivElement>(null);
   // 導入の間は盤面を押せない。キーは盤面の外で受けるので、同じ条件で止める。
   const inputDisabled = interactionDisabled || scene !== null;
 
+  useCompletedCoinMotion(coinRef, completed);
   useReadingKeyboard({
     areaRef: keyboardAreaRef,
     candidatesRef,
@@ -80,15 +89,29 @@ export function TutorialBoard({
     );
   }
 
+  function renderGoal() {
+    return (
+      <div className="flex size-full items-start justify-center [container-type:size]">
+        <div className={goalCoinClassName}>
+          <WadoKaichinCoin
+            surroundings={goalState.surroundings}
+            center={goalState.puzzleState.center}
+            matchedPlaces={listMatchedPlaces(goalState)}
+          />
+        </div>
+      </div>
+    );
+  }
+
   function renderCoin(state: WadoKaichinTutorialBoardState, clears: boolean) {
     return (
       <div className="flex size-full items-center justify-center [container-type:size]">
-        <div className="size-[min(100cqw,100cqh)]">
+        <div ref={coinRef} className="size-[min(100cqw,100cqh)]">
           <WadoKaichinCoin
             surroundings={state.surroundings}
             center={state.puzzleState.center}
             matchedPlaces={listMatchedPlaces(state)}
-            centerOverlay={state === boardState ? acknowledgement : null}
+            centerOverlay={acknowledgement}
             clearing={clears}
             onClearAnimationComplete={onClearAnimationComplete}
           />
@@ -126,11 +149,7 @@ export function TutorialBoard({
   function renderBoard(state: WadoKaichinTutorialBoardState) {
     if (completed && !wide) {
       // 振り返りで残りの高さが減るので、使い終えたキーをしまい、完成した硬貨を大きく見せる。
-      return (
-        <div className="size-full animate-in fade-in-0 duration-(--duration-slow) motion-reduce:animate-none">
-          {renderCoin(state, false)}
-        </div>
-      );
+      return renderCoin(state, false);
     }
     return wide ? (
       <div className="flex size-full items-center justify-center gap-10">
@@ -165,9 +184,7 @@ export function TutorialBoard({
         playing={playing}
         onSceneEnd={onSceneEnd}
       >
-        {(showsGoal) =>
-          showsGoal ? renderCoin(goalState, false) : renderBoard(boardState)
-        }
+        {(showsGoal) => (showsGoal ? renderGoal() : renderBoard(boardState))}
       </TutorialCrossFadeIntroScene>
     </div>
   );

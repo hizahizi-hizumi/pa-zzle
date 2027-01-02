@@ -10,7 +10,7 @@ import {
   wadoKaichinGuideExamples,
 } from "@/games/wado-kaichin/tutorial/guide-examples";
 
-const { practice, solved } = wadoKaichinGuideExamples;
+const { lesson, practice, solved } = wadoKaichinGuideExamples;
 
 describe("wadoKaichinGuideDictionary", () => {
   const dictionary = createWadoKaichinDictionary(dictionaryJson);
@@ -68,6 +68,19 @@ describe("wadoKaichinGuideDictionary", () => {
 
     expect(kanji.size).toBeGreaterThan(0);
     expect(different).toEqual([]);
+  });
+
+  test("チュートリアルの硬貨の左の漢字を後ろに付けた語が、本番の一覧と同じであること", () => {
+    const candidates = dictionary.listKanjiByReading("ね");
+    const [guideWords, playWords] = [
+      wadoKaichinGuideDictionary,
+      dictionary,
+    ].map(({ isWord }) =>
+      candidates.filter((kanji) => isWord(kanji, lesson.left)),
+    );
+
+    expect(playWords).toEqual(["根"]);
+    expect(guideWords).toEqual(playWords);
   });
 
   test("読みの漢字の並びが、本番の一覧と同じであること", () => {

@@ -20,7 +20,9 @@ import {
 } from "@/games/wado-kaichin/tutorial/tutorial";
 
 const dictionary = createWadoKaichinDictionary(dictionaryJson);
-const tutorial = createWadoKaichinTutorial(dictionary);
+const tutorial = createWadoKaichinTutorial(dictionary, {
+  usesRowKeys: false,
+});
 const { lesson } = wadoKaichinGuideExamples;
 const allKanji = new Set(
   dictionaryJson.readings.flatMap((line) => line.match(/\p{Script=Han}/gu)!),
@@ -63,7 +65,7 @@ function readMessage(progress: Progress) {
 
 const placedFirst = perform(started, write("つき"), place("月"));
 const placedSecond = perform(placedFirst, write("ね"), place("音"));
-const released = perform(placedSecond, write("け"), place("気"));
+const released = perform(placedSecond, write("ばん"), place("番"));
 
 describe("チュートリアルの硬貨", () => {
   test("4つとも熟語になる漢字が、「日」だけであること", () => {
@@ -75,9 +77,9 @@ describe("チュートリアルの硬貨", () => {
   });
 
   test("手順の漢字では、一部の矢印だけが太くなること", () => {
-    const places = ["月", "音", "気"].map(listPlaces);
+    const places = ["月", "音", "番"].map(listPlaces);
 
-    expect(places).toEqual([["right"], ["left"], ["left", "top", "bottom"]]);
+    expect(places).toEqual([["right"], ["left"], ["left", "bottom"]]);
   });
 
   test("「ね」と読む漢字では、「音」だけが「本」から始まる熟語になり、「根」は逆の向きだけで熟語になること", () => {
@@ -89,14 +91,14 @@ describe("チュートリアルの硬貨", () => {
     expect(before).toEqual(["根"]);
   });
 
-  test("「け」と読む漢字では、4つを見比べると「気」の矢印がいちばん多く太くなり、一部だけ太くなる漢字がほかにもあること", () => {
+  test("「ばん」と読む漢字では、4つを見比べると「番」の矢印がいちばん多く太くなり、一部だけ太くなる漢字がほかにもあること", () => {
     const counts = dictionary
-      .listKanjiByReading("け")
+      .listKanjiByReading("ばん")
       .map((kanji): [string, number] => [kanji, listPlaces(kanji).length]);
 
     expect(counts.filter(([, count]) => count > 0)).toEqual([
-      ["気", 3],
-      ["家", 2],
+      ["番", 2],
+      ["板", 1],
     ]);
   });
 });
@@ -110,7 +112,7 @@ describe("createWadoKaichinTutorial", () => {
 
     expect(shown).toEqual([
       [1, "ね"],
-      [2, "け"],
+      [2, "ばん"],
       [3, null],
     ]);
   });
@@ -118,34 +120,68 @@ describe("createWadoKaichinTutorial", () => {
   test.each([
     ["手順と違う読み", write("い")],
     ["手順の字にならない英字", write("", "k")],
+    ["手順の途中の字と違う濁り方の続き", write("つぎき")],
   ])("%sは受け付けないこと", (_, action) => {
     const progress = perform(started, action);
 
     expect(progress).toBe(started);
   });
 
-  test("手順の字になる途中の英字を受け付けること", () => {
-    const { boardState } = perform(placedFirst, write("", "n"));
+  test.each([
+    ["手順の字になる英字", placedFirst, write("", "n")],
+    ["濁る前の字", placedSecond, write("は")],
+    ["濁る字になる英字", placedSecond, write("", "b")],
+    ["終わりの「ん」になる英字", placedSecond, write("ば", "n")],
+  ])("%sを、手順の途中として受け付けること", (_, progress, action) => {
+    const { boardState } = perform(progress, action);
 
-    expect(boardState.draft.pendingRomaji).toBe("n");
+    expect(boardState.draft).toEqual(
+      action.type === "write-reading" ? action.draft : null,
+    );
+  });
+
+  test("行を選んでから文字を押すキーでは、始めの手順でその押し方を言うこと", () => {
+    const [withRowKeys, withAllKeys] = [true, false].map(
+      (usesRowKeys) =>
+        createWadoKaichinTutorial(dictionary, { usesRowKeys }).steps[0]?.message
+          .detail,
+    );
+
+    expect(withRowKeys).toBe(
+      "上の段で行・下の段で文字を押して\n「つき」と打ちます",
+    );
+    expect(withAllKeys).toBe("印のキーで「つき」と打ちます");
   });
 
   test.each([
-    ["読みを打ち終える前に並んだ漢字", write("つ"), "津"],
-    ["示していない漢字", write("つき"), "付"],
+    [
+      "読みを打ち終える前に並んだ漢字",
+      write("つ"),
+      "津",
+      "印のキーで「つき」と打ちます",
+    ],
+    [
+      "示していない漢字",
+      write("つき"),
+      "付",
+      "並んだ「月」を押して真ん中に入れます",
+    ],
   ])(
     "%sを押すと、硬貨に入れずに、印の付いた所を押すように言うこと",
-    (_, written, kanji) => {
+    (_, written, kanji, detail) => {
       const progress = perform(started, written, place(kanji));
       const message = readMessage(progress);
 
       expect(progress.boardState.puzzleState.center).toBeNull();
-      expect(message.headline).toBe("今は印の付いた所を押します");
+      expect(message).toEqual({
+        headline: "今押した漢字は入りません\n先に印の付いた所を押します",
+        detail,
+      });
     },
   );
 
   const reversed = perform(placedFirst, write("ね"), place("根"));
-  const fewer = perform(placedSecond, write("け"), place("家"));
+  const fewer = perform(placedSecond, write("ばん"), place("板"));
 
   test.each([
     [
@@ -153,7 +189,8 @@ describe("createWadoKaichinTutorial", () => {
       reversed,
       {
         headline: "「根」では「本」の矢印が\n太くなりません",
-        detail: "「根本」は矢印と逆向きです\n「本」から始まる熟語を作ります",
+        detail:
+          "「根本」と読むと\n矢印と逆向きになります\n「本」から始まる熟語ができる漢字を押します",
       },
       "音",
       2,
@@ -163,7 +200,8 @@ describe("createWadoKaichinTutorial", () => {
       perform(placedFirst, write("ね"), place("子")),
       {
         headline: "「子」では「本」の矢印が\n太くなりません",
-        detail: "熟語は矢印の向きに読みます\n「本」から始まる熟語を作ります",
+        detail:
+          "熟語は矢印の向きに読みます\n「本」から始まる熟語ができる漢字を押します",
       },
       "音",
       2,
@@ -172,10 +210,11 @@ describe("createWadoKaichinTutorial", () => {
       "太くなる矢印が少ない漢字",
       fewer,
       {
-        headline: "「家」で太くなる矢印は\n2本です",
-        detail: "並んだ中に\nもっと多くの矢印が太くなる漢字があります",
+        headline: "「板」では\n矢印が1本だけ太くなりました",
+        detail:
+          "並んだ漢字の中から\nまわりの4つの漢字と\nいちばん多く熟語を作れる漢字を押します",
       },
-      "気",
+      "番",
       3,
     ],
   ])(
@@ -199,9 +238,16 @@ describe("createWadoKaichinTutorial", () => {
       const before = readMessage(missed);
       const after = readMessage(perform(missed, rewritten));
 
-      expect(after).toEqual(before);
+      expect(after.headline).toBe(before.headline);
     },
   );
+
+  test("読みを消した後は、並んだ漢字ではなく、打つ読みを言うこと", () => {
+    const { detail } = readMessage(perform(fewer, write("")));
+
+    expect(detail).toContain("「ばん」と打ちます");
+    expect(detail).not.toContain("並んだ");
+  });
 
   describe("手を離した後の場合", () => {
     test("どの読みの漢字も入れられ、4つそろわなければ、細いままの矢印を言うこと", () => {
@@ -214,17 +260,20 @@ describe("createWadoKaichinTutorial", () => {
       );
     });
 
-    test("外れた漢字の後でも、「日」を入れると解き終えること", () => {
-      const { phase } = perform(
-        released,
-        write("か"),
-        place("火"),
-        write("にち"),
-        place("日"),
-      );
+    test.each(["ひ", "にち"])(
+      "外れた漢字の後でも、「%s」と打って「日」を入れると解き終えること",
+      (reading) => {
+        const { phase } = perform(
+          released,
+          write("か"),
+          place("火"),
+          write(reading),
+          place("日"),
+        );
 
-      expect(phase).toBe("solved");
-    });
+        expect(phase).toBe("solved");
+      },
+    );
   });
 
   test("始めに見せる硬貨は、解き終えた姿で、これから解く硬貨の答えを見せないこと", () => {
@@ -256,6 +305,12 @@ describe("findWadoKaichinTutorialTarget", () => {
       perform(placedFirst, write("ね")),
       { type: "any-kanji" },
     ],
+    [
+      "濁る前の字を打った",
+      perform(placedSecond, write("は")),
+      { type: "change-form" },
+    ],
+    ["濁る字を打つ", placedSecond, { type: "kana", kana: "は" }],
     ["手を離した", released, null],
   ])("%sところで、次に押す所を返すこと", (_, progress, expected) => {
     const target = findWadoKaichinTutorialTarget(
@@ -269,21 +324,44 @@ describe("findWadoKaichinTutorialTarget", () => {
 
 describe("findWadoKaichinTutorialHint", () => {
   test.each([
-    ["前の漢字を入れ終えた", released, { type: "kana", kana: "ひ" }],
-    ["違う読みを打った", perform(released, write("め")), { type: "erase" }],
+    ["前の漢字を入れ終えた", released, "ひ", { type: "kana", kana: "ひ" }],
     [
-      "答えの読みを打ち終えた",
-      perform(released, write("ひ")),
-      { type: "any-kanji" },
+      "「日」の別の読みの途中まで打った",
+      perform(released, write("に")),
+      "にち",
+      { type: "kana", kana: "ち" },
+    ],
+    [
+      "違う読みを打った",
+      perform(released, write("め")),
+      "ひ",
+      { type: "erase" },
     ],
   ])(
-    "%sところで、次に押す所を返し、答えの漢字は言わないこと",
-    (_, progress, expected) => {
+    "%sところで、入る漢字の読みと次に押す所を返すこと",
+    (_, progress, reading, expected) => {
       const { target, message } = findWadoKaichinTutorialHint(
         progress.boardState,
+        dictionary,
       );
 
       expect(target).toEqual(expected);
+      expect(message.headline).toContain(`「${reading}」`);
+    },
+  );
+
+  test.each(["ひ", "にち", "じつ", "か", "び"])(
+    "「日」が並ぶ「%s」を打ち終えたら、消させずに並んだ漢字から選ばせ、「日」とは言わないこと",
+    (reading) => {
+      const { target, message } = findWadoKaichinTutorialHint(
+        perform(released, write(reading)).boardState,
+        dictionary,
+      );
+
+      expect(target).toEqual({ type: "any-kanji" });
+      expect(`${message.headline}${message.detail}`).toContain(
+        `「${reading}」`,
+      );
       expect(`${message.headline}${message.detail}`).not.toContain("日");
     },
   );

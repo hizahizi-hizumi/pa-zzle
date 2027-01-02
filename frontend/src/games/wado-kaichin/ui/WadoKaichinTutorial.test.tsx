@@ -17,7 +17,9 @@ import { WadoKaichinTutorial } from "@/games/wado-kaichin/ui/WadoKaichinTutorial
 
 wadoKaichinDictionaryFile.store(dictionaryJson);
 
-const tutorial = createWadoKaichinTutorial(wadoKaichinDictionaryFile.get());
+const tutorial = createWadoKaichinTutorial(wadoKaichinDictionaryFile.get(), {
+  usesRowKeys: true,
+});
 const started = finishTutorialIntro(startTutorial(tutorial));
 type Progress = typeof started;
 
@@ -36,7 +38,7 @@ function fill(progress: Progress, kana: string, kanji: string): Progress {
 }
 
 const placedFirst = fill(started, "つき", "月");
-const released = fill(fill(placedFirst, "ね", "音"), "け", "気");
+const released = fill(fill(placedFirst, "ね", "音"), "ばん", "番");
 
 const onStart = vi.fn();
 
@@ -109,6 +111,19 @@ describe("WadoKaichinTutorial", () => {
     );
   });
 
+  test("読みを打ち終えると、打つ案内から、並んだ漢字を押す案内に替わること", () => {
+    renderTutorial(placedFirst);
+    const before = screen.queryByText(/「ね」と打ちます/);
+    touch("な行");
+    touch("ね");
+    const after = screen.queryByText(/「ね」と打ちます/);
+    const choosing = screen.queryByText(/熟語ができる漢字を押します/);
+
+    expect(before).not.toBeNull();
+    expect(after).toBeNull();
+    expect(choosing).not.toBeNull();
+  });
+
   test("漢字を選ばせる手順では、並んだ漢字のどれにも輪郭を付け、指は出さないこと", () => {
     renderTutorial(write(placedFirst, "ね"));
     const marked = listMarked("mark");
@@ -155,6 +170,21 @@ describe("WadoKaichinTutorial", () => {
       expect(listMarked("pointer")).toEqual(["は行"]);
     });
 
+    test("「ヒント」の後に違う漢字を入れても、外れた所と入る漢字の読みを言い、次に押す所を示し続けること", () => {
+      renderTutorial(released);
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+      touch("は行");
+      touch("ひ");
+      fireEvent.click(screen.getByRole("button", { name: "火" }));
+      const missed = screen.getByText(/「火」では「本」「平」の/);
+      const reading = screen.getByText(/「ひ」と読む漢字が入ります/);
+      const cued = document.querySelector('[data-tutorial-cue="mark"]');
+
+      expect(missed).toBeTruthy();
+      expect(reading).toBeTruthy();
+      expect(cued).not.toBeNull();
+    });
+
     test("答えの漢字を押すと、そろった硬貨を見せてから、プレイを始める操作を出すこと", () => {
       renderTutorial(write(released, "にち"));
       fireEvent.click(screen.getByRole("button", { name: "日" }));
@@ -186,7 +216,7 @@ describe("WadoKaichinTutorial", () => {
       const missed = screen.getByText(/「火」では「本」「平」の/);
 
       expect(pointed).toEqual(["は行"]);
-      expect(reading).toBe("け");
+      expect(reading).toBe("ばん");
       expect(missed).toBeTruthy();
     });
   });
