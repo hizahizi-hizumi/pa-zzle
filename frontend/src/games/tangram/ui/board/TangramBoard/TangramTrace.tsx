@@ -7,7 +7,10 @@ import {
   createPieceFacePath,
   getHandCenter,
 } from "@/games/tangram/ui/board/board-geometry";
-import { RETURN_MS } from "@/games/tangram/ui/board/TangramBoard/motion-timing";
+import {
+  REJECTION_HOLD_MS,
+  RETURN_MS,
+} from "@/games/tangram/ui/board/TangramBoard/motion-timing";
 import { cn } from "@/lib/utils";
 
 type TangramTraceProps = {
@@ -17,6 +20,8 @@ type TangramTraceProps = {
   shape: TangramPolygon;
   /** ピースが手元を離れている。 */
   shown: boolean;
+  /** 置けない所で離した直後。ピースは、離した所に留まってから手元へ戻る。 */
+  rejected: boolean;
 };
 
 /** ピースを取った所に残る、ピースの形のへこみ。 */
@@ -25,6 +30,7 @@ function TangramTraceArt({
   pieceIndex,
   shape,
   shown,
+  rejected,
 }: TangramTraceProps) {
   const filterId = `tangram-trace-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const center = getHandCenter(layout, shape, pieceIndex);
@@ -41,7 +47,9 @@ function TangramTraceArt({
           left: center.x,
           top: center.y,
           // 戻るピースが着いて覆うまで残す。
-          transitionDelay: shown ? undefined : `${RETURN_MS}ms`,
+          transitionDelay: shown
+            ? undefined
+            : `${(rejected ? REJECTION_HOLD_MS : 0) + RETURN_MS}ms`,
         }}
       >
         <PlayRecessFilter id={filterId} depth="shallow" unitsPerPixel={1} />

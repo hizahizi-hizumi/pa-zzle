@@ -1,19 +1,26 @@
 import {
   getPlacedTangramPolygon,
+  getTangramPieceShape,
+  placeTangramShape,
   type TangramBoard,
   type TangramState,
 } from "@/games/tangram/puzzle/board";
 import {
   type DecimalPoint,
+  doConvexPolygonsOverlap,
   listPolygonEdges,
   toDecimalPoint,
 } from "@/games/tangram/puzzle/geometry";
-import { findTangramLanding } from "@/games/tangram/puzzle/landing";
+import {
+  findTangramBlockedLanding,
+  findTangramLanding,
+} from "@/games/tangram/puzzle/landing";
 import {
   createPolygonAt,
   type DecimalPolygon,
   measureOverlap,
   measureTangramCoverage,
+  TOUCHING_AREA,
 } from "@/games/tangram/puzzle/piece-coverage";
 
 /** 影へ置こうとして置けなかった理由。影からのはみ出しと、ほかのピースとの重なり。 */
@@ -21,6 +28,42 @@ export type TangramObstacle = "outside" | "piece";
 
 /** 影の外にある面積がピースのこの割合を超えたら、影へ置こうとしたとみなさない。 */
 const WITHDRAWN_AREA_RATIO = 0.75;
+
+/**
+ * 角を合わせれば影に収まる所で離したときに、合わせた先で重なる、置いてあるほかのピース。離した形がそのどれにも触れていなければ、
+ * つかえたとはみなさず、空の並びを返す。
+ */
+function listPiecesInTheWay(
+  board: TangramBoard,
+  state: TangramState,
+  pieceIndex: number,
+  center: DecimalPoint,
+): number[] {
+  const position = findTangramBlockedLanding(board, state, pieceIndex, center);
+  if (position === null) {
+    return [];
+  }
+  const polygon = placeTangramShape(
+    getTangramPieceShape(state, pieceIndex),
+    position,
+  );
+  const dropped = createPolygonAt(state, pieceIndex, center);
+  const overlapped = [...state.keys()].flatMap((otherIndex) => {
+    const other =
+      otherIndex === pieceIndex
+        ? null
+        : getPlacedTangramPolygon(state, otherIndex);
+    return other !== null && doConvexPolygonsOverlap(polygon, other)
+      ? [{ otherIndex, other }]
+      : [];
+  });
+  return overlapped.some(
+    ({ other }) =>
+      measureOverlap(other.map(toDecimalPoint), dropped) > TOUCHING_AREA,
+  )
+    ? overlapped.map(({ otherIndex }) => otherIndex)
+    : [];
+}
 
 /** ピースの中心を `center` に合わせて離したとき、置くのを妨げる物。置けるときと、影へ置こうとしたとみなせないときは `null`。 */
 export function findTangramObstacle(
@@ -41,7 +84,10 @@ export function findTangramObstacle(
   ) {
     return null;
   }
-  return outsideArea >= overlappedArea ? "outside" : "piece";
+  return outsideArea >= overlappedArea &&
+    listPiecesInTheWay(board, state, pieceIndex, center).length === 0
+    ? "outside"
+    : "piece";
 }
 
 export type DecimalEdge = readonly [start: DecimalPoint, end: DecimalPoint];
@@ -85,22 +131,35 @@ function clipEdge(
     : null;
 }
 
-/** `silhouetteEdges` は、ピースの中を通る影の輪郭。`pieceIndexes` は、重なった置いてあるピース。 */
+/** つかえた影の縁。`blocked` はそのうちピースの中を通る所で、`side` は影の辺の全体。 */
+export type BlockingEdge = Readonly<{
+  blocked: DecimalEdge;
+  side: DecimalEdge;
+}>;
+
+/** `pieceIndexes` は、重なった置いてあるピース。 */
 export type TangramBlockers = {
-  silhouetteEdges: readonly DecimalEdge[];
+  silhouetteEdges: readonly BlockingEdge[];
   pieceIndexes: readonly number[];
 };
 
 /** はみ出しと重なりの面積のうち、いちばん広いもののこの割合に満たないものは、指のずれで触れただけとみなす。 */
 const IGNORED_BLOCK_RATIO = 0.2;
 
-/** ピースの中心を `center` に合わせたとき、置くのを妨げている物。 */
+/**
+ * ピースの中心を `center` に合わせたとき、置くのを妨げている物。角を合わせれば影に収まる所では、指のずれで少しはみ出していても、
+ * 合わせた先で重なるピースだけを返す。
+ */
 export function findTangramBlockers(
   board: TangramBoard,
   state: TangramState,
   pieceIndex: number,
   center: DecimalPoint,
 ): TangramBlockers {
+  const piecesInTheWay = listPiecesInTheWay(board, state, pieceIndex, center);
+  if (piecesInTheWay.length > 0) {
+    return { silhouetteEdges: [], pieceIndexes: piecesInTheWay };
+  }
   const polygon = createPolygonAt(state, pieceIndex, center);
   const { outsideArea } = measureTangramCoverage(
     board,
@@ -129,11 +188,11 @@ export function findTangramBlockers(
     silhouetteEdges:
       outsideArea < smallestArea
         ? []
-        : listPolygonEdges(board.outline)
-            .map(([start, end]) =>
-              clipEdge([toDecimalPoint(start), toDecimalPoint(end)], polygon),
-            )
-            .filter((edge) => edge !== null),
+        : listPolygonEdges(board.outline).flatMap(([start, end]) => {
+            const side = [toDecimalPoint(start), toDecimalPoint(end)] as const;
+            const blocked = clipEdge(side, polygon);
+            return blocked === null ? [] : [{ blocked, side }];
+          }),
     pieceIndexes: overlaps
       .filter(({ area }) => area > 0 && area >= smallestArea)
       .map(({ otherIndex }) => otherIndex),

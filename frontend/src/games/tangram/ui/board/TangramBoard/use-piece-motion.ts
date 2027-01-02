@@ -56,6 +56,8 @@ type PieceMotionOptions = {
   carried: boolean;
   /** このピースへの操作だけを渡す。 */
   operation: TangramOperation | null;
+  /** 置けないと判定したときの中心。 */
+  rejectedCenter: BoardPoint | null;
 };
 
 type Shown = Pick<PieceMotionOptions, "center" | "positionKey" | "carried"> & {
@@ -80,6 +82,7 @@ export function usePieceMotion({
   positionKey,
   carried,
   operation,
+  rejectedCenter,
 }: PieceMotionOptions): void {
   const operationId = operation?.id ?? null;
   const shownRef = useRef<Shown>({ center, positionKey, carried, operationId });
@@ -140,10 +143,15 @@ export function usePieceMotion({
     const moving = moveAnimationRef.current?.playState === "running";
     const matrix = moving ? readTransform(move) : null;
     moveAnimationRef.current?.cancel();
-    const from = {
-      x: shown.center.x + (matrix?.e ?? 0) - center.x,
-      y: shown.center.y + (matrix?.f ?? 0) - center.y,
-    };
+    // 速く運ぶと、見えているピースが指に追いついていないことがある。つかえた所を示す線とずれないよう、判定した所に留める。
+    const shownCenter =
+      rejected && rejectedCenter !== null
+        ? rejectedCenter
+        : {
+            x: shown.center.x + (matrix?.e ?? 0),
+            y: shown.center.y + (matrix?.f ?? 0),
+          };
+    const from = { x: shownCenter.x - center.x, y: shownCenter.y - center.y };
     function getTravelMs(): number {
       if (carried) return LIFT_MS;
       if (positionKey !== "") return PLACE_MS;

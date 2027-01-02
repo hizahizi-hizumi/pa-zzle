@@ -30,7 +30,7 @@ describe("盤面の色", () => {
       3,
     ],
     ["下に敷く線とピース", "var(--play-touch)", piece, 3],
-    ["合わせる先の角と影", "var(--play-touch)", silhouette, 1.5],
+    ["運んでいるピースの輪郭と影", "var(--play-touch)", silhouette, 1.5],
   ] as const;
 
   test.each(cases)(

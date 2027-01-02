@@ -159,6 +159,10 @@ export function TangramBoard({
           pieceIndex={pieceIndex}
           shape={getTangramPieceShape(puzzleState, pieceIndex)}
           shown={position !== null || carried?.pieceIndex === pieceIndex}
+          rejected={
+            newOperation?.type === "rejected" &&
+            newOperation.pieceIndex === pieceIndex
+          }
         />
       ))}
       {carried !== null && carried.landing !== null && (

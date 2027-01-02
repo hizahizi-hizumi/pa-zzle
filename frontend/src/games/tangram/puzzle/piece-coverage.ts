@@ -60,6 +60,9 @@ export function measureOverlap(
   return getArea(clipPolygon(polygon, convex));
 }
 
+/** これより狭いはみ出しと重なりは、小数の誤差とみなす。 */
+export const TOUCHING_AREA = 1e-9;
+
 type TangramCoverage = {
   pieceArea: number;
   /** 影からはみ出す面積。 */

@@ -9,6 +9,7 @@ import {
   getPieceBounds,
   getTouchMarginPx,
   type TraySlot,
+  toBoardPoint,
 } from "@/games/tangram/ui/board/board-geometry";
 import {
   CLEAR_LIGHT_DURATION_MS,
@@ -63,6 +64,7 @@ export function TangramPieceButton({
   const align = carried ? (value: number) => value : Math.round;
   const [left, top] = [align(box.x), align(box.y)];
   const anchor = { x: align(center.x), y: align(center.y) };
+  const ownOperation = operation?.pieceIndex === pieceIndex ? operation : null;
   usePieceMotion({
     buttonRef,
     moveRef,
@@ -70,7 +72,11 @@ export function TangramPieceButton({
     center,
     positionKey,
     carried,
-    operation: operation?.pieceIndex === pieceIndex ? operation : null,
+    operation: ownOperation,
+    rejectedCenter:
+      ownOperation?.type === "rejected"
+        ? toBoardPoint(layout, ownOperation.center)
+        : null,
   });
 
   return (
