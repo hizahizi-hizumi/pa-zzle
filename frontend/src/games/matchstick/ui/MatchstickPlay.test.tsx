@@ -131,7 +131,7 @@ describe("MatchstickPlay", () => {
     });
 
     test("スコアと時間とミスを表示すること", () => {
-      const score = screen.getByText("88点（100点満点）");
+      const score = screen.getByText("86点（100点満点）");
       const elapsedTime = screen.getByText("01:00");
       const mistakeCount = screen.getByText("2回");
 
@@ -144,11 +144,11 @@ describe("MatchstickPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(48 \/ 60|40 \/ 40)$/,
+        /^(46 \/ 60|40 \/ 40)$/,
       );
 
       expect(values.map(({ textContent }) => textContent)).toEqual([
-        "48 / 60",
+        "46 / 60",
         "40 / 40",
       ]);
     });

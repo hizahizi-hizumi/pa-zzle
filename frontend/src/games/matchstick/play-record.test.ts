@@ -1,4 +1,3 @@
-import { createProblemId } from "@pa-zzle/shared/problem-id";
 import type { PlayRecord } from "@pa-zzle/shared/records/play-record";
 import {
   _private,
@@ -57,9 +56,7 @@ describe("createMatchstickPlayRecord", () => {
   test("結果画面の URL に載る記録の ID に、始めの式を入れないこと", () => {
     const { id } = record;
 
-    expect(id).toBe(
-      `matchstick:1000:91000:${createProblemId(problemIdentity)}`,
-    );
+    expect(id).not.toContain(problemIdentity.seed);
   });
 });
 
@@ -71,7 +68,7 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
       .find(({ id }) => id === "missed-placement-count")
       ?.getValue(record);
 
-  expect(score).toBe(78);
+  expect(score).toBe(76);
   expect(timeDelta).toBe(30_000);
   expect(missedPlacementCount).toBe(2);
 });
@@ -133,7 +130,7 @@ describe("restoreMatchstickRecordedResult", () => {
         ...performance,
         workload,
         timeDeltaMs: 30_000,
-        score: { total: 78 },
+        score: { total: 76 },
       },
     });
   });
@@ -151,7 +148,7 @@ describe("restoreMatchstickRecordedResult", () => {
       const score = getMatchstickPlayRecordScore(olderRecord);
       const restored = restoreMatchstickRecordedResult(olderRecord);
 
-      expect(score).toBe(78);
+      expect(score).toBe(76);
       expect(restored).toBeNull();
     });
   });

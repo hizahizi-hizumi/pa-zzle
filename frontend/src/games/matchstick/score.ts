@@ -17,7 +17,7 @@ export const MATCHSTICK_SCORE_MAXIMUMS = {
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
 // 置く場所を指が間違えたことと考え違いは見分けられないので、1回なら90点台、2回でも80点台に残る値にする。
-export const MATCHSTICK_MISSED_PLACEMENT_PENALTY = 6;
+export const MATCHSTICK_MISSED_PLACEMENT_PENALTY = 7;
 
 export const MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS = 12_000;
 export const MATCHSTICK_SPEED_PER_MOVE_MS = 2_000;

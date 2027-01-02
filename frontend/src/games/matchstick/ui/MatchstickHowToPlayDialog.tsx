@@ -85,7 +85,7 @@ const scoreRows = {
     <HowToPlayScoreRow
       measure="ミス"
       deduction={`1回 −${MATCHSTICK_MISSED_PLACEMENT_PENALTY}点`}
-      text="棒を/置いて/あと0本に/なるたびに/正しい式で/なければ/1回と/数えます。/あと1本/残っている間は/置き直しても/数えません。"
+      text="棒を/置いた後に/あと0本で/正しい式で/なければ/1回と/数えます。/あと0本のまま/置き直したときも/同じように/数えます。"
     />
   ),
   speed: (

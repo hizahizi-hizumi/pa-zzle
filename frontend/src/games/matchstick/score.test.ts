@@ -30,8 +30,8 @@ describe("MATCHSTICK_SCORE_MAXIMUMS", () => {
 describe("calculateMatchstickPlayScore", () => {
   const cases = [
     ["一度も外さず、基準時間ちょうど", {}, 60, 40],
-    ["2回外した", { missedPlacementCount: 2 }, 48, 40],
-    ["減点が満点を超えた", { missedPlacementCount: 11 }, 0, 40],
+    ["2回外した", { missedPlacementCount: 2 }, 46, 40],
+    ["減点が満点を超えた", { missedPlacementCount: 9 }, 0, 40],
     ["基準時間の2倍かかった", { elapsedMs: 120_000 }, 60, 20],
     ["基準時間の3倍かかった", { elapsedMs: 180_000 }, 60, 0],
   ] as const;
@@ -48,7 +48,7 @@ describe("calculateMatchstickPlayScore", () => {
     },
   );
 
-  test("基準時間の2倍かけて見抜いたプレイを、速く4回置いて当てたプレイより上にすること", () => {
+  test("基準時間の2倍かけて見抜いたプレイを、速く3回外してから当てたプレイより上にすること", () => {
     const insight = calculateMatchstickPlayScore({
       ...perfectPlay,
       elapsedMs: 120_000,
@@ -56,7 +56,7 @@ describe("calculateMatchstickPlayScore", () => {
     const trial = calculateMatchstickPlayScore({
       ...perfectPlay,
       elapsedMs: 30_000,
-      missedPlacementCount: 4,
+      missedPlacementCount: 3,
     });
 
     expect(insight.total).toBeGreaterThan(trial.total);
