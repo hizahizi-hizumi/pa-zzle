@@ -5,14 +5,14 @@ const { getContrastRatio } = createPlayColorMeter(pipePuzzleGroundDesign);
 
 const dryPipe = "var(--play-touch)";
 const wetPipe = "var(--play-own-color)";
-const lock = "var(--play-wall)";
+const lock = "var(--play-line-color)";
 const blockedLock = "var(--play-wrong)";
 
 describe("pipePuzzleGroundDesign", () => {
   const partCases = [
     ["水の届かないパイプ", dryPipe, 1.9],
     ["水の届いたパイプ", wetPipe, 3],
-    ["留め具", lock, 1.7],
+    ["留め具", lock, 3.5],
     ["回らないと返す留め具", blockedLock, 2.5],
   ] as const;
 
@@ -28,6 +28,12 @@ describe("pipePuzzleGroundDesign", () => {
       expect(weakest).toBeGreaterThanOrEqual(minimum);
     },
   );
+
+  test("留め具の赤を、いつもの留め具の色と見分けられること", () => {
+    const ratio = getContrastRatio(blockedLock, lock);
+
+    expect(ratio).toBeGreaterThanOrEqual(1.27);
+  });
 
   test("水の届いたパイプと、届かないパイプを見分けられること", () => {
     const ratio = getContrastRatio(wetPipe, dryPipe);

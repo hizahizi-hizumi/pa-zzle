@@ -80,7 +80,8 @@ export function PipePuzzleFigure({
               key={cellIndex}
               transform={placeAtCell(cellIndex)}
               data-lock={cellIndex}
-              className="text-play-wall"
+              // 遊ぶ人が探す印なので、目立たせない play-wall ではなく、濃い側の背景でも見つかる線の色で塗る。
+              className="text-play-line"
             >
               <LockMark />
             </g>
