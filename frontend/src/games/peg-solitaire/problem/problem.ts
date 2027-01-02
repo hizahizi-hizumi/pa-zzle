@@ -29,7 +29,7 @@ export type PegSolitaireGenerationConditions = {
 };
 
 /**
- * `seed` は乱数の種ではなく、始めの並びを書いた盤（`formatPegSolitaireGrid`）。それだけで問題が決まるので、
+ * `seed` は乱数の種ではなく、始めの並びを書いた文字列（`encodePegSolitairePegs`）。それだけで問題が決まるので、
  * 候補の作り方を変えても、同じ identity からは同じ問題ができる。
  */
 export type PegSolitaireProblemIdentity = {
