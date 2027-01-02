@@ -1,5 +1,10 @@
 export type RopeUntanglePoint = { x: number; y: number };
 
+/*
+ * 始めの盤で重なりの上下を見分けられる問題だけを集めるので、問題の選別も同じ寸法と曲線で測る。
+ * 寸法か曲線を変えたら、問題集を作り直す。
+ */
+
 /** 盤の座標の大きさ。幅 375px の画面で、盤に使える広さの画素と同じ数にする。 */
 export const ROPE_UNTANGLE_BOARD_WIDTH = 343;
 export const ROPE_UNTANGLE_BOARD_HEIGHT = 458;
