@@ -124,12 +124,12 @@ function shareQuotas(difficulty: DifficultyLevel, perLevel: number): number[] {
   });
 }
 
-/** 調べた候補。`index` は流れの中の番号。`entry` は、流れのレベルに分類され、重なりを見分けられる候補だけに持つ。 */
+/** 調べた候補。`index` は流れの中の番号。`encodedArrangement` は、流れのレベルに分類され、重なりを見分けられる候補だけに持つ。 */
 type Candidate = {
   index: number;
   milliseconds: number;
   outcome: string;
-  entry?: RopeUntangleProblemPoolEntry;
+  encodedArrangement?: string;
 };
 
 function evaluateCandidate(
@@ -164,10 +164,7 @@ function evaluateCandidate(
           : assessment.status,
     ...(isRightLevel &&
       isDistinct && {
-        entry: [
-          formatRopeUntangleArrangement(arrangement),
-          assessment.features.minimumMoveCount,
-        ],
+        encodedArrangement: formatRopeUntangleArrangement(arrangement),
       }),
   };
 }
@@ -188,7 +185,7 @@ function getCachePath(
 }
 
 type ChosenProblem = {
-  entry: RopeUntangleProblemPoolEntry;
+  encodedArrangement: string;
   arrangement: RopeUntangleArrangement;
 };
 
@@ -220,15 +217,15 @@ function selectProblems(
     const chosen: ChosenProblem[] = [];
     let scannedCount = 0;
     let nearlySameCount = 0;
-    for (const { entry } of candidatesByStream[streamIndex]!) {
+    for (const { encodedArrangement } of candidatesByStream[streamIndex]!) {
       if (chosen.length >= quota) {
         break;
       }
       scannedCount += 1;
-      if (entry === undefined) {
+      if (encodedArrangement === undefined) {
         continue;
       }
-      const keys = getNearKeys(entry[0]);
+      const keys = getNearKeys(encodedArrangement);
       if (keys.some((key) => usedKeys.has(key))) {
         nearlySameCount += 1;
         continue;
@@ -237,12 +234,35 @@ function selectProblems(
         usedKeys.add(key);
       }
       chosen.push({
-        entry,
-        arrangement: parseRopeUntangleArrangement(entry[0]),
+        encodedArrangement,
+        arrangement: parseRopeUntangleArrangement(encodedArrangement),
       });
     }
     return { quota, chosen, scannedCount, nearlySameCount };
   });
+}
+
+function analyzeArrangement(encodedArrangement: string) {
+  const { board, ropes } = parseRopeUntangleArrangement(encodedArrangement);
+  const analysis = analyzeRopeUntangleDifficulty({
+    board,
+    initialRopes: ropes,
+  });
+  if (analysis.status !== "analyzed") {
+    throw new Error(`${encodedArrangement}: ${analysis.status}`);
+  }
+  return analysis;
+}
+
+function toPoolEntry(encodedArrangement: string): RopeUntangleProblemPoolEntry {
+  const { minimumMoveCount, lookaheadMoveCounts, setAsideMoveCounts } =
+    analyzeArrangement(encodedArrangement).features;
+  return [
+    encodedArrangement,
+    minimumMoveCount,
+    lookaheadMoveCounts.byCrossings,
+    setAsideMoveCounts.byCrossings,
+  ];
 }
 
 function planBatches(
@@ -346,7 +366,7 @@ async function generatePool(): Promise<void> {
         streams.flatMap(({ difficulty }, streamIndex) =>
           difficulty === id ? [selections[streamIndex]!.chosen] : [],
         ),
-      ).map(({ entry }) => entry),
+      ).map(({ encodedArrangement }) => toPoolEntry(encodedArrangement)),
     ]),
   ) as Record<DifficultyLevel, RopeUntangleProblemPoolEntry[]>;
   writeFileSync(
@@ -392,14 +412,14 @@ type PooledEntry = {
 
 /** 1問だけを見て分かる誤り。解き直しは、生成とは別の解き方で行う。 */
 function listEntryFailures({ difficulty, entry }: PooledEntry): string[] {
-  const [encodedArrangement, minimumMoveCount] = entry;
+  const [
+    encodedArrangement,
+    minimumMoveCount,
+    lookaheadMoveCount,
+    setAsideMoveCount,
+  ] = entry;
   const arrangement = parseRopeUntangleArrangement(encodedArrangement);
-  const analysis = analyzeRopeUntangleDifficulty(
-    toRopeUntanglePooledProblem(entry).problem,
-  );
-  if (analysis.status !== "analyzed") {
-    return [`L${difficulty} ${encodedArrangement}: ${analysis.status}`];
-  }
+  const analysis = analyzeArrangement(encodedArrangement);
   const assessment = assessRopeUntangleDifficulty(analysis);
   const { features } = analysis;
   const measured = measureIndependently(arrangement, minimumMoveCount);
@@ -425,6 +445,11 @@ function listEntryFailures({ difficulty, entry }: PooledEntry): string[] {
             ropeSearchCeilings.setAsideMoveCount,
           ) === features.setAsideMoveCounts[progress],
       ),
+    ],
+    [
+      "書いてある読みの量が、測り直した値と違う",
+      features.lookaheadMoveCounts.byCrossings === lookaheadMoveCount &&
+        features.setAsideMoveCounts.byCrossings === setAsideMoveCount,
     ],
     ["上下を見分けられない重なりがある", hasDistinctCrossings(arrangement)],
   ] as const;

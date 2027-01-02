@@ -16,14 +16,25 @@ import problemPoolJson from "@/games/rope-untangle/problem/problem-pool.json";
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 import { countRopeCrossings } from "@/games/rope-untangle/puzzle/rules";
 
+/** 問題を作るときに測った、解く作業と読みの量。数え方は `RopeUntangleDifficultyFeatures` と同じ。 */
+export type RopeUntangleWorkload = {
+  minimumMoveCount: number;
+  /** 重なりの数だけで盤の良さを見たときの、先読みの手数。 */
+  lookaheadMoveCount: number;
+  /** 重なりの数だけで盤の良さを見たときの、どける手の回数。 */
+  setAsideMoveCount: number;
+};
+
 /** `encodedArrangement` は、始めの盤を書いた1行（`formatRopeUntangleArrangement`）。 */
 export type RopeUntangleProblemPoolEntry = readonly [
   encodedArrangement: string,
   minimumMoveCount: number,
+  lookaheadMoveCount: number,
+  setAsideMoveCount: number,
 ];
 
 export type RopeUntanglePooledProblem = RopeUntangleIdentifiedProblem & {
-  minimumMoveCount: number;
+  workload: RopeUntangleWorkload;
 };
 
 export type RopeUntangleProblemPool = {
@@ -54,14 +65,19 @@ export function toRopeUntanglePoolIdentity([
 export function toRopeUntanglePooledProblem(
   entry: RopeUntangleProblemPoolEntry,
 ): RopeUntanglePooledProblem {
-  const [encodedArrangement, minimumMoveCount] = entry;
+  const [
+    encodedArrangement,
+    minimumMoveCount,
+    lookaheadMoveCount,
+    setAsideMoveCount,
+  ] = entry;
   const { board, ropes } = parseRopeUntangleArrangement(encodedArrangement);
   const problem = { board, initialRopes: ropes };
   assertRopeUntangleProblem(problem);
   return {
     problem,
     identity: toRopeUntanglePoolIdentity(entry),
-    minimumMoveCount,
+    workload: { minimumMoveCount, lookaheadMoveCount, setAsideMoveCount },
   };
 }
 

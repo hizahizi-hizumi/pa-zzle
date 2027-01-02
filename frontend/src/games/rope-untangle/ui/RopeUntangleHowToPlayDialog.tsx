@@ -85,7 +85,7 @@ const scoreRows = {
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="最短の手数が/多い問題ほど/長くなります。"
+      text="最短の手数が/多い問題や/先を長く読む/問題ほど/長くなります。"
     />
   ),
 } as const satisfies Record<

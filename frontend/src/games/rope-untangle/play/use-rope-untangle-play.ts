@@ -10,7 +10,10 @@ import {
 import { getNextOperationId } from "@/games/play-sound-effects";
 import type { RopeUntangleDifficulty } from "@/games/rope-untangle/difficulty";
 import type { RopeUntangleProblemIdentity } from "@/games/rope-untangle/problem/problem";
-import type { RopeUntanglePooledProblem } from "@/games/rope-untangle/problem/problem-pool";
+import type {
+  RopeUntanglePooledProblem,
+  RopeUntangleWorkload,
+} from "@/games/rope-untangle/problem/problem-pool";
 import type {
   RopeUntangleBoard,
   RopeUntangleRopes,
@@ -25,7 +28,6 @@ import {
   calculateRopeUntangleSpeedScoreRule,
   countRopeUntangleExtraMoves,
   type RopeUntanglePlayScore,
-  type RopeUntangleScoredWorkload,
 } from "@/games/rope-untangle/score";
 import {
   canRestartRopeUntangleSession,
@@ -67,7 +69,7 @@ export type RopeUntanglePlayNotice =
   | { type: "refused"; id: number };
 
 export type RopeUntangleResult = RopeUntangleSessionResult & {
-  workload: RopeUntangleScoredWorkload;
+  workload: RopeUntangleWorkload;
   moveDelta: number;
   speedRule: SpeedScoreRule;
   timeDeltaMs: number;
@@ -76,7 +78,7 @@ export type RopeUntangleResult = RopeUntangleSessionResult & {
 
 export function createRopeUntangleResult(
   sessionResult: RopeUntangleSessionResult,
-  workload: RopeUntangleScoredWorkload,
+  workload: RopeUntangleWorkload,
 ): RopeUntangleResult {
   const speedRule = calculateRopeUntangleSpeedScoreRule(workload);
   return {
@@ -111,20 +113,20 @@ export type RopeUntanglePlay = GamePlay<
 type RopeUntanglePlayState = {
   session: RopeUntangleSession;
   problemIdentity: RopeUntangleProblemIdentity;
-  workload: RopeUntangleScoredWorkload;
+  workload: RopeUntangleWorkload;
   progress: GameProgress;
   selectedHole: number | null;
   notice: RopeUntanglePlayNotice | null;
 };
 
 function createPlayState(
-  { problem, identity, minimumMoveCount }: RopeUntanglePooledProblem,
+  { problem, identity, workload }: RopeUntanglePooledProblem,
   startedAt: number,
 ): RopeUntanglePlayState {
   return {
     session: createRopeUntangleSession(problem, startedAt),
     problemIdentity: identity,
-    workload: { minimumMoveCount },
+    workload,
     progress: "playing",
     selectedHole: null,
     notice: null,

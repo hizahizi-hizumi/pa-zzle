@@ -6,8 +6,10 @@ import {
 } from "@/components/game-result-score-criteria";
 import type { RopeUntangleResult } from "@/games/rope-untangle/play/use-rope-untangle-play";
 import {
+  countRopeUntangleImaginedMoves,
   ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES,
   ROPE_UNTANGLE_SCORE_MAXIMUMS,
+  ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
   ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS,
   ROPE_UNTANGLE_SPEED_READING_MS,
 } from "@/games/rope-untangle/score";
@@ -22,6 +24,7 @@ export function getRopeUntangleScoreCriteria({
   speedRule,
   workload,
 }: RopeUntangleResult): GameResultScoreCriteria {
+  const imaginedMoveCount = countRopeUntangleImaginedMoves(workload);
   return [
     createScoreItemCriterion(
       "efficiency",
@@ -40,6 +43,16 @@ export function getRopeUntangleScoreCriteria({
             unit: "手",
             durationMsPerUnit: ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS,
           },
+          ...(imaginedMoveCount === 0
+            ? []
+            : [
+                {
+                  label: "どける先を決める読み",
+                  count: imaginedMoveCount,
+                  unit: "手" as const,
+                  durationMsPerUnit: ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
+                },
+              ]),
         ],
       }),
     ),

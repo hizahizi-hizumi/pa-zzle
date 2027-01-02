@@ -17,8 +17,8 @@ describe("toRopeUntanglePooledProblem", () => {
   const encodedArrangement = "13:1c-24-03-6b-59-8a:ab";
   const { board, ropes } = parseRopeUntangleArrangement(encodedArrangement);
 
-  test("書いてある盤を始めの盤にし、最短手数を添えること", () => {
-    const pooled = toRopeUntanglePooledProblem([encodedArrangement, 6]);
+  test("書いてある盤を始めの盤にし、解く作業と読みの量を添えること", () => {
+    const pooled = toRopeUntanglePooledProblem([encodedArrangement, 6, 3, 2]);
 
     expect(pooled).toEqual({
       problem: { board, initialRopes: ropes },
@@ -27,12 +27,16 @@ describe("toRopeUntanglePooledProblem", () => {
         seed: encodedArrangement,
         conditions: { holeCount: 13, ropeCount: 6, pinnedEndCount: 2 },
       },
-      minimumMoveCount: 6,
+      workload: {
+        minimumMoveCount: 6,
+        lookaheadMoveCount: 3,
+        setAsideMoveCount: 2,
+      },
     });
   });
 
   test("始めから解けている盤を問題にしないこと", () => {
-    const act = () => toRopeUntanglePooledProblem(["6:01-23:", 1]);
+    const act = () => toRopeUntanglePooledProblem(["6:01-23:", 1, 1, 0]);
 
     expect(act).toThrow(RangeError);
   });

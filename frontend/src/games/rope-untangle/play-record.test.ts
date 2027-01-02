@@ -12,13 +12,17 @@ const { getRopeUntanglePlayRecordScore, getRopeUntanglePlayRecordTimeDelta } =
   _private;
 
 const performance = {
-  elapsedMs: 115_000,
+  elapsedMs: 104_000,
   moveCount: 9,
   completionMoveCount: 7,
   undoCount: 2,
   restartCount: 0,
 };
-const workload = { minimumMoveCount: 6 };
+const workload = {
+  minimumMoveCount: 6,
+  lookaheadMoveCount: 3,
+  setAsideMoveCount: 2,
+};
 
 const problemIdentity: RopeUntangleProblemIdentity = {
   generatorVersion: "1",
@@ -30,7 +34,7 @@ const record = createRopeUntanglePlayRecord({
   difficulty: "4",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 116_000,
+  completedAt: 105_000,
   result: { ...performance, workload },
 });
 
@@ -46,7 +50,7 @@ function withPerformance(
 test("評価値を保存せず、評価元の事実だけを保存用記録へ写すこと", () => {
   const { id, payloadVersion, payload } = record;
 
-  expect(id).toBe("rope-untangle:1000:116000:13:1c-24-03-6b-59-8a:ab");
+  expect(id).toBe("rope-untangle:1000:105000:13:1c-24-03-6b-59-8a:ab");
   expect(payloadVersion).toBe(1);
   expect(payload).toEqual({
     difficulty: "4",
@@ -63,7 +67,7 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
     .find(({ id }) => id === "move-delta")
     ?.getValue(record);
 
-  expect(score).toBe(85);
+  expect(score).toBe(81);
   expect(timeDelta).toBe(10_000);
   expect(moveDelta).toBe(3);
 });
@@ -76,7 +80,7 @@ test("難易度を自己ベストの比較単位にし、最短と比べる完�
 
   expect(comparisonKey).toBe("4");
   expect(clearPerformance).toEqual({
-    elapsedMs: 115_000,
+    elapsedMs: 104_000,
     moves: { completionMoveCount: 7, optimalMoveCount: 6 },
   });
 });
@@ -109,6 +113,16 @@ describe("isRopeUntanglePlayRecord", () => {
       "問題の量の欠落",
       { ...record, payload: { ...record.payload, workload: null } },
     ],
+    [
+      "先読みの手数の欠落",
+      {
+        ...record,
+        payload: {
+          ...record.payload,
+          workload: { ...workload, lookaheadMoveCount: undefined },
+        },
+      },
+    ],
   ];
 
   test.each(invalidRecords)(
@@ -135,7 +149,7 @@ describe("restoreRopeUntangleRecordedResult", () => {
         workload,
         moveDelta: 3,
         timeDeltaMs: 10_000,
-        score: { total: 85 },
+        score: { total: 81 },
       },
     });
   });
@@ -157,7 +171,7 @@ describe("restoreRopeUntangleRecordedResult", () => {
       const score = getRopeUntanglePlayRecordScore(olderRecord);
       const restored = restoreRopeUntangleRecordedResult(olderRecord);
 
-      expect(score).toBe(85);
+      expect(score).toBe(81);
       expect(restored).toBeNull();
     });
   });

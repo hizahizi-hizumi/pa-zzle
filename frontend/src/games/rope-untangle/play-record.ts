@@ -24,11 +24,11 @@ import {
   type RopeUntangleProblemIdentity,
   type RopeUntangleRecordedProblemIdentity,
 } from "@/games/rope-untangle/problem/problem";
+import type { RopeUntangleWorkload } from "@/games/rope-untangle/problem/problem-pool";
 import {
   calculateRopeUntanglePlayScore,
   calculateRopeUntangleTimeDeltaMs,
   countRopeUntangleExtraMoves,
-  type RopeUntangleScoredWorkload,
 } from "@/games/rope-untangle/score";
 import type { RopeUntangleSessionResult } from "@/games/rope-untangle/session/session";
 
@@ -38,7 +38,7 @@ const ROPE_UNTANGLE_PLAY_RECORD_PAYLOAD_VERSION = 1;
 type RopeUntanglePlayRecordPayload = {
   difficulty: RopeUntangleDifficulty;
   problemIdentity: RopeUntangleRecordedProblemIdentity;
-  workload: RopeUntangleScoredWorkload;
+  workload: RopeUntangleWorkload;
   performance: RopeUntangleSessionResult;
 };
 
@@ -53,13 +53,16 @@ type CreateRopeUntanglePlayRecordInput = {
   problemIdentity: RopeUntangleProblemIdentity;
   startedAt: number;
   completedAt: number;
-  result: RopeUntangleSessionResult & { workload: RopeUntangleScoredWorkload };
+  result: RopeUntangleSessionResult & { workload: RopeUntangleWorkload };
 };
 
-function isRopeUntangleScoredWorkload(
-  value: unknown,
-): value is RopeUntangleScoredWorkload {
-  return isRecordObject(value) && isPositiveInteger(value.minimumMoveCount);
+function isRopeUntangleWorkload(value: unknown): value is RopeUntangleWorkload {
+  return (
+    isRecordObject(value) &&
+    isPositiveInteger(value.minimumMoveCount) &&
+    isPositiveInteger(value.lookaheadMoveCount) &&
+    isNonNegativeInteger(value.setAsideMoveCount)
+  );
 }
 
 function isRopeUntanglePerformance(
@@ -91,7 +94,7 @@ export function isRopeUntanglePlayRecord(
     typeof difficulty === "string" &&
     parseDifficultyLevel(difficulty) !== undefined &&
     isRopeUntangleRecordedProblemIdentity(problemIdentity) &&
-    isRopeUntangleScoredWorkload(workload) &&
+    isRopeUntangleWorkload(workload) &&
     isRopeUntanglePerformance(performance) &&
     workload.minimumMoveCount <= performance.completionMoveCount &&
     performance.completionMoveCount <= performance.moveCount

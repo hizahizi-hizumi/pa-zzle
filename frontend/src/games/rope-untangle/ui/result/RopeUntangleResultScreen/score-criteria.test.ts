@@ -10,22 +10,37 @@ describe("getRopeUntangleScoreCriteria", () => {
       undoCount: 2,
       restartCount: 0,
     },
-    { minimumMoveCount: 6 },
+    { minimumMoveCount: 6, lookaheadMoveCount: 3, setAsideMoveCount: 2 },
   );
 
   test("効率は、最短の手数で満点になり、取り消した手も数えることを言うこと", () => {
     const [efficiency] = getRopeUntangleScoreCriteria(result);
 
-    expect(efficiency?.description).toContain("最短の6手で70点。");
-    expect(efficiency?.description).toContain("18手で35点。");
+    expect(efficiency?.description).toContain("最短の6手で80点。");
+    expect(efficiency?.description).toContain("16手で40点。");
     expect(efficiency?.description).toContain("「待った」で取り消した手");
   });
 
-  test("速さは、最短の手数から基準時間を求める式を言うこと", () => {
+  test("速さは、最短の手数と読みの量から基準時間を求める式を言うこと", () => {
     const [, speed] = getRopeUntangleScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面を読む15秒 + 最短6手 × 15秒。",
+      "基準時間は盤面を読む10秒 + 最短6手 × 8秒 + どける先を決める読み6手 × 6秒。",
+    );
+  });
+
+  test("どける手の要らない問題では、読みの項を出さないこと", () => {
+    const [, speed] = getRopeUntangleScoreCriteria({
+      ...result,
+      workload: {
+        minimumMoveCount: 3,
+        lookaheadMoveCount: 1,
+        setAsideMoveCount: 0,
+      },
+    });
+
+    expect(speed?.description).toContain(
+      "基準時間は盤面を読む10秒 + 最短3手 × 8秒。",
     );
   });
 });

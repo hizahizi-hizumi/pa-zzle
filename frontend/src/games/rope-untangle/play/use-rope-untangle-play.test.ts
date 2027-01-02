@@ -24,7 +24,11 @@ const pooledProblem: RopeUntanglePooledProblem = {
     seed: "8:04-26:6",
     conditions: { holeCount: 8, ropeCount: 2, pinnedEndCount: 1 },
   },
-  minimumMoveCount: 1,
+  workload: {
+    minimumMoveCount: 1,
+    lookaheadMoveCount: 1,
+    setAsideMoveCount: 0,
+  },
 };
 const problemId = createProblemId(pooledProblem.identity);
 const initialSession = createRopeUntangleSession(pooledProblem.problem, 1_000);
@@ -235,7 +239,7 @@ describe("useRopeUntanglePlay", () => {
       expect(progress).toBe("clearing");
       expect(playResult).toMatchObject({
         moveCount: 1,
-        workload: { minimumMoveCount: 1 },
+        workload: pooledProblem.workload,
         moveDelta: 0,
       });
     });

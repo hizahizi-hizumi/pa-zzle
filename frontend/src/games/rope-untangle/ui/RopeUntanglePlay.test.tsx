@@ -16,13 +16,13 @@ const tangled = parseRopeUntangleArrangement("8:03-25:");
 const solved = parseRopeUntangleArrangement("8:03-45:");
 const result = createRopeUntangleResult(
   {
-    elapsedMs: 105_000,
+    elapsedMs: 94_000,
     moveCount: 8,
     completionMoveCount: 7,
     undoCount: 1,
     restartCount: 0,
   },
-  { minimumMoveCount: 6 },
+  { minimumMoveCount: 6, lookaheadMoveCount: 3, setAsideMoveCount: 2 },
 );
 
 afterEach(cleanup);
@@ -150,8 +150,8 @@ describe("RopeUntanglePlay", () => {
     });
 
     test("スコアと時間と、最短との差を添えた手数を表示すること", () => {
-      const score = screen.getByText("90点（100点満点）");
-      const elapsedTime = screen.getByText("01:45");
+      const score = screen.getByText("87点（100点満点）");
+      const elapsedTime = screen.getByText("01:34");
       const moveCount = screen.getByText("8手");
       const moveDelta = screen.getByText(/\+2手/);
 
@@ -165,12 +165,12 @@ describe("RopeUntanglePlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(60 \/ 70|30 \/ 30|6手|7手|1回|0回)$/,
+        /^(67 \/ 80|20 \/ 20|6手|7手|1回|0回)$/,
       );
 
       expect(values.map(({ textContent }) => textContent)).toEqual([
-        "60 / 70",
-        "30 / 30",
+        "67 / 80",
+        "20 / 20",
         "6手",
         "7手",
         "1回",

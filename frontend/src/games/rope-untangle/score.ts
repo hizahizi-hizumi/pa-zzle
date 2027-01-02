@@ -1,3 +1,4 @@
+import type { RopeUntangleWorkload } from "@/games/rope-untangle/problem/problem-pool";
 import type { RopeUntangleSessionResult } from "@/games/rope-untangle/session/session";
 import {
   calculateLinearScore,
@@ -10,41 +11,55 @@ import {
   sumPlayScore,
 } from "@/games/score";
 
+// 手の速さを競わせない。最短の手数でほどいた人が、どれだけ時間をかけても、4手以上余分に動かした人に抜かれない重さにする。
 export const ROPE_UNTANGLE_SCORE_MAXIMUMS = {
-  efficiency: 70,
-  speed: 30,
+  efficiency: 80,
+  speed: 20,
 } as const satisfies ScoreMaximums<"efficiency" | "speed">;
 
 /** 余分な手がこの数のとき、効率の点は満点の半分になる。 */
-export const ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES = 12;
+export const ROPE_UNTANGLE_HALF_SCORE_EXTRA_MOVES = 10;
 
-export const ROPE_UNTANGLE_SPEED_READING_MS = 15_000;
-export const ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS = 15_000;
+/** 始めの盤で、どのロープがどれを押さえているかを見渡す時間。 */
+export const ROPE_UNTANGLE_SPEED_READING_MS = 10_000;
+/** 動かすロープと穴を選び、運ぶ時間。 */
+export const ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS = 8_000;
+/** ロープをどけておく先を決めるのに、頭の中で1手進める時間。 */
+export const ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS = 6_000;
+/** 先を読む遊びの箱入り娘・詰将棋・一筆書き・ミラーパズルと同じ倍率。基準時間の2倍で速さは半分残る。 */
 export const ROPE_UNTANGLE_SPEED_ZERO_SCORE_RATIO = 3;
 
 export type RopeUntanglePlayScore = PlayScore<
   keyof typeof ROPE_UNTANGLE_SCORE_MAXIMUMS
 >;
 
-/** 評価の元になる問題の量。 */
-export type RopeUntangleScoredWorkload = {
-  minimumMoveCount: number;
-};
-
 type RopeUntangleTimeInput = Pick<RopeUntangleSessionResult, "elapsedMs"> & {
-  workload: RopeUntangleScoredWorkload;
+  workload: RopeUntangleWorkload;
 };
 
 type RopeUntangleMoveInput = Pick<RopeUntangleSessionResult, "moveCount"> & {
-  workload: RopeUntangleScoredWorkload;
+  workload: RopeUntangleWorkload;
 };
 
-export function calculateRopeUntangleSpeedScoreRule({
-  minimumMoveCount,
-}: RopeUntangleScoredWorkload): SpeedScoreRule {
+/**
+ * 頭の中で進める手の数。どける手は、盤が良くなる所まで先を読まないと選べないので、1回ごとに先読みの手数だけ進める。
+ * 動かせない端は、最短手数・先読みの手数・どける手の回数を増やす形で入る。
+ */
+export function countRopeUntangleImaginedMoves({
+  lookaheadMoveCount,
+  setAsideMoveCount,
+}: RopeUntangleWorkload): number {
+  return setAsideMoveCount * lookaheadMoveCount;
+}
+
+export function calculateRopeUntangleSpeedScoreRule(
+  workload: RopeUntangleWorkload,
+): SpeedScoreRule {
   return createSpeedScoreRule(
     ROPE_UNTANGLE_SPEED_READING_MS +
-      minimumMoveCount * ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS,
+      workload.minimumMoveCount * ROPE_UNTANGLE_SPEED_PER_MINIMUM_MOVE_MS +
+      countRopeUntangleImaginedMoves(workload) *
+        ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
     ROPE_UNTANGLE_SPEED_ZERO_SCORE_RATIO,
   );
 }
@@ -59,6 +74,7 @@ export function calculateRopeUntangleTimeDeltaMs({
   );
 }
 
+// 同じ端を続けて動かした手もまとめずに数える。置き場所を選び直したのは穴の読み違いで、画面の手数とも同じ数になる。
 export function countRopeUntangleExtraMoves({
   moveCount,
   workload,
