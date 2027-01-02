@@ -11,6 +11,9 @@ type LayeredBoard = {
   over: readonly number[];
 };
 
+/** `freed` は、重なっていたロープを、どのロープとも重ならない穴へ外した手か。 */
+type NextBoard = { board: LayeredBoard; freed: boolean };
+
 type Progress = (board: LayeredBoard) => number;
 
 function separates(
@@ -74,10 +77,11 @@ const measureObstruction: Progress = (board) =>
   board.over.filter((bits) => bits > 0).length;
 
 function listNextBoards(
-  { ropes, over }: LayeredBoard,
+  board: LayeredBoard,
   holeCount: number,
   pinnedHoles: readonly number[],
-): LayeredBoard[] {
+): NextBoard[] {
+  const { ropes, over } = board;
   const taken = ropes.flat();
   return ropes.flatMap((rope, moved) =>
     over[moved]! > 0
@@ -93,12 +97,20 @@ function listNextBoards(
                     Math.min(kept, hole),
                     Math.max(kept, hole),
                   ] as const;
-                  return createLayeredBoard(
-                    ropes.with(moved, placed),
-                    (upper, lower) =>
-                      upper === moved ||
-                      (lower !== moved && (over[lower]! & (1 << upper)) > 0),
-                  );
+                  return {
+                    board: createLayeredBoard(
+                      ropes.with(moved, placed),
+                      (upper, lower) =>
+                        upper === moved ||
+                        (lower !== moved && (over[lower]! & (1 << upper)) > 0),
+                    ),
+                    freed:
+                      isCovering(board, moved) &&
+                      !ropes.some(
+                        (other, index) =>
+                          index !== moved && separates(placed, other),
+                      ),
+                  };
                 }),
         ),
   );
@@ -112,6 +124,7 @@ function createBoardGraph({
   const ids = new Map<string, number>();
   const boards: LayeredBoard[] = [];
   const nextIds: (readonly number[] | undefined)[] = [];
+  const freedIds: (readonly number[])[] = [];
   function enter(board: LayeredBoard): number {
     const key = getKey(board);
     const id = ids.get(key) ?? boards.length;
@@ -129,21 +142,27 @@ function createBoardGraph({
       (upper, lower) => upper > lower,
     ),
   );
+  function listNexts(id: number): readonly number[] {
+    const known = nextIds[id];
+    if (known !== undefined) {
+      return known;
+    }
+    const moves = listNextBoards(boards[id]!, holeCount, pinnedHoles).map(
+      ({ board, freed }) => ({ next: enter(board), freed }),
+    );
+    const nexts = [...new Set(moves.map(({ next }) => next))];
+    nextIds[id] = nexts;
+    freedIds[id] = moves.flatMap(({ next, freed }) => (freed ? [next] : []));
+    return nexts;
+  }
   return {
     start,
     getBoard: (id: number) => boards[id]!,
-    listNexts(id: number): readonly number[] {
-      const known = nextIds[id];
-      if (known !== undefined) {
-        return known;
-      }
-      const nexts = [
-        ...new Set(
-          listNextBoards(boards[id]!, holeCount, pinnedHoles).map(enter),
-        ),
-      ];
-      nextIds[id] = nexts;
-      return nexts;
+    listNexts,
+    /** 外す手で着く盤。 */
+    listFreed(id: number): readonly number[] {
+      listNexts(id);
+      return freedIds[id]!;
     },
   };
 }
@@ -229,6 +248,31 @@ function findFewestSetAsides(graph: BoardGraph, progress: Progress): number {
     line = heavier;
   }
   return Number.POSITIVE_INFINITY;
+}
+
+/**
+ * 外す手だけで着く盤を全部並べて、ほどけた盤があるかと、どこにも行き詰まる盤が無いかを見る。
+ * 外す手は重なりを必ず減らすので、行き詰まる盤が無ければ、どの順で外しても解ける。
+ */
+function measureFreeing(graph: BoardGraph): {
+  solvedByFreeing: boolean;
+  solvedByAnyFreeingOrder: boolean;
+} {
+  const reached = new Set([graph.start]);
+  let solvedByFreeing = false;
+  let stuck = false;
+  for (const id of reached) {
+    if (countCrossings(graph.getBoard(id)) === 0) {
+      solvedByFreeing = true;
+      continue;
+    }
+    const freed = graph.listFreed(id);
+    stuck ||= freed.length === 0;
+    for (const next of freed) {
+      reached.add(next);
+    }
+  }
+  return { solvedByFreeing, solvedByAnyFreeingOrder: !stuck };
 }
 
 /** `depth` 手以内で今より良い盤へ着くことだけを繰り返して、解けるか。 */
@@ -327,6 +371,8 @@ export type IndependentMeasurement = {
   setAsideMoveCounts: { byCrossings: number; byCrossingsAndRopes: number };
   lookaheadMoveCounts: { byCrossings: number; byCrossingsAndRopes: number };
   lookaheadByObstruction: number;
+  solvedByFreeing: boolean;
+  solvedByAnyFreeingOrder: boolean;
   /** 2手先までを試す人が、手数の上限の2倍以内で解く確率。 */
   measureTwoMoveTrialSolvedShare: () => number;
 };
@@ -360,6 +406,7 @@ export function measureIndependently(
       byCrossingsAndRopes: findLookahead(measureTangle),
     },
     lookaheadByObstruction: findLookahead(measureObstruction),
+    ...measureFreeing(graph),
     measureTwoMoveTrialSolvedShare: () =>
       findTrialSolvedShare(graph, moveLimit * 2),
   };

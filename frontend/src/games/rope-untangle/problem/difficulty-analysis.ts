@@ -76,7 +76,7 @@ export function analyzeRopeUntangleDifficulty({
   if (countCrossings(start) === 0) {
     return { status: "invalid", reason: "no-crossing" };
   }
-  // 動かせない端が無ければ、必ず解ける。
+  // 動かせない端の無い盤で、解けないものは見つかっていないので、確かめるのは動かせない端のある盤だけにする。
   const solvable =
     board.pinnedHoles.length === 0 ? null : searchAnySolution(space);
   if (solvable?.value === 0) {
@@ -113,7 +113,10 @@ export function analyzeRopeUntangleDifficulty({
   }
 
   const freeing = isShallow ? searchFreeingSolution(space) : noSearch;
-  const solvedByFreeing = freeing.value !== null && freeing.value > 0;
+  if (freeing.value === null) {
+    return { status: "unsupported" };
+  }
+  const solvedByFreeing = freeing.value > 0;
   const shortest = countMinimumMoves(space);
   if (shortest.value === null) {
     return { status: "unsupported" };

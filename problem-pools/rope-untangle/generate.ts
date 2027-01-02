@@ -454,6 +454,11 @@ function listEntryFailures({ difficulty, entry }: PooledEntry): string[] {
         ),
     ],
     [
+      "別の解き方で、外す手だけで解けるかが違う",
+      measured.solvedByFreeing === features.solvedByFreeing &&
+        measured.solvedByAnyFreeingOrder === features.solvedByAnyFreeingOrder,
+    ],
+    [
       "別の解き方で、2手先までを試す人が解く確率が違う",
       features.twoMoveTrialSolvedShare === null ||
         Math.abs(

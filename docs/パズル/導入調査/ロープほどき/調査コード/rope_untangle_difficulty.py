@@ -662,7 +662,10 @@ def analyze(board: Board, s):
     f["horizon_open"] = horizon(board, s, board.obstruction)
     if min(f["horizon"], f["horizon_x"], f["horizon_open"], f["detour"], f["detour_x"]) < 0:
         return "unsupported", f
-    f["out"] = f["horizon_x"] == 1 and solvable(board, s, OUT) > 0
+    out = solvable(board, s, OUT) if f["horizon_x"] == 1 else 0
+    if out < 0:
+        return "unsupported", f
+    f["out"] = out > 0
     f["any"] = f["out"] and out_any_order(board, s)
     try:
         f["moves"] = board.distance(s)
