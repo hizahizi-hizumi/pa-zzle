@@ -460,20 +460,50 @@ def days():
         print(f"{n}問: 1日1/3/5/10問で集め終わる日数 {n}/{-(-n // 3)}/{-(-n // 5)}/{-(-n // 10)}、30/100/300回の後に次が新しい {' '.join(f'{100 * c:.0f}%' for c in chance)}、1問で進む割合 {100 / n:.2f}%、台紙 {columns}列×{-(-n // columns)}行 {-(-n // columns) * square}px")
 
 
-def expected(pool, games=12_000, target=10):
-    """対局 0〜games-1 から、採用した決まりで各レベル target 問を採り、並べた結果"""
+def expected(pool, games=36_000, target=30):
+    """対局 0〜games-1 から、採用した決まりで各レベル target 問を採り、並べた結果と、除いた問題"""
     with tempfile.NamedTemporaryFile(suffix=".jsonl") as file:
         mine(pool, 0, games, file.name)
         rows = load([file.name])
-        by = pools(pool, target, [file.name])
+    wanted, left = [], Counter()
+    for r in rows:  # L1・L2 は数が多いので、対局の番号の小さい方から 6×target 問だけを候補にする
+        if r["level"] > 2 or left[r["level"]] < 6 * target:
+            left[r["level"]] += 1
+            wanted.append(r)
+    describe_all(pool, wanted)
+    taken, by, dropped = {}, {}, []
+    for level in range(5, 0, -1):
+        by[level], kinds = [], Counter()
+        quota = round(target * base.REPLIED[level])
+        for r in (r for r in wanted if r["level"] == level):
+            if len(by[level]) >= target:
+                break
+            kind, why = r["replies"] > 0, None
+            if kinds[kind] >= (quota if kind else target - quota):
+                continue  # 配分が埋まった側は、除いた問題に数えない
+            others = [other for part in by.values() for other in part]
+            if r["game"] in taken:
+                why = f"同じ対局（L{taken[r['game']]}）"
+            elif near_one := next((o for o in others if compare(r, o)[0] <= 3), None):
+                why = f"違うマス3以下（L{near_one['level']}）"
+            elif same_one := next((o for o in others if r["line"] == o["line"]), None):
+                why = f"手順が同じ（L{same_one['level']}）"
+            if why:
+                dropped.append({"level": level, "game": r["game"], "board": r["board"], "why": why})
+                continue
+            taken[r["game"]] = level
+            kinds[kind] += 1
+            by[level].append(r)
     data = {
-        "note": "対局 0〜games-1 を作り、L5 から L1 の順に、対局の番号の小さい方から採る。1局から採るのは全レベルで1問。全レベルの採った問題と、違うマスが3以下か手順が同じものを除く。白が必ず打つ問題と打たない問題を比で均等に混ぜ、20問ごとの中を seed order:<レベル> で並べ替えた後の順",
+        "note": "対局 0〜games-1 を作り、L5 から L1 の順に、対局の番号の小さい方から採る。1局から採るのは全レベルで1問。全レベルの採った問題と、違うマスが3以下か手順が同じものを除く。白が必ず打つ問題と打たない問題を比で均等に混ぜ、20問ごとの中を seed order:<レベル> で並べ替えた後の順。why のかっこは、比べた相手のレベル",
         "games": games,
         "levelCounts": {str(k): v for k, v in sorted(Counter(r["level"] for r in rows).items())},
-        "chosen": {str(k): [{"game": r["game"], "board": r["board"], "line": list(r["line"])} for r in blocks(v, k)] for k, v in by.items()},
+        "chosen": {str(k): [{"game": r["game"], "board": r["board"], "line": list(r["line"])} for r in blocks(v, k)] for k, v in sorted(by.items())},
+        "dropped": dropped,
     }
     path = Path(__file__).with_suffix(".expected.json")
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print({k: len(v) for k, v in sorted(by.items())}, Counter((d["level"], d["why"]) for d in dropped))
 
 
 if __name__ == "__main__":
