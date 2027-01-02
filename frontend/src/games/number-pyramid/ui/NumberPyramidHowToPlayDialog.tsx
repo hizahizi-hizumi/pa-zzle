@@ -26,7 +26,7 @@ import {
   type NumberPyramidArrowKeyMove,
   numberPyramidArrowKeys,
   numberPyramidEraseKeys,
-} from "@/games/number-pyramid/ui/keyboard-input";
+} from "@/games/number-pyramid/ui/board/keyboard-input";
 import { CorrectionFlows } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/CorrectionFlows";
 import {
   changeOperationExample,

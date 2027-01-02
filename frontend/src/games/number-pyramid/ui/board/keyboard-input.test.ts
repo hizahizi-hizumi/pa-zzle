@@ -2,7 +2,7 @@ import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import {
   getNumberPyramidKeyCommand,
   moveNumberPyramidCellByKey,
-} from "@/games/number-pyramid/ui/keyboard-input";
+} from "@/games/number-pyramid/ui/board/keyboard-input";
 
 const clues = parseNumberPyramidBoard([".", ". .", "5 . ."]);
 const plainKey = {

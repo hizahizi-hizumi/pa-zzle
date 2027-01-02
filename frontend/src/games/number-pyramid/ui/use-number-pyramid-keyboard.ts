@@ -5,7 +5,7 @@ import {
   getNumberPyramidKeyCommand,
   moveNumberPyramidCellByKey,
   type NumberPyramidKeyCommand,
-} from "@/games/number-pyramid/ui/keyboard-input";
+} from "@/games/number-pyramid/ui/board/keyboard-input";
 
 type NumberPyramidKeyboardOptions = {
   areaRef: RefObject<HTMLElement | null>;

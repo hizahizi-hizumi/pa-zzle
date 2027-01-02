@@ -1,7 +1,7 @@
 import { type ReactNode, useRef } from "react";
 
 import type { NumberPyramidSession } from "@/games/number-pyramid/session/session";
-import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/keyboard-input";
+import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/board/keyboard-input";
 import { useNumberPyramidKeyboard } from "@/games/number-pyramid/ui/use-number-pyramid-keyboard";
 
 type ExampleKeyAreaProps = {

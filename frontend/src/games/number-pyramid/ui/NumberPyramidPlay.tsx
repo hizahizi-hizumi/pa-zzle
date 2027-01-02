@@ -16,8 +16,8 @@ import type { NumberPyramidViolations } from "@/games/number-pyramid/puzzle/rule
 import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
 import type { NumberPyramidInputMode } from "@/games/number-pyramid/session/session";
 import { NumberPyramidClearAnimation } from "@/games/number-pyramid/ui/board/clear/NumberPyramidClearAnimation";
+import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/board/keyboard-input";
 import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyramidBoard";
-import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/keyboard-input";
 import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDigitPad";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { listNumberPyramidPickedDigits } from "@/games/number-pyramid/ui/picked-digits";

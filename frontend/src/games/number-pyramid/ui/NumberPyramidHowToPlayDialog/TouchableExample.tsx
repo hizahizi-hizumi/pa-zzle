@@ -15,7 +15,7 @@ import {
   listNumberPyramidSessionInputDigits,
   type NumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
-import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/keyboard-input";
+import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/board/keyboard-input";
 import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDigitPad";
 import { ExampleBoard } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/ExampleBoard";
 import {
