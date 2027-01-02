@@ -43,6 +43,17 @@ export function listUntangledRopeIds(ropes: RopeUntangleRopes): number[] {
     .map(({ id }) => id);
 }
 
+/** `before` ではほかのロープと重なっていて、`after` ではどれとも重ならないロープ。 */
+export function listNewlyUntangledRopeIds(
+  before: RopeUntangleRopes,
+  after: RopeUntangleRopes,
+): number[] {
+  const untangledBefore = listUntangledRopeIds(before);
+  return listUntangledRopeIds(after).filter(
+    (id) => !untangledBefore.includes(id),
+  );
+}
+
 export function isRopeUntangleCleared(ropes: RopeUntangleRopes): boolean {
   return countRopeCrossings(ropes) === 0;
 }

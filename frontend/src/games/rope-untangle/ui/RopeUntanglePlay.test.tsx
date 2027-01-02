@@ -53,7 +53,7 @@ describe("RopeUntanglePlay", () => {
         ropes={ropes}
         moveCount={8}
         selectedHole={null}
-        blockNotice={null}
+        notice={null}
         elapsedMs={65_000}
         canUndo={canUndo && playing}
         canRestart

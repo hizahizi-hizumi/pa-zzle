@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import { HowToPlayGoalFrame } from "@/components/HowToPlayGoalFrame";
 import type { RopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
-import { RopeUntangleClearAnimation } from "@/games/rope-untangle/ui/board/clear/RopeUntangleClearAnimation";
 import {
   goalFigure,
   goalMoves,
@@ -29,6 +28,7 @@ function listGoalFigures(): RopeUntangleArrangement[] {
 export function GoalPlayback() {
   const [moveCount, setMoveCount] = useState(0);
   const [settled, setSettled] = useState(false);
+  const [jumpCount, setJumpCount] = useState(0);
   const clearing = !settled && moveCount === goalMoveCount;
 
   useEffect(() => {
@@ -52,11 +52,13 @@ export function GoalPlayback() {
   const finishClearing = useCallback(() => setSettled(true), []);
 
   function skipToGoal() {
+    setJumpCount((count) => count + 1);
     setMoveCount(goalMoveCount);
     setSettled(true);
   }
 
   function replay() {
+    setJumpCount((count) => count + 1);
     setMoveCount(0);
     setSettled(false);
   }
@@ -65,15 +67,14 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div role="img" aria-label="ゴールの盤面">
-          <RopeUntangleClearAnimation
-            active={clearing}
-            onComplete={finishClearing}
-          >
-            <HowToPlayFigure
-              figure={goalFigures[moveCount] ?? goalFigure}
-              size="goal"
-            />
-          </RopeUntangleClearAnimation>
+          <HowToPlayFigure
+            // 何手も飛ばして見せるときは、ロープを動かさずに替える。
+            key={jumpCount}
+            figure={goalFigures[moveCount] ?? goalFigure}
+            size="goal"
+            clearing={clearing}
+            onClearAnimationComplete={finishClearing}
+          />
         </div>
       }
       skippable={!settled}

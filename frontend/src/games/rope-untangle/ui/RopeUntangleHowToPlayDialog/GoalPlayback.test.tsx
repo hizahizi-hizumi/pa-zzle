@@ -30,7 +30,15 @@ afterEach(() => {
 
 describe("GoalPlayback", () => {
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({
+      toFake: [
+        "setTimeout",
+        "clearTimeout",
+        "requestAnimationFrame",
+        "cancelAnimationFrame",
+        "performance",
+      ],
+    });
   });
 
   describe("動かす設定の場合", () => {
@@ -43,8 +51,12 @@ describe("GoalPlayback", () => {
       for (const [index] of goalMoves.entries()) {
         act(() => {
           vi.advanceTimersByTime(
-            index === 0 ? GOAL_START_HOLD_MS : GOAL_MOVE_INTERVAL_MS,
+            index === 0 ? GOAL_START_HOLD_MS : GOAL_MOVE_INTERVAL_MS / 2,
           );
+        });
+        // 端が穴に着いてから、ほどけた色に変わる。
+        act(() => {
+          vi.advanceTimersByTime(GOAL_MOVE_INTERVAL_MS / 2);
         });
         tangledCounts.push(countTangledRopes());
       }

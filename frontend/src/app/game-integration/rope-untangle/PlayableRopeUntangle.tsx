@@ -52,7 +52,7 @@ export function PlayableRopeUntangle({
         ropes={play.ropes}
         moveCount={play.moveCount}
         selectedHole={play.selectedHole}
-        blockNotice={play.blockNotice}
+        notice={play.notice}
         onPressHole={play.pressHole}
         onDropEnd={play.dropEnd}
         canUndo={play.canUndo}

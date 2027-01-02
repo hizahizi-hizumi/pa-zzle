@@ -7,6 +7,7 @@ import {
   isRopeUntangleCleared,
   isSameRopeArrangement,
   listCoveringRopeIds,
+  listNewlyUntangledRopeIds,
   listUntangledRopeIds,
 } from "@/games/rope-untangle/puzzle/rules";
 
@@ -83,6 +84,17 @@ describe("重なりとクリアの判定", () => {
       expect(verdict).toEqual(expected);
     },
   );
+});
+
+describe("listNewlyUntangledRopeIds", () => {
+  const { ropes: before } = parseRopeUntangleArrangement("10:05-27-34-89:");
+  const { ropes: after } = parseRopeUntangleArrangement("10:01-27-34-89:");
+
+  test("重なりが無くなったロープだけを挙げ、前からほどけていたロープは入れないこと", () => {
+    const ropeIds = listNewlyUntangledRopeIds(before, after);
+
+    expect(ropeIds).toEqual([0, 1]);
+  });
 });
 
 describe("findRopeEndBlock", () => {

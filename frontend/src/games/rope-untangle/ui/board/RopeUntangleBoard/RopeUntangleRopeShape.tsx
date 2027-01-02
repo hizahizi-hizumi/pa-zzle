@@ -18,12 +18,17 @@ export type RopeUntangleRopeEnd = {
   point: RopeUntanglePoint;
   pinned: boolean;
   selected: boolean;
+  lifted: boolean;
+  /** クリアで弾むときの大きさ。ふだんは 1。 */
+  scale: number;
   /** 留めてあって動かせなかったことを知らせる。 */
   blocking: boolean;
 };
 
 type RopeUntangleRopeShapeProps = {
   path: string;
+  /** クリアで走る光の線。 */
+  lightPaths: readonly string[];
   /** 下になる所を切り取るマスク。上を通るロープが無ければ `null`。 */
   gapMaskId: string | null;
   ends: readonly [RopeUntangleRopeEnd, RopeUntangleRopeEnd];
@@ -33,7 +38,7 @@ type RopeUntangleRopeShapeProps = {
 
 // 長さはどれも盤の座標。
 const END_RADIUS = 9.5;
-const SELECTED_END_RADIUS = 13;
+const LIFTED_END_RADIUS = 13;
 const PIN_SIZE = 24;
 const PIN_NAIL_RADIUS = 3.5;
 
@@ -55,7 +60,8 @@ const ropeEdges = {
 
 /** 縁の太さを画面の画素でそろえられるよう、ロープの太さも画面の長さにする。 */
 const ropeScreenWidth = `${(ROPE_UNTANGLE_ROPE_WIDTH / ROPE_UNTANGLE_BOARD_WIDTH) * 100}cqw`;
-const ropeLineClassName = "fill-none [vector-effect:non-scaling-stroke]";
+const ropeLineClassName =
+  "fill-none [stroke-linejoin:round] [vector-effect:non-scaling-stroke]";
 
 /** 留めてある板を囲む赤い線と、板との間に挟む線。内側の半分は板に隠れるので、太さの2倍で引く。 */
 const pinNoticeOutlines = [
@@ -89,6 +95,8 @@ function renderEnd({
   point,
   pinned,
   selected,
+  lifted,
+  scale,
   blocking,
 }: RopeUntangleRopeEnd) {
   if (!pinned) {
@@ -97,7 +105,7 @@ function renderEnd({
         key={hole}
         cx={point.x}
         cy={point.y}
-        r={selected ? SELECTED_END_RADIUS : END_RADIUS}
+        r={(lifted ? LIFTED_END_RADIUS : END_RADIUS) * scale}
         className={cn(
           ropeUntangleToneClassNames.end,
           selected && ropeUntangleToneClassNames.selectedEnd,
@@ -131,6 +139,7 @@ function renderEnd({
 
 export function RopeUntangleRopeShape({
   path,
+  lightPaths,
   gapMaskId,
   ends,
   tone,
@@ -156,13 +165,18 @@ export function RopeUntangleRopeShape({
           className={cn(ropeLineClassName, ropeUntangleRopeTones[tone])}
           style={faceStyle}
         />
-        <path
-          data-rope-light=""
-          d={path}
-          opacity={0}
-          className={cn(ropeLineClassName, "stroke-play-touch")}
-          style={faceStyle}
-        />
+        {lightPaths.map((lightPath) => (
+          <path
+            key={lightPath}
+            data-rope-light=""
+            d={lightPath}
+            className={cn(
+              ropeLineClassName,
+              "stroke-play-touch [stroke-linecap:round]",
+            )}
+            style={faceStyle}
+          />
+        ))}
       </g>
       {ends.map(renderEnd)}
     </g>

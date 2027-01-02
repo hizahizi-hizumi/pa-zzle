@@ -8,7 +8,7 @@ import type {
 } from "@/games/play";
 import type { RopeUntangleDifficulty } from "@/games/rope-untangle/difficulty";
 import type {
-  RopeUntangleBlockNotice,
+  RopeUntanglePlayNotice,
   RopeUntangleResult,
 } from "@/games/rope-untangle/play/use-rope-untangle-play";
 import type {
@@ -19,7 +19,6 @@ import {
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
 } from "@/games/rope-untangle/puzzle/board-geometry";
-import { RopeUntangleClearAnimation } from "@/games/rope-untangle/ui/board/clear/RopeUntangleClearAnimation";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
 import { RopeUntangleResultScreen } from "@/games/rope-untangle/ui/result/RopeUntangleResultScreen";
 import { ropeUntangleGameIdentity } from "@/games/rope-untangle/ui/rope-untangle-game-identity";
@@ -34,7 +33,7 @@ type RopeUntanglePlayProps = GamePlayScreenProps<
     ropes: RopeUntangleRopes;
     moveCount: number;
     selectedHole: number | null;
-    blockNotice: RopeUntangleBlockNotice | null;
+    notice: RopeUntanglePlayNotice | null;
     onPressHole: (hole: number) => void;
     onDropEnd: (fromHole: number, toHole: number | null) => void;
   };
@@ -55,7 +54,7 @@ export function RopeUntanglePlay({
   ropes,
   moveCount,
   selectedHole,
-  blockNotice,
+  notice,
   onPressHole,
   onDropEnd,
   canUndo,
@@ -105,20 +104,17 @@ export function RopeUntanglePlay({
       <main className="min-h-0 flex-1 px-4 sm:px-6">
         <div className="flex size-full items-center justify-center [container-type:size]">
           <div style={boardBoxStyle}>
-            <RopeUntangleClearAnimation
-              active={progress === "clearing"}
-              onComplete={onClearAnimationComplete}
-            >
-              <RopeUntangleBoard
-                board={board}
-                ropes={ropes}
-                selectedHole={selectedHole}
-                blockNotice={blockNotice}
-                interactionDisabled={progress !== "playing"}
-                onPressHole={onPressHole}
-                onDropEnd={onDropEnd}
-              />
-            </RopeUntangleClearAnimation>
+            <RopeUntangleBoard
+              board={board}
+              ropes={ropes}
+              selectedHole={selectedHole}
+              blockNotice={notice?.type === "blocked" ? notice : null}
+              interactionDisabled={progress !== "playing"}
+              clearing={progress === "clearing"}
+              onPressHole={onPressHole}
+              onDropEnd={onDropEnd}
+              onClearAnimationComplete={onClearAnimationComplete}
+            />
           </div>
         </div>
       </main>

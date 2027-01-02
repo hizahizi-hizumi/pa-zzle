@@ -16,7 +16,10 @@ import type {
   RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
 import { interpretHolePress } from "@/games/rope-untangle/puzzle/hole-press";
-import type { RopeUntangleEndBlock } from "@/games/rope-untangle/puzzle/rules";
+import {
+  listNewlyUntangledRopeIds,
+  type RopeUntangleEndBlock,
+} from "@/games/rope-untangle/puzzle/rules";
 import {
   calculateRopeUntanglePlayScore,
   calculateRopeUntangleSpeedScoreRule,
@@ -49,6 +52,19 @@ export type RopeUntangleBlockNotice = {
   hole: number;
   block: RopeUntangleEndBlock;
 };
+
+/** 操作で起きたこと。 */
+export type RopeUntanglePlayNotice =
+  | ({ type: "blocked" } & RopeUntangleBlockNotice)
+  | {
+      type: "moved";
+      id: number;
+      /** 端を運んで差したか。穴を押して動かしたときは `false`。 */
+      carried: boolean;
+      untangled: boolean;
+    }
+  /** 運んだ端を、ふさがった穴へ差そうとした。 */
+  | { type: "refused"; id: number };
 
 export type RopeUntangleResult = RopeUntangleSessionResult & {
   workload: RopeUntangleScoredWorkload;
@@ -85,7 +101,7 @@ export type RopeUntanglePlay = GamePlay<
     ropes: RopeUntangleRopes;
     moveCount: number;
     selectedHole: number | null;
-    blockNotice: RopeUntangleBlockNotice | null;
+    notice: RopeUntanglePlayNotice | null;
     pressHole: (hole: number) => void;
     /** 運んだ端を離した。どの穴からも離れた所で離したときと、選んでいる端の選びを外すときは、`toHole` が `null`。 */
     dropEnd: (fromHole: number, toHole: number | null) => void;
@@ -97,7 +113,7 @@ type RopeUntanglePlayState = {
   workload: RopeUntangleScoredWorkload;
   progress: GameProgress;
   selectedHole: number | null;
-  blockNotice: RopeUntangleBlockNotice | null;
+  notice: RopeUntanglePlayNotice | null;
 };
 
 function createPlayState(
@@ -110,7 +126,7 @@ function createPlayState(
     workload: { minimumMoveCount },
     progress: "playing",
     selectedHole: null,
-    blockNotice: null,
+    notice: null,
   };
 }
 
@@ -120,7 +136,7 @@ const ropeUntanglePlayDefinition = defineGamePlay({
   createHistoryEntry: (session) => session.puzzleState,
   replay: createReplay<RopeUntanglePlayState>(createRopeUntangleSession, {
     selectedHole: null,
-    blockNotice: null,
+    notice: null,
   }),
   getSessionResult: getRopeUntangleSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -136,7 +152,35 @@ function applySession(
     : {
         ...applyPlaySession(current, session),
         selectedHole: null,
-        blockNotice: null,
+        notice: null,
+      };
+}
+
+/** 動かせない先なら、受け取った状態をそのまま返す。 */
+function movePlayEnd(
+  current: RopeUntanglePlayState,
+  fromHole: number,
+  toHole: number,
+  movedAt: number,
+  movedNotice: { id: number; carried: boolean },
+): RopeUntanglePlayState {
+  const before = current.session.puzzleState;
+  const session = moveRopeUntangleSessionEnd(
+    current.session,
+    fromHole,
+    toHole,
+    movedAt,
+  );
+  return session === current.session
+    ? current
+    : {
+        ...applySession(current, session),
+        notice: {
+          type: "moved",
+          ...movedNotice,
+          untangled:
+            listNewlyUntangledRopeIds(before, session.puzzleState).length > 0,
+        },
       };
 }
 
@@ -160,20 +204,20 @@ function pressPlayHole(
     case "ignored":
       return current;
     case "selected":
-      return { ...current, selectedHole: hole, blockNotice: null };
+      return { ...current, selectedHole: hole, notice: null };
     case "deselected":
-      return { ...current, selectedHole: null, blockNotice: null };
+      return { ...current, selectedHole: null, notice: null };
     case "blocked":
       return {
         ...current,
         selectedHole: null,
-        blockNotice: { id: noticeId, hole, block: press.block },
+        notice: { type: "blocked", id: noticeId, hole, block: press.block },
       };
     case "move-requested":
-      return applySession(
-        current,
-        moveRopeUntangleSessionEnd(session, press.fromHole, hole, pressedAt),
-      );
+      return movePlayEnd(current, press.fromHole, hole, pressedAt, {
+        id: noticeId,
+        carried: false,
+      });
   }
 }
 
@@ -182,22 +226,22 @@ function dropPlayEnd(
   fromHole: number,
   toHole: number | null,
   droppedAt: number,
+  noticeId: number,
 ): RopeUntanglePlayState {
   const deselected =
     current.selectedHole === null
       ? current
       : { ...current, selectedHole: null };
-  return toHole === null
-    ? deselected
-    : applySession(
-        deselected,
-        moveRopeUntangleSessionEnd(
-          current.session,
-          fromHole,
-          toHole,
-          droppedAt,
-        ),
-      );
+  if (toHole === null || toHole === fromHole) {
+    return deselected;
+  }
+  const moved = movePlayEnd(deselected, fromHole, toHole, droppedAt, {
+    id: noticeId,
+    carried: true,
+  });
+  return moved === deselected
+    ? { ...deselected, notice: { type: "refused", id: noticeId } }
+    : moved;
 }
 
 export function useRopeUntanglePlay(
@@ -214,9 +258,9 @@ export function useRopeUntanglePlay(
     play,
     setPlay,
   });
-  const { session, selectedHole, blockNotice } = play;
+  const { session, selectedHole, notice } = play;
   // 同じ端を続けて押しても、別の知らせとして見せる。
-  const nextNoticeId = useRef(getNextOperationId(play.blockNotice));
+  const nextNoticeId = useRef(getNextOperationId(play.notice));
 
   const pressHole = useCallback((hole: number) => {
     const pressedAt = Date.now();
@@ -226,7 +270,10 @@ export function useRopeUntanglePlay(
 
   const dropEnd = useCallback((fromHole: number, toHole: number | null) => {
     const droppedAt = Date.now();
-    setPlay((current) => dropPlayEnd(current, fromHole, toHole, droppedAt));
+    const noticeId = nextNoticeId.current++;
+    setPlay((current) =>
+      dropPlayEnd(current, fromHole, toHole, droppedAt, noticeId),
+    );
   }, []);
 
   const undo = useCallback(() => {
@@ -247,7 +294,7 @@ export function useRopeUntanglePlay(
     ropes: session.puzzleState,
     moveCount: session.moveCount,
     selectedHole,
-    blockNotice,
+    notice,
     canUndo: canUndoRopeUntangleSession(session),
     canRestart: canRestartRopeUntangleSession(session),
     pressHole,

@@ -34,7 +34,6 @@ import {
   ropeUntangleTutorialBoard,
   ropeUntangleTutorialHintMessage,
 } from "@/games/rope-untangle/tutorial/tutorial";
-import { RopeUntangleClearAnimation } from "@/games/rope-untangle/ui/board/clear/RopeUntangleClearAnimation";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
 import { RopeUntangleHowToPlayDialog } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog";
 import { ropeUntangleGameIdentity } from "@/games/rope-untangle/ui/rope-untangle-game-identity";
@@ -249,29 +248,28 @@ export function RopeUntangleTutorial({
   }: TutorialStageBoardIntro) {
     return (
       <div style={boardBoxStyle}>
-        <RopeUntangleClearAnimation
-          active={progress.phase === "solved"}
-          onComplete={handleClearAnimationComplete}
+        <TutorialCrossFadeIntroScene
+          scene={scene}
+          playing={introPlaying}
+          onSceneEnd={onSceneEnd}
         >
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={introPlaying}
-            onSceneEnd={onSceneEnd}
-          >
-            {(showsGoal) => (
-              <RopeUntangleBoard
-                board={ropeUntangleTutorialBoard}
-                ropes={(showsGoal ? goalBoardState : boardState).ropes}
-                selectedHole={showsGoal ? null : boardState.selectedHole}
-                blockNotice={showsGoal ? null : blockNotice}
-                interactionDisabled={showsGoal || !playing}
-                holeOverlays={showsGoal ? undefined : listCues()}
-                onPressHole={handlePressHole}
-                onDropEnd={handleDropEnd}
-              />
-            )}
-          </TutorialCrossFadeIntroScene>
-        </RopeUntangleClearAnimation>
+          {(showsGoal) => (
+            <RopeUntangleBoard
+              // ゴールの盤から始めの盤へは、ロープを動かさずに替える。
+              key={showsGoal ? "goal" : "start"}
+              board={ropeUntangleTutorialBoard}
+              ropes={(showsGoal ? goalBoardState : boardState).ropes}
+              selectedHole={showsGoal ? null : boardState.selectedHole}
+              blockNotice={showsGoal ? null : blockNotice}
+              interactionDisabled={showsGoal || !playing}
+              clearing={!showsGoal && progress.phase === "solved"}
+              holeOverlays={showsGoal ? undefined : listCues()}
+              onPressHole={handlePressHole}
+              onDropEnd={handleDropEnd}
+              onClearAnimationComplete={handleClearAnimationComplete}
+            />
+          )}
+        </TutorialCrossFadeIntroScene>
       </div>
     );
   }

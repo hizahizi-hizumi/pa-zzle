@@ -1,0 +1,66 @@
+import {
+  _private,
+  CLEAR_FINISH_MS,
+  CLEAR_MOTION_MS,
+  getBounceScale,
+  getBounceStartMs,
+  rippleRope,
+} from "@/games/rope-untangle/ui/board/clear/clear-ripple";
+import { createRopeCurve } from "@/games/rope-untangle/ui/board/rope-curve";
+
+const { RIPPLE_START_MS } = _private;
+
+describe("getBounceStartMs", () => {
+  const cases = [
+    ["最後に差した穴", 3, RIPPLE_START_MS],
+    ["輪の反対側の穴", 8, CLEAR_FINISH_MS],
+  ] as const;
+
+  test.each(cases)("%sが弾み始める時刻を答えること", (_, hole, expected) => {
+    const startMs = getBounceStartMs(10, 3, hole);
+
+    expect(startMs).toBe(expected);
+  });
+
+  test("弾みを、両回りに同じ速さで伝えること", () => {
+    const clockwise = getBounceStartMs(10, 1, 3);
+    const counterclockwise = getBounceStartMs(10, 1, 9);
+
+    expect(clockwise).toBe(counterclockwise);
+  });
+});
+
+describe("getBounceScale", () => {
+  const cases = [
+    ["弾む前", 100, false],
+    ["弾んでいる間", 220, true],
+    ["弾んだ後", 900, false],
+  ] as const;
+
+  test.each(cases)("%sの端の大きさを答えること", (_, elapsedMs, enlarged) => {
+    const scale = getBounceScale(100, elapsedMs);
+
+    expect(scale > 1).toBe(enlarged);
+  });
+});
+
+describe("rippleRope", () => {
+  const curve = createRopeCurve({ x: 40, y: 60 }, { x: 300, y: 120 });
+  const bounceStartMs = [RIPPLE_START_MS, CLEAR_FINISH_MS] as const;
+
+  test.each([
+    ["弾みが届く前", RIPPLE_START_MS],
+    ["波が走り終えた後", CLEAR_MOTION_MS],
+  ])("%sは、波を作らないこと", (_, elapsedMs) => {
+    const rippled = rippleRope(curve, bounceStartMs, elapsedMs);
+
+    expect(rippled).toBeNull();
+  });
+
+  test("波が走る間も、両端は穴から動かさないこと", () => {
+    const rippled = rippleRope(curve, bounceStartMs, RIPPLE_START_MS + 200);
+
+    expect(rippled?.path).toMatch(/^M40 60L.*L300 120$/);
+    expect(rippled?.lightPaths).toHaveLength(1);
+  });
+});

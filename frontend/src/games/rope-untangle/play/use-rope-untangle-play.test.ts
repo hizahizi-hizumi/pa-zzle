@@ -66,7 +66,7 @@ describe("pressPlayHole", () => {
 
       expect(pressed).toEqual({
         ...initialPlay,
-        blockNotice: { id: 7, hole, block },
+        notice: { type: "blocked", id: 7, hole, block },
       });
     },
   );
@@ -82,7 +82,7 @@ describe("pressPlayHole", () => {
 
 describe("dropPlayEnd", () => {
   test("空いた穴で離すと、1手として動かすこと", () => {
-    const { session } = dropPlayEnd(initialPlay, 2, 1, 2_000);
+    const { session } = dropPlayEnd(initialPlay, 2, 1, 2_000, 0);
 
     expect(session).toMatchObject({
       puzzleState: movedSession.puzzleState,
@@ -95,10 +95,43 @@ describe("dropPlayEnd", () => {
     ["元の穴", 2],
     ["ふさがった穴", 4],
   ])("%sで離すと、手数を増やさず元のままにすること", (_, toHole) => {
-    const dropped = dropPlayEnd(selectedPlay, 2, toHole, 2_000);
+    const dropped = dropPlayEnd(selectedPlay, 2, toHole, 2_000, 0);
 
     expect(dropped.session).toBe(selectedPlay.session);
     expect(dropped.selectedHole).toBeNull();
+  });
+});
+
+describe("操作の知らせ", () => {
+  const cases = [
+    [
+      "穴を押して動かし、どれもほどけなかった",
+      () => pressPlayHole(selectedPlay, 1, 2_000, 7),
+      { type: "moved", id: 7, carried: false, untangled: false },
+    ],
+    [
+      "運んで差し、ほどけた",
+      () => dropPlayEnd(initialPlay, 2, 5, 2_000, 7),
+      { type: "moved", id: 7, carried: true, untangled: true },
+    ],
+    [
+      "ふさがった穴で離した",
+      () => dropPlayEnd(initialPlay, 2, 4, 2_000, 7),
+      { type: "refused", id: 7 },
+    ],
+    ["元の穴で離した", () => dropPlayEnd(initialPlay, 2, 2, 2_000, 7), null],
+    [
+      "どの穴からも離れた所で離した",
+      () => dropPlayEnd(initialPlay, 2, null, 2_000, 7),
+      null,
+    ],
+    ["端を選んだ", () => pressPlayHole(initialPlay, 2, 2_000, 7), null],
+  ] as const;
+
+  test.each(cases)("%sことを知らせること", (_, operate, expected) => {
+    const { notice } = operate();
+
+    expect(notice).toEqual(expected);
   });
 });
 
@@ -133,7 +166,12 @@ describe("useRopeUntanglePlay", () => {
       result = renderRestoredPlay({
         session: leftSession,
         selectedHole: 3,
-        blockNotice: { id: 0, hole: 6, block: { reason: "pinned" } },
+        notice: {
+          type: "blocked",
+          id: 0,
+          hole: 6,
+          block: { reason: "pinned" },
+        },
       });
     });
 
@@ -150,10 +188,10 @@ describe("useRopeUntanglePlay", () => {
 
     test("同じ端をもう一度押すと、離れる前とは別の知らせにすること", () => {
       act(() => result.current.pressHole(6));
-      const { blockNotice } = result.current;
+      const { notice } = result.current;
 
-      expect(blockNotice).toMatchObject({ hole: 6 });
-      expect(blockNotice?.id).not.toBe(0);
+      expect(notice).toMatchObject({ hole: 6 });
+      expect(notice?.id).not.toBe(0);
     });
 
     test("待ったで、離れる前の手を取り消し、選びを外すこと", () => {
@@ -173,9 +211,9 @@ describe("useRopeUntanglePlay", () => {
 
     test("動かせない端を続けて押すと、押すたびに別の知らせにすること", () => {
       act(() => result.current.pressHole(6));
-      const first = result.current.blockNotice;
+      const first = result.current.notice;
       act(() => result.current.pressHole(6));
-      const second = result.current.blockNotice;
+      const second = result.current.notice;
 
       expect(first).toMatchObject({ hole: 6 });
       expect(second?.id).not.toBe(first?.id);

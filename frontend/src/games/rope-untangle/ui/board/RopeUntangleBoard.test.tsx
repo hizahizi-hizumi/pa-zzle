@@ -8,14 +8,17 @@ import {
 } from "@testing-library/react";
 
 import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
+import type { RopeUntangleRopes } from "@/games/rope-untangle/puzzle/board";
 import {
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
+import { moveRopeEnd } from "@/games/rope-untangle/puzzle/transitions";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
 import { _private } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
+import { SLIDE_MS } from "@/games/rope-untangle/ui/board/rope-motion";
 
 // 下から 0-5・2-7・4-8。4-8 だけが動かせ、8 は留めてある。
 const { board, ropes } = parseRopeUntangleArrangement("10:05-27-48:8");
@@ -39,12 +42,14 @@ describe("RopeUntangleBoard", () => {
   const onDropEnd = vi.fn<(fromHole: number, toHole: number | null) => void>();
 
   type BoardState = {
+    ropes?: RopeUntangleRopes;
     selectedHole?: number | null;
     blockNotice?: RopeUntangleBlockNotice | null;
     interactionDisabled?: boolean;
   };
 
   function createBoard({
+    ropes: shownRopes = ropes,
     selectedHole = null,
     blockNotice = null,
     interactionDisabled = false,
@@ -52,7 +57,7 @@ describe("RopeUntangleBoard", () => {
     return (
       <RopeUntangleBoard
         board={board}
-        ropes={ropes}
+        ropes={shownRopes}
         selectedHole={selectedHole}
         blockNotice={blockNotice}
         interactionDisabled={interactionDisabled}
@@ -147,9 +152,21 @@ describe("RopeUntangleBoard", () => {
       },
     );
 
+    test("空いた穴に吸い付いたら、その穴の輪だけを消すこと", () => {
+      fireTouch("pointerDown", 4);
+      fireTouch("pointerMove", 1, { x: 6, y: 6 });
+
+      const targets = Array.from(
+        getBoard().querySelectorAll("[data-target-hole]"),
+        (target) => target.getAttribute("data-target-hole"),
+      );
+
+      expect(targets).toEqual(["3", "6", "9"]);
+    });
+
     test("運ぶ途中でブラウザに指を取られたら、何も知らせず、空いた穴の印も消すこと", () => {
       fireTouch("pointerDown", 4);
-      fireTouch("pointerMove", 1);
+      fireTouch("pointerMove", 1, { x: -60, y: 60 });
       const targetCount =
         getBoard().querySelectorAll("[data-target-hole]").length;
       fireTouch("pointerCancel", 1);
@@ -251,6 +268,70 @@ describe("RopeUntangleBoard", () => {
     );
 
     expect(maskedFlags).toEqual([true, true, false]);
+  });
+
+  describe("端を空いた穴へ動かした場合", () => {
+    const movedRopes = moveRopeEnd(board, ropes, 4, 1)!;
+    const untanglingRopes = moveRopeEnd(board, ropes, 4, 9)!;
+    let rerender: ReturnType<typeof render>["rerender"];
+
+    /** 持ち上げていないときの大きさではない端の、中心。 */
+    function listLiftedEnds() {
+      return Array.from(
+        getBoard().querySelectorAll('[data-rope-tone] circle[r="13"]'),
+        (end) => ({
+          x: Number(end.getAttribute("cx")),
+          y: Number(end.getAttribute("cy")),
+        }),
+      );
+    }
+
+    beforeEach(() => {
+      vi.useFakeTimers({
+        toFake: [
+          "setTimeout",
+          "clearTimeout",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+          "performance",
+        ],
+      });
+      ({ rerender } = render(createBoard()));
+    });
+
+    test("端を元の穴から滑らせ、着いたら穴へ下ろすこと", () => {
+      rerender(createBoard({ ropes: movedRopes }));
+      const startEnds = listLiftedEnds();
+      act(() => {
+        vi.advanceTimersByTime(SLIDE_MS + 20);
+      });
+
+      const arrivedEnds = listLiftedEnds();
+
+      expect(startEnds).toEqual([holePoints[4]]);
+      expect(arrivedEnds).toEqual([]);
+    });
+
+    test("滑っている間に次の操作をしても、受けること", () => {
+      rerender(createBoard({ ropes: movedRopes }));
+      fireTouch("pointerDown", 1);
+      fireTouch("pointerUp", 1);
+
+      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(1);
+    });
+
+    test("ほどけた色には、端が着いてから替えること", () => {
+      rerender(createBoard({ ropes: untanglingRopes }));
+      const slidingCount = countTones("untangled");
+      act(() => {
+        vi.advanceTimersByTime(SLIDE_MS + 20);
+      });
+
+      const landedCount = countTones("untangled");
+
+      expect(slidingCount).toBe(0);
+      expect(landedCount).toBe(1);
+    });
   });
 
   describe("動かせない端を知らせる場合", () => {

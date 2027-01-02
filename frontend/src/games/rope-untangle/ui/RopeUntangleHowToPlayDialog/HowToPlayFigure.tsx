@@ -27,6 +27,8 @@ type HowToPlayFigureProps = {
   hintHole?: number | null;
   /** 渡さなければ、触れない図として描く。 */
   input?: HowToPlayFigureInput;
+  clearing?: boolean;
+  onClearAnimationComplete?: () => void;
 };
 
 const GOAL_GROUND_PADDING_PX = 12;
@@ -54,6 +56,8 @@ export function HowToPlayFigure({
   size,
   hintHole = null,
   input,
+  clearing,
+  onClearAnimationComplete,
 }: HowToPlayFigureProps) {
   const scene = getPlaySceneAttributes(ropeUntangleGroundDesign);
   return (
@@ -68,6 +72,8 @@ export function HowToPlayFigure({
           board={board}
           ropes={ropes}
           interactionDisabled={input === undefined}
+          clearing={clearing}
+          onClearAnimationComplete={onClearAnimationComplete}
           holeOverlays={
             hintHole === null
               ? undefined
