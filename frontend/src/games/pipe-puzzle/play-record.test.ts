@@ -16,16 +16,16 @@ const problemIdentity: PipePuzzleProblemIdentity = {
   conditions: { difficulty: "3", columns: 7, rows: 9 },
 };
 
-// 基準時間は 15 + 50×1.2 + 5×4 = 95秒。
+// 基準時間は 10 + 50×1.2 + 5×4 = 90秒。
 const workload = { requiredTurnCount: 50, trialPipeCount: 5 };
 
-const performance = { elapsedMs: 190_000, turnCount: 62, restartCount: 1 };
+const performance = { elapsedMs: 180_000, turnCount: 62, restartCount: 1 };
 
 const record = createPipePuzzlePlayRecord({
   difficulty: "3",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 191_000,
+  completedAt: 181_000,
   result: { ...performance, workload },
 });
 
@@ -37,7 +37,7 @@ describe("createPipePuzzlePlayRecord", () => {
   test("評価値を保存せず、完了プレイと遊んだ問題の事実だけを保存用記録へ写すこと", () => {
     const { id, payloadVersion, payload } = record;
 
-    expect(id).toBe("pipe-puzzle:1000:191000:127");
+    expect(id).toBe("pipe-puzzle:1000:181000:127");
     expect(payloadVersion).toBe(1);
     expect(payload).toEqual({
       difficulty: "3",
@@ -78,7 +78,7 @@ describe("restorePipePuzzleRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        timeDeltaMs: 95_000,
+        timeDeltaMs: 90_000,
         score: { total: 50 },
       },
     });
@@ -106,7 +106,7 @@ describe("restorePipePuzzleRecordedResult", () => {
 describe("pipePuzzlePlayRecordDefinition", () => {
   test.each([
     ["play-score", 50],
-    ["time-delta-ms", 95_000],
+    ["time-delta-ms", 90_000],
   ] as const)("%s の自己ベストの値を返すこと", (metricId, expected) => {
     const value = getPlayRecordMetricValue(
       record,
@@ -124,6 +124,6 @@ describe("pipePuzzlePlayRecordDefinition", () => {
       pipePuzzlePlayRecordDefinition.getClearPerformance(record);
 
     expect(comparisonKey).toBe("3");
-    expect(clearPerformance).toEqual({ elapsedMs: 190_000 });
+    expect(clearPerformance).toEqual({ elapsedMs: 180_000 });
   });
 });

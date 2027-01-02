@@ -15,9 +15,9 @@ import type { GameProgress } from "@/games/play";
 
 const { board, turns } = parsePipePuzzleGrid(["┌┬╷", "╴└╴"]);
 const solvedTurns = parsePipePuzzleGrid(["┌┬╴", "╵└╴"]).turns;
-// 基準時間は 15 + 50×1.2 + 5×4 = 95秒。
+// 基準時間は 10 + 50×1.2 + 5×4 = 90秒。
 const result = createPipePuzzleResult(
-  { elapsedMs: 114_000, turnCount: 62, restartCount: 1 },
+  { elapsedMs: 108_000, turnCount: 62, restartCount: 1 },
   { requiredTurnCount: 50, trialPipeCount: 5 },
 );
 
@@ -152,7 +152,7 @@ describe("PipePuzzlePlay", () => {
 
     test("スコアと、時間と、基準時間を表示すること", () => {
       const score = screen.getByText("90点（100点満点）");
-      const elapsedTime = screen.getByText("01:54");
+      const elapsedTime = screen.getByText("01:48");
 
       expect(score).toBeTruthy();
       expect(elapsedTime).toBeTruthy();

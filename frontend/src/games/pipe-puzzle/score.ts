@@ -13,7 +13,7 @@ export const PIPE_PUZZLE_SCORE_MAXIMUMS = {
   speed: 100,
 } as const satisfies ScoreMaximums<"speed">;
 
-export const PIPE_PUZZLE_SPEED_INITIAL_RECOGNITION_MS = 15_000;
+export const PIPE_PUZZLE_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const PIPE_PUZZLE_SPEED_PER_REQUIRED_TURN_MS = 1_200;
 export const PIPE_PUZZLE_SPEED_PER_TRIAL_PIPE_MS = 4_000;
 export const PIPE_PUZZLE_SPEED_ZERO_SCORE_RATIO = 3;
