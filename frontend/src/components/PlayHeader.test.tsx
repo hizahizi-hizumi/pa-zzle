@@ -225,9 +225,9 @@ describe("PlayHeader", () => {
     });
 
     test("数のすぐ後に単位を付けて表示すること", () => {
-      const count = screen.getByText("2本");
+      const metric = screen.getByText("あと").parentElement;
 
-      expect(count).toBeTruthy();
+      expect(metric?.textContent).toBe("あと2本");
     });
   });
 });

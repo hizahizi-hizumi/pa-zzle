@@ -65,6 +65,7 @@ export function MatchstickPlay({
           label: "あと",
           count: countRemainingMatchstickMoves(puzzle, board),
           unit: "本",
+          reservedDigits: 1,
         },
         { type: "elapsed-time", elapsedMs },
       ]}
