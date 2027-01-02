@@ -13,6 +13,7 @@ import {
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
   ROPE_UNTANGLE_BOARD_WIDTH,
+  type RopeCurve,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
@@ -59,6 +60,7 @@ const TARGET_RING_RADIUS = 14;
 type DrawnRope = {
   rope: RopeUntangleRope;
   ends: readonly [RopeUntangleRopeEnd, RopeUntangleRopeEnd];
+  curve: RopeCurve;
   path: string;
   lightPaths: readonly string[];
   litPaths: readonly string[];
@@ -138,6 +140,7 @@ export function RopeUntangleFigure({
     return {
       rope,
       ends: [createEnd(first, curve.from), createEnd(second, curve.to)],
+      curve,
       path,
       lightPaths:
         rippled?.lightPaths ??
@@ -162,22 +165,29 @@ export function RopeUntangleFigure({
     ...ropes.filter(isLifted),
   ].map(drawRope);
 
-  function renderRope({ rope, ends, path, lightPaths, litPaths }: DrawnRope) {
-    const upperPaths = drawnRopes
+  function renderRope({
+    rope,
+    ends,
+    curve,
+    path,
+    lightPaths,
+    litPaths,
+  }: DrawnRope) {
+    const uppers = drawnRopes
       .slice(drawnRopes.findIndex((drawn) => drawn.rope === rope) + 1)
       .filter((upper) => isLifted(upper.rope) || doRopesCross(rope, upper.rope))
-      .map((upper) => upper.path);
+      .map((upper) => ({ id: upper.rope.id, curve: upper.curve }));
     const gapMaskId = `${idPrefix}-gap-${rope.id}`;
     return (
       <Fragment key={rope.id}>
-        {upperPaths.length > 0 && (
-          <RopeUntangleGapMask id={gapMaskId} upperPaths={upperPaths} />
+        {uppers.length > 0 && (
+          <RopeUntangleGapMask id={gapMaskId} lower={curve} uppers={uppers} />
         )}
         <RopeUntangleRopeShape
           path={path}
           lightPaths={lightPaths}
           litPaths={litPaths}
-          gapMaskId={upperPaths.length > 0 ? gapMaskId : null}
+          gapMaskId={uppers.length > 0 ? gapMaskId : null}
           ends={ends}
           tone={getTone(rope.id)}
           lifted={isLifted(rope)}
