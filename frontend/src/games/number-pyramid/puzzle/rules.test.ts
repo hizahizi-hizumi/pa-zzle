@@ -172,12 +172,20 @@ describe("ランダムな途中の盤面の場合", () => {
     }),
   );
 
+  const names = samples.map(({ rows }) =>
+    rows.flatMap((row, rowIndex) =>
+      row.map((_, column) => `${rowIndex}:${column}`),
+    ),
+  );
+  const expected = samples.map(({ rows, writingCellIndex }, index) =>
+    judgeByDefinition(
+      rows,
+      ranges,
+      writingCellIndex === null ? null : names[index]![writingCellIndex]!,
+    ),
+  );
+
   test("赤くするマスが、決まりをそのまま書いた別の判定と一致すること", () => {
-    const names = samples.map(({ rows }) =>
-      rows.flatMap((row, rowIndex) =>
-        row.map((_, column) => `${rowIndex}:${column}`),
-      ),
-    );
     const found = samples.map(({ rows, writingCellIndex }, index) =>
       [
         ...listNumberPyramidViolatingCells(
@@ -188,13 +196,6 @@ describe("ランダムな途中の盤面の場合", () => {
         .sort(),
     );
 
-    const expected = samples.map(({ rows, writingCellIndex }, index) =>
-      judgeByDefinition(
-        rows,
-        ranges,
-        writingCellIndex === null ? null : names[index]![writingCellIndex]!,
-      ),
-    );
     expect(found).toEqual(expected);
     expect(expected.some((cells) => cells.length > 0)).toBe(true);
     expect(expected.some((cells) => cells.length === 0)).toBe(true);

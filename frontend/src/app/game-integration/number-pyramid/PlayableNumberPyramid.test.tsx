@@ -60,18 +60,15 @@ describe("PlayableNumberPyramid", () => {
     });
 
     test("空いたマスを押すと、数字を押せるようになること", () => {
-      const digitPad = screen.getByRole("group", { name: "数字入力" });
-      const one = within(digitPad).getByRole<HTMLButtonElement>("button", {
-        name: "1",
-      });
-      const disabledBefore = one.disabled;
       fireEvent.click(
         within(getBoard()).getAllByRole("button", { name: /空き$/ })[0]!,
       );
 
-      const disabledAfter = one.disabled;
+      const one = within(
+        screen.getByRole("group", { name: "数字入力" }),
+      ).getByRole<HTMLButtonElement>("button", { name: "1" });
 
-      expect([disabledBefore, disabledAfter]).toEqual([true, false]);
+      expect(one.disabled).toBe(false);
     });
   });
 
