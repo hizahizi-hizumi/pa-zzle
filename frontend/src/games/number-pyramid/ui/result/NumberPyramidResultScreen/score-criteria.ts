@@ -71,6 +71,8 @@ export function getNumberPyramidScoreCriteria({
         ],
         [
           `入れ直しは、一度入れた数を、後で消すか変えること。${formatOperationName("undo")}・${formatOperationName("restart")}で消えたときも同じ。`,
+          "次の数を入れるまでに続けて消した分と、直した数に合わせて、上のマスや同じ数のマスを直した分は、まとめて1回と数える。",
+          "入れてすぐ、ほかのマスを選ぶ前の打ち直しは、マスごとに1度まで数えない。",
         ],
       ),
     ),
