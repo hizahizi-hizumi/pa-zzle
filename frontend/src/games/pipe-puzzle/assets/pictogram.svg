@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path data-tone="silver" d="M12 40H30V60H12ZM70 40H88V60H70ZM40 70H60V88H40Z"/>
-  <path data-tone="accent" d="M33 40H67V60H60V67H40V60H33Z"/>
+  <path data-tone="silver" d="M9 14H16V20H37A22 22 0 0 1 59 42H65V49H35V42H41A4 4 0 0 0 37 38H16V44H9Z"/>
+  <path data-tone="accent" d="M35 53H65V60H59A4 4 0 0 0 63 64H84V58H91V88H84V82H63A22 22 0 0 1 41 60H35Z"/>
 </svg>
