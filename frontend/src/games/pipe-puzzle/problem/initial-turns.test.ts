@@ -1,5 +1,6 @@
 import { createPipePuzzleInitialTurns } from "@/games/pipe-puzzle/problem/initial-turns";
 import type { PipePuzzleProblemIdentity } from "@/games/pipe-puzzle/problem/problem";
+import { PIPE_PUZZLE_GENERATOR_VERSION } from "@/games/pipe-puzzle/problem/problem";
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import { isPipePuzzleSolved } from "@/games/pipe-puzzle/puzzle/rules";
 
@@ -8,7 +9,7 @@ function createIdentity(
   difficulty: PipePuzzleProblemIdentity["conditions"]["difficulty"] = "1",
 ): PipePuzzleProblemIdentity {
   return {
-    generatorVersion: "1",
+    generatorVersion: PIPE_PUZZLE_GENERATOR_VERSION,
     seed,
     conditions: { difficulty, columns: 3, rows: 1 },
   };

@@ -1,5 +1,6 @@
-import { isInNumericRange, type NumericRange } from "@/games/difficulty";
+import type { NumericRange } from "@/games/difficulty";
 import {
+  type PipePuzzleDifficulty,
   type PipePuzzleLevelCombination,
   pipePuzzleLevelCombinations,
 } from "@/games/pipe-puzzle/difficulty";
@@ -14,7 +15,7 @@ import {
   orientPipePuzzleBoard,
 } from "@/games/pipe-puzzle/problem/generation/board-orientation";
 import {
-  type PipePuzzleExclusionOrder,
+  type PipePuzzleHumanSolve,
   type PipePuzzleReadingTrace,
   solvePipePuzzleAsHuman,
 } from "@/games/pipe-puzzle/problem/generation/human-solver";
@@ -39,8 +40,14 @@ import {
   pickProblemValue,
 } from "@/games/problem-seed";
 
-/** `candidateCount` は、狙ったレベルに届くか打ち切るまでに読んだ盤の数。 */
-export type PipePuzzleGenerationResult = { candidateCount: number } & (
+/**
+ * - `candidateCount`: 問題になるか打ち切るまでに読んだ盤の数。
+ * - `unstableCounts`: 狙いに届いたのに、別の読み方ではレベルが変わるので採らなかった盤の数。読み方ごとに数える。
+ */
+export type PipePuzzleGenerationResult = {
+  candidateCount: number;
+  unstableCounts: Record<PipePuzzleReadingVariant, number>;
+} & (
   | (PipePuzzleIdentifiedProblem & {
       status: "generated";
       workload: PipePuzzleSolveWorkload;
@@ -61,6 +68,50 @@ const gapWeights: Partial<Record<keyof PipePuzzleReadingFeatures, number>> = {
   trialPipeRatio: 20,
   straightPipeRatio: 20,
   deepestTrialStepCount: 3,
+};
+
+function atLeast(minimum: number): NumericRange {
+  return { minimum, maximum: Number.POSITIVE_INFINITY };
+}
+
+const fourStepsAhead = {
+  deepestTrialStepCount: { minimum: 4, maximum: 4 },
+} as const satisfies Partial<PipePuzzleLevelCombination>;
+
+/**
+ * 木ごとに、レベルの範囲の中で狙う所を1つ選ぶ。
+ * 範囲に入ったところで止めると、作りやすい端の問題ばかりになるので、奥も狙う。
+ */
+const generationTargets: Record<
+  PipePuzzleDifficulty,
+  readonly Partial<PipePuzzleLevelCombination>[]
+> = {
+  "1": [{}],
+  "2": [
+    {},
+    { shapeReadingCount: atLeast(3) },
+    { shapeReadingCount: atLeast(4) },
+  ],
+  "3": [
+    {},
+    { trialCount: { minimum: 3, maximum: 4 } },
+    { trialCount: { minimum: 4, maximum: 4 } },
+    { trialPipeRatio: atLeast(0.35) },
+  ],
+  "4": [
+    {},
+    { trialCount: { minimum: 5, maximum: 9 } },
+    { trialPipeRatio: atLeast(0.5) },
+  ],
+  "5": [
+    {},
+    // 4段先は届かずに打ち切る木が多いので、ほかの狙いの2倍の木で狙う。
+    fourStepsAhead,
+    fourStepsAhead,
+    { trialPipeRatio: atLeast(0.6) },
+    { trialPipeRatio: atLeast(0.7) },
+    { trialCount: { minimum: 7, maximum: 14 } },
+  ],
 };
 
 type Candidate = {
@@ -128,35 +179,79 @@ function isAsClose(candidate: Candidate, current: Candidate): boolean {
   );
 }
 
-/** 盤を回しても裏返しても、外せる向きを1つずつ外しても、同じレベルの読みで解けるか。 */
-export function isPipePuzzleReadingStable(
+/**
+ * レベルを読み直して確かめる、別の読み方。
+ * - `orientation`: 盤を回すか裏返す。
+ * - `one-by-one`: 同じ見つけやすさで外せる向きを、左上か右下から1つずつ外す。
+ * - `fewest-pipes`: 理由に要る本数が少ない順に探す。
+ * - `counting`: 狭い所の口の数も数える。
+ */
+export const pipePuzzleReadingVariants = [
+  "orientation",
+  "one-by-one",
+  "fewest-pipes",
+  "counting",
+] as const;
+
+export type PipePuzzleReadingVariant =
+  (typeof pipePuzzleReadingVariants)[number];
+
+function listVariantSolves(
   board: PipePuzzleBoard,
+  answer: PipePuzzleReadingTrace["answer"],
+  maximumTrialStepCount: number,
+): Record<PipePuzzleReadingVariant, readonly (() => PipePuzzleHumanSolve)[]> {
+  return {
+    orientation: boardOrientations.slice(1).map(
+      (orientation) => () =>
+        solvePipePuzzleAsHuman(orientPipePuzzleBoard(board, orientation), {
+          maximumTrialStepCount,
+        }),
+    ),
+    "one-by-one": (["first", "last"] as const).map(
+      (exclusionOrder) => () =>
+        solvePipePuzzleAsHuman(board, {
+          maximumTrialStepCount,
+          exclusionOrder,
+        }),
+    ),
+    // 本数が少なくても段数の多いものが見つかりうるので、レベルの上限より先まで追う。
+    "fewest-pipes": (["fewest-pipes", "fewest-pipes-slowest"] as const).map(
+      (exclusionOrder) => () =>
+        solvePipePuzzleAsHuman(board, { exclusionOrder }),
+    ),
+    counting: [
+      () =>
+        solvePipePuzzleAsHuman(board, {
+          maximumTrialStepCount,
+          countingAnswer: answer,
+        }),
+    ],
+  };
+}
+
+/** そのレベルの基準から外れる読み方を返す。1つも無い問題だけを、問題集に採る。 */
+export function findLevelChangingVariants(
+  board: PipePuzzleBoard,
+  answer: PipePuzzleReadingTrace["answer"],
   combination: PipePuzzleLevelCombination,
-): boolean {
-  function isWithinLevel(
-    variant: PipePuzzleBoard,
-    exclusionOrder: PipePuzzleExclusionOrder,
-  ): boolean {
-    const solve = solvePipePuzzleAsHuman(variant, {
-      maximumTrialStepCount: combination.deepestTrialStepCount.maximum,
-      exclusionOrder,
-    });
-    if (solve.status !== "solved") {
-      return false;
-    }
-    const features = createPipePuzzleReadingFeatures(variant, solve);
-    return (
-      Object.entries(features) as [keyof PipePuzzleReadingFeatures, number][]
-    ).every(([key, value]) => isInNumericRange(value, combination[key]));
-  }
-  return (
-    boardOrientations
-      .slice(1)
-      .every((orientation) =>
-        isWithinLevel(orientPipePuzzleBoard(board, orientation), "together"),
-      ) &&
-    isWithinLevel(board, "first") &&
-    isWithinLevel(board, "last")
+): PipePuzzleReadingVariant[] {
+  const solves = listVariantSolves(
+    board,
+    answer,
+    combination.deepestTrialStepCount.maximum,
+  );
+  return pipePuzzleReadingVariants.filter((variant) =>
+    solves[variant].some((solveVariant) => {
+      const solve = solveVariant();
+      return (
+        solve.status !== "solved" ||
+        measureReadingGap(
+          createPipePuzzleReadingFeatures(board, solve),
+          combination,
+        ) > 0
+      );
+    }),
   );
 }
 
@@ -188,12 +283,23 @@ export function generatePipePuzzleProblem(
     );
   }
   const { difficulty, columns, rows } = conditions;
-  const combination = pipePuzzleLevelCombinations[difficulty];
+  const combination: PipePuzzleLevelCombination =
+    pipePuzzleLevelCombinations[difficulty];
   const random = createProblemSeededRandom(
     `pipe-puzzle:${difficulty}:${columns}x${rows}:${seed}`,
   );
+  const target: PipePuzzleLevelCombination = {
+    ...combination,
+    ...pickProblemValue(generationTargets[difficulty], random),
+  };
   const grid = getPipePuzzleReadingGrid(conditions);
   const candidateLimit = CANDIDATES_PER_CELL * grid.cellCount;
+  const unstableCounts: Record<PipePuzzleReadingVariant, number> = {
+    orientation: 0,
+    "one-by-one": 0,
+    "fewest-pipes": 0,
+    counting: 0,
+  };
   let candidateCount = 0;
   let current: Candidate | null = null;
   while (current === null) {
@@ -202,33 +308,48 @@ export function generatePipePuzzleProblem(
       pickProblemValue(newestRatios, random),
       random,
     );
-    current = evaluateTree(tree, conditions, combination);
+    current = evaluateTree(tree, conditions, target);
     candidateCount += 1;
   }
+  let checked: Candidate | null = null;
   while (true) {
     const { board, trace, readingGap, blindSolveGap }: Candidate = current;
-    if (
-      readingGap === 0 &&
-      blindSolveGap === 0 &&
-      isPipePuzzleReadingStable(board, combination)
-    ) {
-      const initialTurns = createPipePuzzleInitialTurns(board, identity);
-      return {
-        status: "generated",
-        candidateCount,
-        problem: { board, initialTurns },
-        identity,
-        workload: createPipePuzzleSolveWorkload(board, initialTurns, trace),
-        trace,
-      };
+    // 作り変えを受け入れなかったときは、確かめ終えた盤のままなので、確かめ直さない。
+    if (readingGap === 0 && blindSolveGap === 0 && current !== checked) {
+      checked = current;
+      const variants = findLevelChangingVariants(
+        board,
+        trace.answer,
+        combination,
+      );
+      if (variants.length === 0) {
+        const initialTurns = createPipePuzzleInitialTurns(board, identity);
+        return {
+          status: "generated",
+          candidateCount,
+          unstableCounts,
+          problem: { board, initialTurns },
+          identity,
+          workload: createPipePuzzleSolveWorkload(board, initialTurns, trace),
+          trace,
+        };
+      }
+      for (const variant of variants) {
+        unstableCounts[variant] += 1;
+      }
     }
     if (candidateCount >= candidateLimit) {
-      return { status: "rejected", reason: "candidate-limit", candidateCount };
+      return {
+        status: "rejected",
+        reason: "candidate-limit",
+        candidateCount,
+        unstableCounts,
+      };
     }
     const candidate = evaluateTree(
       rewireRepeatedly(current.tree, conditions, random),
       conditions,
-      combination,
+      target,
     );
     candidateCount += 1;
     if (candidate !== null && isAsClose(candidate, current)) {

@@ -1,6 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
-
 import type { PipePuzzleDiagnosticSnapshot } from "@/games/pipe-puzzle/diagnostics";
+import { PIPE_PUZZLE_GENERATOR_VERSION } from "@/games/pipe-puzzle/problem/problem";
 import { PipePuzzleDiagnostics } from "@/games/pipe-puzzle/ui/PipePuzzleDiagnostics";
 
 const snapshot: PipePuzzleDiagnosticSnapshot = {
@@ -8,7 +8,7 @@ const snapshot: PipePuzzleDiagnosticSnapshot = {
   game: "pipe-puzzle",
   difficulty: "4",
   problemIdentity: {
-    generatorVersion: "1",
+    generatorVersion: PIPE_PUZZLE_GENERATOR_VERSION,
     seed: "127",
     conditions: { difficulty: "4", columns: 7, rows: 9 },
   },

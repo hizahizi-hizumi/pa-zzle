@@ -120,7 +120,12 @@ export function listPipePuzzleAnswerTurns(
 export function createPipePuzzleSolveWorkload(
   board: PipePuzzleBoard,
   initialTurns: readonly number[],
-  trace: Pick<PipePuzzleReadingTrace, "answer" | "trials">,
+  trace: Pick<PipePuzzleReadingTrace, "answer"> & {
+    trials: readonly Pick<
+      PipePuzzleReadingTrace["trials"][number],
+      "pipeCount"
+    >[];
+  },
 ): PipePuzzleSolveWorkload {
   const answerTurns = listPipePuzzleAnswerTurns(board, trace);
   return {

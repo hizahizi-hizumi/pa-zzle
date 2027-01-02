@@ -11,12 +11,17 @@ import {
 } from "@/games/pipe-puzzle/difficulty";
 import {
   analyzePipePuzzleDifficulty,
+  createPipePuzzleReadingFeatures,
   createPipePuzzleSolveWorkload,
   getPipePuzzleStraightRatio,
   listPipePuzzleAnswerTurns,
   type PipePuzzleDifficultyAnalysis,
 } from "@/games/pipe-puzzle/problem/difficulty-analysis";
 import { countPipePuzzleSolutions } from "@/games/pipe-puzzle/problem/generation/exact-solver";
+import {
+  type PipePuzzleReadingTrace,
+  solvePipePuzzleAsHuman,
+} from "@/games/pipe-puzzle/problem/generation/human-solver";
 import {
   playPipePuzzleByChasingWater,
   playPipePuzzleByGuessing,
@@ -29,8 +34,10 @@ import {
   type PipePuzzleSimilarityForms,
 } from "@/games/pipe-puzzle/problem/generation/similarity";
 import {
+  findLevelChangingVariants,
   generatePipePuzzleProblem,
-  isPipePuzzleReadingStable,
+  type PipePuzzleGenerationResult,
+  pipePuzzleReadingVariants,
 } from "@/games/pipe-puzzle/problem/generator";
 import {
   PIPE_PUZZLE_GENERATOR_VERSION,
@@ -78,11 +85,14 @@ const treesPerStream = 1_000_000;
 /** 図鑑の番号の順に遊んだとき、この数だけ前までの問題とは、種類の数を似せない。 */
 const spacedProblemCount = 3;
 
+/** 仮に向ける段と本数の並びが同じ問題を、レベルと盤の大きさの組の中で、この割合までしか採らない。 */
+const sameTrialSequenceRatio = 0.3;
+
 const usage = `Usage: bun run --cwd problem-pools generate pipe-puzzle [options]
 
 レベルと盤の大きさの組ごとに、番号の順に1本ずつ木を作り、つなぎ目を作り変えてそのレベルの問題にする。1本の木から採るのは1問。
 盤の大きさごとに同じ数を、番号の順に採る。まっすぐのパイプが少ない問題と、同じレベルで先に採った問題とよく似た問題
-（isSimilarPipePuzzle）を除く。並びは、大きさを均等に混ぜ、前の${spacedProblemCount}問と種類の数が近い問題を後へ送る。
+（isSimilarPipePuzzle）と、仮に向ける段と本数の並びが同じ問題の${sameTrialSequenceRatio * 100}%を超える分を除く。並びは、大きさを均等に混ぜ、前の${spacedProblemCount}問と種類の数が近い問題を後へ送る。
 問題は番号だけから決まるので、並べて作っても途中から再開しても、同じ問題集になる。
 
 Options:
@@ -124,6 +134,7 @@ type Attempt = {
   index: number;
   milliseconds: number;
   candidateCount: number;
+  unstableCounts: PipePuzzleGenerationResult["unstableCounts"];
   entry?: PipePuzzleProblemPoolEntry;
 };
 
@@ -188,16 +199,17 @@ function attemptTree({ streamKey, index }: TreeJob): Attempt {
   const startedAt = performance.now();
   const identity = createIdentity(streamByKey.get(streamKey)!, index);
   const result = generatePipePuzzleProblem(identity);
-  const { candidateCount } = result;
+  const { candidateCount, unstableCounts } = result;
   const milliseconds = Math.round(performance.now() - startedAt);
   if (result.status === "rejected") {
-    return { index, milliseconds, candidateCount };
+    return { index, milliseconds, candidateCount, unstableCounts };
   }
   const { problem, workload } = result;
   return {
     index,
     milliseconds,
     candidateCount,
+    unstableCounts,
     entry: [
       identity.seed,
       encodePipePuzzleBoard(problem.board),
@@ -209,39 +221,47 @@ function attemptTree({ streamKey, index }: TreeJob): Attempt {
 
 const workers = defineWorkers(import.meta.url, { attemptTree });
 
-function analyzeSolved(board: PipePuzzleBoard): AnalyzedDifficulty {
-  const analysis = analyzePipePuzzleDifficulty(board);
-  if (analysis.status !== "analyzed") {
-    throw new Error(`${encodePipePuzzleBoard(board)}: ${analysis.status}`);
-  }
-  return analysis;
-}
-
 type StreamSelection = Quota & {
   chosen: PipePuzzleProblemPoolEntry[];
   scannedCount: number;
   generatedCount: number;
   fewStraightCount: number;
   similarCount: number;
+  repeatedSequenceCount: number;
 };
 
-const formsByPipes = new Map<string, PipePuzzleSimilarityForms>();
+/** 仮に向けた回ごとの「段/本数」を、順に並べたもの。仮に向けない問題では空。 */
+function describeTrialSequence({
+  trials,
+}: Pick<PipePuzzleReadingTrace, "trials">): string {
+  return trials
+    .map(({ stepCount, pipeCount }) => `${stepCount}/${pipeCount}`)
+    .join(" ");
+}
 
-function getSimilarityForms(encodedPipes: string): PipePuzzleSimilarityForms {
-  const known = formsByPipes.get(encodedPipes);
+type ReadEntry = { forms: PipePuzzleSimilarityForms; trialSequence: string };
+
+const readEntries = new Map<string, ReadEntry>();
+
+function readEntry(encodedPipes: string): ReadEntry {
+  const known = readEntries.get(encodedPipes);
   if (known) {
     return known;
   }
   const board = decodePipePuzzleBoard(encodedPipes);
-  const forms = createPipePuzzleSimilarityForms(
-    board,
-    analyzeSolved(board).trace.answer,
-  );
-  formsByPipes.set(encodedPipes, forms);
-  return forms;
+  const solve = solvePipePuzzleAsHuman(board);
+  if (solve.status !== "solved") {
+    throw new Error(`${encodedPipes}: ${solve.status}`);
+  }
+  const created = {
+    forms: createPipePuzzleSimilarityForms(board, solve.answer),
+    trialSequence: describeTrialSequence(solve),
+  };
+  readEntries.set(encodedPipes, created);
+  return created;
 }
 
-/** 組ごとに番号の順で、まっすぐが少なくなく、同じレベルで先に採ったどの問題とも似ていない問題を採る。 */
+/** 組ごとに番号の順で、まっすぐが少なくなく、先に採った問題と似ていたり、同じ読みの並びに偏ったりしない問題を採る。 */
 function selectProblems(
   attemptsByStream: ReadonlyMap<string, readonly Attempt[]>,
   perLevel: number,
@@ -257,7 +277,9 @@ function selectProblems(
         generatedCount: 0,
         fewStraightCount: 0,
         similarCount: 0,
+        repeatedSequenceCount: 0,
       };
+      const sequenceCounts = new Map<string, number>();
       for (const { entry } of attemptsByStream.get(stream.key)!) {
         if (selection.chosen.length >= count) {
           break;
@@ -275,11 +297,20 @@ function selectProblems(
           selection.fewStraightCount += 1;
           continue;
         }
-        const forms = getSimilarityForms(encodedPipes);
+        const { forms, trialSequence } = readEntry(encodedPipes);
+        const sequenceCount = sequenceCounts.get(trialSequence) ?? 0;
+        if (
+          trialSequence !== "" &&
+          sequenceCount >= Math.floor(count * sameTrialSequenceRatio)
+        ) {
+          selection.repeatedSequenceCount += 1;
+          continue;
+        }
         if (takenForms.some((taken) => isSimilarPipePuzzle(forms, taken))) {
           selection.similarCount += 1;
           continue;
         }
+        sequenceCounts.set(trialSequence, sequenceCount + 1);
         takenForms.push(forms);
         selection.chosen.push(entry);
       }
@@ -423,6 +454,13 @@ function printTable(
   }
 }
 
+const variantLabels = {
+  orientation: "盤の向きを変える",
+  "one-by-one": "1つずつ外す",
+  "fewest-pipes": "本数の少ない順に探す",
+  counting: "狭い所の口の数を数える",
+} as const satisfies Record<(typeof pipePuzzleReadingVariants)[number], string>;
+
 function printGenerationReport(
   attemptsByStream: ReadonlyMap<string, readonly Attempt[]>,
   selections: readonly StreamSelection[],
@@ -436,6 +474,11 @@ function printGenerationReport(
       "問題になった",
       "まっすぐが少なくて除いた",
       "似ていて除いた",
+      "読みの並びが多くて除いた",
+      ...pipePuzzleReadingVariants.map(
+        (variant) =>
+          `${variantLabels[variant]}とレベルが変わって採らなかった盤`,
+      ),
       "1問あたりの候補",
       "1候補 ms",
       "CPU 秒/採った問",
@@ -449,6 +492,7 @@ function printGenerationReport(
         generatedCount,
         fewStraightCount,
         similarCount,
+        repeatedSequenceCount,
       }) => {
         const scanned = attemptsByStream
           .get(stream.key)!
@@ -468,6 +512,13 @@ function printGenerationReport(
           `${generatedCount}（${formatPercent(generatedCount, scannedCount)}）`,
           fewStraightCount,
           similarCount,
+          repeatedSequenceCount,
+          ...pipePuzzleReadingVariants.map((variant) =>
+            scanned.reduce(
+              (sum, { unstableCounts }) => sum + unstableCounts[variant],
+              0,
+            ),
+          ),
           (candidateCount / generatedCount).toFixed(0),
           (milliseconds / candidateCount).toFixed(2),
           (milliseconds / 1000 / chosen.length).toFixed(2),
@@ -699,10 +750,14 @@ function verifyEntry(
       `${label}: 分類し直すと ${assessment.status === "classified" ? `レベル ${assessment.difficulty}` : assessment.status}`,
     );
   }
-  if (
-    !isPipePuzzleReadingStable(board, pipePuzzleLevelCombinations[difficulty])
-  ) {
-    failures.push(`${label}: 向きか外す順を変えるとレベルが変わる`);
+  for (const variant of findLevelChangingVariants(
+    board,
+    trace.answer,
+    pipePuzzleLevelCombinations[difficulty],
+  )) {
+    failures.push(
+      `${label}: ${variantLabels[variant]}とレベルの基準から外れる`,
+    );
   }
   if (features.straightPipeRatio < PIPE_PUZZLE_MINIMUM_STRAIGHT_RATIO) {
     failures.push(`${label}: まっすぐのパイプが少ない`);
@@ -885,6 +940,111 @@ function printReadingKinds(problemsByLevel: ProblemsByLevel): void {
         ),
       ),
     ]),
+  );
+}
+
+function verifyTrialSequences(
+  problemsByLevel: ProblemsByLevel,
+  failures: string[],
+): void {
+  console.log("\n## 仮に向ける段と本数の並び（B5）");
+  printTable(
+    ["L", "並びの種類", "多い並び"],
+    [...problemsByLevel].map(([id, problems]) => {
+      for (const [size, sameSize] of groupBySize(problems)) {
+        for (const [sequence, count] of countOccurrences(
+          sameSize.map(({ analysis }) => describeTrialSequence(analysis.trace)),
+        )) {
+          if (
+            sequence !== "" &&
+            count > Math.floor(sameSize.length * sameTrialSequenceRatio)
+          ) {
+            failures.push(
+              `L${id} ${size}: 仮に向ける並び ${sequence} が ${count} 問ある`,
+            );
+          }
+        }
+      }
+      const counts = countOccurrences(
+        problems.map(({ analysis }) => describeTrialSequence(analysis.trace)),
+      ).sort(([, left], [, right]) => right - left);
+      return [
+        id,
+        counts.length,
+        counts
+          .slice(0, 3)
+          .map(
+            ([sequence, count]) =>
+              `${sequence || "なし"} ${formatPercent(count, problems.length)}`,
+          )
+          .join("、"),
+      ];
+    }),
+  );
+}
+
+/** 分類には使わない、仮に向けるたびの読みの重さ。 */
+function printStalls(problemsByLevel: ProblemsByLevel): void {
+  console.log("\n## 仮に向けるときの盤（分類に使わない読みの重さ。全部の回）");
+  printTable(
+    ["L", "回の数", "向きの決まっていないパイプ", "次に外せる向き"],
+    [...problemsByLevel].map(([id, problems]) => {
+      const trials = problems.flatMap(({ analysis }) => analysis.trace.trials);
+      return [
+        id,
+        trials.length,
+        ...(["unsettledPipeCount", "exclusionCount"] as const).map((key) =>
+          trials.length === 0
+            ? "-"
+            : describeDistribution(trials.map((trial) => trial[key])),
+        ),
+      ];
+    }),
+  );
+}
+
+/** 人の読み方とは見なさず、採るときに確かめない読み方で、レベルがどれだけ変わるか。 */
+function printEveryExclusion(problemsByLevel: ProblemsByLevel): void {
+  console.log(
+    "\n## 同じ段で外せる向きを、盤全体で全部同時に外したとき（A3。採否には使わない）",
+  );
+  printTable(
+    ["L", "範囲外になる", "別のレベルになる"],
+    [...problemsByLevel].map(([id, problems]) => {
+      const outcomes = problems.map(({ pooled, analysis }) => {
+        const { board } = pooled.problem;
+        const solve = solvePipePuzzleAsHuman(board, {
+          exclusionOrder: "every-fewest-steps",
+        });
+        if (solve.status !== "solved") {
+          return solve.status;
+        }
+        const assessment = assessPipePuzzleDifficulty({
+          status: "analyzed",
+          trace: solve,
+          features: {
+            ...createPipePuzzleReadingFeatures(board, solve),
+            blindSolveChance: analysis.features.blindSolveChance,
+          },
+        });
+        return assessment.status === "classified"
+          ? assessment.difficulty
+          : assessment.status;
+      });
+      return [
+        id,
+        formatPercent(
+          outcomes.filter((outcome) => outcome === "out-of-range").length,
+          outcomes.length,
+        ),
+        formatPercent(
+          outcomes.filter(
+            (outcome) => outcome !== "out-of-range" && outcome !== id,
+          ).length,
+          outcomes.length,
+        ),
+      ];
+    }),
   );
 }
 
@@ -1095,7 +1255,11 @@ function printNaivePlays(
       "L",
       "水が広がる回し方だけで解けた",
       "端と隣を読み、水を追う: 余分が2周以内",
+      "打ち切りまでに解けた",
+      "解けた回の余分な周",
       "輪・閉じた形も読み、水を追う: 2周以内",
+      "打ち切りまでに解けた",
+      "解けた回の余分な周",
       "輪・閉じた形まで読んで当てる: 戻した回数",
       "戻さず解けた",
       "向け直すパイプ",
@@ -1134,9 +1298,17 @@ function printNaivePlays(
         id,
         toPercent(({ widened }) => widened),
         toPercent(({ chasedLaps }) => chasedLaps !== null && chasedLaps <= 2),
+        toPercent(({ chasedLaps }) => chasedLaps !== null),
+        describeDistribution(
+          attempts.flatMap(({ chasedLaps }) => chasedLaps ?? []),
+        ),
         toPercent(
           ({ shapeChasedLaps }) =>
             shapeChasedLaps !== null && shapeChasedLaps <= 2,
+        ),
+        toPercent(({ shapeChasedLaps }) => shapeChasedLaps !== null),
+        describeDistribution(
+          attempts.flatMap(({ shapeChasedLaps }) => shapeChasedLaps ?? []),
         ),
         describeDistribution(
           attempts.map(({ guessing }) => guessing.undoCount),
@@ -1209,6 +1381,9 @@ function verifyPool(): void {
   printReversals(problemsByLevel);
   printCorrelations(problemsByLevel);
   printReadingKinds(problemsByLevel);
+  verifyTrialSequences(problemsByLevel, failures);
+  printStalls(problemsByLevel);
+  printEveryExclusion(problemsByLevel);
   printZukanFeatures(problemsByLevel);
   verifyArrangement(problemsByLevel, failures);
   verifySimilarity(problemsByLevel, failures);

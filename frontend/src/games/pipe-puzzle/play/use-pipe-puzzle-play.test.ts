@@ -5,6 +5,7 @@ import {
   _private,
   usePipePuzzlePlay,
 } from "@/games/pipe-puzzle/play/use-pipe-puzzle-play";
+import { PIPE_PUZZLE_GENERATOR_VERSION } from "@/games/pipe-puzzle/problem/problem";
 import type { PipePuzzlePooledProblem } from "@/games/pipe-puzzle/problem/problem-pool";
 import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import {
@@ -20,7 +21,7 @@ const { board, turns: initialTurns } = parsePipePuzzleGrid(["┌┬╷", "╴└
 const pooledProblem: PipePuzzlePooledProblem = {
   problem: { board, initialTurns },
   identity: {
-    generatorVersion: "1",
+    generatorVersion: PIPE_PUZZLE_GENERATOR_VERSION,
     seed: "use-pipe-puzzle-play",
     conditions: { difficulty: "1", columns: 5, rows: 5 },
   },

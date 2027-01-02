@@ -25,7 +25,7 @@ export type PipePuzzleProblem = {
   initialTurns: readonly number[];
 };
 
-export const PIPE_PUZZLE_GENERATOR_VERSION = "1";
+export const PIPE_PUZZLE_GENERATOR_VERSION = "2";
 
 const columnsRange = {
   minimum: 5,

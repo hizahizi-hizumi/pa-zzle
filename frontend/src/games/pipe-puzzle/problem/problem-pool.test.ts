@@ -9,6 +9,7 @@ import {
   createPipePuzzleSolveWorkload,
   listPipePuzzleAnswerTurns,
 } from "@/games/pipe-puzzle/problem/difficulty-analysis";
+import { PIPE_PUZZLE_GENERATOR_VERSION } from "@/games/pipe-puzzle/problem/problem";
 import {
   decodePipePuzzleBoard,
   encodePipePuzzleBoard,
@@ -43,7 +44,7 @@ describe("toPipePuzzlePooledProblem", () => {
       "curve",
     ]);
     expect(identity).toEqual({
-      generatorVersion: "1",
+      generatorVersion: PIPE_PUZZLE_GENERATOR_VERSION,
       seed: "12",
       conditions: { difficulty: "3", columns: 5, rows: 5 },
     });

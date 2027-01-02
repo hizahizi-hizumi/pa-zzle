@@ -5,22 +5,25 @@ import {
   pipePuzzleLevelCombinations,
 } from "@/games/pipe-puzzle/difficulty";
 import { analyzePipePuzzleDifficulty } from "@/games/pipe-puzzle/problem/difficulty-analysis";
+import { solvePipePuzzleAsHuman } from "@/games/pipe-puzzle/problem/generation/human-solver";
 import {
+  findLevelChangingVariants,
   generatePipePuzzleProblem,
-  isPipePuzzleReadingStable,
+  type PipePuzzleReadingVariant,
 } from "@/games/pipe-puzzle/problem/generator";
 import {
   PIPE_PUZZLE_GENERATOR_VERSION,
   type PipePuzzleProblemIdentity,
 } from "@/games/pipe-puzzle/problem/problem";
 import {
+  decodePipePuzzleBoard,
   listPipePuzzlePoolEntries,
   toPipePuzzlePooledProblem,
 } from "@/games/pipe-puzzle/problem/problem-pool";
 
 const identity: PipePuzzleProblemIdentity = {
   generatorVersion: PIPE_PUZZLE_GENERATOR_VERSION,
-  seed: "generator",
+  seed: "sample",
   conditions: { difficulty: "2", ...pipePuzzleBoardSizes["2"][0] },
 };
 
@@ -72,6 +75,12 @@ describe("generatePipePuzzleProblem", () => {
       status: "rejected",
       reason: "candidate-limit",
       candidateCount: 750,
+      unstableCounts: {
+        orientation: 0,
+        "one-by-one": 0,
+        "fewest-pipes": 0,
+        counting: 0,
+      },
     });
   });
 
@@ -86,25 +95,53 @@ describe("generatePipePuzzleProblem", () => {
   });
 });
 
-describe("isPipePuzzleReadingStable", () => {
-  const { board } = toPipePuzzlePooledProblem(
-    listPipePuzzlePoolEntries("3")[0]!,
-    "3",
-  ).problem;
-  const cases = [
-    ["3", true],
-    ["2", false],
-  ] as const;
+describe("findLevelChangingVariants", () => {
+  function findVariants(
+    encodedPipes: string,
+    level: "3" | "4",
+  ): readonly PipePuzzleReadingVariant[] {
+    const board = decodePipePuzzleBoard(encodedPipes);
+    const solve = solvePipePuzzleAsHuman(board);
+    return findLevelChangingVariants(
+      board,
+      solve.status === "solved" ? solve.answer : [],
+      pipePuzzleLevelCombinations[level],
+    );
+  }
 
-  test.each(cases)(
-    "レベル 3 の問題を、レベル %s の読みで解けるかを %s と答えること",
-    (level, expected) => {
-      const stable = isPipePuzzleReadingStable(
-        board,
-        pipePuzzleLevelCombinations[level],
+  test.each(["3", "4"] as const)(
+    "レベル %s の問題集の問題は、どの読み方でもレベルが変わらないこと",
+    (level) => {
+      const variants = findVariants(
+        listPipePuzzlePoolEntries(level)[0]![1],
+        level,
       );
 
-      expect(stable).toBe(expected);
+      expect(variants).toEqual([]);
+    },
+  );
+
+  const changingCases = [
+    [
+      "狭い所の口の数を数えると、仮に向けずに解ける盤",
+      "eeccsce/ccssetc/ettttce/ectscce/seccetc/tttsttc/eececce",
+      "3",
+      "counting",
+    ],
+    [
+      "本数の少ない順に探すと、追う段数が変わる盤",
+      "etccsece/ctesecte/ssetette/esctcstc/ettctcce/ctctecte/etectstc/etcecece",
+      "4",
+      "fewest-pipes",
+    ],
+  ] as const;
+
+  test.each(changingCases)(
+    "%sで、その読み方を返すこと",
+    (_, encodedPipes, level, variant) => {
+      const variants = findVariants(encodedPipes, level);
+
+      expect(variants).toContain(variant);
     },
   );
 });
