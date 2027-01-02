@@ -1,6 +1,6 @@
 import {
-  getNumberPyramidSymmetryKey,
   mirrorNumberPyramidBoard,
+  mirrorNumberPyramidCandidate,
 } from "@/games/number-pyramid/problem/generation/symmetry";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 
@@ -14,26 +14,16 @@ describe("mirrorNumberPyramidBoard", () => {
   });
 });
 
-describe("getNumberPyramidSymmetryKey", () => {
-  const original = { baseValues: [1, 2, 3], clueCellIndices: [0, 3] };
-  const cases = [
-    [
-      "左右を裏返した問題は同じ",
-      { baseValues: [3, 2, 1], clueCellIndices: [2, 4] },
-      true,
-    ],
-    [
-      "見せるマスだけを裏返した問題は違う",
-      { baseValues: [1, 2, 3], clueCellIndices: [2, 4] },
-      false,
-    ],
-  ] as const;
+describe("mirrorNumberPyramidCandidate", () => {
+  test("答えと見せるマスの両方を裏返し、見せるマスを番号順に返すこと", () => {
+    const mirrored = mirrorNumberPyramidCandidate({
+      baseValues: [1, 2, 5],
+      clueCellIndices: [0, 1, 3],
+    });
 
-  test.each(cases)("%s値になること", (_, other, expected) => {
-    const same =
-      getNumberPyramidSymmetryKey(other) ===
-      getNumberPyramidSymmetryKey(original);
-
-    expect(same).toBe(expected);
+    expect(mirrored).toEqual({
+      baseValues: [5, 2, 1],
+      clueCellIndices: [1, 2, 4],
+    });
   });
 });

@@ -15,10 +15,11 @@ export function stackNumberPyramidBase(base: readonly number[]): number[] {
   return cells;
 }
 
-function listArrangements(length: number): number[][] {
+/** 1〜9 を重ねずに並べた、下の段の並びの全部。 */
+export function listNumberPyramidArrangements(length: number): number[][] {
   return length === 0
     ? [[]]
-    : listArrangements(length - 1).flatMap((arrangement) =>
+    : listNumberPyramidArrangements(length - 1).flatMap((arrangement) =>
         NUMBER_PYRAMID_BASE_VALUES.filter(
           (value) => !arrangement.includes(value),
         ).map((value) => [...arrangement, value]),
@@ -32,7 +33,7 @@ type AnswerIndex = {
 };
 
 function createAnswerIndex(baseSize: number): AnswerIndex {
-  const arrangements = listArrangements(baseSize);
+  const arrangements = listNumberPyramidArrangements(baseSize);
   const wordCount = Math.ceil(arrangements.length / BITS_PER_WORD);
   const byCellValue = Array.from(
     { length: countNumberPyramidCells(baseSize) },
@@ -94,4 +95,62 @@ export function hasUniqueNumberPyramidAnswer(
     found = true;
   }
   return found;
+}
+
+/**
+ * `cells` のうち `maximumCount` 個までを見せて、答えが1つだけになるマスの組を、全部挙げる。
+ * 途中までの組で答えが1つに決まれば、残りのマスは見せても見せなくても1つのままなので、調べ直さない。
+ */
+export function listUniqueNumberPyramidClueSets(
+  cells: readonly number[],
+  baseSize: number,
+  maximumCount: number,
+): number[][] {
+  const { wordCount, arrangementsByCellValue } = getAnswerIndex(baseSize);
+  const clueSets: number[][] = [];
+
+  function isSingle(words: Uint32Array): boolean {
+    let found = false;
+    for (const word of words) {
+      if (word !== 0) {
+        if (found || (word & (word - 1)) !== 0) {
+          return false;
+        }
+        found = true;
+      }
+    }
+    return true;
+  }
+
+  function visit(
+    cellIndex: number,
+    clues: readonly number[],
+    /** ここまでの数に合う並び。1つに決まった後は `null`。 */
+    remaining: Uint32Array | null,
+  ): void {
+    if (cellIndex === cells.length) {
+      if (remaining === null) {
+        clueSets.push([...clues]);
+      }
+      return;
+    }
+    visit(cellIndex + 1, clues, remaining);
+    if (clues.length === maximumCount) {
+      return;
+    }
+    let next: Uint32Array | null = null;
+    if (remaining !== null) {
+      const matching = arrangementsByCellValue[cellIndex]!.get(
+        cells[cellIndex]!,
+      )!;
+      next = remaining.map((word, index) => word & matching[index]!);
+      if (isSingle(next)) {
+        next = null;
+      }
+    }
+    visit(cellIndex + 1, [...clues, cellIndex], next);
+  }
+
+  visit(0, [], new Uint32Array(wordCount).fill(0xffffffff));
+  return clueSets;
 }

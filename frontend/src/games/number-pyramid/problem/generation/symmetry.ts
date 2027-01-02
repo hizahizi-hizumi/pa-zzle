@@ -25,24 +25,25 @@ export function mirrorNumberPyramidBoard({
   };
 }
 
-/** 問題集の記法。下の段の答えの数字と、最初から見せるマスの番号を `:` でつなぐ。 */
-export function encodeNumberPyramidCandidate({
-  baseValues,
-  clueCellIndices,
-}: NumberPyramidCandidate): string {
-  return `${baseValues.join("")}:${clueCellIndices.join(",")}`;
+/** 左右を裏返したマスの番号を、小さい順に返す。 */
+export function mirrorNumberPyramidCells(
+  baseSize: number,
+  cellIndices: readonly number[],
+): number[] {
+  return cellIndices
+    .map((cellIndex) => mirrorCellIndex(baseSize, cellIndex))
+    .sort((left, right) => left - right);
 }
 
-/** 左右を裏返すと重なる問題は、同じ値になる。 */
-export function getNumberPyramidSymmetryKey(
-  candidate: NumberPyramidCandidate,
-): string {
-  const { baseValues, clueCellIndices } = candidate;
-  const mirrored = {
+export function mirrorNumberPyramidCandidate({
+  baseValues,
+  clueCellIndices,
+}: NumberPyramidCandidate): NumberPyramidCandidate {
+  return {
     baseValues: baseValues.toReversed(),
-    clueCellIndices: clueCellIndices
-      .map((cellIndex) => mirrorCellIndex(baseValues.length, cellIndex))
-      .sort((left, right) => left - right),
+    clueCellIndices: mirrorNumberPyramidCells(
+      baseValues.length,
+      clueCellIndices,
+    ),
   };
-  return [candidate, mirrored].map(encodeNumberPyramidCandidate).sort()[0]!;
 }
