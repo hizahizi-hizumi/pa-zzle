@@ -12,17 +12,12 @@ export function findPointedHole(
   holeCount: number,
   point: RopeUntanglePoint,
 ): number | null {
-  const points = getHolePoints(holeCount);
-  const distances = points.map((hole) => getDistance(hole, point));
-  const nearestDistance = Math.min(...distances);
-  const nearestHole = distances.indexOf(nearestDistance);
-  const halfSpacing = Math.min(
-    ...points
-      .filter((_, hole) => hole !== nearestHole)
-      .map((hole) => getDistance(hole, points[nearestHole]!) / 2),
+  const distances = getHolePoints(holeCount).map((hole) =>
+    getDistance(hole, point),
   );
-  return nearestDistance <= Math.min(MAXIMUM_POINTING_DISTANCE, halfSpacing)
-    ? nearestHole
+  const nearestDistance = Math.min(...distances);
+  return nearestDistance <= MAXIMUM_POINTING_DISTANCE
+    ? distances.indexOf(nearestDistance)
     : null;
 }
 
