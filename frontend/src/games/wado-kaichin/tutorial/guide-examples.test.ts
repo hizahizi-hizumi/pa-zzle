@@ -1,9 +1,13 @@
 import { difficultyLevels } from "@/games/difficulty";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
-import { formatWadoKaichinSurroundings } from "@/games/wado-kaichin/problem/problem";
+import { parseWadoKaichinSurroundings } from "@/games/wado-kaichin/problem/problem";
 import { listWadoKaichinPoolEntries } from "@/games/wado-kaichin/problem/problem-pool";
 import { createWadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
-import { listWadoKaichinMatchedPlaces } from "@/games/wado-kaichin/puzzle/rules";
+import {
+  isWadoKaichinSolved,
+  listWadoKaichinMatchedPlaces,
+  type WadoKaichinSurroundings,
+} from "@/games/wado-kaichin/puzzle/rules";
 import {
   wadoKaichinGuideDictionary,
   wadoKaichinGuideDictionaryFile,
@@ -12,9 +16,9 @@ import {
 
 const { lesson, practice, solved } = wadoKaichinGuideExamples;
 
-describe("wadoKaichinGuideDictionary", () => {
-  const dictionary = createWadoKaichinDictionary(dictionaryJson);
+const dictionary = createWadoKaichinDictionary(dictionaryJson);
 
+describe("wadoKaichinGuideDictionary", () => {
   test.each([
     ["練習の硬貨に「大」", practice, "大", ["bottom"]],
     ["練習の硬貨に「生」", practice, "生", ["left", "top", "right", "bottom"]],
@@ -93,14 +97,34 @@ describe("wadoKaichinGuideDictionary", () => {
 });
 
 describe("wadoKaichinGuideExamples", () => {
-  test("問題集と重ならないこと", () => {
+  test("見せる硬貨の熟語が、同じ答えの問題の熟語と重ならないこと", () => {
     const poolSurroundings = difficultyLevels.flatMap(({ id }) =>
-      listWadoKaichinPoolEntries(id).map(([surroundings]) => surroundings),
+      listWadoKaichinPoolEntries(id).map(([seed]) =>
+        parseWadoKaichinSurroundings(seed),
+      ),
     );
-    const overlapping = Object.values(wadoKaichinGuideExamples)
-      .map(formatWadoKaichinSurroundings)
-      .filter((surroundings) => poolSurroundings.includes(surroundings));
+    const examples = [
+      { surroundings: practice, answer: "生" },
+      { surroundings: solved, answer: "物" },
+      { surroundings: lesson, answer: "日" },
+    ];
+    const listWords = (
+      { left, top, right, bottom }: WadoKaichinSurroundings,
+      answer: string,
+    ) => [left + answer, top + answer, answer + right, answer + bottom];
+    const repeated = examples.flatMap(({ surroundings, answer }) => {
+      const sameAnswerWords = poolSurroundings
+        .filter((pooled) =>
+          isWadoKaichinSolved(
+            listWadoKaichinMatchedPlaces(pooled, answer, dictionary),
+          ),
+        )
+        .flatMap((pooled) => listWords(pooled, answer));
+      return listWords(surroundings, answer).filter((word) =>
+        sameAnswerWords.includes(word),
+      );
+    });
 
-    expect(overlapping).toEqual([]);
+    expect(repeated).toEqual([]);
   });
 });
