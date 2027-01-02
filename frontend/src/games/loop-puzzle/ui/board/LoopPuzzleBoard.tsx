@@ -48,7 +48,7 @@ import {
   playLoopClear,
 } from "@/games/loop-puzzle/ui/board/play-loop-clear";
 import type { PressButton } from "@/games/press-button";
-import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
+import { type LocatedTap, resolveRepeatedTap } from "@/games/repeated-tap";
 import { cn } from "@/lib/utils";
 
 type LoopPuzzleBoardProps = {
@@ -123,7 +123,7 @@ export function LoopPuzzleBoard({
 }: LoopPuzzleBoardProps) {
   const figureRef = useRef<SVGSVGElement>(null);
   const pressRef = useRef<Press | null>(null);
-  const previousTapRef = useRef<EdgeTap | null>(null);
+  const previousTapRef = useRef<LocatedTap | null>(null);
   const justPressedEdgeRef = useRef<number | null>(null);
   const clearPlaybackRef = useRef<LoopClearPlayback | null>(null);
   const [highlightedEdge, setHighlightedEdge] = useState<number | null>(null);
@@ -195,13 +195,13 @@ export function LoopPuzzleBoard({
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const tap = {
-      edge: findPressedEdge(board, point),
+      target: findPressedEdge(board, point),
       clientX: event.clientX,
       clientY: event.clientY,
       timeStamp: event.timeStamp,
     };
-    const tappedEdge = resolveTappedEdge(previousTapRef.current, tap);
-    previousTapRef.current = { ...tap, edge: tappedEdge };
+    const tappedEdge = resolveRepeatedTap(previousTapRef.current, tap);
+    previousTapRef.current = { ...tap, target: tappedEdge };
     setHighlightedEdge(tappedEdge);
     pressRef.current = {
       pointerId: event.pointerId,

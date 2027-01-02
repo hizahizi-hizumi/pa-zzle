@@ -46,7 +46,7 @@ import {
   PearlLoopFigure,
 } from "@/games/pearl-loop/ui/board/PearlLoopBoard/PearlLoopFigure";
 import type { PressButton } from "@/games/press-button";
-import { type EdgeTap, resolveTappedEdge } from "@/games/repeated-tap";
+import { type LocatedTap, resolveRepeatedTap } from "@/games/repeated-tap";
 
 export type { PearlLoopBoardStage };
 
@@ -118,7 +118,7 @@ export function PearlLoopBoard({
 }: PearlLoopBoardProps) {
   const inputRef = useRef<HTMLDivElement>(null);
   const pressRef = useRef<Press | null>(null);
-  const previousTapRef = useRef<EdgeTap | null>(null);
+  const previousTapRef = useRef<LocatedTap | null>(null);
   /** 最後に押した境目。マウスが一度離れるまでは、押した結果と紛れる予告を出さない。 */
   const tappedEdgeRef = useRef<number | null>(null);
   const [pointedEdge, setPointedEdge] = useState<PointedEdge | null>(null);
@@ -192,13 +192,13 @@ export function PearlLoopBoard({
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
     const tap = {
-      edge: findPressedEdge(board, point),
+      target: findPressedEdge(board, point),
       clientX: event.clientX,
       clientY: event.clientY,
       timeStamp: event.timeStamp,
     };
-    const tappedEdge = resolveTappedEdge(previousTapRef.current, tap);
-    previousTapRef.current = { ...tap, edge: tappedEdge };
+    const tappedEdge = resolveRepeatedTap(previousTapRef.current, tap);
+    previousTapRef.current = { ...tap, target: tappedEdge };
     if (mouse) {
       showPress(tappedEdge);
     }
