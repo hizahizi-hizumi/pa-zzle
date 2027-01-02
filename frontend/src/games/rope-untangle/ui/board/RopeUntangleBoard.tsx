@@ -2,6 +2,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useEffect,
+  useEffectEvent,
   useId,
   useRef,
   useState,
@@ -51,6 +52,7 @@ type RopeUntangleBoardProps = {
   /** キーは穴の番号。 */
   holeOverlays?: ReadonlyMap<number, ReactNode>;
   onPressHole: (hole: number) => void;
+  /** 運んだ端を離した。選んでいる端の選びを外すときも、`toHole` を `null` にして呼ぶ。 */
   onDropEnd: (fromHole: number, toHole: number | null) => void;
 };
 
@@ -79,11 +81,19 @@ export function RopeUntangleBoard({
   const holeButtonRefs = useRef(new Map<number, HTMLButtonElement>());
   const recessFilterId = `rope-untangle-hole-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [focusableHole, setFocusableHole] = useState(0);
+
+  function releaseSelection(): void {
+    if (selectedHole !== null) {
+      onDropEnd(selectedHole, null);
+    }
+  }
+
   const { carry, holdsBlockedEnd, handlers } = useBoardInput({
     board,
     ropes,
     interactionDisabled,
     onPressHole,
+    onPressGround: releaseSelection,
     onDropEnd,
   });
   const shownBlock = useShownBlock(blockNotice, holdsBlockedEnd);
@@ -102,6 +112,23 @@ export function RopeUntangleBoard({
     });
     return () => boardElement.removeEventListener("touchstart", preventDefault);
   }, []);
+
+  // 盤の端は目に見えないので、盤の外を押したときも、盤の中の穴から離れた所を押したときと同じに扱う。
+  const releasableOutside = selectedHole !== null && !interactionDisabled;
+  const releaseFromOutside = useEffectEvent(releaseSelection);
+  useEffect(() => {
+    if (!releasableOutside) {
+      return;
+    }
+    function handlePointerDown({ target }: PointerEvent) {
+      if (!(target instanceof Node && boardRef.current?.contains(target))) {
+        releaseFromOutside();
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown, true);
+    return () =>
+      document.removeEventListener("pointerdown", handlePointerDown, true);
+  }, [releasableOutside]);
 
   const holePoints = getHolePoints(holeCount);
   const emptyHoles = listEmptyHoles(board, ropes);
@@ -166,8 +193,8 @@ export function RopeUntangleBoard({
       event.preventDefault();
       return;
     }
-    if (event.key === "Escape" && selectedHole !== null) {
-      onPressHole(selectedHole);
+    if (event.key === "Escape") {
+      releaseSelection();
       return;
     }
     const direction = findArrowKeyDirection(event.key);

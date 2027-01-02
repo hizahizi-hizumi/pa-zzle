@@ -86,7 +86,7 @@ export type RopeUntanglePlay = GamePlay<
     selectedHole: number | null;
     blockNotice: RopeUntangleBlockNotice | null;
     pressHole: (hole: number) => void;
-    /** 運んだ端を離した。どの穴からも離れた所で離したときは `toHole` が `null`。 */
+    /** 運んだ端を離した。どの穴からも離れた所で離したときと、選んでいる端の選びを外すときは、`toHole` が `null`。 */
     dropEnd: (fromHole: number, toHole: number | null) => void;
   };
 
@@ -165,6 +165,7 @@ function pressPlayHole(
     case "blocked":
       return {
         ...current,
+        selectedHole: null,
         blockNotice: { id: noticeId, hole, block: press.block },
       };
     case "move-requested":

@@ -126,6 +126,12 @@ describe("手を離した後", () => {
     expect(dropped.boardState).toEqual(released.boardState);
   });
 
+  test("端を選んで、上にロープが乗っている端を押すと、選びを外して盤はそのままにすること", () => {
+    const pressed = perform(released, press(0), press(1));
+
+    expect(pressed.boardState).toEqual(released.boardState);
+  });
+
   test("でたらめに動かした盤からも、ヒントのとおりに動かし続ければ解けること", () => {
     const random = createProblemSeededRandom("rope-untangle:tutorial");
     const holes = Array.from({ length: 10 }, (_, hole) => hole);

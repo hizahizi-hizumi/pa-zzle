@@ -44,6 +44,18 @@ export function TouchableExample({
     reportChange(true);
   }
 
+  /** 手がかりのとおりに選んだ端の選びを外したら、手がかりをその端へ戻す。 */
+  function releaseSelection(): void {
+    setSelectedHole(null);
+    setFollowedHintCount((count) =>
+      count !== null &&
+      selectedHole !== null &&
+      example.hintHoles[count - 1] === selectedHole
+        ? count - 1
+        : count,
+    );
+  }
+
   function moveEnd(fromHole: number, toHole: number): void {
     const moved: RopeUntangleArrangement = moveRopeUntangleFigure(figure, [
       fromHole,
@@ -64,13 +76,16 @@ export function TouchableExample({
     switch (press.type) {
       case "ignored":
         return;
-      case "selected":
       case "deselected":
-        setSelectedHole(press.type === "selected" ? hole : null);
+        releaseSelection();
+        return;
+      case "selected":
+        setSelectedHole(hole);
         setBlockNotice(null);
         break;
       case "blocked":
         nextNoticeIdRef.current += 1;
+        setSelectedHole(null);
         setBlockNotice({
           id: nextNoticeIdRef.current,
           hole,
@@ -86,7 +101,7 @@ export function TouchableExample({
 
   function handleDropEnd(fromHole: number, toHole: number | null): void {
     if (toHole === null || toHole === fromHole) {
-      setSelectedHole(null);
+      releaseSelection();
       return;
     }
     moveEnd(fromHole, toHole);

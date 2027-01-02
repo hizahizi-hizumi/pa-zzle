@@ -114,8 +114,9 @@ function readAction(
   );
   switch (press.type) {
     case "ignored":
-    case "blocked":
       return null;
+    case "blocked":
+      return selectedHole === null ? null : { selectedHole: null };
     case "selected":
       return { selectedHole: action.hole };
     case "deselected":

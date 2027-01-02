@@ -60,12 +60,12 @@ describe("pressPlayHole", () => {
   ] as const;
 
   test.each(blockedCases)(
-    "%sを押すと、理由を知らせ、選んでいる端と手数は変えないこと",
+    "%sを押すと、理由を知らせて選びを外し、盤と手数は変えないこと",
     (_, hole, block) => {
       const pressed = pressPlayHole(selectedPlay, hole, 2_000, 7);
 
       expect(pressed).toEqual({
-        ...selectedPlay,
+        ...initialPlay,
         blockNotice: { id: 7, hole, block },
       });
     },

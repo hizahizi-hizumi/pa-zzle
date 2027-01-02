@@ -110,8 +110,10 @@ describe("RopeUntangleBoard", () => {
     test("穴から離れた所を押しても、何も知らせないこと", () => {
       fireTouch("pointerDown", 4, { x: -60, y: -60 });
       fireTouch("pointerUp", 4, { x: -60, y: -60 });
+      fireEvent.pointerDown(document.body);
 
       expect(onPressHole).not.toHaveBeenCalled();
+      expect(onDropEnd).not.toHaveBeenCalled();
     });
 
     const dropCases = [
@@ -210,7 +212,21 @@ describe("RopeUntangleBoard", () => {
     test("Escape で選びを外すこと", () => {
       fireEvent.keyDown(getHole(4), { key: "Escape" });
 
-      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(4);
+      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
+    });
+
+    test("盤の中の、穴から離れた所を押すと、選びを外すこと", () => {
+      fireTouch("pointerDown", 4, { x: -60, y: -60 });
+      fireTouch("pointerUp", 4, { x: -60, y: -60 });
+
+      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
+      expect(onPressHole).not.toHaveBeenCalled();
+    });
+
+    test("盤の外を押すと、選びを外すこと", () => {
+      fireEvent.pointerDown(document.body);
+
+      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
     });
   });
 

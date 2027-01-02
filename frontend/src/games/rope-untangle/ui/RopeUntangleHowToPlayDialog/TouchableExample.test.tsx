@@ -2,6 +2,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 import { HowToPlayExamplePanel } from "@/components/HowToPlayExamplePanel";
 import {
+  getHolePoints,
+  ROPE_UNTANGLE_BOARD_HEIGHT,
+  ROPE_UNTANGLE_BOARD_WIDTH,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import {
   coverRuleExample,
   type RopeUntangleHowToPlayExample,
   solvedRuleExample,
@@ -19,6 +24,25 @@ function listHintedHoles(): (string | undefined)[] {
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
+/** 盤の大きさを返さない jsdom では、盤の座標を画面の位置にそのまま使う。 */
+function dragFromHoleToNowhere(hole: number): void {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, ROPE_UNTANGLE_BOARD_WIDTH, ROPE_UNTANGLE_BOARD_HEIGHT),
+  );
+  const board = screen.getByRole("group", { name: "ロープほどき盤面" });
+  const { x, y } = getHolePoints(solvedRuleExample.figure.board.holeCount)[
+    hole
+  ]!;
+  const pointer = { pointerId: 1, pointerType: "touch", isPrimary: true };
+  const nowhere = {
+    clientX: ROPE_UNTANGLE_BOARD_WIDTH / 2,
+    clientY: ROPE_UNTANGLE_BOARD_HEIGHT / 2,
+  };
+  fireEvent.pointerDown(board, { ...pointer, clientX: x, clientY: y });
+  fireEvent.pointerMove(board, { ...pointer, ...nowhere });
+  fireEvent.pointerUp(board, { ...pointer, ...nowhere });
+}
+
 function renderExample(example: RopeUntangleHowToPlayExample) {
   render(
     <HowToPlayExamplePanel resettable>
@@ -27,7 +51,10 @@ function renderExample(example: RopeUntangleHowToPlayExample) {
   );
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("TouchableExample", () => {
   describe("1手でほどける例の場合", () => {
@@ -44,6 +71,26 @@ describe("TouchableExample", () => {
 
       expect(verdicts[0]).toContain("途中");
       expect(figure).toBeTruthy();
+    });
+
+    test("選んだ端の選びを外すと、手がかりをその端へ戻すこと", () => {
+      fireEvent.click(getHole(2));
+      const selectedHints = listHintedHoles();
+      fireEvent.pointerDown(document.body);
+
+      const releasedHints = listHintedHoles();
+
+      expect(selectedHints).toEqual(["穴5"]);
+      expect(releasedHints).toEqual(["穴3"]);
+    });
+
+    test("選んだ端を運んで穴の無い所で離しても、手がかりをその端へ戻すこと", () => {
+      fireEvent.click(getHole(2));
+      dragFromHoleToNowhere(2);
+
+      const hints = listHintedHoles();
+
+      expect(hints).toEqual(["穴3"]);
     });
 
     test("触った後に元に戻すボタンを押すと、始めの盤と手がかりに戻すこと", () => {

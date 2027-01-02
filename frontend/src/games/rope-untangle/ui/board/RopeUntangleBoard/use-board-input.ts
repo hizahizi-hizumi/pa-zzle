@@ -39,6 +39,8 @@ type BoardInputOptions = {
   ropes: RopeUntangleRopes;
   interactionDisabled: boolean;
   onPressHole: (hole: number) => void;
+  /** どの穴からも離れた所を押した。 */
+  onPressGround: () => void;
   onDropEnd: (fromHole: number, toHole: number | null) => void;
 };
 
@@ -58,6 +60,7 @@ export function useBoardInput({
   ropes,
   interactionDisabled,
   onPressHole,
+  onPressGround,
   onDropEnd,
 }: BoardInputOptions) {
   const heldRef = useRef<HeldPointer | null>(null);
@@ -91,6 +94,7 @@ export function useBoardInput({
     }
     const hole = readPointedHole(event);
     if (hole === null) {
+      onPressGround();
       return;
     }
     // マウスの選択やドラッグを始めない。

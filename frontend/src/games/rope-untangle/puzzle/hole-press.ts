@@ -15,7 +15,7 @@ export type RopeUntangleHolePress =
   | { type: "blocked"; block: RopeUntangleEndBlock }
   | { type: "move-requested"; fromHole: number };
 
-/** 動かせない端を押しても、選んでいる端は変えない。 */
+/** 押した穴が何を意味するか。`selected` と `move-requested` のほかは、どの端も選んでいない状態になる。 */
 export function interpretHolePress(
   board: RopeUntangleBoard,
   ropes: RopeUntangleRopes,
