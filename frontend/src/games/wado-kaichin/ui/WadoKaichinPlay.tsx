@@ -3,7 +3,10 @@ import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { Kana } from "@/games/kana";
 import type { GamePlayScreenProps } from "@/games/play";
 import type { WadoKaichinDifficulty } from "@/games/wado-kaichin/difficulty";
-import type { WadoKaichinResult } from "@/games/wado-kaichin/play/use-wado-kaichin-play";
+import type {
+  WadoKaichinOperation,
+  WadoKaichinResult,
+} from "@/games/wado-kaichin/play/use-wado-kaichin-play";
 import type { WadoKaichinReadingDraft } from "@/games/wado-kaichin/puzzle/reading-draft";
 import type {
   WadoKaichinPlace,
@@ -13,6 +16,7 @@ import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import { useReadingKeyboard } from "@/games/wado-kaichin/ui/reading/use-reading-keyboard";
 import { WadoKaichinResultScreen } from "@/games/wado-kaichin/ui/result/WadoKaichinResultScreen";
+import { useWadoKaichinSoundEffects } from "@/games/wado-kaichin/ui/use-wado-kaichin-sound-effects";
 import { wadoKaichinGameIdentity } from "@/games/wado-kaichin/ui/wado-kaichin-game-identity";
 
 type WadoKaichinPlayProps = GamePlayScreenProps<
@@ -22,6 +26,7 @@ type WadoKaichinPlayProps = GamePlayScreenProps<
   surroundings: WadoKaichinSurroundings;
   center: string | null;
   matchedPlaces: readonly WadoKaichinPlace[];
+  operation: WadoKaichinOperation | null;
   draft: WadoKaichinReadingDraft;
   candidates: readonly string[];
   onPressKana: (kana: Kana) => void;
@@ -40,6 +45,7 @@ export function WadoKaichinPlay({
   surroundings,
   center,
   matchedPlaces,
+  operation,
   draft,
   candidates,
   onPressKana,
@@ -59,6 +65,7 @@ export function WadoKaichinPlay({
   const playAreaRef = useRef<HTMLElement>(null);
   const candidatesRef = useRef<HTMLDivElement>(null);
   const interactionDisabled = progress !== "playing";
+  useWadoKaichinSoundEffects(operation, progress);
   useReadingKeyboard({
     areaRef: playAreaRef,
     candidatesRef,

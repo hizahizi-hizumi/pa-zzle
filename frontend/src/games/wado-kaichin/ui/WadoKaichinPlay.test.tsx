@@ -30,6 +30,7 @@ function renderPlay(
       surroundings={surroundings}
       center={null}
       matchedPlaces={[]}
+      operation={null}
       draft={{ kana: "", pendingRomaji: "", used: false }}
       candidates={[]}
       onPressKana={onPressKana}

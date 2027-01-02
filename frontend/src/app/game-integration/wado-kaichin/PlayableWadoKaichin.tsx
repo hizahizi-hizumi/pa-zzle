@@ -57,6 +57,7 @@ export function PlayableWadoKaichin({
         surroundings={play.session.problem.surroundings}
         center={play.session.puzzleState.center}
         matchedPlaces={play.matchedPlaces}
+        operation={play.operation}
         draft={play.draft}
         candidates={play.candidates}
         onPressKana={play.addKana}

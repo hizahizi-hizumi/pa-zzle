@@ -1,11 +1,15 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { Kana } from "@/games/kana";
 import {
   applyPlaySession,
   type GamePlay,
   type GameProgress,
 } from "@/games/play";
+import {
+  getNextOperationId,
+  type SoundOperation,
+} from "@/games/play-sound-effects";
 import type { SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -64,6 +68,12 @@ export function createWadoKaichinResult(
   };
 }
 
+/** 漢字を入れた操作。 */
+export type WadoKaichinOperation = SoundOperation & {
+  /** 入れた漢字でできた熟語の数。 */
+  madeWordCount: number;
+};
+
 export type WadoKaichinPlay = GamePlay<
   WadoKaichinDifficulty,
   WadoKaichinProblemIdentity,
@@ -71,6 +81,7 @@ export type WadoKaichinPlay = GamePlay<
   WadoKaichinResult
 > & {
   matchedPlaces: readonly WadoKaichinPlace[];
+  operation: WadoKaichinOperation | null;
   draft: WadoKaichinReadingDraft;
   /** 打った読みの漢字。 */
   candidates: readonly string[];
@@ -86,6 +97,7 @@ type WadoKaichinPlayState = {
   session: WadoKaichinSession;
   progress: GameProgress;
   draft: WadoKaichinReadingDraft;
+  operation: WadoKaichinOperation | null;
 };
 
 function createPlayState(
@@ -97,6 +109,40 @@ function createPlayState(
     session: createWadoKaichinSession(problem, startedAt),
     progress: "playing",
     draft: emptyWadoKaichinReadingDraft,
+    operation: null,
+  };
+}
+
+function applyKanji(
+  play: WadoKaichinPlayState,
+  kanji: string,
+  dictionary: WadoKaichinDictionary,
+  operationId: number,
+  placedAt: number,
+): WadoKaichinPlayState {
+  if (play.progress !== "playing") {
+    return play;
+  }
+  const session = placeWadoKaichinSessionKanji(
+    play.session,
+    kanji,
+    dictionary,
+    placedAt,
+  );
+  return {
+    ...applyPlaySession(play, session),
+    draft: markWadoKaichinDraftUsed(play.draft),
+    operation:
+      session === play.session
+        ? play.operation
+        : {
+            id: operationId,
+            madeWordCount: listWadoKaichinMatchedPlaces(
+              session.problem.surroundings,
+              session.puzzleState.center,
+              dictionary,
+            ).length,
+          },
   };
 }
 
@@ -106,6 +152,7 @@ const wadoKaichinPlayDefinition = defineGamePlay({
   createHistoryEntry: null,
   replay: createReplay<WadoKaichinPlayState>(createWadoKaichinSession, {
     draft: emptyWadoKaichinReadingDraft,
+    operation: null,
   }),
   getSessionResult: getWadoKaichinSessionResult,
   createResult: createWadoKaichinResult,
@@ -126,7 +173,8 @@ export function useWadoKaichinPlay(
     play,
     setPlay,
   });
-  const { session, draft } = play;
+  const { session, draft, operation } = play;
+  const nextOperationId = useRef(getNextOperationId(operation));
   const { surroundings } = session.problem;
   const { center } = session.puzzleState;
 
@@ -167,21 +215,9 @@ export function useWadoKaichinPlay(
   const placeKanji = useCallback(
     (kanji: string) => {
       const placedAt = Date.now();
+      const operationId = nextOperationId.current++;
       setPlay((current) =>
-        current.progress === "playing"
-          ? {
-              ...applyPlaySession(
-                current,
-                placeWadoKaichinSessionKanji(
-                  current.session,
-                  kanji,
-                  dictionary,
-                  placedAt,
-                ),
-              ),
-              draft: markWadoKaichinDraftUsed(current.draft),
-            }
-          : current,
+        applyKanji(current, kanji, dictionary, operationId, placedAt),
       );
     },
     [dictionary],
@@ -190,6 +226,7 @@ export function useWadoKaichinPlay(
   return {
     ...gamePlay,
     matchedPlaces,
+    operation,
     draft,
     candidates: dictionary.listKanjiByReading(
       getWadoKaichinDraftReading(draft),

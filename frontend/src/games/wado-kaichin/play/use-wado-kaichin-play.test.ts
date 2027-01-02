@@ -104,6 +104,26 @@ describe("useWadoKaichinPlay", () => {
     });
   });
 
+  describe("漢字を入れた場合", () => {
+    beforeEach(() => {
+      result = renderPlay();
+      act(() => result.current.placeKanji("断"));
+    });
+
+    test("できた熟語の数を、操作として返すこと", () => {
+      const { operation } = result.current;
+
+      expect(operation?.madeWordCount).toBe(1);
+    });
+
+    test("同じ漢字をもう一度入れても、新しい操作にしないこと", () => {
+      const { operation } = result.current;
+      act(() => result.current.placeKanji("断"));
+
+      expect(result.current.operation).toBe(operation);
+    });
+  });
+
   describe("合わない漢字を入れてある場合", () => {
     beforeEach(() => {
       result = renderRestoredPlay({

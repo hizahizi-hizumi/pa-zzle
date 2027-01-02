@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { TutorialCue } from "@/components/TutorialCue";
 import {
   type TutorialFinish,
   TutorialOverlay,
   type TutorialPlayStart,
 } from "@/components/TutorialOverlay";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -12,8 +13,10 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
+import type { WadoKaichinOperation } from "@/games/wado-kaichin/play/use-wado-kaichin-play";
 import {
   addKanaToWadoKaichinDraft,
   changeKanaFormInWadoKaichinDraft,
@@ -23,6 +26,7 @@ import {
 } from "@/games/wado-kaichin/puzzle/reading-draft";
 import {
   findWadoKaichinTutorialTarget,
+  listWadoKaichinTutorialMatchedPlaces,
   WADO_KAICHIN_TUTORIAL_PROGRESS_STEP_COUNT,
   type WadoKaichinTutorialAction,
   type WadoKaichinTutorialBoardState,
@@ -30,6 +34,7 @@ import {
   wadoKaichinTutorial,
   wadoKaichinTutorialRecap,
 } from "@/games/wado-kaichin/tutorial/tutorial";
+import { useWadoKaichinSoundEffects } from "@/games/wado-kaichin/ui/use-wado-kaichin-sound-effects";
 import { WadoKaichinHowToPlayDialog } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog";
 import { TutorialBoard } from "@/games/wado-kaichin/ui/WadoKaichinTutorial/TutorialBoard";
 import { wadoKaichinGameIdentity } from "@/games/wado-kaichin/ui/wado-kaichin-game-identity";
@@ -38,6 +43,13 @@ type WadoKaichinTutorialProgress = TutorialProgress<
   WadoKaichinTutorialRuleId,
   WadoKaichinTutorialBoardState
 >;
+
+const gameProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 type WadoKaichinTutorialProps = {
   open: boolean;
@@ -57,13 +69,24 @@ export function WadoKaichinTutorial({
   );
   /** 示した所のほかを押した回数。印を濃くし直す。 */
   const [recallId, setRecallId] = useState<number | null>(null);
+  const [operation, setOperation] = useState<WadoKaichinOperation | null>(null);
+  const nextOperationIdRef = useRef(0);
   const { phase, stepIndex, boardState } = progress;
   const solved = phase === "solved" || phase === "completed";
+
+  useWadoKaichinSoundEffects(operation, gameProgressByPhase[phase]);
 
   function act(action: WadoKaichinTutorialAction): void {
     const moved = performTutorialAction(wadoKaichinTutorial, progress, action);
     setRecallId((current) => (moved === progress ? (current ?? -1) + 1 : null));
     setProgress(moved);
+    if (moved !== progress && action.type === "place-kanji") {
+      setOperation({
+        id: nextOperationIdRef.current++,
+        madeWordCount: listWadoKaichinTutorialMatchedPlaces(moved.boardState)
+          .length,
+      });
+    }
   }
 
   function writeReading(draft: WadoKaichinReadingDraft): void {
@@ -74,6 +97,7 @@ export function WadoKaichinTutorial({
 
   function restart(): void {
     setRecallId(null);
+    setOperation(null);
     setProgress(startTutorial(wadoKaichinTutorial));
   }
 
