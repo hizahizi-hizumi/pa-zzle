@@ -17,6 +17,7 @@ import {
   pinRuleExample,
   pressOperationExample,
   type RopeUntangleHowToPlayExample,
+  remainingRuleExample,
   solvedRuleExample,
   topRuleExample,
   untangledRuleExample,
@@ -66,11 +67,12 @@ const oneMove = ["selected", "moved"];
 
 test.each([
   ["上のロープをどける例", coverRuleExample, ["covered", ...oneMove], [0, 1]],
-  ["上に乗る例", topRuleExample, oneMove, [1, 0]],
+  ["上に乗る例", topRuleExample, oneMove, [0, 0]],
   ["完成の例", solvedRuleExample, oneMove, [1, 3]],
-  ["色が変わる例", untangledRuleExample, [...oneMove, ...oneMove], [0, 1]],
+  ["色が変わる例", untangledRuleExample, oneMove, [1, 2]],
+  ["ほどけたロープを動かす例", remainingRuleExample, oneMove, [1, 1]],
   ["留めてある端の例", pinRuleExample, ["pinned", ...oneMove], [0, 1]],
-  ["運ぶ操作の例", carryOperationExample, oneMove, [0, 1]],
+  ["運ぶ操作の例", carryOperationExample, oneMove, [0, 0]],
   ["押して動かす操作の例", pressOperationExample, oneMove, [0, 1]],
 ] as const)(
   "%sが、手がかりのとおりに操作すると、教えることが順に起きること",
@@ -88,6 +90,7 @@ test("手がかりのとおりに操作して完成するのは、完成の例�
     topRuleExample,
     solvedRuleExample,
     untangledRuleExample,
+    remainingRuleExample,
     pinRuleExample,
     carryOperationExample,
     pressOperationExample,

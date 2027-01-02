@@ -23,7 +23,7 @@ import {
   pressOperationExample,
   type RopeUntangleHowToPlayExample,
   solvedRuleExample,
-  topRuleExample,
+  untangledRuleExample,
 } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/TouchableExample";
 import { playSound } from "@/lib/audio/sound-effects";
@@ -39,7 +39,7 @@ const selections = createHowToPlayExampleSelections();
 
 function renderExample(
   example: RopeUntangleHowToPlayExample,
-  caption?: "marks" | "solved",
+  caption?: "marks" | "unfinished",
 ): void {
   render(
     <HowToPlayExampleSelectionsContext value={selections}>
@@ -60,23 +60,31 @@ function pressHoles(...holes: readonly number[]): void {
   }
 }
 
-function carry(fromHole: number, toHole: number | null): void {
-  const points = getHolePoints(10);
+function firePointer(
+  type: "pointerDown" | "pointerMove" | "pointerUp",
+  target: Element,
+  hole: number | null,
+  pointerType: "mouse" | "touch",
+): void {
   const nowhere = {
     x: ROPE_UNTANGLE_BOARD_WIDTH / 2,
     y: ROPE_UNTANGLE_BOARD_HEIGHT / 2,
   };
-  const board = screen.getByRole("group", { name: "ロープほどき盤面" });
-  const pointer = { pointerId: 1, pointerType: "mouse", isPrimary: true };
-  const from = points[fromHole]!;
-  const to = toHole === null ? nowhere : points[toHole]!;
-  fireEvent.pointerDown(board, {
-    ...pointer,
-    clientX: from.x,
-    clientY: from.y,
+  const { x, y } = hole === null ? nowhere : getHolePoints(10)[hole]!;
+  fireEvent[type](target, {
+    pointerId: 1,
+    pointerType,
+    isPrimary: true,
+    clientX: x,
+    clientY: y,
   });
-  fireEvent.pointerMove(board, { ...pointer, clientX: to.x, clientY: to.y });
-  fireEvent.pointerUp(board, { ...pointer, clientX: to.x, clientY: to.y });
+}
+
+function carry(fromHole: number, toHole: number | null): void {
+  const board = screen.getByRole("group", { name: "ロープほどき盤面" });
+  firePointer("pointerDown", board, fromHole, "mouse");
+  firePointer("pointerMove", board, toHole, "mouse");
+  firePointer("pointerUp", board, toHole, "mouse");
 }
 
 function findHintedHole(): number | null {
@@ -86,11 +94,12 @@ function findHintedHole(): number | null {
   return hint === null ? null : Number(hint.dataset.hole);
 }
 
-function listMovableHoles(): number[] {
-  return Array.from(
-    document.querySelectorAll<HTMLElement>("[data-end-verdict]"),
-    (mark) => mark.dataset.endVerdict!.split(":"),
-  ).flatMap(([hole, verdict]) => (verdict === "allowed" ? [Number(hole)] : []));
+function countTones(tone: string): number {
+  return document.querySelectorAll(`[data-rope-tone="${tone}"]`).length;
+}
+
+function countVerdicts(): number {
+  return document.querySelectorAll("[data-end-verdict]").length;
 }
 
 function isResettable(): boolean {
@@ -122,87 +131,92 @@ afterEach(() => {
 });
 
 describe("TouchableExample", () => {
-  describe("上に乗っているロープをどける例の場合", () => {
+  describe("端ごとに動かせるかを見せる例の場合", () => {
     beforeEach(() => {
       renderExample(coverRuleExample, "marks");
     });
 
-    test("触る前は、上に何も乗っていないロープの両端だけに動かせる印を付けること", () => {
-      const movableHoles = listMovableHoles();
+    test("触る前は、どの端にも印を付けて凡例を添え、始めの手がかりを出すこと", () => {
+      const caption = screen.getByRole("figure").textContent;
+      const hintedHole = findHintedHole();
 
-      expect(movableHoles).toEqual([0, 4]);
-      expect(findHintedHole()).toBe(2);
+      expect(countVerdicts()).toBe(6);
+      expect(caption).toContain("動かせる");
+      expect(caption).toContain("動かせない");
+      expect(hintedHole).toBe(2);
       expect(isResettable()).toBe(false);
     });
 
-    test("動かせない端を押すと、乗っているロープを赤くして本番の音を鳴らし、次にそのロープの端を指すこと", () => {
+    test("動かせない端を押すと、乗っているロープを赤くして本番の音を鳴らし、次の手がかりへ移ること", () => {
       pressHoles(2);
 
-      const blockingRopes = document.querySelectorAll(
-        '[data-rope-tone="blocking"]',
-      );
+      const blockingCount = countTones("blocking");
+      const hintedHole = findHintedHole();
 
-      expect(blockingRopes).toHaveLength(1);
+      expect(blockingCount).toBe(1);
       expect(listPlayedSounds()).toEqual(["rope-held"]);
-      expect(findHintedHole()).toBe(4);
+      expect(hintedHole).toBe(4);
     });
 
-    test("上のロープをどけると、下のロープの端の印も動かせるに替え、手がかりを消すこと", () => {
-      pressHoles(2, 4, 1);
+    test("動かせない端を指で押さえると、離す前に、乗っているロープを赤くすること", () => {
+      // 端のある穴は 0・2・4・5・7・9 で、動かせるかに関わらず盤が指を受ける。
+      const lock = document.querySelectorAll("[data-touch-scroll-lock]")[1]!;
+      firePointer("pointerDown", lock, 2, "touch");
 
-      const movableHoles = listMovableHoles();
+      const blockingCount = countTones("blocking");
 
-      expect(movableHoles).toEqual([0, 1, 2, 7]);
-      expect(listPlayedSounds()).toEqual([
-        "rope-held",
-        "rope-plugged",
-        "rope-untangled",
-      ]);
-      expect(findHintedHole()).toBeNull();
-    });
-
-    test("元に戻すボタンを押すと、始めの盤と手がかりに戻すこと", () => {
-      pressHoles(2, 4, 1);
-      fireEvent.click(screen.getByLabelText("例を元に戻す"));
-
-      const movableHoles = listMovableHoles();
-
-      expect(movableHoles).toEqual([0, 4]);
-      expect(findHintedHole()).toBe(2);
-      expect(isResettable()).toBe(false);
+      expect(blockingCount).toBe(1);
     });
   });
 
-  test("上に乗る例では、乗られたロープの端の印を動かせないに替えること", () => {
-    renderExample(topRuleExample, "marks");
+  test("手がかりから外れて全部ほどけたら、印と凡例の代わりに完成と言うこと", () => {
+    renderExample(solvedRuleExample, "marks");
+    pressHoles(4, 1);
 
-    const before = listMovableHoles();
-    pressHoles(1, 4);
-    const after = listMovableHoles();
+    const figure = screen.getByRole("figure", { name: "完成" });
 
-    expect(before).toEqual([0, 1, 2, 7]);
-    expect(after).toEqual([0, 4]);
+    expect(figure).toBeTruthy();
+    expect(countVerdicts()).toBe(0);
   });
 
-  test("留めてある端の例では、反対の端だけに動かせる印を付け、押すと板を囲むこと", () => {
-    renderExample(pinRuleExample, "marks");
+  describe("留めてある端の例の場合", () => {
+    beforeEach(() => {
+      renderExample(pinRuleExample, "marks");
+    });
 
-    const movableHoles = listMovableHoles();
-    pressHoles(8);
-    const blockingPins = document.querySelectorAll("[data-blocking-pin]");
+    test("留めてある端を押すと、板を囲んで本番の音を鳴らし、反対の端を指すこと", () => {
+      pressHoles(8);
 
-    expect(movableHoles).toEqual([1]);
-    expect(blockingPins).toHaveLength(1);
+      const blockingPins = document.querySelectorAll("[data-blocking-pin]");
+      const hintedHole = findHintedHole();
+
+      expect(blockingPins).toHaveLength(1);
+      expect(listPlayedSounds()).toEqual(["rope-held"]);
+      expect(hintedHole).toBe(1);
+    });
+  });
+
+  test("色が変わる例が、触る前から、ほどけたロープとほどけていないロープの両方を見せること", () => {
+    renderExample(untangledRuleExample);
+
+    const counts = [countTones("untangled"), countTones("tangled")];
+
+    expect(counts).toEqual([1, 3]);
   });
 
   describe("完成の例の場合", () => {
     beforeEach(() => {
-      renderExample(solvedRuleExample, "solved");
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      renderExample(solvedRuleExample, "unfinished");
     });
 
-    test("重なりがある間は途中、無くなると完成と言い、クリア音は鳴らさないこと", () => {
-      vi.useFakeTimers();
-      const before = screen.getByRole("figure").textContent;
+    test("重なりがある間は、途中と言うこと", () => {
+      const caption = screen.getByRole("figure", { name: "途中" });
+
+      expect(caption).toBeTruthy();
+    });
+
+    test("重なりが無くなると完成と言い、クリア音は鳴らさないこと", () => {
       pressHoles(4, 1);
       act(() => {
         vi.advanceTimersByTime(10_000);
@@ -210,7 +224,6 @@ describe("TouchableExample", () => {
 
       const figure = screen.getByRole("figure", { name: "完成" });
 
-      expect(before).toContain("途中");
       expect(figure).toBeTruthy();
       expect(listPlayedSounds()).toEqual(["rope-plugged", "rope-untangled"]);
     });
@@ -222,17 +235,24 @@ describe("TouchableExample", () => {
       pressHoles(8);
     });
 
-    test("手がかりで、行き先の穴を指すこと", () => {
+    test("行き先の穴を指し、元に戻せること", () => {
       const hintedHole = findHintedHole();
 
       expect(hintedHole).toBe(2);
       expect(isResettable()).toBe(true);
     });
 
-    const releases = [
-      ["同じ端をもう一度押す", () => pressHoles(8)],
+    test("元に戻すボタンを押すと、始めの手がかりに戻すこと", () => {
+      fireEvent.click(screen.getByLabelText("例を元に戻す"));
+
+      const hintedHole = findHintedHole();
+
+      expect(hintedHole).toBe(8);
+      expect(isResettable()).toBe(false);
+    });
+
+    test.each([
       ["盤の外を押す", () => fireEvent.pointerDown(document.body)],
-      ["その端を運んで、穴の無い所で離す", () => carry(8, null)],
       [
         "Esc を受けた遊び方の画面が、選びを解く",
         () =>
@@ -240,31 +260,13 @@ describe("TouchableExample", () => {
             selections.cancelAll();
           }),
       ],
-    ] as const;
+    ] as const)("%sと、選びを外すこと", (_, release) => {
+      release();
 
-    test.each(releases)(
-      "%sと、選びを外して手がかりをその端へ戻すこと",
-      (_, release) => {
-        release();
+      const hintedHole = findHintedHole();
 
-        const hintedHole = findHintedHole();
-
-        expect(hintedHole).toBe(8);
-        expect(isResettable()).toBe(false);
-      },
-    );
-  });
-
-  test("手がかりに無い端を動かすと手がかりを消し、始めの盤に戻すとまた出すこと", () => {
-    renderExample(pressOperationExample);
-
-    pressHoles(1, 2);
-    const strayed = findHintedHole();
-    pressHoles(2, 1);
-    const returned = findHintedHole();
-
-    expect(strayed).toBeNull();
-    expect(returned).toBe(8);
+      expect(hintedHole).toBe(8);
+    });
   });
 
   describe("端を運ぶ例の場合", () => {
@@ -276,25 +278,19 @@ describe("TouchableExample", () => {
       renderExample(carryOperationExample);
     });
 
-    test("端を運んで離すと、そこへ動かし、手がかりを消すこと", () => {
-      const before = hasCarryHint();
-      carry(6, 8);
-      const after = hasCarryHint();
-
-      expect(before).toBe(true);
-      expect(after).toBe(false);
-      expect(getHole(8).getAttribute("aria-label")).toBe(
-        "穴9 ロープ3の端 動かせる",
-      );
-    });
-
-    test("ふさがった穴で離すと、動かさずに本番の音を鳴らし、手がかりを残すこと", () => {
-      carry(6, 7);
-
+    test("触る前は、運ぶ手がかりを出すこと", () => {
       const hinted = hasCarryHint();
 
       expect(hinted).toBe(true);
-      expect(listPlayedSounds()).toEqual(["rope-held"]);
+    });
+
+    test("端を運んで離すと、そこへ動かし、手がかりを消すこと", () => {
+      carry(5, 4);
+
+      const label = getHole(4).getAttribute("aria-label");
+
+      expect(label).toBe("穴5 ロープ2の端 動かせる");
+      expect(hasCarryHint()).toBe(false);
     });
   });
 });

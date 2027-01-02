@@ -1,125 +1,116 @@
-import type { ReactNode } from "react";
-
+import {
+  type HowToPlayCaptionLayer,
+  HowToPlayCaptionLayers,
+} from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { HowToPlayMarkLegend } from "@/components/HowToPlayMarkLegend";
-import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
-import type { RopeUntangleBoardPlayState } from "@/games/rope-untangle/play/board-play-state";
+import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
+import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import {
-  findRopeAtHole,
-  listRopeUntangleHoles,
-} from "@/games/rope-untangle/puzzle/board";
-import {
-  findRopeEndBlock,
-  isRopeUntangleCleared,
-} from "@/games/rope-untangle/puzzle/rules";
+  findExampleHint,
+  judgeExampleEnds,
+  type RopeUntangleEndVerdicts,
+} from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/example-state";
 import type { RopeUntangleHowToPlayExample } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
-import {
-  type HowToPlayEndVerdicts,
-  HowToPlayFigure,
-  type HowToPlayFigureHint,
-} from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/HowToPlayFigure";
+import { HowToPlayFigure } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/HowToPlayFigure";
 import { useTouchableExample } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/TouchableExample/use-touchable-example";
 
 type TouchableExampleProps = {
   example: RopeUntangleHowToPlayExample;
-  /** 端ごとに動かせるかの印を付けるか、全部ほどけたかの判定を例の下に添える。 */
-  caption?: "marks" | "solved";
+  /** 重なりが残る間に例の下へ添える物。端ごとに動かせるかの印の凡例か、まだ完成していないこと。 */
+  caption?: "marks" | "unfinished";
 };
 
 const endLabels = { allowed: "動かせる", disallowed: "動かせない" };
-const solvedLabels = { allowed: "完成", disallowed: "未完成" };
 
-function judgeEnds({
-  session: { problem, puzzleState },
-}: RopeUntangleBoardPlayState): HowToPlayEndVerdicts {
-  return new Map(
-    listRopeUntangleHoles(problem.board)
-      .filter((hole) => findRopeAtHole(puzzleState, hole) !== null)
-      .map((hole) => [
-        hole,
-        findRopeEndBlock(problem.board, puzzleState, hole) === null
-          ? "allowed"
-          : "disallowed",
-      ]),
-  );
-}
-
-function findHint(
-  { hint }: RopeUntangleHowToPlayExample,
-  followedCount: number | null,
-): HowToPlayFigureHint | null {
-  if (followedCount === null) {
-    return null;
+function listCaptionLayers(
+  caption: TouchableExampleProps["caption"],
+  endVerdicts: RopeUntangleEndVerdicts,
+  solved: boolean,
+): HowToPlayCaptionLayer[] {
+  const verdicts = [...endVerdicts.values()];
+  // 教えることの手がかりから外れても、全部ほどけたら本番と同じく盤が終わるので、どの例でもそのことを言う。
+  const solvedLayer = {
+    id: "solved",
+    shown: solved,
+    content: (
+      <HowToPlayVerdictLine mark={<HowToPlayVerdictMark verdict="allowed" />}>
+        完成
+      </HowToPlayVerdictLine>
+    ),
+  };
+  switch (caption) {
+    case "marks":
+      return [
+        {
+          id: "marks",
+          shown: !solved,
+          content: (
+            <HowToPlayMarkLegend
+              labels={endLabels}
+              shownMarks={{
+                allowed: verdicts.includes("allowed"),
+                disallowed: verdicts.includes("disallowed"),
+              }}
+            />
+          ),
+        },
+        solvedLayer,
+      ];
+    case "unfinished":
+      return [
+        {
+          id: "unfinished",
+          shown: !solved,
+          content: <span className="text-muted-foreground">途中</span>,
+        },
+        solvedLayer,
+      ];
+    default:
+      return [solvedLayer];
   }
-  if (hint.gesture === "carry") {
-    return { type: "carry", move: hint.move };
-  }
-  const hole = hint.holes[followedCount];
-  return hole === undefined ? null : { type: "press", hole };
 }
 
 export function TouchableExample({ example, caption }: TouchableExampleProps) {
   const {
-    play,
-    followedHintCount,
+    state,
     pressHole,
     dropEnd,
     releaseSelection,
     completeClearAnimation,
   } = useTouchableExample(example);
-  const { session, progress, selectedHole, notice } = play;
-  const ropes = session.puzzleState;
-  const endVerdicts =
-    caption === "marks" && progress === "playing" ? judgeEnds(play) : undefined;
-
-  function renderCaption(): ReactNode {
-    if (caption === "solved") {
-      return (
-        <HowToPlayVerdict
-          verdict={isRopeUntangleCleared(ropes) ? "allowed" : "incomplete"}
-          labels={solvedLabels}
-        />
-      );
-    }
-    if (caption === "marks") {
-      const verdicts = [...(endVerdicts?.values() ?? [])];
-      return (
-        <HowToPlayMarkLegend
-          labels={endLabels}
-          shownMarks={{
-            allowed: verdicts.includes("allowed"),
-            disallowed: verdicts.includes("disallowed"),
-          }}
-        />
-      );
-    }
-    return undefined;
-  }
+  const { session, progress, selectedHole, notice } = state.play;
+  const endVerdicts = judgeExampleEnds(state);
+  const solved = session.status === "cleared";
 
   return (
     <HowToPlayExample
       figure={
         <HowToPlayFigure
-          figure={{ board: session.problem.board, ropes }}
+          figure={{ board: session.problem.board, ropes: session.puzzleState }}
           size="example"
-          hint={findHint(example, followedHintCount)}
-          endVerdicts={endVerdicts}
+          hint={findExampleHint(example, state)}
+          endVerdicts={caption === "marks" ? endVerdicts : undefined}
           clearing={progress === "clearing"}
           onClearAnimationComplete={completeClearAnimation}
           input={
-            progress === "playing"
-              ? {
+            solved
+              ? undefined
+              : {
                   selectedHole,
                   blockNotice: notice?.type === "blocked" ? notice : null,
                   onPressHole: pressHole,
                   onDropEnd: dropEnd,
                   onReleaseSelection: releaseSelection,
                 }
-              : undefined
           }
         />
       }
-      caption={renderCaption()}
+      caption={
+        <HowToPlayCaptionLayers
+          layers={listCaptionLayers(caption, endVerdicts, solved)}
+        />
+      }
     />
   );
 }

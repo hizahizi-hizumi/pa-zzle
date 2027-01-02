@@ -4,62 +4,15 @@ import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePa
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
 import { completePlayClearAnimation } from "@/games/play";
 import {
-  dropPlayEnd,
-  pressPlayHole,
-  type RopeUntangleBoardPlayState,
-  releasePlaySelection,
-} from "@/games/rope-untangle/play/board-play-state";
-import { isSameRopeArrangement } from "@/games/rope-untangle/puzzle/rules";
-import { createRopeUntangleSession } from "@/games/rope-untangle/session/session";
+  createExampleState,
+  dropExampleEnd,
+  isExampleChanged,
+  pressExampleHole,
+  type RopeUntangleExampleState,
+  releaseExampleSelection,
+} from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/example-state";
 import type { RopeUntangleHowToPlayExample } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 import { useRopeUntangleSoundEffects } from "@/games/rope-untangle/ui/use-rope-untangle-sound-effects";
-
-type ExampleState = {
-  play: RopeUntangleBoardPlayState;
-  /** 手がかりのとおりに押した数。手がかりから外れたら `null`。 */
-  followedHintCount: number | null;
-};
-
-function createExampleState({
-  figure: { board, ropes },
-}: RopeUntangleHowToPlayExample): ExampleState {
-  return {
-    play: {
-      // 例は時間を数えないので、始めた時刻を使わない。
-      session: createRopeUntangleSession({ board, initialRopes: ropes }, 0),
-      progress: "playing",
-      selectedHole: null,
-      notice: null,
-    },
-    followedHintCount: 0,
-  };
-}
-
-function isStartArrangement({
-  session,
-  selectedHole,
-}: RopeUntangleBoardPlayState): boolean {
-  return (
-    selectedHole === null &&
-    isSameRopeArrangement(session.puzzleState, session.problem.initialRopes)
-  );
-}
-
-/** 手がかりから外れても、始めの盤に戻ったら、また始めから出す。 */
-function countFollowedHints(
-  { hint }: RopeUntangleHowToPlayExample,
-  count: number | null,
-  pressedHoles: readonly number[],
-  play: RopeUntangleBoardPlayState,
-): number | null {
-  const followed =
-    hint.gesture === "press" &&
-    count !== null &&
-    pressedHoles.every((hole, index) => hint.holes[count + index] === hole)
-      ? count + pressedHoles.length
-      : null;
-  return followed === null && isStartArrangement(play) ? 0 : followed;
-}
 
 export function useTouchableExample(example: RopeUntangleHowToPlayExample) {
   const [state, setState] = useState(() => createExampleState(example));
@@ -70,92 +23,44 @@ export function useTouchableExample(example: RopeUntangleHowToPlayExample) {
   }, [state]);
   const noticeIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
-  const { play, followedHintCount } = state;
 
   // 例は解き終える問題ではないので、全部ほどけてもクリア音は鳴らさない。
-  useRopeUntangleSoundEffects(play.notice, "playing");
-  useHowToPlayExampleSelection(play.selectedHole !== null, releaseSelection);
+  useRopeUntangleSoundEffects(state.play.notice, "playing");
+  useHowToPlayExampleSelection(
+    state.play.selectedHole !== null,
+    releaseSelection,
+  );
 
-  function update(next: ExampleState): void {
+  function operate(
+    change: (
+      current: RopeUntangleExampleState,
+      noticeId: number,
+    ) => RopeUntangleExampleState,
+  ): void {
+    noticeIdRef.current += 1;
+    const next = change(stateRef.current, noticeIdRef.current);
+    if (next === stateRef.current) {
+      return;
+    }
     stateRef.current = next;
     setState(next);
-    reportChange(
-      next.followedHintCount !== 0 || !isStartArrangement(next.play),
-    );
-  }
-
-  /** 手がかりのとおりに選んだ端の選びを外したら、手がかりをその端へ戻す。 */
-  function deselect(current: ExampleState): ExampleState {
-    const { selectedHole } = current.play;
-    const count = current.followedHintCount;
-    const play = releasePlaySelection(current.play);
-    const isHinted =
-      example.hint.gesture === "press" &&
-      count !== null &&
-      example.hint.holes[count - 1] === selectedHole;
-    return {
-      play,
-      followedHintCount: isHinted
-        ? count - 1
-        : isStartArrangement(play)
-          ? 0
-          : count,
-    };
+    reportChange(isExampleChanged(next));
   }
 
   function releaseSelection(): void {
-    const current = stateRef.current;
-    if (current.play.selectedHole !== null) {
-      update(deselect(current));
-    }
+    operate((current) => releaseExampleSelection(example, current));
   }
 
   function pressHole(hole: number): void {
-    const current = stateRef.current;
-    if (hole === current.play.selectedHole) {
-      releaseSelection();
-      return;
-    }
-    noticeIdRef.current += 1;
-    const play = pressPlayHole(current.play, hole, 0, noticeIdRef.current);
-    if (play === current.play) {
-      return;
-    }
-    update({
-      play,
-      followedHintCount: countFollowedHints(
-        example,
-        current.followedHintCount,
-        [hole],
-        play,
-      ),
-    });
+    operate((current, noticeId) =>
+      pressExampleHole(example, current, hole, noticeId),
+    );
   }
 
   function dropEnd(fromHole: number, toHole: number | null): void {
-    const current = stateRef.current;
-    noticeIdRef.current += 1;
-    const play = dropPlayEnd(
-      current.play,
-      fromHole,
-      toHole,
-      0,
-      noticeIdRef.current,
+    operate((current, noticeId) =>
+      dropExampleEnd(example, current, fromHole, toHole, noticeId),
     );
-    if (play.session === current.play.session) {
-      update({ ...deselect(current), play });
-      return;
-    }
-    const isSelected = current.play.selectedHole === fromHole;
-    update({
-      play,
-      followedHintCount: countFollowedHints(
-        example,
-        current.followedHintCount,
-        isSelected ? [toHole!] : [fromHole, toHole!],
-        play,
-      ),
-    });
   }
 
   const completeClearAnimation = useCallback(() => {
@@ -166,8 +71,7 @@ export function useTouchableExample(example: RopeUntangleHowToPlayExample) {
   }, []);
 
   return {
-    play,
-    followedHintCount,
+    state,
     pressHole,
     dropEnd,
     releaseSelection,

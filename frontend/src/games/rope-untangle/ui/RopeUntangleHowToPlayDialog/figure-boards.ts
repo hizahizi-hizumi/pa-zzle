@@ -12,7 +12,7 @@ export type RopeUntangleFigureMove = readonly [
 export type RopeUntangleHowToPlayHint =
   /** 順に押す穴。 */
   | { gesture: "press"; holes: readonly number[] }
-  /** 端を、盤の左側で、真上の穴へ運ぶ手。 */
+  /** 端を、盤の下側で、右隣の穴へ運ぶ手。 */
   | { gesture: "carry"; move: RopeUntangleFigureMove };
 
 export type RopeUntangleHowToPlayExample = {
@@ -26,10 +26,10 @@ export const coverRuleExample: RopeUntangleHowToPlayExample = {
   hint: { gesture: "press", holes: [2, 4, 1] },
 };
 
-/** 離れていたロープを動かすと、左右に渡したロープの上に乗る盤。 */
+/** 縦のロープの上に乗っているロープを動かすと、左右に渡したロープの上にも乗る盤。 */
 export const topRuleExample: RopeUntangleHowToPlayExample = {
-  figure: parseRopeUntangleArrangement("10:01-59-27:"),
-  hint: { gesture: "press", holes: [1, 4] },
+  figure: parseRopeUntangleArrangement("10:05-27-19:"),
+  hint: { gesture: "press", holes: [1, 3] },
 };
 
 /** 1手で、どのロープも重ならなくなる盤。 */
@@ -38,10 +38,16 @@ export const solvedRuleExample: RopeUntangleHowToPlayExample = {
   hint: { gesture: "press", holes: [4, 1] },
 };
 
-/** 1手目でほどけたロープを、2手目でもう一度動かせる盤。 */
+/** 始めからほどけているロープが1本あり、1手でもう1本がほどける盤。 */
 export const untangledRuleExample: RopeUntangleHowToPlayExample = {
-  figure: parseRopeUntangleArrangement("10:36-05-18:"),
-  hint: { gesture: "press", holes: [1, 7, 8, 9] },
+  figure: parseRopeUntangleArrangement("12:23-47-06-1a:"),
+  hint: { gesture: "press", holes: [1, 11] },
+};
+
+/** ほどけているロープを、ほどけたまま動かせる盤。 */
+export const remainingRuleExample: RopeUntangleHowToPlayExample = {
+  figure: parseRopeUntangleArrangement("10:36-05-89:"),
+  hint: { gesture: "press", holes: [8, 7] },
 };
 
 /** いちばん上のロープの、片方の端だけが留めてある盤。 */
@@ -51,8 +57,8 @@ export const pinRuleExample: RopeUntangleHowToPlayExample = {
 };
 
 export const carryOperationExample: RopeUntangleHowToPlayExample = {
-  figure: parseRopeUntangleArrangement("10:04-27-69:"),
-  hint: { gesture: "carry", move: [6, 8] },
+  figure: parseRopeUntangleArrangement("10:27-15:"),
+  hint: { gesture: "carry", move: [5, 4] },
 };
 
 export const pressOperationExample: RopeUntangleHowToPlayExample = {

@@ -21,21 +21,14 @@ import {
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import type { RopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
+import type {
+  RopeUntangleEndVerdicts,
+  RopeUntangleExampleHint,
+} from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/example-state";
 import type { RopeUntangleFigureMove } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 import { ropeUntangleGroundDesign } from "@/games/rope-untangle/ui/rope-untangle-ground-design";
 
 type HowToPlayFigureSize = "example" | "goal";
-
-export type HowToPlayFigureHint =
-  | { type: "press"; hole: number }
-  /** 端を、真上の穴へ運ぶ手。 */
-  | { type: "carry"; move: RopeUntangleFigureMove };
-
-/** キーは、端の差してある穴。 */
-export type HowToPlayEndVerdicts = ReadonlyMap<
-  number,
-  HowToPlayVerdictMarkKind
->;
 
 type HowToPlayFigureInput = {
   selectedHole: number | null;
@@ -48,8 +41,8 @@ type HowToPlayFigureInput = {
 type HowToPlayFigureProps = {
   figure: RopeUntangleArrangement;
   size: HowToPlayFigureSize;
-  hint?: HowToPlayFigureHint | null;
-  endVerdicts?: HowToPlayEndVerdicts;
+  hint?: RopeUntangleExampleHint | null;
+  endVerdicts?: RopeUntangleEndVerdicts;
   /** 渡さなければ、触れない図として描く。 */
   input?: HowToPlayFigureInput;
   clearing?: boolean;
@@ -65,7 +58,8 @@ const boardRatio = ROPE_UNTANGLE_BOARD_WIDTH / ROPE_UNTANGLE_BOARD_HEIGHT;
 const figureStyles = {
   example: {
     boxSizing: "content-box",
-    width: `min(100cqw - ${EXAMPLE_PADDING_PX * 2}px, 240px)`,
+    // 広い画面では、ゴールの盤面と見比べて同じ物に見える大きさまで広げる。
+    width: `min(100cqw - ${EXAMPLE_PADDING_PX * 2}px, clamp(240px, 50cqw, 300px))`,
     padding: EXAMPLE_PADDING_PX,
   },
   goal: {
@@ -91,8 +85,8 @@ const boardCenter: RopeUntanglePoint = {
 /** 穴の中心から、盤の外側へ離して置く、印の中心までの長さ。盤の座標。 */
 const MARK_DISTANCE = 30;
 const MARK_SIZE_PX = 14;
-/** 運ぶ手の手がかりで囲む枠の、端と穴から広げる長さ。右に置く矢印と、右下の角に置く指が、端に重ならないようにする。盤の座標。 */
-const carryHintMargin = { top: 18, right: 30, bottom: 30, left: 16 };
+/** 運ぶ手の手がかりで囲む枠の、端と穴から広げる長さ。指と矢印を、ロープの無い、端より下の側に置く。盤の座標。 */
+const carryHintMargin = { top: 16, right: 18, bottom: 34, left: 18 };
 
 const cornerDirections = [
   ["bottom-right", { x: 1, y: 1 }],
@@ -161,7 +155,7 @@ export function HowToPlayFigure({
           height: toPercent(bottom - top, ROPE_UNTANGLE_BOARD_HEIGHT),
         }}
       >
-        <HowToPlayTraceHint direction="up" />
+        <HowToPlayTraceHint direction="right" />
       </span>
     );
   }

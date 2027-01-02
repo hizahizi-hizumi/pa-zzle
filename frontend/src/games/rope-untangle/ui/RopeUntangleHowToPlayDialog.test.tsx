@@ -6,6 +6,7 @@ import {
   within,
 } from "@testing-library/react";
 
+import { ropeUntangleLevelCombinations } from "@/games/rope-untangle/difficulty";
 import { listRopeUntanglePoolEntries } from "@/games/rope-untangle/problem/problem-pool";
 import {
   calculateRopeUntangleSpeedScoreRule,
@@ -35,16 +36,27 @@ describe("RopeUntangleHowToPlayDialog", () => {
     render(<RopeUntangleHowToPlayDialog open onClose={vi.fn()} />);
   });
 
-  test("ルールを、動かせるロープ・上に乗ること・完成・色の変化・上のレベルに出るものの順に並べること", () => {
+  test("ルールを、動かせるロープ・上に乗ること・完成・色の変化・残るロープ・留めた端の順に並べること", () => {
     const headings = listHeadings(openTab("ルール"));
 
     expect(headings).toEqual([
-      "上にほかのロープが乗っていないロープを動かせます。",
-      "ロープを動かすといちばん上に乗ります。",
-      "どのロープも重ならない形にすると完成です。",
+      "上に何も乗っていないロープなら端を動かせます。",
+      "端を動かしたロープはいちばん上に乗ります。",
+      "どのロープもほかのロープと重ならないようにすると完成です。",
       "ほかのロープと重ならなくなったロープは色が変わります。",
-      "レベル4と5の問題に出るもの",
+      "色が変わったロープも消えずに残り端を動かせます。",
+      "四角い板で留めた端",
     ]);
+  });
+
+  test("留めた端が出るレベルを、難易度の決まりのとおりに言うこと", () => {
+    const levels = Object.entries(ropeUntangleLevelCombinations)
+      .filter(([, { pinnedEndCount }]) => pinnedEndCount.maximum > 0)
+      .map(([level]) => `レベル${level}`);
+
+    const text = openTab("ルール").textContent;
+
+    expect(text).toContain(`${levels.join("と")}の問題に出ます。`);
   });
 
   test("操作のタブに、動かし方・やり直し・キーボードを置くこと", () => {
@@ -63,14 +75,13 @@ describe("RopeUntangleHowToPlayDialog", () => {
       `速さ ${ROPE_UNTANGLE_SCORE_MAXIMUMS.speed}点`,
     ]);
     expect(panel.textContent).toContain(
-      "最短より1手多いと73点・2手多いと67点です。",
+      "最短より1手多いと73点・2手多いと67点・10手多いと40点と",
     );
-    expect(panel.textContent).toContain("10手多いと40点です。");
   });
 
   test.each([
-    ["1", "レベル1の問題では"],
-    ["5", "レベル5の問題では"],
+    ["1", "レベル1の問題は"],
+    ["5", "レベル5の問題は"],
   ] as const)(
     "レベル%sの基準時間の幅を、問題集のとおりに言うこと",
     (level, lead) => {

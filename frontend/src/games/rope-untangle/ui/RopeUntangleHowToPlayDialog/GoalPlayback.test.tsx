@@ -6,7 +6,15 @@ import {
   screen,
 } from "@testing-library/react";
 
-import { goalMoves } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
+import {
+  formatRopeUntangleArrangement,
+  type RopeUntangleArrangement,
+} from "@/games/rope-untangle/puzzle/board-notation";
+import {
+  goalFigure,
+  goalMoves,
+  moveRopeUntangleFigure,
+} from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/figure-boards";
 import {
   _private,
   GoalPlayback,
@@ -16,11 +24,31 @@ const { GOAL_START_HOLD_MS, GOAL_MOVE_INTERVAL_MS } = _private;
 
 const replayLabel = "始まりの盤面から見せ直す";
 
-function countTangledRopes(): number {
+// ロープが動く途中は本番の盤の部品が描くので、ここでは渡された盤だけを見る。
+vi.mock(
+  "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/HowToPlayFigure",
+  () => ({
+    HowToPlayFigure: ({ figure }: { figure: RopeUntangleArrangement }) => (
+      <span data-figure={formatRopeUntangleArrangement(figure)} />
+    ),
+  }),
+);
+
+function readFigure(): string {
   return screen
     .getByRole("img", { name: "ゴールの盤面" })
-    .querySelectorAll('[data-rope-tone="tangled"]').length;
+    .querySelector<HTMLElement>("[data-figure]")!.dataset.figure!;
 }
+
+function listFigures(): string[] {
+  const figures = [goalFigure];
+  for (const move of goalMoves) {
+    figures.push(moveRopeUntangleFigure(figures.at(-1)!, move));
+  }
+  return figures.map(formatRopeUntangleArrangement);
+}
+
+const figures = listFigures();
 
 afterEach(() => {
   cleanup();
@@ -30,15 +58,7 @@ afterEach(() => {
 
 describe("GoalPlayback", () => {
   beforeEach(() => {
-    vi.useFakeTimers({
-      toFake: [
-        "setTimeout",
-        "clearTimeout",
-        "requestAnimationFrame",
-        "cancelAnimationFrame",
-        "performance",
-      ],
-    });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   });
 
   describe("動かす設定の場合", () => {
@@ -46,35 +66,38 @@ describe("GoalPlayback", () => {
       render(<GoalPlayback />);
     });
 
-    test("最初の盤面から、間を置いて1手ずつ動かし、最後に全部ほどくこと", () => {
-      const tangledCounts = [countTangledRopes()];
-      for (const [index] of goalMoves.entries()) {
+    test("最初の盤面から、間を置いて1手ずつ動かし、全部ほどけた盤面まで見せること", () => {
+      const shownFigures = [readFigure()];
+      for (const index of goalMoves.keys()) {
         act(() => {
           vi.advanceTimersByTime(
-            index === 0 ? GOAL_START_HOLD_MS : GOAL_MOVE_INTERVAL_MS / 2,
+            index === 0 ? GOAL_START_HOLD_MS : GOAL_MOVE_INTERVAL_MS,
           );
         });
-        // 端が穴に着いてから、ほどけた色に変わる。
-        act(() => {
-          vi.advanceTimersByTime(GOAL_MOVE_INTERVAL_MS / 2);
-        });
-        tangledCounts.push(countTangledRopes());
+        shownFigures.push(readFigure());
       }
 
-      expect(tangledCounts[0]).toBeGreaterThan(0);
-      expect(tangledCounts.at(-1)).toBe(0);
-      expect(tangledCounts.at(-2)).toBeGreaterThan(0);
+      expect(shownFigures).toEqual(figures);
     });
 
-    test("途中で盤面を押すと、全部ほどけた盤面へ飛ばし、見せ直すボタンで最初の盤面に戻ること", () => {
-      fireEvent.click(screen.getByLabelText("全部ほどけた姿まで飛ばす"));
-      const skippedTangledCount = countTangledRopes();
-      fireEvent.click(screen.getByRole("button", { name: replayLabel }));
+    describe("途中で盤面を押した場合", () => {
+      beforeEach(() => {
+        fireEvent.click(screen.getByLabelText("全部ほどけた姿まで飛ばす"));
+      });
 
-      const replayedTangledCount = countTangledRopes();
+      test("全部ほどけた盤面へ飛ばすこと", () => {
+        const shownFigure = readFigure();
 
-      expect(skippedTangledCount).toBe(0);
-      expect(replayedTangledCount).toBeGreaterThan(0);
+        expect(shownFigure).toBe(figures.at(-1));
+      });
+
+      test("見せ直すボタンで、最初の盤面に戻ること", () => {
+        fireEvent.click(screen.getByRole("button", { name: replayLabel }));
+
+        const shownFigure = readFigure();
+
+        expect(shownFigure).toBe(figures[0]);
+      });
     });
   });
 
@@ -92,9 +115,9 @@ describe("GoalPlayback", () => {
         vi.advanceTimersByTime(GOAL_START_HOLD_MS);
       });
 
-      const tangledCount = countTangledRopes();
+      const shownFigure = readFigure();
 
-      expect(tangledCount).toBe(0);
+      expect(shownFigure).toBe(figures.at(-1));
     });
   });
 });
