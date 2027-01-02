@@ -25,7 +25,7 @@ const pooledProblem: MatchstickPooledProblem = toMatchstickPooledProblem([
   "7+1=2",
   "7-1=6",
   4,
-  4,
+  9,
 ]);
 const problemId = createProblemId(pooledProblem.identity);
 const plusVertical: MatchstickPlace = {
@@ -189,7 +189,11 @@ describe("useMatchstickPlay", () => {
       expect(progress).toBe("clearing");
       expect(playResult).toMatchObject({
         missedPlacementCount: 0,
-        workload: { moveLimit: 2, calculationCount: 4 },
+        workload: {
+          moveLimit: 2,
+          calculationCount: 4,
+          unfilteredCalculationCount: 9,
+        },
       });
     });
   });

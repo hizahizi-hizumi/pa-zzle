@@ -16,8 +16,12 @@ const performance = {
   elapsedMs: 90_000,
   missedPlacementCount: 2,
 };
-/** 基準時間は 10秒 + 2×3秒 + 12.8×5秒 = 80秒。 */
-const workload = { moveLimit: 2, calculationCount: 12.8 } as const;
+/** 基準時間は 12秒 + 2×2秒 + 10×3秒 + 20×0.7秒 = 60秒。 */
+const workload = {
+  moveLimit: 2,
+  calculationCount: 10,
+  unfilteredCalculationCount: 20,
+} as const;
 
 const problemIdentity: MatchstickProblemIdentity = {
   generatorVersion: "1",
@@ -67,8 +71,8 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
       .find(({ id }) => id === "missed-placement-count")
       ?.getValue(record);
 
-  expect(score).toBe(88);
-  expect(timeDelta).toBe(10_000);
+  expect(score).toBe(78);
+  expect(timeDelta).toBe(30_000);
   expect(missedPlacementCount).toBe(2);
 });
 
@@ -100,6 +104,10 @@ describe("isMatchstickPlayRecord", () => {
       }),
     ],
     ["問題の量の欠落", withPayload({ workload: null })],
+    [
+      "問題の量の一部の欠落",
+      withPayload({ workload: { moveLimit: 2, calculationCount: 10 } }),
+    ],
   ];
 
   test.each(invalidRecords)(
@@ -124,8 +132,8 @@ describe("restoreMatchstickRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        timeDeltaMs: 10_000,
-        score: { total: 88 },
+        timeDeltaMs: 30_000,
+        score: { total: 78 },
       },
     });
   });
@@ -143,7 +151,7 @@ describe("restoreMatchstickRecordedResult", () => {
       const score = getMatchstickPlayRecordScore(olderRecord);
       const restored = restoreMatchstickRecordedResult(olderRecord);
 
-      expect(score).toBe(88);
+      expect(score).toBe(78);
       expect(restored).toBeNull();
     });
   });

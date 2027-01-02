@@ -73,13 +73,13 @@ export function toMatchstickPoolIdentity(
 export function toMatchstickPooledProblem(
   entry: MatchstickProblemPoolEntry,
 ): MatchstickPooledProblem {
-  const [, , calculationCount] = entry;
+  const [, , calculationCount, unfilteredCalculationCount] = entry;
   const identity = toMatchstickPoolIdentity(entry);
   const { moveLimit } = identity.conditions;
   return {
     problem: createMatchstickProblem(identity),
     identity,
-    workload: { moveLimit, calculationCount },
+    workload: { moveLimit, calculationCount, unfilteredCalculationCount },
   };
 }
 

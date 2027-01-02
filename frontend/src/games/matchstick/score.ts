@@ -16,12 +16,14 @@ export const MATCHSTICK_SCORE_MAXIMUMS = {
   speed: 40,
 } as const satisfies ScoreMaximums<"accuracy" | "speed">;
 
-// 置く場所を指が間違えたことと考え違いは見分けられないので、1、2回では評価段階が大きく落ちない値にする。
-export const MATCHSTICK_MISSED_PLACEMENT_PENALTY = 5;
+// 置く場所を指が間違えたことと考え違いは見分けられないので、1回なら90点台、2回でも80点台に残る値にする。
+export const MATCHSTICK_MISSED_PLACEMENT_PENALTY = 6;
 
-export const MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS = 10_000;
-export const MATCHSTICK_SPEED_PER_MOVE_MS = 3_000;
-export const MATCHSTICK_SPEED_PER_CALCULATION_MS = 5_000;
+export const MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS = 12_000;
+export const MATCHSTICK_SPEED_PER_MOVE_MS = 2_000;
+export const MATCHSTICK_SPEED_PER_CALCULATION_MS = 3_000;
+// 計算で確かめる式だけでは、見て捨てる式の多い問題の基準が短くなりすぎる。
+export const MATCHSTICK_SPEED_PER_UNFILTERED_CALCULATION_MS = 700;
 export const MATCHSTICK_SPEED_ZERO_SCORE_RATIO = 3;
 
 export type MatchstickPlayScore = PlayScore<
@@ -35,11 +37,14 @@ type MatchstickPlayScoreInput = MatchstickSessionResult & {
 export function calculateMatchstickSpeedScoreRule({
   moveLimit,
   calculationCount,
+  unfilteredCalculationCount,
 }: MatchstickSolveWorkload): SpeedScoreRule {
   return createSpeedScoreRule(
     MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS +
       moveLimit * MATCHSTICK_SPEED_PER_MOVE_MS +
-      calculationCount * MATCHSTICK_SPEED_PER_CALCULATION_MS,
+      calculationCount * MATCHSTICK_SPEED_PER_CALCULATION_MS +
+      unfilteredCalculationCount *
+        MATCHSTICK_SPEED_PER_UNFILTERED_CALCULATION_MS,
     MATCHSTICK_SPEED_ZERO_SCORE_RATIO,
   );
 }

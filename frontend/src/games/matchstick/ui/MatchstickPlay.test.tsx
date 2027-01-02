@@ -17,10 +17,10 @@ const puzzle = {
   moveLimit: 2,
 } as const;
 const answerBoard = createMatchstickBoard("7-1=6");
-/** 基準時間は 10秒 + 2×3秒 + 12.8×5秒 = 80秒。 */
+/** 基準時間は 12秒 + 2×2秒 + 10×3秒 + 20×0.7秒 = 60秒。 */
 const result = createMatchstickResult(
-  { elapsedMs: 80_000, missedPlacementCount: 2 },
-  { moveLimit: 2, calculationCount: 12.8 },
+  { elapsedMs: 60_000, missedPlacementCount: 2 },
+  { moveLimit: 2, calculationCount: 10, unfilteredCalculationCount: 20 },
 );
 
 afterEach(cleanup);
@@ -131,8 +131,8 @@ describe("MatchstickPlay", () => {
     });
 
     test("スコアと時間とミスを表示すること", () => {
-      const score = screen.getByText("90点（100点満点）");
-      const elapsedTime = screen.getByText("01:20");
+      const score = screen.getByText("88点（100点満点）");
+      const elapsedTime = screen.getByText("01:00");
       const mistakeCount = screen.getByText("2回");
 
       expect(score).toBeTruthy();
@@ -144,11 +144,11 @@ describe("MatchstickPlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(50 \/ 60|40 \/ 40)$/,
+        /^(48 \/ 60|40 \/ 40)$/,
       );
 
       expect(values.map(({ textContent }) => textContent)).toEqual([
-        "50 / 60",
+        "48 / 60",
         "40 / 40",
       ]);
     });

@@ -35,7 +35,11 @@ describe("toMatchstickPooledProblem", () => {
         seed: "12-16=7",
         conditions: { moveLimit: 2 },
       },
-      workload: { moveLimit: 2, calculationCount: 22.5 },
+      workload: {
+        moveLimit: 2,
+        calculationCount: 22.5,
+        unfilteredCalculationCount: 32.5,
+      },
     });
   });
 

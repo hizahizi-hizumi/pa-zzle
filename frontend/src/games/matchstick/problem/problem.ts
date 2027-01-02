@@ -42,8 +42,10 @@ export type MatchstickIdentifiedProblem = {
 /** 問題を解くのに要る、考える量と動かす量。 */
 export type MatchstickSolveWorkload = {
   moveLimit: MatchstickMoveLimit;
-  /** 取る棒と足す棒の数が合う式だけを計算で確かめるとき、答えに当たるまでに計算する式の数の平均。 */
+  /** 見ただけでは捨てられない式を計算で確かめるとき、答えに当たるまでに計算する数の平均。見て捨てる手間は入らない。 */
   calculationCount: number;
+  /** 十の位を見て捨てずに確かめるときの、計算する数の平均。 */
+  unfilteredCalculationCount: number;
 };
 
 export function assertMatchstickProblem({

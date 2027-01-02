@@ -62,7 +62,8 @@ function isMatchstickSolveWorkload(
   return (
     isRecordObject(value) &&
     isMatchstickMoveLimit(value.moveLimit) &&
-    isNonNegativeFiniteNumber(value.calculationCount)
+    isNonNegativeFiniteNumber(value.calculationCount) &&
+    isNonNegativeFiniteNumber(value.unfilteredCalculationCount)
   );
 }
 

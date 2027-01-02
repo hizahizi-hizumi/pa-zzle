@@ -87,7 +87,7 @@ const scoreRows = {
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="動かす本数と/計算で/確かめる式が/多い問題ほど/長くなります。"
+      text="動かす本数と/答えの/候補になる式が/多い問題ほど/長くなります。"
     />
   ),
 } as const satisfies Record<keyof typeof MATCHSTICK_SCORE_MAXIMUMS, ReactNode>;

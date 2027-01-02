@@ -9,16 +9,11 @@ import type { MatchstickResult } from "@/games/matchstick/play/use-matchstick-pl
 import {
   MATCHSTICK_MISSED_PLACEMENT_PENALTY,
   MATCHSTICK_SCORE_MAXIMUMS,
-  MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS,
-  MATCHSTICK_SPEED_PER_CALCULATION_MS,
-  MATCHSTICK_SPEED_PER_MOVE_MS,
 } from "@/games/matchstick/score";
-
-const CALCULATION_LABEL = "確かめる式";
 
 export function getMatchstickScoreCriteria({
   speedRule,
-  workload,
+  workload: { moveLimit },
 }: MatchstickResult): GameResultScoreCriteria {
   return [
     createScoreItemCriterion(
@@ -33,7 +28,7 @@ export function getMatchstickScoreCriteria({
           },
         ],
         [
-          `ミスは、${workload.moveLimit}本を動かし終えても正しい式にならなかった回数。${formatOperationName("restart")}の前のミスも数える。`,
+          `ミスは、${moveLimit}本${moveLimit === 1 ? "を" : "とも"}動かしたのに、正しい式にならなかった回数。${formatOperationName("restart")}の前のミスも数える。`,
         ],
       ),
     ),
@@ -42,26 +37,9 @@ export function getMatchstickScoreCriteria({
       describeSpeedScoreCriterion({
         maximum: MATCHSTICK_SCORE_MAXIMUMS.speed,
         rule: speedRule,
-        formula: [
-          {
-            label: "式の把握",
-            durationMs: MATCHSTICK_SPEED_INITIAL_RECOGNITION_MS,
-          },
-          {
-            label: "動かす棒",
-            count: workload.moveLimit,
-            unit: "本",
-            durationMsPerUnit: MATCHSTICK_SPEED_PER_MOVE_MS,
-          },
-          {
-            label: CALCULATION_LABEL,
-            count: workload.calculationCount,
-            unit: "個",
-            durationMsPerUnit: MATCHSTICK_SPEED_PER_CALCULATION_MS,
-          },
-        ],
+        // 答えの候補になる式の数は、遊ぶ人が盤面から数えられない。
         notes: [
-          `${CALCULATION_LABEL}は、答えに当たるまでに計算で確かめる式の数の平均。`,
+          "基準時間は、動かす棒の本数と、この問題の答えの候補になる式の多さで決まる。",
         ],
       }),
     ),
