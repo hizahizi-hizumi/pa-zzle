@@ -54,23 +54,33 @@ describe("listCoveringRopeIds", () => {
 
 describe("重なりとクリアの判定", () => {
   const cases = [
-    ["重なりのある盤", "10:05-27-49-68:", 4, [], false],
-    ["ほどけたロープの混ざる盤", "10:05-27-34-89:", 1, [2, 3], false],
-    ["どのロープも重ならない盤", "10:09-18-27-36:", 0, [0, 1, 2, 3], true],
+    [
+      "重なりのある盤",
+      parseRopeUntangleArrangement("10:05-27-49-68:").ropes,
+      { crossings: 4, untangledRopeIds: [], cleared: false },
+    ],
+    [
+      "ほどけたロープの混ざる盤",
+      parseRopeUntangleArrangement("10:05-27-34-89:").ropes,
+      { crossings: 1, untangledRopeIds: [2, 3], cleared: false },
+    ],
+    [
+      "どのロープも重ならない盤",
+      parseRopeUntangleArrangement("10:09-18-27-36:").ropes,
+      { crossings: 0, untangledRopeIds: [0, 1, 2, 3], cleared: true },
+    ],
   ] as const;
 
   test.each(cases)(
     "%sで、重なりの数と、ほどけたロープと、クリアかどうかを答えること",
-    (_, text, crossings, untangledRopeIds, cleared) => {
-      const { ropes: arranged } = parseRopeUntangleArrangement(text);
-
+    (_, arranged, expected) => {
       const verdict = {
         crossings: countRopeCrossings(arranged),
         untangledRopeIds: listUntangledRopeIds(arranged),
         cleared: isRopeUntangleCleared(arranged),
       };
 
-      expect(verdict).toEqual({ crossings, untangledRopeIds, cleared });
+      expect(verdict).toEqual(expected);
     },
   );
 });

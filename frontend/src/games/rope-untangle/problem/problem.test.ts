@@ -7,34 +7,25 @@ import {
 import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board-notation";
 
 describe("assertRopeUntangleProblem", () => {
-  test("重なりと空いた穴のある盤を受け入れること", () => {
-    const { board, ropes } = parseRopeUntangleArrangement("5:02-13:");
+  const { board, ropes } = parseRopeUntangleArrangement("5:02-13:");
 
+  test("重なりと空いた穴のある盤を受け入れること", () => {
     const act = () => assertRopeUntangleProblem({ board, initialRopes: ropes });
 
     expect(act).not.toThrow();
   });
 
   const invalidProblems = [
-    ["始めから重なりが無い", "5:01-23:"],
-    ["空いた穴が無い", "4:02-13:"],
+    ["始めから重なりが無い", parseRopeUntangleArrangement("5:01-23:")],
+    ["空いた穴が無い", parseRopeUntangleArrangement("4:02-13:")],
+    ["端が盤に無い穴にある", { board: { ...board, holeCount: 3 }, ropes }],
   ] as const;
 
-  test.each(invalidProblems)("%s盤を拒否すること", (_, text) => {
-    const { board, ropes } = parseRopeUntangleArrangement(text);
-
-    const act = () => assertRopeUntangleProblem({ board, initialRopes: ropes });
-
-    expect(act).toThrow(RangeError);
-  });
-
-  test("端が盤に無い穴にある盤を拒否すること", () => {
-    const { board, ropes } = parseRopeUntangleArrangement("5:02-13:");
-
+  test.each(invalidProblems)("%s盤を拒否すること", (_, invalid) => {
     const act = () =>
       assertRopeUntangleProblem({
-        board: { ...board, holeCount: 3 },
-        initialRopes: ropes,
+        board: invalid.board,
+        initialRopes: invalid.ropes,
       });
 
     expect(act).toThrow(RangeError);

@@ -15,11 +15,11 @@ const pooledProblems = difficultyLevels.flatMap(({ id }) =>
 
 describe("toRopeUntanglePooledProblem", () => {
   const encodedArrangement = "13:1c-24-03-6b-59-8a:ab";
+  const { board, ropes } = parseRopeUntangleArrangement(encodedArrangement);
 
   test("書いてある盤を始めの盤にし、最短手数を添えること", () => {
     const pooled = toRopeUntanglePooledProblem([encodedArrangement, 6]);
 
-    const { board, ropes } = parseRopeUntangleArrangement(encodedArrangement);
     expect(pooled).toEqual({
       problem: { board, initialRopes: ropes },
       identity: {

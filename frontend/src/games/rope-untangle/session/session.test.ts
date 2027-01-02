@@ -35,9 +35,9 @@ const movedTwice = moveEnds(initial, [
 const cleared = moveEnds(initial, [[2, 5]]);
 
 describe("createRopeUntangleSession", () => {
-  test("解けている盤では始められないこと", () => {
-    const solved = parseRopeUntangleArrangement("8:01-23:");
+  const solved = parseRopeUntangleArrangement("8:01-23:");
 
+  test("解けている盤では始められないこと", () => {
     const act = () =>
       createRopeUntangleSession(
         { board: solved.board, initialRopes: solved.ropes },
@@ -101,9 +101,10 @@ describe("undoRopeUntangleSession", () => {
     ["始めの盤", initial],
     ["クリアした盤", cleared],
   ])("%sでは何もせず、回数も数えないこと", (_, session) => {
+    const canUndo = canUndoRopeUntangleSession(session);
     const undone = undoRopeUntangleSession(session);
 
-    expect(canUndoRopeUntangleSession(session)).toBe(false);
+    expect(canUndo).toBe(false);
     expect(undone).toBe(session);
   });
 });
@@ -131,20 +132,21 @@ describe("restartRopeUntangleSession", () => {
     ["手で逆にたどって始めの形に戻した盤", returnedByHand],
     ["クリアした盤", cleared],
   ])("%sでは何もせず、回数も数えないこと", (_, session) => {
+    const canRestart = canRestartRopeUntangleSession(session);
     const restarted = restartRopeUntangleSession(session);
 
-    expect(canRestartRopeUntangleSession(session)).toBe(false);
+    expect(canRestart).toBe(false);
     expect(restarted).toBe(session);
   });
 });
 
 describe("getRopeUntangleSessionResult", () => {
-  test("クリアまでの時間と、取り消した手も含む手数と、完成した盤までの手数を返すこと", () => {
-    const clearedAfterUndo = moveEnds(
-      restartRopeUntangleSession(undoRopeUntangleSession(movedTwice)),
-      [[2, 5]],
-    );
+  const clearedAfterUndo = moveEnds(
+    restartRopeUntangleSession(undoRopeUntangleSession(movedTwice)),
+    [[2, 5]],
+  );
 
+  test("クリアまでの時間と、取り消した手も含む手数と、完成した盤までの手数を返すこと", () => {
     const result = getRopeUntangleSessionResult(clearedAfterUndo);
 
     expect(result).toEqual({
