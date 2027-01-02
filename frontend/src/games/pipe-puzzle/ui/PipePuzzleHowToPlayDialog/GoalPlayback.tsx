@@ -68,15 +68,22 @@ export function GoalPlayback() {
     <HowToPlayGoalFrame
       board={
         <div role="img" aria-label="ゴールの盤面">
-          <PipePuzzleClearAnimation
+          <HowToPlayFigure
+            figure={figure}
+            size="goal"
             solved={solved}
-            clearing={solved && !settled}
-            board={figure.board}
-            turns={figure.boardState.turns}
-            onComplete={finishClearing}
-          >
-            <HowToPlayFigure figure={figure} size="goal" solved={solved} />
-          </PipePuzzleClearAnimation>
+            renderAroundBoard={(board) => (
+              <PipePuzzleClearAnimation
+                solved={solved}
+                clearing={solved && !settled}
+                board={figure.board}
+                turns={figure.boardState.turns}
+                onComplete={finishClearing}
+              >
+                {board}
+              </PipePuzzleClearAnimation>
+            )}
+          />
         </div>
       }
       skippable={!settled}

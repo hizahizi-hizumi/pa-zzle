@@ -16,6 +16,7 @@ import {
   PIPE_PUZZLE_SPEED_ZERO_SCORE_RATIO,
 } from "@/games/pipe-puzzle/score";
 import {
+  PIPE_PUZZLE_LOCK_KEY,
   type PipePuzzleArrowKeyMove,
   pipePuzzleArrowKeys,
 } from "@/games/pipe-puzzle/ui/board/keyboard-input";
@@ -73,6 +74,10 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     description: "マスを/選びます。",
   },
   { keys: ["Enter", "Space"], description: "選んだマスを/押します。" },
+  {
+    keys: [PIPE_PUZZLE_LOCK_KEY],
+    description: "選んだマスの/パイプを/固定したり/外したり/します。",
+  },
 ];
 
 export function PipePuzzleHowToPlayDialog({
@@ -130,7 +135,7 @@ export function PipePuzzleHowToPlayDialog({
             <li>
               <HowToPlayRule
                 headingLevel={4}
-                text={`盤面の下の/「${lockLabel}」に/切り替えて/押すと/パイプが/回らなく/なります。/もう一度/押すと/外れます。/「${turnLabel}」で/回す操作に/戻ります。`}
+                text={`盤面の下の/「${lockLabel}」に/切り替えて/押すか/パイプを/長押しすると/回らなく/なります。/もう一度/同じように/押すと/外れます。/「${turnLabel}」で/回す操作に/戻ります。`}
                 arrangement="stacked"
                 examples={<TouchableExample example={lockOperationExample} />}
               />

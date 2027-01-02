@@ -12,7 +12,7 @@ import {
   PipePuzzleClearAnimation,
 } from "@/games/pipe-puzzle/ui/board/clear/PipePuzzleClearAnimation";
 
-const { CLEAR_REDUCED_MOTION_HOLD_MS } = _private;
+const { CLEAR_REDUCED_MOTION_HOLD_MS, SKIP_GUARD_MS } = _private;
 const { board, turns } = parsePipePuzzleGrid(["┌┬╴", "╵└╴"]);
 
 afterEach(() => {
@@ -64,7 +64,7 @@ describe("PipePuzzleClearAnimation", () => {
       return animation as unknown as Animation;
     });
     Element.prototype.animate = animate;
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
   });
 
   test("完成したら、水の出る所から行き止まりまでの線を、どれも同じ速さで流すこと", () => {
@@ -85,13 +85,21 @@ describe("PipePuzzleClearAnimation", () => {
     expect(toLeft).toBeGreaterThan(toRight!);
   });
 
-  test("流れている間に盤面を押すと、最後まで飛ばすこと", () => {
+  const skipCases = [
+    ["始まった直後に押した手では、飛ばさない", SKIP_GUARD_MS - 1, 0],
+    ["しばらく流れてから押すと、最後まで飛ばす", SKIP_GUARD_MS, 1],
+  ] as const;
+
+  test.each(skipCases)("%sこと", (_, elapsedMs, expected) => {
     renderAnimation(true);
+    vi.advanceTimersByTime(elapsedMs);
     fireEvent.pointerDown(screen.getByText("盤面"));
 
-    const finished = animations.map(({ finish }) => finish.mock.calls.length);
+    const finishCounts = animations.map(
+      ({ finish }) => finish.mock.calls.length,
+    );
 
-    expect(finished).toEqual([1, 1, 1]);
+    expect(finishCounts).toEqual([expected, expected, expected]);
   });
 
   test("完成していなければ、線を描かず完了も知らせないこと", () => {

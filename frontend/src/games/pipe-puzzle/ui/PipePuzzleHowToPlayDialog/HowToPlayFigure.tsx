@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
@@ -17,6 +17,8 @@ type HowToPlayFigureProps = {
   solved?: boolean;
   /** 渡さなければ、押せない図として描く。 */
   onPressCell?: (cellIndex: number) => void;
+  /** 盤面に重ねる演出で包む。盤面とそろうよう、背景の余白の内側で包む。 */
+  renderAroundBoard?: (board: ReactNode) => ReactNode;
 };
 
 const GOAL_GROUND_PADDING_PX = 12;
@@ -49,6 +51,7 @@ export function HowToPlayFigure({
   hintCellIndex = null,
   solved = false,
   onPressCell,
+  renderAroundBoard = (board) => board,
 }: HowToPlayFigureProps) {
   const scene = getPlaySceneAttributes(pipePuzzleGroundDesign);
   return (
@@ -57,29 +60,31 @@ export function HowToPlayFigure({
       className={cn("shrink-0", figureClassNames[size])}
       style={{ ...scene.style, ...getFigureStyle(size, figure.board.columns) }}
     >
-      <PipePuzzleBoard
-        board={figure.board}
-        boardState={figure.boardState}
-        interactionDisabled={onPressCell === undefined}
-        solved={solved}
-        allowsScroll
-        cellOverlays={
-          hintCellIndex === null
-            ? undefined
-            : new Map([
-                [
-                  hintCellIndex,
-                  <HowToPlayPressHint
-                    key="hint"
-                    frame="inside"
-                    outline="square"
-                    pointer="inside-corner"
-                  />,
-                ],
-              ])
-        }
-        onPressCell={onPressCell ?? ignorePress}
-      />
+      {renderAroundBoard(
+        <PipePuzzleBoard
+          board={figure.board}
+          boardState={figure.boardState}
+          interactionDisabled={onPressCell === undefined}
+          solved={solved}
+          allowsScroll
+          cellOverlays={
+            hintCellIndex === null
+              ? undefined
+              : new Map([
+                  [
+                    hintCellIndex,
+                    <HowToPlayPressHint
+                      key="hint"
+                      frame="inside"
+                      outline="square"
+                      pointer="inside-corner"
+                    />,
+                  ],
+                ])
+          }
+          onPressCell={onPressCell ?? ignorePress}
+        />,
+      )}
     </div>
   );
 }

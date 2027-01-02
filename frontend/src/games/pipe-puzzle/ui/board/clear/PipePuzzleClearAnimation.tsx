@@ -4,7 +4,10 @@ import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { PipePuzzleBoard } from "@/games/pipe-puzzle/puzzle/board";
 import { listPipePuzzleWaterRoutes } from "@/games/pipe-puzzle/puzzle/rules";
 import { createRouteLine } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
-import { PIPE_TURN_MS } from "@/games/pipe-puzzle/ui/board/pipe-timing";
+import {
+  PIPE_TURN_MS,
+  WATER_FLOW_MS,
+} from "@/games/pipe-puzzle/ui/board/pipe-timing";
 import { playAnimations } from "@/lib/motion";
 
 type PipePuzzleClearAnimationProps = {
@@ -18,10 +21,10 @@ type PipePuzzleClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 水が、出る所からいちばん遠い行き止まりへ届くまで。 */
-export const WATER_FLOW_MS = 1200;
-const CLEAR_HOLD_MS = 450;
+const CLEAR_HOLD_MS = 700;
 const CLEAR_REDUCED_MOTION_HOLD_MS = 1000;
+/** 最後のパイプを続けて押した手で、始まったばかりの演出を飛ばさない。 */
+const SKIP_GUARD_MS = 400;
 
 /** 水の出る所から、つながったパイプの中を通って、盤面全体へ白い線が流れる。 */
 export function PipePuzzleClearAnimation({
@@ -34,6 +37,7 @@ export function PipePuzzleClearAnimation({
 }: PipePuzzleClearAnimationProps) {
   const waterRef = useRef<SVGSVGElement>(null);
   const flowsRef = useRef<readonly Animation[]>([]);
+  const flowStartedAtRef = useRef(0);
   const lines = solved
     ? listPipePuzzleWaterRoutes(board, turns).map((route) =>
         createRouteLine(board, route),
@@ -67,6 +71,7 @@ export function PipePuzzleClearAnimation({
               },
             ) ?? [],
         );
+        flowStartedAtRef.current = performance.now();
         return flowsRef.current;
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
@@ -77,6 +82,9 @@ export function PipePuzzleClearAnimation({
   }, [clearing, onComplete]);
 
   function skipFlow(): void {
+    if (performance.now() - flowStartedAtRef.current < SKIP_GUARD_MS) {
+      return;
+    }
     for (const flow of flowsRef.current) {
       flow.finish();
     }
@@ -112,4 +120,4 @@ export function PipePuzzleClearAnimation({
   );
 }
 
-export const _private = { CLEAR_REDUCED_MOTION_HOLD_MS };
+export const _private = { CLEAR_REDUCED_MOTION_HOLD_MS, SKIP_GUARD_MS };
