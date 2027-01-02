@@ -90,15 +90,18 @@ function renderPinPlate(
   );
 }
 
-function renderEnd({
-  hole,
-  point,
-  pinned,
-  selected,
-  lifted,
-  scale,
-  blocking,
-}: RopeUntangleRopeEnd) {
+function renderEnd(
+  {
+    hole,
+    point,
+    pinned,
+    selected,
+    lifted,
+    scale,
+    blocking,
+  }: RopeUntangleRopeEnd,
+  ropeEdge: RopeEdge,
+) {
   if (!pinned) {
     return (
       <circle
@@ -109,7 +112,9 @@ function renderEnd({
         className={cn(
           ropeUntangleToneClassNames.end,
           selected && ropeUntangleToneClassNames.selectedEnd,
+          selected && ropeEdge.className,
         )}
+        style={selected ? { strokeWidth: ropeEdge.width } : undefined}
       />
     );
   }
@@ -178,7 +183,7 @@ export function RopeUntangleRopeShape({
           />
         ))}
       </g>
-      {ends.map(renderEnd)}
+      {ends.map((end) => renderEnd(end, edge))}
     </g>
   );
 }
