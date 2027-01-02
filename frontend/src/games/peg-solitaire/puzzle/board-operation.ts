@@ -87,6 +87,7 @@ function dropPeg(
     to === null ? null : findPegSolitaireJump(board, pegs, from, to);
   return found === null
     ? {
+        // 引くことは、そのペグに選び直すこととみなすので、前に選んでいた別のペグの選択も外す。
         state: { pegs, selectedHoleIndex: null },
         operation: { type: "returned", holeIndex: from },
       }

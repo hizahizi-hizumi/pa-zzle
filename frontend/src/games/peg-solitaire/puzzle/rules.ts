@@ -63,7 +63,7 @@ export function isPegSolitaireCleared(pegs: PegSolitairePegs): boolean {
   return countPegSolitairePegs(pegs) === 1;
 }
 
-/** ペグが2つ以上残っていて、どのペグも跳べない。 */
+/** どのペグも跳べない。最後の1つになった盤は、跳べなくても行き詰まりに数えない。 */
 export function isPegSolitaireStuck(
   board: PegSolitaireBoard,
   pegs: PegSolitairePegs,

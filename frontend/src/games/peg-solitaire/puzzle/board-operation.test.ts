@@ -98,6 +98,19 @@ describe("operatePegSolitaireBoard", () => {
     },
   );
 
+  test("別のペグを選んだまま、引いたペグを跳べない所で離すと、選ぶのもやめること", () => {
+    const change = operatePegSolitaireBoard(
+      board,
+      { pegs, selectedHoleIndex: 4 },
+      { type: "drop", from: 0, to: null },
+    );
+
+    expect(change).toEqual({
+      state: { pegs, selectedHoleIndex: null },
+      operation: { type: "returned", holeIndex: 0 },
+    });
+  });
+
   const ignoredCases = [
     [
       "選んでいないときに、空いた穴を押した",
