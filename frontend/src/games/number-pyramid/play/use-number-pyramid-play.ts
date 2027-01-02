@@ -15,7 +15,6 @@ import {
   calculateNumberPyramidSpeedScoreRule,
   type NumberPyramidPlayScore,
 } from "@/games/number-pyramid/score";
-import { getNumberPyramidCorrectionCount } from "@/games/number-pyramid/session/correction";
 import {
   canEraseNumberPyramidSessionCell,
   canRestartNumberPyramidSession,
@@ -270,7 +269,7 @@ export function useNumberPyramidPlay(
     violations,
     inputMode,
     inputDigits,
-    correctionCount: getNumberPyramidCorrectionCount(session.corrections),
+    correctionCount: session.corrections.count,
     operation,
     canErase: canEraseNumberPyramidSessionCell(session),
     canUndo: canUndoNumberPyramidSession(session),

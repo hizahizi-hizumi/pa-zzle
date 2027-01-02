@@ -1,6 +1,5 @@
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
-import { getNumberPyramidCorrectionCount } from "@/games/number-pyramid/session/correction";
 import {
   canEraseNumberPyramidSessionCell,
   canRestartNumberPyramidSession,
@@ -425,10 +424,8 @@ describe("selectNumberPyramidSessionCell", () => {
 describe("corrections", () => {
   /** 1手ごとに、画面に見せる回数。 */
   function readShownCounts(inputs: readonly Input[]): number[] {
-    return inputs.map((_, index) =>
-      getNumberPyramidCorrectionCount(
-        play(started, inputs.slice(0, index + 1)).corrections,
-      ),
+    return inputs.map(
+      (_, index) => play(started, inputs.slice(0, index + 1)).corrections.count,
     );
   }
 
@@ -448,14 +445,14 @@ describe("corrections", () => {
       0,
     ],
     [
-      "ほかのマスへ移った後でも、同じ数に書き直したときは数えない",
+      "ほかのマスへ移った後は、同じ数に書き直したときも数える",
       [{ select: top }, 2, 1, { select: upperLeft }, { select: top }, 2, 1],
-      0,
+      1,
     ],
     [
-      "消した後に同じ数を入れ直したときは数えない",
+      "消した後に同じ数を入れ直しても、消した1回が残る",
       [{ select: 1 }, 2, { select: 2 }, { select: 1 }, "erase", 2],
-      0,
+      1,
     ],
     [
       "ほかのマスへ移った後で変えた数を数える",
@@ -576,10 +573,10 @@ describe("corrections", () => {
   test.each(cases)("%sこと", (_, inputs, expected) => {
     const { corrections } = play(started, [...inputs, { select: clueCell }]);
 
-    expect(getNumberPyramidCorrectionCount(corrections)).toBe(expected);
+    expect(corrections.count).toBe(expected);
   });
 
-  test("消した数を待ったで戻しても、見せる回数が増えてから減ることはないこと", () => {
+  test("消したその場で1回増え、待ったで戻しても減らないこと", () => {
     const shown = readShownCounts([
       { select: top },
       2,
@@ -591,10 +588,10 @@ describe("corrections", () => {
       { select: upperLeft },
     ]);
 
-    expect(shown).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(shown).toEqual([0, 0, 0, 0, 0, 1, 1, 1]);
   });
 
-  test("変えた後の数が決まったときに1回増え、元の数に戻しても減らないこと", () => {
+  test("変え始めたその場で1回増え、続けて打ち終えても、元の数に戻しても、そのままにすること", () => {
     const shown = readShownCounts([
       { select: top },
       2,
@@ -607,7 +604,7 @@ describe("corrections", () => {
       { select: upperLeft },
     ]);
 
-    expect(shown).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1]);
+    expect(shown).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1]);
   });
 
   describe("2マスに数を入れた盤面の場合", () => {
@@ -616,7 +613,7 @@ describe("corrections", () => {
     test("盤面を戻して消えた数を、まとめて1回と数えること", () => {
       const { corrections } = restartNumberPyramidSession(entered);
 
-      expect(getNumberPyramidCorrectionCount(corrections)).toBe(1);
+      expect(corrections.count).toBe(1);
     });
   });
 });

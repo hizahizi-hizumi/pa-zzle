@@ -31,10 +31,8 @@ import {
 import {
   countNumberPyramidCellChange,
   countNumberPyramidRestart,
-  getNumberPyramidCorrectionCount,
   type NumberPyramidCorrections,
   noNumberPyramidCorrections,
-  settleNumberPyramidCorrections,
 } from "@/games/number-pyramid/session/correction";
 import { type GameSession, getClearedSessionElapsedMs } from "@/games/session";
 
@@ -171,7 +169,6 @@ export function selectNumberPyramidSessionCell(
   }
   return {
     ...discardSelectedMemoDraft(session),
-    corrections: settleNumberPyramidCorrections(session.corrections),
     selectedCellIndex: cellIndex,
     editingCell: null,
   };
@@ -266,7 +263,6 @@ function editCell(
   return isNumberPyramidSolved(getNumberPyramidSessionBoard(edited))
     ? {
         ...edited,
-        corrections: settleNumberPyramidCorrections(edited.corrections),
         status: "cleared",
         clearedAt: edit.editedAt,
         selectedCellIndex: null,
@@ -444,19 +440,14 @@ export function undoNumberPyramidSession(
   const { puzzleState, cellIndex } = lastMove;
   return {
     ...session,
-    corrections: countNumberPyramidCellChange(
-      cellIndex === session.selectedCellIndex
-        ? session.corrections
-        : settleNumberPyramidCorrections(session.corrections),
-      {
-        cellIndex,
-        before: session.puzzleState,
-        after: puzzleState,
-        editableCells: listEditableCells(session),
-        entersNumber: false,
-        isJustEntered: session.editingCell?.cellIndex === cellIndex,
-      },
-    ),
+    corrections: countNumberPyramidCellChange(session.corrections, {
+      cellIndex,
+      before: session.puzzleState,
+      after: puzzleState,
+      editableCells: listEditableCells(session),
+      entersNumber: false,
+      isJustEntered: session.editingCell?.cellIndex === cellIndex,
+    }),
     puzzleState,
     selectedCellIndex: cellIndex,
     history: session.history.slice(0, -1),
@@ -508,7 +499,7 @@ export function getNumberPyramidSessionResult(
     ? null
     : {
         elapsedMs,
-        correctionCount: getNumberPyramidCorrectionCount(session.corrections),
+        correctionCount: session.corrections.count,
         undoCount: session.undoCount,
         restartCount: session.restartCount,
       };

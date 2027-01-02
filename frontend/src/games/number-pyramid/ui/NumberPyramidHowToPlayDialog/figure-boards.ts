@@ -1,7 +1,6 @@
 import type { HowToPlayExampleArrangement } from "@/components/HowToPlayExamplePanel";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
-import { getNumberPyramidCorrectionCount } from "@/games/number-pyramid/session/correction";
 import {
   createNumberPyramidFigureSession,
   inputNumberPyramidSessionDigit,
@@ -209,7 +208,7 @@ function createCorrectionFlow(
     frames: [flowStart, before, changed],
     steps,
     caption,
-    correctionCount: getNumberPyramidCorrectionCount(changed.corrections),
+    correctionCount: changed.corrections.count,
   };
 }
 

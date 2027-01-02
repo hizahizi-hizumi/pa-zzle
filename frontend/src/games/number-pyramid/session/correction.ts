@@ -8,20 +8,9 @@ import type { NumberPyramidState } from "@/games/number-pyramid/puzzle/state";
 /**
  * 決めた数を、後で消すか変えた回数。1つの直しに合わせて変えた数は、まとめて1回と数える。
  * 操作の名前ではなく、決めた数が変わったかで数えるので、消す・打ち直す・待った・盤面を戻すのどれでも同じになる。
+ * 消すか変えたその場で増え、元の数に戻しても減らない。
  */
-export type NumberPyramidCorrections = CorrectionTally & {
-  /**
-   * 決めた数を消したか、桁の足りない数に変えていて、変えた後の数がまだ決まっていないマス。
-   * 同じ数に戻すこともあるので、決まるまでは `tally`（変える前の数え方）の回数を見せる。
-   */
-  rewriting: {
-    cellIndex: number;
-    value: number;
-    tally: CorrectionTally;
-  } | null;
-};
-
-type CorrectionTally = {
+export type NumberPyramidCorrections = {
   count: number;
   /** 数を消し続けている間。次に数を入れるまでに変えた分を、同じ1回に含める。 */
   erasing: boolean;
@@ -42,25 +31,7 @@ export const noNumberPyramidCorrections: NumberPyramidCorrections = {
   swapOriginCell: null,
   causeCells: [],
   retypedCells: [],
-  rewriting: null,
 };
-
-/** 一度見せた回数は、後の操作で減らない。 */
-export function getNumberPyramidCorrectionCount({
-  count,
-  rewriting,
-}: NumberPyramidCorrections): number {
-  return rewriting?.tally.count ?? count;
-}
-
-/** ほかのマスへ移ったときのように、変えている途中の数を、そのままで決まったものとする。 */
-export function settleNumberPyramidCorrections(
-  corrections: NumberPyramidCorrections,
-): NumberPyramidCorrections {
-  return corrections.rewriting === null
-    ? corrections
-    : { ...corrections, rewriting: null };
-}
 
 /** 桁の足りない数は、まだ決めた数ではない。 */
 function isDecidedNumberPyramidCell(
@@ -123,35 +94,7 @@ type NumberPyramidCellChange = {
 };
 
 export function countNumberPyramidCellChange(
-  { rewriting, ...tally }: NumberPyramidCorrections,
-  change: NumberPyramidCellChange,
-): NumberPyramidCorrections {
-  const { cellIndex, before, after } = change;
-  const oldValue = before.cells[cellIndex] ?? null;
-  const newValue = after.cells[cellIndex] ?? null;
-  if (oldValue === newValue) {
-    return { ...tally, rewriting };
-  }
-  const continued = rewriting?.cellIndex === cellIndex ? rewriting : null;
-  if (continued !== null && continued.value === newValue) {
-    return { ...continued.tally, rewriting: null };
-  }
-  const startsRewriting =
-    oldValue !== null &&
-    isDecidedNumberPyramidCell(before, cellIndex) &&
-    !isDecidedNumberPyramidCell(after, cellIndex);
-  return {
-    ...tallyCellChange(tally, change),
-    rewriting: startsRewriting
-      ? { cellIndex, value: oldValue, tally }
-      : isDecidedNumberPyramidCell(after, cellIndex)
-        ? null
-        : continued,
-  };
-}
-
-function tallyCellChange(
-  corrections: CorrectionTally,
+  corrections: NumberPyramidCorrections,
   {
     cellIndex,
     before,
@@ -160,7 +103,10 @@ function tallyCellChange(
     entersNumber,
     isJustEntered,
   }: NumberPyramidCellChange,
-): CorrectionTally {
+): NumberPyramidCorrections {
+  if (before.cells[cellIndex] === after.cells[cellIndex]) {
+    return corrections;
+  }
   const { count, followingCells, swapOriginCell, causeCells, retypedCells } =
     corrections;
   const erasing = corrections.erasing && !entersNumber;
@@ -241,7 +187,6 @@ export function countNumberPyramidRestart(
         followingCells: [],
         swapOriginCell: null,
         causeCells: [],
-        rewriting: null,
       }
     : corrections;
 }
