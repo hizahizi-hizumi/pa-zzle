@@ -61,6 +61,16 @@ describe("isPipePuzzlePlayRecord", () => {
       withPayload({ performance: { ...performance, turnCount: 0 } }),
       false,
     ],
+    [
+      "必要な回数ちょうどで解いた記録",
+      withPayload({ performance: { ...performance, turnCount: 50 } }),
+      true,
+    ],
+    [
+      "必要な回数より少なく回して解いた記録",
+      withPayload({ performance: { ...performance, turnCount: 49 } }),
+      false,
+    ],
   ])("%s を判定すること", (_, value, expected) => {
     const recognized = isPipePuzzlePlayRecord(value);
 
@@ -93,11 +103,15 @@ describe("restorePipePuzzleRecordedResult", () => {
       },
     });
 
-    test("記録としては読み、結果画面は作り直さないこと", () => {
-      const readable = isPipePuzzlePlayRecord(olderRecord);
+    test("自己ベストの値は残し、結果画面は作り直さないこと", () => {
+      const score = getPlayRecordMetricValue(
+        olderRecord,
+        pipePuzzlePlayRecordDefinition,
+        "play-score",
+      );
       const restored = restorePipePuzzleRecordedResult(olderRecord);
 
-      expect(readable).toBe(true);
+      expect(score).toBe(50);
       expect(restored).toBeNull();
     });
   });

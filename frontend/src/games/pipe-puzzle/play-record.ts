@@ -84,7 +84,8 @@ export function isPipePuzzlePlayRecord(
     parseDifficultyLevel(difficulty) !== undefined &&
     isPipePuzzleRecordedProblemIdentity(problemIdentity) &&
     isPipePuzzleSolveWorkload(workload) &&
-    isPipePuzzlePerformance(performance)
+    isPipePuzzlePerformance(performance) &&
+    workload.requiredTurnCount <= performance.turnCount
   );
 }
 
