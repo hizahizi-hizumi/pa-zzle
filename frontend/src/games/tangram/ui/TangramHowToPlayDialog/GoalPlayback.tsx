@@ -149,7 +149,8 @@ export function GoalPlayback() {
                 board={board}
                 puzzleState={puzzleState}
                 operation={operation}
-                interactionDisabled
+                // 押せない図でも、裏返すボタンをプレイ中と同じ見た目にする。
+                interactionDisabled={false}
                 solvedView={solvedViewByProgress[progress]}
                 handPieces={handPieces}
                 embedded

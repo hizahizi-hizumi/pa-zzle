@@ -3,6 +3,7 @@ import {
   actOnTangramExample,
   createTangramExampleBoard,
   describeTangramExampleRejection,
+  findTangramExampleSpot,
   getTangramExampleHint,
   hasTangramExampleChanged,
   isTangramExampleSolved,
@@ -13,15 +14,18 @@ import {
 import {
   completionRuleExample,
   flipOperationExample,
+  insideRuleExamples,
   moveOperationExample,
-  placementRuleExamples,
+  overlapRuleExamples,
   placeOperationExample,
   returnOperationExample,
+  snapOperationExamples,
   type TangramHowToPlayExample,
   turnOperationExample,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
 
-const [fittingGap, overlappingGap] = placementRuleExamples;
+const [fittingGap, overlappingGap] = overlapRuleExamples;
+const [insideFits, sticksOut] = insideRuleExamples;
 
 function play(
   example: TangramHowToPlayExample,
@@ -36,8 +40,10 @@ function play(
 describe("actOnTangramExample", () => {
   const cases = [
     ["完成", completionRuleExample, "placed"],
-    ["置ける所", fittingGap, "placed"],
-    ["置けない所", overlappingGap, "rejected"],
+    ["影に収まる", insideFits, "placed"],
+    ["影からはみ出す", sticksOut, "rejected"],
+    ["ほかのピースに重ならない", fittingGap, "placed"],
+    ["ほかのピースに重なる", overlappingGap, "rejected"],
     ["回す操作", turnOperationExample, "turned"],
     ["裏返す操作", flipOperationExample, "flipped"],
     ["置く操作", placeOperationExample, "placed"],
@@ -129,22 +135,36 @@ describe("判定と手がかり", () => {
     ]);
 
     expect(shown).toEqual([
-      ["ピースに重なる", null],
+      ["ピースに重なった", null],
       [undefined, overlappingGap.action],
     ]);
     expect(hasTangramExampleChanged(rejected, overlappingGap)).toBe(false);
   });
 
-  test("入らない向きのまま影の縁で離すと、はみ出したと言うこと", () => {
-    const { pieceIndex } = fittingGap.action;
-    const rejected = play(
-      fittingGap,
-      { type: "tap", pieceIndex },
-      { type: "drop", pieceIndex, center: { x: Math.SQRT2, y: 0 } },
-    );
+  test("影に収まらない所で離すと、はみ出したと言うこと", () => {
+    const rejected = play(sticksOut, sticksOut.action);
 
     const reason = describeTangramExampleRejection(rejected);
 
-    expect(reason).toBe("影からはみ出す");
+    expect(reason).toBe("影からはみ出した");
   });
+});
+
+describe("findTangramExampleSpot", () => {
+  const [atCorner, alongSide] = snapOperationExamples;
+  const cases = [
+    ["置く前", atCorner, [], null],
+    ["影の角に合わせた後", atCorner, [atCorner.action], "corner"],
+    ["近くに角の無い縁へ運んだ後", alongSide, [alongSide.action], "side"],
+    ["ほかのピースの角に合わせた後", fittingGap, [fittingGap.action], "corner"],
+  ] as const;
+
+  test.each(cases)(
+    "%sに、合った所を返すこと",
+    (_, example, actions, expected) => {
+      const spot = findTangramExampleSpot(play(example, ...actions), example);
+
+      expect(spot).toBe(expected);
+    },
+  );
 });

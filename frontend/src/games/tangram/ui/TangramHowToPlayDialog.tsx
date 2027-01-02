@@ -22,10 +22,12 @@ import {
 import {
   completionRuleExample,
   flipOperationExample,
+  insideRuleExamples,
   moveOperationExample,
-  placementRuleExamples,
+  overlapRuleExamples,
   placeOperationExample,
   returnOperationExample,
+  snapOperationExamples,
   type TangramHowToPlayExample,
   turnOperationExample,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
@@ -39,36 +41,43 @@ type TangramHowToPlayDialogProps = {
   onOpenTutorial?: () => void;
 };
 
-type OperationExample = {
+type Operation = {
   text: string;
   note?: string;
-  example: TangramHowToPlayExample;
+  examples: readonly TangramHowToPlayExample[];
+  caption?: "snap";
 };
 
-const operationExamples: readonly OperationExample[] = [
+const operations: readonly Operation[] = [
   {
     text: "手元のピースを/押すと/右に/45度/回ります。",
-    example: turnOperationExample,
+    note: "影に置いたピースは/手元に/戻してから/回します。",
+    examples: [turnOperationExample],
   },
   {
-    text: "平行四辺形だけは/隣のボタンを/押すと/裏返ります。",
-    note: "ほかのピースは/回せば/裏返したのと/同じ形に/なります。/影の上の/平行四辺形は/手元に/戻してから/裏返します。",
-    example: flipOperationExample,
+    text: "平行四辺形は/隣のボタンを/押すと/裏返ります。",
+    note: "ほかのピースは/裏返さなくても/回すだけで/影の形に/合わせられます。/影に置いた平行四辺形は/手元に/戻してから/裏返します。",
+    examples: [flipOperationExample],
   },
   {
     text: "手元のピースを/影まで/運んで/離すと/置けます。",
-    note: "離すと/濃い形が/出ている/所に/置かれます。/影の角や/ほかのピースの角に/ぴったり/合います。/指で/運ぶと/ピースは/指の少し上に/見えます。",
-    example: placeOperationExample,
+    note: "置ける所に/濃い形が/出たら/離します。/指で/運ぶと/ピースは/指の少し上に/見えます。",
+    examples: [placeOperationExample],
   },
   {
-    text: "置いたピースも/別の所へ/運んで/離すと/置き直せます。",
-    note: "近くに/合わせる角が/無い所では/影の縁の/途中に/付きます。",
-    example: moveOperationExample,
+    text: "ピースの角は/近くの角に/ぴったり/合います。",
+    note: "近くに/角が/無ければ/影の輪郭の途中に/合います。",
+    examples: snapOperationExamples,
+    caption: "snap",
   },
   {
-    text: "置いたピースを/押すと/手元に/戻ります。/影の外まで/運んで/離しても/戻ります。",
-    note: "残りのピースが/入らなくなったときや/向きを/変えたいときに/戻します。",
-    example: returnOperationExample,
+    text: "置いたピースを/影の中の別の所へ/運んで/離すと/置き直せます。",
+    examples: [moveOperationExample],
+  },
+  {
+    text: "置いたピースを/押すと/手元に/戻ります。",
+    note: "影の外まで/運んで/離しても/戻ります。/残りのピースが/入らなくなっても/知らせは/出ません。/手元に/戻して/埋め方を/変えます。",
+    examples: [returnOperationExample],
   },
 ];
 
@@ -103,7 +112,11 @@ const keyboardKeys: readonly HowToPlayKey[] = [
     description:
       "手元のピースを/右に/45度/回します。/持ち上げたピースも/回せます。",
   },
-  { keys: ["F"], description: "手元の平行四辺形を/裏返します。" },
+  {
+    keys: ["F"],
+    description:
+      "手元の平行四辺形を/裏返します。/持ち上げた/平行四辺形も/裏返せます。",
+  },
   {
     keys: ["Delete", "Backspace"],
     description: "置いたピースを/手元に/戻します。",
@@ -116,12 +129,13 @@ export function TangramHowToPlayDialog({
   onClose,
   onOpenTutorial,
 }: TangramHowToPlayDialogProps) {
-  const [fittingGap, overlappingGap] = placementRuleExamples;
+  const [insideFits, sticksOut] = insideRuleExamples;
+  const [gapFits, overlapping] = overlapRuleExamples;
   return (
     <HowToPlayOverlay
       open={open}
       game={tangramGameIdentity}
-      description="いつも同じ/7枚のピースで/影を/すき間なく/埋める/パズルです。"
+      description="どの問題も/同じ7枚のピースで/影を/すき間なく/埋める/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
@@ -139,14 +153,29 @@ export function TangramHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="影から/はみ出さず/ほかのピースに/重ならない所に/ピースを/置けます。"
-            note="置けない所で/離すと/ピースは/手元に/戻ります。/つかえた/影の縁や/ピースの縁が/赤く/なります。"
+            text="影の中に/ピースを/置けます。"
+            note="影から/はみ出す所で/離すと/影の輪郭が/赤く/なります。/ピースは/手元に/戻ります。"
             examples={
               <>
-                <TouchableExample example={fittingGap} caption="placement" />
+                <TouchableExample example={insideFits} caption="placement" />
                 <TouchableExample
-                  example={overlappingGap}
+                  example={sticksOut}
                   caption="placement"
+                  blockedReason="影からはみ出す"
+                />
+              </>
+            }
+          />
+          <HowToPlayRule
+            text="ほかのピースに/重ならない所に/ピースを/置けます。"
+            note="重なる所で/離すと/重なったピースの輪郭が/赤く/なります。"
+            examples={
+              <>
+                <TouchableExample example={gapFits} caption="placement" />
+                <TouchableExample
+                  example={overlapping}
+                  caption="placement"
+                  blockedReason="ピースに重なる"
                 />
               </>
             }
@@ -156,14 +185,20 @@ export function TangramHowToPlayDialog({
       operations={
         <>
           <HowToPlaySection title="ピースの動かし方">
-            {operationExamples.map(({ text, note, example }) => (
+            {operations.map(({ text, note, examples, caption }) => (
               <li key={text}>
                 <HowToPlayRule
                   headingLevel={4}
                   text={text}
                   note={note}
-                  arrangement="stacked"
-                  examples={<TouchableExample example={example} />}
+                  examples={examples.map((example, index) => (
+                    <TouchableExample
+                      // biome-ignore lint/suspicious/noArrayIndexKey: 例の並びは変わらない。
+                      key={index}
+                      example={example}
+                      caption={caption}
+                    />
+                  ))}
                 />
               </li>
             ))}
@@ -183,11 +218,11 @@ export function TangramHowToPlayDialog({
           <HowToPlaySection
             title={SCORE_ITEM_LABELS.speed}
             value={`${TANGRAM_SCORE_MAXIMUMS.speed}点`}
-            lead={`問題ごとの/基準時間以内なら/満点です。/超えると/点が/下がります。/基準時間の/${TANGRAM_SPEED_ZERO_SCORE_RATIO}倍かかると/0点です。`}
+            lead={`問題ごとの/基準時間以内なら/満点です。/超えると/点が/下がります。/基準時間の${TANGRAM_SPEED_ZERO_SCORE_RATIO}倍/かかると/0点です。`}
           >
             <HowToPlayScoreRow
               measure="基準時間"
-              text="置いてみても/最後まで/埋まらない/置き方が/多い問題ほど/長くなります。"
+              text="途中まで/埋まっても/残りのピースが/入らなくなる/置き方が/多い問題ほど/長くなります。"
             />
           </HowToPlaySection>
           <HowToPlaySection

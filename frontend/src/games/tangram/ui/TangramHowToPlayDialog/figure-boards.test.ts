@@ -1,11 +1,9 @@
 import { assessTangramDifficulty } from "@/games/tangram/difficulty";
 import { analyzeTangramDifficulty } from "@/games/tangram/problem/difficulty-analysis";
-import {
-  getPlacedTangramPolygon,
-  type TangramState,
-} from "@/games/tangram/puzzle/board";
+import type { TangramState } from "@/games/tangram/puzzle/board";
 import { toDecimalLength } from "@/games/tangram/puzzle/exact-length";
-import { getDoubleArea, isSamePoint } from "@/games/tangram/puzzle/geometry";
+import { getDoubleArea } from "@/games/tangram/puzzle/geometry";
+import { findTangramLanding } from "@/games/tangram/puzzle/landing";
 import { parseTangramPoint } from "@/games/tangram/puzzle/notation";
 import {
   TANGRAM_DOUBLE_AREA,
@@ -20,20 +18,24 @@ import {
   completionRuleExample,
   flipOperationExample,
   goalFigure,
+  insideRuleExamples,
   moveOperationExample,
-  placementRuleExamples,
+  overlapRuleExamples,
   placeOperationExample,
   returnOperationExample,
+  snapOperationExamples,
   type TangramHowToPlayExample,
   turnOperationExample,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
 
 /** 7枚に足りないピースだけを出す例。 */
 const partialExamples = [
-  ...placementRuleExamples,
+  ...insideRuleExamples,
+  ...overlapRuleExamples,
   turnOperationExample,
   flipOperationExample,
   placeOperationExample,
+  ...snapOperationExamples,
   moveOperationExample,
   returnOperationExample,
 ];
@@ -133,16 +135,28 @@ describe("遊び方の盤面", () => {
     },
   );
 
-  test("置き直す例では、影のどの角にも触れない縁の途中に落ち着くこと", () => {
-    const { board, action } = moveOperationExample;
-    const moved = perform(moveOperationExample);
+  const unplaceableCases = [
+    ["影から必ずはみ出す例", insideRuleExamples[1]],
+    ["ほかのピースに必ず重なる例", overlapRuleExamples[1]],
+  ] as const;
 
-    const corners = getPlacedTangramPolygon(moved, action.pieceIndex)!;
-    const touching = corners.filter((corner) =>
-      board.outline.some((target) => isSamePoint(corner, target)),
-    );
+  test.each(unplaceableCases)(
+    "%sでは、どの向きのピースをどこで離しても、本番でも落ち着く所が無いこと",
+    (_, { board, state, action: { pieceIndex } }) => {
+      const centers = Array.from({ length: 13 * 9 }, (_, index) => ({
+        x: (index % 13) * 0.25,
+        y: Math.floor(index / 13) * 0.25 - 0.25,
+      }));
 
-    expect(moved).not.toBe(moveOperationExample.state);
-    expect(touching).toEqual([]);
-  });
+      const landings = Array.from({ length: 8 }, (_, turn) =>
+        state.with(pieceIndex, { turn, flipped: false, position: null }),
+      ).flatMap((turned) =>
+        centers.map((center) =>
+          findTangramLanding(board, turned, pieceIndex, center),
+        ),
+      );
+
+      expect(new Set(landings)).toEqual(new Set([null]));
+    },
+  );
 });

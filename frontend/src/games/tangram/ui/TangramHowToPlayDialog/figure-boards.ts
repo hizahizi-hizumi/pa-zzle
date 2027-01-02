@@ -21,6 +21,7 @@ export type TangramHowToPlayExample = {
   action: TangramAction;
 };
 
+const largeIndex = 0;
 const [mediumIndex, parallelogramIndex, squareIndex, ...smallIndexes] = [
   2, 3, 4, 5, 6,
 ] as const;
@@ -79,8 +80,30 @@ const triangleGapExample: TangramHowToPlayExample = {
   action: drop(mediumInGap, mediumIndex),
 };
 
+const allInHand = parseTangramState("0 0 0 0 0 0 0");
+const largeTurnedUp = parseTangramState("1 0 0 0 0 0 0");
+
+/** 手元の大きい三角形が中に収まる影と、三角形と同じ広さでも、どの向きでも収まらない影の対。 */
+export const insideRuleExamples: readonly [
+  fitting: TangramHowToPlayExample,
+  sticksOut: TangramHowToPlayExample,
+] = [
+  {
+    board: { outline: parseTangramOutline("0,0 4,0 4,2 0,2") },
+    state: largeTurnedUp,
+    handPieces: [largeIndex],
+    action: drop(parseTangramState("1@2,0 0 0 0 0 0 0"), largeIndex),
+  },
+  {
+    board: { outline: parseTangramOutline("0,0 2,0 2,2 0,2") },
+    state: largeTurnedUp,
+    handPieces: [largeIndex],
+    action: drop(parseTangramState("1@1,0 0 0 0 0 0 0"), largeIndex),
+  },
+];
+
 /** 同じ影に同じ広さのすき間が空いていて、すき間の形だけが違う対。 */
-export const placementRuleExamples: readonly [
+export const overlapRuleExamples: readonly [
   fitting: TangramHowToPlayExample,
   overlapping: TangramHowToPlayExample,
 ] = [triangleGapExample, { ...triangleGapExample, state: parallelogramGap }];
@@ -110,12 +133,35 @@ export const flipOperationExample: TangramHowToPlayExample = {
 
 export const placeOperationExample = triangleGapExample;
 
-/** 影の角から、近くに角の無い縁の途中へ運ぶ。 */
-export const moveOperationExample: TangramHowToPlayExample = {
-  board: { outline: parseTangramOutline("0,0 3r,0 3r,2r 0,2r") },
-  state: parseTangramState("0 0 0 0 0@0,0 0 0"),
+const wideBoard: TangramBoard = {
+  outline: parseTangramOutline("0,0 3r,0 3r,2r 0,2r"),
+};
+
+const squareInHand: Omit<TangramHowToPlayExample, "action"> = {
+  board: wideBoard,
+  state: allInHand,
   handPieces: [squareIndex],
-  action: drop(parseTangramState("0 0 0 0 0@1r,1r 0 0"), squareIndex),
+};
+
+/** 影の角に合わせる所と、近くに角の無い縁の途中へ運ぶ対。 */
+export const snapOperationExamples: readonly [
+  atCorner: TangramHowToPlayExample,
+  alongSide: TangramHowToPlayExample,
+] = [
+  {
+    ...squareInHand,
+    action: drop(parseTangramState("0 0 0 0 0@0,1r 0 0"), squareIndex),
+  },
+  {
+    ...squareInHand,
+    action: drop(parseTangramState("0 0 0 0 0@1r,1r 0 0"), squareIndex),
+  },
+];
+
+export const moveOperationExample: TangramHowToPlayExample = {
+  ...squareInHand,
+  state: parseTangramState("0 0 0 0 0@0,0 0 0"),
+  action: drop(parseTangramState("0 0 0 0 0@2r,1r 0 0"), squareIndex),
 };
 
 export const returnOperationExample: TangramHowToPlayExample = {

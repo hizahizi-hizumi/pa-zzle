@@ -13,6 +13,7 @@ import {
   HowToPlayExampleSelectionsContext,
 } from "@/components/how-to-play-example-selection";
 import { UNMEASURED_BOARD_AREA } from "@/components/play-board-area";
+import type { DecimalPoint } from "@/games/tangram/puzzle/geometry";
 import {
   type BoardPoint,
   createBoardLayout,
@@ -22,8 +23,10 @@ import {
 import {
   completionRuleExample,
   flipOperationExample,
-  placementRuleExamples,
+  moveOperationExample,
+  overlapRuleExamples,
   returnOperationExample,
+  snapOperationExamples,
   type TangramHowToPlayExample,
   turnOperationExample,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-boards";
@@ -38,7 +41,7 @@ vi.mock("@/lib/audio/sound-effects", () => ({
 }));
 
 const selections = createHowToPlayExampleSelections();
-const [fittingGap, overlappingGap] = placementRuleExamples;
+const [fittingGap, overlappingGap] = overlapRuleExamples;
 
 afterEach(() => {
   cleanup();
@@ -47,12 +50,17 @@ afterEach(() => {
 
 function renderExample(
   example: TangramHowToPlayExample,
-  caption?: "completion" | "placement",
+  caption?: "completion" | "placement" | "snap",
+  blockedReason?: string,
 ): void {
   render(
     <HowToPlayExampleSelectionsContext value={selections}>
       <HowToPlayExamplePanel resettable>
-        <TouchableExample example={example} caption={caption} />
+        <TouchableExample
+          example={example}
+          caption={caption}
+          blockedReason={blockedReason}
+        />
       </HowToPlayExamplePanel>
     </HowToPlayExampleSelectionsContext>,
   );
@@ -84,15 +92,17 @@ function isResetShown(): boolean {
 }
 
 /** 手がかりのとおりに、始めの所からマウスで運んで離す。 */
-function carryAsHinted({
-  board,
-  state,
-  handPieces,
-  action,
-}: TangramHowToPlayExample): void {
-  if (action.type !== "drop") {
+function carryAsHinted(example: TangramHowToPlayExample): void {
+  if (example.action.type !== "drop") {
     throw new Error("The hinted action must carry a piece");
   }
+  carryTo(example, example.action.center);
+}
+
+function carryTo(
+  { board, state, handPieces, action }: TangramHowToPlayExample,
+  center: DecimalPoint,
+): void {
   const layout = createBoardLayout(
     board.outline,
     UNMEASURED_BOARD_AREA,
@@ -109,7 +119,7 @@ function carryAsHinted({
     };
   }
   const from = at(getPieceCenter(layout, state, action.pieceIndex)!);
-  const to = at(toBoardPoint(layout, action.center));
+  const to = at(toBoardPoint(layout, center));
   fireEvent.pointerDown(getBoard(), from);
   fireEvent.pointerMove(getBoard(), to);
   fireEvent.pointerUp(getBoard(), to);
@@ -150,6 +160,21 @@ describe("TouchableExample", () => {
       expect(isResetShown()).toBe(false);
     });
 
+    test("すき間からずれて離すと、置けなかったわけを言い、つかみ直すと始めの言葉に戻ること", () => {
+      carryTo(fittingGap, { x: 0.45, y: 0.9 });
+      const tried = screen.queryByRole("figure", {
+        name: /^置けなかった/,
+      });
+      const piece = getPiece(/^中くらいの三角形 手元$/);
+      piece.focus();
+      fireEvent.keyDown(piece, { key: "Enter" });
+
+      const untried = screen.queryByRole("figure", { name: /^置ける/ });
+
+      expect(tried).not.toBeNull();
+      expect(untried).not.toBeNull();
+    });
+
     test("始めから置いてあるピースも、押すと手元に戻ること", () => {
       fireEvent.click(getPiece(/^小さい三角形1 影の上$/));
 
@@ -162,7 +187,7 @@ describe("TouchableExample", () => {
 
   describe("置けない例の場合", () => {
     beforeEach(() => {
-      renderExample(overlappingGap, "placement");
+      renderExample(overlappingGap, "placement", "ピースに重なる");
     });
 
     test("触る前から、置けないわけを言うこと", () => {
@@ -179,6 +204,9 @@ describe("TouchableExample", () => {
       const cue = document.querySelector("[data-rejection-cue]");
 
       expect(cue).not.toBeNull();
+      expect(
+        screen.getByRole("figure", { name: /^置けなかった.*ピースに重なった/ }),
+      ).toBeTruthy();
       expect(readSoundUrls()).toEqual(["placement-rejected"]);
       expect(countHints()).toBe(0);
       expect(isResetShown()).toBe(false);
@@ -219,6 +247,35 @@ describe("TouchableExample", () => {
     });
   });
 
+  const carryCases = [
+    ["角に合わせる", snapOperationExamples[0], "snap", /^角に合う/],
+    ["輪郭の途中に合わせる", snapOperationExamples[1], "snap", /^輪郭の途中/],
+  ] as const;
+
+  test.each(carryCases)(
+    "%s例で、置く前も後も、合う所を言うこと",
+    (_, example, caption, name) => {
+      renderExample(example, caption);
+      const before = screen.queryByRole("figure", { name });
+
+      carryAsHinted(example);
+
+      expect(before).not.toBeNull();
+      expect(screen.getByRole("figure", { name })).toBeTruthy();
+      expect(readSoundUrls()).toEqual(["piece-placed"]);
+    },
+  );
+
+  test("置き直す例で、手がかりのとおりに運ぶと、本番と同じ音で動き、元に戻せるようにすること", () => {
+    renderExample(moveOperationExample);
+
+    carryAsHinted(moveOperationExample);
+
+    expect(readSoundUrls()).toEqual(["piece-placed"]);
+    expect(countHints()).toBe(0);
+    expect(isResetShown()).toBe(true);
+  });
+
   const pressCases = [
     ["回す", turnOperationExample, /^中くらいの三角形 手元$/, "piece-turned"],
     ["裏返す", flipOperationExample, /^平行四辺形を裏返す$/, "piece-flipped"],
@@ -239,6 +296,7 @@ describe("TouchableExample", () => {
 
       expect(readSoundUrls()).toEqual([sound]);
       expect(countHints()).toBe(0);
+      expect(isResetShown()).toBe(true);
     },
   );
 

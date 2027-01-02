@@ -3,12 +3,18 @@ import {
   type TangramOperation,
 } from "@/games/tangram/play/operation";
 import {
+  getPlacedTangramPolygon,
   getTangramPieceShape,
   listOtherPlacedTangramPolygons,
+  type TangramBoard,
   type TangramState,
 } from "@/games/tangram/puzzle/board";
 import type { TangramObstacle } from "@/games/tangram/puzzle/covered-area";
-import { subtractPoints } from "@/games/tangram/puzzle/geometry";
+import {
+  isSamePoint,
+  subtractPoints,
+  type TangramPoint,
+} from "@/games/tangram/puzzle/geometry";
 import {
   countTangramTurns,
   tangramPieces,
@@ -91,9 +97,20 @@ export function isTangramExampleSolved(
   return isTangramSolved(board, puzzleState);
 }
 
-export const tangramObstacleReasons: Record<TangramObstacle, string> = {
-  outside: "影からはみ出す",
-  piece: "ピースに重なる",
+function listTargetCorners(
+  { outline }: TangramBoard,
+  state: TangramState,
+  pieceIndex: number,
+): TangramPoint[] {
+  return [
+    ...outline,
+    ...listOtherPlacedTangramPolygons(state, pieceIndex).flat(),
+  ];
+}
+
+const rejectionReasons: Record<TangramObstacle, string> = {
+  outside: "影からはみ出した",
+  piece: "ピースに重なった",
 };
 
 /** 置けない所で離した直後に、置くのを妨げた物のわけ。 */
@@ -101,8 +118,25 @@ export function describeTangramExampleRejection({
   operation,
 }: TangramExampleBoard): string | undefined {
   return operation?.type === "rejected"
-    ? tangramObstacleReasons[operation.obstacle]
+    ? rejectionReasons[operation.obstacle]
     : undefined;
+}
+
+/** 例で運ぶピースを置いた所。`corner` は、影か置いてあるピースの角に角が合っている。まだ置いていなければ `null`。 */
+export function findTangramExampleSpot(
+  { puzzleState }: TangramExampleBoard,
+  { board, action: { pieceIndex } }: TangramHowToPlayExample,
+): "corner" | "side" | null {
+  const placed = getPlacedTangramPolygon(puzzleState, pieceIndex);
+  if (placed === null) {
+    return null;
+  }
+  const targets = listTargetCorners(board, puzzleState, pieceIndex);
+  return placed.some((corner) =>
+    targets.some((target) => isSamePoint(corner, target)),
+  )
+    ? "corner"
+    : "side";
 }
 
 /** 例で運ぶピースが、どれかの向きで、影か置いてあるピースの角に合わせて入るか。 */
@@ -114,10 +148,7 @@ export function judgeTangramPiece(
     return "done";
   }
   const kind = tangramPieces[pieceIndex]!;
-  const targets = [
-    ...board.outline,
-    ...listOtherPlacedTangramPolygons(puzzleState, pieceIndex).flat(),
-  ];
+  const targets = listTargetCorners(board, puzzleState, pieceIndex);
   let turned = puzzleState;
   for (let count = 0; count < countTangramTurns(kind); count += 1) {
     const shape = getTangramPieceShape(turned, pieceIndex);

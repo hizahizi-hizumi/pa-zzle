@@ -11,7 +11,7 @@ describe("getTangramScoreCriteria", () => {
     const [speed] = getTangramScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は、この問題で、置いてみても最後まで埋まらない置き方の多さで決まる。",
+      "基準時間は、この問題で、途中まで埋まっても残りのピースが入らなくなる置き方の多さで決まる。",
     );
     expect(speed?.description).toContain(
       "ピースの置き直し・回した回数・裏返した回数・「盤面を戻す」では減点しない。",
