@@ -36,7 +36,8 @@ type NumberPyramidTutorialSituation = TutorialSituation<
 
 const clues = parseNumberPyramidBoard([".", "12 .", ". . 5", "5 3 . ."]);
 
-const solution = parseNumberPyramidBoard(["21", "12 9", "8 4 5", "5 3 1 4"]);
+/** 手順と残りの1マスで入れる数。上の段の残りは、足し算で埋まる。 */
+const entered = parseNumberPyramidBoard([".", "12 .", "8 4 5", "5 3 1 4"]);
 
 const steps: readonly NumberPyramidTutorialStep[] = [
   {
@@ -89,7 +90,7 @@ function createGoalSession(): NumberPyramidSession {
   const session = createNumberPyramidSession({ clues }, TUTORIAL_TIME);
   return {
     ...session,
-    puzzleState: { ...session.puzzleState, cells: solution.cells },
+    puzzleState: { ...session.puzzleState, cells: entered.cells },
   };
 }
 

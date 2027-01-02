@@ -3,11 +3,18 @@ import {
   isEmptyNumberPyramidMemo,
   type NumberPyramidMemo,
 } from "@/games/number-pyramid/puzzle/state";
+import type { NumberPyramidNumberSource } from "@/games/number-pyramid/ui/board/cell-tone";
+
+const sourceNames = {
+  clue: "最初からある数",
+  entered: null,
+  sum: "足し算で埋まった数",
+} as const satisfies Record<NumberPyramidNumberSource, string | null>;
 
 type NumberPyramidCellAccessibleNameInput = {
   position: NumberPyramidCellPosition;
   value: number | null;
-  clue: boolean;
+  source: NumberPyramidNumberSource;
   memo: NumberPyramidMemo;
   violating: boolean;
 };
@@ -15,7 +22,7 @@ type NumberPyramidCellAccessibleNameInput = {
 export function getNumberPyramidCellAccessibleName({
   position: { row, column },
   value,
-  clue,
+  source,
   memo,
   violating,
 }: NumberPyramidCellAccessibleNameInput): string {
@@ -29,11 +36,7 @@ export function getNumberPyramidCellAccessibleName({
           "空き",
           isEmptyNumberPyramidMemo(memo) ? null : `メモ ${written.join("・")}`,
         ]
-      : [
-          String(value),
-          clue ? "最初からある数" : null,
-          violating ? "合っていない" : null,
-        ];
+      : [String(value), sourceNames[source], violating ? "合っていない" : null];
   return [`下から${row + 1}段目の左から${column + 1}番目`, ...contents]
     .filter((part) => part !== null)
     .join("、");

@@ -1,12 +1,12 @@
+import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import {
-  type NumberPyramidBoard as NumberPyramidBoardState,
-  parseNumberPyramidBoard,
-} from "@/games/number-pyramid/puzzle/board";
-import { findNumberPyramidViolations } from "@/games/number-pyramid/puzzle/rules";
+  fillNumberPyramidSums,
+  findNumberPyramidViolations,
+} from "@/games/number-pyramid/puzzle/rules";
 import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyramidBoard";
 
 type PyramidFigureProps = {
-  /** 上の段から順に書く。空きは `.` で書く。 */
+  /** 最初からある数と、遊ぶ人が入れた数を、上の段から順に書く。空きは `.` で書く。足し算で埋まる数は、本番と同じに埋める。 */
   rows: readonly string[];
   /** 最初からある数だけを、`rows` と同じ形で書く。 */
   clueRows: readonly string[];
@@ -22,7 +22,8 @@ export function PyramidFigure({
   label,
   cellSize,
 }: PyramidFigureProps) {
-  const board: NumberPyramidBoardState = parseNumberPyramidBoard(rows);
+  const entered = parseNumberPyramidBoard(rows);
+  const board = fillNumberPyramidSums(entered);
   return (
     <div
       role="img"
@@ -35,6 +36,11 @@ export function PyramidFigure({
           clues={parseNumberPyramidBoard(clueRows)}
           board={board}
           memos={[]}
+          sumCellIndices={board.cells.flatMap((value, cellIndex) =>
+            value !== null && entered.cells[cellIndex] === null
+              ? [cellIndex]
+              : [],
+          )}
           selectedCellIndex={null}
           violations={findNumberPyramidViolations(board, null)}
           interactionDisabled

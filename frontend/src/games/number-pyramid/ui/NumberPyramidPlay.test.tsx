@@ -66,6 +66,8 @@ describe("NumberPyramidPlay", () => {
         clues={clues}
         board={shown}
         memos={memos}
+        sumCellIndices={[]}
+        operation={null}
         selectedCellIndex={playing ? selectedCellIndex : null}
         violations={findNumberPyramidViolations(shown, null)}
         inputMode={inputMode}
@@ -117,8 +119,12 @@ describe("NumberPyramidPlay", () => {
         "button",
         { name: "0" },
       );
+      fireEvent.click(zero);
 
-      expect(zero.disabled).toBe(true);
+      expect(zero.ariaDisabled ?? zero.getAttribute("aria-disabled")).toBe(
+        "true",
+      );
+      expect(callbacks.onInputDigit).not.toHaveBeenCalled();
     });
 
     const buttonCases = [
@@ -143,6 +149,37 @@ describe("NumberPyramidPlay", () => {
     });
   });
 
+  describe("マスを選んで、キーボードを押した場合", () => {
+    beforeEach(() => {
+      renderPlay();
+    });
+
+    const keyCases = [
+      ["数字", { key: "7" }, "onInputDigit", [7]],
+      ["Backspace", { key: "Backspace" }, "onErase", []],
+      ["M", { key: "m" }, "onToggleMemoInput", []],
+      ["Ctrl と Z", { key: "z", ctrlKey: true }, "onUndo", []],
+      ["右の矢印", { key: "ArrowRight" }, "onSelectCell", [2]],
+    ] as const;
+
+    test.each(keyCases)(
+      "%sのキーで、対応する操作を知らせること",
+      (_, key, callbackName, args) => {
+        fireEvent.keyDown(document.body, key);
+
+        expect(callbacks[callbackName]).toHaveBeenCalledExactlyOnceWith(
+          ...args,
+        );
+      },
+    );
+
+    test("押し続けた数字を、2回目からは受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "7", repeat: true });
+
+      expect(callbacks.onInputDigit).not.toHaveBeenCalled();
+    });
+  });
+
   describe("メモを書いた下の段のマスを、メモの入力で選んでいる場合", () => {
     beforeEach(() => {
       renderPlay({ selectedCellIndex: 2, inputMode: "memo" });
@@ -160,6 +197,12 @@ describe("NumberPyramidPlay", () => {
   describe("完成演出中の場合", () => {
     beforeEach(() => {
       renderPlay({ progress: "clearing" });
+    });
+
+    test("キーボードの操作を受けないこと", () => {
+      fireEvent.keyDown(document.body, { key: "7" });
+
+      expect(callbacks.onInputDigit).not.toHaveBeenCalled();
     });
 
     test("完成した盤を見せたまま、マスも数字も押せなくし、結果をまだ出さないこと", () => {

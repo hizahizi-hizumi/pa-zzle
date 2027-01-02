@@ -96,6 +96,18 @@ export function getNumberPyramidSessionBoard({
   return fillNumberPyramidSums({ baseSize, cells });
 }
 
+/** 遊ぶ人が入れたのではなく、足し算で埋まっているマス。 */
+export function listNumberPyramidSessionSumCells(
+  session: NumberPyramidSession,
+): number[] {
+  return getNumberPyramidSessionBoard(session).cells.flatMap(
+    (value, cellIndex) =>
+      value !== null && session.puzzleState.cells[cellIndex] === null
+        ? [cellIndex]
+        : [],
+  );
+}
+
 /** 桁の足りない数は、続けて書いている間だけ調べない。選び直しただけなら、数字を押すまで調べる。 */
 export function findNumberPyramidSessionViolations(
   session: NumberPyramidSession,
@@ -301,6 +313,46 @@ export function listNumberPyramidSessionInputDigits(
         (digit) =>
           inputDigitToCell(session, cellIndex, inputMode, digit) !== null,
       );
+}
+
+export type NumberPyramidInputType =
+  | "entered"
+  | "continued"
+  | "memo-written"
+  | "memo-erased";
+
+/** 数字を押して盤面がどう変わったか。変わらなければ `null`。 */
+export function describeNumberPyramidSessionInput(
+  before: NumberPyramidSession,
+  after: NumberPyramidSession,
+  inputMode: NumberPyramidInputMode,
+): NumberPyramidInputType | null {
+  const cellIndex = before.selectedCellIndex;
+  if (cellIndex === null || before.puzzleState === after.puzzleState) {
+    return null;
+  }
+  if (inputMode === "value") {
+    return isWritingNumber(before, cellIndex, inputMode)
+      ? "continued"
+      : "entered";
+  }
+  const [beforeCount, afterCount] = [before, after].map(
+    ({ puzzleState }) =>
+      getNumberPyramidMemo(puzzleState, cellIndex).numbers.length,
+  );
+  return afterCount! < beforeCount! ? "memo-erased" : "memo-written";
+}
+
+/** 操作によって、足し算で埋まる数が新しく入ったか変わったか。 */
+export function fillsNumberPyramidSessionSums(
+  before: NumberPyramidSession,
+  after: NumberPyramidSession,
+): boolean {
+  const beforeCells = getNumberPyramidSessionBoard(before).cells;
+  const afterCells = getNumberPyramidSessionBoard(after).cells;
+  return listNumberPyramidSessionSumCells(after).some(
+    (cellIndex) => afterCells[cellIndex] !== beforeCells[cellIndex],
+  );
 }
 
 function eraseCell(

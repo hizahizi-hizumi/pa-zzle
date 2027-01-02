@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import { TutorialCue } from "@/components/TutorialCue";
@@ -9,9 +9,14 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import {
+  createNumberPyramidInputOperation,
+  type NumberPyramidOperation,
+} from "@/games/number-pyramid/play/use-number-pyramid-play";
+import {
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   listNumberPyramidSessionInputDigits,
+  listNumberPyramidSessionSumCells,
   type NumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
 import {
@@ -71,9 +76,15 @@ export function NumberPyramidTutorial({
   initialProgress,
   onClose,
 }: NumberPyramidTutorialProps) {
-  const [progress, setProgress] = useState<NumberPyramidTutorialProgress>(
-    () => initialProgress ?? startTutorial(numberPyramidTutorial),
-  );
+  const [{ progress, operation }, setPlay] = useState<{
+    progress: NumberPyramidTutorialProgress;
+    operation: NumberPyramidOperation | null;
+  }>(() => ({
+    progress: initialProgress ?? startTutorial(numberPyramidTutorial),
+    operation: null,
+  }));
+  // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
+  const nextOperationIdRef = useRef(0);
 
   const playing = progress.phase === "playing";
   const session = progress.boardState;
@@ -87,22 +98,54 @@ export function NumberPyramidTutorial({
     guidedStep !== null && cellSelected ? guidedStep.digit : null;
 
   function perform(action: NumberPyramidTutorialAction): void {
-    setProgress((current) =>
-      performTutorialAction(numberPyramidTutorial, current, action),
-    );
+    const operationId = nextOperationIdRef.current++;
+    setPlay((current) => {
+      const next = performTutorialAction(
+        numberPyramidTutorial,
+        current.progress,
+        action,
+      );
+      return {
+        progress: next,
+        operation:
+          createNumberPyramidInputOperation(
+            operationId,
+            current.progress.boardState,
+            next.boardState,
+            "value",
+          ) ?? current.operation,
+      };
+    });
   }
 
+  const updateProgress = useCallback(
+    (
+      update: (
+        progress: NumberPyramidTutorialProgress,
+      ) => NumberPyramidTutorialProgress,
+    ) => {
+      setPlay((current) => ({
+        ...current,
+        progress: update(current.progress),
+      }));
+    },
+    [],
+  );
+
   const handleClearAnimationComplete = useCallback(() => {
-    setProgress(completeTutorial);
-  }, []);
+    updateProgress(completeTutorial);
+  }, [updateProgress]);
 
   function reset(): void {
-    setProgress(startTutorial(numberPyramidTutorial));
+    setPlay({
+      progress: startTutorial(numberPyramidTutorial),
+      operation: null,
+    });
   }
 
   function handleRestart(): void {
     reset();
-    setProgress(finishTutorialIntro);
+    updateProgress(finishTutorialIntro);
   }
 
   function handleClose(): void {
@@ -131,6 +174,8 @@ export function NumberPyramidTutorial({
       <div className="flex w-[min(100cqw,100cqh-7.5rem,28rem)] flex-col gap-4 p-2">
         <NumberPyramidClearAnimation
           active={progress.phase === "solved"}
+          baseSize={session.problem.clues.baseSize}
+          fillsSums={operation?.fillsSums ?? false}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
@@ -145,6 +190,7 @@ export function NumberPyramidTutorial({
                   clues={shown.problem.clues}
                   board={getNumberPyramidSessionBoard(shown)}
                   memos={shown.puzzleState.memos}
+                  sumCellIndices={listNumberPyramidSessionSumCells(shown)}
                   selectedCellIndex={shown.selectedCellIndex}
                   violations={findNumberPyramidSessionViolations(shown)}
                   interactionDisabled={showsGoal || !playing}
@@ -193,7 +239,7 @@ export function NumberPyramidTutorial({
       progressStepCount={NUMBER_PYRAMID_TUTORIAL_PROGRESS_STEP_COUNT}
       finish={finish}
       renderBoard={renderBoard}
-      onIntroEnd={() => setProgress(finishTutorialIntro)}
+      onIntroEnd={() => updateProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
         <NumberPyramidHowToPlayDialog {...control} />

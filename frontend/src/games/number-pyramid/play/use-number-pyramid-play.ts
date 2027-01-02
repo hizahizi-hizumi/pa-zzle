@@ -1,5 +1,5 @@
 import type { ProblemId } from "@pa-zzle/shared/problem-id";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type { NumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
 import type { NumberPyramidProblemIdentity } from "@/games/number-pyramid/problem/problem";
 import type { NumberPyramidPooledProblem } from "@/games/number-pyramid/problem/problem-pool";
@@ -18,13 +18,17 @@ import {
   canRestartNumberPyramidSession,
   canUndoNumberPyramidSession,
   createNumberPyramidSession,
+  describeNumberPyramidSessionInput,
   eraseNumberPyramidSessionCell,
+  fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
   listNumberPyramidSessionInputDigits,
+  listNumberPyramidSessionSumCells,
   type NumberPyramidInputMode,
+  type NumberPyramidInputType,
   type NumberPyramidSession,
   type NumberPyramidSessionResult,
   restartNumberPyramidSession,
@@ -39,6 +43,7 @@ import {
   type RestartableGamePlay,
   type UndoableGamePlay,
 } from "@/games/play";
+import { getNextOperationId } from "@/games/play-sound-effects";
 import { calculateTimeDeltaMs, type SpeedScoreRule } from "@/games/score";
 import {
   createReplay,
@@ -46,6 +51,26 @@ import {
   restoreGamePlay,
   useGamePlay,
 } from "@/games/use-game-play";
+
+/** 消すボタンで消した操作は `erased`。 */
+export type NumberPyramidOperation = {
+  id: number;
+  type: NumberPyramidInputType | "erased";
+  /** この操作で、足し算で埋まる数が入ったか変わったか。 */
+  fillsSums: boolean;
+};
+
+export function createNumberPyramidInputOperation(
+  id: number,
+  before: NumberPyramidSession,
+  after: NumberPyramidSession,
+  inputMode: NumberPyramidInputMode,
+): NumberPyramidOperation | null {
+  const type = describeNumberPyramidSessionInput(before, after, inputMode);
+  return type === null
+    ? null
+    : { id, type, fillsSums: fillsNumberPyramidSessionSums(before, after) };
+}
 
 export type NumberPyramidResult = NumberPyramidSessionResult & {
   workload: NumberPyramidScoredWorkload;
@@ -79,12 +104,14 @@ export type NumberPyramidPlay = GamePlay<
     clues: NumberPyramidBoard;
     board: NumberPyramidBoard;
     memos: readonly NumberPyramidMemo[];
+    sumCellIndices: readonly number[];
     selectedCellIndex: number | null;
     violations: NumberPyramidViolations;
     inputMode: NumberPyramidInputMode;
     inputDigits: readonly NumberPyramidDigit[];
     correctionCount: number;
     canErase: boolean;
+    operation: NumberPyramidOperation | null;
     selectCell: (cellIndex: number) => void;
     inputDigit: (digit: NumberPyramidDigit) => void;
     erase: () => void;
@@ -97,6 +124,7 @@ type NumberPyramidPlayState = {
   workload: NumberPyramidScoredWorkload;
   progress: GameProgress;
   inputMode: NumberPyramidInputMode;
+  operation: NumberPyramidOperation | null;
 };
 
 function createPlayState(
@@ -109,6 +137,7 @@ function createPlayState(
     workload: { emptyCellCount },
     progress: "playing",
     inputMode: "value",
+    operation: null,
   };
 }
 
@@ -118,6 +147,7 @@ const numberPyramidPlayDefinition = defineGamePlay({
   createHistoryEntry: ({ puzzleState }) => ({ puzzleState, cellIndex: 0 }),
   replay: createReplay<NumberPyramidPlayState>(createNumberPyramidSession, {
     inputMode: "value",
+    operation: null,
   }),
   getSessionResult: getNumberPyramidSessionResult,
   createResult: (sessionResult, { workload }) =>
@@ -146,7 +176,8 @@ export function useNumberPyramidPlay(
     play,
     setPlay,
   });
-  const { session, inputMode } = play;
+  const { session, inputMode, operation } = play;
+  const nextOperationId = useRef(getNextOperationId(operation));
 
   const selectCell = useCallback((cellIndex: number) => {
     setPlay((current) =>
@@ -159,27 +190,43 @@ export function useNumberPyramidPlay(
 
   const inputDigit = useCallback((digit: NumberPyramidDigit) => {
     const inputAt = Date.now();
-    setPlay((current) =>
-      applyPlaySession(
-        current,
-        inputNumberPyramidSessionDigit(
-          current.session,
-          current.inputMode,
-          digit,
-          inputAt,
-        ),
-      ),
-    );
+    const operationId = nextOperationId.current++;
+    setPlay((current) => {
+      const next = inputNumberPyramidSessionDigit(
+        current.session,
+        current.inputMode,
+        digit,
+        inputAt,
+      );
+      return {
+        ...applyPlaySession(current, next),
+        operation:
+          createNumberPyramidInputOperation(
+            operationId,
+            current.session,
+            next,
+            current.inputMode,
+          ) ?? current.operation,
+      };
+    });
   }, []);
 
   const erase = useCallback(() => {
     const erasedAt = Date.now();
-    setPlay((current) =>
-      applyPlaySession(
-        current,
-        eraseNumberPyramidSessionCell(current.session, erasedAt),
-      ),
-    );
+    const operationId = nextOperationId.current++;
+    setPlay((current) => {
+      const next = eraseNumberPyramidSessionCell(current.session, erasedAt);
+      return next === current.session
+        ? current
+        : {
+            ...applyPlaySession(current, next),
+            operation: {
+              id: operationId,
+              type: "erased",
+              fillsSums: fillsNumberPyramidSessionSums(current.session, next),
+            },
+          };
+    });
   }, []);
 
   const toggleMemoInput = useCallback(() => {
@@ -206,6 +253,10 @@ export function useNumberPyramidPlay(
   }, []);
 
   const board = useMemo(() => getNumberPyramidSessionBoard(session), [session]);
+  const sumCellIndices = useMemo(
+    () => listNumberPyramidSessionSumCells(session),
+    [session],
+  );
   const violations = useMemo(
     () => findNumberPyramidSessionViolations(session),
     [session],
@@ -220,11 +271,13 @@ export function useNumberPyramidPlay(
     clues: session.problem.clues,
     board,
     memos: session.puzzleState.memos,
+    sumCellIndices,
     selectedCellIndex: session.selectedCellIndex,
     violations,
     inputMode,
     inputDigits,
     correctionCount: session.correctionCount,
+    operation,
     canErase: canEraseNumberPyramidSessionCell(session),
     canUndo: canUndoNumberPyramidSession(session),
     canRestart: canRestartNumberPyramidSession(session),

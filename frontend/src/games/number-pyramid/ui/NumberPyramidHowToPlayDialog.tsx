@@ -125,7 +125,7 @@ export function NumberPyramidHowToPlayDialog({
         <div className="bg-play-ground p-3">
           <PyramidFigure
             label="ゴールの盤面"
-            rows={["21", "12 9", "8 4 5", "5 3 1 4"]}
+            rows={[".", "12 .", ". . 5", "5 3 1 4"]}
             clueRows={[".", "12 .", ". . 5", "5 3 . ."]}
             cellSize={GOAL_CELL_SIZE}
           />
@@ -160,7 +160,7 @@ export function NumberPyramidHowToPlayDialog({
             resettable={false}
             examples={
               <PyramidFigure
-                label="いちばん下の段で4が重なっている"
+                label="いちばん下の段で4が重なり、2つとも赤くなっている"
                 rows={[".", ". .", "4 1 4"]}
                 clueRows={[".", ". .", "4 1 ."]}
                 cellSize={EXAMPLE_CELL_SIZE}
@@ -173,7 +173,7 @@ export function NumberPyramidHowToPlayDialog({
             examples={
               <PyramidFigure
                 label="いちばん下の段から、上の段が全部埋まっている"
-                rows={["9", "5 4", "4 1 3"]}
+                rows={[".", ". .", "4 1 3"]}
                 clueRows={[".", ". .", "4 1 ."]}
                 cellSize={EXAMPLE_CELL_SIZE}
               />

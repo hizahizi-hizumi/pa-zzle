@@ -3,10 +3,10 @@ import { getNumberPyramidCellAccessibleName } from "@/games/number-pyramid/ui/bo
 const emptyCell = {
   position: { row: 1, column: 0 },
   value: null,
-  clue: false,
+  source: "entered",
   memo: { numbers: [], draft: null },
   violating: false,
-};
+} as const;
 
 describe("getNumberPyramidCellAccessibleName", () => {
   const cases = [
@@ -18,8 +18,13 @@ describe("getNumberPyramidCellAccessibleName", () => {
     ],
     [
       "最初からある数",
-      { value: 12, clue: true },
+      { value: 12, source: "clue" },
       "下から2段目の左から1番目、12、最初からある数",
+    ],
+    [
+      "足し算で埋まった数",
+      { value: 12, source: "sum" },
+      "下から2段目の左から1番目、12、足し算で埋まった数",
     ],
     [
       "合っていない数",

@@ -8,6 +8,7 @@ import {
 } from "@/games/number-pyramid/puzzle/number-entry";
 
 type NumberPyramidDigitPadProps = {
+  /** 今押せる数字。空なら、選んだマスに入れられない。 */
   inputDigits: readonly NumberPyramidDigit[];
   /** 選んだマスにもう入っている数字。 */
   pickedDigits: readonly number[];
@@ -23,11 +24,13 @@ export function NumberPyramidDigitPad({
   renderDigitOverlay,
   onInputDigit,
 }: NumberPyramidDigitPadProps) {
+  const canInput = !disabled && inputDigits.length > 0;
+
   return (
     <div className="touch-manipulation select-none [-webkit-touch-callout:none]">
-      <PlayKeyPad legend="数字入力" columns={5}>
+      <PlayKeyPad legend="数字入力" columns={5} acceptsOverlappingTouches>
         {NUMBER_PYRAMID_DIGITS.map((digit) => {
-          const enabled = !disabled && inputDigits.includes(digit);
+          const enabled = canInput && inputDigits.includes(digit);
           return (
             <PlayKey
               key={digit}
@@ -35,7 +38,9 @@ export function NumberPyramidDigitPad({
               state={
                 enabled && pickedDigits.includes(digit) ? "picked" : undefined
               }
-              disabled={!enabled}
+              disabled={!canInput}
+              // 2桁の数の 0 は、1桁目の指を離す前に触れることがある。
+              unavailable={canInput && !enabled}
               className="h-12.5 text-[1.75rem]"
               overlay={renderDigitOverlay?.(digit)}
               onClick={() => onInputDigit(digit)}

@@ -1,11 +1,15 @@
 import { cleanup, render } from "@testing-library/react";
 
-import { NumberPyramidClearAnimation } from "@/games/number-pyramid/ui/board/clear/NumberPyramidClearAnimation";
+import {
+  _private,
+  NumberPyramidClearAnimation,
+} from "@/games/number-pyramid/ui/board/clear/NumberPyramidClearAnimation";
 
 afterEach(() => {
   cleanup();
   Reflect.deleteProperty(Element.prototype, "animate");
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 describe("NumberPyramidClearAnimation", () => {
@@ -14,13 +18,15 @@ describe("NumberPyramidClearAnimation", () => {
 
   function renderAnimation(active: boolean) {
     render(
-      <NumberPyramidClearAnimation active={active} onComplete={onComplete}>
-        {[2, 1, 1, 0, 0, 0].map((row, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: マスは入れ替わらない。
-          <span key={index} data-pyramid-row={row}>
-            <span data-pyramid-number="">{row}</span>
-          </span>
-        ))}
+      <NumberPyramidClearAnimation
+        active={active}
+        baseSize={3}
+        fillsSums={false}
+        onComplete={onComplete}
+      >
+        <span data-pyramid-cell={5}>
+          <span data-pyramid-number="">8</span>
+        </span>
       </NumberPyramidClearAnimation>,
     );
   }
@@ -37,21 +43,36 @@ describe("NumberPyramidClearAnimation", () => {
     Element.prototype.animate = animate;
   });
 
-  test("完成したら、下の段から上の段へ順に数を弾ませること", () => {
+  test("完成したら、足す2マスの光を下の段から順に上のマスへ集め、最後にいちばん上の数を弾ませること", () => {
     renderAnimation(true);
 
-    const delays = animate.mock.contexts.map((number, call) => ({
-      row: (number as Element).textContent,
-      delay: Number(
-        (animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined)
-          ?.delay,
-      ),
-    }));
-    const rowsInOrder = delays
+    const movedInOrder = animate.mock.contexts
+      .map((element, call) => {
+        const { row, gatheredLight } = (element as HTMLElement).dataset;
+        return {
+          name: row ?? (gatheredLight === undefined ? "数" : "集まった光"),
+          delay: Number(
+            (
+              animate.mock.calls[call]?.[1] as
+                | KeyframeAnimationOptions
+                | undefined
+            )?.delay,
+          ),
+        };
+      })
       .toSorted((left, right) => left.delay - right.delay)
-      .map(({ row }) => row);
+      .map(({ name }) => name);
 
-    expect(rowsInOrder).toEqual(["0", "0", "0", "1", "1", "2"]);
+    expect(movedInOrder).toEqual([
+      "1",
+      "1",
+      "1",
+      "1",
+      "2",
+      "2",
+      "集まった光",
+      "数",
+    ]);
   });
 
   test("完成していなければ、動かさず完了も知らせないこと", () => {
@@ -63,16 +84,20 @@ describe("NumberPyramidClearAnimation", () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  test("動きを減らす設定では、動かさずに完了を知らせること", () => {
+  test("動きを減らす設定では、動かさずに、完成した盤面をしばらく見せてから完了を知らせること", () => {
+    vi.useFakeTimers();
     vi.stubGlobal(
       "matchMedia",
       vi.fn(() => ({ matches: true }) as MediaQueryList),
     );
     renderAnimation(true);
 
-    const animated = animate.mock.calls.length;
+    vi.advanceTimersByTime(_private.CLEAR_STILL_HOLD_MS - 1);
+    const completedEarly = onComplete.mock.calls.length;
+    vi.advanceTimersByTime(1);
 
-    expect(animated).toBe(0);
+    expect(animate).not.toHaveBeenCalled();
+    expect(completedEarly).toBe(0);
     expect(onComplete).toHaveBeenCalledOnce();
   });
 });

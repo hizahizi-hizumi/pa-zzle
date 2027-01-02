@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
-import { findNumberPyramidViolations } from "@/games/number-pyramid/puzzle/rules";
+import {
+  fillNumberPyramidSums,
+  findNumberPyramidViolations,
+} from "@/games/number-pyramid/puzzle/rules";
 import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyramidBoard";
 
 const clues = parseNumberPyramidBoard([".", "9 .", "5 . ."]);
@@ -32,6 +35,7 @@ describe("NumberPyramidBoard", () => {
           { numbers: [10, 12], draft: 1 },
           noMemo,
         ]}
+        sumCellIndices={[]}
         selectedCellIndex={1}
         violations={findNumberPyramidViolations(board, null)}
         interactionDisabled={interactionDisabled}
@@ -72,12 +76,90 @@ describe("NumberPyramidBoard", () => {
       expect(pressed.map(({ textContent }) => textContent)).toEqual(["3"]);
     });
 
+    test("Tab で止まるのは、選んだマスだけにすること", () => {
+      const tabStops = screen
+        .getAllByRole("button")
+        .filter(({ tabIndex }) => tabIndex === 0);
+
+      expect(tabStops.map(({ textContent }) => textContent)).toEqual(["3"]);
+    });
+
     test("押したマスの番号を知らせること", () => {
       fireEvent.click(
         screen.getByRole("button", { name: /^下から2段目の左から2番目/ }),
       );
 
       expect(onSelectCell).toHaveBeenCalledExactlyOnceWith(4);
+    });
+  });
+
+  describe("いちばん下の段がそろって、残りが足し算で埋まった場合", () => {
+    const entered = parseNumberPyramidBoard([".", "9 .", "5 3 4"]);
+    const filled = fillNumberPyramidSums(entered);
+    let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
+
+    function renderFilling(reduced: boolean) {
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: reduced }) as MediaQueryList),
+      );
+      const shared = {
+        clues,
+        memos: entered.cells.map(() => noMemo),
+        selectedCellIndex: 2,
+        violations: { mismatchedSums: [], repeatedBaseCellIndices: [] },
+        interactionDisabled: false,
+        onSelectCell,
+      };
+      const { rerender } = render(
+        <NumberPyramidBoard {...shared} board={board} sumCellIndices={[]} />,
+      );
+      rerender(
+        <NumberPyramidBoard
+          {...shared}
+          board={filled}
+          sumCellIndices={[4, 5]}
+        />,
+      );
+    }
+
+    beforeEach(() => {
+      animate = vi.fn<Element["animate"]>();
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+      vi.unstubAllGlobals();
+    });
+
+    test("埋まった数だけを、下に近い段から順に現すこと", () => {
+      renderFilling(false);
+
+      const shownInOrder = animate.mock.contexts
+        .map((number, call) => ({
+          value: (number as Element).textContent,
+          delay: Number(
+            (
+              animate.mock.calls[call]?.[1] as
+                | KeyframeAnimationOptions
+                | undefined
+            )?.delay,
+          ),
+        }))
+        .toSorted((left, right) => left.delay - right.delay)
+        .map(({ value }) => value);
+
+      expect(shownInOrder).toEqual(["7", "16"]);
+    });
+
+    test("動きを減らす設定では、一度に出すこと", () => {
+      renderFilling(true);
+
+      const number = screen.getByText("16");
+
+      expect(number).toBeTruthy();
+      expect(animate).not.toHaveBeenCalled();
     });
   });
 

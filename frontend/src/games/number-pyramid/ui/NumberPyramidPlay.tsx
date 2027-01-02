@@ -1,11 +1,15 @@
 import { Eraser } from "lucide-react";
+import { useRef } from "react";
 
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import { MemoButton } from "@/components/MemoButton";
 import { PlayRoundButton } from "@/components/PlayRoundButton";
 import { UndoButton } from "@/components/UndoButton";
 import type { NumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
-import type { NumberPyramidResult } from "@/games/number-pyramid/play/use-number-pyramid-play";
+import type {
+  NumberPyramidOperation,
+  NumberPyramidResult,
+} from "@/games/number-pyramid/play/use-number-pyramid-play";
 import type { NumberPyramidBoard as NumberPyramidBoardState } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
 import type { NumberPyramidViolations } from "@/games/number-pyramid/puzzle/rules";
@@ -13,9 +17,11 @@ import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
 import type { NumberPyramidInputMode } from "@/games/number-pyramid/session/session";
 import { NumberPyramidClearAnimation } from "@/games/number-pyramid/ui/board/clear/NumberPyramidClearAnimation";
 import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyramidBoard";
+import type { NumberPyramidKeyCommand } from "@/games/number-pyramid/ui/keyboard-input";
 import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDigitPad";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { NumberPyramidResultScreen } from "@/games/number-pyramid/ui/result/NumberPyramidResultScreen";
+import { useNumberPyramidKeyboard } from "@/games/number-pyramid/ui/use-number-pyramid-keyboard";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -32,12 +38,14 @@ type NumberPyramidPlayProps = GamePlayScreenProps<
     clues: NumberPyramidBoardState;
     board: NumberPyramidBoardState;
     memos: readonly NumberPyramidMemo[];
+    sumCellIndices: readonly number[];
     selectedCellIndex: number | null;
     violations: NumberPyramidViolations;
     inputMode: NumberPyramidInputMode;
     inputDigits: readonly NumberPyramidDigit[];
     correctionCount: number;
     canErase: boolean;
+    operation: NumberPyramidOperation | null;
     onSelectCell: (cellIndex: number) => void;
     onInputDigit: (digit: NumberPyramidDigit) => void;
     onErase: () => void;
@@ -69,12 +77,14 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
     clues,
     board,
     memos,
+    sumCellIndices,
     selectedCellIndex,
     violations,
     inputMode,
     inputDigits,
     correctionCount,
     canErase,
+    operation,
     onSelectCell,
     onInputDigit,
     onErase,
@@ -92,10 +102,38 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
     onOpenDiagnostics,
     renderSettingsDialog,
   } = props;
+  const playAreaRef = useRef<HTMLElement>(null);
   const playing = progress === "playing";
+
+  function handleKeyCommand(command: NumberPyramidKeyCommand): void {
+    switch (command.type) {
+      case "digit":
+        onInputDigit(command.digit);
+        return;
+      case "erase":
+        onErase();
+        return;
+      case "toggle-memo":
+        onToggleMemoInput();
+        return;
+      case "undo":
+        onUndo();
+        return;
+    }
+  }
+
+  useNumberPyramidKeyboard({
+    areaRef: playAreaRef,
+    enabled: playing,
+    clues,
+    selectedCellIndex,
+    onSelectCell,
+    onCommand: handleKeyCommand,
+  });
 
   return (
     <GamePlayFrame
+      ref={playAreaRef}
       progress={progress}
       result={result}
       game={numberPyramidGameIdentity}
@@ -131,12 +169,15 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
           <main className="max-sm:my-auto">
             <NumberPyramidClearAnimation
               active={progress === "clearing"}
+              baseSize={board.baseSize}
+              fillsSums={operation?.fillsSums ?? false}
               onComplete={onClearAnimationComplete}
             >
               <NumberPyramidBoard
                 clues={clues}
                 board={board}
                 memos={memos}
+                sumCellIndices={sumCellIndices}
                 selectedCellIndex={selectedCellIndex}
                 violations={violations}
                 interactionDisabled={!playing}

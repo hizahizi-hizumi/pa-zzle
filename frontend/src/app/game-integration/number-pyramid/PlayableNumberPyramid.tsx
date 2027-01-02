@@ -51,12 +51,14 @@ export function PlayableNumberPyramid({
         clues={play.clues}
         board={play.board}
         memos={play.memos}
+        sumCellIndices={play.sumCellIndices}
         selectedCellIndex={play.selectedCellIndex}
         violations={play.violations}
         inputMode={play.inputMode}
         inputDigits={play.inputDigits}
         correctionCount={play.correctionCount}
         canErase={play.canErase}
+        operation={play.operation}
         onSelectCell={play.selectCell}
         onInputDigit={play.inputDigit}
         onErase={play.erase}

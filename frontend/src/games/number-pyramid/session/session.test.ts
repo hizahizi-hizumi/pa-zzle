@@ -5,12 +5,15 @@ import {
   canRestartNumberPyramidSession,
   canUndoNumberPyramidSession,
   createNumberPyramidSession,
+  describeNumberPyramidSessionInput,
   eraseNumberPyramidSessionCell,
+  fillsNumberPyramidSessionSums,
   findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
   listNumberPyramidSessionInputDigits,
+  listNumberPyramidSessionSumCells,
   type NumberPyramidSession,
   restartNumberPyramidSession,
   resumeNumberPyramidSession,
@@ -182,6 +185,74 @@ describe("findNumberPyramidSessionViolations", () => {
     const { mismatchedSums } = findNumberPyramidSessionViolations(session);
 
     expect(mismatchedSums).toHaveLength(expected);
+  });
+});
+
+describe("describeNumberPyramidSessionInput", () => {
+  const selected = play(started, [{ select: upperLeft }]);
+  const memoed = play(selected, [8], "memo");
+  const cases = [
+    ["最初の桁は入れた", selected, 1, "value", "entered"],
+    ["次の桁は続けた", play(selected, [1]), 2, "value", "continued"],
+    ["受けない数字は何も無い", selected, 0, "value", null],
+    ["新しいメモは書いた", memoed, 9, "memo", "memo-written"],
+    ["書いてあるメモは消した", memoed, 8, "memo", "memo-erased"],
+    ["メモの書きかけは書いた", memoed, 1, "memo", "memo-written"],
+  ] as const;
+
+  test.each(cases)(
+    "%sことになること",
+    (_, before, digit, inputMode, expected) => {
+      const after = inputNumberPyramidSessionDigit(
+        before,
+        inputMode,
+        digit,
+        3_000,
+      );
+      const type = describeNumberPyramidSessionInput(before, after, inputMode);
+
+      expect(type).toBe(expected);
+    },
+  );
+});
+
+describe("fillsNumberPyramidSessionSums", () => {
+  const beforeLast = play(started, wrongBaseInputs.slice(0, -1));
+  const filled = play(started, wrongBaseInputs);
+  const cases = [
+    ["いちばん下の段がそろう", beforeLast, filled, true],
+    ["そろう前の数を入れる", started, beforeLast, false],
+    [
+      "そろった段の数を変えて足し直す",
+      play(filled, [{ select: 1 }]),
+      play(filled, [{ select: 1 }, 7]),
+      true,
+    ],
+    [
+      "そろった段の数を消す",
+      play(filled, [{ select: 1 }]),
+      play(filled, [{ select: 1 }, "erase"]),
+      false,
+    ],
+  ] as const;
+
+  test.each(cases)("%sとき、正しく答えること", (_, before, after, expected) => {
+    const fills = fillsNumberPyramidSessionSums(before, after);
+
+    expect(fills).toBe(expected);
+  });
+});
+
+describe("listNumberPyramidSessionSumCells", () => {
+  test("最初からある数と自分で入れた数を除いて、足し算で埋まったマスを挙げること", () => {
+    const session = play(started, [
+      { select: upperMiddle },
+      8,
+      ...wrongBaseInputs,
+    ]);
+    const cells = listNumberPyramidSessionSumCells(session);
+
+    expect(cells).toEqual([upperLeft, 8, top]);
   });
 });
 
