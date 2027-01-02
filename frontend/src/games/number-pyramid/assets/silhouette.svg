@@ -1,6 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
-  <path d="M-7 -84H7V-65H-7Z"/>
-  <path d="M-15 -62H-1V-43H-15ZM1 -62H15V-43H1Z"/>
-  <path d="M-23 -40H-9V-21H-23ZM-7 -40H7V-21H-7ZM9 -40H23V-21H9Z"/>
-  <path d="M-25.5 -18H25.5V2H-25.5Z"/>
+  <path d="M-13 -84H13V-58H-13Z"/>
+  <path d="M-28 -54H-2V-28H-28ZM2 -54H28V-28H2Z"/>
+  <path d="M-43 -24H-17V2H-43ZM-13 -24H13V2H-13ZM17 -24H43V2H17Z"/>
 </svg>
