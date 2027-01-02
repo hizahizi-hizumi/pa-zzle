@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 
 type NumberPyramidCellProps = {
   cellIndex: number;
+  baseSize: number;
   position: NumberPyramidCellPosition;
   value: number | null;
   source: NumberPyramidNumberSource;
@@ -33,6 +34,7 @@ const THREE_DIGIT_FONT_SIZE = 0.42;
 
 export function NumberPyramidCell({
   cellIndex,
+  baseSize,
   position,
   value,
   source,
@@ -71,9 +73,13 @@ export function NumberPyramidCell({
     >
       <span
         aria-hidden="true"
+        // 隣のマスと同じ境目に線を重ねないよう、左と上だけを引き、盤の右端と下端だけを足す。
         className={cn(
-          "pointer-events-none absolute inset-0",
-          playPartStyles.boardEdge,
+          "pointer-events-none absolute inset-0 border-t-(length:--border-width-play-rule) border-l-(length:--border-width-play-rule)",
+          playPartStyles.rule,
+          position.column === baseSize - position.row - 1 &&
+            "border-r-(length:--border-width-play-rule)",
+          position.row === 0 && "border-b-(length:--border-width-play-rule)",
         )}
       />
       {value === null ? (

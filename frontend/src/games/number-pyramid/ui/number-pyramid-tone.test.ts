@@ -11,7 +11,13 @@ describe("数字ピラミッドの色", () => {
   const readableCases = [
     ["メモを背景", "var(--play-memo)", ground, 4],
     ["メモを背景の濃い側", "var(--play-memo)", cut, 4],
-    ["メモを選んだ面", numberPyramidTone.onSelected, selected, 4],
+    ["メモを選んだ面", numberPyramidTone.memoOnSelected, selected, 4],
+    [
+      "入れた数と足し算で埋まった数を選んだ面",
+      "var(--play-own-on-selected)",
+      selected,
+      3,
+    ],
     ["足し算で埋まった数を背景", numberPyramidTone.sum, ground, 3],
     ["足し算で埋まった数を背景の濃い側", numberPyramidTone.sum, cut, 3],
     ["合わない数を背景の濃い側", "var(--play-wrong)", cut, 3],

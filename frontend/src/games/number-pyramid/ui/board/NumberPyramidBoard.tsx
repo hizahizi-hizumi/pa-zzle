@@ -112,7 +112,8 @@ export function NumberPyramidBoard({
           {
             "--number-pyramid-cell": `calc(100cqw / ${baseSize})`,
             "--number-pyramid-sum": numberPyramidTone.sum,
-            "--number-pyramid-on-selected": numberPyramidTone.onSelected,
+            "--number-pyramid-memo-on-selected":
+              numberPyramidTone.memoOnSelected,
             "--number-pyramid-wrong-on-selected":
               numberPyramidTone.wrongOnSelected,
             // 上のマスは下の2マスの境目に載るので、マスの半分を1列とする。
@@ -125,6 +126,7 @@ export function NumberPyramidBoard({
           <NumberPyramidCell
             key={cellIndex}
             cellIndex={cellIndex}
+            baseSize={baseSize}
             position={position}
             value={board.cells[cellIndex] ?? null}
             source={getSource(cellIndex)}

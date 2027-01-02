@@ -9,12 +9,12 @@ export type NumberPyramidNumberSource = "clue" | "entered" | "sum";
 
 /**
  * - `sum`: 遊ぶ人が入れた数と見分けられるよう、細く薄くする。
- * - `onSelected`: 選んだ面の上では、計算した色では小さいメモの字が沈むので、さらに濃くする。
+ * - `memoOnSelected`: 選んだ面の上では、計算した色では小さいメモの字が沈むので、さらに濃くする。
  */
 export const numberPyramidTone = {
   sum: "color-mix(in oklab, var(--play-own-color) 86%, var(--play-ground-color))",
-  onSelected: "color-mix(in oklab, var(--play-own-color) 25%, #1b2026)",
-  wrongOnSelected: "color-mix(in oklab, var(--play-wrong) 50%, black)",
+  memoOnSelected: "color-mix(in oklab, var(--play-own-color) 25%, #1b2026)",
+  wrongOnSelected: "color-mix(in oklab, var(--play-wrong) 75%, black)",
 } as const;
 
 const numberClassNames = {
@@ -40,8 +40,8 @@ export function getNumberPyramidCellToneClassName({
     numberClassNames[source],
     selected && [
       playPartStyles.selectedFace,
-      "[--play-memo:var(--number-pyramid-on-selected)]",
-      source !== "clue" && "text-(--number-pyramid-on-selected)",
+      "[--play-memo:var(--number-pyramid-memo-on-selected)]",
+      source === "sum" && "text-(--play-own-on-selected)",
     ],
     violating &&
       !fillsWrongFace &&
@@ -68,7 +68,8 @@ export function getNumberPyramidCellCalmColors(
     sum: numberPyramidTone.sum,
   }[source];
   return {
-    color: selected && source !== "clue" ? numberPyramidTone.onSelected : color,
+    color:
+      selected && source !== "clue" ? "var(--play-own-on-selected)" : color,
     backgroundColor: selected ? "var(--play-selected)" : "transparent",
   };
 }
