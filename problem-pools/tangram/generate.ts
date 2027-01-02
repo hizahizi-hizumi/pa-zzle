@@ -63,8 +63,8 @@ const LOWEST_LIKENESS_ACROSS_LEVELS = 0.85;
 
 const usage = `Usage: bun run --cwd problem-pools generate tangram [options]
 
-作り方（recipes）を1つずつ巡回して影の候補を作り、分析・分類する。レベルごとに、調査で選んだ影（leading-seeds.ts）を先頭に並べ、
-残りを候補番号の順に採る。回すか裏返すと似て見える影と、1枚を除いた6枚の形が同じ影は飛ばす。
+レベルごとに、調査で選んだ影（leading-seeds.ts）を先頭に並べ、残りは、続ける影の作り方（supplyRecipes）を1つずつ巡回して候補を作り、
+分析・分類して、候補番号の順に採る。回すか裏返すと似て見える影と、1枚を除いた6枚の形が同じ影は飛ばす。
 
 Options:
   --per-level <n>    レベルごとの問題数 (default: ${defaultPerLevel})
@@ -99,13 +99,24 @@ const outputPath = new URL(
   import.meta.url,
 );
 
+/** 先頭の影（leading-seeds.ts）を作った作り方。まとまった影になるほど別々の影が先に尽きるので、ほかの影には使わない。 */
+const leadingRecipes: readonly TangramCandidateConditions[] = [
+  false,
+  true,
+].flatMap((mixesSideFamilies) =>
+  [4, 12, 30].map((attachmentChoiceCount) => ({
+    mixesSideFamilies,
+    attachmentChoiceCount,
+  })),
+);
+/** 先頭の影に続ける影の作り方。付け方を見比べずにつなぐので、別々の影が多く採れる。 */
+const supplyRecipes: readonly TangramCandidateConditions[] = [true, false].map(
+  (mixesSideFamilies) => ({ mixesSideFamilies, attachmentChoiceCount: 1 }),
+);
 /** seed は `<列>-<作り方の番号>-<候補番号>`。作り方の番号は並びの位置なので、足すときは後ろに足す。 */
-const recipes: readonly TangramCandidateConditions[] = [false, true].flatMap(
-  (mixesSideFamilies) =>
-    [4, 12, 30].map((attachmentChoiceCount) => ({
-      mixesSideFamilies,
-      attachmentChoiceCount,
-    })),
+const recipes = [...leadingRecipes, ...supplyRecipes];
+const supplyRecipeIndexes = supplyRecipes.map(
+  (_, index) => leadingRecipes.length + index,
 );
 const seedSeries = "tangram";
 
@@ -117,10 +128,10 @@ function getRecipe(seed: string): TangramCandidateConditions {
   return recipes[Number(seed.split("-")[1])]!;
 }
 
-/** レベル5は、向きの組が混ざる影だけ。 */
+/** 先頭の影に続ける影の作り方。レベル5は、向きの組が混ざる影だけ。 */
 function listLevelRecipes(level: DifficultyLevel): number[] {
-  return recipes.flatMap(({ mixesSideFamilies }, recipeIndex) =>
-    level === "5" && !mixesSideFamilies ? [] : [recipeIndex],
+  return supplyRecipeIndexes.filter(
+    (recipeIndex) => level !== "5" || recipes[recipeIndex]!.mixesSideFamilies,
   );
 }
 
@@ -197,10 +208,14 @@ function measureYield({
     performance.now() - startedAt < seconds * 1000;
     number += workerCount
   ) {
-    const recipeIndex = number % recipes.length;
+    const recipeIndex =
+      supplyRecipeIndexes[number % supplyRecipeIndexes.length]!;
     candidates.push({
       recipeIndex,
-      ...evaluateCandidate(recipeIndex, Math.floor(number / recipes.length)),
+      ...evaluateCandidate(
+        recipeIndex,
+        Math.floor(number / supplyRecipeIndexes.length),
+      ),
     });
   }
   return candidates;
