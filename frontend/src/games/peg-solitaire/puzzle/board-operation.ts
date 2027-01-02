@@ -24,8 +24,8 @@ export type PegSolitaireOperationDetail =
   | { type: "jumped"; jump: PegSolitaireJump; dragged: boolean }
   /** 選んだペグが跳べない穴を押した。 */
   | { type: "rejected"; from: number; to: number }
-  /** 引いたペグを元の穴へ戻した。`refused` は、跳べない穴で離したとき。元の穴か盤の外で離したなら、跳ぶのをやめただけ。 */
-  | { type: "returned"; holeIndex: number; refused: boolean };
+  /** 引いたペグを元の穴へ戻した。`refusedBy` は、離した所の跳べない穴。元の穴か盤の外で離したなら、跳ぶのをやめただけなので null。 */
+  | { type: "returned"; holeIndex: number; refusedBy: number | null };
 
 export type PegSolitaireBoardChange = {
   state: PegSolitaireBoardState;
@@ -94,7 +94,7 @@ function dropPeg(
         operation: {
           type: "returned",
           holeIndex: from,
-          refused: to !== null && to !== from,
+          refusedBy: to === from ? null : to,
         },
       }
     : jump(state, found, true);

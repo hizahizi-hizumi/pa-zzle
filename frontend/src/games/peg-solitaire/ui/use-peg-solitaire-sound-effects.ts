@@ -68,7 +68,7 @@ function playOperationSound(operation: PegSolitaireOperation) {
       playSound(refusedSound, { variation: REPEATED_SOUND_VARIATION });
       return;
     case "returned":
-      if (operation.refused) {
+      if (operation.refusedBy !== null) {
         playSound(refusedSound, { variation: REPEATED_SOUND_VARIATION });
       }
       return;

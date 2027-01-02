@@ -71,12 +71,12 @@ describe("usePegSolitaireSoundEffects", () => {
     ],
     [
       "引いて跳べない穴で離す",
-      { id: 1, type: "returned", holeIndex: 0, refused: true },
+      { id: 1, type: "returned", holeIndex: 0, refusedBy: 3 },
       ["refused"],
     ],
     [
       "引いて元の穴か盤の外で離す",
-      { id: 1, type: "returned", holeIndex: 0, refused: false },
+      { id: 1, type: "returned", holeIndex: 0, refusedBy: null },
       [],
     ],
     ["ペグを選ぶ", { id: 1, type: "peg-selected", holeIndex: 0 }, []],

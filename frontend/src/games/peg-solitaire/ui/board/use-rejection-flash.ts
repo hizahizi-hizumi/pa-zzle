@@ -5,7 +5,20 @@ import { prefersReducedMotion } from "@/lib/motion";
 
 const REJECTION_FLASH_MS = 240;
 
-/** 動きを減らす設定では、跳べない穴を押しても選んだペグを揺らさないので、短い間だけ色を変えるペグの穴を返す。 */
+function findRefusingHole(
+  operation: PegSolitaireOperation | null,
+): number | null {
+  switch (operation?.type) {
+    case "rejected":
+      return operation.to;
+    case "returned":
+      return operation.refusedBy;
+    default:
+      return null;
+  }
+}
+
+/** 動きを減らす設定ではペグを揺らさないので、短い間だけ印を付ける、跳べなかった先の穴を返す。 */
 export function useRejectionFlash(
   operation: PegSolitaireOperation | null,
 ): number | null {
@@ -14,10 +27,11 @@ export function useRejectionFlash(
   );
 
   useLayoutEffect(() => {
-    if (operation?.type !== "rejected" || !prefersReducedMotion()) {
+    const refusingHoleIndex = findRefusingHole(operation);
+    if (refusingHoleIndex === null || !prefersReducedMotion()) {
       return;
     }
-    setFlashingHoleIndex(operation.from);
+    setFlashingHoleIndex(refusingHoleIndex);
     const timer = window.setTimeout(
       () => setFlashingHoleIndex(null),
       REJECTION_FLASH_MS,

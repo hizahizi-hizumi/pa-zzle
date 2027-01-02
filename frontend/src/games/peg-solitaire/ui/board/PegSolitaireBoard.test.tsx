@@ -454,22 +454,39 @@ describe("PegSolitaireBoard", () => {
         expect(animate).not.toHaveBeenCalled();
       });
 
-      test("跳べない穴を押すと、選んだペグの色を短い間だけ変えること", () => {
-        vi.useFakeTimers();
-        function isPegFlashing() {
-          return getHole("1行1列 ペグ")
-            .querySelector("[data-peg]")!
-            .classList.contains("bg-play-wall");
-        }
-        rerender(renderOperation(rejected));
-        const flashedAtFirst = isPegFlashing();
-        act(() => vi.advanceTimersByTime(1000));
-        const flashingLater = isPegFlashing();
-        vi.useRealTimers();
+      const refusedCases = [
+        ["跳べない穴を押す", rejected, "1行5列 空いた穴"],
+        [
+          "引いたペグを跳べない穴で離す",
+          { id: 2, type: "returned", holeIndex: 0, refusedBy: 4 },
+          "1行5列 空いた穴",
+        ],
+        [
+          "引いたペグを、別のペグの上で離す",
+          { id: 2, type: "returned", holeIndex: 0, refusedBy: 1 },
+          "1行2列 ペグ",
+        ],
+      ] as const satisfies readonly [string, PegSolitaireOperation, string][];
 
-        expect(flashedAtFirst).toBe(true);
-        expect(flashingLater).toBe(false);
-      });
+      test.each(refusedCases)(
+        "%sと、ペグの色は変えず、その穴に短い間だけ印を付けること",
+        (_, operation, name) => {
+          vi.useFakeTimers();
+          function listRefusingHoles() {
+            return [...getArea().querySelectorAll("[data-refusing]")].map(
+              (mark) => mark.closest("button")?.getAttribute("aria-label"),
+            );
+          }
+          rerender(renderOperation(operation));
+          const markedAtFirst = listRefusingHoles();
+          act(() => vi.advanceTimersByTime(1000));
+          const markedLater = listRefusingHoles();
+          vi.useRealTimers();
+
+          expect(markedAtFirst).toEqual([name]);
+          expect(markedLater).toEqual([]);
+        },
+      );
     });
   });
 });

@@ -84,14 +84,15 @@ describe("operatePegSolitaireBoard", () => {
   );
 
   const returnCases = [
-    ["盤の外", null, false],
-    ["元の穴", 0, false],
-    ["跳べない穴", 3, true],
+    ["盤の外", null, null],
+    ["元の穴", 0, null],
+    ["跳べない穴", 3, 3],
+    ["別のペグの上", 4, 4],
   ] as const;
 
   test.each(returnCases)(
-    "引いたペグを%sで離すと、元の穴へ戻し、跳べなかったかどうかを知らせること",
-    (_, to, refused) => {
+    "引いたペグを%sで離すと、元の穴へ戻し、跳べなかった先の穴があれば知らせること",
+    (_, to, refusedBy) => {
       const change = operatePegSolitaireBoard(
         board,
         { pegs, selectedHoleIndex: null },
@@ -100,7 +101,7 @@ describe("operatePegSolitaireBoard", () => {
 
       expect(change).toEqual({
         state: { pegs, selectedHoleIndex: null },
-        operation: { type: "returned", holeIndex: 0, refused },
+        operation: { type: "returned", holeIndex: 0, refusedBy },
       });
     },
   );
@@ -114,7 +115,7 @@ describe("operatePegSolitaireBoard", () => {
 
     expect(change).toEqual({
       state: { pegs, selectedHoleIndex: null },
-      operation: { type: "returned", holeIndex: 0, refused: false },
+      operation: { type: "returned", holeIndex: 0, refusedBy: null },
     });
   });
 

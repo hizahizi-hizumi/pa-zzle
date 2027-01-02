@@ -246,7 +246,7 @@ export function PegSolitaireBoard({
               holeIndex === selectedHoleIndex &&
               (carried === null || carried.holeIndex === holeIndex)
             }
-            flashing={holeIndex === flashingHoleIndex}
+            refusing={holeIndex === flashingHoleIndex}
             carriedOffsetPx={
               carried?.holeIndex === holeIndex ? carried.offsetPx : null
             }
