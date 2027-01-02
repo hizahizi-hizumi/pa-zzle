@@ -22,7 +22,8 @@ export type RopeUntangleTutorialRuleId = "cover" | "move";
 
 export type RopeUntangleTutorialAction =
   | { type: "press"; hole: number }
-  | { type: "drop"; fromHole: number; toHole: number | null };
+  | { type: "drop"; fromHole: number; toHole: number | null }
+  | { type: "release" };
 
 export type RopeUntangleTutorialMove = { fromHole: number; toHole: number };
 
@@ -101,6 +102,9 @@ function readAction(
   { ropes, selectedHole }: RopeUntangleTutorialBoardState,
   action: RopeUntangleTutorialAction,
 ): RopeUntangleTutorialMove | { selectedHole: number | null } | null {
+  if (action.type === "release") {
+    return { selectedHole: null };
+  }
   if (action.type === "drop") {
     return action.toHole === null
       ? { selectedHole: null }
@@ -265,6 +269,6 @@ export const ropeUntangleTutorial: Tutorial<
   start: () => ({ ropes: start.ropes, selectedHole: null }),
   goal: () => ({ ropes: goal.ropes, selectedHole: null }),
   perform: performRopeUntangleTutorialAction,
-  // 動かせない端は、押すと盤面が赤い線で知らせ、操作としては何も起きないので、違反の一言は無い。
+  // 動かせない端を押したことは盤が赤で知らせ、違反として扱わないので、違反の一言は無い。
   describeViolation: () => freePlay,
 };

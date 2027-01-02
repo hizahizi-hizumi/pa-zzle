@@ -194,6 +194,15 @@ describe("useRopeUntanglePlay", () => {
       expect(notice?.id).not.toBe(0);
     });
 
+    test("選びを外すと、盤と手数は変えないこと", () => {
+      act(() => result.current.releaseSelection());
+      const { ropes: shownRopes, moveCount, selectedHole } = result.current;
+
+      expect(shownRopes).toEqual(leftSession.puzzleState);
+      expect(moveCount).toBe(2);
+      expect(selectedHole).toBeNull();
+    });
+
     test("待ったで、離れる前の手を取り消し、選びを外すこと", () => {
       act(() => result.current.undo());
       const { ropes: shownRopes, moveCount, selectedHole } = result.current;

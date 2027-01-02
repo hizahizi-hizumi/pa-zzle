@@ -31,6 +31,7 @@ describe("RopeUntanglePlay", () => {
   const callbacks = {
     onPressHole: vi.fn(),
     onDropEnd: vi.fn(),
+    onReleaseSelection: vi.fn(),
     onUndo: vi.fn(),
     onRestart: vi.fn(),
     onReplay: vi.fn(),

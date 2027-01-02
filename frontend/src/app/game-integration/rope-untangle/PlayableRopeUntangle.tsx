@@ -55,6 +55,7 @@ export function PlayableRopeUntangle({
         notice={play.notice}
         onPressHole={play.pressHole}
         onDropEnd={play.dropEnd}
+        onReleaseSelection={play.releaseSelection}
         canUndo={play.canUndo}
         onUndo={play.undo}
         canRestart={play.canRestart}

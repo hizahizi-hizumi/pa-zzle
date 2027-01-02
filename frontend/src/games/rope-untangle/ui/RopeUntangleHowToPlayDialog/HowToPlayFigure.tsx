@@ -19,6 +19,7 @@ type HowToPlayFigureInput = {
   blockNotice: RopeUntangleBlockNotice | null;
   onPressHole: (hole: number) => void;
   onDropEnd: (fromHole: number, toHole: number | null) => void;
+  onReleaseSelection: () => void;
 };
 
 type HowToPlayFigureProps = {
@@ -49,6 +50,7 @@ const inactiveInput: HowToPlayFigureInput = {
   blockNotice: null,
   onPressHole() {},
   onDropEnd() {},
+  onReleaseSelection() {},
 };
 
 export function HowToPlayFigure({

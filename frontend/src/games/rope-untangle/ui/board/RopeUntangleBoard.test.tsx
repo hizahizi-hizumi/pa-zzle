@@ -40,6 +40,7 @@ const pinnedNotice: RopeUntangleBlockNotice = {
 describe("RopeUntangleBoard", () => {
   const onPressHole = vi.fn<(hole: number) => void>();
   const onDropEnd = vi.fn<(fromHole: number, toHole: number | null) => void>();
+  const onReleaseSelection = vi.fn<() => void>();
 
   type BoardState = {
     ropes?: RopeUntangleRopes;
@@ -63,6 +64,7 @@ describe("RopeUntangleBoard", () => {
         interactionDisabled={interactionDisabled}
         onPressHole={onPressHole}
         onDropEnd={onDropEnd}
+        onReleaseSelection={onReleaseSelection}
       />
     );
   }
@@ -124,13 +126,18 @@ describe("RopeUntangleBoard", () => {
       expect(onDropEnd).not.toHaveBeenCalled();
     });
 
-    test("穴から離れた所を押しても、何も知らせないこと", () => {
+    test("盤の中の、穴から離れた所を押しても、何も知らせないこと", () => {
       fireTouch("pointerDown", 4, { x: -60, y: -60 });
       fireTouch("pointerUp", 4, { x: -60, y: -60 });
-      fireEvent.pointerDown(document.body);
 
       expect(onPressHole).not.toHaveBeenCalled();
-      expect(onDropEnd).not.toHaveBeenCalled();
+      expect(onReleaseSelection).not.toHaveBeenCalled();
+    });
+
+    test("盤の外を押しても、何も知らせないこと", () => {
+      fireEvent.pointerDown(document.body);
+
+      expect(onReleaseSelection).not.toHaveBeenCalled();
     });
 
     const dropCases = [
@@ -241,21 +248,21 @@ describe("RopeUntangleBoard", () => {
     test("Escape で選びを外すこと", () => {
       fireEvent.keyDown(getHole(4), { key: "Escape" });
 
-      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
+      expect(onReleaseSelection).toHaveBeenCalledOnce();
     });
 
     test("盤の中の、穴から離れた所を押すと、選びを外すこと", () => {
       fireTouch("pointerDown", 4, { x: -60, y: -60 });
       fireTouch("pointerUp", 4, { x: -60, y: -60 });
 
-      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
+      expect(onReleaseSelection).toHaveBeenCalledOnce();
       expect(onPressHole).not.toHaveBeenCalled();
     });
 
     test("盤の外を押すと、選びを外すこと", () => {
       fireEvent.pointerDown(document.body);
 
-      expect(onDropEnd).toHaveBeenCalledExactlyOnceWith(4, null);
+      expect(onReleaseSelection).toHaveBeenCalledOnce();
     });
   });
 

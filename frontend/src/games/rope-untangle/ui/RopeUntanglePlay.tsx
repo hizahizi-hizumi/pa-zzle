@@ -37,6 +37,7 @@ type RopeUntanglePlayProps = GamePlayScreenProps<
     notice: RopeUntanglePlayNotice | null;
     onPressHole: (hole: number) => void;
     onDropEnd: (fromHole: number, toHole: number | null) => void;
+    onReleaseSelection: () => void;
   };
 
 // 長い辺（縦）の上限を、ほかのゲームの盤面の長い辺と同じ 44rem にそろえる。
@@ -58,6 +59,7 @@ export function RopeUntanglePlay({
   notice,
   onPressHole,
   onDropEnd,
+  onReleaseSelection,
   canUndo,
   onUndo,
   canRestart,
@@ -116,6 +118,7 @@ export function RopeUntanglePlay({
               clearing={progress === "clearing"}
               onPressHole={onPressHole}
               onDropEnd={onDropEnd}
+              onReleaseSelection={onReleaseSelection}
               onClearSkip={skipClearSound}
               onClearAnimationComplete={onClearAnimationComplete}
             />

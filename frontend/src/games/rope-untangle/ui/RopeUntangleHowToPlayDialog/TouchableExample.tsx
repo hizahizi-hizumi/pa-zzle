@@ -124,6 +124,7 @@ export function TouchableExample({
             blockNotice,
             onPressHole: handlePressHole,
             onDropEnd: handleDropEnd,
+            onReleaseSelection: releaseSelection,
           }}
         />
       }

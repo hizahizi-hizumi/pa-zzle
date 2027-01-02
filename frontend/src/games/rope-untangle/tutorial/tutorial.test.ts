@@ -126,6 +126,12 @@ describe("手を離した後", () => {
     expect(dropped.boardState).toEqual(released.boardState);
   });
 
+  test("選びを外すと、盤はそのままにすること", () => {
+    const deselected = perform(released, press(0), { type: "release" });
+
+    expect(deselected.boardState).toEqual(released.boardState);
+  });
+
   test("端を選んで、上にロープが乗っている端を押すと、選びを外して盤はそのままにすること", () => {
     const pressed = perform(released, press(0), press(1));
 

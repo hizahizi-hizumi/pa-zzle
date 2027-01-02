@@ -42,8 +42,9 @@ type RopeUntangleBoardProps = {
   /** キーは穴の番号。 */
   holeOverlays?: ReadonlyMap<number, ReactNode>;
   onPressHole: (hole: number) => void;
-  /** 運んだ端を離した。選んでいる端の選びを外すときも、`toHole` を `null` にして呼ぶ。 */
+  /** 運んだ端を離した。どの穴からも離れた所で離したときは、`toHole` が `null`。 */
   onDropEnd: (fromHole: number, toHole: number | null) => void;
+  onReleaseSelection: () => void;
   /** クリア演出を、遊ぶ人が飛ばした。 */
   onClearSkip?: () => void;
   onClearAnimationComplete?: () => void;
@@ -65,6 +66,7 @@ export function RopeUntangleBoard({
   holeOverlays,
   onPressHole,
   onDropEnd,
+  onReleaseSelection,
   onClearSkip,
   onClearAnimationComplete = doNothing,
 }: RopeUntangleBoardProps) {
@@ -75,7 +77,7 @@ export function RopeUntangleBoard({
 
   function releaseSelection(): void {
     if (selectedHole !== null) {
-      onDropEnd(selectedHole, null);
+      onReleaseSelection();
     }
   }
 

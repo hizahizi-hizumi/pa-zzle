@@ -24,11 +24,7 @@ function listHintedHoles(): (string | undefined)[] {
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
-/** 盤の大きさを返さない jsdom では、盤の座標を画面の位置にそのまま使う。 */
 function dragFromHoleToNowhere(hole: number): void {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
-    new DOMRect(0, 0, ROPE_UNTANGLE_BOARD_WIDTH, ROPE_UNTANGLE_BOARD_HEIGHT),
-  );
   const board = screen.getByRole("group", { name: "ロープほどき盤面" });
   const { x, y } = getHolePoints(solvedRuleExample.figure.board.holeCount)[
     hole
@@ -50,6 +46,13 @@ function renderExample(example: RopeUntangleHowToPlayExample) {
     </HowToPlayExamplePanel>,
   );
 }
+
+beforeEach(() => {
+  // 盤の大きさを返さない jsdom で、盤の座標を画面の位置にそのまま使う。
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(0, 0, ROPE_UNTANGLE_BOARD_WIDTH, ROPE_UNTANGLE_BOARD_HEIGHT),
+  );
+});
 
 afterEach(() => {
   cleanup();
@@ -73,24 +76,32 @@ describe("TouchableExample", () => {
       expect(figure).toBeTruthy();
     });
 
-    test("選んだ端の選びを外すと、手がかりをその端へ戻すこと", () => {
-      fireEvent.click(getHole(2));
-      const selectedHints = listHintedHoles();
-      fireEvent.pointerDown(document.body);
+    describe("手がかりの端を選んでいる場合", () => {
+      beforeEach(() => {
+        fireEvent.click(getHole(2));
+      });
 
-      const releasedHints = listHintedHoles();
+      test("手がかりで、行き先の穴を指すこと", () => {
+        const hints = listHintedHoles();
 
-      expect(selectedHints).toEqual(["穴5"]);
-      expect(releasedHints).toEqual(["穴3"]);
-    });
+        expect(hints).toEqual(["穴5"]);
+      });
 
-    test("選んだ端を運んで穴の無い所で離しても、手がかりをその端へ戻すこと", () => {
-      fireEvent.click(getHole(2));
-      dragFromHoleToNowhere(2);
+      test("選びを外すと、手がかりをその端へ戻すこと", () => {
+        fireEvent.pointerDown(document.body);
 
-      const hints = listHintedHoles();
+        const hints = listHintedHoles();
 
-      expect(hints).toEqual(["穴3"]);
+        expect(hints).toEqual(["穴3"]);
+      });
+
+      test("その端を運んで穴の無い所で離しても、手がかりをその端へ戻すこと", () => {
+        dragFromHoleToNowhere(2);
+
+        const hints = listHintedHoles();
+
+        expect(hints).toEqual(["穴3"]);
+      });
     });
 
     test("触った後に元に戻すボタンを押すと、始めの盤と手がかりに戻すこと", () => {

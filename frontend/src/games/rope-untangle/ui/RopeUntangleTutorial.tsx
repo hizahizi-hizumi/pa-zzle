@@ -188,6 +188,10 @@ export function RopeUntangleTutorial({
     perform({ type: "drop", fromHole, toHole });
   }
 
+  function handleReleaseSelection(): void {
+    perform({ type: "release" });
+  }
+
   function reset(): void {
     setFinishedStep(null);
     setRequestedHint(null);
@@ -266,6 +270,7 @@ export function RopeUntangleTutorial({
               holeOverlays={showsGoal ? undefined : listCues()}
               onPressHole={handlePressHole}
               onDropEnd={handleDropEnd}
+              onReleaseSelection={handleReleaseSelection}
               onClearAnimationComplete={handleClearAnimationComplete}
             />
           )}

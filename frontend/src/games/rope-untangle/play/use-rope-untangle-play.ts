@@ -103,8 +103,9 @@ export type RopeUntanglePlay = GamePlay<
     selectedHole: number | null;
     notice: RopeUntanglePlayNotice | null;
     pressHole: (hole: number) => void;
-    /** 運んだ端を離した。どの穴からも離れた所で離したときと、選んでいる端の選びを外すときは、`toHole` が `null`。 */
+    /** 運んだ端を離した。どの穴からも離れた所で離したときは `toHole` が `null`。 */
     dropEnd: (fromHole: number, toHole: number | null) => void;
+    releaseSelection: () => void;
   };
 
 type RopeUntanglePlayState = {
@@ -221,6 +222,14 @@ function pressPlayHole(
   }
 }
 
+function releasePlaySelection(
+  current: RopeUntanglePlayState,
+): RopeUntanglePlayState {
+  return current.selectedHole === null
+    ? current
+    : { ...current, selectedHole: null };
+}
+
 function dropPlayEnd(
   current: RopeUntanglePlayState,
   fromHole: number,
@@ -228,10 +237,7 @@ function dropPlayEnd(
   droppedAt: number,
   noticeId: number,
 ): RopeUntanglePlayState {
-  const deselected =
-    current.selectedHole === null
-      ? current
-      : { ...current, selectedHole: null };
+  const deselected = releasePlaySelection(current);
   if (toHole === null || toHole === fromHole) {
     return deselected;
   }
@@ -276,6 +282,10 @@ export function useRopeUntanglePlay(
     );
   }, []);
 
+  const releaseSelection = useCallback(() => {
+    setPlay(releasePlaySelection);
+  }, []);
+
   const undo = useCallback(() => {
     setPlay((current) =>
       applySession(current, undoRopeUntangleSession(current.session)),
@@ -299,6 +309,7 @@ export function useRopeUntanglePlay(
     canRestart: canRestartRopeUntangleSession(session),
     pressHole,
     dropEnd,
+    releaseSelection,
     undo,
     restart,
   };
