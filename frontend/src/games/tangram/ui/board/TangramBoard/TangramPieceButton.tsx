@@ -7,7 +7,7 @@ import {
   type BoardPoint,
   createPieceFacePath,
   getPieceBounds,
-  getTouchMarginPx,
+  getPlacedTouchMarginPx,
   type TraySlot,
   toBoardPoint,
 } from "@/games/tangram/ui/board/board-geometry";
@@ -88,8 +88,9 @@ export function TangramPieceButton({
       data-carried={carried ? "" : undefined}
       {...{ [PIECE_INDEX_ATTRIBUTE]: pieceIndex }}
       className={cn(
-        // 四角の空いた所では受けず、つかめる所（`TangramPieceFace`）でだけ受ける。
-        "group/piece pointer-events-none absolute outline-none",
+        "group/piece absolute outline-none",
+        // 影の上では、四角の空いた所では受けず、つかめる所（`TangramPieceFace`）でだけ受ける。
+        slot === null && "pointer-events-none",
         // 詰まった隣のピースに、フォーカスの輪郭を隠させない。
         carried ? "z-20 cursor-grabbing" : "cursor-grab focus-visible:z-10",
       )}
@@ -128,7 +129,9 @@ export function TangramPieceButton({
             offsetX={center.x - anchor.x}
             offsetY={center.y - anchor.y}
             lifted={carried}
-            touchMarginPx={getTouchMarginPx(pieceIndex, positionKey === "")}
+            touchMarginPx={
+              positionKey === "" ? 0 : getPlacedTouchMarginPx(pieceIndex)
+            }
           />
         </span>
       </span>

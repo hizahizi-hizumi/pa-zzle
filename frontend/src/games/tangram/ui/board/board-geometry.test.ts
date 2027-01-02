@@ -10,7 +10,6 @@ import {
 } from "@/games/tangram/puzzle/pieces";
 import {
   type BoardLayout,
-  type BoardPoint,
   type BoardRect,
   createBoardLayout,
   FULL_LIFT_REACH_PX,
@@ -18,7 +17,6 @@ import {
   getCarriedCenter,
   getPieceBounds,
   getPieceCenter,
-  getPieceCorners,
   measureBoardSize,
   toBoardPoint,
   toSilhouettePoint,
@@ -152,56 +150,41 @@ describe("getPieceCenter", () => {
   );
 });
 
-/** いちばん長い辺の真ん中から、ピースの外へ `distancePx` だけ離れた点。 */
-function getPointOutsideEdge(
-  center: BoardPoint,
-  corners: readonly BoardPoint[],
-  distancePx: number,
-): BoardPoint {
-  const edges = corners.map((start, index) => {
-    const end = corners[(index + 1) % corners.length]!;
-    return { start, x: end.x - start.x, y: end.y - start.y };
-  });
-  const { start, x, y } = edges.toSorted(
-    (first, second) =>
-      Math.hypot(second.x, second.y) - Math.hypot(first.x, first.y),
-  )[0]!;
-  const length = Math.hypot(x, y);
-  return {
-    x: center.x + start.x + x / 2 + (y / length) * distancePx,
-    y: center.y + start.y + y / 2 - (x / length) * distancePx,
-  };
-}
-
 describe("findPieceAt", () => {
   // 答えでは、小さい三角形 (4,2)(4,4)(3,3) の左下の辺の隣に、大きい三角形 (4,4)(0,4)(2,2) がある。
   const edge = toBoardPoint(layout, { x: 3.5, y: 3.5 });
   const nearSmall = { x: edge.x - 2, y: edge.y + 2 };
   const insideLarge = { x: edge.x - 8, y: edge.y + 8 };
 
-  const largeCenter = getPieceCenter(layout, initial, largeIndex)!;
-  const largeCorners = getPieceCorners(
-    layout,
-    getTangramPieceShape(initial, largeIndex),
-  );
+  test.each(Array.from({ length: 8 }, (_, turn) => turn))(
+    "手元の小さいピースを %i 回回した後も、四角の隅で受けること",
+    (turn) => {
+      const slot = layout.traySlots[smallIndex]!;
+      const turned = initial.with(smallIndex, {
+        turn,
+        flipped: false,
+        position: null,
+      });
 
-  const handCases = [
-    ["縁から少し外", 9, largeIndex],
-    ["縁から離れた、四角の空いた所", 14, null],
-  ] as const;
+      const found = [
+        { x: slot.x + 2, y: slot.y + 2 },
+        { x: slot.x + slot.size - 2, y: slot.y + slot.size - 2 },
+      ].map((point) => findPieceAt(layout, turned, point));
 
-  test.each(handCases)(
-    "手元では、ピースの%sで受けるピースを返すこと",
-    (_, distancePx, expected) => {
-      const found = findPieceAt(
-        layout,
-        initial,
-        getPointOutsideEdge(largeCenter, largeCorners, distancePx),
-      );
-
-      expect(found).toBe(expected);
+      expect(found).toEqual([smallIndex, smallIndex]);
     },
   );
+
+  test("手元を離れたピースは、空いた四角では受けないこと", () => {
+    const { x, y, size } = layout.traySlots[smallIndex]!;
+
+    const found = findPieceAt(layout, solution, {
+      x: x + size / 2,
+      y: y + size / 2,
+    });
+
+    expect(found).toBeNull();
+  });
 
   const placedCases = [
     ["小さいピースの縁のすぐ外", nearSmall, smallIndex],

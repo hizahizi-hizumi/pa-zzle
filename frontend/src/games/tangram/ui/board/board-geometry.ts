@@ -358,10 +358,7 @@ export function getPieceBounds(
   return { x: center.x + x, y: center.y + y, width, height };
 }
 
-/** 手元のピースは間が空いているので、どのピースも同じだけ、形の外まで受ける所を広げる。 */
-const HAND_TOUCH_MARGIN_PX = 10;
-
-/** 影の上では隣のピースと詰まるので、押し外しやすい小さいピースほど広げる。 */
+/** 影に置いたピースを、形の外まで、どれだけ離れた所で受けるか。隣のピースと詰まるので、押し外しやすい小さいピースほど広げる。 */
 const placedTouchMarginsPx: Record<TangramPieceKind, number> = {
   "large-triangle": 0,
   "medium-triangle": 0,
@@ -369,6 +366,15 @@ const placedTouchMarginsPx: Record<TangramPieceKind, number> = {
   square: 4,
   "small-triangle": 8,
 };
+
+function isInSlot(slot: TraySlot, { x, y }: BoardPoint): boolean {
+  return (
+    x >= slot.x &&
+    x <= slot.x + slot.size &&
+    y >= slot.y &&
+    y <= slot.y + slot.size
+  );
+}
 
 /** へこみの無い多角形の縁までの距離。中にあれば負にする。 */
 function getSignedDistance(
@@ -399,14 +405,14 @@ function getSignedDistance(
   return inside ? -nearest : nearest;
 }
 
-/** 形の外まで、どれだけ離れた所を受けるか。 */
-export function getTouchMarginPx(pieceIndex: number, inHand: boolean): number {
-  return inHand
-    ? HAND_TOUCH_MARGIN_PX
-    : placedTouchMarginsPx[tangramPieces[pieceIndex]!];
+export function getPlacedTouchMarginPx(pieceIndex: number): number {
+  return placedTouchMarginsPx[tangramPieces[pieceIndex]!];
 }
 
-/** その点で受けるピース。受ける所を広げた形のうち、いちばん近いもので受ける。 */
+/**
+ * その点で受けるピース。手元のピースは、回すと指の下から外れることがあるので、置き場所の四角の全体で受ける。影の上では、受ける
+ * 所を広げた形のうち、いちばん近いもので受ける。
+ */
 export function findPieceAt(
   layout: BoardLayout,
   state: TangramState,
@@ -414,19 +420,20 @@ export function findPieceAt(
 ): number | null {
   let found: { pieceIndex: number; distance: number } | null = null;
   for (const [pieceIndex, { position }] of state.entries()) {
-    const center = getPieceCenter(layout, state, pieceIndex);
-    if (center === null) {
+    if (position === null) {
+      const slot = layout.traySlots[pieceIndex];
+      if (slot !== undefined && isInSlot(slot, point)) {
+        return pieceIndex;
+      }
       continue;
     }
-    const corners = getPieceCorners(
-      layout,
-      getTangramPieceShape(state, pieceIndex),
-    );
+    const shape = getTangramPieceShape(state, pieceIndex);
+    const center = getPlacedCenter(layout, shape, position);
     const distance =
-      getSignedDistance(corners, {
+      getSignedDistance(getPieceCorners(layout, shape), {
         x: point.x - center.x,
         y: point.y - center.y,
-      }) - getTouchMarginPx(pieceIndex, position === null);
+      }) - getPlacedTouchMarginPx(pieceIndex);
     if (distance <= 0 && (found === null || distance < found.distance)) {
       found = { pieceIndex, distance };
     }
