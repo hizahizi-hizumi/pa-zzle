@@ -143,7 +143,7 @@ describe("findLiftedPress", () => {
   });
 });
 
-describe("記号の字の押し分け", () => {
+describe("記号の字を押した場合", () => {
   const smallestDigitWidthPx = 36;
   const plusEquation = createMatchstickBoard("8+1=2");
   const pressedHeights = Array.from({ length: 41 }, (_, index) => index / 20);

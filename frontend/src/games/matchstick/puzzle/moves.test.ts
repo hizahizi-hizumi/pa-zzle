@@ -66,18 +66,6 @@ describe("moveMatchstick", () => {
     expect(equation).toBe("7-1=6");
   });
 
-  const ignoredMoves = [
-    ["持ち上げる前の場所に置いた", startBoard, plusVertical, plusVertical],
-    ["棒のある場所に置いた", startBoard, plusVertical, sevenTop],
-    ["棒の無い場所から持った", startBoard, twoUpperLeft, twoLowerRight],
-    [
-      "決められた本数の後に別の棒を持った",
-      solved,
-      sevenTop,
-      { ...sevenTop, slot: 1 },
-    ],
-  ] as const;
-
   const equalsMoves = ["center", "parallel"] as const;
 
   test.each(equalsMoves)(
@@ -93,6 +81,18 @@ describe("moveMatchstick", () => {
       expect(moved[3]).toEqual(createMatchstickBoard("-")[0]);
     },
   );
+
+  const ignoredMoves = [
+    ["持ち上げる前の場所に置いた", startBoard, plusVertical, plusVertical],
+    ["棒のある場所に置いた", startBoard, plusVertical, sevenTop],
+    ["棒の無い場所から持った", startBoard, twoUpperLeft, twoLowerRight],
+    [
+      "決められた本数の後に別の棒を持った",
+      solved,
+      sevenTop,
+      { ...sevenTop, slot: 1 },
+    ],
+  ] as const;
 
   test.each(ignoredMoves)(
     "%sときは、同じ盤面を返すこと",
@@ -172,7 +172,7 @@ function listReachableBoards(puzzle: MatchstickPuzzle): MatchstickBoard[] {
   return [...reached.values()];
 }
 
-describe("持って置くことを繰り返した盤面", () => {
+describe("持って置くことを繰り返した場合", () => {
   const signPuzzles = [
     ["1-1", createMatchstickBoard("1-1")],
     ["1=1", createMatchstickBoard("1=1")],
