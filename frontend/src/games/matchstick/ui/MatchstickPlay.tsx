@@ -1,6 +1,7 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
 import type { MatchstickDifficulty } from "@/games/matchstick/difficulty";
 import type {
+  MatchstickOperation,
   MatchstickRefusal,
   MatchstickResult,
 } from "@/games/matchstick/play/use-matchstick-play";
@@ -16,6 +17,7 @@ import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/Matc
 import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
 import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
 import { MatchstickResultScreen } from "@/games/matchstick/ui/result/MatchstickResultScreen";
+import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -29,6 +31,7 @@ type MatchstickPlayProps = GamePlayScreenProps<
     puzzle: MatchstickPuzzle;
     board: MatchstickBoardCells;
     liftedStick: MatchstickPlace | null;
+    operation: MatchstickOperation | null;
     refusal: MatchstickRefusal | null;
     onLiftStick: (stick: MatchstickPlace) => void;
     onReleaseStick: () => void;
@@ -44,6 +47,7 @@ export function MatchstickPlay({
   puzzle,
   board,
   liftedStick,
+  operation,
   refusal,
   onLiftStick,
   onReleaseStick,
@@ -59,6 +63,8 @@ export function MatchstickPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: MatchstickPlayProps) {
+  useMatchstickSoundEffects(operation, refusal, progress);
+
   return (
     <GamePlayFrame
       progress={progress}

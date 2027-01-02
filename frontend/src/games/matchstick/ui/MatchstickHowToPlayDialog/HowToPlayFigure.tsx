@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
+import type { MatchstickRefusal } from "@/games/matchstick/play/use-matchstick-play";
 import {
   getMatchstickPlaceKey,
   type MatchstickBoard as MatchstickBoardCells,
@@ -28,6 +29,7 @@ type HowToPlayFigureProps = {
   figure: MatchstickFigureState;
   size: HowToPlayFigureSize;
   hintPlace?: MatchstickPlace | null;
+  refusal?: MatchstickRefusal | null;
   /** 渡さなければ、押せない図として描く。 */
   input?: FigureInput;
 };
@@ -64,6 +66,7 @@ export function HowToPlayFigure({
   figure,
   size,
   hintPlace = null,
+  refusal = null,
   input,
 }: HowToPlayFigureProps) {
   const scene = getPlaySceneAttributes(matchstickGroundDesign);
@@ -77,6 +80,7 @@ export function HowToPlayFigure({
         puzzle={puzzle}
         board={figure.board}
         liftedStick={figure.liftedStick}
+        refusal={refusal}
         interactionDisabled={input === undefined}
         placeOverlays={
           hintPlace === null

@@ -8,10 +8,15 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type {
+  MatchstickOperation,
+  MatchstickRefusal,
+} from "@/games/matchstick/play/use-matchstick-play";
 import {
   getMatchstickPlaceKey,
   type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
+import { canLiftMatchstick } from "@/games/matchstick/puzzle/moves";
 import {
   findMatchstickTutorialHint,
   MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT,
@@ -25,6 +30,8 @@ import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/Matc
 import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
 import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
 import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
+import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -32,6 +39,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -46,6 +54,13 @@ type MatchstickTutorialProps = {
   initialProgress?: MatchstickTutorialProgress;
   onClose: () => void;
 };
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = matchstickTutorial.goal();
 
@@ -70,6 +85,15 @@ export function MatchstickTutorial({
     id: number;
   } | null>(null);
   const recallIdRef = useRef(0);
+  const [operation, setOperation] = useState<MatchstickOperation | null>(null);
+  const [refusal, setRefusal] = useState<MatchstickRefusal | null>(null);
+  const feedbackIdRef = useRef(0);
+
+  useMatchstickSoundEffects(
+    operation,
+    refusal,
+    soundProgressByPhase[progress.phase],
+  );
 
   const { boardState } = progress;
   const { step } = getTutorialSituation(matchstickTutorial, progress);
@@ -94,8 +118,29 @@ export function MatchstickTutorial({
       if (getTutorialSituation(matchstickTutorial, current).step !== null) {
         recallIdRef.current += 1;
         setRecall({ progress: current, id: recallIdRef.current });
+      } else if (
+        action.kind === "lift" &&
+        !canLiftMatchstick(
+          matchstickTutorialPuzzle,
+          current.boardState.board,
+          action.stick,
+        )
+      ) {
+        feedbackIdRef.current += 1;
+        setRefusal({ id: feedbackIdRef.current, stick: action.stick });
       }
       return;
+    }
+    if (
+      action.kind === "move" &&
+      next.boardState.board !== current.boardState.board
+    ) {
+      feedbackIdRef.current += 1;
+      setOperation({
+        id: feedbackIdRef.current,
+        stick: action.stick,
+        destination: action.destination,
+      });
     }
     latestProgressRef.current = next;
     setProgress(next);
@@ -104,6 +149,8 @@ export function MatchstickTutorial({
   function reset(): void {
     setHintRequestedProgress(null);
     setRecall(null);
+    setOperation(null);
+    setRefusal(null);
     setProgress(startTutorial(matchstickTutorial));
   }
 
@@ -151,6 +198,7 @@ export function MatchstickTutorial({
                   puzzle={matchstickTutorialPuzzle}
                   board={shown.board}
                   liftedStick={shown.liftedStick}
+                  refusal={showsGoal ? null : refusal}
                   interactionDisabled={showsGoal || !playing}
                   placeOverlays={
                     showsGoal || cuedPlace === null

@@ -49,6 +49,7 @@ describe("MatchstickPlay", () => {
         puzzle={puzzle}
         board={playing ? puzzle.startBoard : answerBoard}
         liftedStick={null}
+        operation={null}
         refusal={null}
         elapsedMs={65_000}
         canRestart

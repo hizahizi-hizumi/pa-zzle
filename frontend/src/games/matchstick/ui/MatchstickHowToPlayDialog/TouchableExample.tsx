@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
+import type {
+  MatchstickOperation,
+  MatchstickRefusal,
+} from "@/games/matchstick/play/use-matchstick-play";
 import {
   hasSameMatchsticks,
   type MatchstickPlace,
@@ -18,6 +22,7 @@ import type {
   MatchstickHowToPlayExample,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/HowToPlayFigure";
+import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-sound-effects";
 
 type TouchableExampleProps = {
   example: MatchstickHowToPlayExample;
@@ -35,14 +40,20 @@ export function TouchableExample({
     board: puzzle.startBoard,
     liftedStick: null,
   });
+  const [operation, setOperation] = useState<MatchstickOperation | null>(null);
+  const [refusal, setRefusal] = useState<MatchstickRefusal | null>(null);
+  const feedbackIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
 
+  useMatchstickSoundEffects(operation, refusal, "playing");
+
   function handleLiftStick(stick: MatchstickPlace): void {
-    setFigure((current) =>
-      canLiftMatchstick(puzzle, current.board, stick)
-        ? { ...current, liftedStick: stick }
-        : current,
-    );
+    if (canLiftMatchstick(puzzle, figure.board, stick)) {
+      setFigure({ ...figure, liftedStick: stick });
+      return;
+    }
+    feedbackIdRef.current += 1;
+    setRefusal({ id: feedbackIdRef.current, stick });
   }
 
   function handleReleaseStick(): void {
@@ -55,6 +66,10 @@ export function TouchableExample({
   ): void {
     const board = moveMatchstick(puzzle, figure.board, stick, destination);
     setFigure({ board, liftedStick: null });
+    if (board !== figure.board) {
+      feedbackIdRef.current += 1;
+      setOperation({ id: feedbackIdRef.current, stick, destination });
+    }
     reportChange(!hasSameMatchsticks(board, puzzle.startBoard));
   }
 
@@ -65,6 +80,7 @@ export function TouchableExample({
           puzzle={puzzle}
           figure={figure}
           size="example"
+          refusal={refusal}
           hintPlace={findNextMatchstickTarget(
             puzzle,
             answerBoard,
