@@ -8,8 +8,8 @@ export type MatchstickGuideExample = {
 
 /** チュートリアルと遊び方で見せる式。どれも、答えが1つだけの短い式。 */
 export const matchstickGuideExamples = {
-  /** 1本目で数字と「−」が変わり、2本目は「＝」の棒だけで直る。 */
-  tutorial: { startEquation: "8-4=2", answerEquation: "6=4+2", moveLimit: 2 },
+  /** 1本目は数字だけ、2本目は記号から数字へ動かす。どの棒を持っても、残りが正しい式に見えない。 */
+  tutorial: { startEquation: "6+0=1", answerEquation: "9-8=1", moveLimit: 2 },
   goal: { startEquation: "9-1=5", answerEquation: "6-1=5", moveLimit: 1 },
   change: { startEquation: "5+3=7", answerEquation: "5+2=7", moveLimit: 1 },
   limit: { startEquation: "2-2=5", answerEquation: "2+2=4", moveLimit: 2 },
@@ -46,7 +46,6 @@ export const matchstickReservedExamples: readonly MatchstickGuideExample[] = [
   { startEquation: "1+9=5", answerEquation: "1+5=6", moveLimit: 1 },
   // 「−」に足して「＋」にする。
   { startEquation: "2-4=8", answerEquation: "2+4=6", moveLimit: 1 },
-  // 「−」に足して「＝」にし、「＝」の場所が変わる。
   // 2本を動かす。
   { startEquation: "5+5=2", answerEquation: "5-5=0", moveLimit: 2 },
   { startEquation: "2+1=1", answerEquation: "2=1+1", moveLimit: 2 },

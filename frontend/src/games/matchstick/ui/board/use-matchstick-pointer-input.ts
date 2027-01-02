@@ -69,6 +69,8 @@ type MatchstickPointerInputOptions = {
   board: MatchstickBoard;
   liftedStick: MatchstickPlace | null;
   interactionDisabled: boolean;
+  /** 渡すと、この棒のほかは引っ張り始めない。 */
+  onlyDraggableStick: MatchstickPlace | null;
   /** 縦に動かした指で、棒を引っ張らずに画面を送る所か。 */
   isScrollable: (target: EventTarget) => boolean;
   /** `getBoardFrame` の外枠と同じ範囲を占める要素。 */
@@ -84,6 +86,7 @@ export function useMatchstickPointerInput({
   board,
   liftedStick,
   interactionDisabled,
+  onlyDraggableStick,
   isScrollable,
   frameRef,
   onLiftStick,
@@ -159,7 +162,10 @@ export function useMatchstickPointerInput({
     if (liftedStick === null || !isSameMatchstickPlace(stick, liftedStick)) {
       onLiftStick(stick);
     }
-    return canLiftMatchstick(puzzle, board, stick)
+    const draggable =
+      onlyDraggableStick === null ||
+      isSameMatchstickPlace(stick, onlyDraggableStick);
+    return draggable && canLiftMatchstick(puzzle, board, stick)
       ? { kind: "dragging", stick }
       : { kind: "refused" };
   }

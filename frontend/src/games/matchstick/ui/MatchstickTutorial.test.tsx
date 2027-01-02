@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -25,16 +26,16 @@ type Progress = TutorialProgress<
   MatchstickTutorialBoardState
 >;
 
-const [liftStep, placeStep] = matchstickTutorial.steps;
+const [firstStep] = matchstickTutorial.steps;
 const started = finishTutorialIntro(startTutorial(matchstickTutorial));
 const lifted = performTutorialAction(matchstickTutorial, started, {
   kind: "lift",
-  stick: liftStep!.target,
+  stick: firstStep!.stick,
 });
 const handedOver = performTutorialAction(matchstickTutorial, lifted, {
   kind: "move",
-  stick: liftStep!.target,
-  destination: placeStep!.target,
+  stick: firstStep!.stick,
+  destination: firstStep!.destination,
 });
 const completed = completeTutorial<
   MatchstickTutorialRuleId,
@@ -56,6 +57,12 @@ function renderTutorial(progress: Progress, fromHome = true) {
       playStart={fromHome ? { difficulty: "1", onStart } : undefined}
       onClose={onClose}
     />,
+  );
+}
+
+function listCues(kind: "mark" | "acknowledgement"): (string | null)[] {
+  return [...document.querySelectorAll(`[data-tutorial-cue="${kind}"]`)].map(
+    (cue) => cue.closest("button")!.getAttribute("aria-label"),
   );
 }
 
@@ -83,39 +90,77 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("MatchstickTutorial", () => {
-  describe("始めの手順の場合", () => {
+  describe("始めの棒を持つ前の場合", () => {
     beforeEach(() => {
       renderTutorial(started);
     });
 
-    test("示した棒を押すと、置く手順へ進むこと", () => {
-      pressTarget("1文字目 右上の棒");
+    test("示した棒を押すと、印を消して、置く場所を探させること", () => {
+      pressTarget("1文字目 左下の棒");
 
-      const message = screen.getByText(placeStep!.message.headline);
+      const shown = hasMessage("6が9になる場所に置きます");
+      const marks = listCues("mark");
 
-      expect(message).toBeTruthy();
+      expect(shown).toBe(true);
+      expect(marks).toEqual([]);
     });
 
     test("ほかの棒を押しても、手順を進めないこと", () => {
       pressTarget("1文字目 上の棒");
 
-      const message = screen.getByText(liftStep!.message.headline);
+      const shown = hasMessage("印の付いた棒を押して持ちます");
 
-      expect(message).toBeTruthy();
+      expect(shown).toBe(true);
     });
   });
 
-  describe("置く手順の場合", () => {
+  describe("始めの棒を持った場合", () => {
     beforeEach(() => {
+      vi.useFakeTimers();
       renderTutorial(lifted);
     });
 
-    test("示した場所を押すと、残りの1本を任せること", () => {
-      pressTarget("2文字目 下の横のへこんだ場所");
+    afterEach(() => {
+      vi.useRealTimers();
+    });
 
-      const shown = hasMessage("あと1本動かして正しい式にします");
+    test("「9」にならない場所を押すと、盤面を変えずに、置く場所を示すこと", () => {
+      pressTarget("3文字目 真ん中のへこんだ場所");
+
+      const shown = hasMessage("6の右上に置くと9になります");
+      const marks = listCues("mark");
 
       expect(shown).toBe(true);
+      expect(marks).toEqual(["1文字目 右上のへこんだ場所"]);
+    });
+
+    test("手が止まると、置く場所を示すこと", () => {
+      act(() => vi.advanceTimersByTime(6000));
+
+      const marks = listCues("mark");
+
+      expect(marks).toEqual(["1文字目 右上のへこんだ場所"]);
+    });
+
+    test("盤の外を押すと、棒を放して、始めの一言に戻ること", () => {
+      fireEvent.pointerDown(screen.getByRole("progressbar"));
+
+      const shown = hasMessage("印の付いた棒を押して持ちます");
+
+      expect(shown).toBe(true);
+    });
+
+    test("示した場所を押すと、変わった数字を読む間を置いてから、残りの1本を任せること", () => {
+      pressTarget("1文字目 右上のへこんだ場所");
+      const acknowledged = listCues("acknowledgement");
+      const shownBefore = hasMessage("あと1本動かして正しい式にします");
+      act(() => vi.advanceTimersByTime(900));
+
+      const shownAfter = hasMessage("あと1本動かして正しい式にします");
+
+      expect(acknowledged).toEqual(["1文字目 右上の棒"]);
+      expect(shownBefore).toBe(false);
+      expect(shownAfter).toBe(true);
     });
   });
 
@@ -127,20 +172,17 @@ describe("MatchstickTutorial", () => {
     test("ヒントを押すと、次に動かす棒を指すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
 
-      const message = screen.getByText("この棒を動かします");
+      const marks = listCues("mark");
 
-      expect(message).toBeTruthy();
+      expect(marks).toEqual(["2文字目 縦の棒"]);
     });
-  });
 
-  describe("残りの1本を、正しい式にならない場所へ動かした場合", () => {
-    test("動かしていない棒を押すと、持てるのは動かした棒だけだと伝えること", () => {
-      renderTutorial(handedOver);
-      pressTarget("5文字目 上の棒");
-      pressTarget("5文字目 左上のへこんだ場所");
-      pressTarget("3文字目 真ん中の棒");
+    test("正しい式にならない場所へ動かした後に、動かしていない棒を押すと、もとの場所に戻すことを伝えること", () => {
+      pressTarget("3文字目 左下の棒");
+      pressTarget("3文字目 真ん中のへこんだ場所");
+      pressTarget("1文字目 上の棒");
 
-      const shown = hasMessage("あと0本のときは動かした棒だけ持てます");
+      const shown = hasMessage("動かした棒をもとの場所に戻します");
 
       expect(shown).toBe(true);
     });

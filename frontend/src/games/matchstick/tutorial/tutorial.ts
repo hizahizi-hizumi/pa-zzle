@@ -3,11 +3,11 @@ import {
   type MatchstickBoard,
   type MatchstickPlace,
   matchstickDigitSlots,
-  matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
   isMatchstickSolved,
+  readMatchstickEquation,
 } from "@/games/matchstick/puzzle/equation";
 import {
   canLiftMatchstick,
@@ -37,8 +37,12 @@ export type MatchstickTutorialAction =
     };
 
 export type MatchstickTutorialStep = TutorialStep<MatchstickTutorialRuleId> & {
-  /** この手順で持つ棒か、棒を置く場所。 */
-  target: MatchstickPlace;
+  stick: MatchstickPlace;
+  destination: MatchstickPlace;
+  /** 棒を持った後の一言。 */
+  placeMessage: TutorialMessage;
+  /** 置く場所を示すときの一言。 */
+  destinationMessage: TutorialMessage;
 };
 
 export type MatchstickTutorialBoardState = {
@@ -66,54 +70,68 @@ export const matchstickTutorialPuzzle: MatchstickPuzzle = {
 
 const answerBoard = createMatchstickBoard(answerEquation);
 
-const firstStick: MatchstickPlace = {
-  cellIndex: 0,
-  slot: matchstickDigitSlots.indexOf("upper-right"),
-};
-const firstDestination: MatchstickPlace = {
-  cellIndex: 1,
-  slot: matchstickOperatorSlots.indexOf("parallel"),
+const firstStep: MatchstickTutorialStep = {
+  message: {
+    headline: "印の付いた棒を押して持ちます",
+    detail: "この棒を動かして6を9に変えます",
+  },
+  placeMessage: {
+    headline: "6が9になる場所に置きます",
+    detail: "へこんだ場所を押すと置けます",
+  },
+  destinationMessage: {
+    headline: "6の右上に置くと9になります",
+    detail: null,
+  },
+  introducedRuleId: "digit",
+  stick: { cellIndex: 0, slot: matchstickDigitSlots.indexOf("lower-left") },
+  destination: {
+    cellIndex: 0,
+    slot: matchstickDigitSlots.indexOf("upper-right"),
+  },
 };
 
-const steps: readonly MatchstickTutorialStep[] = [
-  {
-    message: {
-      headline: "印の付いた棒を押して持ちます",
-      detail: "棒が1本減ると8は6に変わります",
-    },
-    introducedRuleId: "digit",
-    target: firstStick,
-  },
-  {
-    message: {
-      headline: "へこんだ場所を押して置きます",
-      detail: "棒が1本増えると「−」は「＝」に変わります",
-    },
-    introducedRuleId: "symbol",
-    target: firstDestination,
-  },
-];
+const steps: readonly MatchstickTutorialStep[] = [firstStep];
+
+const startState: MatchstickTutorialBoardState = {
+  board: matchstickTutorialPuzzle.startBoard,
+  liftedStick: null,
+};
+
+const handedOverState: MatchstickTutorialBoardState = {
+  board: moveMatchstick(
+    matchstickTutorialPuzzle,
+    startState.board,
+    firstStep.stick,
+    firstStep.destination,
+  ),
+  liftedStick: null,
+};
 
 function performGuidedAction(
   step: MatchstickTutorialStep,
   state: MatchstickTutorialBoardState,
   action: MatchstickTutorialAction,
 ): { state: MatchstickTutorialBoardState; outcome: TutorialMoveOutcome } {
+  const { liftedStick } = state;
+  if (action.kind === "release" && liftedStick !== null) {
+    return { state: { ...state, liftedStick: null }, outcome: "continued" };
+  }
   if (
     action.kind === "lift" &&
-    state.liftedStick === null &&
-    isSameMatchstickPlace(action.stick, step.target)
+    liftedStick === null &&
+    isSameMatchstickPlace(action.stick, step.stick)
   ) {
     return {
       state: { ...state, liftedStick: action.stick },
-      outcome: "stepped",
+      outcome: "continued",
     };
   }
   if (
     action.kind === "move" &&
-    state.liftedStick !== null &&
-    isSameMatchstickPlace(action.stick, state.liftedStick) &&
-    isSameMatchstickPlace(action.destination, step.target)
+    liftedStick !== null &&
+    isSameMatchstickPlace(action.stick, liftedStick) &&
+    isSameMatchstickPlace(action.destination, step.destination)
   ) {
     return {
       state: {
@@ -174,12 +192,20 @@ export function findMatchstickTutorialHint({
   board,
   liftedStick,
 }: MatchstickTutorialBoardState): MatchstickTutorialHint | null {
-  const target = findNextMatchstickTarget(
-    matchstickTutorialPuzzle,
-    answerBoard,
-    board,
-    liftedStick,
-  );
+  // 手を離した後の1本だけで解ける間は、手順で動かした棒を動かすようには言わない。
+  const target =
+    findNextMatchstickTarget(
+      { startBoard: handedOverState.board, moveLimit: 1 },
+      answerBoard,
+      board,
+      liftedStick,
+    ) ??
+    findNextMatchstickTarget(
+      matchstickTutorialPuzzle,
+      answerBoard,
+      board,
+      liftedStick,
+    );
   return target === null
     ? null
     : {
@@ -187,8 +213,8 @@ export function findMatchstickTutorialHint({
         message: {
           headline:
             liftedStick === null
-              ? "この棒を動かします"
-              : "このへこんだ場所に置きます",
+              ? "この棒を押して持ちます"
+              : "このへこんだ場所を押して\n棒を置きます",
           detail: null,
         },
       };
@@ -196,9 +222,7 @@ export function findMatchstickTutorialHint({
 
 export const MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
 
-const putBackDetail = "もとの場所に戻すと\nほかの棒を動かせます";
-
-/** 手を離した後の一言。正しい式かどうかは本番と同じく知らせず、残りの本数でできることを言う。 */
+/** 手を離した後の一言。本数を使い切っても正しい式でなければ、今の式のどこが違うかと、次にすることを言う。 */
 export function getMatchstickFreePlayMessage({
   board,
 }: MatchstickTutorialBoardState): TutorialMessage {
@@ -206,30 +230,33 @@ export function getMatchstickFreePlayMessage({
     matchstickTutorialPuzzle,
     board,
   );
-  return remaining === 0
-    ? {
-        headline: "動かした棒を\nほかの場所に置き直します",
-        detail: putBackDetail,
-      }
-    : {
-        headline: `あと${remaining}本動かして\n正しい式にします`,
-        detail: "数字の棒も記号の棒も動かせます",
-      };
+  if (remaining > 0) {
+    return {
+      headline: `あと${remaining}本動かして\n正しい式にします`,
+      detail: "数字だけでなく\n「＋」「−」「＝」の棒も動かせます",
+    };
+  }
+  const equation = readMatchstickEquation(board);
+  return {
+    headline:
+      equation === null
+        ? "数字や記号にならない所があります"
+        : `${toShownEquation(equation)}は正しい式ではありません`,
+    detail:
+      "動かした棒をほかの場所に置き直すか\nもとの場所に戻してほかの棒を動かします",
+  };
 }
 
-const handedOverState: MatchstickTutorialBoardState = {
-  board: moveMatchstick(
-    matchstickTutorialPuzzle,
-    matchstickTutorialPuzzle.startBoard,
-    firstStick,
-    firstDestination,
-  ),
-  liftedStick: null,
-};
+function toShownEquation(equation: string): string {
+  return equation
+    .replaceAll("+", "＋")
+    .replaceAll("-", "−")
+    .replaceAll("=", "＝");
+}
 
 const completion: TutorialMessage = {
   headline: "正しい式になって完成です",
-  detail: "動かせる本数は\nプレイ画面の上の「あと」に出ます",
+  detail: "問題を解くときは\n正しい式でなくても知らせは出ません",
 };
 
 export const matchstickTutorial: Tutorial<
@@ -240,24 +267,21 @@ export const matchstickTutorial: Tutorial<
 > = {
   intro: {
     purpose: "マッチ棒を動かして\n間違った式を直すパズルです",
-    goalCaption: "計算の合う式になれば完成です",
+    goalCaption: "決められた本数の棒を動かして\n正しい式にすると完成です",
   },
   rules: [
-    { id: "digit", label: "棒を動かすと別の数字に変わります" },
-    { id: "symbol", label: "「＋」「−」「＝」も変えられます" },
+    { id: "digit", label: "棒を動かして数字を変えられます" },
+    { id: "symbol", label: "数字だけでなく「＋」「−」「＝」も変えられます" },
   ],
   steps,
   freePlay: getMatchstickFreePlayMessage(handedOverState),
   completion: { home: completion, play: completion },
-  start: () => ({
-    board: matchstickTutorialPuzzle.startBoard,
-    liftedStick: null,
-  }),
+  start: () => startState,
   goal: () => ({ board: answerBoard, liftedStick: null }),
   perform: performMatchstickTutorialAction,
-  // 正しい形かどうかは途中で知らせないので、違反は、本数を使い切って動かせない棒を押したことだけ。
+  // 正しい式でないことは残りの本数と合わせて伝えるので、違反は、本数を使い切って動かせない棒を押したことだけ。
   describeViolation: () => ({
-    headline: "あと0本のときは\n動かした棒だけ持てます",
-    detail: putBackDetail,
+    headline: "ほかの棒を動かすには\n動かした棒をもとの場所に戻します",
+    detail: "あと0本のときは動かした棒だけ持てます",
   }),
 };

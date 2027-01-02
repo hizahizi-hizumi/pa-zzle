@@ -57,6 +57,7 @@ type BoardState = {
   liftedStick?: MatchstickPlace | null;
   interactionDisabled?: boolean;
   touchLockPlaces?: readonly MatchstickPlace[];
+  onlyDraggableStick?: MatchstickPlace;
 };
 
 function renderBoard({
@@ -64,6 +65,7 @@ function renderBoard({
   liftedStick = null,
   interactionDisabled = false,
   touchLockPlaces,
+  onlyDraggableStick,
 }: BoardState = {}) {
   render(
     <MatchstickBoard
@@ -72,6 +74,7 @@ function renderBoard({
       liftedStick={liftedStick}
       interactionDisabled={interactionDisabled}
       touchLockPlaces={touchLockPlaces}
+      onlyDraggableStick={onlyDraggableStick}
       onLiftStick={onLiftStick}
       onReleaseStick={onReleaseStick}
       onMoveStick={onMoveStick}
@@ -143,6 +146,28 @@ afterEach(() => {
 });
 
 describe("MatchstickBoard", () => {
+  describe("引っ張れる棒を1本に決めた場合", () => {
+    beforeEach(() => {
+      renderBoard({ onlyDraggableStick: eightUpperRight });
+    });
+
+    test("ほかの棒を引っ張ると、押したことだけを知らせ、どこにも置かないこと", () => {
+      dragTo(eightTop, getFingerPoint(firstTop));
+
+      expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(eightTop);
+      expect(onMoveStick).not.toHaveBeenCalled();
+    });
+
+    test("決めた棒を引っ張ると、離した場所に置くこと", () => {
+      dragTo(eightUpperRight, getFingerPoint(firstTop));
+
+      expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(
+        eightUpperRight,
+        firstTop,
+      );
+    });
+  });
+
   describe("棒を持っていない場合", () => {
     beforeEach(() => {
       renderBoard();

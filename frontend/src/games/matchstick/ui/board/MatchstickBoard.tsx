@@ -53,6 +53,8 @@ type MatchstickBoardProps = {
   placeOverlays?: ReadonlyMap<string, ReactNode>;
   /** 渡すと、この棒と場所の周りのほかでは、指を縦に動かして画面を送れるようにする。渡さなければ、盤の全体で送らない。 */
   touchLockPlaces?: readonly MatchstickPlace[];
+  /** 渡すと、この棒のほかは引っ張れない。押したことは `onLiftStick` で知らせる。 */
+  onlyDraggableStick?: MatchstickPlace | null;
   onLiftStick: (stick: MatchstickPlace) => void;
   onReleaseStick: () => void;
   onMoveStick: (stick: MatchstickPlace, destination: MatchstickPlace) => void;
@@ -92,6 +94,7 @@ export function MatchstickBoard({
   refusal = null,
   placeOverlays,
   touchLockPlaces,
+  onlyDraggableStick = null,
   onLiftStick,
   onReleaseStick,
   onMoveStick,
@@ -116,6 +119,7 @@ export function MatchstickBoard({
     board,
     liftedStick,
     interactionDisabled,
+    onlyDraggableStick,
     isScrollable(target) {
       return (
         touchLockPlaces !== undefined &&

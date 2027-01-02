@@ -1,4 +1,12 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { PlayAttention } from "@/components/PlayAttention";
 import { playGroundTextClassName } from "@/components/play-ground-text";
@@ -26,6 +34,7 @@ import {
   type MatchstickTutorialAction,
   type MatchstickTutorialBoardState,
   type MatchstickTutorialRuleId,
+  type MatchstickTutorialStep,
   matchstickTutorial,
   matchstickTutorialPuzzle,
 } from "@/games/matchstick/tutorial/tutorial";
@@ -42,6 +51,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialMessage,
   type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
@@ -51,6 +61,13 @@ type MatchstickTutorialProgress = TutorialProgress<
   MatchstickTutorialRuleId,
   MatchstickTutorialBoardState
 >;
+
+type PlacedStep = {
+  progress: MatchstickTutorialProgress;
+  step: MatchstickTutorialStep;
+  /** 置いたときに出ていた一言。変わった字を読む間、そのまま残す。 */
+  message: TutorialMessage;
+};
 
 type MatchstickTutorialProps = {
   open: boolean;
@@ -65,6 +82,11 @@ const soundProgressByPhase = {
   solved: "clearing",
   completed: "result",
 } as const satisfies Record<TutorialPhase, GameProgress>;
+
+/** 置いて変わった字を読む間、次の一言へ替えずに待つ。 */
+const RESULT_READING_MS = 900;
+/** 置く場所を探す手が、ここまで止まったら示す。 */
+const SEARCH_IDLE_MS = 6000;
 
 const goalBoardState = matchstickTutorial.goal();
 
@@ -99,22 +121,117 @@ export function MatchstickTutorial({
     soundProgressByPhase[progress.phase],
   );
 
+  const [placedStep, setPlacedStep] = useState<PlacedStep | null>(null);
+  const [destinationShownProgress, setDestinationShownProgress] =
+    useState<MatchstickTutorialProgress | null>(null);
+  const boardAreaRef = useRef<HTMLDivElement>(null);
+
   const { boardState } = progress;
+  const { liftedStick } = boardState;
   const { step } = getTutorialSituation(matchstickTutorial, progress);
   const playing = progress.phase === "playing";
-  const hintRequestable = playing && step === null;
+  const reading =
+    placedStep !== null && placedStep.progress === progress ? placedStep : null;
+  const hintRequestable = playing && step === null && reading === null;
   const hint =
     hintRequestable && hintRequestedProgress === progress
       ? findMatchstickTutorialHint(boardState)
       : null;
-  const cuedPlace: MatchstickPlace | null = playing
-    ? (step?.target ?? hint?.target ?? null)
-    : null;
+  const searching = open && playing && step !== null && liftedStick !== null;
+  const destinationShown = searching && destinationShownProgress === progress;
+  const finish: TutorialFinish = playStart
+    ? {
+        entry: "home",
+        difficulty: playStart.difficulty,
+        onStartPlay() {
+          reset();
+          playStart.onStart();
+        },
+      }
+    : { entry: "play", onReturnToPlay: handleClose };
 
-  const freePlayMessage =
-    hintRequestable && !progress.violated
-      ? getMatchstickFreePlayMessage(boardState)
-      : null;
+  const cuedPlace = getCuedPlace();
+  const message = getMessage();
+
+  function getCuedPlace(): MatchstickPlace | null {
+    if (!playing) {
+      return null;
+    }
+    if (step === null) {
+      return hint?.target ?? null;
+    }
+    if (liftedStick === null) {
+      return step.stick;
+    }
+    return destinationShown ? step.destination : null;
+  }
+
+  function getMessage(): TutorialMessage {
+    if (reading !== null) {
+      return reading.message;
+    }
+    if (destinationShown && step !== null) {
+      return step.destinationMessage;
+    }
+    if (searching && step !== null) {
+      return step.placeMessage;
+    }
+    if (hint !== null) {
+      return hint.message;
+    }
+    if (hintRequestable && !progress.violated) {
+      return getMatchstickFreePlayMessage(boardState);
+    }
+    return getTutorialMessage(matchstickTutorial, progress, {
+      entry: finish.entry,
+      violationSettled: true,
+    });
+  }
+
+  useEffect(() => {
+    if (placedStep === null) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setPlacedStep(null),
+      RESULT_READING_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [placedStep]);
+
+  useEffect(() => {
+    if (!searching) {
+      return;
+    }
+    const timer = window.setTimeout(
+      () => setDestinationShownProgress(progress),
+      SEARCH_IDLE_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [searching, progress]);
+
+  const releaseStick = useEffectEvent(() => perform({ kind: "release" }));
+  const holding = open && playing && liftedStick !== null;
+  // 本番の盤は画面の広い範囲で押しを受けるが、ここの盤は式の大きさしか無いので、盤の外の押しも受けて棒を放す。
+  useEffect(() => {
+    if (!holding) {
+      return;
+    }
+    function handlePointerDown({ target }: PointerEvent): void {
+      const boardArea = boardAreaRef.current;
+      if (
+        target instanceof Element &&
+        boardArea !== null &&
+        !boardArea.contains(target) &&
+        target.closest("button, a") === null &&
+        boardArea.closest("[role=dialog]")?.contains(target)
+      ) {
+        releaseStick();
+      }
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [holding]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -127,6 +244,7 @@ export function MatchstickTutorial({
       if (getTutorialSituation(matchstickTutorial, current).step !== null) {
         recallIdRef.current += 1;
         setRecall({ progress: current, id: recallIdRef.current });
+        setDestinationShownProgress(current);
       }
       return;
     }
@@ -145,6 +263,13 @@ export function MatchstickTutorial({
         destination: action.destination,
       });
     }
+    const { step: finishedStep } = getTutorialSituation(
+      matchstickTutorial,
+      current,
+    );
+    if (finishedStep !== null && next.stepIndex !== current.stepIndex) {
+      setPlacedStep({ progress: next, step: finishedStep, message });
+    }
     latestProgressRef.current = next;
     setProgress(next);
   }
@@ -152,6 +277,8 @@ export function MatchstickTutorial({
   function reset(): void {
     setHintRequestedProgress(null);
     setRecall(null);
+    setPlacedStep(null);
+    setDestinationShownProgress(null);
     setOperation(null);
     setRefusal(null);
     setProgress(startTutorial(matchstickTutorial));
@@ -167,16 +294,37 @@ export function MatchstickTutorial({
     onClose();
   }
 
-  const finish: TutorialFinish = playStart
-    ? {
-        entry: "home",
-        difficulty: playStart.difficulty,
-        onStartPlay() {
-          reset();
-          playStart.onStart();
-        },
-      }
-    : { entry: "play", onReturnToPlay: handleClose };
+  function createPlaceOverlays(): ReadonlyMap<string, ReactNode> {
+    return new Map([
+      ...(cuedPlace === null
+        ? []
+        : [
+            [
+              getMatchstickPlaceKey(cuedPlace),
+              // 指は、細い棒の下に続く棒や、持っている棒を隠すので出さない。
+              <TutorialCue
+                key="mark"
+                kind="mark"
+                recallId={recall?.progress === progress ? recall.id : null}
+                ground="light"
+              />,
+            ] as const,
+          ]),
+      ...(reading === null
+        ? []
+        : [
+            [
+              getMatchstickPlaceKey(reading.step.destination),
+              <TutorialCue
+                key="acknowledgement"
+                kind="acknowledgement"
+                id={operation?.id ?? 0}
+                ground="light"
+              />,
+            ] as const,
+          ]),
+    ]);
+  }
 
   function renderBoard({
     scene,
@@ -200,47 +348,37 @@ export function MatchstickTutorial({
                 <>
                   <p
                     className={cn(
-                      "mb-4 text-center",
+                      "mb-4 text-center text-muted-foreground text-play-meta",
                       playGroundTextClassName,
                       showsGoal && "invisible",
                     )}
                   >
                     あと
-                    <PlayAttention attentionId={refusal?.id}>
+                    <PlayAttention
+                      attentionId={refusal?.id}
+                      className="ml-1 inline-flex font-medium font-ui text-foreground/80"
+                    >
                       {`${countRemainingMatchstickMoves(matchstickTutorialPuzzle, shown.board)}本`}
                     </PlayAttention>
                   </p>
-                  <MatchstickBoard
-                    puzzle={matchstickTutorialPuzzle}
-                    board={shown.board}
-                    liftedStick={shown.liftedStick}
-                    refusal={showsGoal ? null : refusal}
-                    interactionDisabled={showsGoal || !playing}
-                    placeOverlays={
-                      showsGoal || cuedPlace === null
-                        ? undefined
-                        : new Map([
-                            [
-                              getMatchstickPlaceKey(cuedPlace),
-                              <TutorialCue
-                                key="cue"
-                                kind="pointer"
-                                recallId={
-                                  recall?.progress === progress
-                                    ? recall.id
-                                    : null
-                                }
-                                ground="light"
-                              />,
-                            ],
-                          ])
-                    }
-                    onLiftStick={(stick) => perform({ kind: "lift", stick })}
-                    onReleaseStick={() => perform({ kind: "release" })}
-                    onMoveStick={(stick, destination) =>
-                      perform({ kind: "move", stick, destination })
-                    }
-                  />
+                  <div ref={showsGoal ? undefined : boardAreaRef}>
+                    <MatchstickBoard
+                      puzzle={matchstickTutorialPuzzle}
+                      board={shown.board}
+                      liftedStick={shown.liftedStick}
+                      refusal={showsGoal ? null : refusal}
+                      interactionDisabled={showsGoal || !playing}
+                      onlyDraggableStick={step?.stick ?? null}
+                      placeOverlays={
+                        showsGoal ? undefined : createPlaceOverlays()
+                      }
+                      onLiftStick={(stick) => perform({ kind: "lift", stick })}
+                      onReleaseStick={() => perform({ kind: "release" })}
+                      onMoveStick={(stick, destination) =>
+                        perform({ kind: "move", stick, destination })
+                      }
+                    />
+                  </div>
                 </>
               );
             }}
@@ -256,14 +394,7 @@ export function MatchstickTutorial({
       game={matchstickGameIdentity}
       intro={matchstickTutorial.intro}
       recap={matchstickTutorial.rules.map((rule) => rule.label)}
-      message={
-        hint?.message ??
-        freePlayMessage ??
-        getTutorialMessage(matchstickTutorial, progress, {
-          entry: finish.entry,
-          violationSettled: true,
-        })
-      }
+      message={message}
       phase={progress.phase}
       progress={
         progress.phase === "solved" || progress.phase === "completed"
