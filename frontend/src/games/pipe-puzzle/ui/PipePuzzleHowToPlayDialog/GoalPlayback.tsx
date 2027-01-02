@@ -29,6 +29,7 @@ const goalFigures = listGoalFigures();
 export function GoalPlayback() {
   const [pressCount, setPressCount] = useState(0);
   const [settled, setSettled] = useState(false);
+  const [jumpCount, setJumpCount] = useState(0);
   const solved = pressCount === goalPressCount;
   const figure = goalFigures[pressCount] ?? goalFigure;
 
@@ -55,11 +56,13 @@ export function GoalPlayback() {
   function skipToGoal() {
     setPressCount(goalPressCount);
     setSettled(true);
+    setJumpCount((count) => count + 1);
   }
 
   function replay() {
     setPressCount(0);
     setSettled(false);
+    setJumpCount((count) => count + 1);
   }
 
   return (
@@ -67,6 +70,8 @@ export function GoalPlayback() {
       board={
         <div role="img" aria-label="ゴールの盤面">
           <HowToPlayFigure
+            // 離れた盤面へ替えるときに、全部のパイプを回す動きと、前の盤面の水の色を残さない。
+            key={jumpCount}
             figure={figure}
             size="goal"
             solved={solved}

@@ -12,12 +12,18 @@ import {
   GoalPlayback,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/GoalPlayback";
 
+const goalCellCount = 9;
 const { GOAL_START_HOLD_MS, GOAL_PRESS_INTERVAL_MS, goalPressCount } = _private;
 
 function countDryPipes(): number {
   return within(
     screen.getByRole("img", { name: "ゴールの盤面" }),
   ).queryAllByRole("button", { name: /水なし/ }).length;
+}
+
+/** 画面の色で、水が届いているように見えるパイプ。 */
+function countWetColoredPipes(): number {
+  return document.querySelectorAll("[data-pipe] .text-play-own").length;
 }
 
 function advance(milliseconds: number): void {
@@ -95,9 +101,12 @@ describe("GoalPlayback", () => {
       );
 
       const replayedDryCount = countDryPipes();
+      const replayedWetColorCount = countWetColoredPipes();
 
       expect(skippedDryCount).toBe(0);
-      expect(replayedDryCount).toBeGreaterThan(0);
+      expect(replayedDryCount).toBe(5);
+      // しずくのマスを含めた、始まりの盤面で水の届いているパイプ。
+      expect(replayedWetColorCount).toBe(goalCellCount - replayedDryCount);
     });
   });
 
