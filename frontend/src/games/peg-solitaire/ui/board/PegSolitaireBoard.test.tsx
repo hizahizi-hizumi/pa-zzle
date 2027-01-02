@@ -225,6 +225,31 @@ describe("PegSolitaireBoard", () => {
     });
   });
 
+  describe("送る画面の中に並べた場合", () => {
+    beforeEach(() => {
+      render(
+        <PegSolitaireBoard
+          board={board}
+          pegs={pegs}
+          selectedHoleIndex={null}
+          interactionDisabled={false}
+          embedded
+          onOperate={onOperate}
+        />,
+      );
+    });
+
+    test("指の送りを、盤と空いた穴では止めず、ペグの上でだけ止めること", () => {
+      const stopping = [
+        getArea(),
+        getHole("1行1列 ペグ"),
+        getHole("1行3列 空いた穴"),
+      ].map((element) => element.classList.contains("touch-none"));
+
+      expect(stopping).toEqual([false, true, false]);
+    });
+  });
+
   describe("操作を受け付けない場合", () => {
     beforeEach(() => {
       render(
