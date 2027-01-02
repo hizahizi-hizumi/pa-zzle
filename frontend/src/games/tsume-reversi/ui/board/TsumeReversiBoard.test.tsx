@@ -251,12 +251,14 @@ describe("TsumeReversiBoard", () => {
     function renderOperation(
       operation: TsumeReversiOperation | null,
       passedSide: TsumeReversiSide | null = null,
+      remainingWhitesShown = false,
     ) {
       return (
         <TsumeReversiBoard
           board={flippedBoard}
           operation={operation}
           passedSide={passedSide}
+          remainingWhitesShown={remainingWhitesShown}
           interactionDisabled={false}
           onPressCell={onPressCell}
         />
@@ -326,6 +328,32 @@ describe("TsumeReversiBoard", () => {
           "6行5列 白",
         ]);
         expect(Number(shakes[0]?.[1])).toBeGreaterThan(flipsMs);
+      });
+
+      test("残った白を見せ始めると、残った白だけを揺らすこと", () => {
+        rerender(renderOperation(placed));
+        animate.mockClear();
+        rerender(renderOperation(placed, null, true));
+
+        const cells = listAnimatedCells("*");
+
+        expect(cells).toEqual(["6行3列 白", "6行5列 白"]);
+      });
+
+      test("残った白を見せている間は、どのマスを押しても、残った白を全部揺らすこと", () => {
+        rerender(renderOperation(placed, null, true));
+        animate.mockClear();
+        rerender(
+          renderOperation(
+            { id: 3, type: "rejected", cellIndex: 9 },
+            null,
+            true,
+          ),
+        );
+
+        const cells = listAnimatedCells("*");
+
+        expect(cells).toEqual(["6行3列 白", "6行5列 白"]);
       });
 
       test("置けないと知らせるマスに石があると、その石を動かすこと", () => {

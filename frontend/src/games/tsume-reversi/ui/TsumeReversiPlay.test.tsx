@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -8,10 +9,15 @@ import {
 import { MemoryRouter } from "react-router";
 
 import type { GameProgress } from "@/games/play";
-import { createTsumeReversiResult } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import {
+  createTsumeReversiResult,
+  type TsumeReversiOperation,
+} from "@/games/tsume-reversi/play/use-tsume-reversi-play";
 import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
+import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
 import type { TsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
+import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiPlay } from "@/games/tsume-reversi/ui/TsumeReversiPlay";
 
 const board = parseTsumeReversiBoard(
@@ -41,15 +47,16 @@ describe("TsumeReversiPlay", () => {
     onOpenHowToPlay: vi.fn(),
   };
 
-  function renderPlay(
+  function createPlay(
     progress: GameProgress,
     phase: TsumeReversiSessionPhase = progress === "playing"
       ? "black"
       : "cleared",
     passedSide: TsumeReversiSide | null = null,
+    operation: TsumeReversiOperation | null = null,
   ) {
     const playing = progress === "playing";
-    render(
+    return (
       <TsumeReversiPlay
         difficulty="3"
         progress={progress}
@@ -60,13 +67,16 @@ describe("TsumeReversiPlay", () => {
         elapsedMs={65_000}
         canUndo={playing}
         canRestart={playing}
-        operation={null}
+        operation={operation}
         result={playing ? null : result}
         recordFeedback={{ kind: "none" }}
         {...callbacks}
-      />,
-      { wrapper: MemoryRouter },
+      />
     );
+  }
+
+  function renderPlay(...args: Parameters<typeof createPlay>) {
+    return render(createPlay(...args), { wrapper: MemoryRouter });
   }
 
   beforeEach(() => {
@@ -138,6 +148,48 @@ describe("TsumeReversiPlay", () => {
       expect(status.className).toContain("sr-only");
       expect(surrounded).toHaveLength(4);
       expect(undo.disabled).toBe(false);
+    });
+  });
+
+  describe("最後の手で、どちらも打てなくなった場合", () => {
+    const placement = {
+      side: "white",
+      cellIndex: 32,
+      flipped: createTsumeReversiCellSet([26]),
+    } as const;
+    const flipsMs = getTsumeReversiFlipsDurationMs(placement);
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      const { rerender } = renderPlay("playing", "white");
+      rerender(
+        createPlay("playing", "stuck", null, {
+          id: 1,
+          type: "placed",
+          placement,
+        }),
+      );
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    test("石が裏返り終えるまで次に打つ石を残し、残った白を囲むのと同時に消すこと", () => {
+      function readShown() {
+        return {
+          turnSide: document
+            .querySelector("[data-turn-side]")
+            ?.getAttribute("data-turn-side"),
+          remaining: document.querySelectorAll("[data-remaining-stone]").length,
+        };
+      }
+      const flipping = readShown();
+      act(() => vi.advanceTimersByTime(flipsMs));
+      const settled = readShown();
+
+      expect(flipping).toEqual({ turnSide: "white", remaining: 0 });
+      expect(settled).toEqual({ turnSide: undefined, remaining: 4 });
     });
   });
 

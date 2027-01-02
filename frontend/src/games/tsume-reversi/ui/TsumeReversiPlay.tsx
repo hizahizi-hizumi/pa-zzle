@@ -45,6 +45,24 @@ const passLabels = {
   white: "白は休み",
 } as const satisfies Record<TsumeReversiSide, string>;
 
+function getTurnStoneSide(
+  phase: TsumeReversiSessionPhase,
+  operation: TsumeReversiOperation | null,
+  stuckShown: boolean,
+): TsumeReversiSide | null {
+  switch (phase) {
+    case "black":
+    case "white":
+      return phase;
+    case "stuck":
+      return !stuckShown && operation?.type === "placed"
+        ? operation.placement.side
+        : null;
+    case "cleared":
+      return null;
+  }
+}
+
 export function TsumeReversiPlay({
   difficulty,
   progress,
@@ -101,14 +119,14 @@ export function TsumeReversiPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <div className="flex flex-col items-center gap-play-groups">
+        {/* 盤の一辺の12分の1の、次に打つ石と、盤との間を合わせた高さに収める。 */}
+        <div className="flex w-[min(100cqw,(100cqh-var(--spacing-play-groups))*12/13,40rem)] flex-col items-center gap-play-groups">
           <TsumeReversiTurnStone
-            side={phase === "black" || phase === "white" ? phase : null}
+            side={getTurnStoneSide(phase, operation, stuckShown)}
             passedSide={passedSide}
             operation={operation}
           />
-          {/* 次に打つ石の2rem と、盤との間を除いた高さに収める。 */}
-          <div className="aspect-square w-[min(100cqw,100cqh-2rem-var(--spacing-play-groups),40rem)]">
+          <div className="aspect-square w-full">
             <TsumeReversiClearAnimation
               active={progress === "clearing"}
               lastMove={

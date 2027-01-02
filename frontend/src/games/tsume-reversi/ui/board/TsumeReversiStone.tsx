@@ -25,41 +25,38 @@ export function TsumeReversiStone({
   remaining = false,
 }: TsumeReversiStoneProps) {
   return (
-    <>
-      {/* 印を別の要素で重ねると、それぞれの位置が画素に丸められて石の中心からずれるので、1つの SVG に描く。 */}
-      <svg
-        data-stone={side}
-        viewBox={stoneViewBox}
-        aria-hidden="true"
-        className="absolute inset-0 size-full overflow-visible"
-      >
-        <circle {...stoneCircle} className={stoneFaceClassNames[side]} />
-        <circle
-          data-stone-back=""
-          {...stoneCircle}
-          className={cn(
-            "opacity-0",
-            stoneFaceClassNames[getOpponentTsumeReversiSide(side)],
-          )}
-        />
-        {marked && (
-          <circle
-            data-last-stone=""
-            {...stoneCircle}
-            r={9}
-            className={stoneFaceClassNames.black}
-          />
+    // 印と囲みを別の要素で重ねると、それぞれの位置が画素に丸められて、石の中心からずれたり石との間に隙間が出たりするので、1つの SVG に
+    // 描く。
+    <svg
+      data-stone={side}
+      viewBox={stoneViewBox}
+      aria-hidden="true"
+      className="absolute inset-0 size-full overflow-visible"
+    >
+      <circle {...stoneCircle} className={stoneFaceClassNames[side]} />
+      <circle
+        data-stone-back=""
+        {...stoneCircle}
+        className={cn(
+          "opacity-0",
+          stoneFaceClassNames[getOpponentTsumeReversiSide(side)],
         )}
-      </svg>
-      {remaining && (
-        <span
-          data-remaining-stone=""
-          className={cn(
-            "absolute -inset-(--border-width-play-wrong) rounded-full border-(length:--border-width-play-wrong)",
-            playPartStyles.wrongOutline,
-          )}
+      />
+      {marked && (
+        <circle
+          data-last-stone=""
+          {...stoneCircle}
+          r={9}
+          className={stoneFaceClassNames.black}
         />
       )}
-    </>
+      {remaining && (
+        <circle
+          data-remaining-stone=""
+          {...stoneCircle}
+          className={playPartStyles.wrongOutline}
+        />
+      )}
+    </svg>
   );
 }

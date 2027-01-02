@@ -41,7 +41,7 @@ type TsumeReversiBoardProps = {
   interactionDisabled: boolean;
   /** 白の番の間、盤に触れても石を置かないか。フォーカスは残す。 */
   inputPaused?: boolean;
-  /** 残った白を、全部黒にできなかった石として囲むか。 */
+  /** どちらも打てなくなって残った白を、囲んで揺らすか。この間は、どこを押しても、残った白を揺らす。 */
   remainingWhitesShown?: boolean;
   operation?: TsumeReversiOperation | null;
   /** `operation` の手で休みになった側。 */
@@ -91,6 +91,7 @@ export function TsumeReversiBoard({
   const { getTapHandlers } = useOverlappingTouchTap();
   // 動きを流し終えた操作。読み込み直した直後に復元した操作と、操作の無い描き直しでは流さない。
   const animatedOperationIdRef = useRef(operation?.id ?? null);
+  const remainingWhitesWereShownRef = useRef(remainingWhitesShown);
   const animationsRef = useRef(new Map<number, Animation[]>());
 
   useLayoutEffect(() => {
@@ -106,6 +107,8 @@ export function TsumeReversiBoard({
       animationsRef.current.set(cellIndex, cell ? animate(cell) : []);
     }
 
+    const remainingWhitesWereShown = remainingWhitesWereShownRef.current;
+    remainingWhitesWereShownRef.current = remainingWhitesShown;
     if (operation === null) {
       // 待ったで戻した盤に、戻す前の裏返りを残さない。
       for (const cellIndex of animationsRef.current.keys()) {
@@ -113,12 +116,25 @@ export function TsumeReversiBoard({
       }
       return;
     }
+    const startsShowingRemaining =
+      remainingWhitesShown && !remainingWhitesWereShown;
+    if (startsShowingRemaining) {
+      for (const cellIndex of listTsumeReversiCells(board.white)) {
+        replaceAnimations(cellIndex, animateStoneRejection);
+      }
+    }
     if (animatedOperationIdRef.current === operation.id) {
       return;
     }
     animatedOperationIdRef.current = operation.id;
     if (operation.type === "rejected") {
-      replaceAnimations(operation.cellIndex, animateStoneRejection);
+      // 終わった盤の空きマスで、ふだんの置けないマスと同じ反応を返すと、ほかに置ける所があるように見える。
+      const rejectingCells = remainingWhitesShown
+        ? listTsumeReversiCells(board.white)
+        : [operation.cellIndex];
+      for (const cellIndex of rejectingCells) {
+        replaceAnimations(cellIndex, animateStoneRejection);
+      }
       return;
     }
     const { placement } = operation;
@@ -137,7 +153,7 @@ export function TsumeReversiBoard({
         replaceAnimations(cellIndex, animatePassedStone);
       }
     }
-  }, [board, operation, passedSide]);
+  }, [board, operation, passedSide, remainingWhitesShown]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {

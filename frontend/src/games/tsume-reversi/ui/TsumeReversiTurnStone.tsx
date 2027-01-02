@@ -15,7 +15,7 @@ import { TsumeReversiStone } from "@/games/tsume-reversi/ui/board/TsumeReversiSt
 import { prefersReducedMotion } from "@/lib/motion";
 
 type TsumeReversiTurnStoneProps = {
-  /** 次に打つ側。どちらも打てないときは null。 */
+  /** 次に打つ側。打ち終わったら null。最後の手が裏返り終えるまでは、打った側のままにする。 */
   side: TsumeReversiSide | null;
   /** 直前に休みになった側。 */
   passedSide: TsumeReversiSide | null;
@@ -54,7 +54,7 @@ function animatePass(stone: Element): Animation[] {
   return [back, ...motions].filter((animation) => animation !== undefined);
 }
 
-/** 盤の上に置く、次に打つ石。 */
+/** 盤の上に置く、次に打つ石。盤と同じ幅の箱に入れると、マスの半分の大きさになる。 */
 export function TsumeReversiTurnStone({
   side,
   passedSide,
@@ -78,21 +78,25 @@ export function TsumeReversiTurnStone({
     animationsRef.current = [];
     animatedOperationIdRef.current = operation?.id ?? null;
     const stone = containerRef.current?.querySelector(stoneSelector);
-    if (operation === null || !stone) {
+    const turnKept =
+      operation?.type === "placed" &&
+      operation.placement.side === side &&
+      passedSide === null;
+    if (operation === null || !stone || turnKept) {
       return;
     }
     animationsRef.current =
       passedSide === null
         ? animateStoneFlip(stone, { angleDeg: FLIP_ANGLE_DEG, delayMs: 0 })
         : animatePass(stone);
-  }, [operation, passedSide]);
+  }, [operation, passedSide, side]);
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
       data-turn-side={side ?? undefined}
-      className="relative size-8 shrink-0"
+      className="relative aspect-square w-1/12 shrink-0"
     >
       {side !== null && <TsumeReversiStone side={side} />}
     </div>

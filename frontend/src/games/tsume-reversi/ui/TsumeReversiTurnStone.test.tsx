@@ -128,6 +128,18 @@ describe("TsumeReversiTurnStone", () => {
       expect(animate).toHaveBeenCalledTimes(startedCount);
     });
 
+    test("打った側のまま変わらないと、石を動かさないこと", () => {
+      rerender(
+        <TsumeReversiTurnStone
+          side="black"
+          passedSide={null}
+          operation={createPlacement(2, "black")}
+        />,
+      );
+
+      expect(animate).not.toHaveBeenCalled();
+    });
+
     test("どちらも打てなくなると、石を見せないこと", () => {
       rerender(
         <TsumeReversiTurnStone
