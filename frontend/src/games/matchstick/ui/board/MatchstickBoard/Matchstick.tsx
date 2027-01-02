@@ -9,7 +9,6 @@ import {
   HEAD_RADIUS,
   silhouettePath,
 } from "@/games/matchstick/ui/board/matchstick-shape";
-import { matchstickColors } from "@/games/matchstick/ui/matchstick-colors";
 import { cn } from "@/lib/utils";
 
 /** `given` は始めからある棒、`moved` は遊ぶ人が動かした棒。 */
@@ -23,9 +22,11 @@ type MatchstickProps = {
   lifted?: boolean;
 };
 
-const bodyColors = {
-  given: "var(--play-touch)",
-  moved: matchstickColors.movedStick,
+// 今の式を白い棒だけで読めるよう、動かした棒も面は変えず、輪郭だけを足す。輪郭は、軸を細くしないよう外側にだけ見せる。
+const outlineClassNames = {
+  given: undefined,
+  moved:
+    "stroke-play-own stroke-(length:--border-width-play-barrier) [paint-order:stroke] [vector-effect:non-scaling-stroke]",
 } as const;
 
 export function Matchstick({
@@ -39,8 +40,12 @@ export function Matchstick({
       <g transform={`translate(${pose.x} ${pose.y}) rotate(${pose.angle})`}>
         <path
           d={silhouettePath}
-          fill={bodyColors[appearance]}
-          className={cn(lifted && playLiftedOutlineClassNames.onLightFace)}
+          className={cn(
+            "fill-play-touch",
+            lifted
+              ? playLiftedOutlineClassNames.onLightFace
+              : outlineClassNames[appearance],
+          )}
         />
         <ellipse
           cx={HEAD_DISTANCE}

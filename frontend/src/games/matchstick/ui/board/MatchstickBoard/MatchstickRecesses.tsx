@@ -1,14 +1,8 @@
 import { useId } from "react";
 
 import { PlayRecessFilter } from "@/components/PlayRecessFilter";
-import {
-  getHeadPoint,
-  type StickPose,
-} from "@/games/matchstick/ui/board/board-geometry";
-import {
-  HEAD_RADIUS,
-  silhouettePath,
-} from "@/games/matchstick/ui/board/matchstick-shape";
+import type { StickPose } from "@/games/matchstick/ui/board/board-geometry";
+import { silhouettePath } from "@/games/matchstick/ui/board/matchstick-shape";
 
 type MatchstickRecessesProps = {
   /** 動かした棒が、もとあった場所。 */
@@ -52,26 +46,13 @@ export function MatchstickRecesses({
           <path key={key} d={silhouettePath} transform={getTransform(pose)} />
         ))}
       </g>
-      {tracePoses.map((pose) => {
-        const { x, y } = getHeadPoint(pose);
-        return (
-          // 棒を持っている間は、ほかの置ける場所もへこむので、もとの場所だけに頭の跡を付けて見分けられるようにする。
-          <ellipse
-            key={getPoseKey(pose)}
-            rx={HEAD_RADIUS.x}
-            ry={HEAD_RADIUS.y}
-            transform={`translate(${x} ${y}) rotate(${pose.angle})`}
-            className="fill-play-dot"
-          />
-        );
-      })}
       {dropPose !== null && (
-        // 指の周りでも見分けられるよう、輪郭の線の分だけ、ほかの置き場所より大きく見せる。
+        // 指の周りでも見分けられるよう、輪郭の線の分だけ、ほかの置き場所より大きく見せる。線が内側にも出ると、中のへこみが埋まって棒に見える。
         <path
           d={silhouettePath}
           transform={getTransform(dropPose)}
           strokeWidth={DROP_OUTLINE_WIDTH_PX}
-          className="fill-play-recess stroke-play-line [vector-effect:non-scaling-stroke]"
+          className="fill-play-recess stroke-play-line [paint-order:stroke] [vector-effect:non-scaling-stroke]"
         />
       )}
     </>

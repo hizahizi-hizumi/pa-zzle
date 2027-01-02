@@ -7,11 +7,12 @@ describe("matchstickGroundDesign", () => {
     createPlayColorMeter(matchstickGroundDesign);
   const touch = "var(--play-touch)";
   const head = "var(--play-line-color)";
-  const { movedStick, flame } = matchstickColors;
+  const movedOutline = "var(--play-own-color)";
+  const { flame } = matchstickColors;
 
   const stickCases = [
-    ["最初からある棒", touch, 1.9],
-    ["動かした棒", movedStick, 2.2],
+    ["棒の面", touch, 1.9],
+    ["動かした棒の輪郭", movedOutline, 3],
     ["棒の頭", head, 3],
   ] as const;
 
@@ -28,8 +29,7 @@ describe("matchstickGroundDesign", () => {
   );
 
   const neighborCases = [
-    ["動かした棒と最初からある棒", movedStick, touch, 3],
-    ["動かした棒とその頭", movedStick, head, 1.5],
+    ["動かした棒の輪郭と面", movedOutline, touch, 4.5],
     ["火の外側と内側", flame, touch, 3],
   ] as const;
 
