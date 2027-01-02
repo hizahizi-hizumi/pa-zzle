@@ -191,18 +191,19 @@ describe("TouchableExample", () => {
     });
   });
 
-  describe("動きを減らす設定で、跳び方の例の跳べない穴を押した場合", () => {
+  describe("動きを減らす設定で、跳び方の例の場合", () => {
     beforeEach(() => {
       vi.stubGlobal(
         "matchMedia",
         vi.fn(() => ({ matches: true }) as MediaQueryList),
       );
       renderExample(jumpRuleExample, "target");
-      press("3行1列");
-      press("3行3列");
     });
 
-    test("本番の跳べなかった印が出ている穴から、跳べない印を外すこと", () => {
+    test("跳べない穴を押すと、本番の跳べなかった印が出ている穴から、跳べない印を外すこと", () => {
+      press("3行1列");
+      press("3行3列");
+
       const marks = listTargetMarks();
 
       const refusedHole = screen.getByRole("button", { name: /^3行3列 / });

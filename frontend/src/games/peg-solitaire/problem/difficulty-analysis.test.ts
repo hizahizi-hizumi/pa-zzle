@@ -70,22 +70,23 @@ function listFeatureValues(
 }
 
 describe("analyzePegSolitaireDifficulty", () => {
+  const analyses = problems.map(({ problem }) =>
+    analyzePegSolitaireDifficulty(problem),
+  );
+
   test("調査で測った105問の特徴と一致すること", () => {
-    const values = problems.map(({ problem }) => {
-      const analysis = analyzePegSolitaireDifficulty(problem);
-      return analysis.status === "analyzed"
+    const values = analyses.map((analysis) =>
+      analysis.status === "analyzed"
         ? listFeatureValues(analysis.features)
-        : analysis.status;
-    });
+        : analysis.status,
+    );
 
     expect(values).toEqual(problems.map(({ features }) => features));
   });
 
   test("調査で分けた105問のレベルと、近い仲間に寄せるだけで浅く解ける問題を除いて一致すること", () => {
-    const levels = problems.map(({ problem }) => {
-      const assessment = assessPegSolitaireDifficulty(
-        analyzePegSolitaireDifficulty(problem),
-      );
+    const levels = analyses.map((analysis) => {
+      const assessment = assessPegSolitaireDifficulty(analysis);
       return assessment.status === "classified"
         ? assessment.difficulty
         : undefined;

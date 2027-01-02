@@ -8,12 +8,14 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { findPegSolitaireHole } from "@/games/peg-solitaire/puzzle/board";
 import {
   findPegSolitaireTutorialHint,
   type PegSolitaireTutorialAction,
   type PegSolitaireTutorialBoardState,
   type PegSolitaireTutorialRuleId,
   pegSolitaireTutorial,
+  pegSolitaireTutorialBoard,
 } from "@/games/peg-solitaire/tutorial/tutorial";
 import { JUMP_END_MS } from "@/games/peg-solitaire/ui/board/jump-timing";
 import { PegSolitaireTutorial } from "@/games/peg-solitaire/ui/PegSolitaireTutorial";
@@ -63,7 +65,21 @@ const choosingProgress = operate(
   { type: "drop", ...dragJump! },
 );
 const releasedProgress = followHint(choosingProgress);
+const pegSelectedProgress = operate(playingProgress, {
+  type: "press",
+  holeIndex: pressJump!.from,
+});
+/** 離れたペグを残す手で跳んで、どのペグも跳べなくなった所。 */
+const stuckProgress = operate(choosingProgress, {
+  type: "drop",
+  from: findTutorialHole(1, 2),
+  to: findTutorialHole(1, 4),
+});
 const solvedProgress = followHint(followHint(releasedProgress));
+
+function findTutorialHole(row: number, column: number): number {
+  return findPegSolitaireHole(pegSolitaireTutorialBoard, { row, column })!;
+}
 
 function followHint(progress: Progress): Progress {
   const { from, to } = findPegSolitaireTutorialHint(progress.boardState)!;
@@ -236,8 +252,7 @@ describe("PegSolitaireTutorial", () => {
 
   describe("最初の手順を終えてすぐの場合", () => {
     beforeEach(() => {
-      renderTutorial(playingProgress);
-      press("2行2列");
+      renderTutorial(pegSelectedProgress);
       press("2行4列");
     });
 
@@ -285,19 +300,18 @@ describe("PegSolitaireTutorial", () => {
     });
   });
 
-  describe("最初の手順の結果を見せている間に、次の手順も終えた場合", () => {
+  describe("最初の手順の結果を見せている間の場合", () => {
     beforeEach(() => {
-      renderTutorial(playingProgress);
-      press("2行2列");
+      renderTutorial(pegSelectedProgress);
       press("2行4列");
+    });
+
+    test("次の手順も終えると、その結果も同じ長さだけ見せてから、次の一言に替えること", () => {
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs - 100);
       });
       press("4行3列");
       press("2行3列");
-    });
-
-    test("次の手順の結果も同じ長さだけ見せてから、次の一言に替えること", () => {
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs - 1);
       });
@@ -338,9 +352,7 @@ describe("PegSolitaireTutorial", () => {
 
   describe("跳ばすペグを選ぶ手順で行き詰まった場合", () => {
     beforeEach(() => {
-      renderTutorial(choosingProgress);
-      press("2行3列");
-      press("2行5列");
+      renderTutorial(stuckProgress);
       finishJump();
     });
 

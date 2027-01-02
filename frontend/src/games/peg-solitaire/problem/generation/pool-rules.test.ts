@@ -26,6 +26,7 @@ import {
 import { pegSolitaireCrossBoard } from "@/games/peg-solitaire/puzzle/cross-board";
 
 const reader = createPositionReader();
+const candidatePositions = listPegSolitaireCandidates(8);
 
 function createCandidate(
   position: number,
@@ -102,10 +103,9 @@ describe("pickPegSolitairePool", () => {
       [7, 257],
       [8, 184],
     ] as const;
-    const candidates = listPegSolitaireCandidates(8);
     const groups = lookedThrough.map(([pegCount, count]) => ({
       pegCount,
-      candidates: candidates
+      candidates: candidatePositions
         .get(pegCount)!
         .slice(0, count)
         .flatMap((position) => {
@@ -230,7 +230,7 @@ describe("arrangePegSolitairePool", () => {
 });
 
 describe("orientPegSolitairePoolPosition", () => {
-  const positions = listPegSolitaireCandidates(6).get(6)!;
+  const positions = candidatePositions.get(6)!;
   const oriented = positions.map(orientPegSolitairePoolPosition);
 
   test("回転・裏返しだけを変え、いつも同じ向きを選ぶこと", () => {

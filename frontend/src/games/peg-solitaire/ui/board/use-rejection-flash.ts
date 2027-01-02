@@ -3,7 +3,7 @@ import { useLayoutEffect, useState } from "react";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
 import { prefersReducedMotion } from "@/lib/motion";
 
-const REJECTION_FLASH_MS = 240;
+export const REJECTION_FLASH_MS = 240;
 
 function findRefusingHole(
   operation: PegSolitaireOperation | null,

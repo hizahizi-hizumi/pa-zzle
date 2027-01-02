@@ -16,7 +16,7 @@ import type { GameProgress } from "@/games/play";
 
 const { board, pegs } = parsePegSolitaireGrid(["##..#"]);
 const { pegs: lastPeg } = parsePegSolitaireGrid(["..#.."]);
-/** 基準時間は 10秒 + 9手×3秒 + 21×3秒 = 100秒。 */
+/** 基準時間は 20秒 + 9手×5秒 + 12×3秒 = 101秒。 */
 const result = createPegSolitaireResult(
   {
     elapsedMs: 110_000,

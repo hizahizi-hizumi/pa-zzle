@@ -11,6 +11,7 @@ import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-s
 import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
 import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notation";
 import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBoard";
+import { REJECTION_FLASH_MS } from "@/games/peg-solitaire/ui/board/use-rejection-flash";
 
 /** 穴の番号は左から 0〜4。0 のペグは 1 を跳び越えて 2 へ跳べる。 */
 const { board, pegs } = parsePegSolitaireGrid(["##..#"]);
@@ -482,7 +483,12 @@ describe("PegSolitaireBoard", () => {
           "matchMedia",
           vi.fn(() => ({ matches: true }) as MediaQueryList),
         );
+        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
         ({ rerender } = render(renderOperation(selected)));
+      });
+
+      afterEach(() => {
+        vi.useRealTimers();
       });
 
       test.each([
@@ -511,7 +517,6 @@ describe("PegSolitaireBoard", () => {
       test.each(refusedCases)(
         "%sと、ペグの色は変えず、その穴に短い間だけ印を付けること",
         (_, operation, name) => {
-          vi.useFakeTimers();
           function listRefusingHoles() {
             return [...getArea().querySelectorAll("[data-refusing]")].map(
               (mark) => mark.closest("button")?.getAttribute("aria-label"),
@@ -519,9 +524,8 @@ describe("PegSolitaireBoard", () => {
           }
           rerender(renderOperation(operation));
           const markedAtFirst = listRefusingHoles();
-          act(() => vi.advanceTimersByTime(1000));
+          act(() => vi.advanceTimersByTime(REJECTION_FLASH_MS));
           const markedLater = listRefusingHoles();
-          vi.useRealTimers();
 
           expect(markedAtFirst).toEqual([name]);
           expect(markedLater).toEqual([]);
