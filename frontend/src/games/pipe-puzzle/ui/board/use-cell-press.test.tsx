@@ -46,7 +46,12 @@ type PointerEventName =
   | "pointerUp"
   | "pointerCancel";
 
-type TouchInput = { x: number; atMs: number; pointerId?: number };
+type TouchInput = {
+  x: number;
+  atMs: number;
+  pointerId?: number;
+  pointerType?: "touch" | "pen";
+};
 
 describe("useCellPress", () => {
   const onPressCell = vi.fn<(cellIndex: number) => void>();
@@ -55,11 +60,11 @@ describe("useCellPress", () => {
   function touch(
     name: PointerEventName,
     cellIndex: number,
-    { x, atMs, pointerId = 1 }: TouchInput,
+    { x, atMs, pointerId = 1, pointerType = "touch" }: TouchInput,
   ): void {
     const cell = screen.getByText(String(cellIndex));
     const event = createEvent[name](cell, {
-      pointerType: "touch",
+      pointerType,
       pointerId,
       clientX: x,
       clientY: CELL_SIZE_PX / 2,
@@ -154,6 +159,52 @@ describe("useCellPress", () => {
         expect(onSecondaryPressCell).not.toHaveBeenCalled();
       },
     );
+
+    const previousFingerCases = [
+      ["離れて", "pointerUp", 10],
+      ["マスの外へずれて", "pointerMove", 100],
+      ["ブラウザに取られて", "pointerCancel", 10],
+    ] as const;
+
+    test.each(previousFingerCases)(
+      "前の指が%sも、次の指の長押しを1回知らせ、離しても押したことにしないこと",
+      (_, name, x) => {
+        const next = { x: 60, pointerId: 2 };
+        touch("pointerDown", 0, { x: 10, atMs: 1_000 });
+        touch("pointerDown", 1, { ...next, atMs: 1_100 });
+        touch(name, 0, { x, atMs: 1_200 });
+        vi.advanceTimersByTime(450);
+        touch("pointerUp", 1, { ...next, atMs: 1_700 });
+
+        expect(onSecondaryPressCell).toHaveBeenCalledExactlyOnceWith(1);
+        expect(onPressCell.mock.calls).toEqual([[0]]);
+      },
+    );
+
+    describe("ペンのとき", () => {
+      const pen = { x: 10, pointerType: "pen" } as const;
+
+      test("長押しを知らせた後に届く contextmenu では、メニューを出さず、もう一度知らせないこと", () => {
+        touch("pointerDown", 0, { ...pen, atMs: 1_000 });
+        vi.advanceTimersByTime(450);
+        const menuAllowed = fireEvent.contextMenu(screen.getByText("0"));
+        touch("pointerUp", 0, { ...pen, atMs: 1_700 });
+
+        expect(menuAllowed).toBe(false);
+        expect(onSecondaryPressCell).toHaveBeenCalledExactlyOnceWith(0);
+        expect(onPressCell).not.toHaveBeenCalled();
+      });
+
+      test("長押しより先に contextmenu が届いたら、そこで1回だけ知らせ、離しても押したことにしないこと", () => {
+        touch("pointerDown", 0, { ...pen, atMs: 1_000 });
+        fireEvent.contextMenu(screen.getByText("0"));
+        vi.advanceTimersByTime(450);
+        touch("pointerUp", 0, { ...pen, atMs: 1_700 });
+
+        expect(onSecondaryPressCell).toHaveBeenCalledExactlyOnceWith(0);
+        expect(onPressCell).not.toHaveBeenCalled();
+      });
+    });
 
     test("右クリックを知らせ、ブラウザのメニューを出さないこと", () => {
       const cell = screen.getByText("1");

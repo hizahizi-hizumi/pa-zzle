@@ -27,6 +27,13 @@ type CellPressCallbacks = {
   onSecondaryPressCell?: (cellIndex: number) => void;
 };
 
+type PendingLongPress = {
+  pointerId: number;
+  timer: number;
+  /** 離したときに、押したことにもしない。 */
+  cancelTap: () => void;
+};
+
 /** 盤全体で1つ使い、押す・長押し・右クリックをマスごとに受け分ける。 */
 export function useCellPress({
   onPressCell,
@@ -37,13 +44,43 @@ export function useCellPress({
   const { getTapHandlers } = useOverlappingTouchTap();
   const secondaryClick = useCellSecondaryClick();
   const previousTouchRef = useRef<LocatedTap | null>(null);
-  const longPressTimerRef = useRef<number | undefined>(undefined);
-  // マウスでは、長押しの後に離したときにも click が届く。
-  const mouseLongPressedRef = useRef(false);
-  useEffect(() => () => window.clearTimeout(longPressTimerRef.current), []);
+  const pendingLongPressRef = useRef<PendingLongPress | null>(null);
+  // 長押しを知らせた後にも、マウスでは離したときの click が、ペンでは contextmenu が届く。
+  const longPressedRef = useRef(false);
+  useEffect(
+    () => () => window.clearTimeout(pendingLongPressRef.current?.timer),
+    [],
+  );
 
   function stopLongPress(): void {
-    window.clearTimeout(longPressTimerRef.current);
+    window.clearTimeout(pendingLongPressRef.current?.timer);
+    pendingLongPressRef.current = null;
+  }
+
+  /** 前の指を離したときに、次の指の長押しを止めない。 */
+  function stopLongPressOf({
+    pointerId,
+  }: ReactPointerEvent<HTMLElement>): void {
+    if (pendingLongPressRef.current?.pointerId === pointerId) {
+      stopLongPress();
+    }
+  }
+
+  function startLongPress(
+    { pointerId }: ReactPointerEvent<HTMLElement>,
+    cellIndex: number,
+    cancelTap: () => void,
+  ): void {
+    if (!onSecondaryPressCell) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      pendingLongPressRef.current = null;
+      longPressedRef.current = true;
+      cancelTap();
+      onSecondaryPressCell(cellIndex);
+    }, LONG_PRESS_MS);
+    pendingLongPressRef.current = { pointerId, timer, cancelTap };
   }
 
   function resolveTouchedCell(
@@ -57,10 +94,6 @@ export function useCellPress({
     return touchedCell;
   }
 
-  function startLongPress(onLongPress: () => void): void {
-    longPressTimerRef.current = window.setTimeout(onLongPress, LONG_PRESS_MS);
-  }
-
   return {
     getCellPressHandlers(cellIndex) {
       const tapHandlers = getTapHandlers(() => onPressCell(cellIndex));
@@ -69,56 +102,53 @@ export function useCellPress({
         onPointerDown(event) {
           secondaryClick.handlePointerDown(event);
           stopLongPress();
+          longPressedRef.current = false;
           if (event.pointerType === "mouse") {
-            mouseLongPressedRef.current = false;
-            if (onSecondaryPressCell && event.button === 0) {
-              startLongPress(() => {
-                mouseLongPressedRef.current = true;
-                onSecondaryPressCell(cellIndex);
-              });
+            if (event.button === 0) {
+              startLongPress(event, cellIndex, () => {});
             }
             return;
           }
           const touchedCell = resolveTouchedCell(cellIndex, event);
           const touchHandlers = getTapHandlers(() => onPressCell(touchedCell));
           touchHandlers.onPointerDown(event);
-          if (onSecondaryPressCell) {
-            startLongPress(() => {
-              // 離したときに、押したことにもしない。
-              touchHandlers.onPointerCancel(event);
-              onSecondaryPressCell(touchedCell);
-            });
-          }
+          startLongPress(event, touchedCell, () =>
+            touchHandlers.onPointerCancel(event),
+          );
         },
         onPointerMove(event) {
           if (event.pointerType !== "mouse" && !isInsideElement(event)) {
-            stopLongPress();
+            stopLongPressOf(event);
           }
         },
         onPointerLeave(event) {
-          // 指は押し始めたマスに留まり、離した後に届くので、次の指の長押しを止めないようマウスだけにする。
+          // 指は押し始めたマスに留まるので、外へ出たかは onPointerMove で見る。
           if (event.pointerType === "mouse") {
-            stopLongPress();
+            stopLongPressOf(event);
           }
         },
         onPointerUp(event) {
-          stopLongPress();
+          stopLongPressOf(event);
           tapHandlers.onPointerUp(event);
         },
         onPointerCancel(event) {
-          stopLongPress();
+          stopLongPressOf(event);
           tapHandlers.onPointerCancel(event);
         },
         onClick(event) {
-          const longPressed = mouseLongPressedRef.current && event.detail !== 0;
-          mouseLongPressedRef.current = false;
+          const longPressed = longPressedRef.current && event.detail !== 0;
+          longPressedRef.current = false;
           if (!longPressed) {
             tapHandlers.onClick(event);
           }
         },
         onContextMenu(event) {
           secondaryClick.handleContextMenu(event, () => {
-            // Mac の control を押したクリックは、左ボタンの押しとしても届く。
+            if (longPressedRef.current) {
+              return;
+            }
+            // Mac の control を押したクリックは左ボタンの押しとしても、ペンの長押しは離したときの押しとしても届く。
+            pendingLongPressRef.current?.cancelTap();
             stopLongPress();
             onSecondaryPressCell?.(cellIndex);
           });
