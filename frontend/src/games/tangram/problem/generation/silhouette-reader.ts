@@ -206,6 +206,11 @@ export class SilhouetteReader {
     return next;
   }
 
+  /** これまでに調べた局面の数。 */
+  get positionCount(): number {
+    return this.#positions.size;
+  }
+
   /** 同じ置き方の集まりになる局面は、置いた順が違っても1つにまとめる。 */
   #createNextPosition(position: Position, index: number): Position {
     const placed = [...position.placed, index].sort(

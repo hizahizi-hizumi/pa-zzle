@@ -7,6 +7,7 @@
   python3 tangram_difficulty_levels.py pool <件数> <出力> <jsonl ...>          似た影を避けて選ぶ
   python3 tangram_difficulty_levels.py extra <番> <分割数> <レベルごとの数> <jsonl ...>  検査の量を足す
   python3 tangram_difficulty_levels.py report <jsonl ...>                      検査の表
+  python3 tangram_difficulty_levels.py count <seed ...>                         調べた局面の数
   python3 tangram_difficulty_levels.py expected <件数> <pool の jsonl> <出力>  移植の期待値を書き出す
   python3 tangram_difficulty_levels.py scan <seed の頭> <秒> <作り方の番号を並べたもの>     1影1行の JSON（全部の特徴）
 """
@@ -371,6 +372,21 @@ def expected_case(seed):
     state, level, _ = assess(out)
     views = [features(turned(out, *v)) for v in VIEWS]
     return dict(case, outline=format_outline(out), answer=format_answer(sh, first), state=state, level=level, views=views)
+
+
+def cmd_count(*seeds):
+    """読み方ごとに調べた局面の数。移植した探索が、同じ所で打ち切るかを突き合わせる。"""
+    for seed in seeds:
+        sh = Shadow(out=make(seed))
+        S = Solver(sh)
+        start_facts(S)
+        summary(S)
+        row = dict(seed=seed, corners=len(S.states))
+        for name, kw in ("keenCorners", dict(keen=True, follow=5)), ("sides", dict(length_rule=True)):
+            T = Solver(sh, **kw)
+            summary(T)
+            row[name] = len(T.states)
+        print(json.dumps(row))
 
 
 def cmd_expected(count, pool, path):

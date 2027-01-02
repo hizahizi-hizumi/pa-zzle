@@ -644,7 +644,7 @@ class Solver:
             return 99
         if st.searched < limit and st.follow == 99:
             best = 99
-            for c in {o[0] for o in self.spots(st) if len(o) == 1}:
+            for c in dict.fromkeys(o[0] for o in self.spots(st) if len(o) == 1):
                 best = min(best, 1 + self.follows(self.place(st, c), min(limit, best - 1) - 1))
             st.follow, st.searched = min(best, 99), limit
         return st.follow if st.follow <= limit else 99
@@ -664,7 +664,7 @@ class Solver:
                     if w >= best:
                         break
                 best = min(best, w)
-        for c in {o[0] for o in self.spots(st) if len(o) == 1}:
+        for c in dict.fromkeys(o[0] for o in self.spots(st) if len(o) == 1):
             best = min(best, 1 + self.branches(self.place(st, c), limit - 1))
         st.branch[limit] = best
         return best
