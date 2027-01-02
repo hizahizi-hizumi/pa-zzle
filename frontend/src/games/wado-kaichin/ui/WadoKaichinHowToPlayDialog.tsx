@@ -74,7 +74,8 @@ const keyboardKeys: readonly HowToPlayKey[] = [
   },
   {
     keys: ["Enter"],
-    description: "選んだ漢字を/真ん中に/入れます。",
+    description:
+      "漢字を/選んでいないときは/最初の漢字を/選びます。/選んでいるときは/その漢字を/真ん中に/入れます。",
   },
 ];
 
@@ -187,7 +188,7 @@ export function WadoKaichinHowToPlayDialog({
               `${
                 wide
                   ? "文字のキーを/押して/漢字の読みを/打ちます。"
-                  : "上の段で/「か」などの行を/押してから/下の段の文字を/押して/漢字の読みを/打ちます。"
+                  : "上の段で/「な」などの行を/押してから/下の段の文字を/押して/漢字の読みを/打ちます。"
               }/その読みの漢字が/並ぶので/1つを/押して/真ん中に/入れます。`,
               placeOperationExample,
               {

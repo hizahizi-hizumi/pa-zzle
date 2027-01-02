@@ -125,8 +125,7 @@ export function ReadingPanel({
   return (
     <div
       className={cn(
-        "grid w-full",
-        compact ? "gap-2" : "gap-play-groups",
+        "grid w-full gap-play-groups",
         beside !== undefined && "h-full grid-rows-[minmax(0,1fr)_auto_auto]",
       )}
     >

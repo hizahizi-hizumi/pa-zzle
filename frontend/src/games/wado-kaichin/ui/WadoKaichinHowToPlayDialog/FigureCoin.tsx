@@ -46,6 +46,7 @@ export function FigureCoin({
             center,
             wadoKaichinGuideDictionary,
           )}
+          small={size === "flow"}
           clearing={clearing}
           onClearAnimationComplete={onClearAnimationComplete}
         />

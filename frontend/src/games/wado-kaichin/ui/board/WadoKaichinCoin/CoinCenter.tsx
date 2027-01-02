@@ -11,6 +11,8 @@ type CoinCenterProps = {
   kanji: string | null;
   /** 4つとも熟語になったか。 */
   solved: boolean;
+  /** 硬貨を小さく置くか。穴が小さいと、大きい面に合わせた影では底までぼやける。 */
+  small: boolean;
   /** 札に重ねる印。 */
   overlay?: ReactNode;
 };
@@ -19,7 +21,7 @@ const { holeHalfSize, centerKanjiSize, radius } = coinGeometry;
 const holeStyle = { inset: `${50 - (50 * holeHalfSize) / radius}%` };
 
 /** 硬貨の穴。入れた漢字は、穴をちょうどふさぐ札として見せる。 */
-export function CoinCenter({ kanji, solved, overlay }: CoinCenterProps) {
+export function CoinCenter({ kanji, solved, small, overlay }: CoinCenterProps) {
   const tileRef = useRef<HTMLDivElement>(null);
   const shownKanjiRef = useRef(kanji);
 
@@ -34,7 +36,14 @@ export function CoinCenter({ kanji, solved, overlay }: CoinCenterProps) {
 
   return (
     <div
-      className={cn("absolute", solved ? "bg-play-own" : playPartStyles.hollow)}
+      className={cn(
+        "absolute",
+        solved
+          ? "bg-play-own"
+          : small
+            ? playPartStyles.slot
+            : playPartStyles.hollow,
+      )}
       style={holeStyle}
     >
       {kanji === null ? null : (

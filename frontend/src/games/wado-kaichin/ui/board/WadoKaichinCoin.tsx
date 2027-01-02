@@ -30,6 +30,8 @@ type WadoKaichinCoinProps = {
   surroundings: WadoKaichinSurroundings;
   center: string | null;
   matchedPlaces: readonly WadoKaichinPlace[];
+  /** 図の中に小さく置くか。 */
+  small?: boolean;
   /** 真ん中の漢字に重ねる印。 */
   centerOverlay?: ReactNode;
   /** 完成を見せる動きを始めるか。 */
@@ -44,6 +46,7 @@ export function WadoKaichinCoin({
   surroundings,
   center,
   matchedPlaces,
+  small = false,
   centerOverlay,
   clearing = false,
   onClearAnimationComplete,
@@ -106,7 +109,12 @@ export function WadoKaichinCoin({
           </g>
         ))}
       </svg>
-      <CoinCenter kanji={center} solved={solved} overlay={centerOverlay} />
+      <CoinCenter
+        kanji={center}
+        solved={solved}
+        small={small}
+        overlay={centerOverlay}
+      />
     </div>
   );
 }

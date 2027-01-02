@@ -11,7 +11,7 @@ describe("getWadoKaichinScoreCriteria", () => {
     const [speed] = getWadoKaichinScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は、答えの思いつきにくさで決まる。",
+      "基準時間は、答えを思いつきにくい問題ほど長い。",
     );
   });
 
