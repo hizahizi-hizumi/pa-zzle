@@ -1,0 +1,45 @@
+{
+  "generatorVersion": "1",
+  "levels": {
+    "1": [
+      [
+        "0",
+        "eccsc/ctcee/ccctc/etccc/esste",
+        37,
+        0
+      ]
+    ],
+    "2": [
+      [
+        "1",
+        "eececte/tttcste/esectte/ctttcee/ceesecs/escsctc/estttse",
+        74,
+        0
+      ]
+    ],
+    "3": [
+      [
+        "8",
+        "eceetsc/ettcsec/ctcctce/ccceetc/etscctc/etcttcs/tteeetc/sceccte/csscece",
+        90,
+        5
+      ]
+    ],
+    "4": [
+      [
+        "2",
+        "eceetstc/ttecsees/esctttce/ctteeetc/tcecttte/seectcse/ccctcttt/ecececee",
+        81,
+        14
+      ]
+    ],
+    "5": [
+      [
+        "14",
+        "cseecece/sectttce/ctteccet/eecctces/ctstttcs/ctetcses/eeccettc/estsscce",
+        88,
+        25
+      ]
+    ]
+  }
+}

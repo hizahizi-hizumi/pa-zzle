@@ -20,6 +20,7 @@ import { PlayableNurikabe } from "@/app/game-integration/nurikabe/PlayableNurika
 import { PlayablePackingPuzzle } from "@/app/game-integration/packing-puzzle/PlayablePackingPuzzle";
 import { PlayableParkingJam } from "@/app/game-integration/parking-jam/PlayableParkingJam";
 import { PlayablePearlLoop } from "@/app/game-integration/pearl-loop/PlayablePearlLoop";
+import { PlayablePipePuzzle } from "@/app/game-integration/pipe-puzzle/PlayablePipePuzzle";
 import { PlayableReflection } from "@/app/game-integration/reflection/PlayableReflection";
 import { PlayableShikaku } from "@/app/game-integration/shikaku/PlayableShikaku";
 import { PlayableShuttleParking } from "@/app/game-integration/shuttle-parking/PlayableShuttleParking";
@@ -74,6 +75,8 @@ import { ParkingJamHowToPlayDialog } from "@/games/parking-jam/ui/ParkingJamHowT
 import { ParkingJamTutorial } from "@/games/parking-jam/ui/ParkingJamTutorial";
 import { PearlLoopHowToPlayDialog } from "@/games/pearl-loop/ui/PearlLoopHowToPlayDialog";
 import { PearlLoopTutorial } from "@/games/pearl-loop/ui/PearlLoopTutorial";
+import { PipePuzzleHowToPlayDialog } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog";
+import { PipePuzzleTutorial } from "@/games/pipe-puzzle/ui/PipePuzzleTutorial";
 import { ReflectionHowToPlayDialog } from "@/games/reflection/ui/ReflectionHowToPlayDialog";
 import { ReflectionTutorial } from "@/games/reflection/ui/ReflectionTutorial";
 import { ShikakuHowToPlayDialog } from "@/games/shikaku/ui/ShikakuHowToPlayDialog";
@@ -206,6 +209,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayablePearlLoop,
     HowToPlay: PearlLoopHowToPlayDialog,
     Tutorial: PearlLoopTutorial,
+  },
+  "pipe-puzzle": {
+    Play: PlayablePipePuzzle,
+    HowToPlay: PipePuzzleHowToPlayDialog,
+    Tutorial: PipePuzzleTutorial,
   },
   reflection: {
     Play: PlayableReflection,
