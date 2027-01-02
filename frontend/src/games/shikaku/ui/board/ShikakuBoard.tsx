@@ -27,7 +27,7 @@ import {
   getOpenSeamPath,
   getTouchLockStyle,
 } from "@/games/shikaku/ui/board/board-geometry";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
+import { listShikakuClearDelaysMs } from "@/games/shikaku/ui/board/clear/clear-steps";
 import {
   SHIKAKU_CANCEL_KEY,
   shikakuArrowKeys,
@@ -131,7 +131,7 @@ export function ShikakuBoard({
   const draftCoversSeveralCells =
     draft !== null && draft.startCellIndex !== draft.endCellIndex;
   const framedRectangle = draftRectangle ?? outlinedRectangle;
-  const { steps: clearSteps } = listShikakuClearSteps(rectangles);
+  const clearDelaysMs = listShikakuClearDelaysMs(rectangles);
   const rectangleByCellIndex = new Map(
     rectangles.flatMap((rectangle) =>
       listShikakuRectangleCellIndices(board, rectangle).map(
@@ -341,7 +341,7 @@ export function ShikakuBoard({
           playPartStyles.boardEdge,
           // 完成した盤面は四角で埋まり、四角の端が盤の縁になる。最後の四角が引き終わるまでは枠を残す。
           completed &&
-            "outline-transparent transition-[outline-color] delay-[140ms] duration-0",
+            "outline-transparent transition-[outline-color] delay-[220ms] duration-0",
         )}
       >
         <svg
@@ -384,7 +384,7 @@ export function ShikakuBoard({
               draftCoversSeveralCells &&
               doShikakuRectanglesOverlap(rectangle, draftRectangle)
             }
-            clearStep={completed ? (clearSteps[index] ?? null) : null}
+            clearDelayMs={completed ? (clearDelaysMs[index] ?? null) : null}
           />
         ))}
         {framedRectangle && (

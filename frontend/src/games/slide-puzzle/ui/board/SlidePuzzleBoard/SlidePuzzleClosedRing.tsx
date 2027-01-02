@@ -1,12 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
-
+import {
+  CLEAR_HOLD_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
 import type { SlidePuzzleBoardSize } from "@/games/slide-puzzle/puzzle/state";
 import {
-  REDUCED_MOTION_RING_CLOSED_HOLD_MS,
-  RING_CLOSED_HOLD_MS,
-  RING_TRACE_DASH_LENGTH,
-  ringTraceKeyframes,
-  ringTraceTiming,
   sheetJoinKeyframes,
   sheetJoinTiming,
 } from "@/games/slide-puzzle/ui/board/clear-ring";
@@ -32,11 +30,11 @@ export function SlidePuzzleClosedRing({
   clearing,
   onClearAnimationComplete,
 }: SlidePuzzleClosedRingProps) {
-  const traceRef = useRef<SVGCircleElement>(null);
+  const traceRef = useRef<SVGSVGElement>(null);
   const sheetRef = useRef<HTMLSpanElement>(null);
   const tilesSide = `${((boardSize - 1) / boardSize) * 100}%`;
 
-  // 閉じた円が一瞬見えてからなぞり始めないよう、描く前に動きを始める。
+  // そろった姿が一瞬見えてから広がり始めないよう、描く前に動きを始める。
   useLayoutEffect(() => {
     if (!clearing) {
       return;
@@ -45,11 +43,11 @@ export function SlidePuzzleClosedRing({
     return playAnimations({
       animate: () =>
         [
-          traceRef.current?.animate?.(ringTraceKeyframes, ringTraceTiming),
+          traceRef.current?.animate?.(sheetJoinKeyframes, sheetJoinTiming),
           sheetRef.current?.animate?.(sheetJoinKeyframes, sheetJoinTiming),
         ].filter((animation) => animation !== undefined),
-      completion: { type: "after-animations", holdMs: RING_CLOSED_HOLD_MS },
-      reducedMotionHoldMs: REDUCED_MOTION_RING_CLOSED_HOLD_MS,
+      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
+      reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onClearAnimationComplete,
     });
@@ -78,12 +76,12 @@ export function SlidePuzzleClosedRing({
         ))}
       </span>
       <svg
+        ref={traceRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-1 size-full"
         viewBox={`0 0 ${RING_CANVAS_SIZE} ${RING_CANVAS_SIZE}`}
       >
         <circle
-          ref={traceRef}
           className={cn(
             "fill-none",
             slidePuzzleToneClassNames.closedRing,
@@ -92,9 +90,6 @@ export function SlidePuzzleClosedRing({
           cx={RING_CENTER}
           cy={RING_CENTER}
           r={ringRadiusByBoardSize[boardSize]}
-          pathLength={1}
-          strokeDasharray={RING_TRACE_DASH_LENGTH}
-          transform={`rotate(-90 ${RING_CENTER} ${RING_CENTER})`}
         />
       </svg>
     </>

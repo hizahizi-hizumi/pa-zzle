@@ -31,3 +31,27 @@ export function animateClearVanish(
       ]
     : [];
 }
+
+/** 盤の上の物が動いて止まる緩急。触れた瞬間に速く動き出し、弾まずに静かに止まる。 */
+export const PIECE_EASING = "cubic-bezier(0.2, 0, 0, 1)";
+/** 盤の上の物が、隣のマスのような近い所へ動いて止まるまで。 */
+export const PIECE_MOVE_MS = 220;
+
+/** 完成の変化が、最後に触れた所から盤のいちばん遠い所へ届くまで。盤の大きさによらず同じにする。 */
+export const CLEAR_SPREAD_MS = 600;
+/** 変化が届いた物が、変わり終わるまで。 */
+export const CLEAR_PART_MS = 260;
+/** 最後の1手を打ってから、いちばん遠い物が変わり終わるまで。 */
+export const CLEAR_SPREAD_END_MS =
+  CLEAR_LEAD_MS + CLEAR_SPREAD_MS + CLEAR_PART_MS;
+
+/** 最後に触れた所から `distance` 離れた物が変わり始める時刻。 */
+export function getClearSpreadDelayMs(
+  distance: number,
+  farthest: number,
+): number {
+  return (
+    CLEAR_LEAD_MS +
+    (farthest === 0 ? 0 : (distance / farthest) * CLEAR_SPREAD_MS)
+  );
+}

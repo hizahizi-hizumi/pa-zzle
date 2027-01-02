@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { PIECE_EASING } from "@/games/play-motion";
 import type {
   ShuttleParkingColor,
   ShuttleParkingLot,
@@ -13,7 +14,6 @@ import {
 } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
 import { ShuttleParkingPersonShape } from "@/games/shuttle-parking/ui/board/ShuttleParkingPersonShape";
 import { getShuttleParkingSeatLanding } from "@/games/shuttle-parking/ui/board/seat-landing";
-import { MOTION_EASING } from "@/lib/motion";
 
 type ShuttleParkingTrafficProps = {
   lot: ShuttleParkingLot;
@@ -87,6 +87,9 @@ function createSeatGlyphKeyframes(stops: readonly Stop[]): Keyframe[] {
     rotate: `${-rotationDeg}deg`,
   }));
 }
+
+/** 曲がり角の途中で急がないよう、出だしをわずかに溜め、枠の中で静かに止める。 */
+const DRIVE_EASING = "cubic-bezier(0.35, 0, 0.15, 1)";
 
 /** 待機枠へ向かう車の中心が、駐車場の上の端からどれだけ外側を通るか。いちばん上の段に止まっている車をなるべく踏まないようにする。 */
 const ROAD_CENTER_CELLS = 0.25;
@@ -207,9 +210,6 @@ function planDrive(
   };
 }
 
-/** 列から席へ、跳んで乗り込む高さ。場面の上の余白からはみ出さない高さにする。 */
-const BOARDING_HOP_PX = 4;
-
 function planBoarding(
   scene: HTMLElement,
   passengers: readonly ShuttleParkingColor[],
@@ -239,15 +239,7 @@ function planBoarding(
   };
   return {
     size: from,
-    keyframes: createRouteKeyframes([
-      from,
-      {
-        x: (from.x + to.x) / 2,
-        y: Math.min(from.y, to.y) - BOARDING_HOP_PX,
-        scale: 1.2,
-      },
-      to,
-    ]),
+    keyframes: createRouteKeyframes([from, to]),
   };
 }
 
@@ -280,7 +272,7 @@ export function ShuttleParkingTraffic({
     traveller.style.height = `${plan.size.height}px`;
     const timing = {
       duration: endTime - startTime,
-      easing: MOTION_EASING.standard,
+      easing: motion.type === "driving" ? DRIVE_EASING : PIECE_EASING,
       fill: "forwards",
     } as const;
     const { seatGlyphKeyframes } = plan;

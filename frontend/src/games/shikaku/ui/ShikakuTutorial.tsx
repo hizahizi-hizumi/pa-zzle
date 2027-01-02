@@ -41,7 +41,6 @@ import {
   shikakuTutorialBoard,
   shikakuTutorialRecap,
 } from "@/games/shikaku/tutorial/tutorial";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { SHIKAKU_CANCEL_KEY } from "@/games/shikaku/ui/board/keyboard-input";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
@@ -211,11 +210,9 @@ export function ShikakuTutorial({
   const operationIdRef = useRef(0);
   const boardFrameRef = useRef<HTMLDivElement>(null);
   const { boardState, phase } = progress;
-  const { stepCount } = listShikakuClearSteps(boardState.rectangles);
   const { playDraftSound } = useShikakuSoundEffects(
     operation,
     soundProgressByPhase[phase],
-    stepCount,
   );
 
   const situation = getTutorialSituation(shikakuTutorial, progress);

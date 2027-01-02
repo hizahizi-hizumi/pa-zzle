@@ -12,37 +12,27 @@ type ShuttleParkingClearCrowdProps = {
   shown: boolean;
 };
 
-/** 全員を送り出したとき、空になった駐車場に左下の角から順に現れ、並んだまま残る人たち。 */
+/** 全員を送り出したとき、空になった駐車場に、最後の車がいた所から順に現れ、並んだまま残る人たち。 */
 export function ShuttleParkingClearCrowd({
   passengers,
   shown,
 }: ShuttleParkingClearCrowdProps) {
-  const { side, stepCount, places } = layOutCrowd(passengers.length);
+  const { side, places } = layOutCrowd(passengers.length);
   return (
     <svg
       viewBox={`0 0 ${side} ${side}`}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      {Array.from({ length: stepCount }, (_, step) => (
+      {places.map((place, index) => (
         <g
-          // biome-ignore lint/suspicious/noArrayIndexKey: 現れる順番で決まる
-          key={step}
-          data-clear-group=""
+          // biome-ignore lint/suspicious/noArrayIndexKey: 列の順番で決まる
+          key={index}
+          data-clear-person={`${place.x / side},${place.feetY / side}`}
           opacity={shown ? 1 : 0}
+          transform={`translate(${place.x} ${place.feetY}) scale(${CROWD_PERSON_SCALE})`}
         >
-          {places.map((place, index) =>
-            place.step === step ? (
-              <g
-                // biome-ignore lint/suspicious/noArrayIndexKey: 列の順番で決まる
-                key={index}
-                data-clear-person=""
-                transform={`translate(${place.x} ${place.feetY}) scale(${CROWD_PERSON_SCALE})`}
-              >
-                <ShuttleParkingPersonShape color={passengers[index]!} />
-              </g>
-            ) : null,
-          )}
+          <ShuttleParkingPersonShape color={passengers[index]!} />
         </g>
       ))}
     </svg>

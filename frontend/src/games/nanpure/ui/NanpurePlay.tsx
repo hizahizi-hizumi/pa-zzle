@@ -124,6 +124,8 @@ export function NanpurePlay({
           <main className="max-sm:my-auto">
             <NanpureClearAnimation
               active={progress === "clearing"}
+              lastCellIndex={selectedCellIndex}
+              solved={progress !== "playing"}
               onComplete={onClearAnimationComplete}
             >
               <NanpureBoard

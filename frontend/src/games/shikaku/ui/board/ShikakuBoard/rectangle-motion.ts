@@ -1,9 +1,10 @@
+import { PIECE_EASING, PIECE_MOVE_MS } from "@/games/play-motion";
 import type { ShikakuRectangle } from "@/games/shikaku/puzzle/board";
 
-const DRAW_DURATION_MS = 140;
+const DRAW_DURATION_MS = PIECE_MOVE_MS;
 const ERASE_DURATION_MS = 130;
 
-const DRAW_EASING = "ease-out";
+const DRAW_EASING = PIECE_EASING;
 const ERASE_EASING = "ease-in";
 
 const shown = "inset(0 0 0 0)";

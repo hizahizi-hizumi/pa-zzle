@@ -45,7 +45,7 @@ export function useTouchableExample(
   const reportChange = useReportHowToPlayExampleChange();
 
   // 例は解き終える問題ではないので、余りなく切り分けても、クリア音は鳴らさない。
-  const { playDraftSound } = useShikakuSoundEffects(operation, "playing", 0);
+  const { playDraftSound } = useShikakuSoundEffects(operation, "playing");
   // 本番の盤面は Esc で引くのをやめるので、引いている間を遊び方の層に知らせ、層の Esc で引くのをやめる。
   useHowToPlayExampleSelection(cancelDraft !== null, () => cancelDraft?.());
 

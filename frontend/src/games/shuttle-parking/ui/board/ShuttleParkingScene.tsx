@@ -9,7 +9,10 @@ import { ShuttleParkingBays } from "@/games/shuttle-parking/ui/board/ShuttlePark
 import { ShuttleParkingLot } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot";
 import { ShuttleParkingQueue } from "@/games/shuttle-parking/ui/board/ShuttleParkingQueue";
 import { ShuttleParkingTraffic } from "@/games/shuttle-parking/ui/board/ShuttleParkingTraffic";
-import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
+import {
+  type ShuttleParkingLotPoint,
+  useShuttleParkingClearAnimation,
+} from "@/games/shuttle-parking/ui/board/use-clear-animation";
 import { useShuttleParkingExitPlayback } from "@/games/shuttle-parking/ui/board/use-exit-playback";
 import { shuttleParkingGroundDesign } from "@/games/shuttle-parking/ui/shuttle-parking-ground-design";
 import { cn } from "@/lib/utils";
@@ -65,6 +68,22 @@ function getFilledSceneStyle(overhang: string): CSSProperties {
   } as CSSProperties;
 }
 
+function getLastCarPoint(
+  { lot }: ShuttleParkingProblem,
+  operation: ShuttleParkingOperation | null,
+): ShuttleParkingLotPoint | null {
+  const car =
+    operation?.type === "exited" ? lot.cars[operation.carId] : undefined;
+  if (!car) {
+    return null;
+  }
+  const horizontal = car.orientation === "horizontal";
+  return {
+    x: (car.column + (horizontal ? car.capacity : 1) / 2) / lot.size,
+    y: (car.row + (horizontal ? 1 : car.capacity) / 2) / lot.size,
+  };
+}
+
 export function ShuttleParkingScene({
   problem,
   state,
@@ -93,6 +112,7 @@ export function ShuttleParkingScene({
     lotRef,
     clearing,
     frame === null,
+    getLastCarPoint(problem, operation),
     onClearAnimationComplete,
   );
 

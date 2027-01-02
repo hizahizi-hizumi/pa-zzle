@@ -1,7 +1,11 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
-import { flashedFaceColor } from "@/games/shikaku/ui/board/board-colors";
-import { MOTION_EASING, playAnimations } from "@/lib/motion";
+import {
+  CLEAR_HOLD_MS,
+  CLEAR_PART_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
+import { playAnimations } from "@/lib/motion";
 
 type ShikakuClearAnimationProps = {
   active: boolean;
@@ -9,45 +13,20 @@ type ShikakuClearAnimationProps = {
   children: ReactNode;
 };
 
-/** 最後の四角が引かれるのを見せてから、光らせ始める。 */
-const CLEAR_START_MS = 260;
-const CLEAR_STEP_INTERVAL_MS = 150;
-const CLEAR_LIGHT_DURATION_MS = 260;
-/** 最後の段を光らせてから、仕上げの和音を鳴らすまでの間。 */
-const CLEAR_CHORD_DELAY_MS = 240;
-const CLEAR_HOLD_MS = 1_000;
-const CLEAR_REDUCED_MOTION_HOLD_MS = 900;
-
-/** 段の四角を光らせ始める時刻。段の音はここに合わせる。 */
-export function getClearStepLightMs(step: number): number {
-  return CLEAR_START_MS + step * CLEAR_STEP_INTERVAL_MS;
-}
-
-/** 仕上げの和音を鳴らす時刻。 */
-export function getClearFinishOffsetMs(stepCount: number): number {
-  return getClearStepLightMs(Math.max(1, stepCount) - 1) + CLEAR_CHORD_DELAY_MS;
-}
-
-const flashKeyframes: Keyframe[] = [
-  { fill: "var(--play-own-color)" },
-  { fill: flashedFaceColor },
-  { fill: "var(--play-own-color)" },
-];
-
-function animateSteps(container: HTMLElement): Animation[] {
-  return Array.from(container.querySelectorAll("[data-clear-step]")).flatMap(
-    (face) =>
-      face.animate?.(flashKeyframes, {
-        delay: getClearStepLightMs(
-          Number(face.getAttribute("data-clear-step")),
-        ),
-        duration: CLEAR_LIGHT_DURATION_MS,
-        easing: MOTION_EASING.standard,
+/** 数字を四角の色に染めて、切り分けた形だけを残す。 */
+function animateClues(container: HTMLElement): Animation[] {
+  return Array.from(container.querySelectorAll("[data-clear-delay]")).flatMap(
+    (clues) =>
+      clues.animate?.([{ opacity: 1 }, { opacity: 0 }], {
+        delay: Number(clues.getAttribute("data-clear-delay")),
+        duration: CLEAR_PART_MS,
+        easing: "ease-in-out",
+        fill: "both",
       }) ?? [],
   );
 }
 
-/** 左上の四角から段ごとに、面を少し明るく光らせて結果へ進める。 */
+/** 最後に引いた四角から順に数字を消し、切り分けた形だけを残して結果へ進める。 */
 export function ShikakuClearAnimation({
   active,
   onComplete,
@@ -63,10 +42,10 @@ export function ShikakuClearAnimation({
     const container = containerRef.current;
     return playAnimations({
       animate() {
-        return container ? animateSteps(container) : [];
+        return container ? animateClues(container) : [];
       },
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
-      reducedMotionHoldMs: CLEAR_REDUCED_MOTION_HOLD_MS,
+      reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
       unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
@@ -78,5 +57,3 @@ export function ShikakuClearAnimation({
     </div>
   );
 }
-
-export const _private = { CLEAR_REDUCED_MOTION_HOLD_MS };

@@ -1,19 +1,15 @@
 import type { BridgesBoard } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure";
+import { getClearWaveTiming } from "@/games/bridges/ui/board/clear-wave";
 import {
-  getClearWaveTiming,
-  ISLAND_POP_MS,
-  islandPopKeyframes,
-  listClearWaveDepths,
-} from "@/games/bridges/ui/board/clear-wave";
+  CLEAR_HOLD_MS,
+  CLEAR_PART_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
 import { MOTION_EASING, playAnimations } from "@/lib/motion";
 
-const CLEAR_HOLD_MS = 520;
-/** 光が渡る時間が無い分を足す。 */
-const REDUCED_MOTION_CLEAR_HOLD_MS = 2_000;
 const DECK_SPREAD_EASING = "linear";
-const ISLAND_LIGHT_MS = 140;
 
 function collapsedTransform(axis: string | null): string {
   return axis === "y" ? "scale(1, 0)" : "scale(0, 1)";
@@ -47,7 +43,6 @@ export function playClearWave(
       if (!figure) {
         return [];
       }
-      const depths = listClearWaveDepths(board, bridges, originEdge);
       const { depthStartMs, stepMs } = getClearWaveTiming(
         board,
         bridges,
@@ -84,7 +79,7 @@ export function playClearWave(
         figure.querySelectorAll(`[${bridgesFigureParts.litIsland}]`),
         (island) =>
           island.animate?.(fadeInKeyframes, {
-            duration: ISLAND_LIGHT_MS,
+            duration: CLEAR_PART_MS,
             delay:
               depthStartMs[readNumber(island, bridgesFigureParts.litIsland)] ??
               0,
@@ -92,19 +87,7 @@ export function playClearWave(
             fill: "backwards",
           }),
       );
-      const pops = animateAll(
-        figure.querySelectorAll(`[${bridgesFigureParts.island}]`),
-        (island) =>
-          island.animate?.(islandPopKeyframes, {
-            duration: ISLAND_POP_MS,
-            delay:
-              depthStartMs[
-                depths[readNumber(island, bridgesFigureParts.island)] ?? 0
-              ] ?? 0,
-            easing: MOTION_EASING.celebrate,
-          }),
-      );
-      return [...decks, ...islands, ...pops];
+      return [...decks, ...islands];
     },
     completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
     reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,

@@ -3,20 +3,11 @@ import {
   getBridgesNetwork,
 } from "@/games/bridges/puzzle/board";
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
-import { getBridgeExtendMs } from "@/games/bridges/ui/board/bridge-extend";
-
-const CLEAR_START_AFTER_LANDING_MS = 40;
-const CLEAR_START_WITHOUT_ORIGIN_MS = 80;
-
-const WAVE_STEP_MS = 120;
-const WAVE_MAX_SPREAD_MS = 720;
-export const ISLAND_POP_MS = 360;
-const ISLAND_POP_PEAK_OFFSET = 0.4;
-export const islandPopKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "scale(1.14)", offset: ISLAND_POP_PEAK_OFFSET },
-  { transform: "scale(1)" },
-];
+import {
+  CLEAR_LEAD_MS,
+  CLEAR_SPREAD_MS,
+  getClearSpreadDelayMs,
+} from "@/games/play-motion";
 
 export function listClearWaveDepths(
   board: BridgesBoard,
@@ -44,10 +35,6 @@ export function listClearWaveDepths(
   return depths;
 }
 
-export function getClearWaveStepMs(deepest: number): number {
-  return Math.min(WAVE_STEP_MS, WAVE_MAX_SPREAD_MS / Math.max(1, deepest));
-}
-
 export type ClearWaveTiming = {
   depthStartMs: readonly number[];
   stepMs: number;
@@ -66,18 +53,9 @@ export function getClearWaveTiming(
       (depth) => depth ?? 0,
     ),
   );
-  const stepMs = getClearWaveStepMs(deepest);
-  const startMs =
-    originEdge === null
-      ? CLEAR_START_WITHOUT_ORIGIN_MS
-      : getBridgeExtendMs(board, originEdge) + CLEAR_START_AFTER_LANDING_MS;
-  const depthStartMs = Array.from(
-    { length: deepest + 1 },
-    (_, depth) => startMs + depth * stepMs,
+  const stepMs = CLEAR_SPREAD_MS / Math.max(1, deepest);
+  const depthStartMs = Array.from({ length: deepest + 1 }, (_, depth) =>
+    getClearSpreadDelayMs(depth, deepest),
   );
-  return {
-    depthStartMs,
-    stepMs,
-    allLitMs: depthStartMs[deepest]! + ISLAND_POP_MS * ISLAND_POP_PEAK_OFFSET,
-  };
+  return { depthStartMs, stepMs, allLitMs: CLEAR_LEAD_MS + CLEAR_SPREAD_MS };
 }

@@ -15,8 +15,8 @@ type ShikakuPieceProps = {
   entering: boolean;
   /** 指を離すと消えることを、薄くして知らせる。 */
   faded: boolean;
-  /** 完成したときに面を光らせる段。完成していなければ `null`。 */
-  clearStep: number | null;
+  /** 完成したときに数字を消し始める時刻。完成していなければ `null`。 */
+  clearDelayMs: number | null;
 };
 
 export function ShikakuPiece({
@@ -24,7 +24,7 @@ export function ShikakuPiece({
   rectangle,
   entering,
   faded,
-  clearStep,
+  clearDelayMs,
 }: ShikakuPieceProps) {
   const drawingRef = useRef<SVGSVGElement>(null);
 
@@ -50,7 +50,7 @@ export function ShikakuPiece({
         board={board}
         rectangle={rectangle}
         faded={faded}
-        clearStep={clearStep}
+        clearDelayMs={clearDelayMs}
       />
     </span>
   );

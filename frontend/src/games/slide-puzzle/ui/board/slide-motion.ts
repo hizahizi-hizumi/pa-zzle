@@ -1,2 +1,4 @@
-export const TILE_SLIDE_DURATION_MS = 190;
-export const TILE_SLIDE_EASING = "cubic-bezier(0.3, 0.1, 0.3, 1)";
+export {
+  PIECE_EASING as TILE_SLIDE_EASING,
+  PIECE_MOVE_MS as TILE_SLIDE_DURATION_MS,
+} from "@/games/play-motion";

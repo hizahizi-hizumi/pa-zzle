@@ -6,10 +6,10 @@ import type {
 } from "@/games/shuttle-parking/puzzle/rules";
 
 /** 駐車場の外周を通って待機枠に着くまで。 */
-export const SHUTTLE_PARKING_EXIT_MS = 420;
+export const SHUTTLE_PARKING_EXIT_MS = 560;
 /** 1手で何人も乗ることがあるので、追える範囲で短くする。 */
-export const SHUTTLE_PARKING_BOARD_MS = 170;
-export const SHUTTLE_PARKING_DEPART_MS = 380;
+export const SHUTTLE_PARKING_BOARD_MS = 200;
+export const SHUTTLE_PARKING_DEPART_MS = 360;
 
 export type ShuttleParkingExitFrame = {
   atMs: number;

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -156,6 +157,6 @@ export function useShuttleParkingSoundEffects(
         ? 0
         : findLastDepartureAtMs(exited.timeline) -
           (Date.now() - exited.startedAt);
-    playSound(clearedSound, { delayMs: Math.max(0, delayMs) });
+    playSound(clearedSound, { delayMs: Math.max(0, delayMs) + CLEAR_LEAD_MS });
   });
 }

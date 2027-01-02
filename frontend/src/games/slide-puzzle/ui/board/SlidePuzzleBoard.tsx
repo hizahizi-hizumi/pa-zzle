@@ -17,7 +17,7 @@ import {
   TILE_GAP_PX,
 } from "@/games/slide-puzzle/ui/board/SlidePuzzleCells";
 import type { SlidePuzzleTileCue } from "@/games/slide-puzzle/ui/board/tile-cue";
-import { playRejectionShake, type RejectionShakeTiming } from "@/lib/motion";
+import { playRefusalNudge } from "@/lib/motion";
 
 type SlidePuzzleBoardProps = {
   board: SlidePuzzleBoardState;
@@ -31,19 +31,8 @@ type SlidePuzzleBoardProps = {
   onClearAnimationComplete: () => void;
 };
 
-const invalidTileShakeTiming: RejectionShakeTiming = {
-  durationMs: 220,
-  easing: "ease-out",
-};
-
-// 隣のタイルとの隙間は細いので、縮めて空けた分の中で揺らし、隣へ食い込ませない。
-const invalidTileShakeKeyframes: Keyframe[] = [
-  { transform: "scale(1)" },
-  { transform: "translateX(-2.5%) scale(0.94)" },
-  { transform: "translateX(2.5%) scale(0.94)" },
-  { transform: "translateX(-1.5%) scale(0.96)" },
-  { transform: "scale(1)" },
-];
+/** 隣のタイルとの隙間は細いので、食い込んで見えない幅だけ寄せる。 */
+const REFUSED_TILE_NUDGE_SCALE = 0.6;
 
 export function SlidePuzzleBoard({
   board,
@@ -69,10 +58,9 @@ export function SlidePuzzleBoard({
     }
 
     const tile = board[operation.tileIndex];
-    playRejectionShake(
+    playRefusalNudge(
       tile === undefined ? undefined : tileFaceRefs.current.get(tile),
-      invalidTileShakeKeyframes,
-      invalidTileShakeTiming,
+      { toward: { x: 1, y: 0 }, unitsPerScreenPx: REFUSED_TILE_NUDGE_SCALE },
     );
   }, [board, operation]);
 

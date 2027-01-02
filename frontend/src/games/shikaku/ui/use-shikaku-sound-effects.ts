@@ -1,6 +1,7 @@
 import { useCallback, useRef } from "react";
 
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS, CLEAR_SPREAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -13,10 +14,6 @@ import litSoundUrl from "@/games/shikaku/assets/sounds/lit.flac";
 import tracedSoundUrl from "@/games/shikaku/assets/sounds/traced.flac";
 import drawnSoundUrl from "@/games/shikaku/assets/sounds/walled.flac";
 import type { ShikakuOperation } from "@/games/shikaku/play/shikaku-play-state";
-import {
-  getClearFinishOffsetMs,
-  getClearStepLightMs,
-} from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import {
   defineSoundEffect,
   playLayeredSound,
@@ -44,7 +41,7 @@ const shikakuSounds: readonly SoundEffect[] = [
 const variation = REPEATED_SOUND_VARIATION;
 
 /** 四角を引き終える頃に合わせる。 */
-const FITTING_SOUND_OFFSET_MS = 150;
+const FITTING_SOUND_OFFSET_MS = 180;
 
 /** 速くなぞっても1つずつの音に聞こえる、なぞる音の間隔の下限。 */
 const TRACED_SOUND_INTERVAL_MS = 40;
@@ -77,21 +74,22 @@ function playOperationSound({ type, rectangle }: ShikakuOperation) {
 export function useShikakuSoundEffects(
   operation: ShikakuOperation | null,
   progress: GameProgress,
-  clearStepCount: number,
 ) {
   usePrepareSoundEffects(shikakuSounds);
   useOperationSound(operation, playOperationSound);
   useClearSound(
     progress,
     function playClearSound() {
-      for (let step = 0; step < clearStepCount; step += 1) {
+      for (let step = 0; step < clearStepSemitones.length; step += 1) {
         playSound(litSound, {
-          delayMs: getClearStepLightMs(step),
+          delayMs:
+            CLEAR_LEAD_MS +
+            (step / clearStepSemitones.length) * CLEAR_SPREAD_MS,
           playbackRate: 2 ** ((clearStepSemitones[step] ?? 0) / 12),
         });
       }
       playSound(clearedSound, {
-        delayMs: getClearFinishOffsetMs(clearStepCount),
+        delayMs: CLEAR_LEAD_MS + CLEAR_SPREAD_MS,
       });
     },
     {

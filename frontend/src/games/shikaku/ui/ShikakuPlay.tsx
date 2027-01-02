@@ -14,7 +14,6 @@ import type {
 } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import { getBoardWidthWithin } from "@/games/shikaku/ui/board/board-geometry";
-import { listShikakuClearSteps } from "@/games/shikaku/ui/board/clear/clear-steps";
 import { ShikakuClearAnimation } from "@/games/shikaku/ui/board/clear/ShikakuClearAnimation";
 import { ShikakuBoard } from "@/games/shikaku/ui/board/ShikakuBoard";
 import { ShikakuResultScreen } from "@/games/shikaku/ui/result/ShikakuResultScreen";
@@ -56,12 +55,7 @@ export function ShikakuPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: ShikakuPlayProps) {
-  const { stepCount } = listShikakuClearSteps(rectangles);
-  const { playDraftSound } = useShikakuSoundEffects(
-    operation,
-    progress,
-    stepCount,
-  );
+  const { playDraftSound } = useShikakuSoundEffects(operation, progress);
 
   return (
     <GamePlayFrame

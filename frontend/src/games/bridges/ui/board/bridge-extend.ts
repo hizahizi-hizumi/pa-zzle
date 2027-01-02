@@ -3,9 +3,9 @@ import {
   getBridgesNetwork,
 } from "@/games/bridges/puzzle/board";
 
-const EXTEND_BASE_MS = 90;
+const EXTEND_BASE_MS = 160;
 const EXTEND_PER_CELL_MS = 15;
-const EXTEND_MAX_MS = 220;
+const EXTEND_MAX_MS = 280;
 
 function getEdgeLength(board: BridgesBoard, edge: number): number {
   const { from, to } = getBridgesNetwork(board).edges[edge]!;

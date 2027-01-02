@@ -1,6 +1,7 @@
 import type { BridgeCount } from "@/games/bridges/puzzle/state";
 import { bridgesFigureParts } from "@/games/bridges/ui/board/BridgesFigure";
 import type { BoardPoint } from "@/games/bridges/ui/board/board-geometry";
+import { PIECE_EASING } from "@/games/play-motion";
 import { MOTION_EASING, prefersReducedMotion } from "@/lib/motion";
 
 const RETRACT_MS = 100;
@@ -47,6 +48,6 @@ export function playBridgeMotion(
       { transform: collapsed, transformOrigin },
       { transform: "none", transformOrigin },
     ],
-    { duration: extendMs, easing: MOTION_EASING.enter },
+    { duration: extendMs, easing: PIECE_EASING },
   );
 }

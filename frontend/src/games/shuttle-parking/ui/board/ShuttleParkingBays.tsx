@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
 } from "react";
+import { PIECE_EASING, PIECE_MOVE_MS } from "@/games/play-motion";
 import type {
   ShuttleParkingCar,
   ShuttleParkingCarId,
@@ -38,13 +39,13 @@ function describeWaitingCar(
   return `${shuttleParkingColorNames[car.color]}の車 ${car.capacity}席中${seatedCount}人`;
 }
 
-const slideMs = 200;
+const slideMs = PIECE_MOVE_MS;
 
-/** 満席の車は、隣の枠に重ならないよう、その場で膨らんでから消える。 */
+/** 満席の車は、隣の枠に重ならない分だけ前へ出ながら消える。 */
 const departKeyframes: Keyframe[] = [
-  { opacity: 1, transform: "scale(1)" },
-  { opacity: 1, transform: "scale(1.12)", offset: 0.45 },
-  { opacity: 0, transform: "scale(0.4)" },
+  { opacity: 1, transform: "translateX(0)" },
+  { opacity: 1, transform: "translateX(0)", offset: 0.3 },
+  { opacity: 0, transform: "translateX(18%)" },
 ];
 
 export function ShuttleParkingBays({
@@ -85,7 +86,7 @@ export function ShuttleParkingBays({
             { transform: `translateX(${previous - left}px)` },
             { transform: "translateX(0)" },
           ],
-          { duration: slideMs, easing: MOTION_EASING.standard },
+          { duration: slideMs, easing: PIECE_EASING },
         );
       }
     }
