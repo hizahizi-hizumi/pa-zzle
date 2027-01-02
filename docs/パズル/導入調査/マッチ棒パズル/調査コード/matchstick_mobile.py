@@ -5,6 +5,7 @@
     python3 <このファイル> operator  # 「−」のますの2つの置き場所の離し方と、押し当てられる割合
     python3 <このファイル> problems  # 答えが1つの問題を作り、答えの動かし方を押し当てられる割合・動かす距離・「＝」の移動
     python3 <このファイル> switch    # 持っている間の、置く・持ち替えるの分け方
+    python3 <このファイル> misses    # 持ち替えの決まりごとに、1問を一度も外さず動かせる割合（約2分）
     python3 <このファイル> scroll    # 棒の長さを保って横に送るとき、持つ棒と置き場所が同時に見えるか
     python3 <このファイル> all       # 上の全部
     python3 <このファイル> browser [--shots <ディレクトリ>]  # Chromium（node と Playwright が要る）
@@ -497,6 +498,40 @@ def cmd_switch() -> None:
 # ---------------------------------------------------------------- 横に送る
 
 
+def cmd_misses() -> None:
+    device = "iPhone 6 相当"
+    print(f"## 1問を一度も外さず動かせる割合。{device}・1行・σ8。棒の方が b px 近くないと持ち替えにしない")
+    pts = [(x, y) for x, y, _ in blur(8)[::6]]
+    gaps = (0, 4, math.inf)
+    rows = []
+    for shape in ("1+1=1", "11+1=1", "11+1=11"):
+        _, _, size, g1 = best(device, (shape,))
+        for k in (1, 2):
+            got = make(shape, k, 60, 6000, random.Random(f"{SEED}{shape}{k}"))
+            clean: list[list[float]] = [[] for _ in gaps]
+            for text, _, forms in got:
+                take, put, on, off = plan(text, forms, g1, G2)
+                wide = [[s for s in on if s in g or math.dist(center(s), center(g[0])) < 1e-6] for g in take]
+                picked = math.prod(hit(aim_of(g), g, [s for s in on if s not in g], size, 8)[0] for g in wide)
+                taken = [s for g in take for s in g]
+                empty, rest = off + taken, [s for s in on if s not in taken]
+                for i, gap in enumerate(gaps):
+                    share = picked
+                    for g in put:
+                        ax, ay = aim_of(g)
+                        ok = 0
+                        for dx, dy in pts:
+                            x, y = ax + dx / size, ay + dy / size
+                            near = min(dist(s, x, y) for s in g)
+                            slot = min((dist(s, x, y) for s in empty if s not in g), default=math.inf)
+                            other = min((dist(s, x, y) for s in rest), default=math.inf)
+                            ok += near <= slot and other * size + gap >= near * size
+                        share *= ok / len(pts)
+                    clean[i].append(share)
+            rows.append([f"{counts(shape)[0]}・{counts(shape)[1]}", k, len(got)] + [pct(statistics.mean(c)) for c in clean])
+    table(["数字・記号", "動かす本数", "問題数", "b=0（見本）", "b=4", "持ち替え無し"], rows)
+
+
 def cmd_scroll() -> None:
     device = "iPhone 6 相当"
     view = DEVICES[device][0] - 2 * SIDE
@@ -596,7 +631,7 @@ def cmd_browser(shots: str | None) -> None:
 
 
 def main() -> None:
-    commands = {"layout": cmd_layout, "pick": cmd_pick, "operator": cmd_operator, "problems": cmd_problems, "switch": cmd_switch, "scroll": cmd_scroll}
+    commands = {"layout": cmd_layout, "pick": cmd_pick, "operator": cmd_operator, "problems": cmd_problems, "switch": cmd_switch, "misses": cmd_misses, "scroll": cmd_scroll}
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=[*commands, "all", "browser"])
     ap.add_argument("--shots")
