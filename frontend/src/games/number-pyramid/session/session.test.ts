@@ -1,5 +1,6 @@
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
+import { getNumberPyramidCorrectionCount } from "@/games/number-pyramid/session/correction";
 import {
   canEraseNumberPyramidSessionCell,
   canRestartNumberPyramidSession,
@@ -422,6 +423,15 @@ describe("selectNumberPyramidSessionCell", () => {
 });
 
 describe("corrections", () => {
+  /** 1手ごとに、画面に見せる回数。 */
+  function readShownCounts(inputs: readonly Input[]): number[] {
+    return inputs.map((_, index) =>
+      getNumberPyramidCorrectionCount(
+        play(started, inputs.slice(0, index + 1)).corrections,
+      ),
+    );
+  }
+
   const swappedBase = [{ select: 1 }, 1, { select: 2 }, 3] as const;
 
   const cases: readonly [string, readonly Input[], number][] = [
@@ -564,9 +574,40 @@ describe("corrections", () => {
   ];
 
   test.each(cases)("%sこと", (_, inputs, expected) => {
-    const { corrections } = play(started, inputs);
+    const { corrections } = play(started, [...inputs, { select: clueCell }]);
 
-    expect(corrections.count).toBe(expected);
+    expect(getNumberPyramidCorrectionCount(corrections)).toBe(expected);
+  });
+
+  test("消した数を待ったで戻しても、見せる回数が増えてから減ることはないこと", () => {
+    const shown = readShownCounts([
+      { select: top },
+      2,
+      1,
+      { select: upperLeft },
+      { select: top },
+      "erase",
+      "undo",
+      { select: upperLeft },
+    ]);
+
+    expect(shown).toEqual([0, 0, 0, 0, 0, 0, 0, 0]);
+  });
+
+  test("変えた後の数が決まったときに1回増え、元の数に戻しても減らないこと", () => {
+    const shown = readShownCounts([
+      { select: top },
+      2,
+      1,
+      { select: upperLeft },
+      { select: top },
+      1,
+      9,
+      "undo",
+      { select: upperLeft },
+    ]);
+
+    expect(shown).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 1]);
   });
 
   describe("2マスに数を入れた盤面の場合", () => {
@@ -575,7 +616,7 @@ describe("corrections", () => {
     test("盤面を戻して消えた数を、まとめて1回と数えること", () => {
       const { corrections } = restartNumberPyramidSession(entered);
 
-      expect(corrections.count).toBe(1);
+      expect(getNumberPyramidCorrectionCount(corrections)).toBe(1);
     });
   });
 });

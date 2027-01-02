@@ -10,7 +10,10 @@ import type { NumberPyramidState } from "@/games/number-pyramid/puzzle/state";
  * 操作の名前ではなく、決めた数が変わったかで数えるので、消す・打ち直す・待った・盤面を戻すのどれでも同じになる。
  */
 export type NumberPyramidCorrections = CorrectionTally & {
-  /** 決めた数を、桁の足りない数に変えているマス。同じ数に書き直したら、変える前の数え方に戻す。 */
+  /**
+   * 決めた数を消したか、桁の足りない数に変えていて、変えた後の数がまだ決まっていないマス。
+   * 同じ数に戻すこともあるので、決まるまでは `tally`（変える前の数え方）の回数を見せる。
+   */
   rewriting: {
     cellIndex: number;
     value: number;
@@ -41,6 +44,23 @@ export const noNumberPyramidCorrections: NumberPyramidCorrections = {
   retypedCells: [],
   rewriting: null,
 };
+
+/** 一度見せた回数は、後の操作で減らない。 */
+export function getNumberPyramidCorrectionCount({
+  count,
+  rewriting,
+}: NumberPyramidCorrections): number {
+  return rewriting?.tally.count ?? count;
+}
+
+/** ほかのマスへ移ったときのように、変えている途中の数を、そのままで決まったものとする。 */
+export function settleNumberPyramidCorrections(
+  corrections: NumberPyramidCorrections,
+): NumberPyramidCorrections {
+  return corrections.rewriting === null
+    ? corrections
+    : { ...corrections, rewriting: null };
+}
 
 /** 桁の足りない数は、まだ決めた数ではない。 */
 function isDecidedNumberPyramidCell(
