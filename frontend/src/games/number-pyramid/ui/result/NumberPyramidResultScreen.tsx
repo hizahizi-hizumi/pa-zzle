@@ -2,7 +2,6 @@ import { GameResultScreen } from "@/components/GameResultScreen";
 import {
   createCountMetric,
   createElapsedTimeMetric,
-  createOperationCountMetric,
   createSpeedFullScoreMetric,
   listScoreBreakdownMetrics,
 } from "@/components/game-result-metrics";
@@ -12,6 +11,7 @@ import { NUMBER_PYRAMID_DISPLAY_NAME } from "@/games/number-pyramid/display-name
 import type { NumberPyramidResult } from "@/games/number-pyramid/play/use-number-pyramid-play";
 import { NUMBER_PYRAMID_SCORE_MAXIMUMS } from "@/games/number-pyramid/score";
 import { getNumberPyramidScoreCriteria } from "@/games/number-pyramid/ui/result/NumberPyramidResultScreen/score-criteria";
+import { NUMBER_PYRAMID_CORRECTION_LABEL } from "@/games/number-pyramid/ui/score-vocabulary";
 import type { GamePlayResultScreenProps } from "@/games/play";
 
 type NumberPyramidResultScreenProps = GamePlayResultScreenProps<
@@ -36,7 +36,7 @@ export function NumberPyramidResultScreen({
       metrics={[
         createElapsedTimeMetric(result),
         createCountMetric(
-          "入れ直し",
+          NUMBER_PYRAMID_CORRECTION_LABEL,
           result.correctionCount,
           "回",
           "correction-count",
@@ -49,9 +49,11 @@ export function NumberPyramidResultScreen({
           NUMBER_PYRAMID_SCORE_MAXIMUMS,
         ),
         createSpeedFullScoreMetric(result.speedRule),
-        createCountMetric("入れ直し", result.correctionCount, "回"),
-        createOperationCountMetric("undo", result.undoCount),
-        createOperationCountMetric("restart", result.restartCount),
+        createCountMetric(
+          NUMBER_PYRAMID_CORRECTION_LABEL,
+          result.correctionCount,
+          "回",
+        ),
       ]}
       scoreCriteria={getNumberPyramidScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}

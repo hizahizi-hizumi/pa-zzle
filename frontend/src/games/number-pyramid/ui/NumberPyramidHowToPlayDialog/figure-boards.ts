@@ -32,7 +32,6 @@ function digits(
 }
 
 // 3マスの盤のマスの番号。
-const baseLeft = 0;
 const baseMiddle = 1;
 const baseRight = 2;
 const upperLeft = 3;
@@ -186,41 +185,49 @@ export type NumberPyramidCorrectionFlow = {
   frames: readonly NumberPyramidSession[];
   steps: readonly string[];
   caption: string;
-  correctionCount: number;
 };
+
+const flowLower = 0;
+const flowOtherLower = 1;
+const flowUpper = 2;
 
 const flowStart = selectNumberPyramidSessionCell(
   createNumberPyramidFigureSession(
     { clues: parseNumberPyramidBoard([".", ". ."]) },
     FIGURE_TIME,
   ),
-  baseLeft,
+  flowLower,
 );
-const flowEntered = enter(flowStart, baseLeft, 2);
-
-function createCorrectionFlow(
-  before: NumberPyramidSession,
-  steps: readonly string[],
-  caption: string,
-): NumberPyramidCorrectionFlow {
-  const changed = enter(before, baseLeft, 3);
-  return {
-    frames: [flowStart, before, changed],
-    steps,
-    caption,
-    correctionCount: changed.corrections.count,
-  };
-}
+const flowEntered = enter(flowStart, flowLower, 2);
+const flowMoved = selectNumberPyramidSessionCell(flowEntered, flowOtherLower);
 
 export const correctionFlows: readonly NumberPyramidCorrectionFlow[] = [
-  createCorrectionFlow(
-    selectNumberPyramidSessionCell(flowEntered, baseMiddle),
-    ["2を/入れて/移る", "戻って/3に/変える"],
-    "ほかのマスを/選んだ後で/変える",
-  ),
-  createCorrectionFlow(
-    flowEntered,
-    ["2を/入れる", "3に/変える"],
-    "入れてすぐに/変える",
-  ),
+  {
+    frames: [flowStart, flowMoved, enter(flowMoved, flowLower, 3)],
+    steps: ["2を/入れて/移る", "戻って/3に/変える"],
+    caption: "ほかのマスを/選んだ後で/変える",
+  },
+  {
+    frames: [flowStart, flowEntered, enter(flowEntered, flowLower, 3)],
+    steps: ["2を/入れる", "3に/変える"],
+    caption: "入れてすぐに/変える",
+  },
+];
+
+// 下の2マスに入れると、上のマスが足し算で埋まって解き終えるので、下の1マスと上のマスに入れる。
+const groupStart = enter(flowEntered, flowUpper, 9);
+const lowerChanged = enter(groupStart, flowLower, 3);
+const bothChanged = enter(lowerChanged, flowUpper, 8);
+
+export const groupedCorrectionFlows: readonly NumberPyramidCorrectionFlow[] = [
+  {
+    frames: [groupStart, lowerChanged, bothChanged],
+    steps: ["下を/3に/変える", "上を/8に/変える"],
+    caption: "別々のマスを/続けて/変える",
+  },
+  {
+    frames: [groupStart, bothChanged, enter(bothChanged, flowLower, 4)],
+    steps: ["下と/上を/変える", "下を/また/変える"],
+    caption: "同じマスを/もう一度/変える",
+  },
 ];

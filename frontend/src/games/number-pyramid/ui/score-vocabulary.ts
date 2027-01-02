@@ -1,0 +1,1 @@
+export const NUMBER_PYRAMID_CORRECTION_LABEL = "入れ直し";

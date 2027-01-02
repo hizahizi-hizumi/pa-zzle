@@ -15,6 +15,7 @@ import {
   NUMBER_PYRAMID_SPEED_PER_SUM_MS,
   NUMBER_PYRAMID_SPEED_PER_TRIED_NUMBER_MS,
 } from "@/games/number-pyramid/score";
+import { NUMBER_PYRAMID_CORRECTION_LABEL } from "@/games/number-pyramid/ui/score-vocabulary";
 
 export function getNumberPyramidScoreCriteria({
   speedRule,
@@ -50,7 +51,7 @@ export function getNumberPyramidScoreCriteria({
             durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_READING_MS,
           },
           {
-            label: "当てはめる数",
+            label: "組を探すときに確かめる数",
             count: workload.triedCount,
             unit: "個",
             durationMsPerUnit: NUMBER_PYRAMID_SPEED_PER_TRIED_NUMBER_MS,
@@ -64,14 +65,14 @@ export function getNumberPyramidScoreCriteria({
         NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy,
         [
           {
-            subject: "入れ直し",
+            subject: NUMBER_PYRAMID_CORRECTION_LABEL,
             unit: "回",
             points: NUMBER_PYRAMID_CORRECTION_PENALTY,
           },
         ],
         [
-          `入れ直しは、一度入れた数を消すか変えること。${formatOperationName("undo")}・${formatOperationName("restart")}で消えたときも同じ。`,
-          "次の数を入れるまでは、数をいくつ続けて消しても1回と数える。1つの数を変えて、それに合わせて上か下のマスの数も変えたときや、いちばん下の段の2マスの数を入れ替えたときも、1回と数える。",
+          `${NUMBER_PYRAMID_CORRECTION_LABEL}は、一度入れた数を消すか変えること。${formatOperationName("undo")}・${formatOperationName("restart")}で消えたときも同じ。`,
+          "続けて消したり変えたりした数は、ほかの空いたマスに数を入れるまで、まとめて1回と数える。その間に同じマスの数をもう一度消すか変えると、もう1回と数える。",
           "入れた後に、ほかのマスを選ばずに消すか変えるときは、1マスにつき1回まで数えない。",
         ],
       ),

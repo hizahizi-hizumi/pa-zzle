@@ -22,6 +22,7 @@ import { NumberPyramidDigitPad } from "@/games/number-pyramid/ui/NumberPyramidDi
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { listNumberPyramidPickedDigits } from "@/games/number-pyramid/ui/picked-digits";
 import { NumberPyramidResultScreen } from "@/games/number-pyramid/ui/result/NumberPyramidResultScreen";
+import { NUMBER_PYRAMID_CORRECTION_LABEL } from "@/games/number-pyramid/ui/score-vocabulary";
 import { useNumberPyramidKeyboard } from "@/games/number-pyramid/ui/use-number-pyramid-keyboard";
 import { useNumberPyramidSoundEffects } from "@/games/number-pyramid/ui/use-number-pyramid-sound-effects";
 import type {
@@ -127,7 +128,11 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
       result={result}
       game={numberPyramidGameIdentity}
       metrics={[
-        { type: "count", label: "入れ直し", count: correctionCount },
+        {
+          type: "count",
+          label: NUMBER_PYRAMID_CORRECTION_LABEL,
+          count: correctionCount,
+        },
         { type: "elapsed-time", elapsedMs },
       ]}
       canRestart={canRestart}

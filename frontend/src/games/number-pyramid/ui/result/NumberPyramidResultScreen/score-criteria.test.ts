@@ -17,7 +17,7 @@ describe("getNumberPyramidScoreCriteria", () => {
     const [speed] = getNumberPyramidScoreCriteria(result);
 
     expect(speed?.description).toContain(
-      "基準時間は盤面把握10秒 + 押す操作30回 × 1秒 + 足し算と引き算3回 × 5秒 + 入る組を考える所1か所 × 25秒 + 当てはめる数10個 × 2秒。",
+      "基準時間は盤面把握10秒 + 押す操作30回 × 1秒 + 足し算と引き算3回 × 5秒 + 入る組を考える所1か所 × 25秒 + 組を探すときに確かめる数10個 × 2秒。",
     );
   });
 

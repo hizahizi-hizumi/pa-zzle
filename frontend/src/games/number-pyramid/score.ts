@@ -16,10 +16,10 @@ export const NUMBER_PYRAMID_SCORE_MAXIMUMS = {
   accuracy: 30,
 } as const satisfies ScoreMaximums<"speed" | "accuracy">;
 
-// 1回や2回の読み違いを直したプレイは上から2番目の評価段階に残り、数を変えながら当てるプレイは残らない値にする。
+// 速さが満点なら、入れ直しが2回までのプレイは上から2番目の評価段階に残り、3回からは残らない値にする。
 export const NUMBER_PYRAMID_CORRECTION_PENALTY = 5;
 
-// 読みの重さは、レベルではなく、読みの回数と当てはめる数で決める。どの項も、基準時間の半分を超える問題が多くならないようにする。
+// 読みの重さは、レベルではなく、読みの回数と当てはめる数で決める。いちばん難しい問題では、当てはめる数の項だけで基準時間の半分を超えることもある。
 export const NUMBER_PYRAMID_SPEED_INITIAL_RECOGNITION_MS = 10_000;
 export const NUMBER_PYRAMID_SPEED_PER_KEY_PRESS_MS = 1_000;
 export const NUMBER_PYRAMID_SPEED_PER_SUM_MS = 5_000;

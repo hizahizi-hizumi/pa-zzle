@@ -30,11 +30,13 @@ import {
 import { CorrectionFlows } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/CorrectionFlows";
 import {
   changeOperationExample,
+  correctionFlows,
   distinctRuleExample,
   enterOperationExample,
   eraseMemoOperationExample,
   eraseOperationExample,
   fillRuleExample,
+  groupedCorrectionFlows,
   hiddenMemoOperationExample,
   memoOperationExample,
   multiDigitMemoOperationExample,
@@ -45,6 +47,7 @@ import { GoalPlayback } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDi
 import { TouchableExample } from "@/games/number-pyramid/ui/NumberPyramidHowToPlayDialog/TouchableExample";
 import { numberPyramidGameIdentity } from "@/games/number-pyramid/ui/number-pyramid-game-identity";
 import { numberPyramidGroundDesign } from "@/games/number-pyramid/ui/number-pyramid-ground-design";
+import { NUMBER_PYRAMID_CORRECTION_LABEL } from "@/games/number-pyramid/ui/score-vocabulary";
 import {
   ERASE_BUTTON_NAME,
   MEMO_BUTTON_NAME,
@@ -66,11 +69,11 @@ function ignoreFigurePress() {}
 const menuOperations: readonly HowToPlayMenuOperation[] = [
   {
     item: playMenuOperationItems.restart,
-    text: "入れた数も/メモも/全部消して/最初の盤面に/戻します。/時間と/入れ直しの回数は/0に戻さず/続きから/数えます。",
+    text: `入れた数も/メモも/全部消して/最初の盤面に/戻します。/時間と/${NUMBER_PYRAMID_CORRECTION_LABEL}の回数は/0に戻さず/続きから/数えます。`,
   },
   {
     item: playMenuOperationItems.replay,
-    text: "時間と/入れ直しの回数も/0に戻して/同じ問題を/最初から/やり直します。",
+    text: `時間と/${NUMBER_PYRAMID_CORRECTION_LABEL}の回数も/0に戻して/同じ問題を/最初から/やり直します。`,
   },
   {
     item: playMenuOperationItems.startNewProblem,
@@ -115,30 +118,27 @@ const scoreItems = Object.entries(NUMBER_PYRAMID_SCORE_MAXIMUMS) as [
 
 const scoreLeads = {
   speed: `問題ごとの基準時間/以内なら/満点です。/超えると/点が/少しずつ/下がって/基準時間の${NUMBER_PYRAMID_SPEED_ZERO_SCORE_RATIO}倍で/0点に/なります。`,
-  accuracy: `${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/始まって/入れ直しのたびに/点が/下がります。/0点より下には/なりません。`,
+  accuracy: `${NUMBER_PYRAMID_SCORE_MAXIMUMS.accuracy}点から/始まって/${NUMBER_PYRAMID_CORRECTION_LABEL}のたびに/点が/下がります。/0点より下には/なりません。`,
 } as const satisfies Record<keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS, string>;
 
 function renderScoreRows(item: keyof typeof NUMBER_PYRAMID_SCORE_MAXIMUMS) {
   return item === "speed" ? (
     <HowToPlayScoreRow
       measure="基準時間"
-      text="数字を/押す回数や/計算の回数が/多い問題ほど/長くなります。/どの数の組が/入るかを/考える所が/多い問題も/長くなります。"
+      text="数字を/押す回数や/計算の回数が/多い問題ほど/長くなります。/どの数の組が/入るかを/考える所や/組を探すときに/確かめる数が/多い問題も/長くなります。"
     />
   ) : (
     <>
       <HowToPlayScoreRow
-        measure="入れ直し"
+        measure={NUMBER_PYRAMID_CORRECTION_LABEL}
         deduction={`1回 −${NUMBER_PYRAMID_CORRECTION_PENALTY}点`}
-        text="一度/入れた数を/消すか/変えると/画面の上の「入れ直し」が/増えます。/入れた後に/ほかのマスを/選ばずに/消すか/変えるなら/1マスにつき/1回までは/増えません。"
-        figure={<CorrectionFlows />}
+        text={`一度/入れた数を/消すか/変えると/画面の上の「${NUMBER_PYRAMID_CORRECTION_LABEL}」が/増えます。/「${undo}」や/「${restart}」で/消えたときも/増えます。/入れた後に/ほかのマスを/選ばずに/消すか/変えるなら/1マスにつき/1回までは/増えません。`}
+        figure={<CorrectionFlows flows={correctionFlows} />}
       />
       <HowToPlayScoreRow
-        measure="まとめて1回と/数える入れ直し"
-        text="次の数を/入れるまでは/数を/いくつ/続けて/消しても/1回と/数えます。/1つの数を/変えて/それに/合わせて/上か下のマスの数も/変えたときや/いちばん下の段の/2マスの数を/入れ替えたときも/1回と/数えます。"
-      />
-      <HowToPlayScoreRow
-        measure={`「${undo}」・「${restart}」`}
-        text={`「${undo}」で/数が/消えたときも/${ERASE_BUTTON_NAME}で/消したときと/同じように/「入れ直し」が/増えます。/「${restart}」を/押したときは/数が/いくつ/消えても/「入れ直し」は/1回だけ/増えます。`}
+        measure={`続けた${NUMBER_PYRAMID_CORRECTION_LABEL}`}
+        text="続けて/消したり/変えたりした数は/まとめて1回と/数えます。/その間に/同じマスの数を/もう一度/消すか/変えると/もう1回/増えます。"
+        figure={<CorrectionFlows flows={groupedCorrectionFlows} />}
       />
     </>
   );
@@ -280,7 +280,7 @@ export function NumberPyramidHowToPlayDialog({
                 </span>
               }
               text={`「${undo}」を/押すと/1つ前の盤面に/戻ります。/数だけでなく/メモも/戻ります。`}
-              note="時間と/入れ直しの回数は/戻りません。"
+              note={`時間と/${NUMBER_PYRAMID_CORRECTION_LABEL}の回数は/戻りません。`}
             />
             <HowToPlayMenuOperations operations={menuOperations} />
           </HowToPlaySection>

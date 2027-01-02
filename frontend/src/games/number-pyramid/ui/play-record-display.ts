@@ -6,6 +6,7 @@ import {
 } from "@/features/records/ui/play-record-display";
 import { getDifficultyLabel, parseDifficultyLevel } from "@/games/difficulty";
 import { numberPyramidPlayRecordDefinition } from "@/games/number-pyramid/play-record";
+import { NUMBER_PYRAMID_CORRECTION_LABEL } from "@/games/number-pyramid/ui/score-vocabulary";
 
 export const numberPyramidPlayRecordDisplay = createPlayRecordDisplay({
   definition: numberPyramidPlayRecordDefinition,
@@ -16,6 +17,9 @@ export const numberPyramidPlayRecordDisplay = createPlayRecordDisplay({
   metrics: {
     "play-score": playScoreMetricPresentation,
     "time-delta-ms": timeDeltaMetricPresentation,
-    "correction-count": createCountMetricPresentation("入れ直し", "回"),
+    "correction-count": createCountMetricPresentation(
+      NUMBER_PYRAMID_CORRECTION_LABEL,
+      "回",
+    ),
   },
 });
