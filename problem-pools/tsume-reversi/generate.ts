@@ -89,6 +89,7 @@ type Hit = {
 
 type ScannedBlock = {
   block: number;
+  gameCount: number;
   hits: Hit[];
   /** 調べた盤の結果ごとの数。 */
   outcomeCounts: Record<string, number>;
@@ -116,6 +117,7 @@ function scanBlock({
   ).flat();
   return {
     block,
+    gameCount,
     hits: results.flatMap(({ gameIndex, candidate }) =>
       candidate.status === "accepted"
         ? [
@@ -210,7 +212,11 @@ async function scanGames(gameCount: number): Promise<ScannedBlock[]> {
       gameCount: Math.min(gamesPerBlock, gameCount - block * gamesPerBlock),
     }),
   );
-  const missing = jobs.filter(({ block }) => !scanned.has(block));
+  // 前の回の最後の仕事は、対局の数が少ないことがある。
+  const missing = jobs.filter(
+    ({ block, gameCount: expected }) =>
+      scanned.get(block)?.gameCount !== expected,
+  );
   const batchLength = jobCount * blocksPerWorker;
   for (let start = 0; start < missing.length; start += batchLength) {
     const results = await workers.runInProcesses(
