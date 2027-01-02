@@ -4,6 +4,7 @@ import { createProblemId } from "@pa-zzle/shared/problem-id";
 import { difficultyLevels } from "@/games/difficulty";
 import {
   assessNumberPyramidDifficulty,
+  classifyNumberPyramidReading,
   NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION,
   type NumberPyramidDifficulty,
 } from "@/games/number-pyramid/difficulty";
@@ -71,13 +72,14 @@ const usage = `Usage: bun run --cwd problem-pools generate number-pyramid [optio
 レベルと下の段のマスの数ごとに、そのレベルに分類された問題を集め、似た問題（答えが同じ・見た目が近い・考え始める盤の
 形が同じ問題が多い）を除いて、決めた件数まで採る。レベルの中は、大きさと盤の形が固まらないように並べる。
 レベル 2・3 と、レベル 4 の下の段5マスは、全部の問題を書き出してから選び、ほかは候補を番号順に作る。
-レベル 4 の下の段5マスが足りない分は、下の段6マスで採る。
+レベル 4 の下の段5マスが足りない分は、下の段6マスで採る。ほかに足りない所があれば、採れた分を書き出して、終了コード 1 で終わる。
 
 Options:
   --jobs <n>      候補を作る・問題を確かめる子プロセスの数。結果は数に依らない (default: ${defaultJobCount})
   --count <n>     レベルごとの件数。減らすと、書き出す答えの数も同じ割合で減らす (default: ${defaultCount})
   --cache <file>  調べた候補の記録（1候補1行の JSON）。あれば読み、無い候補だけを調べて書き足すので、
-                  途中で止めても同じコマンドで続きから作れる
+                  途中で止めても同じコマンドで続きから作れる。今より緩い分類で書き出した下の段5マスの記録は、
+                  分類し直して使う
   --out <file>    書き出す問題集 (default: 同梱の problem-pool.json)
   --verify        生成せず、同梱の問題集の全問を、見えている数だけから解き直して答えが1つか数え、分類と作業の量を
                   測り直す。件数・並び・似た問題の規則は、問題集の全問の組から数え直す`;
@@ -154,6 +156,9 @@ function getPositionLimit(source: PoolSource): number {
 /** 作り方か分類が変われば、古い記録を使わない。 */
 const recordVersion = `${NUMBER_PYRAMID_GENERATOR_VERSION}/${NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION}`;
 
+/** 今の分類を通る問題を、同じレベルで全部含む分類の版。この版の書き出しは、分類し直すだけで使う。 */
+const looserRecordVersions: readonly string[] = ["1/reading-v2"];
+
 type CandidateRecord = {
   version: string;
   key: string;
@@ -190,12 +195,34 @@ function examineCandidate(key: NumberPyramidCandidateKey): CandidateRecord {
   };
 }
 
-function enumerateAnswer(baseValues: readonly number[]): EnumerationRecord {
+type EnumerationJob = {
+  baseValues: readonly number[];
+  /** 緩い分類で書き出してあった問題。無ければ、全部の組から書き出す。 */
+  looserProblems: readonly EnumeratedNumberPyramidProblem[] | null;
+};
+
+function enumerateAnswer({
+  baseValues,
+  looserProblems,
+}: EnumerationJob): EnumerationRecord {
   const startedAt = performance.now();
+  const cells = stackNumberPyramidBase(baseValues);
   return {
     version: recordVersion,
     key: baseValues.join(""),
-    problems: enumerateNumberPyramidProblems(baseValues),
+    problems:
+      looserProblems?.filter(({ difficulty, clueCellIndices }) => {
+        const assessment = classifyNumberPyramidReading(
+          showNumberPyramidClues(
+            { baseSize: baseValues.length, cells },
+            new Set(clueCellIndices),
+          ),
+        );
+        return (
+          assessment.status === "classified" &&
+          assessment.difficulty === difficulty
+        );
+      }) ?? enumerateNumberPyramidProblems(baseValues),
     milliseconds: performance.now() - startedAt,
   };
 }
@@ -271,13 +298,22 @@ const workers = defineWorkers(import.meta.url, {
 
 /** 調べた記録をファイルに書き足しながら、無い分だけを調べる。 */
 function createRecordBook(path: string | undefined, jobCount: number) {
+  const pastRecords =
+    path === undefined ? [] : resumeJsonLines<PoolRecord>(path);
   const records = new Map<string, PoolRecord>(
-    (path === undefined ? [] : resumeJsonLines<PoolRecord>(path))
+    pastRecords
       .filter(({ version }) => version === recordVersion)
       .map((record) => [record.key, record]),
   );
+  const looserProblems = new Map(
+    pastRecords.flatMap((record) =>
+      looserRecordVersions.includes(record.version) && "problems" in record
+        ? [[record.key, record.problems] as const]
+        : [],
+    ),
+  );
 
-  return async function examine<Job, Examined extends PoolRecord>(
+  async function examine<Job, Examined extends PoolRecord>(
     jobs: readonly Job[],
     getKey: (job: Job) => string,
     run: (missing: readonly Job[], jobCount: number) => Promise<Examined[]>,
@@ -293,10 +329,16 @@ function createRecordBook(path: string | undefined, jobCount: number) {
       appendJsonLines(path, added);
     }
     return jobs.map((job) => records.get(getKey(job)) as Examined);
+  }
+
+  return {
+    examine,
+    findLooserProblems: (key: string) => looserProblems.get(key) ?? null,
   };
 }
 
-type Examine = ReturnType<typeof createRecordBook>;
+type RecordBook = ReturnType<typeof createRecordBook>;
+type Examine = RecordBook["examine"];
 
 function sumSeconds(records: readonly PoolRecord[]): number {
   return (
@@ -315,9 +357,10 @@ function pickPercentile(values: readonly number[], ratio: number): number {
 }
 
 /** 下の段5マスの問題を、答えごとに全部書き出す。 */
-async function enumerateProblems(
-  examine: Examine,
-): Promise<NumberPyramidPoolProblem[]> {
+async function enumerateProblems({
+  examine,
+  findLooserProblems,
+}: RecordBook): Promise<NumberPyramidPoolProblem[]> {
   const allAnswers = shuffleProblemValues(
     listNumberPyramidAnswersUpToMirror(5),
     createProblemSeededRandom("number-pyramid-enumeration"),
@@ -330,8 +373,11 @@ async function enumerateProblems(
   for (let first = 0; first < answers.length; first += answersPerBatch) {
     records.push(
       ...(await examine(
-        answers.slice(first, first + answersPerBatch),
-        (baseValues) => baseValues.join(""),
+        answers.slice(first, first + answersPerBatch).map((baseValues) => ({
+          baseValues,
+          looserProblems: findLooserProblems(baseValues.join("")),
+        })),
+        ({ baseValues }) => baseValues.join(""),
         (missing, jobCount) =>
           workers.runInProcesses("enumerateAnswer", missing, jobCount),
       )),
@@ -451,9 +497,8 @@ function createSelection(
     getProgress: () => `${label}: ${taken.length} / ${count}`,
     finish(): NumberPyramidPoolProblem[] {
       if (taken.length < count && !source.fallsShort) {
-        throw new Error(
-          `${label}: ${count} 問のうち ${taken.length} 問しか採れない（${formatCounts(decisions)}）`,
-        );
+        console.error(`${label}: ${count - taken.length} 問足りない`);
+        process.exitCode = 1;
       }
       console.log(
         `${label}: ${taken.length} 問（${formatCounts(decisions)}）、盤の形 ${new Set(taken.map(({ position }) => position)).size} 種類（1種類 ${positionLimit} 問まで）`,
@@ -522,18 +567,18 @@ function collectFromEnumerated(
 }
 
 async function generatePool(): Promise<void> {
-  const examine = createRecordBook(
+  const recordBook = createRecordBook(
     options.read("cache"),
     options.readPositiveInteger("jobs", defaultJobCount),
   );
-  const enumerated = await enumerateProblems(examine);
+  const enumerated = await enumerateProblems(recordBook);
   const accepted: NumberPyramidPoolProblem[] = [];
   const collected: NumberPyramidPoolProblem[] = [];
   for (const source of poolSources) {
     collected.push(
       ...(source.method === "enumerate"
         ? collectFromEnumerated(source, accepted, enumerated)
-        : await collectBySearch(source, accepted, examine)),
+        : await collectBySearch(source, accepted, recordBook.examine)),
     );
   }
   const levels = Object.fromEntries(
