@@ -13,8 +13,10 @@ export const TANGRAM_SCORE_MAXIMUMS = {
   speed: 100,
 } as const satisfies ScoreMaximums<"speed">;
 
-export const TANGRAM_SPEED_BASE_MS = 30_000;
-export const TANGRAM_SPEED_PER_HIDDEN_CORNER_MS = 8_000;
+/** 影を見渡し、7枚を回して運ぶ時間。 */
+export const TANGRAM_SPEED_BASE_MS = 60_000;
+/** 埋まらない置き方を1枚置き、気づいて外す時間。 */
+export const TANGRAM_SPEED_PER_MISPLACEMENT_MS = 6_000;
 export const TANGRAM_SPEED_ZERO_SCORE_RATIO = 3;
 
 export type TangramPlayScore = PlayScore<keyof typeof TANGRAM_SCORE_MAXIMUMS>;
@@ -32,11 +34,11 @@ function toCountedMs(elapsedMs: number): number {
 }
 
 export function calculateTangramSpeedScoreRule({
-  hiddenCornerCount,
+  expectedMisplacementCount,
 }: TangramWorkload): SpeedScoreRule {
   return createSpeedScoreRule(
     TANGRAM_SPEED_BASE_MS +
-      hiddenCornerCount * TANGRAM_SPEED_PER_HIDDEN_CORNER_MS,
+      expectedMisplacementCount * TANGRAM_SPEED_PER_MISPLACEMENT_MS,
     TANGRAM_SPEED_ZERO_SCORE_RATIO,
   );
 }

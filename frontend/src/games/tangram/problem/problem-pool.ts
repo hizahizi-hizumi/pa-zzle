@@ -12,16 +12,17 @@ import {
   type TangramProblemIdentity,
 } from "@/games/tangram/problem/problem";
 import problemPoolJson from "@/games/tangram/problem/problem-pool.json";
-import {
-  measureTangramWorkload,
-  type TangramWorkload,
-} from "@/games/tangram/problem/workload";
+import type { TangramWorkload } from "@/games/tangram/problem/workload";
 import { parseTangramOutline } from "@/games/tangram/puzzle/notation";
 
-/** 問題集の1問。identity の `seed` と `initialOrientations` を並べる。 */
+/**
+ * 問題集の1問。identity の `seed` と `initialOrientations` に、生成時に測った `TangramWorkload` の
+ * `expectedMisplacementCount` を続ける。
+ */
 export type TangramProblemPoolEntry = readonly [
   outline: string,
   initialOrientations: string,
+  expectedMisplacementCount: number,
 ];
 
 export type TangramPooledProblem = TangramIdentifiedProblem & {
@@ -50,8 +51,12 @@ export function toTangramPooledProblem(
   entry: TangramProblemPoolEntry,
 ): TangramPooledProblem {
   const identity = toTangramPoolIdentity(entry);
-  const problem = createTangramProblem(identity);
-  return { problem, identity, workload: measureTangramWorkload(problem) };
+  const [, , expectedMisplacementCount] = entry;
+  return {
+    problem: createTangramProblem(identity),
+    identity,
+    workload: { expectedMisplacementCount },
+  };
 }
 
 export function listTangramPoolEntries(

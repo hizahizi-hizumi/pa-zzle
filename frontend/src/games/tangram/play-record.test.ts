@@ -16,21 +16,21 @@ const problemIdentity: TangramProblemIdentity = {
   seed: "0,0 4,0 4,4 0,4",
   conditions: { initialOrientations: "0 6 3 2f 0 4 1" },
 };
-const workload = { hiddenCornerCount: 19 };
+const workload = { expectedMisplacementCount: 20 };
 const performance = {
-  elapsedMs: 364_300,
+  elapsedMs: 360_300,
   placeCount: 6,
   returnCount: 2,
   restartCount: 1,
 };
 const expectedScore = 50;
-const expectedTimeDeltaMs = 182_000;
+const expectedTimeDeltaMs = 180_000;
 
 const record = createTangramPlayRecord({
   difficulty: "1",
   problemIdentity,
   startedAt: 1_000,
-  completedAt: 365_300,
+  completedAt: 361_300,
   result: createTangramResult(performance, workload),
 });
 
@@ -49,7 +49,7 @@ describe("createTangramPlayRecord", () => {
     const { id, gameId, payloadVersion, payload } = record;
 
     expect({ id, gameId, payloadVersion }).toEqual({
-      id: "tangram:1000:365300:0,0 4,0 4,4 0,4",
+      id: "tangram:1000:361300:0,0 4,0 4,4 0,4",
       gameId: "tangram",
       payloadVersion: 1,
     });
@@ -139,7 +139,7 @@ describe("restoreTangramRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        speedRule: { fullScoreMs: 182_000, zeroScoreMs: 546_000 },
+        speedRule: { fullScoreMs: 180_000, zeroScoreMs: 540_000 },
         timeDeltaMs: expectedTimeDeltaMs,
         score: { total: expectedScore, breakdown: { speed: expectedScore } },
       },

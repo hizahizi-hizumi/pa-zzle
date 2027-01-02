@@ -8,7 +8,6 @@ import {
 } from "@/components/HowToPlayMenuOperations";
 import { HowToPlayOverlay } from "@/components/HowToPlayOverlay";
 import { HowToPlayRule } from "@/components/HowToPlayRule";
-import { HowToPlayScoreRow } from "@/components/HowToPlayScoreRow";
 import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import {
@@ -175,12 +174,7 @@ export function TangramHowToPlayDialog({
             title={SCORE_ITEM_LABELS.speed}
             value={`${TANGRAM_SCORE_MAXIMUMS.speed}点`}
             lead={`問題ごとの/基準時間以内なら/満点です。/超えると/点が/下がります。/基準時間の/${TANGRAM_SPEED_ZERO_SCORE_RATIO}倍かかると/0点です。`}
-          >
-            <HowToPlayScoreRow
-              measure="基準時間"
-              text="影の輪郭に/見える角が/少ない問題ほど/長くなります。"
-            />
-          </HowToPlaySection>
+          />
           <HowToPlaySection
             title="点に入らないもの"
             lead={`ピースを/回すのも/裏返すのも/置き直すのも/何回/しても/点は/下がりません。/「${PLAY_OPERATION_LABELS.restart}」を/使っても/下がりません。`}

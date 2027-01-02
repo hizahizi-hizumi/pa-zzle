@@ -78,7 +78,7 @@ Options:
   --deadline <s>     この秒数を過ぎたら新しい候補を流さず、調べた分を残して終える（終わっていなければ終了コード 3）
   --measure <s>      問題集を書かずに、この秒数だけ候補を調べ、レベルごとの1秒あたりの採れる数を出す（検査 E1）
   --verify           生成せず、同梱の問題集の全問を確かめ直す。埋め方は生成と別の手順で数え、プレイの判定に通し、分類・始めの
-                     向き・似た影・遊び方の影との重なりを確かめ、分布を出す`;
+                     向き・置き違える枚数の見込み・似た影・遊び方の影との重なりを確かめ、分布を出す`;
 
 const options = readToolOptions(usage, {
   values: [
@@ -206,6 +206,23 @@ function measureYield({
   return candidates;
 }
 
+function getMisplacementCount({ mistakeCount }: TangramAssessedFeatures) {
+  return Math.round(mistakeCount);
+}
+
+function createPoolEntry(outline: string): TangramProblemPoolEntry {
+  const polygon = parseTangramOutline(outline);
+  const assessment = assessTangramDifficulty(analyzeTangramDifficulty(polygon));
+  if (assessment.status !== "classified") {
+    throw new Error(`${outline}: ${describeAssessment(assessment)}`);
+  }
+  return [
+    outline,
+    drawTangramInitialOrientations(polygon),
+    getMisplacementCount(assessment.features),
+  ];
+}
+
 type PoolProblem = {
   entry: TangramProblemPoolEntry;
   level: DifficultyLevel;
@@ -217,7 +234,7 @@ function verifyProblem({ entry, level }: PoolProblem): {
   solutionCount: number;
   features: TangramAssessedFeatures | null;
 } {
-  const [outline, initialOrientations] = entry;
+  const [outline, initialOrientations, expectedMisplacementCount] = entry;
   const problem = createTangramProblem(toTangramPoolIdentity(entry));
   const solutions = listExactTangramSolutions(problem);
   const assessment = assessTangramDifficulty(
@@ -245,6 +262,11 @@ function verifyProblem({ entry, level }: PoolProblem): {
       drawTangramInitialOrientations(problem.outline) === initialOrientations,
     ],
     [
+      "置き違える枚数の見込みが測り直した値と違う",
+      features !== null &&
+        getMisplacementCount(features) === expectedMisplacementCount,
+    ],
+    [
       `分類し直すと ${describeAssessment(assessment)}`,
       assessment.status === "classified" && assessment.difficulty === level,
     ],
@@ -266,6 +288,7 @@ function verifyProblem({ entry, level }: PoolProblem): {
 const workers = defineWorkers(import.meta.url, {
   evaluateBatch,
   measureYield,
+  createPoolEntry,
   verifyProblem,
 });
 
@@ -517,13 +540,17 @@ async function generatePool(): Promise<void> {
     console.log(`${elapsed}: ${describeProgress(selection, perLevel)}`);
   }
 
+  const entries = await workers.runInProcesses(
+    "createPoolEntry",
+    difficultyLevels.flatMap(({ id }) =>
+      selection[id].map(({ outline }) => outline),
+    ),
+    jobs,
+  );
   const levels = Object.fromEntries(
-    difficultyLevels.map(({ id }) => [
+    difficultyLevels.map(({ id }, index) => [
       id,
-      selection[id].map(({ outline }) => [
-        outline,
-        drawTangramInitialOrientations(parseTangramOutline(outline)),
-      ]),
+      entries.slice(index * perLevel, (index + 1) * perLevel),
     ]),
   ) as unknown as TangramProblemPool["levels"];
   writeFileSync(

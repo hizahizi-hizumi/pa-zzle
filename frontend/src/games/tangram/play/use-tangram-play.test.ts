@@ -22,6 +22,7 @@ const difficulty = "4";
 const pooled: TangramPooledProblem = toTangramPooledProblem([
   "0,0 4,0 4,4 0,4",
   "0 6 3 2f 0 4 1",
+  12,
 ]);
 const problemId = createProblemId(pooled.identity);
 const { solution } = solvedBoards.square;

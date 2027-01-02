@@ -5,15 +5,10 @@ import {
   formatOperationName,
 } from "@/components/game-result-score-criteria";
 import type { TangramResult } from "@/games/tangram/play/use-tangram-play";
-import {
-  TANGRAM_SCORE_MAXIMUMS,
-  TANGRAM_SPEED_BASE_MS,
-  TANGRAM_SPEED_PER_HIDDEN_CORNER_MS,
-} from "@/games/tangram/score";
+import { TANGRAM_SCORE_MAXIMUMS } from "@/games/tangram/score";
 
 export function getTangramScoreCriteria({
   speedRule,
-  workload,
 }: TangramResult): GameResultScoreCriteria {
   return [
     createScoreItemCriterion(
@@ -21,17 +16,8 @@ export function getTangramScoreCriteria({
       describeSpeedScoreCriterion({
         maximum: TANGRAM_SCORE_MAXIMUMS.speed,
         rule: speedRule,
-        formula: [
-          { label: "盤面把握と7枚の操作", durationMs: TANGRAM_SPEED_BASE_MS },
-          {
-            label: "影の輪郭に見えないピースの角",
-            count: workload.hiddenCornerCount,
-            unit: "か所",
-            durationMsPerUnit: TANGRAM_SPEED_PER_HIDDEN_CORNER_MS,
-          },
-        ],
         notes: [
-          "式の数はこの問題で決まり、解き方では変わらない。",
+          "基準時間は、この問題で、置いてみても最後まで埋まらない置き方の多さで決まる。",
           `ピースの置き直し・回した回数・裏返した回数・${formatOperationName("restart")}では減点しない。`,
         ],
       }),
