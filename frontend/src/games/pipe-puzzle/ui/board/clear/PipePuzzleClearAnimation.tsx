@@ -3,7 +3,7 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { playFigureProportions } from "@/components/play-figure-proportions";
 import type { PipePuzzleBoard } from "@/games/pipe-puzzle/puzzle/board";
 import { listPipePuzzleWaterRoutes } from "@/games/pipe-puzzle/puzzle/rules";
-import { createRouteLine } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
+import { createWaterFlowLines } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
 import {
   PIPE_TURN_MS,
   WATER_FLOW_MS,
@@ -39,9 +39,7 @@ export function PipePuzzleClearAnimation({
   const flowsRef = useRef<readonly Animation[]>([]);
   const flowStartedAtRef = useRef(0);
   const lines = solved
-    ? listPipePuzzleWaterRoutes(board, turns).map((route) =>
-        createRouteLine(board, route),
-      )
+    ? createWaterFlowLines(board, listPipePuzzleWaterRoutes(board, turns))
     : [];
 
   // 流れきった線を先に1コマも見せないよう、描く前に演出を始める。
@@ -58,15 +56,21 @@ export function PipePuzzleClearAnimation({
         const lengths = lineElements.map((line) =>
           Number(line.getAttribute("stroke-dasharray")),
         );
-        const longest = Math.max(...lengths);
+        const distances = lineElements.map((line) =>
+          Number(line.getAttribute("data-distance-from-source")),
+        );
+        const farthest = Math.max(
+          ...lengths.map((length, index) => distances[index]! + length),
+        );
         flowsRef.current = lineElements.flatMap(
           (line, index) =>
             line.animate?.(
               [{ strokeDashoffset: lengths[index] }, { strokeDashoffset: 0 }],
               {
-                // 分かれ道まで重なって描く線がそろって進むよう、どの線も同じ速さで流す。
-                duration: ((lengths[index] ?? 0) / longest) * WATER_FLOW_MS,
-                delay: PIPE_TURN_MS,
+                // 分かれ道に水が着くのと同時に枝へ流れ始めるよう、どの線も同じ速さで流す。
+                duration: (lengths[index]! / farthest) * WATER_FLOW_MS,
+                delay:
+                  PIPE_TURN_MS + (distances[index]! / farthest) * WATER_FLOW_MS,
                 fill: "backwards",
               },
             ) ?? [],
@@ -104,13 +108,14 @@ export function PipePuzzleClearAnimation({
           data-water-flow=""
           className="pointer-events-none absolute inset-0 size-full"
         >
-          {lines.map(({ path, length }) => (
+          {lines.map(({ path, length, distanceFromSource }) => (
             <path
               key={path}
               d={path}
               fill="none"
               strokeWidth={playFigureProportions.solvedLightWidth}
               strokeDasharray={length}
+              data-distance-from-source={distanceFromSource}
               className="stroke-play-touch"
             />
           ))}

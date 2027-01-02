@@ -2,6 +2,7 @@ import { parsePipePuzzleGrid } from "@/games/pipe-puzzle/puzzle/grid-notation";
 import {
   createGridPath,
   createRouteLine,
+  createWaterFlowLines,
 } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
 
 const { board } = parsePipePuzzleGrid(["┌┬╴", "╵└╴"]);
@@ -38,10 +39,34 @@ describe("createRouteLine", () => {
   });
 });
 
+describe("createWaterFlowLines", () => {
+  test("2本目からは、先に描いた線との分かれ道から先だけを描くこと", () => {
+    const lines = createWaterFlowLines(board, [
+      [4, 1, 2],
+      [4, 1, 0, 3],
+      [4, 5],
+    ]);
+
+    expect(lines).toEqual([
+      {
+        path: "M1.5 1.5L1.5 0.5L2.5 0.5",
+        length: 2,
+        distanceFromSource: 0,
+      },
+      {
+        path: "M1.5 0.5L0.75 0.5A0.25 0.25 0 0 0 0.5 0.75L0.5 1.5",
+        length: expect.closeTo(2 - elbowSaving),
+        distanceFromSource: 1,
+      },
+      { path: "M1.5 1.5L2.5 1.5", length: 1, distanceFromSource: 0 },
+    ]);
+  });
+});
+
 describe("createGridPath", () => {
-  test("外枠を除いた、列と行の区切りだけを引くこと", () => {
+  test("列と行の区切りと、外枠を引くこと", () => {
     const path = createGridPath(board);
 
-    expect(path).toBe("M1 0v2M2 0v2M0 1h3");
+    expect(path).toBe("M0 0v2M1 0v2M2 0v2M3 0v2M0 0h3M0 1h3M0 2h3");
   });
 });

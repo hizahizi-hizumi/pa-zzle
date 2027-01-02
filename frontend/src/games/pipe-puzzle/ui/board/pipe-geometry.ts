@@ -37,15 +37,15 @@ export function getCellCenter(
   return { x: column + 0.5, y: row + 0.5 };
 }
 
-/** 外枠を除いた区切りの線。 */
+/** マスの区切りと外枠の線。 */
 export function createGridPath({ columns, rows }: PipePuzzleBoard): string {
   const columnLines = Array.from(
-    { length: columns - 1 },
-    (_, index) => `M${index + 1} 0v${rows}`,
+    { length: columns + 1 },
+    (_, index) => `M${index} 0v${rows}`,
   );
   const rowLines = Array.from(
-    { length: rows - 1 },
-    (_, index) => `M0 ${index + 1}h${columns}`,
+    { length: rows + 1 },
+    (_, index) => `M0 ${index}h${columns}`,
   );
   return [...columnLines, ...rowLines].join("");
 }
@@ -107,4 +107,36 @@ export function createRouteLine(
     length += ELBOW_ARC_LENGTH - ELBOW_RADIUS * 2;
   });
   return { path, length };
+}
+
+export type WaterFlowLine = {
+  path: string;
+  length: number;
+  /** 水の出る所から、この線の始まりまでの長さ。 */
+  distanceFromSource: number;
+};
+
+/**
+ * 水の出る所から行き止まりまでの道を、同じ所を2回描かない線に分ける。2本目からは、先に描いた線との分かれ道から始める。
+ * 同じ所に重ねて描くと、線の縁が濃くなり、そこだけ太く見えるため。
+ */
+export function createWaterFlowLines(
+  board: PipePuzzleBoard,
+  routes: readonly (readonly number[])[],
+): WaterFlowLine[] {
+  const drawnCells = new Set<number>();
+  return routes.map((route) => {
+    const firstNewIndex = route.findIndex(
+      (cellIndex) => !drawnCells.has(cellIndex),
+    );
+    const startIndex = Math.max(0, firstNewIndex - 1);
+    for (const cellIndex of route) {
+      drawnCells.add(cellIndex);
+    }
+    return {
+      ...createRouteLine(board, route.slice(startIndex)),
+      distanceFromSource: createRouteLine(board, route.slice(0, startIndex + 1))
+        .length,
+    };
+  });
 }

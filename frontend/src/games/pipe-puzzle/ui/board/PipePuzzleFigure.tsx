@@ -16,7 +16,6 @@ import {
   getCellCenter,
 } from "@/games/pipe-puzzle/ui/board/pipe-geometry";
 import { PIPE_TURN_MS } from "@/games/pipe-puzzle/ui/board/pipe-timing";
-import { cn } from "@/lib/utils";
 
 type PipePuzzleFigureProps = {
   board: PipePuzzleBoard;
@@ -68,10 +67,8 @@ export function PipePuzzleFigure({
       ref={figureRef}
       viewBox={`0 0 ${board.columns} ${board.rows}`}
       aria-hidden="true"
-      className={cn(
-        "pointer-events-none absolute inset-0 size-full",
-        playPartStyles.boardEdge,
-      )}
+      // 盤の端を向いた口が、外枠の線を外側の半分まで覆うよう、はみ出した分も見せる。
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
       style={{ "--pipe-turn-duration": `${PIPE_TURN_MS}ms` } as CSSProperties}
     >
       <path d={createGridPath(board)} className={playPartStyles.rule} />

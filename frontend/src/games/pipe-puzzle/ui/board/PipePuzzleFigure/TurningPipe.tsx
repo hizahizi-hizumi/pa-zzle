@@ -10,7 +10,9 @@ type TurningPipeProps = {
   watered: boolean;
 };
 
+// 完成したときに中を通す白い線（solvedLightWidth）の両側に、水の色が線の2倍より太く残る太さ。
 const PIPE_WIDTH = 0.26;
+// 44px のマスで、管の縁から3px 張り出す大きさ。切れた管の端と、行き止まりを見分けられる。
 const END_CAP_RADIUS = 0.2;
 
 /** マスの真ん中を原点に描く。 */

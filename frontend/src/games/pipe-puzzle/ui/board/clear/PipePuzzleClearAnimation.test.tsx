@@ -11,6 +11,10 @@ import {
   _private,
   PipePuzzleClearAnimation,
 } from "@/games/pipe-puzzle/ui/board/clear/PipePuzzleClearAnimation";
+import {
+  PIPE_TURN_MS,
+  WATER_FLOW_MS,
+} from "@/games/pipe-puzzle/ui/board/pipe-timing";
 
 const { CLEAR_REDUCED_MOTION_HOLD_MS, SKIP_GUARD_MS } = _private;
 const { board, turns } = parsePipePuzzleGrid(["┌┬╴", "╵└╴"]);
@@ -43,12 +47,16 @@ describe("PipePuzzleClearAnimation", () => {
   }
 
   function listFlows() {
-    return animate.mock.contexts.map((line, call) => ({
-      path: (line as Element).getAttribute("d"),
-      duration: (
-        animate.mock.calls[call]?.[1] as KeyframeAnimationOptions | undefined
-      )?.duration,
-    }));
+    return animate.mock.contexts.map((line, call) => {
+      const { delay, duration } = animate.mock.calls[
+        call
+      ]![1] as KeyframeAnimationOptions;
+      return {
+        start: (line as Element).getAttribute("d")?.split("L")[0],
+        startedAt: Number(delay) - PIPE_TURN_MS,
+        duration: Number(duration),
+      };
+    });
   }
 
   beforeEach(() => {
@@ -67,22 +75,19 @@ describe("PipePuzzleClearAnimation", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
   });
 
-  test("完成したら、水の出る所から行き止まりまでの線を、どれも同じ速さで流すこと", () => {
+  test("完成したら、水の出る所から流し、分かれ道に着いたときに枝へ流して、いちばん遠い行き止まりで終えること", () => {
     renderAnimation(true);
 
-    const flows = listFlows();
-    const [toRight, toLeft, toNeighbor] = flows.map(({ duration }) =>
-      Number(duration),
-    );
+    const [toRight, toLeft, toNeighbor] = listFlows();
 
-    expect(flows.map(({ path }) => path?.split("L")[0])).toEqual([
-      "M1.5 1.5",
-      "M1.5 1.5",
-      "M1.5 1.5",
-    ]);
-    // 曲がりを通る3マスの道は、直角に曲がる2マスの道より長く、隣までの1マスの道はその半分になる。
-    expect(toRight! / toNeighbor!).toBeCloseTo(2);
-    expect(toLeft).toBeGreaterThan(toRight!);
+    expect(toRight).toMatchObject({ start: "M1.5 1.5", startedAt: 0 });
+    // 分かれ道は、2マス先の行き止まりまでの道の、真ん中にある。
+    expect(toLeft).toEqual({
+      start: "M1.5 0.5",
+      startedAt: expect.closeTo(toRight!.duration / 2),
+      duration: expect.closeTo(WATER_FLOW_MS - toRight!.duration / 2),
+    });
+    expect(toNeighbor).toMatchObject({ start: "M1.5 1.5", startedAt: 0 });
   });
 
   const skipCases = [
