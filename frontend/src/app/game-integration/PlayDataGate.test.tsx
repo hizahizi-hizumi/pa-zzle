@@ -1,34 +1,37 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { TsumeShogiProblemPoolGate } from "@/app/game-integration/tsume-shogi/TsumeShogiProblemPoolGate";
-import type { TsumeShogiProblemPoolStatus } from "@/games/tsume-shogi/play/use-tsume-shogi-problem-pool";
+import { PlayDataGate } from "@/app/game-integration/PlayDataGate";
+import type { PlayDataStatus } from "@/app/game-integration/use-play-data-loading";
 
-const problemPool = vi.hoisted(() => ({
-  status: "loaded" as TsumeShogiProblemPoolStatus,
+const playData = vi.hoisted(() => ({
+  status: "loaded" as PlayDataStatus,
 }));
 
-vi.mock("@/games/tsume-shogi/play/use-tsume-shogi-problem-pool", () => ({
-  useTsumeShogiProblemPool: () => ({
-    status: problemPool.status,
-    load: async () => problemPool.status,
+vi.mock("@/app/game-integration/use-play-data-loading", () => ({
+  usePlayDataLoading: () => ({
+    status: playData.status,
+    load: async () => playData.status,
   }),
 }));
 
 afterEach(cleanup);
 
-describe("TsumeShogiProblemPoolGate", () => {
-  function renderGate(status: TsumeShogiProblemPoolStatus): void {
-    problemPool.status = status;
+describe("PlayDataGate", () => {
+  const game = { id: "tsume-shogi", homePath: "/puzzles/tsume-shogi" } as const;
+  const data = { load: async () => {}, isLoaded: () => true };
+
+  function renderGate(status: PlayDataStatus): void {
+    playData.status = status;
     render(
       <MemoryRouter>
-        <TsumeShogiProblemPoolGate>
+        <PlayDataGate game={game} data={data}>
           <p>プレイ画面</p>
-        </TsumeShogiProblemPoolGate>
+        </PlayDataGate>
       </MemoryRouter>,
     );
   }
 
-  describe("問題集を読み込んでいる場合", () => {
+  describe("データを読み込んでいる場合", () => {
     beforeEach(() => renderGate("loading"));
 
     test("プレイ画面を出さず、読み込んでいることとゲームのホームへ戻る導線を出すこと", () => {
@@ -42,7 +45,7 @@ describe("TsumeShogiProblemPoolGate", () => {
     });
   });
 
-  describe("問題集を読み込めなかった場合", () => {
+  describe("データを読み込めなかった場合", () => {
     beforeEach(() => renderGate("failed"));
 
     test("プレイ画面を出さず、読み込めなかったことと再読み込みの案内を出すこと", () => {
@@ -56,7 +59,7 @@ describe("TsumeShogiProblemPoolGate", () => {
     });
   });
 
-  describe("問題集を読み込み終えた場合", () => {
+  describe("データを読み込み終えた場合", () => {
     beforeEach(() => renderGate("loaded"));
 
     test("プレイ画面を出すこと", () => {

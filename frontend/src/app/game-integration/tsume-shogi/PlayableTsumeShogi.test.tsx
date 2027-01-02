@@ -23,8 +23,8 @@ import {
 import { createTsumeShogiProblemIdentity } from "@/games/tsume-shogi/problem/problem";
 import {
   listTsumeShogiPoolEntries,
-  storeTsumeShogiProblemPool,
   toTsumeShogiPooledProblem,
+  tsumeShogiProblemPoolFile,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
@@ -54,7 +54,7 @@ import {
 } from "@/games/tsume-shogi/ui/piece-label";
 
 // プレイ画面は問題集の本体を読み込んだ後に描かれるので、ファイルの内容を先に置いておく。
-storeTsumeShogiProblemPool(problemPoolJson);
+tsumeShogiProblemPoolFile.store(problemPoolJson);
 
 const internalDiagnostics = vi.hoisted(() => ({ available: false }));
 const problemSeed = "tsume-shogi-play-view";

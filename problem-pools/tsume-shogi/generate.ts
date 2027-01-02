@@ -32,10 +32,10 @@ import {
   formatTsumeShogiPoolProblemId,
   listTsumeShogiPoolEntries,
   listTsumeShogiPoolIndexEntries,
-  storeTsumeShogiProblemPool,
   type TsumeShogiProblemPoolEntry,
   toTsumeShogiPooledProblem,
   toTsumeShogiPoolIndexEntry,
+  tsumeShogiProblemPoolFile,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
 import { countOccurrences } from "../toolkit/counts";
@@ -815,7 +815,9 @@ let isPoolStored = false;
 /** 同梱の問題集を、`listTsumeShogiPoolEntries` で読めるようにする。 */
 function storePoolOnce(): void {
   if (!isPoolStored) {
-    storeTsumeShogiProblemPool(JSON.parse(readFileSync(outputPath, "utf8")));
+    tsumeShogiProblemPoolFile.store(
+      JSON.parse(readFileSync(outputPath, "utf8")),
+    );
     isPoolStored = true;
   }
 }

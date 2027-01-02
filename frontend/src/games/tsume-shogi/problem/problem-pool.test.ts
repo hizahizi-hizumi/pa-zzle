@@ -18,10 +18,10 @@ import {
   parseTsumeShogiPoolPosition,
   parseTsumeShogiPoolSeed,
   restoreTsumeShogiPoolEntry,
-  storeTsumeShogiProblemPool,
   toTsumeShogiPooledProblem,
   toTsumeShogiPoolIdentity,
   toTsumeShogiPoolIndexEntry,
+  tsumeShogiProblemPoolFile,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 import {
@@ -31,7 +31,7 @@ import {
   listTsumeShogiBoardPieces,
 } from "@/games/tsume-shogi/puzzle/position";
 
-storeTsumeShogiProblemPool(problemPoolJson);
+tsumeShogiProblemPoolFile.store(problemPoolJson);
 
 const fivePly = parseTsumeShogiProblemText({
   sfen: "6l1k/7g1/7P1/4+B4/9/2B6/9/9/9 b 2r3g4s4n3l17p 1",
@@ -195,19 +195,16 @@ describe("restoreTsumeShogiPoolEntry", () => {
   });
 });
 
-describe("loadTsumeShogiProblemPool", () => {
+describe("tsumeShogiProblemPoolFile", () => {
   let fresh: typeof import("@/games/tsume-shogi/problem/problem-pool");
-  let fetchProblemPool: ReturnType<typeof vi.fn>;
-
-  function respondWithProblemPool(): Response {
-    return new Response(JSON.stringify(problemPoolJson));
-  }
 
   beforeEach(async () => {
     vi.resetModules();
     fresh = await import("@/games/tsume-shogi/problem/problem-pool");
-    fetchProblemPool = vi.fn(async () => respondWithProblemPool());
-    vi.stubGlobal("fetch", fetchProblemPool);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(JSON.stringify(problemPoolJson))),
+    );
   });
 
   afterEach(() => {
@@ -222,79 +219,16 @@ describe("loadTsumeShogiProblemPool", () => {
     );
     const restore = () => fresh.toTsumeShogiPooledProblem("2", 0);
 
-    expect(fresh.isTsumeShogiProblemPoolLoaded()).toBe(false);
+    expect(fresh.tsumeShogiProblemPoolFile.isLoaded()).toBe(false);
     expect(found).toBe(true);
     expect(restore).toThrow();
   });
 
   test("読み込んでから問題を復元できること", async () => {
-    await fresh.loadTsumeShogiProblemPool();
+    await fresh.tsumeShogiProblemPoolFile.load();
     const pooled = fresh.toTsumeShogiPooledProblem("2", 0);
 
     expect(pooled.identity.seed).toBe(fresh.listTsumeShogiPoolSeeds("2")[0]);
-  });
-
-  test("読み込んだ後は読み込み直さないこと", async () => {
-    await fresh.loadTsumeShogiProblemPool();
-    await fresh.loadTsumeShogiProblemPool();
-
-    expect(fetchProblemPool).toHaveBeenCalledOnce();
-  });
-
-  describe("応答が来ない場合", () => {
-    beforeEach(() => {
-      vi.spyOn(AbortSignal, "timeout").mockReturnValue(
-        AbortSignal.abort(new DOMException("timed out", "TimeoutError")),
-      );
-      fetchProblemPool.mockImplementationOnce(
-        (_url: string, init?: RequestInit) =>
-          new Promise((_resolve, reject) => {
-            if (init?.signal?.aborted) reject(init.signal.reason);
-          }),
-      );
-    });
-
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    test("待つ上限を過ぎると失敗を返すこと", async () => {
-      const act = () => fresh.loadTsumeShogiProblemPool();
-
-      await expect(act).rejects.toThrow("timed out");
-    });
-  });
-
-  const failures = [
-    ["通信が切れた", () => Promise.reject(new TypeError("Failed to fetch"))],
-    [
-      "サーバーがエラーを返した",
-      async () => new Response(null, { status: 503 }),
-    ],
-    [
-      "無くなった URL に index.html が返った",
-      async () => new Response("<!doctype html>"),
-    ],
-  ] as const;
-
-  describe.each(failures)("%s場合", (_, fail) => {
-    beforeEach(() => {
-      fetchProblemPool.mockImplementationOnce(fail);
-    });
-
-    test("失敗を返し、次に呼んだときに読み込み直すこと", async () => {
-      const firstFailed = await fresh.loadTsumeShogiProblemPool().then(
-        () => false,
-        () => true,
-      );
-      const loadedAfterFailure = fresh.isTsumeShogiProblemPoolLoaded();
-      await fresh.loadTsumeShogiProblemPool();
-
-      expect(firstFailed).toBe(true);
-      expect(loadedAfterFailure).toBe(false);
-      expect(fetchProblemPool).toHaveBeenCalledTimes(2);
-      expect(fresh.isTsumeShogiProblemPoolLoaded()).toBe(true);
-    });
   });
 });
 

@@ -13,7 +13,7 @@ export function GamePlayView() {
   const screens = findGameScreens(gameId);
 
   if (!game || !screens) return <NotFoundView />;
-  const { Play, ProblemPoolGate } = screens;
+  const { Play, PlayDataGate } = screens;
   const difficulty = findGameProblemDifficulty(game, problemId);
   const play = difficulty ? (
     <Play key={problemId} difficulty={difficulty} problemId={problemId} />
@@ -23,5 +23,5 @@ export function GamePlayView() {
       backTo={game.homePath}
     />
   );
-  return ProblemPoolGate ? <ProblemPoolGate>{play}</ProblemPoolGate> : play;
+  return PlayDataGate ? <PlayDataGate>{play}</PlayDataGate> : play;
 }

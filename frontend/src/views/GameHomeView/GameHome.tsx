@@ -7,7 +7,7 @@ type GameHomeProps = { game: GameCatalogEntry };
 
 export function GameHome({ game }: GameHomeProps) {
   const { screenProps } = useGameHome(game);
-  useEffect(() => game.preloadProblemPool?.(), [game]);
+  useEffect(() => game.preloadPlayData?.(), [game]);
 
   return <GameHomeScreen {...screenProps} />;
 }

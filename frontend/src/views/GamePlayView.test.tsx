@@ -2,33 +2,33 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { gameCatalog } from "@/app/game-integration/game-catalog";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
-import type { TsumeShogiProblemPoolStatus } from "@/games/tsume-shogi/play/use-tsume-shogi-problem-pool";
-import { storeTsumeShogiProblemPool } from "@/games/tsume-shogi/problem/problem-pool";
+import type { PlayDataStatus } from "@/app/game-integration/use-play-data-loading";
+import { tsumeShogiProblemPoolFile } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 import { GamePlayView } from "@/views/GamePlayView";
 
 // 詰将棋の問題集の本体は画面を開いたときに読み込むので、ファイルの内容を先に置いておく。
-storeTsumeShogiProblemPool(problemPoolJson);
+tsumeShogiProblemPoolFile.store(problemPoolJson);
 
 vi.mock("@/lib/internal-diagnostics", () => ({
   internalDiagnosticsAvailable: false,
   buildRevision: null,
 }));
 
-const tsumeShogiProblemPool = vi.hoisted(() => ({
-  status: "loaded" as TsumeShogiProblemPoolStatus,
+const playData = vi.hoisted(() => ({
+  status: "loaded" as PlayDataStatus,
 }));
 
-vi.mock("@/games/tsume-shogi/play/use-tsume-shogi-problem-pool", () => ({
-  useTsumeShogiProblemPool: () => ({
-    status: tsumeShogiProblemPool.status,
-    load: async () => tsumeShogiProblemPool.status,
+vi.mock("@/app/game-integration/use-play-data-loading", () => ({
+  usePlayDataLoading: () => ({
+    status: playData.status,
+    load: async () => playData.status,
   }),
 }));
 
 afterEach(() => {
   cleanup();
-  tsumeShogiProblemPool.status = "loaded";
+  playData.status = "loaded";
   window.localStorage.clear();
   window.sessionStorage.clear();
 });
@@ -85,7 +85,7 @@ describe("GamePlayView", () => {
 
   describe("詰将棋の問題集を読み込んでいる間に、問題集に無い問題 ID で開いた場合", () => {
     beforeEach(() => {
-      tsumeShogiProblemPool.status = "loading";
+      playData.status = "loading";
       renderAt("/puzzles/tsume-shogi/play/invalid");
     });
 

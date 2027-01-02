@@ -12,7 +12,7 @@ import {
   type TsumeShogiPlay,
   useTsumeShogiPlay,
 } from "@/games/tsume-shogi/play/use-tsume-shogi-play";
-import { storeTsumeShogiProblemPool } from "@/games/tsume-shogi/problem/problem-pool";
+import { tsumeShogiProblemPoolFile } from "@/games/tsume-shogi/problem/problem-pool";
 import problemPoolJson from "@/games/tsume-shogi/problem/problem-pool.json";
 import { selectTsumeShogiProblemForDifficulty } from "@/games/tsume-shogi/problem-selection";
 import {
@@ -33,7 +33,7 @@ import {
 } from "@/games/tsume-shogi/session/session";
 
 // 問題集の本体は画面を開いたときに読み込むので、テストではファイルの内容を先に置いておく。
-storeTsumeShogiProblemPool(problemPoolJson);
+tsumeShogiProblemPoolFile.store(problemPoolJson);
 
 type HookResult = { current: TsumeShogiPlay };
 

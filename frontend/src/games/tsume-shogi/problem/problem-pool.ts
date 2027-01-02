@@ -31,6 +31,7 @@ import {
   type TsumeShogiHandPieceType,
   type TsumeShogiPosition,
 } from "@/games/tsume-shogi/puzzle/position";
+import { createLoadableJson } from "@/lib/loadable-json";
 
 /** 実行時に生成・探索・難易度分析を行わず復元できるよう、生成結果を保存する。 */
 export type TsumeShogiProblemPoolEntry = readonly [
@@ -77,50 +78,11 @@ export type TsumeShogiProblemPoolIndex = {
 const problemPoolIndex =
   problemPoolIndexJson as unknown as TsumeShogiProblemPoolIndex;
 
-// 応答が来ないまま待たせ続けないための上限。本体は圧縮して約110KBなので、100kbps ほどの遅い回線でも読み終わる。
-const PROBLEM_POOL_LOADING_LIMIT_MS = 15_000;
-
-let loadedProblemPool: TsumeShogiProblemPool | undefined;
-let problemPoolLoading: Promise<void> | undefined;
-
-/** 読み込み失敗後も再取得できるよう、動的importではなくfetchを使う。 */
-export function loadTsumeShogiProblemPool(): Promise<void> {
-  problemPoolLoading ??= fetchProblemPool().then(
-    storeTsumeShogiProblemPool,
-    function forgetFailedLoading(error: unknown) {
-      problemPoolLoading = undefined;
-      throw error;
-    },
-  );
-  return problemPoolLoading;
-}
-
-async function fetchProblemPool(): Promise<unknown> {
-  const response = await fetch(problemPoolUrl, {
-    signal: AbortSignal.timeout(PROBLEM_POOL_LOADING_LIMIT_MS),
-  });
-  if (!response.ok) {
-    throw new Error(
-      `Failed to load the Tsume Shogi problem pool: ${response.status}`,
-    );
-  }
-  return response.json();
-}
-
-export function storeTsumeShogiProblemPool(json: unknown): void {
-  loadedProblemPool = json as TsumeShogiProblemPool;
-}
-
-export function isTsumeShogiProblemPoolLoaded(): boolean {
-  return loadedProblemPool !== undefined;
-}
-
-function getProblemPool(): TsumeShogiProblemPool {
-  if (!loadedProblemPool) {
-    throw new Error("Tsume Shogi problem pool is not loaded");
-  }
-  return loadedProblemPool;
-}
+export const tsumeShogiProblemPoolFile = createLoadableJson({
+  url: problemPoolUrl,
+  name: "Tsume Shogi problem pool",
+  parse: (json) => json as TsumeShogiProblemPool,
+});
 
 export function formatTsumeShogiPoolPosition(
   position: TsumeShogiPosition,
@@ -260,7 +222,7 @@ export function toTsumeShogiPooledProblem(
   entryIndex: number,
 ): TsumeShogiPooledProblem {
   const problemId = formatTsumeShogiPoolProblemId(difficulty, entryIndex);
-  const problemPool = getProblemPool();
+  const problemPool = tsumeShogiProblemPoolFile.get();
   const entry = problemPool.levels[difficulty][entryIndex];
   if (!entry) {
     throw new RangeError(`No Tsume Shogi pool problem ${problemId}`);
@@ -274,7 +236,7 @@ export function toTsumeShogiPooledProblem(
 export function listTsumeShogiPoolEntries(
   difficulty: TsumeShogiDifficulty,
 ): readonly TsumeShogiProblemPoolEntry[] {
-  return getProblemPool().levels[difficulty];
+  return tsumeShogiProblemPoolFile.get().levels[difficulty];
 }
 
 export function toTsumeShogiPoolIndexEntry([

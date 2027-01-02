@@ -84,7 +84,7 @@ export type GameCatalogEntry = {
   homePath: GameHomePath;
   synchronousProblemNavigation?: boolean;
   /** 問題を選んでいる間に読み込んでおき、プレイ画面で待つ時間を縮める。 */
-  preloadProblemPool?: () => void;
+  preloadPlayData?: () => void;
   playRecordDisplay: PlayRecordDisplayDefinition;
   recordProblemPlayTarget: (
     record: PlayRecord,

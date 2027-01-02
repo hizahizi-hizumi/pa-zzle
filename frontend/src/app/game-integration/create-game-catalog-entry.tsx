@@ -30,7 +30,7 @@ type GameCatalogEntrySource<
   | "searchWords"
   | "homePath"
   | "synchronousProblemNavigation"
-  | "preloadProblemPool"
+  | "preloadPlayData"
   | "playRecordDisplay"
   | "listPoolProblemIds"
 > & {

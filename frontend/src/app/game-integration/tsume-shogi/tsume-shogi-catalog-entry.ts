@@ -8,8 +8,8 @@ import {
 import {
   findTsumeShogiPoolProblemFeatures,
   listTsumeShogiPoolProblemIds,
-  loadTsumeShogiProblemPool,
   tsumeShogiProblemFeatureAxes,
+  tsumeShogiProblemPoolFile,
 } from "@/games/tsume-shogi/problem/problem-pool";
 import { canSelectTsumeShogiProblemById } from "@/games/tsume-shogi/problem-selection";
 import { tsumeShogiPlayRecordDisplay } from "@/games/tsume-shogi/ui/play-record-display";
@@ -25,9 +25,9 @@ export const tsumeShogiCatalogEntry = createGameCatalogEntry({
   searchWords: ["つめしょうぎ"],
   homePath: "/puzzles/tsume-shogi",
   synchronousProblemNavigation: true,
-  preloadProblemPool() {
+  preloadPlayData() {
     // 読み込めなくても知らせず、プレイ画面を開いたときに読み込み直す。
-    loadTsumeShogiProblemPool().catch(() => {});
+    tsumeShogiProblemPoolFile.load().catch(() => {});
   },
   playRecordDisplay: tsumeShogiPlayRecordDisplay,
   isPlayRecord: isTsumeShogiPlayRecord,

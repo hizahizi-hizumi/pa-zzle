@@ -100,8 +100,8 @@ type TutorialControl = GuideControl & { playStart?: TutorialPlayStart };
 type PlayTarget = { difficulty: DifficultyLevel; problemId: ProblemId };
 type GameScreens = {
   Play: ComponentType<PlayTarget>;
-  /** 問題集の本体を読み込むまで、プレイ画面の代わりに読み込みの様子を見せる。 */
-  ProblemPoolGate?: ComponentType<{ children: ReactNode }>;
+  /** 遊ぶのに要るデータを読み込むまで、プレイ画面の代わりに読み込みの様子を見せる。 */
+  PlayDataGate?: ComponentType<{ children: ReactNode }>;
   HowToPlay: ComponentType<HowToPlayDialogControl>;
   Tutorial: ComponentType<TutorialControl>;
 };
@@ -249,7 +249,7 @@ const gameScreens: Record<string, GameScreens> = {
   },
   "tsume-shogi": {
     Play: PlayableTsumeShogi,
-    ProblemPoolGate: TsumeShogiProblemPoolGate,
+    PlayDataGate: TsumeShogiProblemPoolGate,
     HowToPlay: TsumeShogiHowToPlayDialog,
     Tutorial: TsumeShogiTutorial,
   },
