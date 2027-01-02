@@ -8,12 +8,14 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
-import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
 import {
+  findPegSolitaireTutorialHint,
+  type PegSolitaireTutorialAction,
   type PegSolitaireTutorialBoardState,
   type PegSolitaireTutorialRuleId,
   pegSolitaireTutorial,
 } from "@/games/peg-solitaire/tutorial/tutorial";
+import { JUMP_END_MS } from "@/games/peg-solitaire/ui/board/jump-timing";
 import { PegSolitaireTutorial } from "@/games/peg-solitaire/ui/PegSolitaireTutorial";
 import {
   completeTutorial,
@@ -22,6 +24,14 @@ import {
   startTutorial,
   type TutorialProgress,
 } from "@/games/tutorial";
+import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/audio/sound-effects")>()),
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
 
 type Progress = TutorialProgress<
   PegSolitaireTutorialRuleId,
@@ -30,10 +40,11 @@ type Progress = TutorialProgress<
 
 const { intro, steps, freePlay, completion } = pegSolitaireTutorial;
 const nextStepDelayMs = 900;
+const stuckHeadline = "離れたペグが残って\n跳べなくなりました";
 
 function operate(
   progress: Progress,
-  ...actions: readonly PegSolitaireAction[]
+  ...actions: readonly PegSolitaireTutorialAction[]
 ): Progress {
   return actions.reduce(
     (current, action) =>
@@ -45,10 +56,19 @@ function operate(
 const playingProgress = finishTutorialIntro(
   startTutorial(pegSolitaireTutorial),
 );
-const releasedProgress = operate(
+const [pressJump, dragJump] = steps.flatMap(({ guide }) => guide?.jump ?? []);
+const choosingProgress = operate(
   playingProgress,
-  ...steps.map(({ jump }): PegSolitaireAction => ({ type: "drop", ...jump })),
+  { type: "drop", ...pressJump! },
+  { type: "drop", ...dragJump! },
 );
+const releasedProgress = followHint(choosingProgress);
+const solvedProgress = followHint(followHint(releasedProgress));
+
+function followHint(progress: Progress): Progress {
+  const { from, to } = findPegSolitaireTutorialHint(progress.boardState)!;
+  return operate(progress, { type: "drop", from, to });
+}
 
 function getScreen(): HTMLElement {
   return screen.getByRole("dialog", { name: "ペグソリティア" });
@@ -75,8 +95,32 @@ function getCuedHole(): string | undefined {
     ?.split(" ")[0];
 }
 
+function pressUndo(): void {
+  fireEvent.click(within(getScreen()).getByRole("button", { name: "待った" }));
+}
+
+function getUndoCue(): Element | null {
+  return getScreen().querySelector("[data-undo-cue]");
+}
+
+function finishJump(): void {
+  act(() => {
+    vi.advanceTimersByTime(JUMP_END_MS);
+  });
+}
+
+function listPlayedSounds(): string[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(
+      ([sound]) =>
+        (sound as SoundEffect).url.match(/([a-z-]+)\.flac/)?.[1] ?? "",
+    );
+}
+
 afterEach(() => {
   cleanup();
+  vi.mocked(playSound).mockClear();
   vi.useRealTimers();
 });
 
@@ -116,7 +160,7 @@ describe("PegSolitaireTutorial", () => {
 
       expect(purpose).not.toBeNull();
       expect(headline).not.toBeNull();
-      expect(getCuedHole()).toBe("2行5列");
+      expect(getCuedHole()).toBe("2行2列");
     });
   });
 
@@ -126,25 +170,25 @@ describe("PegSolitaireTutorial", () => {
     });
 
     test("指したペグを押すと、跳ぶ先の穴を指すこと", () => {
-      press("2行5列");
+      press("2行2列");
 
       const cuedHole = getCuedHole();
 
-      expect(cuedHole).toBe("4行5列");
+      expect(cuedHole).toBe("2行4列");
     });
 
     test("ほかのペグを押しても盤面を変えず、指しているペグの枠を濃くし直すこと", () => {
-      press("6行3列");
+      press("4行3列");
 
       const recall = getScreen().querySelector('[data-tutorial-cue="recall"]');
 
-      expect(getCuedHole()).toBe("2行5列");
+      expect(getCuedHole()).toBe("2行2列");
       expect(recall).not.toBeNull();
     });
 
     test("跳ぶと、結果を見せてから次の一言に替えること", () => {
-      press("2行5列");
-      press("4行5列");
+      press("2行2列");
+      press("2行4列");
       const heldHeadline = queryShownText(steps[0]?.message.headline);
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs);
@@ -154,37 +198,37 @@ describe("PegSolitaireTutorial", () => {
 
       expect(heldHeadline).not.toBeNull();
       expect(headline).not.toBeNull();
-      expect(getCuedHole()).toBe("6行3列");
+      expect(getCuedHole()).toBe("4行3列");
     });
   });
 
   describe("最初の手順を終えてすぐの場合", () => {
     beforeEach(() => {
       renderTutorial(playingProgress);
-      press("2行5列");
-      press("4行5列");
+      press("2行2列");
+      press("2行4列");
     });
 
     test("結果を見せ終わるのを待たずに次のペグを押しても、次の一言に替えること", () => {
-      press("6行3列");
+      press("4行3列");
 
       const headline = queryShownText(steps[1]?.message.headline);
 
       expect(headline).not.toBeNull();
-      expect(getCuedHole()).toBe("4行3列");
+      expect(getCuedHole()).toBe("2行3列");
     });
   });
 
   describe("最初の手順の結果を見せている間に、次の手順も終えた場合", () => {
     beforeEach(() => {
       renderTutorial(playingProgress);
-      press("2行5列");
-      press("4行5列");
+      press("2行2列");
+      press("2行4列");
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs - 100);
       });
-      press("6行3列");
       press("4行3列");
+      press("2行3列");
     });
 
     test("次の手順の結果も同じ長さだけ見せてから、次の一言に替えること", () => {
@@ -196,32 +240,64 @@ describe("PegSolitaireTutorial", () => {
         vi.advanceTimersByTime(1);
       });
 
-      const headline = queryShownText(freePlay.headline);
+      const headline = queryShownText(steps[2]?.message.headline);
 
       expect(heldHeadline).not.toBeNull();
       expect(headline).not.toBeNull();
     });
   });
 
-  describe("引く手順を終えてすぐの場合", () => {
+  describe("跳ばすペグを選ぶ手順の場合", () => {
     beforeEach(() => {
-      renderTutorial(
-        operate(
-          playingProgress,
-          { type: "drop", ...steps[0]!.jump },
-          { type: "press", holeIndex: steps[1]!.jump.from },
-        ),
-      );
-      press("4行3列");
+      renderTutorial(choosingProgress);
     });
 
-    test("行き詰まる手を跳んでも、そのわけを待たせずに言うこと", () => {
-      press("4行3列");
-      press("4行1列");
+    test("跳ばすペグを指さず、離れたペグを残す手を跳ぶと、動きが終わってからわけを言って待ったを指すこと", () => {
+      const cueBefore = getCuedHole();
+      press("2行3列");
+      press("2行5列");
+      const headlineWhileJumping = queryShownText(stuckHeadline);
+      const undoCueWhileJumping = getUndoCue();
+      finishJump();
 
-      const headline = queryShownText("離れた2つが残って\n跳べなくなりました");
+      const headline = queryShownText(stuckHeadline);
 
+      expect(cueBefore).toBeUndefined();
+      expect(headlineWhileJumping).toBeNull();
+      expect(undoCueWhileJumping).toBeNull();
       expect(headline).not.toBeNull();
+      expect(getUndoCue()).not.toBeNull();
+    });
+  });
+
+  describe("跳ばすペグを選ぶ手順で行き詰まった場合", () => {
+    beforeEach(() => {
+      renderTutorial(choosingProgress);
+      press("2行3列");
+      press("2行5列");
+      finishJump();
+    });
+
+    test("盤を押すと、待ったの枠を濃くし直すこと", () => {
+      press("2行5列");
+
+      const recall = getUndoCue()?.querySelector(
+        '[data-tutorial-cue="recall"]',
+      );
+
+      expect(recall).not.toBeNull();
+    });
+
+    test("待ったを押すと、跳ぶ前に戻って手順の一言に戻すこと", () => {
+      pressUndo();
+
+      const restored = within(getScreen()).queryByRole("button", {
+        name: "2行3列 ペグ",
+      });
+
+      expect(restored).not.toBeNull();
+      expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
+      expect(getUndoCue()).toBeNull();
     });
   });
 
@@ -241,16 +317,16 @@ describe("PegSolitaireTutorial", () => {
 
       expect(headline).not.toBeNull();
       expect(cueBefore).toBeUndefined();
-      expect(hintedHole).toBe("4行2列");
+      expect(hintedHole).toBe("2行2列");
     });
 
-    test("行き詰まる手を跳ぶと、そのわけを言うこと", () => {
-      press("4行3列");
-      press("4行1列");
+    test("跳ぶと、本番と同じ音を鳴らすこと", () => {
+      press("2行2列");
+      press("4行2列");
 
-      const headline = queryShownText("離れた2つが残って\n跳べなくなりました");
+      const sounds = listPlayedSounds();
 
-      expect(headline).not.toBeNull();
+      expect(sounds).toEqual(["landed", "removed"]);
     });
   });
 
@@ -263,19 +339,19 @@ describe("PegSolitaireTutorial", () => {
     });
 
     test("指したペグを押すと、ヒントを残したまま、跳ぶ先の穴を指すこと", () => {
-      press("4行2列");
+      press("2行2列");
 
       const cuedHole = getCuedHole();
 
-      expect(cuedHole).toBe("4行4列");
+      expect(cuedHole).toBe("4行2列");
     });
 
     test("指したペグと違う手で行き詰まり、1手前へ戻しても、ヒントを出し直さないこと", () => {
-      press("4行3列");
-      press("4行1列");
-      press("4行1列");
+      press("3行2列");
+      press("1行2列");
+      pressUndo();
       const restored = within(getScreen()).queryByRole("button", {
-        name: "4行3列 ペグ",
+        name: "3行2列 ペグ",
       });
 
       const cuedHole = getCuedHole();
@@ -285,11 +361,25 @@ describe("PegSolitaireTutorial", () => {
     });
   });
 
+  describe("最後の1つになった場合", () => {
+    beforeEach(() => {
+      renderTutorial(followHint(releasedProgress));
+    });
+
+    test("最後の手の音に続けて、完成の音を鳴らすこと", () => {
+      press("5行2列");
+      press("3行2列");
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds.slice(0, 2)).toEqual(["landed", "removed"]);
+      expect(sounds).toContain("clear-chord");
+    });
+  });
+
   describe("解き終えた場合", () => {
     beforeEach(() => {
-      renderTutorial(
-        completeTutorial({ ...releasedProgress, phase: "solved" }),
-      );
+      renderTutorial(completeTutorial(solvedProgress));
     });
 
     test("覚えたルールを振り返り、開いた難易度で遊び始められること", () => {

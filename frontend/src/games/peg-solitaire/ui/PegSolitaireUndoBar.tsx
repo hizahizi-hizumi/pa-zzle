@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { PhrasedText } from "@/components/PhrasedText";
 import { UndoButton } from "@/components/UndoButton";
 import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck-notice";
@@ -5,12 +7,15 @@ import { PEG_SOLITAIRE_STUCK_NOTICE_LABEL } from "@/games/peg-solitaire/ui/stuck
 type PegSolitaireUndoBarProps = {
   stuckNoticeShown: boolean;
   canUndo: boolean;
+  /** ボタンに重ねる、チュートリアルの印。 */
+  undoOverlay?: ReactNode;
   onUndo: () => void;
 };
 
 export function PegSolitaireUndoBar({
   stuckNoticeShown,
   canUndo,
+  undoOverlay,
   onUndo,
 }: PegSolitaireUndoBarProps) {
   return (
@@ -24,11 +29,22 @@ export function PegSolitaireUndoBar({
           <PhrasedText text={PEG_SOLITAIRE_STUCK_NOTICE_LABEL} />
         )}
       </p>
-      <UndoButton
-        nameShown={stuckNoticeShown}
-        disabled={!canUndo}
-        onUndo={onUndo}
-      />
+      <div className="relative flex">
+        <UndoButton
+          nameShown={stuckNoticeShown}
+          disabled={!canUndo}
+          onUndo={onUndo}
+        />
+        {undoOverlay && (
+          <span
+            aria-hidden="true"
+            data-undo-cue=""
+            className="pointer-events-none absolute inset-0 rounded-full"
+          >
+            {undoOverlay}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

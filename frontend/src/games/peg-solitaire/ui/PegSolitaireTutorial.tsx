@@ -16,10 +16,11 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
-import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
+import { isPegSolitaireStuck } from "@/games/peg-solitaire/puzzle/rules";
 import {
   findPegSolitaireTutorialHint,
   PEG_SOLITAIRE_TUTORIAL_PROGRESS_STEP_COUNT,
+  type PegSolitaireTutorialAction,
   type PegSolitaireTutorialBoardState,
   type PegSolitaireTutorialRuleId,
   pegSolitaireTutorial,
@@ -28,7 +29,11 @@ import {
 import { PegSolitaireClearAnimation } from "@/games/peg-solitaire/ui/board/clear/PegSolitaireClearAnimation";
 import { PegSolitaireBoard } from "@/games/peg-solitaire/ui/board/PegSolitaireBoard";
 import { PegSolitaireHowToPlayDialog } from "@/games/peg-solitaire/ui/PegSolitaireHowToPlayDialog";
+import { PegSolitaireUndoBar } from "@/games/peg-solitaire/ui/PegSolitaireUndoBar";
 import { pegSolitaireGameIdentity } from "@/games/peg-solitaire/ui/peg-solitaire-game-identity";
+import { usePegSolitaireSoundEffects } from "@/games/peg-solitaire/ui/use-peg-solitaire-sound-effects";
+import { useStuckNotice } from "@/games/peg-solitaire/ui/use-stuck-notice";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -36,6 +41,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -53,6 +59,13 @@ type PegSolitaireTutorialProps = {
 
 /** 跳んで間のペグが消えたのを見届けてから、次の一言と印へ替える。 */
 const NEXT_STEP_DELAY_MS = 900;
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = pegSolitaireTutorial.goal();
 
@@ -92,9 +105,15 @@ export function PegSolitaireTutorial({
   const playing = progress.phase === "playing";
   const lingering = playing && finishedStep?.progress === progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
+  const guide = step?.guide ?? null;
   const hintRequestable =
-    playing && step === null && !lingering && !progress.violated;
+    playing && guide === null && !lingering && !progress.violated;
   const hintShown = hintRequestable && hintRequested;
+  const stuckNoticeShown = useStuckNotice(
+    isPegSolitaireStuck(pegSolitaireTutorialBoard, boardState.pegs),
+    boardState.pegs,
+  );
+  usePegSolitaireSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -114,11 +133,15 @@ export function PegSolitaireTutorial({
     setProgress(completeTutorial);
   }, []);
 
-  function handleOperate(action: PegSolitaireAction): void {
+  function handleAction(action: PegSolitaireTutorialAction): void {
     const current = latestProgressRef.current;
     const next = performTutorialAction(pegSolitaireTutorial, current, action);
     if (next === current) {
-      if (getTutorialSituation(pegSolitaireTutorial, current).step !== null) {
+      const { step: currentStep } = getTutorialSituation(
+        pegSolitaireTutorial,
+        current,
+      );
+      if (currentStep?.guide || current.violated) {
         recallIdRef.current += 1;
         setRecall({ progress: current, id: recallIdRef.current });
       }
@@ -171,6 +194,8 @@ export function PegSolitaireTutorial({
       }
     : { entry: "play", onReturnToPlay: handleClose };
 
+  const recallId = recall?.progress === progress ? recall.id : null;
+
   function renderCueAt(
     holeIndex: number,
     cue: ReactNode,
@@ -191,14 +216,13 @@ export function PegSolitaireTutorial({
   }
 
   function renderCues(): ReadonlyMap<number, ReactNode> | undefined {
-    const recallId = recall?.progress === progress ? recall.id : null;
     const jump =
-      step?.jump ??
+      guide?.jump ??
       (hintShown ? findPegSolitaireTutorialHint(boardState) : null);
     if (!playing || lingering || jump === null) {
       return undefined;
     }
-    if (step?.gesture === "drag" && selectedHoleIndex === null) {
+    if (guide?.gesture === "drag" && selectedHoleIndex === null) {
       return renderCueAt(
         jump.from,
         <TutorialCue
@@ -228,32 +252,44 @@ export function PegSolitaireTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      <div className="aspect-square w-[min(100cqw,100cqh,28rem)] p-2">
-        <PegSolitaireClearAnimation
-          active={progress.phase === "solved"}
-          onComplete={handleClearAnimationComplete}
-        >
-          <TutorialCrossFadeIntroScene
-            scene={scene}
-            playing={introPlaying}
-            onSceneEnd={onSceneEnd}
+      <div className="flex w-[min(100cqw,100cqh-4rem,28rem)] flex-col gap-2 pb-2">
+        <div className="aspect-square p-2">
+          <PegSolitaireClearAnimation
+            active={progress.phase === "solved"}
+            onComplete={handleClearAnimationComplete}
           >
-            {(showsGoal) => {
-              const shownState = showsGoal ? goalBoardState : boardState;
-              return (
-                <PegSolitaireBoard
-                  board={pegSolitaireTutorialBoard}
-                  pegs={shownState.pegs}
-                  selectedHoleIndex={shownState.selectedHoleIndex}
-                  operation={showsGoal ? null : operation}
-                  interactionDisabled={showsGoal || !playing}
-                  holeOverlays={showsGoal ? undefined : renderCues()}
-                  onOperate={handleOperate}
-                />
-              );
-            }}
-          </TutorialCrossFadeIntroScene>
-        </PegSolitaireClearAnimation>
+            <TutorialCrossFadeIntroScene
+              scene={scene}
+              playing={introPlaying}
+              onSceneEnd={onSceneEnd}
+            >
+              {(showsGoal) => {
+                const shownState = showsGoal ? goalBoardState : boardState;
+                return (
+                  <PegSolitaireBoard
+                    board={pegSolitaireTutorialBoard}
+                    pegs={shownState.pegs}
+                    selectedHoleIndex={shownState.selectedHoleIndex}
+                    operation={showsGoal ? null : operation}
+                    interactionDisabled={showsGoal || !playing}
+                    holeOverlays={showsGoal ? undefined : renderCues()}
+                    onOperate={handleAction}
+                  />
+                );
+              }}
+            </TutorialCrossFadeIntroScene>
+          </PegSolitaireClearAnimation>
+        </div>
+        <PegSolitaireUndoBar
+          stuckNoticeShown={stuckNoticeShown}
+          canUndo={playing && boardState.undoPegs.length > 0}
+          undoOverlay={
+            stuckNoticeShown && (
+              <TutorialCue kind="mark" recallId={recallId} ground="light" />
+            )
+          }
+          onUndo={() => handleAction({ type: "undo" })}
+        />
       </div>
     );
   }
@@ -266,7 +302,7 @@ export function PegSolitaireTutorial({
       recap={pegSolitaireTutorial.rules.map((rule) => rule.label)}
       message={getTutorialMessage(pegSolitaireTutorial, shownProgress, {
         entry: finish.entry,
-        violationSettled: true,
+        violationSettled: stuckNoticeShown,
       })}
       phase={progress.phase}
       progress={
