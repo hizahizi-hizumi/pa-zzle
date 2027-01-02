@@ -3,16 +3,20 @@ import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictiona
 import type { WadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
 
-type ExampleDictionary = {
+type GuideDictionary = {
   dictionary: WadoKaichinDictionary;
   /** 本番の一覧か。読み込めるまでは、手がかりのとおりに打つ読みだけが載った一覧で代える。 */
   complete: boolean;
 };
 
-export function useExampleDictionary(): ExampleDictionary {
+/** チュートリアルと遊び方で使う、熟語と読みの一覧。`open` の間に本番の一覧を読み込む。 */
+export function useGuideDictionary(open = true): GuideDictionary {
   const [loaded, setLoaded] = useState(wadoKaichinDictionaryFile.isLoaded);
 
   useEffect(() => {
+    if (!open) {
+      return;
+    }
     let active = true;
     wadoKaichinDictionaryFile.load().then(
       () => active && setLoaded(true),
@@ -22,7 +26,7 @@ export function useExampleDictionary(): ExampleDictionary {
     return () => {
       active = false;
     };
-  }, []);
+  }, [open]);
 
   return {
     dictionary: loaded

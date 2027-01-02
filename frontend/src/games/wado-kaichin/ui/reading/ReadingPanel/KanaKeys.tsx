@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils";
 type KanaKeysProps = {
   disabled: boolean;
   ended: boolean;
-  compact: boolean;
+  /** 背の低い置き場所に収めるか。 */
+  short: boolean;
   cue: ReadingCue | null;
   pressTiming: KeyPressTiming;
   rowSelection?: KanaRowSelection;
@@ -36,7 +37,7 @@ function isKey(kana: Kana | null | undefined): boolean {
 export function KanaKeys({
   disabled,
   ended,
-  compact,
+  short,
   cue,
   pressTiming,
   rowSelection,
@@ -86,7 +87,7 @@ export function KanaKeys({
       aria-label="文字のキー"
       className={cn(
         "grid gap-play-pieces",
-        compact ? "grid-rows-[2.5rem_2.75rem]" : "grid-rows-[2.5rem_3.75rem]",
+        short ? "grid-rows-[2.5rem_2.75rem]" : "grid-rows-[2.5rem_3.75rem]",
       )}
     >
       <div role="group" aria-label="行" className="grid grid-cols-10">

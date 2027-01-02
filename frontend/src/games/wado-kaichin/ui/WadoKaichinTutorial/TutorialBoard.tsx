@@ -1,15 +1,15 @@
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import type { TutorialStageBoardIntro } from "@/components/TutorialOverlay";
+import { useWideScreen } from "@/components/wide-screen";
 import type { Kana } from "@/games/kana";
+import type { WadoKaichinDictionary } from "@/games/wado-kaichin/puzzle/dictionary";
 import { getWadoKaichinDraftReading } from "@/games/wado-kaichin/puzzle/reading-draft";
-import { isWadoKaichinSolved } from "@/games/wado-kaichin/puzzle/rules";
-import { wadoKaichinGuideDictionary } from "@/games/wado-kaichin/tutorial/guide-examples";
 import {
-  listWadoKaichinTutorialMatchedPlaces,
-  type WadoKaichinTutorialBoardState,
-  wadoKaichinTutorial,
-} from "@/games/wado-kaichin/tutorial/tutorial";
+  isWadoKaichinSolved,
+  listWadoKaichinMatchedPlaces,
+} from "@/games/wado-kaichin/puzzle/rules";
+import type { WadoKaichinTutorialBoardState } from "@/games/wado-kaichin/tutorial/tutorial";
 import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
@@ -17,7 +17,9 @@ import { useReadingKeyboard } from "@/games/wado-kaichin/ui/reading/use-reading-
 
 type TutorialBoardProps = {
   intro: TutorialStageBoardIntro;
+  goalState: WadoKaichinTutorialBoardState;
   boardState: WadoKaichinTutorialBoardState;
+  dictionary: WadoKaichinDictionary;
   interactionDisabled: boolean;
   clearing: boolean;
   onClearAnimationComplete: () => void;
@@ -29,11 +31,11 @@ type TutorialBoardProps = {
   onChooseKanji: (kanji: string) => void;
 };
 
-const goalState = wadoKaichinTutorial.goal();
-
 export function TutorialBoard({
   intro: { scene, playing, onSceneEnd },
+  goalState,
   boardState,
+  dictionary,
   interactionDisabled,
   clearing,
   onClearAnimationComplete,
@@ -44,6 +46,7 @@ export function TutorialBoard({
   onEraseKana,
   onChooseKanji,
 }: TutorialBoardProps) {
+  const wide = useWideScreen();
   const keyboardAreaRef = useRef<HTMLElement>(null);
   const candidatesRef = useRef<HTMLDivElement>(null);
   // 導入の間は盤面を押せない。キーは盤面の外で受けるので、同じ条件で止める。
@@ -57,6 +60,17 @@ export function TutorialBoard({
     onErase: onEraseKana,
   });
 
+  function listMatchedPlaces({
+    surroundings,
+    puzzleState,
+  }: WadoKaichinTutorialBoardState) {
+    return listWadoKaichinMatchedPlaces(
+      surroundings,
+      puzzleState.center,
+      dictionary,
+    );
+  }
+
   function renderCoin(state: WadoKaichinTutorialBoardState, clears: boolean) {
     return (
       <div className="flex size-full items-center justify-center [container-type:size]">
@@ -64,7 +78,7 @@ export function TutorialBoard({
           <WadoKaichinCoin
             surroundings={state.surroundings}
             center={state.puzzleState.center}
-            matchedPlaces={listWadoKaichinTutorialMatchedPlaces(state)}
+            matchedPlaces={listMatchedPlaces(state)}
             clearing={clears}
             onClearAnimationComplete={onClearAnimationComplete}
           />
@@ -73,32 +87,48 @@ export function TutorialBoard({
     );
   }
 
-  function renderBoard(state: WadoKaichinTutorialBoardState) {
+  function renderPanel(
+    state: WadoKaichinTutorialBoardState,
+    beside?: ReactNode,
+  ) {
     return (
-      <div className="flex size-full flex-col gap-2 lg:landscape:flex-row lg:landscape:items-center lg:landscape:justify-center lg:landscape:gap-10">
-        <div className="min-h-0 flex-1 lg:landscape:h-full lg:landscape:max-w-120">
+      <ReadingPanel
+        beside={beside}
+        candidateRows={1}
+        draft={state.draft}
+        candidates={dictionary.listKanjiByReading(
+          getWadoKaichinDraftReading(state.draft),
+        )}
+        placedKanji={state.puzzleState.center}
+        disabled={inputDisabled}
+        ended={isWadoKaichinSolved(listMatchedPlaces(state))}
+        cue={cue}
+        candidatesRef={candidatesRef}
+        onPressKana={onPressKana}
+        onChangeKanaForm={onChangeKanaForm}
+        onErase={onEraseKana}
+        onChooseKanji={onChooseKanji}
+      />
+    );
+  }
+
+  function renderBoard(state: WadoKaichinTutorialBoardState) {
+    return wide ? (
+      <div className="flex size-full items-center justify-center gap-10">
+        <div className="h-full max-w-120 flex-1">
           {renderCoin(state, clearing)}
         </div>
-        <div className="mx-auto w-full max-w-md shrink-0 lg:landscape:mx-0 lg:landscape:w-[40vw]">
-          <ReadingPanel
-            compact
-            draft={state.draft}
-            candidates={wadoKaichinGuideDictionary.listKanjiByReading(
-              getWadoKaichinDraftReading(state.draft),
-            )}
-            placedKanji={state.puzzleState.center}
-            disabled={inputDisabled}
-            ended={isWadoKaichinSolved(
-              listWadoKaichinTutorialMatchedPlaces(state),
-            )}
-            cue={cue}
-            candidatesRef={candidatesRef}
-            onPressKana={onPressKana}
-            onChangeKanaForm={onChangeKanaForm}
-            onErase={onEraseKana}
-            onChooseKanji={onChooseKanji}
-          />
-        </div>
+        <div className="w-[40vw] max-w-md shrink-0">{renderPanel(state)}</div>
+      </div>
+    ) : (
+      // 一言の欄で高さが減っても硬貨を大きく見せるため、読みの欄を硬貨の右に置く。
+      <div className="mx-auto h-full w-full max-w-md">
+        {renderPanel(
+          state,
+          <div className="aspect-square h-full max-w-[60%]">
+            {renderCoin(state, clearing)}
+          </div>,
+        )}
       </div>
     );
   }

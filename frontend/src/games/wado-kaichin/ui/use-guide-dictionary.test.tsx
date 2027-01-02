@@ -22,7 +22,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("useExampleDictionary", () => {
+describe("useGuideDictionary", () => {
   test("本番の一覧を読み込めないときは、手がかりのとおりにだけ打てて、ほかの読みを「漢字なし」と見せないこと", async () => {
     vi.spyOn(wadoKaichinDictionaryFile, "load").mockRejectedValue(
       new Error("offline"),

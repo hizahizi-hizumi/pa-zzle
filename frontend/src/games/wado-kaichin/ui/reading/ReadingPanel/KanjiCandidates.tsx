@@ -40,15 +40,16 @@ export function KanjiCandidates({
       role="group"
       aria-label="候補の漢字"
       className={cn(
-        "snap-y snap-mandatory overflow-y-auto [--peek:0.4375rem]",
+        "[--peek:0.4375rem]",
         // 次の段は、字に掛からない札の端だけを見せて、縦に送れば続きがあると分かるようにする。
         "h-[calc(var(--rows)*(2.75rem+var(--spacing-play-pieces))+var(--peek))]",
         // 背の低い画面では、硬貨の大きさを先に取る。
         rows === 1
           ? "[--rows:1]"
           : "[--rows:2] [@media(max-height:600px)]:[--rows:1]",
-        // 1段に収まる間は枠の中で送る物が無いので、触れた指で外の画面を送れるようにする。
-        candidates.length > KANJI_CANDIDATE_COLUMNS && "overscroll-contain",
+        // 1段に収まる間は枠の中で送る物が無いので、外の画面を送れるようにし、漢字に重ねた印も切らない。
+        candidates.length > KANJI_CANDIDATE_COLUMNS &&
+          "snap-y snap-mandatory overflow-y-auto overscroll-contain",
       )}
     >
       <div
@@ -83,8 +84,9 @@ export function KanjiCandidates({
             {...getTapHandlers(() => onChoose(kanji))}
           >
             {kanji}
-            {cue?.target.type === "kanji" && cue.target.kanji === kanji
-              ? cue.content
+            {cue?.target.type === "any-kanji" ||
+            (cue?.target.type === "kanji" && cue.target.kanji === kanji)
+              ? cue?.content
               : null}
           </button>
         ))}

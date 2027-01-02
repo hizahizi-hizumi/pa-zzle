@@ -9,6 +9,7 @@ import { listWadoKaichinMatchedPlaces } from "@/games/wado-kaichin/puzzle/rules"
 import { WadoKaichinCoin } from "@/games/wado-kaichin/ui/board/WadoKaichinCoin";
 import { ReadingPanel } from "@/games/wado-kaichin/ui/reading/ReadingPanel";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
+import { useGuideDictionary } from "@/games/wado-kaichin/ui/use-guide-dictionary";
 import { useWadoKaichinSoundEffects } from "@/games/wado-kaichin/ui/use-wado-kaichin-sound-effects";
 import {
   createExampleState,
@@ -24,7 +25,6 @@ import type {
   WadoKaichinExampleStep,
   WadoKaichinHowToPlayExample,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
-import { useExampleDictionary } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/use-example-dictionary";
 import { wadoKaichinGroundDesign } from "@/games/wado-kaichin/ui/wado-kaichin-ground-design";
 
 type TouchableExampleProps = {
@@ -68,7 +68,7 @@ export function TouchableExample({
   const [operation, setOperation] = useState<WadoKaichinOperation | null>(null);
   const nextOperationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
-  const { dictionary, complete } = useExampleDictionary();
+  const { dictionary, complete } = useGuideDictionary();
   // 例は解き終える問題ではないので、4つそろえてもクリアの音は鳴らさない。
   useWadoKaichinSoundEffects(operation, "playing");
   const { session, draft } = state;

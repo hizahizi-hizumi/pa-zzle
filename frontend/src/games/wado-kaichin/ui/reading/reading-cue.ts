@@ -6,6 +6,8 @@ export type ReadingCue = {
   target:
     | { type: "kana"; kana: Kana }
     | { type: "kanji"; kanji: string }
+    /** 並んだ漢字のどれか。 */
+    | { type: "any-kanji" }
     | { type: "change-form" }
     | { type: "erase" };
   content: ReactNode;
