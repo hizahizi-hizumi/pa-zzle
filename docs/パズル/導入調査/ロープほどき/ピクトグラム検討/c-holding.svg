@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <path data-tone="silver" d="M18 38Q29.64 40.91 41.28 39.85" fill="none" stroke-width="6.9"/>
+  <path data-tone="silver" d="M56.16 36.87Q69.08 32.88 82 24" fill="none" stroke-width="6.9"/>
+  <path data-tone="silver" d="M18 76Q31.80 66.51 45.60 62.60" fill="none" stroke-width="6.9"/>
+  <path data-tone="silver" d="M60.56 60.01Q71.28 59.32 82 62" fill="none" stroke-width="6.9"/>
+  <circle data-tone="silver" cx="18" cy="38" r="9"/>
+  <circle data-tone="silver" cx="82" cy="24" r="9"/>
+  <circle data-tone="silver" cx="18" cy="76" r="9"/>
+  <circle data-tone="silver" cx="82" cy="62" r="9"/>
+  <path data-tone="accent" d="M38 18Q60 50 50 82" fill="none" stroke-width="6.9"/>
+  <circle data-tone="accent" cx="38" cy="18" r="9"/>
+  <circle data-tone="accent" cx="50" cy="82" r="9"/>
+</svg>

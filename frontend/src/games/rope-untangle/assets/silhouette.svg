@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
-  <path d="M-17 2V-22C-17 -46 17 -46 17 -74" fill="none" stroke="currentColor" stroke-width="9"/>
-  <path d="M17 2V-22C17 -46 -17 -46 -17 -74" fill="none" stroke="var(--game-spine-face)" stroke-width="15"/>
-  <path d="M17 2V-22C17 -46 -17 -46 -17 -74" fill="none" stroke="currentColor" stroke-width="9"/>
-  <circle cx="-17" cy="-77" r="8"/>
-  <circle cx="17" cy="-77" r="8"/>
+  <path d="M-14 -72C-14 -48 13 -50 13 -14" fill="none" stroke="currentColor" stroke-width="13"/>
+  <path d="M14 -72C14 -48 -13 -50 -13 -14" fill="none" stroke="var(--game-spine-face)" stroke-width="21"/>
+  <path d="M14 -72C14 -48 -13 -50 -13 -14" fill="none" stroke="currentColor" stroke-width="13"/>
+  <circle cx="-14" cy="-73" r="11"/>
+  <circle cx="14" cy="-73" r="11"/>
+  <path d="M-27 2V0C-21 -1 -19.5 -7 -19.5 -15H-6.5C-6.5 -2 6.5 -2 6.5 -15H19.5C19.5 -7 21 -1 27 0V2Z"/>
 </svg>
