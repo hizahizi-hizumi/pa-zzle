@@ -267,7 +267,10 @@ export function RopeUntangleTutorial({
       setFinishedStep({ stepIndex: next.stepIndex, previous: current });
     }
     const { reaction } = next.boardState;
-    setNotice(reaction === null ? null : { ...reaction, id });
+    // 端を選んだだけなら、前の知らせを鳴らし直さずに残す。
+    if (reaction !== current.boardState.reaction) {
+      setNotice(reaction === null ? null : { ...reaction, id });
+    }
     setProgress(next);
   }
 
@@ -350,7 +353,6 @@ export function RopeUntangleTutorial({
       case "move":
         return createMoveCues(step.move, grip, recallId);
       case "press-covered":
-        return new Map([[step.hole, renderPointer(recallId)]]);
       case "uncover":
       case "untangle":
         // 端の無くなった元の穴に、印を残さない。

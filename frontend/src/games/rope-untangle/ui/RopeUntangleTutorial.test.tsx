@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { ropeUntangleLevelCombinations } from "@/games/rope-untangle/difficulty";
 import {
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
@@ -64,27 +65,27 @@ const playingProgress = finishTutorialIntro(
 );
 const coveredProgress = perform(playingProgress, {
   type: "drop",
+  fromHole: 0,
+  toHole: 4,
+});
+const uncoverProgress = perform(coveredProgress, { type: "press", hole: 11 });
+const untangleProgress = perform(uncoverProgress, {
+  type: "drop",
   fromHole: 2,
   toHole: 5,
 });
-const uncoverProgress = perform(coveredProgress, { type: "press", hole: 3 });
-const untangleProgress = perform(uncoverProgress, {
-  type: "drop",
-  fromHole: 8,
-  toHole: 6,
-});
 const releasedProgress = perform(untangleProgress, {
   type: "drop",
-  fromHole: 7,
+  fromHole: 11,
   toHole: 2,
 });
 const lastMoveProgress = perform(releasedProgress, {
   type: "drop",
-  fromHole: 11,
-  toHole: 7,
+  fromHole: 9,
+  toHole: 0,
 });
 const completedProgress = completeTutorial(
-  perform(lastMoveProgress, { type: "drop", fromHole: 1, toHole: 11 }),
+  perform(lastMoveProgress, { type: "drop", fromHole: 7, toHole: 9 }),
 );
 
 function getScreen(): HTMLElement {
@@ -187,7 +188,7 @@ describe("RopeUntangleTutorial", () => {
       const cuedHoles = listCuedHoles();
 
       expect(headline).not.toBeNull();
-      expect(cuedHoles).toEqual(["穴3", "穴6"]);
+      expect(cuedHoles).toEqual(["穴1", "穴5"]);
     });
   });
 
@@ -197,38 +198,49 @@ describe("RopeUntangleTutorial", () => {
     });
 
     test("指した端を押すと、行き先の穴だけを指すこと", () => {
-      fireEvent.click(getHole(2));
+      fireEvent.click(getHole(0));
 
       const cuedHoles = listCuedHoles();
 
-      expect(cuedHoles).toEqual(["穴6"]);
-      expect(hasPointer(5)).toBe(true);
+      expect(cuedHoles).toEqual(["穴5"]);
+      expect(hasPointer(4)).toBe(true);
     });
 
     test("指した端を運んでいる間は、元の穴を指さず、行き先に印だけを残すこと", () => {
-      startCarrying(2);
+      startCarrying(0);
 
       const cuedHoles = listCuedHoles();
 
-      expect(cuedHoles).toEqual(["穴6"]);
-      expect(hasPointer(5)).toBe(false);
+      expect(cuedHoles).toEqual(["穴5"]);
+      expect(hasPointer(4)).toBe(false);
     });
 
     test("手順に無い端を押しても選ばず、音も鳴らさずに、印を濃くし直すこと", () => {
-      fireEvent.click(getHole(9));
+      fireEvent.click(getHole(3));
 
-      const recall = getHole(2).querySelector('[data-tutorial-cue="recall"]');
+      const recall = getHole(0).querySelector('[data-tutorial-cue="recall"]');
 
-      expect(getHole(9).getAttribute("aria-pressed")).toBe("false");
+      expect(getHole(3).getAttribute("aria-pressed")).toBe("false");
       expect(recall).not.toBeNull();
       expect(playSound).not.toHaveBeenCalled();
     });
   });
 
-  describe("上にロープが乗っている端を押す手順の場合", () => {
+  test("下になったロープの端を押す手順では、手が止まるまで、どの端かを指さないこと", () => {
+    renderTutorial(coveredProgress);
+    const before = listCuedHoles();
+    waitFor(stuckDelayMs);
+
+    const cuedHoles = listCuedHoles();
+
+    expect(before).toEqual([]);
+    expect(cuedHoles).toEqual(["穴12"]);
+  });
+
+  describe("下になったロープの端を押した場合", () => {
     beforeEach(() => {
       renderTutorial(coveredProgress);
-      fireEvent.click(getHole(3));
+      fireEvent.click(getHole(11));
     });
 
     test("押すと、乗っているロープを赤くして本番の音を鳴らし、一言はまだ替えないこと", () => {
@@ -265,12 +277,12 @@ describe("RopeUntangleTutorial", () => {
       const cuedHoles = listCuedHoles();
 
       expect(before).toEqual([]);
-      expect(cuedHoles).toEqual(["穴6"]);
-      expect(hasPointer(5)).toBe(true);
+      expect(cuedHoles).toHaveLength(1);
+      expect(hasPointer(4) || hasPointer(2)).toBe(true);
     });
 
     test("端を運んでいる間は、手が止まったとみなさず、元の穴を指さないこと", () => {
-      startCarrying(8);
+      startCarrying(2);
       waitFor(stuckDelayMs);
 
       const cuedHoles = listCuedHoles();
@@ -290,29 +302,42 @@ describe("RopeUntangleTutorial", () => {
     });
 
     test("ほかのロープの端を押すと、わけを一言で返し、どけるロープの両端に印を付けること", () => {
-      fireEvent.click(getHole(9));
+      fireEvent.click(getHole(1));
 
-      const headline = queryShownText("先に印の付いたロープの端を動かします");
+      const headline = queryShownText(
+        "今押したロープの上に\n赤くなったロープが乗っています",
+      );
       const cuedHoles = listCuedHoles();
 
       expect(headline).not.toBeNull();
-      expect(cuedHoles).toEqual(["穴6", "穴9"]);
-      expect(hasPointer(5)).toBe(false);
+      expect(cuedHoles).toEqual(["穴3", "穴5"]);
+      expect(hasPointer(2)).toBe(false);
     });
+  });
+
+  test("どける端を選んでやめても、赤いロープを残し、音を鳴らし直さないこと", () => {
+    renderTutorial(coveredProgress);
+    fireEvent.click(getHole(11));
+    waitFor(nextStepDelayMs);
+    vi.mocked(playSound).mockClear();
+
+    fireEvent.click(getHole(2));
+    fireEvent.click(getHole(2));
+
+    expect(countTones("blocking")).toBe(1);
+    expect(playSound).not.toHaveBeenCalled();
   });
 
   test("外れた手の後に正しく動かすと、見届ける間は、外れた手への一言をその手順の一言に戻すこと", () => {
     renderTutorial(
       perform(
         uncoverProgress,
-        { type: "press", hole: 9 },
-        { type: "press", hole: 8 },
+        { type: "press", hole: 1 },
+        { type: "press", hole: 2 },
       ),
     );
-    fireEvent.click(getHole(9));
 
-    fireEvent.click(getHole(8));
-    fireEvent.click(getHole(6));
+    fireEvent.click(getHole(5));
 
     expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
   });
@@ -322,16 +347,16 @@ describe("RopeUntangleTutorial", () => {
 
     const cuedHoles = listCuedHoles();
 
-    expect(cuedHoles).toEqual(["穴4", "穴8"]);
+    expect(cuedHoles).toEqual(["穴4", "穴12"]);
     expect(hasPointer(3)).toBe(false);
   });
 
   test("端を選んでいる間の Esc では、チュートリアルを閉じずに選びを外すこと", () => {
-    renderTutorial(perform(releasedProgress, { type: "press", hole: 11 }));
+    renderTutorial(perform(releasedProgress, { type: "press", hole: 9 }));
 
-    fireEvent.keyDown(getHole(11), { key: "Escape" });
+    fireEvent.keyDown(getHole(9), { key: "Escape" });
 
-    expect(getHole(11).getAttribute("aria-pressed")).toBe("false");
+    expect(getHole(9).getAttribute("aria-pressed")).toBe("false");
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -359,7 +384,7 @@ describe("RopeUntangleTutorial", () => {
     });
 
     test("外れた手への一言が出ている間にヒントを押しても、手がかりの一言に替えて赤を消すこと", () => {
-      fireEvent.click(getHole(1));
+      fireEvent.click(getHole(7));
       fireEvent.click(
         within(getScreen()).getByRole("button", { name: "ヒント" }),
       );
@@ -372,10 +397,10 @@ describe("RopeUntangleTutorial", () => {
   });
 
   test("最後の重なりをほどくと、完成の一言に替えること", () => {
-    const selected = perform(lastMoveProgress, { type: "press", hole: 1 });
+    const selected = perform(lastMoveProgress, { type: "press", hole: 7 });
     renderTutorial(selected);
 
-    fireEvent.click(getHole(11));
+    fireEvent.click(getHole(9));
 
     expect(queryShownText(completion.home.headline)).not.toBeNull();
   });
@@ -385,8 +410,8 @@ describe("RopeUntangleTutorial", () => {
       vi.useFakeTimers({
         toFake: ["setTimeout", "clearTimeout", "performance"],
       });
-      renderTutorial(perform(lastMoveProgress, { type: "press", hole: 1 }));
-      fireEvent.click(getHole(11));
+      renderTutorial(perform(lastMoveProgress, { type: "press", hole: 7 }));
+      fireEvent.click(getHole(9));
       waitFor(800);
       vi.mocked(playSound).mockClear();
     });
@@ -417,6 +442,18 @@ describe("RopeUntangleTutorial", () => {
       expect(rules).not.toContain(null);
       expect(playStart.onStart).toHaveBeenCalledOnce();
     });
+  });
+
+  test("完成の一言が、留めた端の出始めるレベルを、難易度の決まりのとおりに言うこと", () => {
+    const firstLevel = Object.entries(ropeUntangleLevelCombinations).find(
+      ([, { pinnedEndCount }]) => pinnedEndCount.maximum > 0,
+    )?.[0];
+
+    const details = Object.values(completion).map(({ detail }) => detail);
+
+    expect(
+      details.every((detail) => detail?.startsWith(`レベル${firstLevel}から`)),
+    ).toBe(true);
   });
 
   describe("プレイ中のメニューから開いて解き終えた場合", () => {
