@@ -39,6 +39,8 @@ export type NumberPyramidTutorialStep =
     /** マスを選んだ後の一言。 */
     selectedMessage: TutorialMessage;
     focusCellIndices: readonly number[];
+    /** マスを選んだ後に、一言が言う所のマス。 */
+    selectedFocusCellIndices: readonly number[];
   };
 
 export type NumberPyramidTutorialSituation = TutorialSituation<
@@ -104,28 +106,27 @@ const steps: readonly NumberPyramidTutorialStep[] = [
   {
     message: {
       headline: "上のマスには\nすぐ下の2マスを足した数を入れます",
-      detail: "印のマスを選びます",
+      detail: "印のマスを押して選びます",
     },
     selectedMessage: {
-      headline: "9と3を足した数を入れます",
-      detail: "2桁の数は盤面の下の数字を続けて押します",
+      headline: "すぐ下の9と3を足した数を入れます",
+      detail: "2桁の数は盤面の下に並んだ数字を\n1つずつ続けて押すと入ります",
     },
     introducedRuleId: "sum",
     cellIndex: sumCell,
     focusCellIndices: [sumCell, 0, 1],
+    selectedFocusCellIndices: [sumCell, 0, 1],
   },
   {
     message: {
       headline: "いちばん下の段には\n1〜9から選んで全部違う数を入れます",
-      detail: "印のマスを選んで入る数を考えます",
+      detail: "印のマスを押して選び\n2段上の8から数を考えます",
     },
-    selectedMessage: {
-      headline: "選んだマスの数は上の2マスに入るので\n2段上の8には2回入ります",
-      detail: "3と選んだマス2つ分と右のマスを足すと\n8になります",
-    },
+    selectedMessage: describeSpan(3, 8),
     introducedRuleId: "distinct",
     cellIndex: guidedSpan.middle,
     focusCellIndices: [...listSpanCells(guidedSpan), ...baseCells],
+    selectedFocusCellIndices: listSpanCells(guidedSpan),
   },
 ];
 
@@ -133,6 +134,17 @@ const sums = listNumberPyramidSums(clues.baseSize);
 
 // 手順の中では時刻を使わないので、いつ始めても同じ盤面になる値にする。
 const TUTORIAL_TIME = 0;
+
+/** 空いた真ん中と右の数を、2段上の数から考えるための一言。 */
+function describeSpan(
+  left: NumberPyramidCell,
+  total: NumberPyramidCell,
+): TutorialMessage {
+  return {
+    headline: `左の${left}＋真ん中＋真ん中＋右のマスが\n2段上の${total}になる数を入れます`,
+    detail: "真ん中のマスの数は上の2マスの\n両方に足すので2回足します",
+  };
+}
 
 function listSpanCells({
   total,
@@ -237,12 +249,12 @@ function describeMisfit(
   const rightValue = totalValue - leftValue - value * 2;
   return rightValue < 1
     ? {
-        headline: `${value}を入れると\n足した数が${totalValue}より大きくなります`,
+        headline: `左の${leftValue}に${value}を2回足すと\n${totalValue}より大きくなります`,
         detail: step.selectedMessage.detail,
       }
     : {
-        headline: `${value}を入れると右のマスは${rightValue}になります`,
-        detail: `いちばん下の段に${rightValue}が2つになるので\n別の数を考えます`,
+        headline: `左の${leftValue}に${value}を2回足すと${leftValue + value * 2}なので\n${totalValue}にするには右のマスが${rightValue}になります`,
+        detail: `左の${leftValue}と同じ数になるので\n全部違う数になる別の数を入れます`,
       };
 }
 
@@ -260,6 +272,16 @@ export function describeNumberPyramidTutorialStep(
       ? step.selectedMessage
       : step.message)
   );
+}
+
+/** 手を引く間の、一言が言う所のマス。違反しているときは、いちばん下の段の重なりも言うので、絞らない。 */
+export function listNumberPyramidTutorialStepFocusCells(
+  step: NumberPyramidTutorialStep,
+  session: NumberPyramidSession,
+): readonly number[] {
+  return session.selectedCellIndex === step.cellIndex && !hasViolation(session)
+    ? step.selectedFocusCellIndices
+    : step.focusCellIndices;
 }
 
 function listWrongCells({ puzzleState }: NumberPyramidSession): number[] {
@@ -281,6 +303,15 @@ function listBaseCellsUnder(cellIndex: number): number[] {
   return sum === undefined
     ? [cellIndex]
     : [...new Set(sum.addendCellIndices.flatMap(listBaseCellsUnder))];
+}
+
+function describeCorrection(
+  cellIndex: number,
+  { selectedCellIndex }: NumberPyramidSession,
+): string {
+  return cellIndex === selectedCellIndex
+    ? "盤面の下に並んだ別の数字を押すと\n数が変わります"
+    : "印のマスを選んで盤面の下に並んだ\n別の数字を押すと数が変わります";
 }
 
 export type NumberPyramidTutorialViolation = {
@@ -313,10 +344,7 @@ export function findNumberPyramidTutorialViolation(
       focusCellIndices,
       message: {
         headline,
-        detail:
-          cellIndex === selected
-            ? "別の数字を押すと数が変わります"
-            : "印のマスを選んで\n別の数字を押すと数が変わります",
+        detail: describeCorrection(cellIndex, session),
       },
     };
   }
@@ -358,7 +386,7 @@ export function findNumberPyramidTutorialViolation(
       return explain(
         cellIndex,
         [...listSumCells(sum), ...baseCellIndices],
-        `いちばん下の段から足していくと\n${(cells[left] ?? 0) + (cells[right] ?? 0)}になり${cells[totalCellIndex]}と合いません`,
+        `いちばん下の段から順に足すと${(cells[left] ?? 0) + (cells[right] ?? 0)}で\n上の${cells[totalCellIndex]}になりません`,
       );
     }
   }
@@ -387,7 +415,7 @@ function createRightCellHint(
     cellIndex: span.right,
     focusCellIndices: listSpanCells(span),
     message: {
-      headline: `${total}から${left}と${middle}と${middle}を引くと\n印のマスの数になります`,
+      headline: `2段上の${total}から左の${left}を1回と\n真ん中の${middle}を2回引いた数を入れます`,
       detail: null,
     },
   };
@@ -397,14 +425,13 @@ function createMiddleCellHint(
   session: NumberPyramidSession,
   span: NumberPyramidTutorialSpan,
 ): NumberPyramidTutorialHint {
-  const total = getCell(session, span.total);
   return {
     cellIndex: span.middle,
     focusCellIndices: listSpanCells(span),
-    message: {
-      headline: `印のマスの数は上の2マスに入るので\n2段上の${total}には2回入ります`,
-      detail: `${getCell(session, span.left)}と印のマス2つ分と右のマスを足すと\n${total}になります`,
-    },
+    message: describeSpan(
+      getCell(session, span.left),
+      getCell(session, span.total),
+    ),
   };
 }
 
@@ -425,10 +452,7 @@ export function findNumberPyramidTutorialHint(
       focusCellIndices: [],
       message: {
         headline: "印のマスには別の数が入ります",
-        detail:
-          session.selectedCellIndex === wrongCell
-            ? "別の数字を押すと数が変わります"
-            : "印のマスを選んで\n別の数字を押すと数が変わります",
+        detail: describeCorrection(wrongCell, session),
       },
     };
   }
@@ -479,7 +503,7 @@ const rules: readonly TutorialRule<NumberPyramidTutorialRuleId>[] = [
 /** 解き終えたときに振り返る、ルールと考え方。 */
 export const NUMBER_PYRAMID_TUTORIAL_RECAP: readonly string[] = [
   ...rules.map(({ label }) => label),
-  "2段上の数には真ん中のマスの数が2回入ります",
+  "左＋真ん中＋真ん中＋右が2段上の数になります",
 ];
 
 export const numberPyramidTutorial: Tutorial<
@@ -490,24 +514,23 @@ export const numberPyramidTutorial: Tutorial<
 > = {
   intro: {
     purpose: "下の2マスを足した数を\n上のマスに入れていくパズルです",
-    goalCaption: "色の付いた数を入れていきます",
+    goalCaption: "空いたマスに色の付いた数を入れていきます",
   },
   rules,
   steps,
   freePlay: {
-    headline: "いちばん下の段の残りも埋めます",
+    headline: "2段上の8と16から数を考えて\nいちばん下の段の残りに入れます",
     detail: "いちばん下の段を全部埋めると\n上の空いたマスも自動で埋まります",
   },
   completion: {
     home: {
       headline: "完成です",
       detail:
-        "本番では入りそうな数をメモに書けます\n書き方は「遊び方」で見られます",
+        "問題を解くときは入りそうな数をメモに書けます\n書き方は「遊び方」で見られます",
     },
     play: {
       headline: "完成です",
-      detail:
-        "プレイ中の盤面も同じルールです\nメモの書き方は「遊び方」で見られます",
+      detail: "入りそうな数はメモに書けます\n書き方は「遊び方」で見られます",
     },
   },
   start: () => createNumberPyramidSession({ clues }, TUTORIAL_TIME),

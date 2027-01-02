@@ -17,6 +17,7 @@ import {
   findNumberPyramidTutorialHint,
   findNumberPyramidTutorialViolation,
   getNumberPyramidTutorialProgressRatio,
+  listNumberPyramidTutorialStepFocusCells,
   type NumberPyramidTutorialAction,
   type NumberPyramidTutorialRuleId,
   numberPyramidTutorial,
@@ -178,6 +179,12 @@ describe("チュートリアルの盤面", () => {
     },
   );
 
+  test("手を離した直後のマスは、伝えた足し算だけで決まること", () => {
+    const cells = fillBySums(getCells(released));
+
+    expect(cells[3]).toBe(goalCells[3]);
+  });
+
   test("手を離した後にも、足し算と引き算だけでは決まらないマスが残ること", () => {
     const cells = fillBySums(getCells(beforeLastPair));
 
@@ -258,7 +265,7 @@ describe("手を引く間", () => {
     [
       "右のマスに同じ数が要る",
       enter(beforeReading, [[2, 1]]),
-      "1を入れると右のマスは3になります",
+      "左の3に1を2回足すと5なので\n8にするには右のマスが3になります",
     ],
     [
       "もう使った数",
@@ -268,7 +275,7 @@ describe("手を引く間", () => {
     [
       "大きすぎる",
       enter(beforeReading, [[2, 4]]),
-      "4を入れると\n足した数が8より大きくなります",
+      "左の3に4を2回足すと\n8より大きくなります",
     ],
   ] as const;
 
@@ -279,6 +286,39 @@ describe("手を引く間", () => {
 
       expect(message.headline).toBe(headline);
       expect(progress.stepIndex).toBeLessThan(steps.length);
+    },
+  );
+
+  const focusCases = [
+    [
+      "選ぶ前は、いちばん下の段の全部",
+      beforeReading,
+      [0, 1, 2, 3, 4, 5, 7, 8, 12],
+    ],
+    [
+      "選んだ後は、2段上の数とその下の5マス",
+      performTutorialAction(numberPyramidTutorial, beforeReading, {
+        type: "select",
+        cellIndex: 2,
+      }),
+      [1, 2, 3, 7, 8, 12],
+    ],
+    [
+      "同じ数を2回使うと、いちばん下の段の全部",
+      enter(beforeReading, [[2, 9]]),
+      [0, 1, 2, 3, 4, 5, 7, 8, 12],
+    ],
+  ] as const;
+
+  test.each(focusCases)(
+    "いちばん下の段の手順で、一言が言う所を覆いから抜くこと: %s",
+    (_, { boardState }, expected) => {
+      const cells = listNumberPyramidTutorialStepFocusCells(
+        readingStep!,
+        boardState,
+      );
+
+      expect([...new Set(cells)].sort((a, b) => a - b)).toEqual(expected);
     },
   );
 
@@ -316,7 +356,7 @@ describe("手を離した後", () => {
         [4, 5],
         [5, 6],
       ]),
-      "いちばん下の段から足していくと\n17になり16と合いません",
+      "いちばん下の段から順に足すと17で\n上の16になりません",
       5,
     ],
     [
@@ -357,9 +397,10 @@ describe("手を離した後", () => {
     expect(message).toBe(freePlay);
   });
 
-  const rightCellHint = "8から3と2と2を引くと\n印のマスの数になります";
+  const rightCellHint =
+    "2段上の8から左の3を1回と\n真ん中の2を2回引いた数を入れます";
   const middleCellHint =
-    "印のマスの数は上の2マスに入るので\n2段上の16には2回入ります";
+    "左の1＋真ん中＋真ん中＋右のマスが\n2段上の16になる数を入れます";
   const wrongCellHint = "印のマスには別の数が入ります";
   const hintCases = [
     ["手を離した直後", released, 3, rightCellHint],
@@ -374,7 +415,7 @@ describe("手を離した後", () => {
       "最後の1マス",
       enter(beforeLastPair, [[4, 4]]),
       5,
-      "16から1と4と4を引くと\n印のマスの数になります",
+      "2段上の16から左の1を1回と\n真ん中の4を2回引いた数を入れます",
     ],
     ["手順で入れた数を変えた", enter(released, [[2, 1]]), 2, wrongCellHint],
     [

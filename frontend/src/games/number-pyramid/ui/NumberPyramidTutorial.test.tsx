@@ -60,7 +60,7 @@ const completed = completeTutorial(
 );
 
 const mismatchedHeadline =
-  "いちばん下の段から足していくと\n17になり16と合いません";
+  "いちばん下の段から順に足すと17で\n上の16になりません";
 const sumCellName = "下から2段目の左から1番目、空き";
 
 function pressCell(namePrefix: string): void {

@@ -31,6 +31,7 @@ import {
   findNumberPyramidTutorialHint,
   findNumberPyramidTutorialViolation,
   getNumberPyramidTutorialProgressRatio,
+  listNumberPyramidTutorialStepFocusCells,
   NUMBER_PYRAMID_TUTORIAL_PROGRESS_STEP_COUNT,
   NUMBER_PYRAMID_TUTORIAL_RECAP,
   type NumberPyramidTutorialAction,
@@ -197,10 +198,10 @@ export function NumberPyramidTutorial({
       return [];
     }
     if (lingeringStep !== null) {
-      return lingeringStep.focusCellIndices;
+      return lingeringStep.selectedFocusCellIndices;
     }
     if (step !== null) {
-      return step.focusCellIndices;
+      return listNumberPyramidTutorialStepFocusCells(step, session);
     }
     return violation?.focusCellIndices ?? hint?.focusCellIndices ?? [];
   }
