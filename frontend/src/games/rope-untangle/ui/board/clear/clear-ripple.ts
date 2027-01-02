@@ -1,12 +1,12 @@
 import {
   getDistance,
+  getRopeCurvePoint,
+  type RopeCurve,
   type RopeUntanglePoint,
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
-  getRopeCurvePoint,
   getSagDirection,
   movePoint,
-  type RopeCurve,
 } from "@/games/rope-untangle/ui/board/rope-curve";
 import { SLIDE_MS } from "@/games/rope-untangle/ui/board/rope-motion";
 

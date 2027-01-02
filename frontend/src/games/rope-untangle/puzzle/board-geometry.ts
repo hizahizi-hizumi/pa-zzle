@@ -83,3 +83,43 @@ export function getRopeControlPoint(
     y: pull((from.y + to.y) / 2, center.y),
   };
 }
+
+/** ロープの真ん中を通る2次曲線。 */
+export type RopeCurve = {
+  from: RopeUntanglePoint;
+  control: RopeUntanglePoint;
+  to: RopeUntanglePoint;
+};
+
+export function createRopeCurve(
+  from: RopeUntanglePoint,
+  to: RopeUntanglePoint,
+): RopeCurve {
+  return { from, control: getRopeControlPoint(from, to), to };
+}
+
+/** `position` は `from` で 0、`to` で 1。 */
+export function getRopeCurvePoint(
+  { from, control, to }: RopeCurve,
+  position: number,
+): RopeUntanglePoint {
+  function blend(start: number, middle: number, end: number): number {
+    const rest = 1 - position;
+    return (
+      rest ** 2 * start + 2 * position * rest * middle + position ** 2 * end
+    );
+  }
+  return {
+    x: blend(from.x, control.x, to.x),
+    y: blend(from.y, control.y, to.y),
+  };
+}
+
+/** `from` から `to` への向き。長さは 1。 */
+export function getDirection(
+  from: RopeUntanglePoint,
+  to: RopeUntanglePoint,
+): RopeUntanglePoint {
+  const distance = getDistance(from, to) || 1;
+  return { x: (to.x - from.x) / distance, y: (to.y - from.y) / distance };
+}

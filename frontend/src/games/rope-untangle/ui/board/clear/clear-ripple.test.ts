@@ -1,3 +1,4 @@
+import { createRopeCurve } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
   _private,
   CLEAR_FINISH_MS,
@@ -6,7 +7,6 @@ import {
   getBounceStartMs,
   rippleRope,
 } from "@/games/rope-untangle/ui/board/clear/clear-ripple";
-import { createRopeCurve } from "@/games/rope-untangle/ui/board/rope-curve";
 
 const { RIPPLE_START_MS } = _private;
 

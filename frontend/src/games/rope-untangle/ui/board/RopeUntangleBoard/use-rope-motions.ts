@@ -6,6 +6,7 @@ import type {
   RopeUntangleRope,
   RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
+import type { RopeCurve } from "@/games/rope-untangle/puzzle/board-geometry";
 import {
   getDistance,
   getHolePoints,
@@ -13,7 +14,6 @@ import {
 } from "@/games/rope-untangle/puzzle/board-geometry";
 import { listNewlyUntangledRopeIds } from "@/games/rope-untangle/puzzle/rules";
 import { useFrameClock } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-frame-clock";
-import type { RopeCurve } from "@/games/rope-untangle/ui/board/rope-curve";
 import {
   isRopeMotionFinished,
   locateSlidingEnd,

@@ -2,10 +2,12 @@ import type { RopeUntanglePoint } from "@/games/rope-untangle/puzzle/board-geome
 import {
   createRopeCurve,
   getDirection,
+  type RopeCurve,
+} from "@/games/rope-untangle/puzzle/board-geometry";
+import {
   getSagDirection,
   mixPoints,
   movePoint,
-  type RopeCurve,
 } from "@/games/rope-untangle/ui/board/rope-curve";
 
 export type RopeEndIndex = 0 | 1;
