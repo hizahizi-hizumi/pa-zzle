@@ -1,8 +1,6 @@
 import { useRef } from "react";
 
-import { getStreamWidthPx } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
-import { getSourcePose } from "@/games/water-sort/ui/board/pour/pour-path";
 import {
   getTiltedLiquid,
   getTiltedLiquidRuns,
@@ -20,7 +18,7 @@ const LAYER_OVERLAP = 1;
 
 type TiltedLiquidProps = {
   animation: PourAnimation;
-  getElapsedMs: () => number;
+  getRemainingSlots: () => number;
 };
 
 function toClipPath(
@@ -37,27 +35,23 @@ function toClipPath(
   return `polygon(${values.join(", ")})`;
 }
 
-export function TiltedLiquid({ animation, getElapsedMs }: TiltedLiquidProps) {
-  const { path, timing } = animation;
+export function TiltedLiquid({
+  animation,
+  getRemainingSlots,
+}: TiltedLiquidProps) {
+  const { path } = animation;
+  const { tiltDeg } = path;
   const geometry = getTubeGeometryOf(path.source);
   const runs = getTiltedLiquidRuns(animation.source.before);
   const layerRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   useAnimationFrame(function drawTiltedLiquid() {
-    const elapsedMs = getElapsedMs();
-    const pose = getSourcePose(path, elapsedMs);
-    // 薄い液面の層でも、口を離れる流れとつながるようにする。
-    const outflowDepth =
-      elapsedMs >= timing.touchMs && elapsedMs < timing.flowEndMs
-        ? (getStreamWidthPx(animation, elapsedMs) * geometry.width) /
-          path.source.width
-        : 0;
+    const remainingSlots = getRemainingSlots();
     getTiltedLiquid(
       geometry,
       runs,
-      pose.amount,
-      pose.tiltDeg,
-      outflowDepth,
+      remainingSlots,
+      tiltDeg,
       LAYER_OVERLAP,
     ).forEach((layer, index) => {
       const element = layerRefs.current[index];

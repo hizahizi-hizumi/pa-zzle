@@ -8,6 +8,7 @@ import {
 } from "@testing-library/react";
 
 import type { TutorialPlayStart } from "@/components/TutorialOverlay";
+import { REDUCED_MOTION_CLEAR_HOLD_MS } from "@/games/play-motion";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -21,7 +22,6 @@ import {
   type WaterSortTutorialRuleId,
   waterSortTutorial,
 } from "@/games/water-sort/tutorial/tutorial";
-import { CLEAR_FINALE_REDUCED_MOTION_HOLD_MS } from "@/games/water-sort/ui/board/clear-finale-timing";
 import { WaterSortTutorial } from "@/games/water-sort/ui/WaterSortTutorial";
 import { playSound, type SoundEffect } from "@/lib/audio/sound-effects";
 
@@ -549,7 +549,7 @@ describe("WaterSortTutorial", () => {
 
     test("そろえると、本番と同じ完成の音を1回鳴らし、完成の演出を終えて完成を伝えること", () => {
       tapBottle(lastSolvingBottle);
-      advanceTime(CLEAR_FINALE_REDUCED_MOTION_HOLD_MS);
+      advanceTime(REDUCED_MOTION_CLEAR_HOLD_MS);
 
       const clearedSounds = getPlayedSoundNames().filter(
         (name) => name === "rack-chime.flac",

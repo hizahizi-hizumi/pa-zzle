@@ -8,10 +8,7 @@ import {
   isShuttleParkingGuardedStuck,
   type ShuttleParkingGuardedExitBlock,
 } from "@/games/shuttle-parking/puzzle/guarded-exit";
-import type {
-  ShuttleParkingCarId,
-  ShuttleParkingSide,
-} from "@/games/shuttle-parking/puzzle/lot";
+import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
 import {
   createShuttleParkingInitialState,
   isShuttleParkingCleared,
@@ -46,7 +43,6 @@ export type ShuttleParkingSessionExitAttempt =
   | {
       outcome: "exited";
       carId: ShuttleParkingCarId;
-      side: ShuttleParkingSide;
       events: readonly ShuttleParkingBoardingEvent[];
       session: ShuttleParkingSession;
     };
@@ -123,7 +119,6 @@ export function attemptShuttleParkingSessionExit(
       return {
         outcome: "exited",
         carId,
-        side: exit.side,
         events: exit.events,
         session: isShuttleParkingSessionStuck(exited)
           ? { ...exited, stuckCount: exited.stuckCount + 1 }

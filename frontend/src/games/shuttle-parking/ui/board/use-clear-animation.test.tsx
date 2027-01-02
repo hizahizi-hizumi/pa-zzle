@@ -1,72 +1,104 @@
 import { act, cleanup, render } from "@testing-library/react";
 import { useRef } from "react";
-import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
+import { REDUCED_MOTION_CLEAR_HOLD_MS } from "@/games/play-motion";
 import { useShuttleParkingClearAnimation } from "@/games/shuttle-parking/ui/board/use-clear-animation";
 
-function ClearingLot({
-  departureShown = true,
-  onComplete,
-}: {
-  departureShown?: boolean;
-  onComplete: () => void;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  useShuttleParkingClearAnimation(ref, true, departureShown, onComplete);
+type ClearingSceneProps = { active: boolean; onComplete: () => void };
+
+function ClearingScene({ active, onComplete }: ClearingSceneProps) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useShuttleParkingClearAnimation(sceneRef, active, onComplete);
   return (
-    <div ref={ref}>
-      <ShuttleParkingClearCrowd passengers={["a", "b", "a"]} shown={false} />
+    <div ref={sceneRef}>
+      <span data-clear="vanish" />
+      <span data-clear="vanish" />
+      <span data-clear="appear" />
+      <span data-clear-wall="" />
+      <span />
     </div>
   );
 }
 
 describe("useShuttleParkingClearAnimation", () => {
-  const originalAnimate = Element.prototype.animate;
+  const onComplete = vi.fn();
+  const cancel = vi.fn();
+  const animate = vi.fn(
+    (_keyframes: Keyframe[], _options: KeyframeAnimationOptions) => ({
+      cancel,
+      finished: new Promise(() => {}),
+    }),
+  );
 
   beforeEach(() => {
-    vi.useFakeTimers();
+    Element.prototype.animate = animate as unknown as Element["animate"];
   });
 
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(Element.prototype, "animate");
     vi.useRealTimers();
-    Element.prototype.animate = originalAnimate;
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
   });
 
-  test("全員が現れ終えてから、完了を1回だけ知らせること", async () => {
-    const finishers: (() => void)[] = [];
-    Element.prototype.animate = vi.fn(
-      () =>
-        ({
-          finished: new Promise<void>((resolve) => {
-            finishers.push(resolve);
-          }),
-          cancel: vi.fn(),
-        }) as unknown as Animation,
-    );
-    const onComplete = vi.fn();
+  describe("最後の車の出発を見せ終えた場合", () => {
+    beforeEach(() => {
+      render(<ClearingScene active onComplete={onComplete} />);
+    });
 
-    render(<ClearingLot onComplete={onComplete} />);
+    test("枠の線と操作を消し、人を現し、壁を消すのを、同じ時間割で1回ずつ行うこと", () => {
+      const changes = animate.mock.calls.map(([keyframes]) => keyframes);
+      const timings = new Set(
+        animate.mock.calls.map(([, timing]) => JSON.stringify(timing)),
+      );
 
-    expect(finishers).toHaveLength(3);
-    for (const finish of finishers.slice(1)) finish();
-    await act(() => vi.advanceTimersByTimeAsync(5_000));
-    expect(onComplete).not.toHaveBeenCalled();
+      expect(changes).toEqual([
+        [{ opacity: 1 }, { opacity: 0 }],
+        [{ opacity: 1 }, { opacity: 0 }],
+        [{ opacity: 0 }, { opacity: 1 }],
+        [
+          { borderColor: "var(--play-line-color)" },
+          { borderColor: "transparent" },
+        ],
+      ]);
+      expect(timings.size).toBe(1);
+    });
 
-    finishers[0]!();
-    await act(() => vi.advanceTimersByTimeAsync(5_000));
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    test("途中で画面を離れると、すべての動きを止めること", () => {
+      cleanup();
+
+      expect(cancel).toHaveBeenCalledTimes(4);
+      expect(onComplete).not.toHaveBeenCalled();
+    });
   });
 
-  test("最後の車の出発を見せ終えるまで、始めないこと", async () => {
-    const onComplete = vi.fn();
-    const { rerender } = render(
-      <ClearingLot departureShown={false} onComplete={onComplete} />,
-    );
-    await act(() => vi.advanceTimersByTimeAsync(5_000));
-    expect(onComplete).not.toHaveBeenCalled();
+  describe("最後の車の出発を見せ終えていない場合", () => {
+    test("何も動かさず、完了を知らせないこと", () => {
+      render(<ClearingScene active={false} onComplete={onComplete} />);
 
-    rerender(<ClearingLot departureShown onComplete={onComplete} />);
-    await act(() => vi.advanceTimersByTimeAsync(5_000));
-    expect(onComplete).toHaveBeenCalledTimes(1);
+      expect(animate).not.toHaveBeenCalled();
+      expect(onComplete).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+    });
+
+    test("動かさずに、完成した盤面を見せてから完了を知らせること", () => {
+      render(<ClearingScene active onComplete={onComplete} />);
+      act(() => vi.advanceTimersByTime(REDUCED_MOTION_CLEAR_HOLD_MS - 1));
+      const completedEarly = onComplete.mock.calls.length;
+      act(() => vi.advanceTimersByTime(1));
+
+      expect(animate).not.toHaveBeenCalled();
+      expect(completedEarly).toBe(0);
+      expect(onComplete).toHaveBeenCalledOnce();
+    });
   });
 });

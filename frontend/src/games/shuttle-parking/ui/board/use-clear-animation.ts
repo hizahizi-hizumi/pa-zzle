@@ -1,55 +1,45 @@
-import { type RefObject, useEffect } from "react";
+import { type RefObject, useLayoutEffect } from "react";
 import {
-  MOTION_EASING,
-  playAnimations,
-  prefersReducedMotion,
-} from "@/lib/motion";
+  animateClearChange,
+  animateClearVanish,
+  CLEAR_HOLD_MS,
+  REDUCED_MOTION_CLEAR_HOLD_MS,
+} from "@/games/play-motion";
+import { playAnimations } from "@/lib/motion";
 
-/** 盤面が広くても、全員が現れるまでの長さを変えない。 */
-const clearSweepMs = 420;
-const clearHopMs = 420;
-/** 全員が並んだ姿を見せておく長さ。 */
-const clearHoldMs = 420;
-const reducedMotionClearMs = 900;
+function animateScene(scene: HTMLElement): Animation[] {
+  return [
+    ...[...scene.querySelectorAll('[data-clear="vanish"]')].flatMap((element) =>
+      animateClearVanish(element),
+    ),
+    ...animateClearChange(
+      scene.querySelector('[data-clear="appear"]'),
+      { opacity: 0 },
+      { opacity: 1 },
+    ),
+    ...animateClearChange(
+      scene.querySelector("[data-clear-wall]"),
+      { borderColor: "var(--play-line-color)" },
+      { borderColor: "transparent" },
+    ),
+  ];
+}
 
+/** 完成した姿で描いた盤面を、解き終える前の姿から同時に変える。 */
 export function useShuttleParkingClearAnimation(
-  targetRef: RefObject<HTMLElement | null>,
-  clearing: boolean,
-  departureShown: boolean,
+  sceneRef: RefObject<HTMLElement | null>,
+  active: boolean,
   onComplete: () => void,
 ): void {
-  useEffect(() => {
-    if (!clearing || !departureShown) return;
-    const groups = [
-      ...(targetRef.current?.querySelectorAll("[data-clear-group]") ?? []),
-    ].filter((group) => typeof group.animate === "function");
-    if (prefersReducedMotion()) {
-      for (const group of groups) {
-        group.animate([{ opacity: 1 }, { opacity: 1 }], reducedMotionClearMs);
-      }
-    }
+  // 完成した姿を一瞬見せてから始まりの姿へ戻らないよう、描く前に動きを当てる。
+  useLayoutEffect(() => {
+    if (!active) return;
     return playAnimations({
-      animate: () =>
-        groups.map((group, step) =>
-          group.animate(
-            // 長さの単位は、盤面の1マス。
-            [
-              { opacity: 0, transform: "translateY(0.3px)" },
-              { opacity: 1, transform: "translateY(-0.2px)", offset: 0.5 },
-              { opacity: 1, transform: "translateY(0)" },
-            ],
-            {
-              duration: clearHopMs,
-              delay: (step / groups.length) * clearSweepMs,
-              easing: MOTION_EASING.standard,
-              fill: "forwards",
-            },
-          ),
-        ),
-      completion: { type: "after-animations", holdMs: clearHoldMs },
-      reducedMotionHoldMs: reducedMotionClearMs,
-      unanimatedHoldMs: clearHoldMs,
+      animate: () => (sceneRef.current ? animateScene(sceneRef.current) : []),
+      completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
+      reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
+      unanimatedHoldMs: 0,
       onFinished: onComplete,
     });
-  }, [targetRef, clearing, departureShown, onComplete]);
+  }, [sceneRef, active, onComplete]);
 }

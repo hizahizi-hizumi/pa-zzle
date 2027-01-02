@@ -1,4 +1,5 @@
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -9,17 +10,12 @@ import pourDrop2SoundUrl from "@/games/water-sort/assets/sounds/pour-drop-2.flac
 import pourDrop3SoundUrl from "@/games/water-sort/assets/sounds/pour-drop-3.flac";
 import rackChimeSoundUrl from "@/games/water-sort/assets/sounds/rack-chime.flac";
 import stopperPopSoundUrl from "@/games/water-sort/assets/sounds/stopper-pop.flac";
-import tubeLiftSoundUrl from "@/games/water-sort/assets/sounds/tube-lift.flac";
 import tubeRattleSoundUrl from "@/games/water-sort/assets/sounds/tube-rattle.flac";
 import type { WaterSortOperation } from "@/games/water-sort/play/use-water-sort-play";
 import {
   isCompleteWaterSortBottle,
   type WaterSortState,
 } from "@/games/water-sort/puzzle/state";
-import {
-  CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
-  getClearFinaleMarkWaveStartMs,
-} from "@/games/water-sort/ui/board/clear-finale-timing";
 import { getPouredSlotCount } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { getPourTiming } from "@/games/water-sort/ui/board/pour/pour-timing";
 import {
@@ -28,7 +24,7 @@ import {
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, REFUSAL_NUDGE_PEAK_MS } from "@/lib/motion";
 
 const pourDropSounds = [
   defineSoundEffect(pourDrop1SoundUrl),
@@ -36,21 +32,22 @@ const pourDropSounds = [
   defineSoundEffect(pourDrop3SoundUrl),
 ] as const;
 const stopperPopSound = defineSoundEffect(stopperPopSoundUrl);
-const tubeLiftSound = defineSoundEffect(tubeLiftSoundUrl);
 const tubeRattleSound = defineSoundEffect(tubeRattleSoundUrl);
 const rackChimeSound = defineSoundEffect(rackChimeSoundUrl);
 
 const waterSortSounds: readonly SoundEffect[] = [
   ...pourDropSounds,
   stopperPopSound,
-  tubeLiftSound,
   tubeRattleSound,
   rackChimeSound,
 ];
 
 /** 動きを減らす設定では注ぐ動きが無いので、注ぐ・栓をするを間を詰めて続けて鳴らす。 */
-function getPourSoundDelayMs(pourMs: number, reducedDelayMs: number): number {
-  return prefersReducedMotion() ? reducedDelayMs : pourMs;
+function getSoundDelayMs(
+  motionDelayMs: number,
+  reducedDelayMs: number,
+): number {
+  return prefersReducedMotion() ? reducedDelayMs : motionDelayMs;
 }
 
 /** 液面が高くなるほど音高を上げ、空洞の短さを表現する。 */
@@ -68,7 +65,10 @@ function playOperationSound(operation: WaterSortOperation) {
   switch (operation.type) {
     case "invalid":
       // 動きを減らす設定でも、注げなかった試験管は一度暗くなって画面が変わるので、同じ音を鳴らす。
-      playSound(tubeRattleSound, { variation: REPEATED_SOUND_VARIATION });
+      playSound(tubeRattleSound, {
+        delayMs: getSoundDelayMs(REFUSAL_NUDGE_PEAK_MS, 0),
+        variation: REPEATED_SOUND_VARIATION,
+      });
       return;
     case "poured": {
       const timing = getPourTiming(getPouredSlotCount(operation));
@@ -78,15 +78,15 @@ function playOperationSound(operation: WaterSortOperation) {
         pourDropSounds[operation.id % pourDropSounds.length] ??
         pourDropSounds[0];
       playSound(pourDropSound, {
-        delayMs: getPourSoundDelayMs(timing.landStartMs, 60),
+        delayMs: getSoundDelayMs(timing.flowStartMs, 60),
         variation: REPEATED_SOUND_VARIATION,
         playbackRate: getPourDropPlaybackRate(destination.length),
       });
       if (isCompleteWaterSortBottle(destination)) {
         playSealSound(
           operation.stateAfter,
-          getPourSoundDelayMs(
-            timing.stopperSeatedMs - STOPPER_POP_SEATED_OFFSET_MS,
+          getSoundDelayMs(
+            timing.durationMs - STOPPER_POP_SEATED_OFFSET_MS,
             480,
           ),
         );
@@ -120,24 +120,11 @@ function playSealSound(stateAfter: WaterSortState, delayMs: number) {
 }
 
 function playClearSound(clearingOperation: WaterSortOperation | null) {
-  const isPoured = clearingOperation?.type === "poured";
-  const emptyCount = isPoured
-    ? clearingOperation.stateAfter.filter((contents) => contents.length === 0)
-        .length
-    : 0;
-  const pourDurationMs = isPoured
-    ? getPourTiming(getPouredSlotCount(clearingOperation)).durationMs
-    : 0;
-  for (let index = 0; index < emptyCount; index += 1) {
-    playSound(tubeLiftSound, {
-      delayMs: pourDurationMs + index * CLEAR_FINALE_PUT_AWAY_STAGGER_MS,
-      volume: 0.55,
-      playbackRate: 1 + index * 0.04,
-    });
-  }
-  playSound(rackChimeSound, {
-    delayMs: pourDurationMs + getClearFinaleMarkWaveStartMs(emptyCount),
-  });
+  const pourDurationMs =
+    clearingOperation?.type === "poured"
+      ? getPourTiming(getPouredSlotCount(clearingOperation)).durationMs
+      : 0;
+  playSound(rackChimeSound, { delayMs: pourDurationMs + CLEAR_LEAD_MS });
 }
 
 function playReducedMotionClearSound() {

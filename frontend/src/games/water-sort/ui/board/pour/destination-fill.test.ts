@@ -8,9 +8,8 @@ import {
 const rect = { left: 100, top: 300, width: 40, height: 111 };
 const placement = {
   sourceRect: rect,
-  sourceLiftY: 0,
   destinationRect: { ...rect, left: 160 },
-  bounds: { top: 0, left: 0, right: 390 },
+  viewportWidth: 390,
 };
 
 function pour(
@@ -42,7 +41,7 @@ describe("getDestinationFill", () => {
 
   describe("先の注ぎが届ききる前に後の注ぎを始めた場合", () => {
     const elapsed = new Map([
-      [first.id, first.timing.landStartMs + 150],
+      [first.id, first.timing.flowStartMs + 150],
       [second.id, 0],
     ]);
 
@@ -59,8 +58,8 @@ describe("getDestinationFill", () => {
 
   describe("後の注ぎも届き始めた場合", () => {
     const elapsed = new Map([
-      [first.id, first.timing.landEndMs],
-      [second.id, second.timing.landStartMs + 100],
+      [first.id, first.timing.flowEndMs],
+      [second.id, second.timing.flowStartMs + 100],
     ]);
 
     test("後の注ぎの液を、先の注ぎの液の上に積むこと", () => {
@@ -83,7 +82,7 @@ describe("getDestinationFill", () => {
     });
   });
 
-  describe("流れが届く前の場合", () => {
+  describe("液が移り始める前の場合", () => {
     test("注ぎ先の液を増やさないこと", () => {
       const fill = getDestinationFill(animations, () => 0);
 

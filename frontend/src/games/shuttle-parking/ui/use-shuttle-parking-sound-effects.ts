@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { GameProgress } from "@/games/play";
+import { CLEAR_LEAD_MS } from "@/games/play-motion";
 import {
   useClearSound,
   useOperationSound,
@@ -12,11 +13,11 @@ import boarded3SoundUrl from "@/games/shuttle-parking/assets/sounds/boarded-3.fl
 import clearedSoundUrl from "@/games/shuttle-parking/assets/sounds/cleared.flac";
 import departedSoundUrl from "@/games/shuttle-parking/assets/sounds/departed.flac";
 import exitedSoundUrl from "@/games/shuttle-parking/assets/sounds/exited.flac";
-import type { ShuttleParkingScheduledExit } from "@/games/shuttle-parking/play/exit-schedule";
 import {
-  SHUTTLE_PARKING_BOARD_MS,
-  type ShuttleParkingExitTimeline,
-} from "@/games/shuttle-parking/play/exit-timeline";
+  getShuttleParkingExitEndTime,
+  type ShuttleParkingScheduledExit,
+} from "@/games/shuttle-parking/play/exit-schedule";
+import { isShuttleParkingDeparture } from "@/games/shuttle-parking/play/exit-timeline";
 import { useShuttleParkingExitSchedule } from "@/games/shuttle-parking/play/use-exit-schedule";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import {
@@ -25,11 +26,11 @@ import {
   REPEATED_SOUND_VARIATION,
   type SoundEffect,
 } from "@/lib/audio/sound-effects";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, REFUSAL_NUDGE_PEAK_MS } from "@/lib/motion";
 
 const exitedSound = defineSoundEffect(exitedSoundUrl);
 const blockedSound = defineSoundEffect(blockedSoundUrl);
-/** 1回の出庫で何人も続くので、3本を順に回して同じ音の繰り返しに聞こえないようにする。 */
+/** 1回の出庫で何回か続くことがあるので、3本を順に回して同じ音の繰り返しに聞こえないようにする。 */
 const boardedSounds = [
   defineSoundEffect(boarded1SoundUrl),
   defineSoundEffect(boarded2SoundUrl),
@@ -48,36 +49,26 @@ const shuttleParkingSounds: readonly SoundEffect[] = [
 
 type TimedSound = { id: string; time: number; kind: "boarded" | "departed" };
 
-/** これより速く早送りする間は、乗車の音が1つに潰れて聞こえるので鳴らさない。 */
-const SHORTEST_AUDIBLE_BOARD_MS = SHUTTLE_PARKING_BOARD_MS * 0.6;
-
 function listTimedSounds({
   operation: { id, timeline },
   times,
 }: ShuttleParkingScheduledExit): TimedSound[] {
-  const sounds: TimedSound[] = [];
-  timeline.frames.forEach((frame, index) => {
-    const time = times[index]!;
-    const previous = timeline.frames[index - 1];
-    if (
-      previous &&
-      frame.boardedCount > previous.boardedCount &&
-      time - times[index - 1]! >= SHORTEST_AUDIBLE_BOARD_MS
-    ) {
-      sounds.push({ id: `${id}-${index}`, time, kind: "boarded" });
-    }
-    if (frame.departingCarId !== null) {
-      sounds.push({ id: `${id}-${index}`, time, kind: "departed" });
-    }
-  });
-  return sounds;
-}
-
-/** クリアの音をこの時刻に合わせ、その出発の音は鳴らさない。 */
-function findLastDepartureAtMs(timeline: ShuttleParkingExitTimeline): number {
-  return (
-    timeline.frames.findLast((frame) => frame.departingCarId !== null)?.atMs ??
-    timeline.durationMs
+  return timeline.frames.flatMap(
+    function listFrameSounds(frame, index): TimedSound[] {
+      const previous = timeline.frames[index - 1];
+      if (previous === undefined) return [];
+      const time = times[index]!;
+      const sound = { id: `${id}-${index}`, time };
+      if (isShuttleParkingDeparture(previous, frame)) {
+        return [{ ...sound, kind: "departed" }];
+      }
+      // 続けて乗る人には1回だけ鳴らす。1人ずつ鳴らすと、せわしなく聞こえる。
+      const startsBoarding =
+        frame.boardedCount > previous.boardedCount &&
+        previous.boardedCount ===
+          (timeline.frames[index - 2] ?? previous).boardedCount;
+      return startsBoarding ? [{ ...sound, kind: "boarded" }] : [];
+    },
   );
 }
 
@@ -87,11 +78,14 @@ export function useShuttleParkingSoundEffects(
 ): void {
   usePrepareSoundEffects(shuttleParkingSounds);
   const nextBoardedSoundRef = useRef(0);
+  const finished = progress === "result";
   const clearing = progress === "clearing";
 
   useOperationSound(operation, (played) => {
     if (played.type === "blocked") {
-      playSound(blockedSound);
+      playSound(blockedSound, {
+        delayMs: prefersReducedMotion() ? 0 : REFUSAL_NUDGE_PEAK_MS,
+      });
       return;
     }
     playSound(exitedSound, { variation: REPEATED_SOUND_VARIATION });
@@ -99,18 +93,19 @@ export function useShuttleParkingSoundEffects(
     if (
       prefersReducedMotion() &&
       !clearing &&
-      played.timeline.frames.some((frame) => frame.departingCarId !== null)
+      played.timeline.frames.some((frame, index, frames) =>
+        isShuttleParkingDeparture(frames[index - 1], frame),
+      )
     ) {
       playSound(departedSound, { variation: REPEATED_SOUND_VARIATION });
     }
   });
 
-  const exited = operation?.type === "exited" ? operation : null;
   const schedule = useShuttleParkingExitSchedule(operation);
   // 早送りで予約し直しても、同じ音を2度鳴らさず、鳴らし損ねもしないために持つ。
   const handledSoundIdsRef = useRef<Set<string> | null>(null);
   useEffect(() => {
-    if (prefersReducedMotion()) return;
+    if (finished || prefersReducedMotion()) return;
     const now = Date.now();
     const sounds = schedule
       // 時計が出庫より前に戻ると動きを見せないので、音も鳴らさない。
@@ -121,10 +116,6 @@ export function useShuttleParkingSoundEffects(
       sounds.filter(({ time }) => time <= now).map(({ id }) => id),
     );
     const handledSoundIds = handledSoundIdsRef.current;
-    if (clearing) {
-      const lastDeparture = sounds.findLast(({ kind }) => kind === "departed");
-      if (lastDeparture) handledSoundIds.add(lastDeparture.id);
-    }
     const timers = sounds
       .filter(({ id }) => !handledSoundIds.has(id))
       .map(({ id, time, kind }) =>
@@ -148,14 +139,14 @@ export function useShuttleParkingSoundEffects(
     return () => {
       for (const timer of timers) window.clearTimeout(timer);
     };
-  }, [schedule, clearing]);
+  }, [schedule, finished]);
 
   useClearSound(progress, () => {
+    const latestExit = schedule.at(-1);
     const delayMs =
-      exited === null
+      latestExit === undefined
         ? 0
-        : findLastDepartureAtMs(exited.timeline) -
-          (Date.now() - exited.startedAt);
+        : getShuttleParkingExitEndTime(latestExit) + CLEAR_LEAD_MS - Date.now();
     playSound(clearedSound, { delayMs: Math.max(0, delayMs) });
   });
 }

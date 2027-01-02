@@ -59,11 +59,6 @@ export function getReagentColor(colorIndex: number): string {
   return `oklch(${shades[shade].liquid} ${hue})`;
 }
 
-/** 白いガラスの前を落ちる細い流れでも見えるよう、液より濃くする。 */
-export function getReagentStreamColor(colorIndex: number): string {
-  return `color-mix(in oklab, ${getReagentMark(colorIndex).color} 80%, ${getReagentColor(colorIndex)})`;
-}
-
 export function getReagentMark(colorIndex: number): {
   glyph: PlayGlyph;
   scale: number;

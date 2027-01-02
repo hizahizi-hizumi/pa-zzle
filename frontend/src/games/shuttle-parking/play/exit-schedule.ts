@@ -1,3 +1,4 @@
+import { SHUTTLE_PARKING_BOARD_DELAY_MS } from "@/games/shuttle-parking/play/exit-timeline";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 
 export type ShuttleParkingExitedOperation = Extract<
@@ -12,22 +13,38 @@ export type ShuttleParkingScheduledExit = {
   times: readonly number[];
 };
 
-/** 次の車が待機枠に着く（`SHUTTLE_PARKING_EXIT_MS`）より前に、前の車の乗車と出発を見せ終える長さ。 */
-export const SHUTTLE_PARKING_CATCH_UP_MS = 300;
+/** 続けて出したとき、見せ終えていない乗車と出発を早送りする長さ。次の車には、その後に人を乗せる。 */
+export const SHUTTLE_PARKING_CATCH_UP_MS = 500;
+/** 終わりの時刻に鳴らす音のタイマーが遅れても、次に出した車で消さないための余り。 */
+const LATE_TIMER_GRACE_MS = 100;
 
-function getEndTime({ times }: ShuttleParkingScheduledExit): number {
+export function getShuttleParkingExitEndTime({
+  times,
+}: ShuttleParkingScheduledExit): number {
   return times.at(-1)!;
 }
 
+/** 車が待機枠に入ってから、最初の人が乗るまで。誰も乗らないときも、どの枠に入ったかを見せる間は取る。 */
+export function getShuttleParkingArrivalMs({
+  times,
+}: ShuttleParkingScheduledExit): number {
+  return Math.max(SHUTTLE_PARKING_BOARD_DELAY_MS, times[1]! - times[0]!);
+}
+
+/** 車はすぐ待機枠に入れ、人を乗せるのは、前の車を見せ終えてからにする。 */
 function createScheduledExit(
   operation: ShuttleParkingExitedOperation,
+  previousEndTime: number,
 ): ShuttleParkingScheduledExit {
-  const { frames, durationMs } = operation.timeline;
+  const { startedAt, timeline } = operation;
+  const [, ...boardings] = timeline.frames;
   return {
     operation,
-    times: [...frames.map(({ atMs }) => atMs), durationMs].map(
-      (atMs) => operation.startedAt + atMs,
-    ),
+    times: [
+      startedAt,
+      ...boardings.map(({ atMs }) => previousEndTime + atMs),
+      previousEndTime + timeline.durationMs,
+    ],
   };
 }
 
@@ -40,17 +57,27 @@ export function addToShuttleParkingExitSchedule(
   if (operation.type === "blocked") return schedule;
   const now = operation.startedAt;
   const unfinished = schedule.filter(
-    (exit) => exit.times[0]! <= now && getEndTime(exit) > now,
+    (exit) =>
+      exit.times[0]! <= now &&
+      getShuttleParkingExitEndTime(exit) + LATE_TIMER_GRACE_MS > now,
   );
-  const remainingMs = Math.max(0, ...unfinished.map(getEndTime)) - now;
-  const ratio = Math.min(1, SHUTTLE_PARKING_CATCH_UP_MS / remainingMs);
+  const remainingMs =
+    Math.max(0, ...unfinished.map(getShuttleParkingExitEndTime)) - now;
+  const ratio =
+    remainingMs > SHUTTLE_PARKING_CATCH_UP_MS
+      ? SHUTTLE_PARKING_CATCH_UP_MS / remainingMs
+      : 1;
+  const shortened = unfinished.map((exit) => ({
+    ...exit,
+    times: exit.times.map((time) =>
+      time > now ? now + (time - now) * ratio : time,
+    ),
+  }));
   return [
-    ...unfinished.map((exit) => ({
-      ...exit,
-      times: exit.times.map((time) =>
-        time > now ? now + (time - now) * ratio : time,
-      ),
-    })),
-    createScheduledExit(operation),
+    ...shortened,
+    createScheduledExit(
+      operation,
+      Math.max(now, ...shortened.map(getShuttleParkingExitEndTime)),
+    ),
   ];
 }
