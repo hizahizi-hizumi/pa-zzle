@@ -26,9 +26,10 @@ export function usePlayDataLoading(data: LoadablePlayData): PlayDataLoading {
     return loaded;
   }, [data]);
 
+  // 始めの描画の後に先読みが終わっていても、読み込み済みへ替える。
   useEffect(() => {
-    if (!data.isLoaded()) void load();
-  }, [data, load]);
+    if (status === "loading") void load();
+  }, [status, load]);
 
   // 読み込めなかったと出してから通信の復帰を待ち始めるまでに間があると、その間の復帰を逃す。
   useLayoutEffect(() => {

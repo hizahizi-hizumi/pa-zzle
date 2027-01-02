@@ -69,6 +69,21 @@ describe("usePlayDataLoading", () => {
     });
   });
 
+  describe("始めの描画の後に、先読みが終わった場合", () => {
+    beforeEach(() => {
+      data.isLoaded.mockReturnValueOnce(false).mockReturnValue(true);
+      data.load.mockResolvedValue();
+      ({ result } = renderHook(() => usePlayDataLoading(data)));
+    });
+
+    test("読み込み済みを返すこと", async () => {
+      await waitFor(() => expect(result.current.status).not.toBe("loading"));
+      const status = result.current.status;
+
+      expect(status).toBe("loaded");
+    });
+  });
+
   describe("データを読み込み済みの場合", () => {
     beforeEach(() => {
       data.isLoaded.mockReturnValue(true);
