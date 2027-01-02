@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-
+import { useHeldTouchTap } from "@/components/held-touch-tap";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { FleetPuzzlePlacedMark } from "@/games/fleet-puzzle/puzzle/board";
 import { FleetPuzzleMarkIcon } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle/FleetPuzzleMarkIcon";
-import { useHeldTouchTap } from "@/games/fleet-puzzle/ui/FleetPuzzleMarkToggle/use-held-touch-tap";
 
 type FleetPuzzleMarkToggleProps = {
   selectedMark: FleetPuzzlePlacedMark;
