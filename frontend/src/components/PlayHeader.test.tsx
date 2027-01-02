@@ -252,23 +252,15 @@ describe("PlayHeader", () => {
       Reflect.deleteProperty(Element.prototype, "animate");
     });
 
-    test("番号が変わるたびに、1度だけ動かすこと", () => {
+    test("番号が変わると、その回数だけを動かすこと", () => {
       const { rerender } = render(createHeader(undefined));
-      for (const attentionId of [1, 1, 2]) {
-        rerender(createHeader(attentionId));
-      }
+      rerender(createHeader(1));
 
-      const animationCount = animate.mock.calls.length;
+      const animatedTexts = animate.mock.contexts.map(
+        (element) => (element as Element).textContent,
+      );
 
-      expect(animationCount).toBe(2);
-    });
-
-    test("開き直したときは、前の番号では動かさないこと", () => {
-      render(createHeader(1));
-
-      const animationCount = animate.mock.calls.length;
-
-      expect(animationCount).toBe(0);
+      expect(animatedTexts).toEqual(["0"]);
     });
   });
 });

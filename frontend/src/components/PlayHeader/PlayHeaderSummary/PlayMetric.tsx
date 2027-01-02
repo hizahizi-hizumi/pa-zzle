@@ -21,23 +21,22 @@ export function PlayMetric({
   return (
     <span className="flex items-baseline gap-1 whitespace-nowrap">
       <span>{label}</span>
-      <PlayAttention
-        attentionId={attentionId}
-        className="flex font-ui font-medium text-foreground/80"
-      >
-        {/* 等幅の数字なので、`ch`（「0」の幅）で桁の幅そのものを確保できる。 */}
-        <span
-          className="text-left tabular-nums"
-          style={
-            reservedDigits === undefined
-              ? undefined
-              : { minWidth: `${reservedDigits}ch` }
-          }
-        >
-          {value}
-        </span>
-        {unit}
-      </PlayAttention>
+      <span className="flex font-ui font-medium text-foreground/80">
+        <PlayAttention attentionId={attentionId}>
+          {/* 等幅の数字なので、`ch`（「0」の幅）で桁の幅そのものを確保できる。 */}
+          <span
+            className="text-left tabular-nums"
+            style={
+              reservedDigits === undefined
+                ? undefined
+                : { minWidth: `${reservedDigits}ch` }
+            }
+          >
+            {value}
+          </span>
+          {unit}
+        </PlayAttention>
+      </span>
     </span>
   );
 }
