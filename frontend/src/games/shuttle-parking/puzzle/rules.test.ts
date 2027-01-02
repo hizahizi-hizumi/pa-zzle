@@ -57,7 +57,6 @@ describe("exitShuttleParkingCar", () => {
 
       expect(exit).toEqual({
         outcome: "exited",
-        side: "top",
         state: {
           parkedCarIds: [1, 2],
           waitingCars: [{ carId: 0, seatedCount: 0 }],
@@ -76,7 +75,6 @@ describe("exitShuttleParkingCar", () => {
 
       expect(exit).toEqual({
         outcome: "exited",
-        side: "top",
         state: { parkedCarIds: [1], waitingCars: [], boardedCount: 4 },
         events: [
           { type: "boarded", passengerIndex: 0, carId: 2 },

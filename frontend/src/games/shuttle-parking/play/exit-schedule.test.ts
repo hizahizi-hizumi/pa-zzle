@@ -5,7 +5,7 @@ import {
 } from "@/games/shuttle-parking/play/exit-schedule";
 import {
   createShuttleParkingExitTimeline,
-  SHUTTLE_PARKING_EXIT_MS,
+  SHUTTLE_PARKING_BOARD_DELAY_MS,
 } from "@/games/shuttle-parking/play/exit-timeline";
 
 function exitCar(id: number, startedAt: number): ShuttleParkingExitedOperation {
@@ -13,7 +13,6 @@ function exitCar(id: number, startedAt: number): ShuttleParkingExitedOperation {
     id,
     type: "exited",
     carId: id,
-    side: "top",
     startedAt,
     timeline: createShuttleParkingExitTimeline(
       { parkedCarIds: [id], waitingCars: [], boardedCount: 0 },
@@ -30,16 +29,21 @@ function exitCar(id: number, startedAt: number): ShuttleParkingExitedOperation {
 describe("addToShuttleParkingExitSchedule", () => {
   const first = addToShuttleParkingExitSchedule([], exitCar(1, 1_000));
 
-  test("見せている途中に次の車を出したら、残りを飛ばさず、次の車が着く前に見せ終えること", () => {
-    const both = addToShuttleParkingExitSchedule(first, exitCar(2, 1_500));
+  test("人が乗る前に次の車を出したら、残りの乗車と出発を早送りし、見せ終えてから次の車に人を乗せること", () => {
+    const pressedAt = 1_010;
+    const catchUpEndTime = pressedAt + SHUTTLE_PARKING_CATCH_UP_MS;
+
+    const both = addToShuttleParkingExitSchedule(first, exitCar(2, pressedAt));
 
     expect(both.map(({ operation }) => operation.id)).toEqual([1, 2]);
-    expect(both[0]!.times).toHaveLength(first[0]!.times.length);
-    expect(both[0]!.times.at(-1)).toBe(1_500 + SHUTTLE_PARKING_CATCH_UP_MS);
-    expect(both[1]!.times[1]).toBe(1_500 + SHUTTLE_PARKING_EXIT_MS);
+    expect(both[0]!.times.at(-1)).toBeCloseTo(catchUpEndTime);
+    expect(both[1]!.times[0]).toBe(pressedAt);
+    expect(both[1]!.times[1]).toBeCloseTo(
+      catchUpEndTime + SHUTTLE_PARKING_BOARD_DELAY_MS,
+    );
   });
 
-  test("3台を続けて出しても、前の車を見せ終えてから次の車が待機枠に着くこと", () => {
+  test("3台を続けて出しても、前の車を見せ終えてから次の車に人が乗ること", () => {
     const schedule = [
       exitCar(1, 1_000),
       exitCar(2, 1_100),
@@ -65,7 +69,10 @@ describe("addToShuttleParkingExitSchedule", () => {
       first,
       exitCar(2, endTime - 10),
     );
-    const done = addToShuttleParkingExitSchedule(first, exitCar(2, endTime));
+    const done = addToShuttleParkingExitSchedule(
+      first,
+      exitCar(2, endTime + 100),
+    );
 
     expect(nearlyDone[0]!.times).toEqual(first[0]!.times);
     expect(done.map(({ operation }) => operation.id)).toEqual([2]);

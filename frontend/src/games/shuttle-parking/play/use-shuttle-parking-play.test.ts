@@ -92,25 +92,21 @@ describe("useShuttleParkingPlay", () => {
       expect(operation).toMatchObject({
         type: "exited",
         carId: 3,
-        side: "top",
       });
       expect(
         operation?.type === "exited" &&
-          operation.timeline.frames.map(({ boardedCount, departingCarId }) => [
+          operation.timeline.frames.map(({ boardedCount, waitingCars }) => [
             boardedCount,
-            departingCarId,
+            waitingCars.map(({ carId }) => carId),
           ]),
       ).toEqual([
-        [4, null],
-        [4, null],
-        [5, null],
-        [6, null],
-        [6, 3],
-        [6, null],
-        [7, null],
-        [8, null],
-        [8, 4],
-        [8, null],
+        [4, [4, 3]],
+        [5, [4, 3]],
+        [6, [4, 3]],
+        [6, [4]],
+        [7, [4]],
+        [8, [4]],
+        [8, []],
       ]);
       expect(result.current.canUndo).toBe(true);
     });

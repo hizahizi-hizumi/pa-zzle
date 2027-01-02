@@ -71,12 +71,6 @@ export function ShuttleParkingPassengerGroups({
                 transform={`translate(${PERSON_SIZE.width * (offset + 0.5)} ${PERSON_SIZE.height})`}
                 className={index < boardedCount ? "invisible" : undefined}
               >
-                <rect
-                  x={-PERSON_SIZE.width / 2}
-                  y={-PERSON_SIZE.height}
-                  {...PERSON_SIZE}
-                  fill="none"
-                />
                 <ShuttleParkingPersonShape color={group.color} />
                 {index === boardedCount ? (
                   // 次に乗る人の足元に引く。行の間に収め、列の高さを変えない。

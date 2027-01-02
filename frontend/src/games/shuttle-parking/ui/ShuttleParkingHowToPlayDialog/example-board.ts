@@ -1,4 +1,7 @@
-import { createShuttleParkingExitTimeline } from "@/games/shuttle-parking/play/exit-timeline";
+import {
+  createShuttleParkingExitTimeline,
+  isShuttleParkingDeparture,
+} from "@/games/shuttle-parking/play/exit-timeline";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import {
   exitShuttleParkingCarGuarded,
@@ -71,7 +74,6 @@ export function tapShuttleParkingExampleCar(
           id: operationId,
           type: "exited",
           carId,
-          side: exit.side,
           timeline: createShuttleParkingExitTimeline(
             board.state,
             carId,
@@ -104,8 +106,9 @@ export function judgeShuttleParkingExample(
       tried: true,
       reason: null,
       boardedCount: board.state.boardedCount - (frames[0]?.boardedCount ?? 0),
-      departedCount: frames.filter((frame) => frame.departingCarId !== null)
-        .length,
+      departedCount: frames.filter((frame, index) =>
+        isShuttleParkingDeparture(frames[index - 1], frame),
+      ).length,
     };
   }
   const exit = exitShuttleParkingCarGuarded(

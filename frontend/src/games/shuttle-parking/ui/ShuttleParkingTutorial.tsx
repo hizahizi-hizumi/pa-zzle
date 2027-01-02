@@ -9,6 +9,11 @@ import {
 } from "@/components/TutorialOverlay";
 import { UndoButton } from "@/components/UndoButton";
 import type { GameProgress } from "@/games/play";
+import {
+  addToShuttleParkingExitSchedule,
+  getShuttleParkingExitEndTime,
+  type ShuttleParkingScheduledExit,
+} from "@/games/shuttle-parking/play/exit-schedule";
 import { createShuttleParkingExitTimeline } from "@/games/shuttle-parking/play/exit-timeline";
 import type { ShuttleParkingOperation } from "@/games/shuttle-parking/play/use-shuttle-parking-play";
 import type { ShuttleParkingCarId } from "@/games/shuttle-parking/puzzle/lot";
@@ -74,7 +79,6 @@ function createOperation(
         id: move.id,
         type: "exited",
         carId: move.carId,
-        side: move.side,
         timeline: createShuttleParkingExitTimeline(
           move.before,
           move.carId,
@@ -109,6 +113,7 @@ export function ShuttleParkingTutorial({
     id: number;
   } | null>(null);
   const exitTimerRef = useRef<number | null>(null);
+  const exitScheduleRef = useRef<readonly ShuttleParkingScheduledExit[]>([]);
   const [exitStartedAt, setExitStartedAt] = useState(0);
   const situation = getTutorialSituation(shuttleParkingTutorial, progress);
   const guiding = situation.step !== null;
@@ -158,26 +163,34 @@ export function ShuttleParkingTutorial({
     if (exitTimerRef.current !== null) {
       window.clearTimeout(exitTimerRef.current);
     }
-    const operationTimeline = createOperation(next.boardState, startedAt);
+    exitScheduleRef.current = addToShuttleParkingExitSchedule(
+      exitScheduleRef.current,
+      createOperation(next.boardState, startedAt),
+    );
     exitTimerRef.current = window.setTimeout(
       () => setProgressBeforeExit(null),
-      operationTimeline?.type === "exited"
-        ? operationTimeline.timeline.durationMs
-        : 0,
+      Math.max(...exitScheduleRef.current.map(getShuttleParkingExitEndTime)) -
+        startedAt,
     );
   }
 
+  function stopWaitingForExit(): void {
+    exitScheduleRef.current = [];
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+    }
+    setProgressBeforeExit(null);
+  }
+
   function handleUndo(): void {
+    stopWaitingForExit();
     setProgress((current) =>
       performTutorialAction(shuttleParkingTutorial, current, { type: "undo" }),
     );
   }
 
   function reset(): void {
-    if (exitTimerRef.current !== null) {
-      window.clearTimeout(exitTimerRef.current);
-    }
-    setProgressBeforeExit(null);
+    stopWaitingForExit();
     setHintRequestedProgress(null);
     setRecall(null);
     setProgress(startTutorial(shuttleParkingTutorial));

@@ -11,13 +11,13 @@ import {
   type ShuttleParkingLot as ShuttleParkingLotDefinition,
   type ShuttleParkingSide,
 } from "@/games/shuttle-parking/puzzle/lot";
-import {
-  getCarBorderRadius,
-  ShuttleParkingCarBody,
-} from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
+import { getCarBorderRadius } from "@/games/shuttle-parking/ui/board/car-body-shape";
+import { ShuttleParkingCarBody } from "@/games/shuttle-parking/ui/board/ShuttleParkingCarBody";
 import { ShuttleParkingClearCrowd } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingClearCrowd";
+import { ShuttleParkingVacatedMark } from "@/games/shuttle-parking/ui/board/ShuttleParkingLot/ShuttleParkingVacatedMark";
 import { shuttleParkingColorNames } from "@/games/shuttle-parking/ui/board/shuttle-parking-colors";
-import { playRejectionShake, prefersReducedMotion } from "@/lib/motion";
+import type { ShuttleParkingArrival } from "@/games/shuttle-parking/ui/board/use-arrival";
+import { playRefusalNudge } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type ShuttleParkingLotProps = {
@@ -25,8 +25,8 @@ type ShuttleParkingLotProps = {
   passengers: readonly ShuttleParkingColor[];
   parkedCarIds: readonly ShuttleParkingCarId[];
   operation: ShuttleParkingOperation | null;
+  arrival: ShuttleParkingArrival | null;
   interactionDisabled: boolean;
-  cleared: boolean;
   renderCarOverlay?: (carId: ShuttleParkingCarId) => ReactNode;
   onExitCar: (carId: ShuttleParkingCarId) => void;
 };
@@ -66,82 +66,25 @@ function describeCar(
   return `${shuttleParkingColorNames[car.color]}の${car.capacity}人乗りの車 ${direction}向き`;
 }
 
-const blockedShakeKeyframes = {
-  horizontal: [
-    { transform: "translateX(0)" },
-    { transform: "translateX(-5%)" },
-    { transform: "translateX(5%)" },
-    { transform: "translateX(0)" },
-  ],
-  vertical: [
-    { transform: "translateY(0)" },
-    { transform: "translateY(-5%)" },
-    { transform: "translateY(5%)" },
-    { transform: "translateY(0)" },
-  ],
-} as const;
-
-const BLOCKER_FLASH_MS = 1300;
+const BLOCKER_MARK_MS = 1300;
 
 /** どの色の車でも、混んだ盤面でも見えるよう、車の縁の内側に太い線を付け、隣の車より手前に出す。 */
-function createBlockerKeyframes(element: HTMLElement): {
-  flash: Keyframe[];
-  still: Keyframe[];
-} {
+function markBlocker(element: HTMLElement): Animation {
   // 小さいマスで隣の車の席を隠さないよう、縁の太さを車の幅に合わせる。
-  const width = Math.min(element.offsetWidth, element.offsetHeight);
-  const line = width * 0.09;
-  const on = {
+  const line = Math.min(element.offsetWidth, element.offsetHeight) * 0.09;
+  const marked = {
     boxShadow: `inset 0 0 0 ${line}px var(--play-wrong)`,
-    transform: "scale(1.06)",
     zIndex: 2,
   };
-  const dim = {
-    ...on,
-    boxShadow: `inset 0 0 0 ${line}px color-mix(in oklab, var(--play-wrong) 30%, transparent)`,
-    transform: "scale(1)",
-  };
-  const off = {
-    ...dim,
-    boxShadow: "none",
-  };
-  const still = {
-    boxShadow: on.boxShadow,
-    zIndex: 2,
-  };
-  return {
-    flash: [
-      off,
-      { ...on, offset: 0.12 },
-      { ...dim, offset: 0.3 },
-      { ...on, offset: 0.45 },
-      { ...dim, offset: 0.62 },
-      { ...on, offset: 0.78 },
-      off,
-    ],
-    still: [still, still],
-  };
+  return element.animate([marked, marked], BLOCKER_MARK_MS);
 }
 
-const BLOCKED_BUMP_CELLS = 0.3;
-
-function createBlockedBumpKeyframes(
-  car: ShuttleParkingCar,
-  front: ShuttleParkingSide,
-): Keyframe[] {
-  const ratio = `${((BLOCKED_BUMP_CELLS / car.capacity) * 100).toFixed(2)}%`;
-  const toward = {
-    top: `translateY(-${ratio})`,
-    bottom: `translateY(${ratio})`,
-    left: `translateX(-${ratio})`,
-    right: `translateX(${ratio})`,
-  }[front];
-  return [
-    { transform: "none", easing: "cubic-bezier(0.3, 0, 0.6, 1)" },
-    { transform: toward, offset: 0.4, easing: "ease-out" },
-    { transform: "none" },
-  ];
-}
+const frontVectors = {
+  top: { x: 0, y: -1 },
+  right: { x: 1, y: 0 },
+  bottom: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+} as const satisfies Record<ShuttleParkingSide, { x: number; y: number }>;
 
 /** 車が出られる辺が開いて見えるよう、出られない辺にだけ引く壁と、車との間。 */
 const wallClassNames = {
@@ -156,15 +99,15 @@ export function ShuttleParkingLot({
   passengers,
   parkedCarIds,
   operation,
+  arrival,
   interactionDisabled,
-  cleared,
   renderCarOverlay,
   onExitCar,
 }: ShuttleParkingLotProps) {
   const { getTapHandlers } = useTouchTap();
-  // 描き直しや開き直しで、同じ操作の揺れを繰り返さない。
+  // 描き直しや開き直しで、同じ操作の動きを繰り返さない。
   const shownOperationIdRef = useRef(operation?.id ?? null);
-  const blockerFlashesRef = useRef<Animation[]>([]);
+  const blockerMarksRef = useRef<Animation[]>([]);
   const carRefs = useRef(new Map<ShuttleParkingCarId, HTMLElement>());
   // Tab で盤面を左上から行ごとに進めるようにする。
   const readingOrder = lot.cars
@@ -179,48 +122,28 @@ export function ShuttleParkingLot({
     const shownOperationId = shownOperationIdRef.current;
     shownOperationIdRef.current = operation?.id ?? null;
     if (operation === null || operation.id === shownOperationId) return;
-    // 前に押した車を塞ぐ車と見分けられるよう、前の点滅を止める。
-    for (const flash of blockerFlashesRef.current) flash.cancel();
-    blockerFlashesRef.current = [];
+    // 前に押した車を塞ぐ車と見分けられるよう、前の印を消す。
+    for (const mark of blockerMarksRef.current) mark.cancel();
+    blockerMarksRef.current = [];
     if (operation.type !== "blocked") return;
     const car = lot.cars[operation.carId];
     if (!car) return;
-    const element = carRefs.current.get(operation.carId);
-    if (operation.reason !== "path-blocked") {
-      playRejectionShake(element, [...blockedShakeKeyframes[car.orientation]], {
-        durationMs: 240,
-        easing: "ease-in-out",
-      });
-      return;
-    }
-    playRejectionShake(
-      element,
-      createBlockedBumpKeyframes(car, findFront(lot, car)),
-      {
-        durationMs: 300,
-        easing: "linear",
-      },
-    );
+    playRefusalNudge(carRefs.current.get(operation.carId), {
+      toward: frontVectors[findFront(lot, car)],
+    });
+    if (operation.reason !== "path-blocked") return;
     for (const blockerId of operation.blockerIds) {
       const blocker = carRefs.current.get(blockerId);
       if (typeof blocker?.animate !== "function") continue;
-      const keyframes = createBlockerKeyframes(blocker);
-      blockerFlashesRef.current.push(
-        prefersReducedMotion()
-          ? blocker.animate(keyframes.still, BLOCKER_FLASH_MS)
-          : blocker.animate(keyframes.flash, {
-              duration: BLOCKER_FLASH_MS,
-              easing: "linear",
-              delay: 100,
-            }),
-      );
+      blockerMarksRef.current.push(markBlocker(blocker));
     }
   }, [operation, lot]);
 
   return (
     <div
+      data-clear-wall=""
       className={cn(
-        "border-play-line",
+        "border-play-line group-data-cleared/clear:border-transparent",
         SHUTTLE_PARKING_SIDES.filter(
           (side) => !lot.openSides.includes(side),
         ).map((side) => wallClassNames[side]),
@@ -228,15 +151,28 @@ export function ShuttleParkingLot({
     >
       <div
         role="group"
-        data-lot=""
         aria-label={`${SHUTTLE_PARKING_DISPLAY_NAME}の駐車場`}
         className="relative aspect-square w-full touch-manipulation select-none font-sans"
       >
-        <ShuttleParkingClearCrowd passengers={passengers} shown={cleared} />
+        <ShuttleParkingClearCrowd passengers={passengers} />
         {readingOrder.map((carId) => {
           const car = lot.cars[carId]!;
-          if (!parkedCarIds.includes(carId)) return null;
           const front = findFront(lot, car);
+          if (!parkedCarIds.includes(carId)) {
+            return carId === arrival?.carId ? (
+              <span
+                key={carId}
+                className="pointer-events-none absolute"
+                style={getCarBox(car, front, lot.size)}
+              >
+                <ShuttleParkingVacatedMark
+                  car={car}
+                  front={front}
+                  shownMs={arrival.shownMs}
+                />
+              </span>
+            ) : null;
+          }
           return (
             <button
               key={carId}

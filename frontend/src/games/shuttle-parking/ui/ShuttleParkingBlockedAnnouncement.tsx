@@ -10,7 +10,7 @@ const blockedReasonTexts = {
   "dead-end": "この車を枠に入れると、すぐ手詰まりになるので出せません",
 } as const;
 
-/** 揺れと枠の言葉で見せる出せないわけを、読み上げでも伝える。 */
+/** 車の動きと枠の言葉で見せる出せないわけを、読み上げでも伝える。 */
 export function ShuttleParkingBlockedAnnouncement({
   operation,
 }: ShuttleParkingBlockedAnnouncementProps) {
