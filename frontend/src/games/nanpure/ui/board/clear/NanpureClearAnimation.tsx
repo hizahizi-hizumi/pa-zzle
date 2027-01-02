@@ -1,5 +1,11 @@
 import { type ReactNode, useLayoutEffect, useRef } from "react";
-
+import {
+  changesBoard,
+  drawClosingLine,
+  getMotionOption,
+  getSlantDelayMs,
+  STILL_HOLD_MS,
+} from "@/games/motion-option";
 import {
   getNanpureColumnIndex,
   getNanpureRowIndex,
@@ -45,13 +51,45 @@ function animateDigits(
     const { color, fontWeight } = getComputedStyle(cell.parentElement ?? cell);
     return cell.dataset.nanpureDigit === "clue"
       ? (cell.animate?.([{ color, fontWeight }, {}], {
-          delay: getClearSpreadDelayMs(distances[cellIndex]!, farthest),
+          delay:
+            getMotionOption() === 2
+              ? getSlantDelayMs(cell, container)
+              : getClearSpreadDelayMs(distances[cellIndex]!, farthest),
           duration: CLEAR_PART_MS,
           easing: "ease-in-out",
           fill: "both",
         }) ?? [])
       : [];
   });
+}
+
+function animateOption(
+  container: HTMLElement,
+  lastCellIndex: number,
+): Animation[] {
+  switch (getMotionOption()) {
+    case 1:
+    case 2:
+      return animateDigits(container, lastCellIndex);
+    case 3:
+      return drawClosingLine(container, {
+        x: (getNanpureColumnIndex(lastCellIndex) + 0.5) / 9,
+        y: (getNanpureRowIndex(lastCellIndex) + 0.5) / 9,
+      });
+    case 4:
+      return [];
+    case 5:
+      return [
+        container.animate(
+          [
+            { filter: "saturate(1) brightness(1)" },
+            { filter: "saturate(1.3) brightness(1.06)", offset: 0.5 },
+            { filter: "saturate(1) brightness(1)" },
+          ],
+          { delay: 320, duration: 700, easing: "ease-in-out" },
+        ),
+      ];
+  }
 }
 
 export function NanpureClearAnimation({
@@ -71,14 +109,14 @@ export function NanpureClearAnimation({
     return playAnimations({
       animate: () =>
         containerRef.current
-          ? animateDigits(
+          ? animateOption(
               containerRef.current,
               lastCellIndex ?? CENTER_CELL_INDEX,
             )
           : [],
       completion: { type: "after-animations", holdMs: CLEAR_HOLD_MS },
       reducedMotionHoldMs: REDUCED_MOTION_CLEAR_HOLD_MS,
-      unanimatedHoldMs: 0,
+      unanimatedHoldMs: STILL_HOLD_MS,
       onFinished: onComplete,
     });
   }, [active, onComplete]);
@@ -89,6 +127,7 @@ export function NanpureClearAnimation({
       className={cn(
         "relative",
         solved &&
+          changesBoard() &&
           "**:data-[nanpure-digit=clue]:font-medium **:data-[nanpure-digit=clue]:text-play-own",
       )}
     >

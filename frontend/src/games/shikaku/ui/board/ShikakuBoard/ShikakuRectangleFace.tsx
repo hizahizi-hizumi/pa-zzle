@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-
 import { playPartStyles } from "@/components/play-part-styles";
+import { changesBoard } from "@/games/motion-option";
 import type { ShikakuBoard } from "@/games/shikaku/puzzle/board";
 import type { ShikakuDrawnRectangle } from "@/games/shikaku/puzzle/transitions";
 import {
@@ -43,7 +43,11 @@ export function ShikakuRectangleFace({
           {!faded && (
             <g
               data-clear-delay={clearDelayMs ?? undefined}
-              className={clearDelayMs === null ? undefined : "opacity-0"}
+              className={
+                clearDelayMs === null || !changesBoard()
+                  ? undefined
+                  : "opacity-0"
+              }
             >
               <ShikakuClues board={board} area={rectangle} ground="rectangle" />
             </g>

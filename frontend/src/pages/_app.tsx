@@ -4,6 +4,7 @@ import { Outlet, type UIMatch, useLocation, useMatches } from "react-router";
 import { findGameCatalogEntry } from "@/app/game-integration/game-catalog";
 // biome-ignore lint/style/noRestrictedImports: _app is the router root layout and composes the application shell.
 import { AppShell } from "@/app/shell/AppShell";
+import { MotionLab } from "@/lab/MotionLab";
 import { NotFoundView } from "@/views/NotFoundView";
 
 export { AppErrorView as Catch } from "@/views/AppErrorView";
@@ -47,6 +48,7 @@ export default function AppPage() {
       contentLayout={contentLayout}
       screenShowsBrand={isPuzzleSelection}
     >
+      <MotionLab />
       {showsNotFound ? <NotFoundView /> : <Outlet />}
     </AppShell>
   );
