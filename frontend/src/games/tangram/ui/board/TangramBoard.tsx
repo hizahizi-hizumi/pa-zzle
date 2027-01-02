@@ -1,0 +1,202 @@
+import { FlipVertical2 } from "lucide-react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
+
+import { PlayRoundButton } from "@/components/PlayRoundButton";
+import { TANGRAM_DISPLAY_NAME } from "@/games/tangram/display-name";
+import type { TangramOperation } from "@/games/tangram/play/operation";
+import {
+  type TangramBoard as Board,
+  getTangramPieceShape,
+  type TangramState,
+} from "@/games/tangram/puzzle/board";
+import type {
+  DecimalPoint,
+  TangramPoint,
+} from "@/games/tangram/puzzle/geometry";
+import { findTangramLanding } from "@/games/tangram/puzzle/landing";
+import {
+  type BoardLayout,
+  createBoardLayout,
+  flippablePieceIndex,
+  getPieceCenter,
+} from "@/games/tangram/ui/board/board-geometry";
+import {
+  CLEAR_FIRST_LIGHT_MS,
+  CLEAR_LIGHT_INTERVAL_MS,
+} from "@/games/tangram/ui/board/clear/clear-timing";
+import { TangramLandingPreview } from "@/games/tangram/ui/board/TangramBoard/TangramLandingPreview";
+import { TangramPieceButton } from "@/games/tangram/ui/board/TangramBoard/TangramPieceButton";
+import { TangramSilhouette } from "@/games/tangram/ui/board/TangramBoard/TangramSilhouette";
+import { useBoardArea } from "@/games/tangram/ui/board/use-board-area";
+import { useTangramInput } from "@/games/tangram/ui/board/use-tangram-input";
+import { useTangramKeyboard } from "@/games/tangram/ui/board/use-tangram-keyboard";
+import { cn } from "@/lib/utils";
+import "@/games/tangram/ui/board/tangram-board.css";
+
+type TangramBoardProps = {
+  board: Board;
+  puzzleState: TangramState;
+  /** 直前の操作。盤面はこれに合わせて、回る・揺れるなどの反応を返す。 */
+  operation?: TangramOperation | null;
+  interactionDisabled: boolean;
+  /** 解き終えたピースを順に光らせるか。 */
+  lighting?: boolean;
+  /** 手元に置き場所を作るピース。渡さなければ7枚とも作る。影の上にも手元にも無いピースは見せない。 */
+  handPieces?: readonly number[];
+  /** ピースの上に重ねて描く物。 */
+  renderOverlay?: (layout: BoardLayout) => ReactNode;
+  /** 送る画面の中に並べて使う。指の送りはピースの上でだけ止め、キーは盤面にフォーカスがあるときだけ受ける。 */
+  embedded?: boolean;
+  /** ピースをつかんでいる間、離すのをやめて元へ戻す操作を知らせる。離したら `null` を知らせる。 */
+  onHoldingChange?: (cancelHolding: (() => void) | null) => void;
+  onTapPiece: (pieceIndex: number) => void;
+  onFlipPiece: (pieceIndex: number) => void;
+  /** `center` は、離したピースの中心の、影の座標での位置。 */
+  onDropPiece: (pieceIndex: number, center: DecimalPoint) => void;
+};
+
+function getPositionKey(position: TangramPoint | null): string {
+  return position === null ? "" : JSON.stringify(position);
+}
+
+export function TangramBoard({
+  board,
+  puzzleState,
+  operation = null,
+  interactionDisabled,
+  lighting = false,
+  handPieces,
+  renderOverlay,
+  embedded = false,
+  onHoldingChange,
+  onTapPiece,
+  onFlipPiece,
+  onDropPiece,
+}: TangramBoardProps) {
+  const { outline } = board;
+  const areaRef = useRef<HTMLDivElement>(null);
+  // 開き直したプレイが読み戻した知らせには、もう一度反応を返さない。
+  const [restoredOperationId] = useState(operation?.id ?? null);
+  const area = useBoardArea(areaRef);
+  const layout = useMemo(
+    () => createBoardLayout(outline, area, handPieces),
+    [outline, area, handPieces],
+  );
+
+  function findLanding(pieceIndex: number, center: DecimalPoint) {
+    return findTangramLanding(board, puzzleState, pieceIndex, center);
+  }
+
+  function changeHolding(holding: boolean) {
+    onHoldingChange?.(
+      holding
+        ? () => {
+            cancelCarry();
+            releaseHeldPiece();
+          }
+        : null,
+    );
+  }
+
+  const {
+    carried: draggedPiece,
+    pressedPieceIndex,
+    cancelCarry,
+    pointerHandlers,
+  } = useTangramInput({
+    areaRef,
+    layout,
+    puzzleState,
+    interactionDisabled,
+    findLanding,
+    onTapPiece,
+    onDropPiece,
+    onHoldingChange: changeHolding,
+  });
+  const { heldPiece, releaseHeldPiece } = useTangramKeyboard({
+    areaRef,
+    puzzleState,
+    layout,
+    interactionDisabled,
+    acceptsPageKeys: !embedded,
+    findLanding,
+    onTapPiece,
+    onFlipPiece,
+    onDropPiece,
+    onCancelPointer: cancelCarry,
+    onHoldingChange: changeHolding,
+  });
+  const carried = draggedPiece ?? heldPiece;
+
+  return (
+    <div
+      ref={areaRef}
+      role="group"
+      aria-label={`${TANGRAM_DISPLAY_NAME}盤面`}
+      className={cn(
+        "relative size-full select-none [-webkit-touch-callout:none]",
+        embedded ? "[&_[data-piece-index]]:touch-none" : "touch-none",
+      )}
+      {...pointerHandlers}
+    >
+      <TangramSilhouette outline={outline} layout={layout} />
+      {carried !== null && carried.landing !== null && (
+        <TangramLandingPreview
+          layout={layout}
+          shape={getTangramPieceShape(puzzleState, carried.pieceIndex)}
+          landing={carried.landing}
+        />
+      )}
+      {layout.flipButton !== null && (
+        <span
+          className="absolute -translate-1/2"
+          style={{ left: layout.flipButton.x, top: layout.flipButton.y }}
+        >
+          <PlayRoundButton
+            icon={FlipVertical2}
+            accessibleName="平行四辺形を裏返す"
+            disabled={interactionDisabled}
+            onClick={() => onFlipPiece(flippablePieceIndex)}
+          />
+        </span>
+      )}
+      {puzzleState.map(({ position }, pieceIndex) => {
+        const isCarried = carried?.pieceIndex === pieceIndex;
+        const center = isCarried
+          ? carried.center
+          : getPieceCenter(layout, puzzleState, pieceIndex);
+        return (
+          center !== null && (
+            <TangramPieceButton
+              // biome-ignore lint/suspicious/noArrayIndexKey: 7枚の並びは変わらず、番号がピースそのものを指す。
+              key={pieceIndex}
+              pieceIndex={pieceIndex}
+              layout={layout}
+              shape={getTangramPieceShape(puzzleState, pieceIndex)}
+              center={center}
+              positionKey={getPositionKey(position)}
+              slot={
+                position === null && !isCarried
+                  ? (layout.traySlots[pieceIndex] ?? null)
+                  : null
+              }
+              carried={isCarried}
+              pressed={pressedPieceIndex === pieceIndex}
+              lightDelayMs={
+                lighting
+                  ? CLEAR_FIRST_LIGHT_MS + pieceIndex * CLEAR_LIGHT_INTERVAL_MS
+                  : null
+              }
+              operation={
+                operation?.id === restoredOperationId ? null : operation
+              }
+              disabled={interactionDisabled}
+              onPress={onTapPiece}
+            />
+          )
+        );
+      })}
+      {renderOverlay?.(layout)}
+    </div>
+  );
+}

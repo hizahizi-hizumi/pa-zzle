@@ -27,6 +27,7 @@ import { PlayableSkyscrapers } from "@/app/game-integration/skyscrapers/Playable
 import { PlayableSlidePuzzle } from "@/app/game-integration/slide-puzzle/PlayableSlidePuzzle";
 import { PlayableSolitaire } from "@/app/game-integration/solitaire/PlayableSolitaire";
 import { PlayableTakuzu } from "@/app/game-integration/takuzu/PlayableTakuzu";
+import { PlayableTangram } from "@/app/game-integration/tangram/PlayableTangram";
 import { PlayableTents } from "@/app/game-integration/tents/PlayableTents";
 import { PlayableTsumeShogi } from "@/app/game-integration/tsume-shogi/PlayableTsumeShogi";
 import { TsumeShogiProblemPoolGate } from "@/app/game-integration/tsume-shogi/TsumeShogiProblemPoolGate";
@@ -88,6 +89,8 @@ import { SolitaireHowToPlayDialog } from "@/games/solitaire/ui/SolitaireHowToPla
 import { SolitaireTutorial } from "@/games/solitaire/ui/SolitaireTutorial";
 import { TakuzuHowToPlayDialog } from "@/games/takuzu/ui/TakuzuHowToPlayDialog";
 import { TakuzuTutorial } from "@/games/takuzu/ui/TakuzuTutorial";
+import { TangramHowToPlayDialog } from "@/games/tangram/ui/TangramHowToPlayDialog";
+import { TangramTutorial } from "@/games/tangram/ui/TangramTutorial";
 import { TentsHowToPlayDialog } from "@/games/tents/ui/TentsHowToPlayDialog";
 import { TentsTutorial } from "@/games/tents/ui/TentsTutorial";
 import { TsumeShogiHowToPlayDialog } from "@/games/tsume-shogi/ui/TsumeShogiHowToPlayDialog";
@@ -241,6 +244,11 @@ const gameScreens: Record<string, GameScreens> = {
     Play: PlayableTakuzu,
     HowToPlay: TakuzuHowToPlayDialog,
     Tutorial: TakuzuTutorial,
+  },
+  tangram: {
+    Play: PlayableTangram,
+    HowToPlay: TangramHowToPlayDialog,
+    Tutorial: TangramTutorial,
   },
   tents: {
     Play: PlayableTents,
