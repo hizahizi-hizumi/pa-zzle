@@ -59,7 +59,7 @@ const ruleVerdicts = {
 const pairedCellSize = "min(5.5rem, (100cqw - 2.5rem) / 6)";
 const singleCellSize = "clamp(3.25rem, 18cqw, 5.5rem)";
 
-/** 本番と同じく、数字のキーを盤より広げすぎない。 */
+/** 3マスの盤の幅にそろえると指で押しにくいので、キーは盤より広くする。 */
 const padStyle = { width: "min(100cqw, 24rem)" } as const;
 
 /** キーは横に長いので、手がかりの指はマスに付けるものと同じ大きさにする。 */

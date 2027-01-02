@@ -179,7 +179,7 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
               />
             </NumberPyramidClearAnimation>
           </main>
-          <footer className="grid gap-play-groups pt-4.5">
+          <footer className="grid gap-play-groups pt-play-groups sm:pt-4.5">
             <NumberPyramidDigitPad
               inputDigits={inputDigits}
               pickedDigits={listNumberPyramidPickedDigits(props)}

@@ -1,3 +1,4 @@
+import { playPartStyles } from "@/components/play-part-styles";
 import { NUMBER_PYRAMID_BASE_VALUES } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
 import { cn } from "@/lib/utils";
@@ -15,7 +16,10 @@ export function NumberPyramidCellMemo({
     return (
       <span
         aria-hidden="true"
-        className="grid size-[90%] grid-cols-3 grid-rows-3 place-items-center text-[calc(var(--number-pyramid-cell)*0.28)] text-play-memo leading-none font-medium"
+        className={cn(
+          "grid size-[90%] grid-cols-3 grid-rows-3 place-items-center text-[28cqw] leading-none",
+          playPartStyles.memo,
+        )}
       >
         {NUMBER_PYRAMID_BASE_VALUES.map((value) => (
           <span key={value}>{numbers.includes(value) ? value : ""}</span>
@@ -29,10 +33,9 @@ export function NumberPyramidCellMemo({
     <span
       aria-hidden="true"
       className={cn(
-        hasThreeDigits
-          ? "text-[calc(var(--number-pyramid-cell)*0.2)]"
-          : "text-[calc(var(--number-pyramid-cell)*0.27)]",
-        "grid w-[88%] grid-cols-2 place-items-center gap-y-[6%] text-play-memo leading-none font-medium",
+        hasThreeDigits ? "text-[20cqw]" : "text-[28cqw]",
+        "grid w-[88%] grid-cols-2 place-items-center gap-y-[6%] leading-none",
+        playPartStyles.memo,
       )}
     >
       {written.map((value) => (

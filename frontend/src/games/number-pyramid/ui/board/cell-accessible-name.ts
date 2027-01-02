@@ -3,7 +3,7 @@ import {
   isEmptyNumberPyramidMemo,
   type NumberPyramidMemo,
 } from "@/games/number-pyramid/puzzle/state";
-import type { NumberPyramidNumberSource } from "@/games/number-pyramid/ui/board/cell-tone";
+import type { NumberPyramidNumberSource } from "@/games/number-pyramid/ui/board/number-source";
 
 const sourceNames = {
   clue: "最初からある数",

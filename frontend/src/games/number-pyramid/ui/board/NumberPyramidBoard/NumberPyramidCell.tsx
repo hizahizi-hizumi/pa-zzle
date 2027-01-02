@@ -8,9 +8,10 @@ import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
 import { getNumberPyramidCellAccessibleName } from "@/games/number-pyramid/ui/board/cell-accessible-name";
 import {
   getNumberPyramidCellToneClassName,
-  type NumberPyramidNumberSource,
+  getNumberPyramidSmallCellNumberClassName,
 } from "@/games/number-pyramid/ui/board/cell-tone";
 import { NumberPyramidCellMemo } from "@/games/number-pyramid/ui/board/NumberPyramidBoard/NumberPyramidCell/NumberPyramidCellMemo";
+import type { NumberPyramidNumberSource } from "@/games/number-pyramid/ui/board/number-source";
 import { cn } from "@/lib/utils";
 
 type NumberPyramidCellProps = {
@@ -82,23 +83,29 @@ export function NumberPyramidCell({
           position.row === 0 && "border-b-(length:--border-width-play-rule)",
         )}
       />
-      {value === null ? (
-        <NumberPyramidCellMemo row={position.row} memo={memo} />
-      ) : (
-        <span
-          data-pyramid-number=""
-          className="leading-none"
-          style={{
-            fontSize: `calc(var(--number-pyramid-cell) * ${
-              value >= 100
-                ? THREE_DIGIT_FONT_SIZE
-                : playFigureProportions.clueFontSize
-            })`,
-          }}
-        >
-          {value}
-        </span>
-      )}
+      {/* マスの幅から字の大きさと太さを決めるための入れ物。 */}
+      <span className="grid size-full place-items-center [container-type:inline-size]">
+        {value === null ? (
+          <NumberPyramidCellMemo row={position.row} memo={memo} />
+        ) : (
+          <span
+            data-pyramid-number=""
+            className={cn(
+              "leading-none",
+              getNumberPyramidSmallCellNumberClassName({ source, violating }),
+            )}
+            style={{
+              fontSize: `${
+                (value >= 100
+                  ? THREE_DIGIT_FONT_SIZE
+                  : playFigureProportions.clueFontSize) * 100
+              }cqw`,
+            }}
+          >
+            {value}
+          </span>
+        )}
+      </span>
       {overlay}
     </button>
   );

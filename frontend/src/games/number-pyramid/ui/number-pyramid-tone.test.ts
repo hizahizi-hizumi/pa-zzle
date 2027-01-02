@@ -1,5 +1,5 @@
-import { numberPyramidTone } from "@/games/number-pyramid/ui/board/cell-tone";
 import { numberPyramidGroundDesign } from "@/games/number-pyramid/ui/number-pyramid-ground-design";
+import { numberPyramidTone } from "@/games/number-pyramid/ui/number-pyramid-tone";
 import { createPlayColorMeter } from "@/testing/play-colors";
 
 const { getContrastRatio } = createPlayColorMeter(numberPyramidGroundDesign);

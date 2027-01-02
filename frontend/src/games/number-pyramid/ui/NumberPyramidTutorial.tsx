@@ -314,8 +314,8 @@ export function NumberPyramidTutorial({
     onSceneEnd,
   }: TutorialStageBoardIntro) {
     return (
-      // 下の数字のキーの高さ（すき間と合わせて 7.5rem）を除いた残りに、盤面を収める。
-      <div className="flex w-[min(100cqw,100cqh-7.5rem,28rem)] flex-col gap-4 p-2">
+      // 下の数字のキーの高さ（すき間と合わせて 7.25rem）を除いた残りに、盤面を収める。
+      <div className="flex w-[min(100cqw,100cqh-7.25rem,28rem)] flex-col gap-play-groups p-2">
         <NumberPyramidClearAnimation
           active={progress.phase === "solved"}
           baseSize={baseSize}
@@ -342,9 +342,10 @@ export function NumberPyramidTutorial({
                   renderCellOverlay={(cellIndex) =>
                     showsGoal ? null : (
                       <>
+                        {/* マスの右と下の線は隣のマスが引くので、その線まで抜く。 */}
                         <TutorialSpotlight
                           active={focusCells.includes(cellIndex)}
-                          className="inset-0"
+                          className="top-0 -right-(--border-width-play-rule) -bottom-(--border-width-play-rule) left-0"
                         />
                         {renderCellCue(cellIndex)}
                       </>

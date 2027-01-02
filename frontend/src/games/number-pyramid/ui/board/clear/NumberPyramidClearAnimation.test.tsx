@@ -84,20 +84,24 @@ describe("NumberPyramidClearAnimation", () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
-  test("動きを減らす設定では、動かさずに、完成した盤面をしばらく見せてから完了を知らせること", () => {
-    vi.useFakeTimers();
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ matches: true }) as MediaQueryList),
-    );
-    renderAnimation(true);
+  describe("動きを減らす設定の場合", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      vi.stubGlobal(
+        "matchMedia",
+        vi.fn(() => ({ matches: true }) as MediaQueryList),
+      );
+      renderAnimation(true);
+    });
 
-    vi.advanceTimersByTime(_private.CLEAR_STILL_HOLD_MS - 1);
-    const completedEarly = onComplete.mock.calls.length;
-    vi.advanceTimersByTime(1);
+    test("動かさずに、完成した盤面をしばらく見せてから完了を知らせること", () => {
+      vi.advanceTimersByTime(_private.CLEAR_STILL_HOLD_MS - 1);
+      const completedEarly = onComplete.mock.calls.length;
+      vi.advanceTimersByTime(1);
 
-    expect(animate).not.toHaveBeenCalled();
-    expect(completedEarly).toBe(0);
-    expect(onComplete).toHaveBeenCalledOnce();
+      expect(animate).not.toHaveBeenCalled();
+      expect(completedEarly).toBe(0);
+      expect(onComplete).toHaveBeenCalledOnce();
+    });
   });
 });
