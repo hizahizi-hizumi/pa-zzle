@@ -5,10 +5,7 @@ import type { NumberPyramidProblemIdentity } from "@/games/number-pyramid/proble
 import type { NumberPyramidPooledProblem } from "@/games/number-pyramid/problem/problem-pool";
 import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
-import {
-  findNumberPyramidViolations,
-  type NumberPyramidViolations,
-} from "@/games/number-pyramid/puzzle/rules";
+import type { NumberPyramidViolations } from "@/games/number-pyramid/puzzle/rules";
 import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
 import {
   calculateNumberPyramidPlayScore,
@@ -22,6 +19,7 @@ import {
   canUndoNumberPyramidSession,
   createNumberPyramidSession,
   eraseNumberPyramidSessionCell,
+  findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   getNumberPyramidSessionResult,
   inputNumberPyramidSessionDigit,
@@ -200,8 +198,8 @@ export function useNumberPyramidPlay(
 
   const board = useMemo(() => getNumberPyramidSessionBoard(session), [session]);
   const violations = useMemo(
-    () => findNumberPyramidViolations(board, session.selectedCellIndex),
-    [board, session.selectedCellIndex],
+    () => findNumberPyramidSessionViolations(session),
+    [session],
   );
   const inputDigits = useMemo(
     () => listNumberPyramidSessionInputDigits(session, inputMode),

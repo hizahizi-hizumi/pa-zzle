@@ -8,8 +8,8 @@ import { NumberPyramidBoard } from "@/games/number-pyramid/ui/board/NumberPyrami
 type PyramidFigureProps = {
   /** 上の段から順に書く。空きは `.` で書く。 */
   rows: readonly string[];
-  /** 最初からある数だけを、`rows` と同じ形で書く。渡さなければ、どれも最初からある数として描く。 */
-  clueRows?: readonly string[];
+  /** 最初からある数だけを、`rows` と同じ形で書く。 */
+  clueRows: readonly string[];
   label: string;
   cellSize: string;
 };
@@ -18,7 +18,7 @@ function ignoreSelect() {}
 
 export function PyramidFigure({
   rows,
-  clueRows = rows,
+  clueRows,
   label,
   cellSize,
 }: PyramidFigureProps) {

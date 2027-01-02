@@ -1,13 +1,9 @@
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 import type { NumberPyramidDigit } from "@/games/number-pyramid/puzzle/number-entry";
-import {
-  findNumberPyramidViolations,
-  listNumberPyramidViolatingCells,
-  type NumberPyramidViolations,
-} from "@/games/number-pyramid/puzzle/rules";
+import { listNumberPyramidViolatingCells } from "@/games/number-pyramid/puzzle/rules";
 import {
   createNumberPyramidSession,
-  getNumberPyramidSessionBoard,
+  findNumberPyramidSessionViolations,
   inputNumberPyramidSessionDigit,
   type NumberPyramidSession,
   selectNumberPyramidSessionCell,
@@ -97,15 +93,6 @@ function createGoalSession(): NumberPyramidSession {
   };
 }
 
-export function findNumberPyramidTutorialViolations(
-  session: NumberPyramidSession,
-): NumberPyramidViolations {
-  return findNumberPyramidViolations(
-    getNumberPyramidSessionBoard(session),
-    session.selectedCellIndex,
-  );
-}
-
 function isGuidedAction(
   { cellIndex, digit }: NumberPyramidTutorialStep,
   session: NumberPyramidSession,
@@ -138,7 +125,7 @@ function performNumberPyramidTutorialAction(
     };
   }
   const violated =
-    listNumberPyramidViolatingCells(findNumberPyramidTutorialViolations(state))
+    listNumberPyramidViolatingCells(findNumberPyramidSessionViolations(state))
       .size > 0;
   return { state, outcome: violated ? "violated" : "continued" };
 }

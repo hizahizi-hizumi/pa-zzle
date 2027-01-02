@@ -9,12 +9,12 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import {
+  findNumberPyramidSessionViolations,
   getNumberPyramidSessionBoard,
   listNumberPyramidSessionInputDigits,
   type NumberPyramidSession,
 } from "@/games/number-pyramid/session/session";
 import {
-  findNumberPyramidTutorialViolations,
   NUMBER_PYRAMID_TUTORIAL_PROGRESS_STEP_COUNT,
   type NumberPyramidTutorialAction,
   type NumberPyramidTutorialRuleId,
@@ -146,7 +146,7 @@ export function NumberPyramidTutorial({
                   board={getNumberPyramidSessionBoard(shown)}
                   memos={shown.puzzleState.memos}
                   selectedCellIndex={shown.selectedCellIndex}
-                  violations={findNumberPyramidTutorialViolations(shown)}
+                  violations={findNumberPyramidSessionViolations(shown)}
                   interactionDisabled={showsGoal || !playing}
                   renderCellOverlay={(cellIndex) =>
                     !showsGoal && cellIndex === cuedCellIndex

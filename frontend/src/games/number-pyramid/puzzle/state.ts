@@ -64,7 +64,7 @@ export function isSameNumberPyramidState(
 }
 
 export function getNumberPyramidMemo(
-  { memos }: NumberPyramidState,
+  { memos }: Pick<NumberPyramidState, "memos">,
   cellIndex: number,
 ): NumberPyramidMemo {
   return memos[cellIndex] ?? emptyMemo;

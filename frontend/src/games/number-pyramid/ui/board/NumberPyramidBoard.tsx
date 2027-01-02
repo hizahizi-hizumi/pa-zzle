@@ -9,7 +9,10 @@ import {
   listNumberPyramidViolatingCells,
   type NumberPyramidViolations,
 } from "@/games/number-pyramid/puzzle/rules";
-import type { NumberPyramidMemo } from "@/games/number-pyramid/puzzle/state";
+import {
+  getNumberPyramidMemo,
+  type NumberPyramidMemo,
+} from "@/games/number-pyramid/puzzle/state";
 import { NumberPyramidCell } from "@/games/number-pyramid/ui/board/NumberPyramidBoard/NumberPyramidCell";
 
 type NumberPyramidBoardProps = {
@@ -22,8 +25,6 @@ type NumberPyramidBoardProps = {
   renderCellOverlay?: (cellIndex: number) => ReactNode;
   onSelectCell: (cellIndex: number) => void;
 };
-
-const emptyMemo: NumberPyramidMemo = { numbers: [], draft: null };
 
 export function NumberPyramidBoard({
   clues,
@@ -66,7 +67,7 @@ export function NumberPyramidBoard({
             position={position}
             value={board.cells[cellIndex] ?? null}
             clue={clues.cells[cellIndex] !== null}
-            memo={memos[cellIndex] ?? emptyMemo}
+            memo={getNumberPyramidMemo({ memos }, cellIndex)}
             selected={cellIndex === selectedCellIndex}
             violating={violatingCells.has(cellIndex)}
             disabled={interactionDisabled}

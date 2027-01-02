@@ -14,7 +14,9 @@ import {
 } from "@/games/number-pyramid/puzzle/number-entry";
 import {
   fillNumberPyramidSums,
+  findNumberPyramidViolations,
   isNumberPyramidSolved,
+  type NumberPyramidViolations,
 } from "@/games/number-pyramid/puzzle/rules";
 import {
   createNumberPyramidInitialState,
@@ -50,7 +52,7 @@ export type NumberPyramidSession = GameSession<
   editingCell: NumberPyramidEditingCell | null;
   /** ほかのマスへ移った後で、入れた数を消すか変えた回数。続けて直した分は1回と数える。 */
   correctionCount: number;
-  /** 直し始めてから、まだ新しい数を入れていないか。 */
+  /** 次の直しを、前の直しと同じ1回に数えるか。空いたマスに数を入れると `false` に戻る。 */
   correcting: boolean;
   undoCount: number;
   restartCount: number;
@@ -90,6 +92,16 @@ export function getNumberPyramidSessionBoard({
   puzzleState: { baseSize, cells },
 }: Pick<NumberPyramidSession, "puzzleState">): NumberPyramidBoard {
   return fillNumberPyramidSums({ baseSize, cells });
+}
+
+/** 選んでいるマスは書きかけとして扱い、桁が足りない間は調べない。 */
+export function findNumberPyramidSessionViolations(
+  session: NumberPyramidSession,
+): NumberPyramidViolations {
+  return findNumberPyramidViolations(
+    getNumberPyramidSessionBoard(session),
+    session.selectedCellIndex,
+  );
 }
 
 export function selectNumberPyramidSessionCell(
