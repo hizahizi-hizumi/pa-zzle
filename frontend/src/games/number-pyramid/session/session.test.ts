@@ -403,6 +403,24 @@ describe("restartNumberPyramidSession", () => {
   });
 });
 
+describe("selectNumberPyramidSessionCell", () => {
+  const written = play(started, [{ select: upperLeft }, 1, 2], "memo");
+  const halfWritten = play(written, [1], "memo");
+
+  test("書きかけのメモを残したまま移らず、戻せる手にも残さないこと", () => {
+    const moved = play(halfWritten, [{ select: top }]);
+
+    expect(moved.puzzleState).toEqual(written.puzzleState);
+    expect(moved.history).toEqual(written.history);
+  });
+
+  test("桁の足りない数は、入れたまま移ること", () => {
+    const moved = play(started, [{ select: top }, 2, { select: upperLeft }]);
+
+    expect(moved.puzzleState.cells[top]).toBe(2);
+  });
+});
+
 describe("corrections", () => {
   const swappedBase = [{ select: 1 }, 1, { select: 2 }, 3] as const;
 

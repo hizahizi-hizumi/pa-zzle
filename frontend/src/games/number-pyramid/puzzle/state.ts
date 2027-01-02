@@ -161,6 +161,14 @@ export function writeNumberPyramidMemoDigit(
       });
 }
 
+export function discardNumberPyramidMemoDraft(
+  state: NumberPyramidState,
+  cellIndex: number,
+): NumberPyramidState {
+  const { numbers } = getNumberPyramidMemo(state, cellIndex);
+  return replaceMemo(state, cellIndex, { numbers, draft: null });
+}
+
 /** 入れた数は1桁ずつ消す。数が無ければメモを、書きかけは1桁ずつ、書き終えた数はまとめて消す。 */
 export function eraseNumberPyramidCell(
   state: NumberPyramidState,

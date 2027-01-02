@@ -20,6 +20,7 @@ import {
 } from "@/games/number-pyramid/puzzle/rules";
 import {
   createNumberPyramidInitialState,
+  discardNumberPyramidMemoDraft,
   enterNumberPyramidDigit,
   eraseNumberPyramidCell,
   getNumberPyramidMemo,
@@ -121,6 +122,33 @@ export function findNumberPyramidSessionViolations(
   );
 }
 
+/** 書きかけのメモは、移った後に残すと候補の数に見えるので、書く前に戻す。 */
+function discardSelectedMemoDraft(
+  session: NumberPyramidSession,
+): NumberPyramidSession {
+  const { selectedCellIndex, history } = session;
+  if (selectedCellIndex === null) {
+    return session;
+  }
+  const puzzleState = discardNumberPyramidMemoDraft(
+    session.puzzleState,
+    selectedCellIndex,
+  );
+  if (puzzleState === session.puzzleState) {
+    return session;
+  }
+  const lastMove = history.at(-1);
+  return {
+    ...session,
+    puzzleState,
+    history:
+      lastMove !== undefined &&
+      isSameNumberPyramidState(lastMove.puzzleState, puzzleState)
+        ? history.slice(0, -1)
+        : history,
+  };
+}
+
 export function selectNumberPyramidSessionCell(
   session: NumberPyramidSession,
   cellIndex: number,
@@ -132,7 +160,11 @@ export function selectNumberPyramidSessionCell(
   ) {
     return session;
   }
-  return { ...session, selectedCellIndex: cellIndex, editingCell: null };
+  return {
+    ...discardSelectedMemoDraft(session),
+    selectedCellIndex: cellIndex,
+    editingCell: null,
+  };
 }
 
 function listEditableCells({ problem }: NumberPyramidSession): number[] {
