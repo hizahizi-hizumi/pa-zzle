@@ -18,6 +18,10 @@ export const numberPyramidProblemFeatureAxisDisplays = {
     label: "最初の数",
     valueFormat: { kind: "count", unit: "個" },
   },
+  "largest-clue": {
+    label: "見えている最大の数",
+    valueFormat: { kind: "count", unit: null, rangeWidth: 30 },
+  },
 } as const satisfies Record<
   NumberPyramidProblemFeatureAxisId,
   ProblemFeatureAxisDisplay

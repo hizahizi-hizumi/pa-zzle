@@ -16,19 +16,24 @@ export type ProblemFeatureCountUnit =
   | "枚"
   | "人";
 
+/** 個数を見せる切り口は `unit` を付ける。盤面に書いてある数そのものを見せる切り口は `null` にする。 */
 export type ProblemFeatureAxisDisplay = {
   label: string;
   valueFormat:
-    | { kind: "count"; unit: ProblemFeatureCountUnit; rangeWidth?: number }
+    | {
+        kind: "count";
+        unit: ProblemFeatureCountUnit | null;
+        rangeWidth?: number;
+      }
     | { kind: "board-size" }
     | { kind: "square-board-size" };
 };
 
 export function formatProblemFeatureCount(
   count: number,
-  unit: ProblemFeatureCountUnit,
+  unit: ProblemFeatureCountUnit | null,
 ): string {
-  return `${count}${unit}`;
+  return `${count}${unit ?? ""}`;
 }
 
 function formatBoardSize(rows: number, columns: number): string {

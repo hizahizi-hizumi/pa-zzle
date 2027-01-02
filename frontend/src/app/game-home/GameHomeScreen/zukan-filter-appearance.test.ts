@@ -7,6 +7,10 @@ describe("formatZukanFeatureOption", () => {
     label: "地雷",
     valueFormat: { kind: "count", unit: "個" },
   };
+  const unitlessDisplay: ProblemFeatureAxisDisplay = {
+    label: "見えている最大の数",
+    valueFormat: { kind: "count", unit: null, rangeWidth: 30 },
+  };
   const boardDisplay: ProblemFeatureAxisDisplay = {
     label: "盤面",
     valueFormat: { kind: "board-size" },
@@ -27,6 +31,18 @@ describe("formatZukanFeatureOption", () => {
       { kind: "count", min: 20, max: 24 },
       countDisplay,
       "20〜24個",
+    ],
+    [
+      "単位の無い数",
+      { kind: "count", min: 101, max: 101 },
+      unitlessDisplay,
+      "101",
+    ],
+    [
+      "まとめた単位の無い数",
+      { kind: "count", min: 90, max: 118 },
+      unitlessDisplay,
+      "90〜118",
     ],
     ["0", { kind: "count", min: 0, max: 0 }, countDisplay, "なし"],
     [

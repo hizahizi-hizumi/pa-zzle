@@ -160,6 +160,7 @@ export function findNumberPyramidPoolEntryByProblemId(
 export type NumberPyramidProblemFeatures = {
   baseSize: number;
   clueCount: number;
+  largestClue: number;
 };
 
 export function findNumberPyramidPoolProblemFeatures(
@@ -167,7 +168,14 @@ export function findNumberPyramidPoolProblemFeatures(
   problemId: string,
 ): NumberPyramidProblemFeatures | null {
   const entry = findNumberPyramidPoolEntryByProblemId(difficulty, problemId);
-  return entry === null ? null : toNumberPyramidPoolIdentity(entry).conditions;
+  if (entry === null) {
+    return null;
+  }
+  const { problem, identity } = toNumberPyramidPooledProblem(entry);
+  return {
+    ...identity.conditions,
+    largestClue: Math.max(...problem.clues.cells.map((value) => value ?? 0)),
+  };
 }
 
 export const numberPyramidProblemFeatureAxes = [
@@ -181,6 +189,12 @@ export const numberPyramidProblemFeatureAxes = [
     id: "clue-count",
     getValue({ clueCount }) {
       return createCountFeatureValue(clueCount);
+    },
+  },
+  {
+    id: "largest-clue",
+    getValue({ largestClue }) {
+      return createCountFeatureValue(largestClue);
     },
   },
 ] as const satisfies readonly ProblemFeatureAxis<NumberPyramidProblemFeatures>[];

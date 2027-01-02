@@ -57,15 +57,19 @@ describe("toNumberPyramidPooledProblem", () => {
 });
 
 describe("findNumberPyramidPoolProblemFeatures", () => {
-  const { identity } = toNumberPyramidPooledProblem(
+  const { problem, identity } = toNumberPyramidPooledProblem(
     listNumberPyramidPoolEntries("1")[0]!,
   );
   const problemId = createProblemId(identity);
 
-  test("その ID の問題の、下の段のマスの数と最初からある数の個数を返すこと", () => {
+  test("その ID の問題の、下の段のマスの数と最初からある数の個数と最大の数を返すこと", () => {
     const features = findNumberPyramidPoolProblemFeatures("1", problemId);
 
-    expect(features).toEqual(identity.conditions);
+    const clues = problem.clues.cells.filter((value) => value !== null);
+    expect(features).toEqual({
+      ...identity.conditions,
+      largestClue: clues.toSorted((left, right) => right - left)[0],
+    });
   });
 
   const unknownCases = [
