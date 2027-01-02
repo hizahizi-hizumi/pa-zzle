@@ -22,6 +22,7 @@ export function getPegSolitaireScoreCriteria({
   speedRule,
   workload,
 }: PegSolitaireResult): GameResultScoreCriteria {
+  const hasTraps = workload.readPositionCount > 0;
   return [
     createScoreItemCriterion(
       "stability",
@@ -55,16 +56,22 @@ export function getPegSolitaireScoreCriteria({
             unit: "回",
             durationMsPerUnit: PEG_SOLITAIRE_SPEED_PER_JUMP_MS,
           },
-          {
-            label: READ_POSITION_LABEL,
-            count: workload.readPositionCount,
-            unit: "種類",
-            durationMsPerUnit: PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS,
-          },
+          ...(hasTraps
+            ? [
+                {
+                  label: READ_POSITION_LABEL,
+                  count: workload.readPositionCount,
+                  unit: "種類",
+                  durationMsPerUnit: PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS,
+                } as const,
+              ]
+            : []),
         ],
-        notes: [
-          `${READ_POSITION_LABEL}は、目につくのに間違いの手を捨てるまでに、頭の中で思い描くペグの並びの数。`,
-        ],
+        notes: hasTraps
+          ? [
+              `${READ_POSITION_LABEL}は、間違いの手だと気づくまでに、頭の中で思い描くペグの並びの数。`,
+            ]
+          : [],
       }),
     ),
   ];

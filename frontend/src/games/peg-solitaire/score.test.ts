@@ -3,10 +3,11 @@ import {
   calculatePegSolitaireTimeDeltaMs,
   PEG_SOLITAIRE_SCORE_MAXIMUMS,
 } from "@/games/peg-solitaire/score";
+import { getGameResultLevel } from "@/games/result";
 
-/** 基準時間は 10秒 + 9手×3秒 + 21×3秒 = 100秒。 */
-const workload = { pegCount: 10, readPositionCount: 21 };
-const perfectPlay = { elapsedMs: 100_000, retractedJumpCount: 0, workload };
+/** 基準時間は 20秒 + 9手×5秒 + 15×3秒 = 110秒。 */
+const workload = { pegCount: 10, readPositionCount: 15 };
+const perfectPlay = { elapsedMs: 110_000, retractedJumpCount: 0, workload };
 
 describe("PEG_SOLITAIRE_SCORE_MAXIMUMS", () => {
   test("合計が100点になること", () => {
@@ -21,11 +22,12 @@ describe("PEG_SOLITAIRE_SCORE_MAXIMUMS", () => {
 
 describe("calculatePegSolitairePlayScore", () => {
   const cases = [
-    ["取り消さず、基準時間ちょうどの", {}, 60, 40],
-    ["4手取り消した", { retractedJumpCount: 4 }, 48, 40],
-    ["減点が満点を超えた", { retractedJumpCount: 21 }, 0, 40],
-    ["基準時間の2倍かかった", { elapsedMs: 200_000 }, 60, 20],
-    ["基準時間の3倍かかった", { elapsedMs: 300_000 }, 60, 0],
+    ["取り消さず、基準時間ちょうどの", {}, 70, 30],
+    ["4手取り消した", { retractedJumpCount: 4 }, 60, 30],
+    ["奇数の手を取り消した", { retractedJumpCount: 1 }, 68, 30],
+    ["減点が満点を超えた", { retractedJumpCount: 29 }, 0, 30],
+    ["基準時間の2倍かかった", { elapsedMs: 220_000 }, 70, 15],
+    ["基準時間の3倍かかった", { elapsedMs: 330_000 }, 70, 0],
   ] as const;
 
   test.each(cases)(
@@ -44,10 +46,41 @@ describe("calculatePegSolitairePlayScore", () => {
   );
 });
 
+describe("解き方どうしの比べ方", () => {
+  function calculateTotal(change: Partial<typeof perfectPlay>): number {
+    return calculatePegSolitairePlayScore({ ...perfectPlay, ...change }).total;
+  }
+  const comparisons = [
+    [
+      "3倍の時間をかけて読み切ったプレイを、速く跳んでは13手戻したプレイより",
+      { elapsedMs: 330_000 },
+      { elapsedMs: 30_000, retractedJumpCount: 13 },
+    ],
+    [
+      "早く気づいて2手戻したプレイを、行き詰まるまで進んで8手戻したプレイより",
+      { retractedJumpCount: 2 },
+      { retractedJumpCount: 8 },
+    ],
+  ] as const;
+
+  test.each(comparisons)("%s高くすること", (_, better, worse) => {
+    const betterTotal = calculateTotal(better);
+    const worseTotal = calculateTotal(worse);
+
+    expect(betterTotal).toBeGreaterThan(worseTotal);
+  });
+
+  test("速く解いていれば、1回の読み違いで8手戻しても、good に残すこと", () => {
+    const level = getGameResultLevel(calculateTotal({ retractedJumpCount: 8 }));
+
+    expect(level).toBe("good");
+  });
+});
+
 describe("calculatePegSolitaireTimeDeltaMs", () => {
   test("跳ぶ回数と見比べる並びの数から決まる基準時間との差を返すこと", () => {
     const delta = calculatePegSolitaireTimeDeltaMs({
-      elapsedMs: 95_000,
+      elapsedMs: 105_000,
       workload,
     });
 

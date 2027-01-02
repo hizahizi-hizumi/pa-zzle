@@ -12,14 +12,16 @@ import {
 } from "@/games/score";
 
 export const PEG_SOLITAIRE_SCORE_MAXIMUMS = {
-  stability: 60,
-  speed: 40,
+  stability: 70,
+  speed: 30,
 } as const satisfies ScoreMaximums<"stability" | "speed">;
 
-export const PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY = 3;
+// 導入調査の模型では、1回読み違えて行き詰まると、レベル5で中央値5手、多いと8手を取り消す。速く解けば、8手でも good に残る値にする。
+export const PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY = 2.5;
 
-export const PEG_SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS = 10_000;
-export const PEG_SOLITAIRE_SPEED_PER_JUMP_MS = 3_000;
+export const PEG_SOLITAIRE_SPEED_INITIAL_RECOGNITION_MS = 20_000;
+/** 跳ばす操作と、次に跳ばすペグを探す時間。間違いになる所の無い問題でも、読む時間が0にならないようにする。 */
+export const PEG_SOLITAIRE_SPEED_PER_JUMP_MS = 5_000;
 export const PEG_SOLITAIRE_SPEED_PER_READ_POSITION_MS = 3_000;
 export const PEG_SOLITAIRE_SPEED_ZERO_SCORE_RATIO = 3;
 
@@ -69,9 +71,11 @@ export function calculatePegSolitairePlayScore({
   workload,
 }: PegSolitairePlayScoreInput): PegSolitairePlayScore {
   return sumPlayScore({
-    stability: subtractWithFloor(
-      PEG_SOLITAIRE_SCORE_MAXIMUMS.stability,
-      retractedJumpCount * PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY,
+    stability: Math.round(
+      subtractWithFloor(
+        PEG_SOLITAIRE_SCORE_MAXIMUMS.stability,
+        retractedJumpCount * PEG_SOLITAIRE_RETRACTED_JUMP_PENALTY,
+      ),
     ),
     speed: calculateSpeedScore(
       PEG_SOLITAIRE_SCORE_MAXIMUMS.speed,

@@ -17,12 +17,12 @@ const performance = {
   restartCount: 1,
   retractedJumpCount: 5,
 };
-/** 基準時間は 10秒 + 9手×3秒 + 21×3秒 = 100秒。 */
-const workload = { pegCount: 10, readPositionCount: 21 };
+/** 基準時間は 20秒 + 9手×5秒 + 12×3秒 = 101秒。 */
+const workload = { pegCount: 10, readPositionCount: 12 };
 
 const problemIdentity: PegSolitaireProblemIdentity = {
   generatorVersion: "1",
-  seed: "  ..#  /  #..  /..#.##./###.#../..#..../  ...  /  ...  ",
+  seed: "..#/#../..#.##./###.#../..#..../.../...",
   conditions: { pegCount: 10 },
 };
 
@@ -60,8 +60,8 @@ test("保存した事実から、今の評価と比較指標を導くこと", ()
   const score = getPegSolitairePlayRecordScore(record);
   const timeDelta = getPegSolitairePlayRecordTimeDelta(record);
 
-  expect(score).toBe(83);
-  expect(timeDelta).toBe(10_000);
+  expect(score).toBe(87);
+  expect(timeDelta).toBe(9_000);
 });
 
 test("難易度を自己ベストの比較単位にし、クリアの成績に手数もミスも入れないこと", () => {
@@ -124,8 +124,8 @@ describe("restorePegSolitaireRecordedResult", () => {
       result: {
         ...performance,
         workload,
-        timeDeltaMs: 10_000,
-        score: { total: 83 },
+        timeDeltaMs: 9_000,
+        score: { total: 87 },
       },
     });
   });
@@ -147,7 +147,7 @@ describe("restorePegSolitaireRecordedResult", () => {
       const score = getPegSolitairePlayRecordScore(olderRecord);
       const restored = restorePegSolitaireRecordedResult(olderRecord);
 
-      expect(score).toBe(83);
+      expect(score).toBe(87);
       expect(restored).toBeNull();
     });
   });

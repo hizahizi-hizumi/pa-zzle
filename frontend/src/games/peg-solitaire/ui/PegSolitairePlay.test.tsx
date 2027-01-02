@@ -24,7 +24,7 @@ const result = createPegSolitaireResult(
     restartCount: 1,
     retractedJumpCount: 5,
   },
-  { pegCount: 10, readPositionCount: 21 },
+  { pegCount: 10, readPositionCount: 12 },
 );
 
 afterEach(() => {
@@ -180,7 +180,7 @@ describe("PegSolitairePlay", () => {
     });
 
     test("スコアと時間と、取り消した手の数を表示すること", () => {
-      const score = screen.getByText("83点（100点満点）");
+      const score = screen.getByText("87点（100点満点）");
       const elapsedTime = screen.getByText("01:50");
       const retractedJumps = screen.getByText("5手");
 
@@ -193,12 +193,12 @@ describe("PegSolitairePlay", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
       const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(45 \/ 60|38 \/ 40|2回|1回)$/,
+        /^(58 \/ 70|29 \/ 30|2回|1回)$/,
       );
 
       expect(values.map(({ textContent }) => textContent)).toEqual([
-        "45 / 60",
-        "38 / 40",
+        "58 / 70",
+        "29 / 30",
         "2回",
         "1回",
       ]);

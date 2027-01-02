@@ -154,7 +154,7 @@ describe("usePegSolitairePlay", () => {
       expect(playResult).toMatchObject({
         retractedJumpCount: 0,
         workload: { pegCount: 3, readPositionCount: 2 },
-        speedRule: { fullScoreMs: 22_000 },
+        speedRule: { fullScoreMs: 36_000 },
       });
     });
   });
