@@ -6,8 +6,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .tangram-piece-lighting [data-piece-face] {
-    --tangram-lighting-duration: 420ms;
-    animation: tangram-piece-lighting var(--tangram-lighting-duration)
+    animation: tangram-piece-lighting var(--tangram-light-duration)
       var(--ease-standard) var(--tangram-light-delay);
   }
 }

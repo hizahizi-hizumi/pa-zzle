@@ -19,6 +19,7 @@ import {
   tangramFigureLegClassName,
 } from "@/games/tangram/ui/TangramHowToPlayDialog/figure-size";
 import { ActionHint } from "@/games/tangram/ui/TangramHowToPlayDialog/TouchableExample/ActionHint";
+import { useTangramSoundEffects } from "@/games/tangram/ui/use-tangram-sound-effects";
 
 type TouchableExampleProps = {
   example: TangramHowToPlayExample;
@@ -40,6 +41,8 @@ export function TouchableExample({
   const [touched, setTouched] = useState(false);
   const [holding, setHolding] = useState<{ cancel: () => void } | null>(null);
   const reportChange = useReportHowToPlayExampleChange();
+  // 例は解き終える問題ではないので、影が埋まってもクリア音を鳴らさない。
+  useTangramSoundEffects(example.operation, "playing");
   useHowToPlayExampleSelection(holding !== null, () => holding?.cancel());
   const rejection = describeTangramExampleRejection(example);
 

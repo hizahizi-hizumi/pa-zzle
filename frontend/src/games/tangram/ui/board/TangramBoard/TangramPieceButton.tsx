@@ -9,6 +9,7 @@ import {
   getPieceBounds,
   type TraySlot,
 } from "@/games/tangram/ui/board/board-geometry";
+import { CLEAR_LIGHT_DURATION_MS } from "@/games/tangram/ui/board/clear/clear-timing";
 import { getPieceAccessibleName } from "@/games/tangram/ui/board/piece-accessible-name";
 import { usePieceMotion } from "@/games/tangram/ui/board/TangramBoard/use-piece-motion";
 import { TangramPieceFace } from "@/games/tangram/ui/board/TangramPieceFace";
@@ -97,6 +98,7 @@ export function TangramPieceButton({
             left: center.x - box.x,
             top: center.y - box.y,
             "--tangram-light-delay": `${lightDelayMs ?? 0}ms`,
+            "--tangram-light-duration": `${CLEAR_LIGHT_DURATION_MS}ms`,
           } as CSSProperties
         }
       >

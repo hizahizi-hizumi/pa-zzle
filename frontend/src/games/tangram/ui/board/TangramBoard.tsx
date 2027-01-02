@@ -20,10 +20,7 @@ import {
   flippablePieceIndex,
   getPieceCenter,
 } from "@/games/tangram/ui/board/board-geometry";
-import {
-  CLEAR_FIRST_LIGHT_MS,
-  CLEAR_LIGHT_INTERVAL_MS,
-} from "@/games/tangram/ui/board/clear/clear-timing";
+import { getClearLightStartMs } from "@/games/tangram/ui/board/clear/clear-timing";
 import { TangramLandingPreview } from "@/games/tangram/ui/board/TangramBoard/TangramLandingPreview";
 import { TangramPieceButton } from "@/games/tangram/ui/board/TangramBoard/TangramPieceButton";
 import { TangramSilhouette } from "@/games/tangram/ui/board/TangramBoard/TangramSilhouette";
@@ -182,11 +179,7 @@ export function TangramBoard({
               }
               carried={isCarried}
               pressed={pressedPieceIndex === pieceIndex}
-              lightDelayMs={
-                lighting
-                  ? CLEAR_FIRST_LIGHT_MS + pieceIndex * CLEAR_LIGHT_INTERVAL_MS
-                  : null
-              }
+              lightDelayMs={lighting ? getClearLightStartMs(pieceIndex) : null}
               operation={
                 operation?.id === restoredOperationId ? null : operation
               }

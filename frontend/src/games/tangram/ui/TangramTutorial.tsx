@@ -13,6 +13,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { GameProgress } from "@/games/play";
 import {
   describeTangramOperation,
   type TangramOperation,
@@ -36,6 +37,7 @@ import { TangramHowToPlayDialog } from "@/games/tangram/ui/TangramHowToPlayDialo
 import { OperationCue } from "@/games/tangram/ui/TangramTutorial/OperationCue";
 import { TargetCue } from "@/games/tangram/ui/TangramTutorial/TargetCue";
 import { tangramGameIdentity } from "@/games/tangram/ui/tangram-game-identity";
+import { useTangramSoundEffects } from "@/games/tangram/ui/use-tangram-sound-effects";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -44,6 +46,7 @@ import {
   performTutorialAction,
   startTutorial,
   type TutorialMessage,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -68,6 +71,13 @@ type OffStep = {
 
 /** 手順を終えた手の結果を見届けてから、次の一言と印へ替える。 */
 const FINISHED_STEP_HOLD_MS = 700;
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const noHandPieces: readonly number[] = [];
 
@@ -110,6 +120,7 @@ export function TangramTutorial({
     () => setProgress(completeTutorial),
     [],
   );
+  useTangramSoundEffects(operation, soundProgressByPhase[progress.phase]);
   useClearHold(progress.phase === "solved", handleClearAnimationComplete);
   const handleHoldingChange = useCallback(
     (cancelHolding: (() => void) | null) => setHolding(cancelHolding !== null),

@@ -13,6 +13,7 @@ import { useClearHold } from "@/games/tangram/ui/board/clear/use-clear-hold";
 import { TangramBoard } from "@/games/tangram/ui/board/TangramBoard";
 import { TangramResultScreen } from "@/games/tangram/ui/result/TangramResultScreen";
 import { tangramGameIdentity } from "@/games/tangram/ui/tangram-game-identity";
+import { useTangramSoundEffects } from "@/games/tangram/ui/use-tangram-sound-effects";
 
 type TangramPlayProps = GamePlayScreenProps<TangramDifficulty, TangramResult> &
   RestartableGamePlayScreenProps & {
@@ -48,6 +49,7 @@ export function TangramPlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: TangramPlayProps) {
+  useTangramSoundEffects(operation, progress);
   useClearHold(progress === "clearing", onClearAnimationComplete);
 
   return (
