@@ -106,6 +106,8 @@ function performGuidedAction(
   }
   if (
     action.kind === "move" &&
+    state.liftedStick !== null &&
+    isSameMatchstickPlace(action.stick, state.liftedStick) &&
     isSameMatchstickPlace(action.destination, step.target)
   ) {
     return {

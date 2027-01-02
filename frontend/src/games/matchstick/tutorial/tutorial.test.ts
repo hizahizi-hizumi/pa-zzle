@@ -72,6 +72,15 @@ describe("matchstickTutorial", () => {
         destination: { ...placeStep!.target, slot: 5 },
       },
     ],
+    [
+      "持っていない棒を、示した場所に置く",
+      lifted,
+      {
+        kind: "move",
+        stick: listMatchstickSticks(lifted.boardState.board)[0]!,
+        destination: placeStep!.target,
+      },
+    ],
   ] as const satisfies readonly (readonly [
     string,
     typeof started,
