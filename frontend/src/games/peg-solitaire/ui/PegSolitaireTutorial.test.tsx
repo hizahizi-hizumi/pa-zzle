@@ -156,10 +156,16 @@ describe("PegSolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(getCuedHole()).toBe("6行3列");
     });
+  });
 
-    test("跳んだ結果を見せている間に次のペグを押すと、次の一言に替えること", () => {
+  describe("最初の手順を終えてすぐの場合", () => {
+    beforeEach(() => {
+      renderTutorial(playingProgress);
       press("2行5列");
       press("4行5列");
+    });
+
+    test("結果を見せ終わるのを待たずに次のペグを押しても、次の一言に替えること", () => {
       press("6行3列");
 
       const headline = queryShownText(steps[1]?.message.headline);
@@ -167,8 +173,11 @@ describe("PegSolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(getCuedHole()).toBe("4行3列");
     });
+  });
 
-    test("続けて次の手順も終えると、その結果も同じ長さだけ見せてから、次の一言に替えること", () => {
+  describe("最初の手順の結果を見せている間に、次の手順も終えた場合", () => {
+    beforeEach(() => {
+      renderTutorial(playingProgress);
       press("2行5列");
       press("4行5列");
       act(() => {
@@ -176,6 +185,9 @@ describe("PegSolitaireTutorial", () => {
       });
       press("6行3列");
       press("4行3列");
+    });
+
+    test("次の手順の結果も同じ長さだけ見せてから、次の一言に替えること", () => {
       act(() => {
         vi.advanceTimersByTime(nextStepDelayMs - 1);
       });
@@ -191,7 +203,7 @@ describe("PegSolitaireTutorial", () => {
     });
   });
 
-  describe("引く手順のペグを選んだ場合", () => {
+  describe("引く手順を終えてすぐの場合", () => {
     beforeEach(() => {
       renderTutorial(
         operate(
@@ -200,10 +212,10 @@ describe("PegSolitaireTutorial", () => {
           { type: "press", holeIndex: steps[1]!.jump.from },
         ),
       );
+      press("4行3列");
     });
 
-    test("手順を終えてすぐ行き詰まる手を跳んでも、そのわけを待たせずに言うこと", () => {
-      press("4行3列");
+    test("行き詰まる手を跳んでも、そのわけを待たせずに言うこと", () => {
       press("4行3列");
       press("4行1列");
 
@@ -232,17 +244,6 @@ describe("PegSolitaireTutorial", () => {
       expect(hintedHole).toBe("4行2列");
     });
 
-    test("ヒントで指したペグを押すと、ヒントを残したまま、跳ぶ先の穴を指すこと", () => {
-      fireEvent.click(
-        within(getScreen()).getByRole("button", { name: "ヒント" }),
-      );
-      press("4行2列");
-
-      const cuedHole = getCuedHole();
-
-      expect(cuedHole).toBe("4行4列");
-    });
-
     test("行き詰まる手を跳ぶと、そのわけを言うこと", () => {
       press("4行3列");
       press("4行1列");
@@ -250,6 +251,37 @@ describe("PegSolitaireTutorial", () => {
       const headline = queryShownText("離れた2つが残って\n跳べなくなりました");
 
       expect(headline).not.toBeNull();
+    });
+  });
+
+  describe("手を離して、ヒントを見ている場合", () => {
+    beforeEach(() => {
+      renderTutorial(releasedProgress);
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+    });
+
+    test("指したペグを押すと、ヒントを残したまま、跳ぶ先の穴を指すこと", () => {
+      press("4行2列");
+
+      const cuedHole = getCuedHole();
+
+      expect(cuedHole).toBe("4行4列");
+    });
+
+    test("指したペグと違う手で行き詰まり、1手前へ戻しても、ヒントを出し直さないこと", () => {
+      press("4行3列");
+      press("4行1列");
+      press("4行1列");
+      const restored = within(getScreen()).queryByRole("button", {
+        name: "4行3列 ペグ",
+      });
+
+      const cuedHole = getCuedHole();
+
+      expect(restored).not.toBeNull();
+      expect(cuedHole).toBeUndefined();
     });
   });
 

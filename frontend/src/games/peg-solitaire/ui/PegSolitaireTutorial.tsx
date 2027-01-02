@@ -16,7 +16,6 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
-import type { PegSolitairePegs } from "@/games/peg-solitaire/puzzle/board";
 import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
 import {
   findPegSolitaireTutorialHint,
@@ -75,8 +74,7 @@ export function PegSolitaireTutorial({
     progress: PegSolitaireTutorialProgress;
     previous: PegSolitaireTutorialProgress;
   } | null>(null);
-  const [hintRequestedPegs, setHintRequestedPegs] =
-    useState<PegSolitairePegs | null>(null);
+  const [hintRequested, setHintRequested] = useState(false);
   const [recall, setRecall] = useState<{
     progress: PegSolitaireTutorialProgress;
     id: number;
@@ -96,8 +94,7 @@ export function PegSolitaireTutorial({
   const shownProgress = lingering ? finishedStep.previous : progress;
   const hintRequestable =
     playing && step === null && !lingering && !progress.violated;
-  // 指したペグを選んだだけではヒントを消さず、跳ぶ先の穴を続けて指す。
-  const hintShown = hintRequestable && hintRequestedPegs === boardState.pegs;
+  const hintShown = hintRequestable && hintRequested;
 
   useEffect(() => {
     if (!open || !lingering) {
@@ -135,6 +132,10 @@ export function PegSolitaireTutorial({
         ...next.boardState.operation,
       },
     );
+    // 指したペグを選んだだけではヒントを消さず、跳ぶ先の穴を続けて指す。
+    if (next.boardState.pegs !== current.boardState.pegs) {
+      setHintRequested(false);
+    }
     if (next.stepIndex !== current.stepIndex) {
       setFinishedStep({ progress: next, previous: current });
     }
@@ -143,7 +144,7 @@ export function PegSolitaireTutorial({
 
   function reset(): void {
     setFinishedStep(null);
-    setHintRequestedPegs(null);
+    setHintRequested(false);
     setRecall(null);
     setOperation(null);
     setProgress(startTutorial(pegSolitaireTutorial));
@@ -282,9 +283,7 @@ export function PegSolitaireTutorial({
         <PegSolitaireHowToPlayDialog {...control} />
       )}
       onRequestHint={
-        hintRequestable && !hintShown
-          ? () => setHintRequestedPegs(boardState.pegs)
-          : null
+        hintRequestable && !hintShown ? () => setHintRequested(true) : null
       }
       onClose={handleClose}
     />
