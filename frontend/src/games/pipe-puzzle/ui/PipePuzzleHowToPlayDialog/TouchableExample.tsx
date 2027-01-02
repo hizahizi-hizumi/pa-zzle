@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import { useReportHowToPlayExampleChange } from "@/components/HowToPlayExamplePanel";
+import { HowToPlayInputToggleExample } from "@/components/HowToPlayInputToggleExample";
 import type { HowToPlayPressHintGesture } from "@/components/HowToPlayPressHint";
 import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import type { PipePuzzleInputMode } from "@/games/pipe-puzzle/play/input-mode";
@@ -21,7 +22,8 @@ import {
   pressPipePuzzleFigure,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-boards";
 import { HowToPlayFigure } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/HowToPlayFigure";
-import { ExampleInputModeToggle } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/TouchableExample/ExampleInputModeToggle";
+import { PipePuzzleInputModeToggle } from "@/games/pipe-puzzle/ui/PipePuzzleInputModeToggle";
+import { pipePuzzleGroundDesign } from "@/games/pipe-puzzle/ui/pipe-puzzle-ground-design";
 import { usePipePuzzleSoundEffects } from "@/games/pipe-puzzle/ui/use-pipe-puzzle-sound-effects";
 
 type TouchableExampleProps = {
@@ -162,22 +164,35 @@ export function TouchableExample({
     />
   );
 
+  if (showsInputModeToggle) {
+    return (
+      <HowToPlayInputToggleExample
+        groundDesign={pipePuzzleGroundDesign}
+        board={board}
+        togglePressHintShown={switchesFirst}
+        togglePressHintPlacement={{
+          frame: "outside",
+          outline: "slightly-rounded",
+          pointer: "inside-corner",
+        }}
+        toggleWidth="wide"
+        renderToggle={(pressHint) => (
+          <PipePuzzleInputModeToggle
+            inputMode={inputMode}
+            disabled={false}
+            onChange={changeInputMode}
+            renderOverlay={(mode) =>
+              mode === nextPress?.inputMode ? pressHint : null
+            }
+          />
+        )}
+      />
+    );
+  }
+
   return (
     <HowToPlayExample
-      figure={
-        showsInputModeToggle ? (
-          <span className="flex flex-col items-center gap-6">
-            {board}
-            <ExampleInputModeToggle
-              inputMode={inputMode}
-              hintedMode={switchesFirst ? nextPress.inputMode : null}
-              onChange={changeInputMode}
-            />
-          </span>
-        ) : (
-          board
-        )
-      }
+      figure={board}
       caption={
         judged ? (
           <HowToPlayVerdict
