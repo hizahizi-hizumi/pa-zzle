@@ -16,12 +16,12 @@ export type ProblemFeatureCountUnit =
   | "枚"
   | "人";
 
-/** 個数を見せる切り口は `unit` を付ける。盤面に書いてある数そのものを見せる切り口は `null` にする。 */
 export type ProblemFeatureAxisDisplay = {
   label: string;
   valueFormat:
     | {
         kind: "count";
+        /** 盤面に書いてある数そのものを見せる切り口では、個数と読ませないよう `null` にする。 */
         unit: ProblemFeatureCountUnit | null;
         rangeWidth?: number;
       }
