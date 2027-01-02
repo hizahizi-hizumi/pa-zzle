@@ -158,17 +158,15 @@ describe("PipePuzzlePlay", () => {
       expect(elapsedTime).toBeTruthy();
     });
 
-    test("採点内訳に、速さ・盤面を戻した回数を出すこと", () => {
+    test("採点内訳に、点に入る速さだけを出すこと", () => {
       fireEvent.click(screen.getByRole("button", { name: "採点内訳" }));
 
-      const values = within(screen.getByRole("dialog")).getAllByText(
-        /^(90 \/ 100|1回)$/,
-      );
+      const dialog = within(screen.getByRole("dialog"));
+      const speed = dialog.getByText("90 / 100");
+      const restartCount = dialog.queryByText("1回");
 
-      expect(values.map(({ textContent }) => textContent)).toEqual([
-        "90 / 100",
-        "1回",
-      ]);
+      expect(speed).toBeTruthy();
+      expect(restartCount).toBeNull();
     });
   });
 });

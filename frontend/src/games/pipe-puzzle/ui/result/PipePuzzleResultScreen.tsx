@@ -1,7 +1,6 @@
 import { GameResultScreen } from "@/components/GameResultScreen";
 import {
   createElapsedTimeMetric,
-  createOperationCountMetric,
   createSpeedFullScoreMetric,
   listScoreBreakdownMetrics,
 } from "@/components/game-result-metrics";
@@ -37,10 +36,11 @@ export function PipePuzzleResultScreen({
         createSpeedFullScoreMetric(result.speedRule),
       ]}
       recordFeedback={recordFeedback}
-      scoreBreakdown={[
-        ...listScoreBreakdownMetrics(result.score, PIPE_PUZZLE_SCORE_MAXIMUMS),
-        createOperationCountMetric("restart", result.restartCount),
-      ]}
+      // 盤面を戻した回数は点に入らないので、並べると減点の項目に見えるため、出さない。
+      scoreBreakdown={listScoreBreakdownMetrics(
+        result.score,
+        PIPE_PUZZLE_SCORE_MAXIMUMS,
+      )}
       scoreCriteria={getPipePuzzleScoreCriteria(result)}
       onStartNewProblem={onStartNewProblem}
       onReplay={onReplay}
