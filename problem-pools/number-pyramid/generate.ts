@@ -86,15 +86,16 @@ Options:
   --jobs <n>      候補を作る・問題を確かめる子プロセスの数。結果は数に依らない (default: ${defaultJobCount})
   --count <n>     レベルごとの件数。レベル 2 だけは、その ${fullLevelCounts["2"] / defaultCount} 倍にする。減らすと、書き出す答えの数も同じ割合で
                   減らす (default: ${defaultCount})
+  --candidates <n> 番号順に作る候補を、レベルと大きさごとに調べる数の上限。届いたら、採れた分を書き出す
   --cache <file>  調べた候補の記録（1候補1行の JSON）。あれば読み、無い候補だけを調べて書き足すので、
-                  途中で止めても同じコマンドで続きから作れる。今より緩い分類で書き出した下の段5マスの記録は、
-                  分類し直して使う
+                  途中で止めても同じコマンドで続きから作れる。今より緩い分類で作った記録は、分類し直して
+                  使えるものを使う
   --out <file>    書き出す問題集 (default: 同梱の problem-pool.json)
   --verify        生成せず、同梱の問題集の全問を、見えている数だけから解き直して答えが1つか数え、分類と作業の量を
                   測り直す。件数・並び・似た問題の規則は、問題集の全問の組から数え直す`;
 
 const options = readToolOptions(usage, {
-  values: ["jobs", "count", "cache", "out"],
+  values: ["jobs", "count", "candidates", "cache", "out"],
   flags: ["verify"],
 });
 
@@ -171,8 +172,17 @@ function getPositionLimit(source: PoolSource): number {
 /** 作り方か分類が変われば、古い記録を使わない。 */
 const recordVersion = `${NUMBER_PYRAMID_GENERATOR_VERSION}/${NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION}`;
 
-/** 今の分類を通る問題を、同じレベルで全部含む分類の版。この版の書き出しは、分類し直すだけで使う。 */
-const looserRecordVersions: readonly string[] = ["1/reading-v2"];
+/** 今の分類を通る問題を、同じレベルで全部含む分類の版。後ろほど新しい。この版の書き出しは、分類し直すだけで使う。 */
+const looserRecordVersions: readonly string[] = [
+  "1/reading-v2",
+  "1/reading-v3",
+];
+
+/**
+ * 上の版のうち、候補の探し方も今と同じ版。見つからなかった候補は今も見つからず、
+ * 見つかった候補は、分類し直して通れば今も同じ結果になる。
+ */
+const sameSearchRecordVersions: readonly string[] = ["1/reading-v3"];
 
 type CandidateRecord = {
   version: string;
@@ -200,12 +210,43 @@ function getCandidateKey({
   return `${difficulty}-${baseSize}-${index}`;
 }
 
-function examineCandidate(key: NumberPyramidCandidateKey): CandidateRecord {
+function isClassifiedAs(
+  difficulty: NumberPyramidDifficulty,
+  { baseValues, clueCellIndices }: NumberPyramidCandidate,
+): boolean {
+  const assessment = classifyNumberPyramidReading(
+    showNumberPyramidClues(
+      {
+        baseSize: baseValues.length,
+        cells: stackNumberPyramidBase(baseValues),
+      },
+      new Set(clueCellIndices),
+    ),
+  );
+  return (
+    assessment.status === "classified" && assessment.difficulty === difficulty
+  );
+}
+
+type CandidateJob = {
+  key: NumberPyramidCandidateKey;
+  /** 探し方が同じ、緩い分類で見つかっていた候補。 */
+  looserCandidate: NumberPyramidCandidate | null;
+};
+
+function examineCandidate({
+  key,
+  looserCandidate,
+}: CandidateJob): CandidateRecord {
   const startedAt = performance.now();
   return {
     version: recordVersion,
     key: getCandidateKey(key),
-    candidate: generateNumberPyramidCandidate(key),
+    candidate:
+      looserCandidate !== null &&
+      isClassifiedAs(key.difficulty, looserCandidate)
+        ? looserCandidate
+        : generateNumberPyramidCandidate(key),
     milliseconds: performance.now() - startedAt,
   };
 }
@@ -221,23 +262,13 @@ function enumerateAnswer({
   looserProblems,
 }: EnumerationJob): EnumerationRecord {
   const startedAt = performance.now();
-  const cells = stackNumberPyramidBase(baseValues);
   return {
     version: recordVersion,
     key: baseValues.join(""),
     problems:
-      looserProblems?.filter(({ difficulty, clueCellIndices }) => {
-        const assessment = classifyNumberPyramidReading(
-          showNumberPyramidClues(
-            { baseSize: baseValues.length, cells },
-            new Set(clueCellIndices),
-          ),
-        );
-        return (
-          assessment.status === "classified" &&
-          assessment.difficulty === difficulty
-        );
-      }) ?? enumerateNumberPyramidProblems(baseValues),
+      looserProblems?.filter(({ difficulty, clueCellIndices }) =>
+        isClassifiedAs(difficulty, { baseValues, clueCellIndices }),
+      ) ?? enumerateNumberPyramidProblems(baseValues),
     milliseconds: performance.now() - startedAt,
   };
 }
@@ -315,16 +346,28 @@ const workers = defineWorkers(import.meta.url, {
 function createRecordBook(path: string | undefined, jobCount: number) {
   const pastRecords =
     path === undefined ? [] : resumeJsonLines<PoolRecord>(path);
-  const records = new Map<string, PoolRecord>(
-    pastRecords
-      .filter(({ version }) => version === recordVersion)
-      .map((record) => [record.key, record]),
+  const sameSearchRecords = pastRecords.filter(
+    (record): record is CandidateRecord =>
+      "candidate" in record &&
+      sameSearchRecordVersions.includes(record.version),
   );
+  const records = new Map<string, PoolRecord>(
+    [
+      ...sameSearchRecords.filter(({ candidate }) => candidate === null),
+      ...pastRecords.filter(({ version }) => version === recordVersion),
+    ].map((record) => [record.key, record]),
+  );
+  const looserCandidates = new Map(
+    sameSearchRecords.map(({ key, candidate }) => [key, candidate]),
+  );
+  // 同じ答えの書き出しがいくつもあれば、外れた問題の少ない、新しい版を使う。
   const looserProblems = new Map(
-    pastRecords.flatMap((record) =>
-      looserRecordVersions.includes(record.version) && "problems" in record
-        ? [[record.key, record.problems] as const]
-        : [],
+    looserRecordVersions.flatMap((version) =>
+      pastRecords.flatMap((record) =>
+        record.version === version && "problems" in record
+          ? [[record.key, record.problems] as const]
+          : [],
+      ),
     ),
   );
 
@@ -348,12 +391,12 @@ function createRecordBook(path: string | undefined, jobCount: number) {
 
   return {
     examine,
+    findLooserCandidate: (key: string) => looserCandidates.get(key) ?? null,
     findLooserProblems: (key: string) => looserProblems.get(key) ?? null,
   };
 }
 
 type RecordBook = ReturnType<typeof createRecordBook>;
-type Examine = RecordBook["examine"];
 
 function sumSeconds(records: readonly PoolRecord[]): number {
   return (
@@ -534,19 +577,32 @@ function printSearch(records: readonly CandidateRecord[], count: number): void {
 async function collectBySearch(
   source: PoolSource,
   accepted: NumberPyramidPoolProblem[],
-  examine: Examine,
+  { examine, findLooserCandidate }: RecordBook,
 ): Promise<NumberPyramidPoolProblem[]> {
   const { level, baseSize } = source;
   const selection = createSelection(source, accepted);
   const examined: CandidateRecord[] = [];
-  for (let first = 0; !selection.isFull(); first += candidatesPerBatch) {
-    const keys = Array.from({ length: candidatesPerBatch }, (_, order) => ({
-      difficulty: level,
-      baseSize,
-      index: first + order,
-    }));
-    const records = await examine(keys, getCandidateKey, (missing, jobCount) =>
-      workers.runInProcesses("examineCandidate", missing, jobCount),
+  const candidateLimit = options.readPositiveInteger(
+    "candidates",
+    Number.POSITIVE_INFINITY,
+  );
+  for (
+    let first = 0;
+    !selection.isFull() && first < candidateLimit;
+    first += candidatesPerBatch
+  ) {
+    const jobs = Array.from({ length: candidatesPerBatch }, (_, order) => {
+      const key = { difficulty: level, baseSize, index: first + order };
+      return {
+        key,
+        looserCandidate: findLooserCandidate(getCandidateKey(key)),
+      };
+    });
+    const records = await examine(
+      jobs,
+      ({ key }) => getCandidateKey(key),
+      (missing, jobCount) =>
+        workers.runInProcesses("examineCandidate", missing, jobCount),
     );
     for (const record of records) {
       if (selection.isFull()) {
@@ -593,7 +649,7 @@ async function generatePool(): Promise<void> {
     collected.push(
       ...(source.method === "enumerate"
         ? collectFromEnumerated(source, accepted, enumerated)
-        : await collectBySearch(source, accepted, recordBook.examine)),
+        : await collectBySearch(source, accepted, recordBook)),
     );
   }
   const levels = Object.fromEntries(
