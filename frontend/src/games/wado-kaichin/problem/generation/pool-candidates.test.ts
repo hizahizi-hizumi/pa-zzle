@@ -36,13 +36,16 @@ describe("groupWadoKaichinWordsByAnswer", () => {
 
 describe("assessWadoKaichinAnswer", () => {
   const words = {
-    accepted: createWadoKaichinWordLinks(readWords("accepted-words.txt")),
+    possible: createWadoKaichinWordLinks([
+      ...readWords("accepted-words.txt"),
+      ...readWords("wide-words.txt"),
+    ]),
     recalled: createWadoKaichinWordLinks(readWords("recall-words.txt")),
   };
   const groups = groupWadoKaichinWordsByAnswer(readWords("problem-words.txt"));
 
   test.each(Object.entries(researchReference.candidateCounts))(
-    "「%s」が答えの候補の数が、どのレベルでも調査と一致すること",
+    "「%s」が答えの候補の数が、どのレベルでも調査コードと一致すること",
     (answer, expected) => {
       const group = groups.find((candidate) => candidate.answer === answer)!;
       const { candidates } = assessWadoKaichinAnswer(group, words);

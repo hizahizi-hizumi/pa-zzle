@@ -6,10 +6,12 @@ import {
   arrangeWadoKaichinProblems,
   chooseWadoKaichinProblems,
   getWadoKaichinClueKey,
+  listWadoKaichinKanjiTriples,
   listWadoKaichinProblemWords,
   mixWadoKaichinPlaces,
   type WadoKaichinCandidatesByLevel,
   wadoKaichinPoolCounts,
+  wadoKaichinSameAnswerLimits,
 } from "@/games/wado-kaichin/problem/generation/pool-selection";
 
 const features = {
@@ -64,15 +66,24 @@ describe("chooseWadoKaichinProblems", () => {
     expect(counts).toEqual(wadoKaichinPoolCounts);
   });
 
-  test("1つのレベルに、同じ答えを2回出さないこと", () => {
-    const answerCounts = Object.fromEntries(
-      levels.map(([difficulty, problems]) => [
-        difficulty,
-        new Set(problems.map(({ answer }) => answer)).size,
-      ]),
+  test("1つのレベルに、同じ答えを決めた数より多く出さないこと", () => {
+    const excessiveAnswers = levels.flatMap(([difficulty, problems]) =>
+      [...Map.groupBy(problems, ({ answer }) => answer)]
+        .filter(
+          ([, { length }]) => length > wadoKaichinSameAnswerLimits[difficulty],
+        )
+        .map(([answer]) => [difficulty, answer]),
     );
 
-    expect(answerCounts).toEqual(wadoKaichinPoolCounts);
+    expect(excessiveAnswers).toEqual([]);
+  });
+
+  test("まわりの漢字が3つ重なる問題を、全体で出さないこと", () => {
+    const triples = levels
+      .flatMap(([, problems]) => problems)
+      .flatMap(listWadoKaichinKanjiTriples);
+
+    expect(new Set(triples).size).toBe(triples.length);
   });
 
   test("同じ漢字と同じ答えの組を、全体で2回出さないこと", () => {
@@ -90,7 +101,8 @@ describe("chooseWadoKaichinProblems", () => {
 
 describe("arrangeWadoKaichinProblems", () => {
   const problems = Array.from({ length: 60 }, (_, index) => ({
-    answer: getKanji(index),
+    // 最後の2問は、答えが同じ。
+    answer: getKanji(Math.min(index, 58)),
     surroundings: {
       // 5問ずつ同じ漢字が見え、30問目からの答えは前の問題に見えている。
       left: getKanji(500 + (index % 12)),
@@ -104,7 +116,7 @@ describe("arrangeWadoKaichinProblems", () => {
     createProblemSeededRandom("arrange"),
   );
 
-  test("同じ漢字が見える問題と、片方の答えがもう片方に見える問題を、5つ先まで置かないこと", () => {
+  test("同じ漢字が見える問題、片方の答えがもう片方に見える問題、答えが同じ問題を、5つ先まで置かないこと", () => {
     const nearbyPairs = arranged.flatMap((left, index) =>
       arranged.slice(index + 1, index + 6).map((right) => [left, right]),
     );
@@ -114,7 +126,8 @@ describe("arrangeWadoKaichinProblems", () => {
       );
       return (
         new Set(shown).size < shown.length ||
-        pair.some(({ answer }) => shown.includes(answer))
+        pair.some(({ answer }) => shown.includes(answer)) ||
+        pair[0]!.answer === pair[1]!.answer
       );
     });
 

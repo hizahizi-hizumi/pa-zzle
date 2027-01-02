@@ -13,10 +13,6 @@ import type {
 
 export type WadoKaichinDifficulty = DifficultyLevel;
 
-function atLeast(minimum: number): NumericRange {
-  return { minimum, maximum: Number.POSITIVE_INFINITY };
-}
-
 /** 続く字が1字だけの漢字があると、その漢字を見るだけで答えが決まり、見比べる挑戦が無い。 */
 const MINIMUM_CONTINUATION_COUNT = 2;
 
@@ -53,8 +49,8 @@ export const wadoKaichinLevelCombinations = {
   "5": {
     earliestRank: { minimum: 8, maximum: 15 },
     secondRank: { minimum: 8, maximum: 20 },
-    fewestContinuationCount: atLeast(12),
-    twoPlaceDecoyCount: atLeast(3),
+    fewestContinuationCount: { minimum: 12, maximum: 30 },
+    twoPlaceDecoyCount: { minimum: 3, maximum: 20 },
   },
 } as const satisfies Record<
   WadoKaichinDifficulty,

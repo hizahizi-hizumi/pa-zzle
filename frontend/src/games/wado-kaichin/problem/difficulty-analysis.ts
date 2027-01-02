@@ -33,7 +33,7 @@ export type WadoKaichinDifficultyFeatures = WadoKaichinLevelFeatures &
   WadoKaichinObservedFeatures;
 
 /**
- * `invalid` は、同じ漢字が2か所にあるか、認める熟語の範囲で答えが1字に決まらない問題。
+ * `invalid` は、同じ漢字が2か所にあるか、答えが1字に決まらない問題。
  * `unsupported` は、答えの熟語が、思い浮かべる順を並べた一覧に無い問題。
  */
 export type WadoKaichinDifficultyAnalysis =
@@ -46,8 +46,8 @@ export type WadoKaichinDifficultyAnalysis =
   | { status: "invalid" };
 
 export type WadoKaichinAnalysisWords = {
-  /** 熟語と認める言葉。 */
-  accepted: WadoKaichinWordLinks;
+  /** 答えが1字に決まるかを確かめる言葉。認める熟語に、見慣れない熟語も足したもの。 */
+  possible: WadoKaichinWordLinks;
   /** 人の頭に浮かびそうな熟語。よく使う順に並べる。 */
   recalled: WadoKaichinWordLinks;
 };
@@ -63,11 +63,11 @@ function listContinuations(
 
 function listAnswers(
   surroundings: WadoKaichinSurroundings,
-  accepted: WadoKaichinWordLinks,
+  possible: WadoKaichinWordLinks,
 ): string[] {
   const [first = new Map<string, number>(), ...rest] = listContinuations(
     surroundings,
-    accepted,
+    possible,
   );
   return [...first.keys()].filter((kanji) =>
     rest.every((continuations) => continuations.has(kanji)),
@@ -103,12 +103,12 @@ function countUndecidedPairs(
 
 export function analyzeWadoKaichinDifficulty(
   surroundings: WadoKaichinSurroundings,
-  { accepted, recalled }: WadoKaichinAnalysisWords,
+  { possible, recalled }: WadoKaichinAnalysisWords,
 ): WadoKaichinDifficultyAnalysis {
   if (new Set(Object.values(surroundings)).size !== wadoKaichinPlaces.length) {
     return { status: "invalid" };
   }
-  const [answer, ...otherAnswers] = listAnswers(surroundings, accepted);
+  const [answer, ...otherAnswers] = listAnswers(surroundings, possible);
   if (answer === undefined || otherAnswers.length > 0) {
     return { status: "invalid" };
   }

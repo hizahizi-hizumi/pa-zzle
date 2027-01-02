@@ -7,7 +7,7 @@ const surroundings = { left: "決", top: "限", right: "住", bottom: "着" };
 describe("analyzeWadoKaichinDifficulty", () => {
   test("よく使う熟語の順で、答えの順番と、答えではない字の合い方を数えること", () => {
     const analysis = analyzeWadoKaichinDifficulty(surroundings, {
-      accepted: createWadoKaichinWordLinks(acceptedWords),
+      possible: createWadoKaichinWordLinks(acceptedWords),
       recalled: createWadoKaichinWordLinks([
         "決心",
         "決断",
@@ -56,7 +56,7 @@ describe("analyzeWadoKaichinDifficulty", () => {
     ],
   ])("%sとすること", (_, problem, words, expected) => {
     const { status } = analyzeWadoKaichinDifficulty(problem, {
-      accepted: createWadoKaichinWordLinks(words),
+      possible: createWadoKaichinWordLinks(words),
       recalled: createWadoKaichinWordLinks(acceptedWords.slice(1)),
     });
 

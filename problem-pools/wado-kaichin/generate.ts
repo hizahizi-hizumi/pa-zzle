@@ -16,6 +16,7 @@ import {
   parseWadoKaichinAcceptedWords,
   parseWadoKaichinKanjiReadings,
 } from "@/games/wado-kaichin/problem/generation/dictionary-source";
+import { listWadoKaichinNearMisses } from "@/games/wado-kaichin/problem/generation/near-miss-words";
 import {
   assessWadoKaichinAnswer,
   groupWadoKaichinWordsByAnswer,
@@ -25,10 +26,12 @@ import {
   arrangeWadoKaichinProblems,
   chooseWadoKaichinProblems,
   getWadoKaichinClueKey,
+  listWadoKaichinKanjiTriples,
   listWadoKaichinProblemWords,
   mixWadoKaichinPlaces,
   type WadoKaichinCandidatesByLevel,
   wadoKaichinPoolCounts,
+  wadoKaichinSameAnswerLimits,
 } from "@/games/wado-kaichin/problem/generation/pool-selection";
 import { createWadoKaichinWordLinks } from "@/games/wado-kaichin/problem/generation/word-links";
 import { parseWadoKaichinWordList } from "@/games/wado-kaichin/problem/generation/word-list";
@@ -88,6 +91,16 @@ function readProblemFile(name: string): string {
 const acceptedWords = parseWadoKaichinAcceptedWords(
   readProblemFile("generation/accepted-words.txt"),
 );
+const wideWords = parseWadoKaichinWordList(
+  readProblemFile("generation/wide-words.txt"),
+);
+/**
+ * 3つの漢字と熟語になる字が、残り1つの漢字と作る言葉のうち、熟語ではないと読んで確かめたもの。
+ * 遊ぶ人が熟語だと思う言葉が残らないよう、そういう言葉がすべてここにある問題だけを採る。
+ */
+const rejectedWords = new Set(
+  parseWadoKaichinWordList(readProblemFile("generation/rejected-words.txt")),
+);
 const recalledWords = parseWadoKaichinWordList(
   readProblemFile("generation/recall-words.txt"),
 );
@@ -100,6 +113,7 @@ const kanjiReadings = parseWadoKaichinKanjiReadings(
 const tenStrokeKanji = new Set(
   readProblemFile("generation/ten-stroke-kanji.txt").replaceAll("\n", ""),
 );
+const possibleWords = new Set([...acceptedWords, ...wideWords]);
 const allKanji = kanjiReadings.map(({ kanji }) => kanji);
 
 const dictionaryFile = buildWadoKaichinDictionaryFile(
@@ -156,8 +170,9 @@ function toPoolEntry(
 
 function generatePool(): void {
   const startedAt = performance.now();
+  const acceptedLinks = createWadoKaichinWordLinks(acceptedWords);
   const words = {
-    accepted: createWadoKaichinWordLinks(acceptedWords),
+    possible: createWadoKaichinWordLinks([...possibleWords]),
     recalled: createWadoKaichinWordLinks(recalledWords),
   };
   const guideClueKeys = new Set(listGuideClueKeys());
@@ -172,19 +187,31 @@ function generatePool(): void {
     difficulty: WadoKaichinDifficulty,
     candidates: readonly WadoKaichinPoolCandidate[],
   ): void {
-    const usable = candidates.filter((candidate) =>
+    const remaining = candidates.filter((candidate) =>
       listWadoKaichinProblemWords(candidate).every(
         (word) =>
           !guideClueKeys.has(getWadoKaichinClueKey(word, candidate.answer)),
       ),
     );
-    if (usable.length > 0) {
-      candidatesByLevel[difficulty].push(
-        Array.from(
-          { length: Math.min(usable.length, MAXIMUM_CANDIDATES_PER_ANSWER) },
-          () => usable.splice(Math.floor(random() * usable.length), 1)[0]!,
-        ),
-      );
+    const kept: WadoKaichinPoolCandidate[] = [];
+    while (
+      remaining.length > 0 &&
+      kept.length < MAXIMUM_CANDIDATES_PER_ANSWER
+    ) {
+      const index = Math.floor(random() * remaining.length);
+      const candidate = remaining[index]!;
+      remaining[index] = remaining.at(-1)!;
+      remaining.pop();
+      if (
+        listWadoKaichinNearMisses(candidate.surroundings, acceptedLinks).every(
+          ({ word }) => rejectedWords.has(word),
+        )
+      ) {
+        kept.push(candidate);
+      }
+    }
+    if (kept.length > 0) {
+      candidatesByLevel[difficulty].push(kept);
     }
   }
 
@@ -298,6 +325,42 @@ function measureFeaturesByTrying(
   };
 }
 
+/** 3つの漢字とだけ熟語になる常用漢字を1字ずつ探し、残り1つの漢字と作る言葉を集める。 */
+function listNearMissWordsByTrying(
+  surroundings: WadoKaichinSurroundings,
+): string[] {
+  return allKanji.flatMap((kanji) => {
+    const matchedPlaces = listWadoKaichinMatchedPlaces(
+      surroundings,
+      kanji,
+      dictionary,
+    );
+    const missingWords = wadoKaichinPlaces
+      .filter((place) => !matchedPlaces.includes(place))
+      .map((place) =>
+        isWadoKaichinPlaceBeforeCenter(place)
+          ? surroundings[place] + kanji
+          : kanji + surroundings[place],
+      );
+    return missingWords.length === 1 ? missingWords : [];
+  });
+}
+
+/** 認める熟語に見慣れない熟語も足した範囲で、4つとも熟語になる常用漢字。 */
+function listPossibleAnswersByTrying(
+  surroundings: WadoKaichinSurroundings,
+): string[] {
+  return allKanji.filter((kanji) =>
+    wadoKaichinPlaces.every((place) =>
+      possibleWords.has(
+        isWadoKaichinPlaceBeforeCenter(place)
+          ? surroundings[place] + kanji
+          : kanji + surroundings[place],
+      ),
+    ),
+  );
+}
+
 type VerifiedProblem = {
   answer: string;
   surroundings: WadoKaichinSurroundings;
@@ -387,7 +450,7 @@ function listRepeated(values: readonly string[]): string[] {
   ];
 }
 
-/** 番号の差が5までの問題で、同じ漢字が見えるか、片方の答えがもう片方に見える組。 */
+/** 番号の差が5までの問題で、同じ漢字が見えるか、片方の答えがもう片方に見えるか、答えが同じ組。 */
 function listNearbyRepeats(problems: readonly VerifiedProblem[]): string[] {
   return problems.flatMap((left, index) =>
     problems.slice(index + 1, index + 6).flatMap((right) => {
@@ -398,7 +461,8 @@ function listNearbyRepeats(problems: readonly VerifiedProblem[]): string[] {
       const repeats =
         new Set(shown).size < shown.length ||
         shown.includes(left.answer) ||
-        shown.includes(right.answer);
+        shown.includes(right.answer) ||
+        left.answer === right.answer;
       return repeats ? [`${left.answer}と${right.answer}`] : [];
     }),
   );
@@ -434,6 +498,22 @@ function verifyPool(): string[] {
       failures.push(`${name}: 答えが1字に決まらない`);
       return [];
     }
+    const otherPossibleAnswers = listPossibleAnswersByTrying(
+      surroundings,
+    ).filter((kanji) => kanji !== answer);
+    if (otherPossibleAnswers.length > 0) {
+      failures.push(
+        `${name}: 見慣れない熟語も数えると、${otherPossibleAnswers.join("、")} も答えになる`,
+      );
+    }
+    const unreadWords = listNearMissWordsByTrying(surroundings).filter(
+      (word) => word[0] !== word[1] && !rejectedWords.has(word),
+    );
+    if (unreadWords.length > 0) {
+      failures.push(
+        `${name}: 熟語でないと確かめていない言葉 ${unreadWords.join("、")}`,
+      );
+    }
     const features = measureFeaturesByTrying(surroundings, answer);
     const level = findWadoKaichinLevel(getWadoKaichinPoolLevelFeatures(entry));
     if (level !== difficulty) {
@@ -460,8 +540,13 @@ function verifyPool(): string[] {
     if (problems.length !== wadoKaichinPoolCounts[id]) {
       failures.push(`L${id}: ${problems.length}問しか無い`);
     }
+    const tooManySameAnswers = countOccurrences(
+      problems.map(({ answer }) => answer),
+    )
+      .filter(([, count]) => count > wadoKaichinSameAnswerLimits[id])
+      .map(([answer]) => answer);
     for (const [label, repeated] of [
-      ["同じ答え", listRepeated(problems.map(({ answer }) => answer))],
+      ["同じ答え", tooManySameAnswers],
       ["同じ熟語", listRepeated(problems.flatMap(listWadoKaichinProblemWords))],
       ["近い番号で手がかりになる組", listNearbyRepeats(problems)],
     ] as const) {
@@ -480,6 +565,12 @@ function verifyPool(): string[] {
   const repeatedClues = listRepeated(clueKeys);
   if (repeatedClues.length > 0) {
     failures.push(`同じ漢字と答えの組 ${repeatedClues.join("、")}`);
+  }
+  const repeatedTriples = listRepeated(
+    problems.flatMap(listWadoKaichinKanjiTriples),
+  );
+  if (repeatedTriples.length > 0) {
+    failures.push(`同じ漢字3つの組 ${repeatedTriples.join("、")}`);
   }
   const guideClues = listGuideClueKeys().filter((key) =>
     clueKeys.includes(key),
@@ -500,6 +591,9 @@ function verifyPool(): string[] {
   ).map(([, count]) => count);
   console.log(
     `\n答えの字 ${problemsPerAnswer.length}。同じ答えの問題の数ごとの字: ${countBy(problemsPerAnswer)}`,
+  );
+  console.log(
+    `2問ある答えの字: ${[...problemsByLevel].map(([id, ofLevel]) => `L${id} ${listRepeated(ofLevel.map(({ answer }) => answer)).length}`).join("、")}`,
   );
   printPoolSize();
   return failures;

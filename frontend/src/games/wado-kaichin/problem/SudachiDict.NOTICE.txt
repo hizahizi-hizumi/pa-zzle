@@ -2,6 +2,7 @@
 small_lex.csv と core_lex.csv から選んだ表記と読みに、辞書に無い言葉と読みを足し、形式を変えて作った。
 
 - generation/accepted-words.txt（熟語と認める2字の言葉）
+- generation/wide-words.txt（見慣れない熟語。問題の答えが1字に決まるかを確かめるときに、熟語と認める言葉に足す）
 - generation/recall-words.txt（人の頭に浮かびそうな熟語。並び順は generation/wordfreq.NOTICE.txt）
 - generation/problem-words.txt（問題に使う熟語）
 - generation/kanji-readings.tsv（常用漢字の読み）

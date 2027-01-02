@@ -18,12 +18,17 @@ import {
 import { parseWadoKaichinWordList } from "@/games/wado-kaichin/problem/generation/word-list";
 import { parseWadoKaichinSurroundings } from "@/games/wado-kaichin/problem/problem";
 
-function readWordLinks(name: string): WadoKaichinWordLinks {
+function readWordLinks(...names: string[]): WadoKaichinWordLinks {
   // Vite は `new URL(..., import.meta.url)` を配信用の URL へ書き換えるので、ファイルのパスから求める。
   const directory = path.dirname(fileURLToPath(import.meta.url));
   return createWadoKaichinWordLinks(
-    parseWadoKaichinWordList(
-      readFileSync(path.resolve(directory, "problem/generation", name), "utf8"),
+    names.flatMap((name) =>
+      parseWadoKaichinWordList(
+        readFileSync(
+          path.resolve(directory, "problem/generation", name),
+          "utf8",
+        ),
+      ),
     ),
   );
 }
@@ -54,11 +59,11 @@ function describeAnalysis(
 
 describe("assessWadoKaichinDifficulty", () => {
   const words = {
-    accepted: readWordLinks("accepted-words.txt"),
+    possible: readWordLinks("accepted-words.txt", "wide-words.txt"),
     recalled: readWordLinks("recall-words.txt"),
   };
 
-  test("調査の全問で、答え・特徴・レベルが調査と一致すること", () => {
+  test("調査の全問で、答え・特徴・レベルが調査コードと一致すること", () => {
     const described = researchReference.problems.map(([, text]) =>
       describeAnalysis(
         String(text),
@@ -120,6 +125,11 @@ describe("findWadoKaichinLevel", () => {
     ["答えが6番目に浮かぶ問題", levelFour, "4"],
     ["答えが7番目に浮かぶ問題", { ...levelFour, earliestRank: 7 }, null],
     ["答えが8番目に浮かぶ問題", { ...levelFour, earliestRank: 8 }, "5"],
+    [
+      "答えが8番目に浮かび、続く字がどの漢字でも30より多い問題",
+      { ...levelFour, earliestRank: 8, fewestContinuationCount: 31 },
+      null,
+    ],
     [
       "続く字が多くても、答えが真っ先に浮かぶ問題",
       { ...levelFour, earliestRank: 1, secondRank: 1 },

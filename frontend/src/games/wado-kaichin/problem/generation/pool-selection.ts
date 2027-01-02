@@ -10,6 +10,7 @@ import type { WadoKaichinSurroundings } from "@/games/wado-kaichin/puzzle/rules"
 
 /**
  * 慣れていない人が1日10分、まだ解いていない問題だけを遊んで、どのレベルも1週間は続く数。
+ * 1字を思い浮かべて確かめるのに3秒かかると仮定して求めた。人の時間は測っていない。
  * 1問にかかる時間がレベルで違うので、レベルの間でそろえない。
  */
 export const wadoKaichinPoolCounts = {
@@ -20,13 +21,28 @@ export const wadoKaichinPoolCounts = {
   "5": 90,
 } as const satisfies Record<WadoKaichinDifficulty, number>;
 
-/** 同じ漢字が見える問題と、片方の答えがもう片方に見える問題を離す数。 */
+/**
+ * 1つのレベルに、同じ答えを置ける問題の数。レベル1は、使い回しの決まりを守れる答えの字が問題の数にわずかに足りないので、
+ * 4つの熟語が1つも重ならない2問まで許す。
+ */
+export const wadoKaichinSameAnswerLimits = {
+  "1": 2,
+  "2": 1,
+  "3": 1,
+  "4": 1,
+  "5": 1,
+} as const satisfies Record<WadoKaichinDifficulty, number>;
+
+/** 同じ答えを2問目として入れてみる割合。同じ答えを必要な分だけにするため、低くする。 */
+const REPEATED_ANSWER_RATE = 0.02;
+
+/** 同じ漢字が見える問題、片方の答えがもう片方に見える問題、答えが同じ問題を離す数。 */
 const SHARED_KANJI_DISTANCE = 5;
 
 /** 並べ替えで、入れ替えてみる回数の上限。 */
 const ARRANGING_ATTEMPTS = 20_000;
 /** 足りないレベルへ1問ずつ入れてみる回数の上限。 */
-const PLACING_ATTEMPTS = 150_000;
+const PLACING_ATTEMPTS = 1_000_000;
 /** 1回に見比べる、同じ答えの候補の数。 */
 const COMPARED_CANDIDATES = 6;
 /** 入れ替えが行き詰まらないよう、足りているかによらず入れ替える割合。 */
@@ -45,19 +61,32 @@ export function getWadoKaichinClueKey(word: string, answer: string): string {
   return `${word}=${answer}`;
 }
 
+/** まわりの漢字から3つを取り出す組。どの位置にあるかは区別しない。 */
+export function listWadoKaichinKanjiTriples({
+  surroundings,
+}: Pick<PoolProblem, "surroundings">): string[] {
+  const kanji = Object.values(surroundings).sort();
+  return kanji.map((omitted) =>
+    kanji.filter((other) => other !== omitted).join(""),
+  );
+}
+
 /**
  * 同じ値を持つ問題は、一緒に置けない。解いた問題の答えを覚えていることが、ほかの問題の手がかりになるため。
- * 同じ漢字と答えの組は全体で1回、同じ熟語と同じ答えは1つのレベルに1回だけにする。
+ * 同じ漢字と答えの組と、同じ漢字3つの組は全体で1回、同じ熟語は1つのレベルに1回だけにする。
+ * 同じ答えは、1つのレベルに決めた数まで、別々の番号を付けて置く。
  */
 function listReuseKeys(
   problem: PoolProblem,
   difficulty: WadoKaichinDifficulty,
+  sameAnswerNumber: number,
 ): string[] {
   const words = listWadoKaichinProblemWords(problem);
   return [
     ...words.map((word) => getWadoKaichinClueKey(word, problem.answer)),
+    ...listWadoKaichinKanjiTriples(problem),
     ...words.map((word) => `${difficulty}:${word}`),
-    `${difficulty}:${problem.answer}`,
+    `${difficulty}:${problem.answer}:${sameAnswerNumber}`,
   ];
 }
 
@@ -142,7 +171,11 @@ export function chooseWadoKaichinProblems(
     const sameAnswer = pickProblemValue(candidatesByLevel[difficulty], random);
     const [best] = Array.from({ length: COMPARED_CANDIDATES }, () => {
       const candidate = pickProblemValue(sameAnswer, random);
-      const keys = listReuseKeys(candidate, difficulty);
+      const sameAnswerNumber =
+        random() < REPEATED_ANSWER_RATE
+          ? wadoKaichinSameAnswerLimits[difficulty]
+          : 1;
+      const keys = listReuseKeys(candidate, difficulty, sameAnswerNumber);
       return { candidate, keys, clashes: placement.listClashes(keys) };
     }).sort((left, right) => left.clashes.length - right.clashes.length);
     if (best === undefined || best.clashes.length > 1) {
@@ -169,13 +202,14 @@ export function chooseWadoKaichinProblems(
   throw new Error("Could not fill the Wado Kaichin problem pool");
 }
 
-function showsSharedKanji(left: PoolProblem, right: PoolProblem): boolean {
+function givesClue(left: PoolProblem, right: PoolProblem): boolean {
   const leftKanji = Object.values(left.surroundings);
   const rightKanji = Object.values(right.surroundings);
   return (
     leftKanji.some((kanji) => rightKanji.includes(kanji)) ||
     leftKanji.includes(right.answer) ||
-    rightKanji.includes(left.answer)
+    rightKanji.includes(left.answer) ||
+    left.answer === right.answer
   );
 }
 
@@ -192,7 +226,7 @@ function countNearbyClashes(
   index: number,
 ): number {
   return listNearbyIndexes(problems.length, index).filter((other) =>
-    showsSharedKanji(problems[index]!, problems[other]!),
+    givesClue(problems[index]!, problems[other]!),
   ).length;
 }
 
