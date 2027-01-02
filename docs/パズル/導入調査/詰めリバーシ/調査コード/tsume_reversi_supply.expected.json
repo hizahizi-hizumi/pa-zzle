@@ -1,0 +1,2214 @@
+{
+ "note": "対局 0〜games-1 を作り、L5 から L1 の順に、対局の番号の小さい方から採る。1局から採るのは全レベルで1問。全レベルの採った問題と、違うマスが3以下か手順が同じものを除く。白が必ず打つ問題と打たない問題を比で均等に混ぜ、20問ごとの中を seed order:<レベル> で並べ替えた後の順。why のかっこは、比べた相手のレベル",
+ "games": 36000,
+ "levelCounts": {
+  "1": 693,
+  "2": 611,
+  "3": 111,
+  "4": 48,
+  "5": 51
+ },
+ "chosen": {
+  "1": [
+   {
+    "game": 917,
+    "board": ".BBBB./BBBBBW/BBBBBB/BBBBBB/B.WWBB/..BBBB",
+    "line": [
+     1,
+     29
+    ]
+   },
+   {
+    "game": 51,
+    "board": "BBBBBB/BBBBB./BBBBW./BBBBWW/WBBBBB/.WWWWB",
+    "line": [
+     1,
+     24
+    ]
+   },
+   {
+    "game": 2151,
+    "board": "..BBBB/.WBBBB/.WBBBB/.WBBBB/WWBBBB/.BBBBB",
+    "line": [
+     1,
+     3,
+     4
+    ]
+   },
+   {
+    "game": 303,
+    "board": "BBBBBB/BBBBBB/BBBBBB/BBWWW./B.B.W./B.WWW.",
+    "line": [
+     3,
+     1,
+     25
+    ]
+   },
+   {
+    "game": 2113,
+    "board": "B.WW../BBWWBB/BBBBW./BBBBBW/BBBBBW/BBBBBB",
+    "line": [
+     3,
+     25,
+     7
+    ]
+   },
+   {
+    "game": 2336,
+    "board": "BB..../BBWWWW/BBBBBB/BBBBWB/BBBW.B/BBBBBB",
+    "line": [
+     8,
+     6,
+     18
+    ]
+   },
+   {
+    "game": 465,
+    "board": "BBBBBB/BBBBBB/BWBBBB/BWBBBB/B.WWWB/.WWW.B",
+    "line": [
+     2,
+     6,
+     11
+    ]
+   },
+   {
+    "game": 1443,
+    "board": "BBBBBB/BBBBB./BBBBWB/BBBWW./BBWWWW/BBB..B",
+    "line": [
+     3,
+     13
+    ]
+   },
+   {
+    "game": 142,
+    "board": ".W..B./WWWBBB/WBWBBB/WBBWBB/WBBBBB/BBBBBB",
+    "line": [
+     1,
+     3
+    ]
+   },
+   {
+    "game": 2013,
+    "board": "..WWW./B..WWB/BBWBBB/BBBBBB/BBBBBB/BBBBBB",
+    "line": [
+     1,
+     5,
+     10
+    ]
+   },
+   {
+    "game": 1275,
+    "board": ".WBBBB/.WBBBB/.WWBBB/BWBWWB/BBWWW./BBBBBB",
+    "line": [
+     2,
+     36,
+     34
+    ]
+   },
+   {
+    "game": 1222,
+    "board": "..W.BB/BWWWBB/BWWBBB/BWBBBB/.BBBBB/.BBBBB",
+    "line": [
+     2,
+     24,
+     12
+    ]
+   },
+   {
+    "game": 105,
+    "board": "BBBBBB/BBBBBB/BBBBBB/.WBBBB/.WWBBB/.WWWWB",
+    "line": [
+     3,
+     2,
+     1
+    ]
+   },
+   {
+    "game": 2105,
+    "board": "..WWBB/WWBBBB/WBBBBB/WBBBBB/WBBBBB/..BBBB",
+    "line": [
+     1,
+     2,
+     31
+    ]
+   },
+   {
+    "game": 357,
+    "board": "BBBBBB/BBBBBB/BBBBBB/BBBBBB/BBWW.B/BB.W..",
+    "line": [
+     3,
+     5
+    ]
+   },
+   {
+    "game": 887,
+    "board": "B..BB./BBBBWB/BBBBW./BBBBW./BBBBWB/BBBWW.",
+    "line": [
+     3,
+     6
+    ]
+   },
+   {
+    "game": 2326,
+    "board": "BBBBBB/BBBBB./BBBB../BBBBW./BBBBWW/..WBBB",
+    "line": [
+     2,
+     18
+    ]
+   },
+   {
+    "game": 2061,
+    "board": "BBBBBB/BBBBBB/BBBBBB/BBBBBB/.B.W.W/.WWW..",
+    "line": [
+     1,
+     2,
+     6
+    ]
+   },
+   {
+    "game": 507,
+    "board": ".WBBBB/W.WBBB/W.WWBB/WBWBBB/W.BBBB/.BBBB.",
+    "line": [
+     9,
+     1,
+     6
+    ]
+   },
+   {
+    "game": 597,
+    "board": "..BBBB/WWBBBB/.WBBBB/BWBBBB/BBBBBB/BBBBBB",
+    "line": [
+     3,
+     1
+    ]
+   },
+   {
+    "game": 2818,
+    "board": "BBBBBB/BBBBB./BBBBWW/BBBWW./BBBBB./BBBBBB",
+    "line": [
+     2,
+     4
+    ]
+   },
+   {
+    "game": 2528,
+    "board": "BBBBBB/BBBB.B/BBBWWB/BBWBWB/BBWWBB/B.W.WB",
+    "line": [
+     2,
+     4,
+     29
+    ]
+   },
+   {
+    "game": 3080,
+    "board": "BBBBW./BBBBWB/BBWWW./BBBWW./BBBBW./BBBBB.",
+    "line": [
+     1,
+     4,
+     6
+    ]
+   },
+   {
+    "game": 2711,
+    "board": "BBBBBB/.BBBBB/BWBBBB/.WWBBB/..WBBB/.WBBBB",
+    "line": [
+     1,
+     8
+    ]
+   },
+   {
+    "game": 3003,
+    "board": "BBBBB./BBBB.B/BBBWWB/BBWWWB/BB.WBB/B..BBB",
+    "line": [
+     8,
+     23
+    ]
+   },
+   {
+    "game": 2697,
+    "board": "BBBBBB/BBBB../BBBBW./BBBBW./WBBBBB/.BB.WB",
+    "line": [
+     1,
+     4,
+     18
+    ]
+   },
+   {
+    "game": 2459,
+    "board": "BBBBB./BBBBBB/BBBBBB/BBBBBB/..WWWB/..WWW.",
+    "line": [
+     1,
+     5,
+     -11,
+     12
+    ]
+   },
+   {
+    "game": 2414,
+    "board": "BBB.../BBB.WB/BBBBWB/BBBBBB/BBBBBB/BBBBW.",
+    "line": [
+     1,
+     12
+    ]
+   },
+   {
+    "game": 2716,
+    "board": "BBBB../BBBBW./BBBBWB/BBBBW./BBBWBB/BBW.WB",
+    "line": [
+     2,
+     33
+    ]
+   },
+   {
+    "game": 2559,
+    "board": "BBBBBB/BBBBBB/BBBBBB/BBBW../BBW.../BBWWW.",
+    "line": [
+     1,
+     9
+    ]
+   }
+  ],
+  "2": [
+   {
+    "game": 1556,
+    "board": "BBWW../.BB.W./.WWBWW/W.BBBB/WWBBBB/BBW.BB",
+    "line": [
+     3,
+     10,
+     24,
+     25,
+     32
+    ]
+   },
+   {
+    "game": 2853,
+    "board": "BBBBBB/WBBBBB/WWBBBB/WWWBBB/....BB/...BBB",
+    "line": [
+     2,
+     -8,
+     20,
+     7
+    ]
+   },
+   {
+    "game": 309,
+    "board": ".....B/.WWWBB/.WWBBB/.WBBBB/WBBBBB/BBBBBB",
+    "line": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "game": 711,
+    "board": "BBBB../BBBB../BBBBW./BBBBWW/BBBBW./BWWWW.",
+    "line": [
+     1,
+     2,
+     4
+    ]
+   },
+   {
+    "game": 975,
+    "board": "BWWWW./BBWWW./BBBW../BBBWWW/BBBBBB/BBBBBB",
+    "line": [
+     3,
+     9,
+     2,
+     1
+    ]
+   },
+   {
+    "game": 130,
+    "board": "BBBBBB/BBBBBB/..BBBB/.WWBBB/..WWBB/.BWW.B",
+    "line": [
+     2,
+     11,
+     12
+    ]
+   },
+   {
+    "game": 1485,
+    "board": "BW.WBB/BBWBBB/BBBBBW/BBWWW./BWWW../BW.W..",
+    "line": [
+     3,
+     5,
+     33,
+     18
+    ]
+   },
+   {
+    "game": 1023,
+    "board": "B.WWWB/BBBBB./BBBBWW/BBBBBW/BBWWW./B.WW..",
+    "line": [
+     1,
+     -7,
+     30,
+     5,
+     2,
+     25
+    ]
+   },
+   {
+    "game": 795,
+    "board": "BB.W../BBBWWW/BBBWWB/BBBWBB/BB.BBB/B.BBBB",
+    "line": [
+     3,
+     6,
+     5,
+     27
+    ]
+   },
+   {
+    "game": 225,
+    "board": "BBB.../BBBW../BBBB../.WBWBW/WBWBBB/BBBBBB",
+    "line": [
+     3,
+     28,
+     34
+    ]
+   },
+   {
+    "game": 1330,
+    "board": "..BBBB/..WBBB/..WBBB/WWBBBB/.BBBBB/BBWW.B",
+    "line": [
+     2,
+     12,
+     23,
+     24
+    ]
+   },
+   {
+    "game": 1923,
+    "board": "BBBBBB/WWBBWB/.WWBW./.WWBWB/..WWBB/BBBBBB",
+    "line": [
+     3,
+     33,
+     -34,
+     29,
+     35
+    ]
+   },
+   {
+    "game": 743,
+    "board": "BW.BBB/BWBBBB/BBBBWB/BBBWW./..WBBW/.WB.BB",
+    "line": [
+     3,
+     -34,
+     24,
+     26,
+     31
+    ]
+   },
+   {
+    "game": 2967,
+    "board": "BBBBBB/BBBBB./BWWBBW/BWWBB./B.WWWW/B.....",
+    "line": [
+     8,
+     -35,
+     31,
+     -25,
+     33,
+     19
+    ]
+   },
+   {
+    "game": 503,
+    "board": "BBBB.B/.BBWBB/WBBBBB/.WBBWB/WWW.WB/.B.WWB",
+    "line": [
+     2,
+     27,
+     -12,
+     24,
+     34,
+     36
+    ]
+   },
+   {
+    "game": 1999,
+    "board": "BBBB../BWBB../BWBBWW/BWBWBW/B.WBB./BW.W.B",
+    "line": [
+     8,
+     -13,
+     25,
+     32,
+     35
+    ]
+   },
+   {
+    "game": 366,
+    "board": "BBBW../BBBWWW/BBWBWW/BWWWBW/WWWWWW/.B.B..",
+    "line": [
+     1,
+     3,
+     35,
+     6,
+     36
+    ]
+   },
+   {
+    "game": 1125,
+    "board": "BBBBB./BBBB../BBBB../BBBWWW/BBBBW./BBBW..",
+    "line": [
+     2,
+     1,
+     7,
+     19
+    ]
+   },
+   {
+    "game": 855,
+    "board": "B.BBBB/WWBWBB/.WWBBB/.WBBBB/.WWWBB/.B.W.B",
+    "line": [
+     2,
+     4,
+     12,
+     24
+    ]
+   },
+   {
+    "game": 650,
+    "board": "..BBBB/WWBBBB/WWWBBB/BWBWBB/BBWW.B/BWWW..",
+    "line": [
+     1,
+     2,
+     29,
+     35
+    ]
+   },
+   {
+    "game": 1604,
+    "board": "B..WBB/WWWWBB/WWWWBB/WWWBBB/..BBBB/.BBBBB",
+    "line": [
+     2,
+     -8,
+     1,
+     12,
+     18
+    ]
+   },
+   {
+    "game": 1929,
+    "board": "BB..../BBWWWB/BBWWW./BBWBW./BBWWBW/BBBBBB",
+    "line": [
+     3,
+     4,
+     18,
+     24
+    ]
+   },
+   {
+    "game": 1953,
+    "board": "BBB.../BWWWW./BBWBWW/BBBWW./BBBBW./BBBBB.",
+    "line": [
+     1,
+     18,
+     3,
+     -2,
+     5
+    ]
+   },
+   {
+    "game": 1967,
+    "board": "BW.B../WWWWWB/.WBWBB/.WWBBB/.W.WBB/.BBBBB",
+    "line": [
+     9,
+     33,
+     -35,
+     36,
+     7,
+     19
+    ]
+   },
+   {
+    "game": 3340,
+    "board": "...W.B/B.BWBB/BBBWBB/BBBBWW/BBBBB./BBBBBB",
+    "line": [
+     2,
+     -29,
+     12,
+     24
+    ]
+   },
+   {
+    "game": 1665,
+    "board": ".W..../WWWWBB/BWBBBB/B.WWBB/BBBWBB/BBB..B",
+    "line": [
+     9,
+     6,
+     24,
+     18,
+     19
+    ]
+   },
+   {
+    "game": 4256,
+    "board": "BBBBBB/..WBBB/.WWBBB/.WWWBB/.B.BBB/..BBBB",
+    "line": [
+     9,
+     -2,
+     1,
+     13
+    ]
+   },
+   {
+    "game": 2116,
+    "board": "BBBB../BB.WWW/BBBWWW/BBBB.W/BBBBWW/BBBBBB",
+    "line": [
+     9,
+     23,
+     12,
+     6
+    ]
+   },
+   {
+    "game": 3479,
+    "board": ".B.BB./WWWWWW/.BBBBB/.BBBBB/BBBBBB/BBBBW.",
+    "line": [
+     1,
+     -33,
+     6,
+     24,
+     34,
+     36
+    ]
+   },
+   {
+    "game": 1970,
+    "board": "...BBB/..WBBB/WWWBBB/WWBBBB/WWWBBB/.B.BBB",
+    "line": [
+     3,
+     1,
+     26,
+     -33,
+     25,
+     32
+    ]
+   }
+  ],
+  "3": [
+   {
+    "game": 3440,
+    "board": ".WWB../W.WW../WWWW../WWBBWW/WBBWWW/BBBBBB",
+    "line": [
+     1,
+     8,
+     18,
+     -17,
+     11
+    ]
+   },
+   {
+    "game": 5339,
+    "board": "BBBBBB/BBBBB./BBBBW./BBBWW./WWWWWW/.BBB..",
+    "line": [
+     1,
+     30,
+     24,
+     6,
+     18
+    ]
+   },
+   {
+    "game": 3073,
+    "board": ".W..WB/..W.WB/.BBBWB/WBBBBB/WBB.BB/BBBBBB",
+    "line": [
+     3,
+     13,
+     -19,
+     1,
+     20
+    ]
+   },
+   {
+    "game": 4575,
+    "board": ".W..../.W...B/.WWWBB/WWWBBB/BWBWBB/BBBBBB",
+    "line": [
+     8,
+     -14,
+     13,
+     -7,
+     1,
+     19,
+     31,
+     33
+    ]
+   },
+   {
+    "game": 3068,
+    "board": "..B.W./.WBBBB/.WBBBB/.WBBBB/..BBBB/.BBBBB",
+    "line": [
+     1,
+     -7,
+     2,
+     -19,
+     31,
+     3
+    ]
+   },
+   {
+    "game": 3561,
+    "board": ".B.WW./..B.WB/WWBBWB/W.BBBB/WWBBBB/.BBBBB",
+    "line": [
+     1,
+     4,
+     9,
+     36,
+     12
+    ]
+   },
+   {
+    "game": 340,
+    "board": "B.WBBB/BBBBBW/BBBBWW/BBWW.W/BBWWW./B.WW..",
+    "line": [
+     2,
+     23,
+     32,
+     30,
+     35
+    ]
+   },
+   {
+    "game": 1845,
+    "board": "..W.../.WBW.W/WWBBWW/BBBBBW/BBBBBB/BBBBBB",
+    "line": [
+     1,
+     -13,
+     8,
+     7,
+     25,
+     32
+    ]
+   },
+   {
+    "game": 7642,
+    "board": "BBBBBB/BB.W.W/BBWBWW/BBBBBW/WBBWW./.BB.W.",
+    "line": [
+     1,
+     4,
+     6,
+     12,
+     27,
+     29
+    ]
+   },
+   {
+    "game": 807,
+    "board": "BBBBBB/BBBBBB/.WBBBB/.WWBBB/WWWWW./...W..",
+    "line": [
+     3,
+     -4,
+     7,
+     -13,
+     1,
+     25
+    ]
+   },
+   {
+    "game": 7754,
+    "board": "BBBBB./BBBBWW/BBBWWW/BBWW../BBWW../B..W..",
+    "line": [
+     1,
+     4,
+     10,
+     24,
+     -30,
+     12
+    ]
+   },
+   {
+    "game": 4103,
+    "board": "BBBBBB/BW.WBB/BBBBBB/BWBW.B/BW.B../BW..B.",
+    "line": [
+     9,
+     -34,
+     33,
+     23,
+     27
+    ]
+   },
+   {
+    "game": 2757,
+    "board": ".WWWB./W.WBWW/WWBWWW/BBBB../BBBB../BBBBW.",
+    "line": [
+     1,
+     8,
+     6,
+     24,
+     36
+    ]
+   },
+   {
+    "game": 3592,
+    "board": ".WW.W./BWBWBB/BWBBBB/.WBBBB/W.BBBB/..BBBB",
+    "line": [
+     3,
+     1,
+     6,
+     24,
+     36
+    ]
+   },
+   {
+    "game": 3220,
+    "board": "BWW.../BWW.WB/BWBBBB/..WBWB/..BBBB/.BBBBB",
+    "line": [
+     1,
+     -7,
+     13,
+     14,
+     29,
+     -28,
+     34
+    ]
+   },
+   {
+    "game": 765,
+    "board": "..BBBB/..BBBB/WWWBBB/.WWBBB/.WWWBB/.B.WWB",
+    "line": [
+     3,
+     1,
+     13,
+     -7,
+     25
+    ]
+   },
+   {
+    "game": 2177,
+    "board": "..WWW./..WWWB/WWWBWB/WWWWWB/.W.W.B/.BBBBB",
+    "line": [
+     1,
+     5,
+     -11,
+     36,
+     -28,
+     30,
+     26,
+     12
+    ]
+   },
+   {
+    "game": 3767,
+    "board": "BBBBB./BBBBBB/WBBBBW/.WBBB./..BB../.WWW..",
+    "line": [
+     3,
+     26,
+     -33,
+     31,
+     7,
+     32
+    ]
+   },
+   {
+    "game": 5805,
+    "board": "BBBW../..W.WB/.WWWWB/.WWWWB/.WWWBB/.WWWBB",
+    "line": [
+     1,
+     2,
+     3,
+     23,
+     11,
+     30
+    ]
+   },
+   {
+    "game": 500,
+    "board": "..W.../BBW.../BBBWW./BBBBBB/BBBBBB/BBBBBB",
+    "line": [
+     3,
+     -2,
+     8,
+     -13,
+     1,
+     5,
+     7
+    ]
+   },
+   {
+    "game": 15148,
+    "board": "...W.B/...WBB/BWWWBW/BBBWB./BBWWBB/BBW..B",
+    "line": [
+     3,
+     13,
+     24,
+     -12,
+     7,
+     -30,
+     23,
+     -29,
+     36
+    ]
+   },
+   {
+    "game": 8307,
+    "board": "BBBBBB/BBBBB./BBBBBW/..WWWW/.W.WWB/..WWW.",
+    "line": [
+     1,
+     5,
+     10,
+     -17,
+     25,
+     18
+    ]
+   },
+   {
+    "game": 12153,
+    "board": "BW..../BWWWW./BWBW../BBBBWW/BBBBB./BBBBBB",
+    "line": [
+     3,
+     -4,
+     5,
+     30,
+     -17,
+     18
+    ]
+   },
+   {
+    "game": 10966,
+    "board": "BBW.B./.WWWWW/W.WWW./.WBWBW/..B.BB/.WBBBB",
+    "line": [
+     1,
+     -8,
+     3,
+     -2,
+     5,
+     -20,
+     24,
+     10,
+     34,
+     36
+    ]
+   },
+   {
+    "game": 5001,
+    "board": "BBBBBB/BBBB../BBBBB./BWWWW./BBBW../BBBW..",
+    "line": [
+     3,
+     -4,
+     5,
+     -11,
+     2,
+     -8,
+     7
+    ]
+   },
+   {
+    "game": 14817,
+    "board": "BW..WB/BWWWBW/BBBBW./BBBBW./BBBBWW/BBBB..",
+    "line": [
+     3,
+     4,
+     24,
+     -18,
+     36
+    ]
+   },
+   {
+    "game": 6315,
+    "board": "....../WWW.WB/WWWWW./.BBBBB/BBBBBB/BBBBBB",
+    "line": [
+     1,
+     -7,
+     4,
+     19,
+     -20,
+     33,
+     13
+    ]
+   },
+   {
+    "game": 5665,
+    "board": "BBBBBB/.BWBBB/WWBWWB/..WWWB/..WB.B/..WBBB",
+    "line": [
+     2,
+     -25,
+     11,
+     13,
+     -14,
+     8
+    ]
+   },
+   {
+    "game": 5800,
+    "board": ".BBBBB/W.BBBB/WWBBBB/WWWBBB/..WW.B/...W..",
+    "line": [
+     2,
+     -3,
+     5,
+     8,
+     -7,
+     1,
+     11,
+     26,
+     31
+    ]
+   },
+   {
+    "game": 6077,
+    "board": "BWW.B./BBBWW./.WBWW./BWBWB./BBBW../BBB.W.",
+    "line": [
+     3,
+     -33,
+     19,
+     24,
+     31,
+     32,
+     34,
+     36
+    ]
+   }
+  ],
+  "4": [
+   {
+    "game": 14564,
+    "board": "..W..B/.WW.B./BBBBBB/BBBBBB/.WBBBB/..BBBB",
+    "line": [
+     2,
+     34,
+     -28,
+     25,
+     -35,
+     32
+    ]
+   },
+   {
+    "game": 3866,
+    "board": "....../....WW/WWWWWW/BBBWBW/BBWBBW/BBBBBB",
+    "line": [
+     2,
+     8,
+     -14,
+     13,
+     -7,
+     1,
+     31,
+     -25,
+     19,
+     20
+    ]
+   },
+   {
+    "game": 4514,
+    "board": "BBBBBB/BBBBWB/BWBWWB/.WWWWB/.WWW.B/.W...B",
+    "line": [
+     1,
+     -7,
+     11,
+     13,
+     3
+    ]
+   },
+   {
+    "game": 6996,
+    "board": "...BW./..BBBW/WWWBWB/.WBWBB/.WWBBB/..BBBB",
+    "line": [
+     1,
+     -19,
+     30,
+     25,
+     -26,
+     36,
+     35,
+     34,
+     32
+    ]
+   },
+   {
+    "game": 13806,
+    "board": "BW..../BBWWB./BBWB../BWBBW./BBBBBW/BBB.B.",
+    "line": [
+     2,
+     -7,
+     3,
+     1,
+     4,
+     19,
+     -13,
+     31
+    ]
+   },
+   {
+    "game": 14696,
+    "board": "BBBBBB/BBBBBB/BWBW.B/BBWWWW/BWWW../B..W..",
+    "line": [
+     2,
+     23,
+     -3,
+     5,
+     -11,
+     12
+    ]
+   },
+   {
+    "game": 1126,
+    "board": ".BBBBB/WBBBBB/BWBWBB/.WWBWB/.W.WBB/...WBB",
+    "line": [
+     1,
+     6,
+     -12,
+     4,
+     18
+    ]
+   },
+   {
+    "game": 8648,
+    "board": "BBBBBB/BBBBB./BBBBWW/WWWBWW/.WBWW./.W.WW.",
+    "line": [
+     2,
+     -24,
+     35,
+     36,
+     5,
+     6
+    ]
+   },
+   {
+    "game": 7221,
+    "board": "BBBW.B/BBWW.B/BBWWWB/BBWW../BBW.../BBB...",
+    "line": [
+     2,
+     -8,
+     27,
+     -20,
+     25,
+     -26,
+     32
+    ]
+   },
+   {
+    "game": 13827,
+    "board": "..BBBB/..WBBB/..BBBB/WBBBBB/.WBBBB/..WBBB",
+    "line": [
+     2,
+     -14,
+     32,
+     31,
+     25,
+     13
+    ]
+   },
+   {
+    "game": 3351,
+    "board": "....BB/.WWWBB/B.WBBB/BBWWWW/BBB.W./BBBB..",
+    "line": [
+     2,
+     28,
+     -35,
+     1,
+     -14,
+     36,
+     -30,
+     7,
+     18,
+     24
+    ]
+   },
+   {
+    "game": 6250,
+    "board": "..W.../..W..B/BWWWWB/BWWWBB/BBWWBB/BBB.WB",
+    "line": [
+     3,
+     27,
+     -26,
+     31,
+     33,
+     -32,
+     35
+    ]
+   },
+   {
+    "game": 6525,
+    "board": ".BBBBB/..BBBB/..WBBB/WWWBBB/.WWBBB/.BWWW.",
+    "line": [
+     1,
+     6,
+     -12,
+     24,
+     -23,
+     29
+    ]
+   },
+   {
+    "game": 7193,
+    "board": "BBB.B./WWWWWW/..BBBB/WWWWBB/BBW.WB/B...WB",
+    "line": [
+     1,
+     -34,
+     3,
+     18,
+     27,
+     -33,
+     17,
+     35
+    ]
+   },
+   {
+    "game": 4821,
+    "board": "B...../BBW.WW/BBBWWW/BBBWWW/BBBBBB/BBBBBB",
+    "line": [
+     3,
+     -2,
+     10,
+     -4,
+     5,
+     6
+    ]
+   },
+   {
+    "game": 14246,
+    "board": ".BBBBB/..BBBB/WWWBBB/WWBW.B/WWWW.B/B.WW..",
+    "line": [
+     9,
+     -8,
+     25,
+     1,
+     7,
+     29,
+     35
+    ]
+   },
+   {
+    "game": 6088,
+    "board": "BBBBBB/BBBBB./BWWB../BBWW../BWWWW./BW.BBB",
+    "line": [
+     3,
+     -23,
+     24,
+     -30,
+     17,
+     -18,
+     12
+    ]
+   },
+   {
+    "game": 8543,
+    "board": "BBBB.B/WBBWWW/.BWWW./.BBW../BBWWWW/.WB...",
+    "line": [
+     1,
+     -13,
+     19,
+     24,
+     -18,
+     35,
+     17,
+     4,
+     6
+    ]
+   },
+   {
+    "game": 12856,
+    "board": "..W.B./..WB.B/B.BWW./BBWWWW/BBBW.W/BBBBBB",
+    "line": [
+     8,
+     -23,
+     19,
+     -30,
+     36,
+     -26,
+     31,
+     33,
+     35
+    ]
+   },
+   {
+    "game": 10524,
+    "board": "..WB../WWWWW./W.WB.B/WWBBBB/W.BBBB/.BBBB.",
+    "line": [
+     1,
+     -25,
+     6,
+     -11,
+     9,
+     27,
+     7,
+     32,
+     31
+    ]
+   },
+   {
+    "game": 19262,
+    "board": ".BBB../.W.B.W/WWWWWW/BBBWWW/BBBBW./BBBBB.",
+    "line": [
+     9,
+     -11,
+     36,
+     30,
+     5,
+     6,
+     7
+    ]
+   },
+   {
+    "game": 21094,
+    "board": "BBB.../BBBWW./BBBW../BBWWW./BBWW../BBWWW.",
+    "line": [
+     1,
+     -7,
+     3,
+     14,
+     31,
+     13
+    ]
+   },
+   {
+    "game": 16941,
+    "board": "...W../..W.WB/.WWBBB/W.BBBB/WBBBBB/BBBBBB",
+    "line": [
+     2,
+     -3,
+     5,
+     8,
+     -7,
+     1,
+     10,
+     13
+    ]
+   },
+   {
+    "game": 22507,
+    "board": "..WWWB/B.WBBB/.WWWBB/W.WBBB/.WWWBB/....BB",
+    "line": [
+     2,
+     8,
+     20,
+     -13,
+     25
+    ]
+   },
+   {
+    "game": 21926,
+    "board": "BBWWW./BBWWW./BBBW../BWWWW./BBBBB./BBBBB.",
+    "line": [
+     3,
+     -2,
+     1,
+     4,
+     10,
+     5,
+     6
+    ]
+   },
+   {
+    "game": 20493,
+    "board": "..W.../WWW..B/.WBWBB/.BWBBB/WBBWBB/BBBBBB",
+    "line": [
+     3,
+     4,
+     6,
+     12,
+     -23,
+     24,
+     -29,
+     36
+    ]
+   },
+   {
+    "game": 18232,
+    "board": "BWW.B./BBWWWB/WBBWW./..BBWW/..BBW./.BBBB.",
+    "line": [
+     3,
+     -9,
+     31,
+     24,
+     32,
+     36,
+     8,
+     34
+    ]
+   },
+   {
+    "game": 24472,
+    "board": "BWWWW./BWBWW./BBBW../BBBBW./.WWB.W/BBBBB.",
+    "line": [
+     2,
+     -26,
+     31,
+     28,
+     -33,
+     34,
+     35,
+     36
+    ]
+   },
+   {
+    "game": 22181,
+    "board": "BBWWW./BB.W../WBWBBB/.WBBBB/WB.BBB/B..WBB",
+    "line": [
+     3,
+     -14,
+     13,
+     -35,
+     36,
+     -29,
+     7,
+     17
+    ]
+   },
+   {
+    "game": 24190,
+    "board": "BBW..B/BBWWWW/BBBWB./BBBWWW/BBBW../BBB...",
+    "line": [
+     3,
+     -13,
+     2,
+     33,
+     25,
+     -26,
+     32
+    ]
+   }
+  ],
+  "5": [
+   {
+    "game": 16802,
+    "board": "B...../BWWW../BWWWWB/BWBWWB/BBW.WB/BBBW..",
+    "line": [
+     2,
+     -3,
+     12,
+     -11,
+     5,
+     4,
+     35
+    ]
+   },
+   {
+    "game": 2373,
+    "board": "BBBBBB/BBBBBB/WWBBBB/WWWWBB/..WW.B/...W..",
+    "line": [
+     8,
+     -13,
+     2,
+     1,
+     7,
+     25
+    ]
+   },
+   {
+    "game": 21770,
+    "board": ".BBBBB/..BBBB/..WBBB/WWWBBB/..WWBB/..WWWB",
+    "line": [
+     9,
+     -2,
+     3,
+     -8,
+     1,
+     11,
+     5,
+     12
+    ]
+   },
+   {
+    "game": 21250,
+    "board": ".BBBBB/.WWBBB/.WBBBB/WBWWBB/BW.W.B/BWW...",
+    "line": [
+     3,
+     -8,
+     10,
+     -2,
+     1,
+     30,
+     24
+    ]
+   },
+   {
+    "game": 21446,
+    "board": "...W../..WWW./.WWWBB/BBBBBB/BBBBBB/BBBBBB",
+    "line": [
+     2,
+     -8,
+     1,
+     -7,
+     3,
+     13,
+     5
+    ]
+   },
+   {
+    "game": 7628,
+    "board": "BW.BBB/BWWWWW/BWWWW./BWWW../BB.WW./BBBBB.",
+    "line": [
+     3,
+     -4,
+     23,
+     -10,
+     19,
+     5
+    ]
+   },
+   {
+    "game": 18302,
+    "board": "B...WB/BBWWWW/BBBWW./BBBWW./BBBWW./BBBWW.",
+    "line": [
+     3,
+     -4,
+     6,
+     5,
+     19,
+     13
+    ]
+   },
+   {
+    "game": 10473,
+    "board": ".BBBBB/.WWBBB/.WBBBB/BWBWBB/BW.WWB/BW....",
+    "line": [
+     1,
+     -20,
+     19,
+     -7,
+     13,
+     35,
+     34
+    ]
+   },
+   {
+    "game": 7354,
+    "board": "BBBBW./BBBBW./BBWBW./BWBWW./B.WWW./B.WWB.",
+    "line": [
+     1,
+     -7,
+     11,
+     5,
+     19,
+     13,
+     31
+    ]
+   },
+   {
+    "game": 8422,
+    "board": "BBBBW./BBWW../BBBW../WBBWB./WBWBB./.WBBBB",
+    "line": [
+     1,
+     -32,
+     29,
+     -28,
+     35,
+     34,
+     33,
+     36
+    ]
+   },
+   {
+    "game": 1451,
+    "board": "B..WW./B.BWWB/BBBBBW/BBBBWW/BBBB../BBB.W.",
+    "line": [
+     1,
+     -33,
+     31,
+     -11,
+     5,
+     4,
+     25,
+     26
+    ]
+   },
+   {
+    "game": 11834,
+    "board": "BBBB../BBBW.B/BBBWB./BBBWWW/BBBW../B.B...",
+    "line": [
+     8,
+     -7,
+     1,
+     -30,
+     3,
+     -18,
+     5,
+     11,
+     12
+    ]
+   },
+   {
+    "game": 3808,
+    "board": "....WB/W..WWB/WWWWWB/WBWW../WBBW../BBBBBB",
+    "line": [
+     1,
+     4,
+     -3,
+     9,
+     2,
+     23
+    ]
+   },
+   {
+    "game": 6206,
+    "board": "..WBBB/..WWB./B.WBW./BBBBW./BBBB.W/BBBBB.",
+    "line": [
+     3,
+     -8,
+     1,
+     -5,
+     4,
+     29,
+     30
+    ]
+   },
+   {
+    "game": 14715,
+    "board": "B.W.WB/B.WWBB/BBWWW./BBBWW./BBBBW./BBBBB.",
+    "line": [
+     8,
+     -19,
+     7,
+     36,
+     35,
+     34
+    ]
+   },
+   {
+    "game": 2117,
+    "board": "BBBBW./BBBBB./BBBB../BBBBWB/BWWWWW/B..B..",
+    "line": [
+     1,
+     -13,
+     34,
+     32,
+     31,
+     7,
+     14
+    ]
+   },
+   {
+    "game": 1718,
+    "board": "BBBBBB/BBBBBB/WWWWWB/.WBWWW/...B../.BBBB.",
+    "line": [
+     9,
+     -8,
+     1,
+     -11,
+     6,
+     12,
+     13
+    ]
+   },
+   {
+    "game": 14919,
+    "board": "BB..../BBWWWW/BBWWWW/BWBWW./BBWW../BBBBB.",
+    "line": [
+     2,
+     -3,
+     1,
+     4,
+     19,
+     26
+    ]
+   },
+   {
+    "game": 21754,
+    "board": ".WBBBB/..WBBB/..BBWW/WWWWW./BBBBB./.WBBBB",
+    "line": [
+     1,
+     -20,
+     19,
+     25,
+     26,
+     12,
+     18,
+     31
+    ]
+   },
+   {
+    "game": 9144,
+    "board": "..BBBB/.WBW.B/WWWWWB/WWBWWB/WW..BB/...B.B",
+    "line": [
+     8,
+     -27,
+     28,
+     -32,
+     34,
+     -35,
+     36,
+     5,
+     12
+    ]
+   },
+   {
+    "game": 24148,
+    "board": "..WWW./..BBB./BWBBBB/.WBB../WBBBB./BBBBBB",
+    "line": [
+     3,
+     -27,
+     36,
+     -12,
+     11,
+     6,
+     32,
+     33
+    ]
+   },
+   {
+    "game": 26559,
+    "board": "BBBBB./BBBBBW/BBBBBW/BBBWWW/BWW.../..W...",
+    "line": [
+     1,
+     2,
+     11,
+     -4,
+     6,
+     -10,
+     5,
+     12,
+     36
+    ]
+   },
+   {
+    "game": 25077,
+    "board": "..BBB./W..B.W/.WBBBW/BWWBBW/.WBBBW/.BBBBB",
+    "line": [
+     1,
+     -20,
+     25,
+     -8,
+     36,
+     33,
+     -35,
+     31
+    ]
+   },
+   {
+    "game": 25566,
+    "board": "..W.B./WW.BBW/.WWBBW/..BWBW/.BBBBW/.BBBBB",
+    "line": [
+     1,
+     -28,
+     34,
+     -35,
+     31,
+     -20,
+     33,
+     13,
+     25,
+     36
+    ]
+   },
+   {
+    "game": 27998,
+    "board": ".BBBBB/.WWWBB/.WWBBB/.WWBBB/...BBB/...BBB",
+    "line": [
+     2,
+     -3,
+     4,
+     -5,
+     6,
+     8,
+     -14,
+     13
+    ]
+   },
+   {
+    "game": 27910,
+    "board": "BBB..B/WWWWBB/..BBBB/.BBWBB/BBW.../BBBB..",
+    "line": [
+     3,
+     -24,
+     18,
+     -25,
+     27,
+     -32,
+     31,
+     17
+    ]
+   },
+   {
+    "game": 27976,
+    "board": "....../W.W.../WWWWWW/BWWWWW/BBWBBW/BBBBBB",
+    "line": [
+     1,
+     3,
+     -2,
+     8,
+     -4,
+     10,
+     12,
+     -11,
+     5
+    ]
+   },
+   {
+    "game": 26307,
+    "board": "..WBBB/BWWWBB/BBBW.B/BBBWW./BBB.../BBB...",
+    "line": [
+     1,
+     24,
+     -30,
+     36,
+     -28,
+     2,
+     17,
+     29
+    ]
+   },
+   {
+    "game": 24040,
+    "board": "....../..BWBB/WWWBBB/WWBBBB/.BBBBB/BBBBBB",
+    "line": [
+     3,
+     -2,
+     1,
+     -4,
+     5,
+     -11,
+     30,
+     12
+    ]
+   },
+   {
+    "game": 22269,
+    "board": "BBBB../BBBWW./W.WBBB/.WWBBB/..BBBB/.BBBBB",
+    "line": [
+     3,
+     -8,
+     10,
+     -2,
+     1,
+     30
+    ]
+   }
+  ]
+ },
+ "dropped": [
+  {
+   "level": 5,
+   "game": 2373,
+   "board": "BBBBBB/BBWBBB/WWBWBB/WWWWWB/..WW../...W..",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 2373,
+   "board": "BBWW.B/BBWWWB/WWBWBB/WWWWWB/..WW../...W..",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 7628,
+   "board": ".W.BBB/WWWWWW/WWWWW./WWWW../BB.WW./BBBBB.",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 8422,
+   "board": "BBBBW./BBWW../BBBW../WBBWB./WBBWB./..BW.B",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 14919,
+   "board": "BB..../BBWWWW/BBWB.W/BWBWW./BBWW../B.WWB.",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 21250,
+   "board": ".BBBBB/.WWWBB/.WWBBB/WWWWBB/.W.W.B/BWW...",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 21250,
+   "board": ".BBBBB/.WWWBB/.WWBWB/WWWW.B/.W.W.B/BWW...",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 21446,
+   "board": "...W../..WWW./.WWWBB/.WWBBB/WBBBBB/BBBBBB",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 22269,
+   "board": "BBBB../.WBWW./W.WBBB/.WWBBB/..BBBB/.BBBBB",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 5,
+   "game": 22269,
+   "board": "B.WB../.WWWW./W.WWBB/.WWBBB/..BBBB/.BBBBB",
+   "why": "同じ対局（L5）"
+  },
+  {
+   "level": 4,
+   "game": 4821,
+   "board": "....../WWW.WW/.WBWWW/WBBWWW/BBBBBB/BBBBBB",
+   "why": "同じ対局（L4）"
+  },
+  {
+   "level": 4,
+   "game": 19262,
+   "board": ".BBB../...B.W/WWWWWW/B.BBWW/BBWBW./BBBBB.",
+   "why": "同じ対局（L4）"
+  },
+  {
+   "level": 4,
+   "game": 21926,
+   "board": "BBWWW./BBWWW./BBWW../BWBW../BBBB../BBBBB.",
+   "why": "同じ対局（L4）"
+  },
+  {
+   "level": 3,
+   "game": 340,
+   "board": "B.W.WB/BBBBWW/BBBBWB/BBWW../BBWWW./B.WW..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 500,
+   "board": "..W.../B.W.../BBWWW./BBBWBB/BBBBWB/BBBBBB",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 765,
+   "board": "..BBBB/..BBBB/WWWBBB/.WWBBB/.WWWWB/.B.WW.",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 807,
+   "board": "BBBBBB/.WBBBB/.WBBBB/.WWBBB/WWWWW./...W..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 807,
+   "board": "BBBBW./.WBBBB/.WBBBB/.WWBBB/WWWWW./...W..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 3351,
+   "board": "....BB/.WWWBB/B.WWBB/BBWWWW/BBB.BW/BBBBB.",
+   "why": "同じ対局（L4）"
+  },
+  {
+   "level": 3,
+   "game": 3561,
+   "board": "...WW./..W.WB/WWBBWB/W.BBBB/WWBBBB/.BBBBB",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 3592,
+   "board": "..W.W./BBBWBB/B.WBBB/.WBBBB/W.BBBB/..BBBB",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 4575,
+   "board": ".W..../.W.WBB/.WWWBB/WWBWBB/BBBWBB/BBBBBB",
+   "why": "違うマス3以下（L4）"
+  },
+  {
+   "level": 3,
+   "game": 7754,
+   "board": "BBBB../BBBWWW/BBWWWW/BBWW../BBWW../B..W..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 12153,
+   "board": "BW..../BWWWW./BWBW../BWBBWW/.BBBB./BBBBBB",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 3,
+   "game": 14817,
+   "board": "BW..WB/BWWWBW/BWBBW./BBWWW./BBB.WW/BBBB..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 2,
+   "game": 340,
+   "board": "BBBBBB/BBBBBW/BBBBWW/BBWW.W/BBWWW./B.WW..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 2,
+   "game": 650,
+   "board": "..B.WB/WWBWBB/WWWBBB/BWBWBB/BBWW.B/BWWW..",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 975,
+   "board": "BWWWW./BBWWW./BBBW../BBBWB./BBBWBB/BBBW.B",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1125,
+   "board": "BBBBB./BBBB../BBBB../BBBWWW/BBBBW./BBBBB.",
+   "why": "手順が同じ（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1485,
+   "board": ".W.WBB/BWWBBB/BBBBBW/BBWWW./BWWW../BW.W..",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1604,
+   "board": "B..WBB/WWWWBB/WWWWBB/WWWBBB/..BBBB/..WWWB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1604,
+   "board": "B..WBB/WWWWBB/WWWWBB/WWWBBB/...WBB/..WWWB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1929,
+   "board": "BB..../BB.WWB/BBBWW./BBWBW./BBWWBW/.WWBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 2,
+   "game": 1953,
+   "board": ".BB.../WWWWW./BBWBWW/BBBWW./BBBBW./BBBBB.",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 51,
+   "board": "BBBBBB/BBBBB./BBWBW./BBBWWW/WBBBWB/.WWWW.",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 51,
+   "board": "BBBBBB/BBBBB./BBWBW./BBBWW./WBBBW./.WWWW.",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 105,
+   "board": "BBBBBB/BBBBBB/.WBBBB/.WBBBB/.WWBBB/.WWWWB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 105,
+   "board": ".BBBBB/BWBBBB/.WBBBB/.WBBBB/.WWBBB/.WWWWB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 231,
+   "board": "BBBBBB/BBBBB./BBBBWW/BBBBWW/BBBWWW/BBBW..",
+   "why": "違うマス3以下（L1）"
+  },
+  {
+   "level": 1,
+   "game": 340,
+   "board": "BBBBBB/BBBBBW/BBBBBW/BBBBBW/BBWWW./B.WW..",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 1,
+   "game": 357,
+   "board": "BBBBBB/BBBBBB/BBBBBB/BBBBBB/WWWW.B/.B.W..",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 597,
+   "board": "..BBBB/WWBBBB/.WBBBB/BWWBBB/BWBBBB/.WWBBB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 650,
+   "board": "B.BBBB/BWBBBB/BWWBBB/BWBWBB/BBWW.B/BWWW..",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 711,
+   "board": "BBBB../BBBB../BBBBW./BBBBWW/BBBBB./BBBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 743,
+   "board": "BW.BBB/BWBBBB/BBBBBB/BBBBBB/..WBBB/.WWWBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 795,
+   "board": "BBBW../BBBBWW/BBBWBB/BBBWBB/BB.BBB/B.BBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 855,
+   "board": "B.BBBB/WWBWBB/.WWBBB/.WBBBB/.WBBBB/.BBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 855,
+   "board": "B.BBBB/WWBWBB/.WWBBB/.WBBBB/.WWBBB/.B.WBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 917,
+   "board": ".BBBB./BBBBBW/BBBBBB/BBBWBW/B.WWWW/..BBB.",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 1222,
+   "board": "..W.BB/BWWBBB/BWBBBB/BBBBBB/BBBBBB/.BBBBB",
+   "why": "手順が同じ（L1）"
+  },
+  {
+   "level": 1,
+   "game": 1275,
+   "board": ".WBBBB/.WBBBB/.WWBBB/BWBWBB/BBBBBB/BBBBBB",
+   "why": "手順が同じ（L1）"
+  },
+  {
+   "level": 1,
+   "game": 1485,
+   "board": "BBBBBB/BBBBBB/BBBBBW/BBBWW./BBBW../BBBW..",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1485,
+   "board": "BBBBBB/BBBBBB/BBBBBW/BBWWW./BWWW../BW.W..",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1604,
+   "board": "B..WBB/BWWBBB/BWBBBB/BBBBBB/BBBBBB/.BBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1604,
+   "board": "B..WBB/WWWWBB/WWWBBB/WWBBBB/.BBBBB/.BBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1953,
+   "board": "BBBB../BBBBW./BBBBWW/BBBBW./BBBBB./BBBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1953,
+   "board": "BBB.../BBWWW./BBBBWW/BBBBW./BBBBB./BBBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 1999,
+   "board": "BBBB../BBBB../BBBBWW/BBBWWW/BBBWB./BWWW.B",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 2113,
+   "board": "B.WW../BBWWBB/BBBBBB/BBBBBB/BBBBBB/BBBBBB",
+   "why": "違うマス3以下（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2116,
+   "board": "BBBB../BB.WWW/BBBWWW/BBBBBW/BBBBBW/BBBBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 2151,
+   "board": "..BBBB/.WBBBB/.WBBBB/.WBBBB/WBBBBB/BBBBBB",
+   "why": "違うマス3以下（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2237,
+   "board": "BBBBBB/.BBBBB/BWBBBB/.WWWWB/.W..BB/BW.BBB",
+   "why": "手順が同じ（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2414,
+   "board": "BBB.../BBB.WB/BBBWWB/BBBBWB/BBBBW./BBBBW.",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2541,
+   "board": "BBBBBB/BBBBBB/BBBBBB/BBBBBB/.WWWWB/.WWWW.",
+   "why": "違うマス3以下（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2711,
+   "board": ".WBBBB/.WBBBB/BWWBBB/.WWWBB/..WBWB/.WBBBB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2757,
+   "board": "BBBBB./B.WBWW/BWBWWW/BBBB../BBBB../BBBBBB",
+   "why": "同じ対局（L3）"
+  },
+  {
+   "level": 1,
+   "game": 2818,
+   "board": "BBBBBB/BBBBB./BBBBWW/BBBWW./BBBBB./.WWBBB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 2853,
+   "board": "BBBBBB/WBBBBB/WWBBBB/WWWBBB/..BBBB/..BBBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 2853,
+   "board": "BBBBBB/WBBBBB/WWBBBB/WWWBBB/..BWBB/...BBB",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 2967,
+   "board": "BBBBBB/BBBBBB/BBWBBB/BBBWBB/BBWWWW/B.....",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 2967,
+   "board": "BBBBBB/BBBBBW/BBWBWW/BBBWB./BBWWWW/B.....",
+   "why": "同じ対局（L2）"
+  },
+  {
+   "level": 1,
+   "game": 3003,
+   "board": "BBBW../BBBW.B/BBBWWB/BBWWWB/BB.WBB/B..BBB",
+   "why": "同じ対局（L1）"
+  },
+  {
+   "level": 1,
+   "game": 3059,
+   "board": "BBBBBB/.WBBBB/BBWBBW/BBBWB./BBBBW./.BBB..",
+   "why": "手順が同じ（L1）"
+  },
+  {
+   "level": 1,
+   "game": 3080,
+   "board": "BBBBBB/BBBBBB/BBWBW./BBBWW./BBBBW./BBBBB.",
+   "why": "手順が同じ（L1）"
+  }
+ ]
+}
