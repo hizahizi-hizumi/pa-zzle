@@ -35,7 +35,7 @@ const words = parseWadoKaichinAcceptedWords(
 const kanjiReadings = parseWadoKaichinKanjiReadings(
   readProblemFile("generation/kanji-readings.tsv"),
 );
-const dictionaryText = `${JSON.stringify(buildWadoKaichinDictionaryFile(words, kanjiReadings))}\n`;
+const dictionaryText = `${JSON.stringify(buildWadoKaichinDictionaryFile(words, kanjiReadings), null, 2)}\n`;
 
 if (!options.has("verify")) {
   writeFileSync(resolveProblemFile("dictionary.json"), dictionaryText);
