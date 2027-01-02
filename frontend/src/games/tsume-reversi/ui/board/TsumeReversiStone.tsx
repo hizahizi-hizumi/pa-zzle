@@ -3,7 +3,11 @@ import {
   getOpponentTsumeReversiSide,
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
-import { stoneFaceClassNames } from "@/games/tsume-reversi/ui/board/stone-face";
+import {
+  stoneCircle,
+  stoneFaceClassNames,
+  stoneViewBox,
+} from "@/games/tsume-reversi/ui/board/stone-face";
 import { cn } from "@/lib/utils";
 
 type TsumeReversiStoneProps = {
@@ -14,8 +18,6 @@ type TsumeReversiStoneProps = {
   remaining?: boolean;
 };
 
-const faceClassName = "absolute inset-0 rounded-full";
-
 /** 置き場所の大きさいっぱいに描く。 */
 export function TsumeReversiStone({
   side,
@@ -24,28 +26,31 @@ export function TsumeReversiStone({
 }: TsumeReversiStoneProps) {
   return (
     <>
-      <span
+      {/* 印を別の要素で重ねると、それぞれの位置が画素に丸められて石の中心からずれるので、1つの SVG に描く。 */}
+      <svg
         data-stone={side}
-        className={cn(faceClassName, stoneFaceClassNames[side])}
+        viewBox={stoneViewBox}
+        aria-hidden="true"
+        className="absolute inset-0 size-full overflow-visible"
       >
-        <span
+        <circle {...stoneCircle} className={stoneFaceClassNames[side]} />
+        <circle
           data-stone-back=""
+          {...stoneCircle}
           className={cn(
-            faceClassName,
             "opacity-0",
             stoneFaceClassNames[getOpponentTsumeReversiSide(side)],
           )}
         />
         {marked && (
-          <span
+          <circle
             data-last-stone=""
-            className={cn(
-              "absolute inset-[41%] rounded-full",
-              stoneFaceClassNames.black,
-            )}
+            {...stoneCircle}
+            r={9}
+            className={stoneFaceClassNames.black}
           />
         )}
-      </span>
+      </svg>
       {remaining && (
         <span
           data-remaining-stone=""

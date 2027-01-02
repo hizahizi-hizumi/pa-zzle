@@ -1,5 +1,4 @@
 import { GamePlayFrame } from "@/components/GamePlayFrame";
-import { playPartStyles } from "@/components/play-part-styles";
 import { UndoButton } from "@/components/UndoButton";
 import type {
   GamePlayScreenProps,
@@ -26,7 +25,6 @@ import {
   playWhitesRemainedSound,
   useTsumeReversiSoundEffects,
 } from "@/games/tsume-reversi/ui/use-tsume-reversi-sound-effects";
-import { cn } from "@/lib/utils";
 
 type TsumeReversiPlayProps = GamePlayScreenProps<
   TsumeReversiDifficulty,
@@ -103,14 +101,14 @@ export function TsumeReversiPlay({
       )}
     >
       <main className="flex min-h-0 flex-1 items-center justify-center px-3 [container-type:size]">
-        <div className="flex flex-col items-center gap-3">
+        <div className="flex flex-col items-center gap-play-groups">
           <TsumeReversiTurnStone
             side={phase === "black" || phase === "white" ? phase : null}
             passedSide={passedSide}
             operation={operation}
           />
-          {/* 次に打つ石の2rem と、盤との間の0.75rem を除いた高さに収める。 */}
-          <div className="aspect-square w-[min(100cqw,100cqh-2.75rem,40rem)]">
+          {/* 次に打つ石の2rem と、盤との間を除いた高さに収める。 */}
+          <div className="aspect-square w-[min(100cqw,100cqh-2rem-var(--spacing-play-groups),40rem)]">
             <TsumeReversiClearAnimation
               active={progress === "clearing"}
               lastMove={
@@ -125,22 +123,17 @@ export function TsumeReversiPlay({
                 inputPaused={phase === "white"}
                 remainingWhitesShown={stuckShown}
                 operation={operation}
+                passedSide={passedSide}
                 onPressCell={onPlaceStone}
               />
             </TsumeReversiClearAnimation>
           </div>
         </div>
       </main>
-      <footer className="flex shrink-0 flex-col items-center pt-1 pb-play-controls">
-        {/* 戻して別の手を探すしかないので、待ったのすぐ上に出す。 */}
-        <p
-          role="status"
-          className={cn("h-5.5 text-supporting", playPartStyles.given)}
-        >
+      <footer className="flex shrink-0 justify-center pt-play-groups pb-play-controls">
+        <p role="status" className="sr-only">
           {stuckShown && "黒も白も打てません"}
-          {passedSide !== null && (
-            <span className="sr-only">{passLabels[passedSide]}</span>
-          )}
+          {passedSide !== null && passLabels[passedSide]}
         </p>
         <UndoButton disabled={!canUndo} onUndo={onUndo} />
       </footer>

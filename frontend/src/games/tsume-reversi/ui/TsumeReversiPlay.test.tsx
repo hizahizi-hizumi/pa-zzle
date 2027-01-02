@@ -126,7 +126,7 @@ describe("TsumeReversiPlay", () => {
       renderPlay("playing", "stuck");
     });
 
-    test("終わったことを知らせて残った白を囲み、待ったを押せるままにすること", () => {
+    test("残った白を囲み、文は読み上げだけにし、待ったを押せるままにすること", () => {
       const status = screen.getByRole("status");
       const undo = screen.getByRole<HTMLButtonElement>("button", {
         name: "待った",
@@ -135,6 +135,7 @@ describe("TsumeReversiPlay", () => {
       const surrounded = document.querySelectorAll("[data-remaining-stone]");
 
       expect(status.textContent).toBe("黒も白も打てません");
+      expect(status.className).toContain("sr-only");
       expect(surrounded).toHaveLength(4);
       expect(undo.disabled).toBe(false);
     });
@@ -146,9 +147,10 @@ describe("TsumeReversiPlay", () => {
     });
 
     test("画面に文を出さず、読み上げだけで伝えること", () => {
-      const pass = screen.getByText("白は休み");
+      const status = screen.getByRole("status");
 
-      expect(pass.className).toContain("sr-only");
+      expect(status.textContent).toBe("白は休み");
+      expect(status.className).toContain("sr-only");
     });
   });
 

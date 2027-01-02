@@ -7,8 +7,10 @@ import {
 } from "@testing-library/react";
 
 import type { TsumeReversiOperation } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
+import type { TsumeReversiSide } from "@/games/tsume-reversi/puzzle/board";
 import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notation";
 import { createTsumeReversiCellSet } from "@/games/tsume-reversi/puzzle/cell-set";
+import { getTsumeReversiFlipsDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 
 const board = parseTsumeReversiBoard(
@@ -218,9 +220,9 @@ describe("TsumeReversiBoard", () => {
   describe("操作の後の動き", () => {
     /** 左上の黒と 1行4列 の黒で、間の白2つをはさんだ盤。 */
     const flippedBoard = parseTsumeReversiBoard(
-      "BBBB../....../....../....../....../......",
+      "BBBB../....../....../....../....../..W.W.",
     );
-    const placed: TsumeReversiOperation = {
+    const placed = {
       id: 2,
       type: "placed",
       placement: {
@@ -228,7 +230,7 @@ describe("TsumeReversiBoard", () => {
         cellIndex: 3,
         flipped: createTsumeReversiCellSet([1, 2]),
       },
-    };
+    } as const satisfies TsumeReversiOperation;
     let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
     let cancel: ReturnType<typeof vi.fn<() => void>>;
     let rerender: ReturnType<typeof render>["rerender"];
@@ -246,11 +248,15 @@ describe("TsumeReversiBoard", () => {
       vi.unstubAllGlobals();
     });
 
-    function renderOperation(operation: TsumeReversiOperation | null) {
+    function renderOperation(
+      operation: TsumeReversiOperation | null,
+      passedSide: TsumeReversiSide | null = null,
+    ) {
       return (
         <TsumeReversiBoard
           board={flippedBoard}
           operation={operation}
+          passedSide={passedSide}
           interactionDisabled={false}
           onPressCell={onPressCell}
         />
@@ -299,6 +305,27 @@ describe("TsumeReversiBoard", () => {
         const cells = listAnimatedCells("[data-rejected-stone]");
 
         expect(cells).toEqual(["2行4列 空き", "2行4列 空き"]);
+      });
+
+      test("白が休みになると、盤に残る白の石だけを、石が裏返り終えてから揺らすこと", () => {
+        rerender(renderOperation(placed, "white"));
+
+        const shakes = animate.mock.calls.flatMap(([, options], call) => {
+          const cell = (animate.mock.contexts[call] as Element).closest(
+            "button",
+          );
+          const label = cell?.getAttribute("aria-label") ?? "";
+          return label.endsWith("白")
+            ? [[label, (options as KeyframeAnimationOptions).delay]]
+            : [];
+        });
+        const flipsMs = getTsumeReversiFlipsDurationMs(placed.placement);
+
+        expect(shakes.map(([label]) => label)).toEqual([
+          "6行3列 白",
+          "6行5列 白",
+        ]);
+        expect(Number(shakes[0]?.[1])).toBeGreaterThan(flipsMs);
       });
 
       test("置けないと知らせるマスに石があると、その石を動かすこと", () => {

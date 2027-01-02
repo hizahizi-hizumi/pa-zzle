@@ -17,12 +17,15 @@ import {
   TSUME_REVERSI_BOARD_SIZE,
   TSUME_REVERSI_CELL_COUNT,
   type TsumeReversiBoard as TsumeReversiBoardStones,
+  type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
+import { listTsumeReversiCells } from "@/games/tsume-reversi/puzzle/cell-set";
 import {
   findNextTsumeReversiCell,
   tsumeReversiArrowKeys,
 } from "@/games/tsume-reversi/ui/board/keyboard-input";
 import {
+  animatePassedStone,
   animateStoneFlip,
   animateStonePlacement,
   animateStoneRejection,
@@ -41,6 +44,8 @@ type TsumeReversiBoardProps = {
   /** 残った白を、全部黒にできなかった石として囲むか。 */
   remainingWhitesShown?: boolean;
   operation?: TsumeReversiOperation | null;
+  /** `operation` の手で休みになった側。 */
+  passedSide?: TsumeReversiSide | null;
   /** キーはマスの番号。 */
   cellOverlays?: ReadonlyMap<number, ReactNode>;
   /** チュートリアルの覆いを盤に掛けるか。覆いから抜くマスは `cellOverlays` で渡す。 */
@@ -76,6 +81,7 @@ export function TsumeReversiBoard({
   inputPaused = false,
   remainingWhitesShown = false,
   operation = null,
+  passedSide = null,
   cellOverlays,
   spotlighting = false,
   onPressCell,
@@ -126,7 +132,12 @@ export function TsumeReversiBoard({
         return stone ? animateStoneFlip(stone, flip) : [];
       });
     }
-  }, [operation]);
+    if (passedSide !== null) {
+      for (const cellIndex of listTsumeReversiCells(board[passedSide])) {
+        replaceAnimations(cellIndex, animatePassedStone);
+      }
+    }
+  }, [board, operation, passedSide]);
 
   const handleCellElementChange = useCallback(
     (cellIndex: number, element: HTMLButtonElement | null) => {

@@ -31,6 +31,8 @@ const rejectionKeyframes: Keyframe[] = [
 const stillRejectionKeyframes: Keyframe[] = [{ opacity: 1 }, { opacity: 1 }];
 
 const SHAKE_MS = 240;
+/** 休みの側の石が、打てずに揺れるまで。裏返りが見え終えてから揺らす。 */
+export const PASS_SHAKE_START_MS = 480;
 const shakeKeyframes: Keyframe[] = [
   { translate: "0" },
   { translate: "-18%" },
@@ -160,18 +162,33 @@ export function animateStoneShake(
   });
 }
 
+/** 石を、囲みごと揺らす。動きを減らす設定では、薄くして戻すだけにする。 */
+function animateStonePlaceShake(stone: Element, delayMs: number): Animation[] {
+  const stonePlace = stone.parentElement;
+  const shake =
+    stonePlace &&
+    (prefersReducedMotion()
+      ? stonePlace.animate?.(stillShakeKeyframes, {
+          delay: delayMs,
+          duration: SHAKE_MS,
+        })
+      : animateStoneShake(stonePlace, delayMs));
+  return shake ? [shake] : [];
+}
+
+/** 休みになった側の石が、盤の上で、打てずに揺れる。 */
+export function animatePassedStone(cell: Element): Animation[] {
+  const stone = cell.querySelector(stoneSelector);
+  return stone ? animateStonePlaceShake(stone, PASS_SHAKE_START_MS) : [];
+}
+
 /**
  * 置けない空きマスでは石が触れて離れ、石のあるマスではその石が囲みごと揺れる。
  * 動きを減らす設定では、触れる石は出して消すだけ、揺れる石は薄くして戻すだけにする。
  */
 export function animateStoneRejection(cell: Element): Animation[] {
-  const stonePlace = cell.querySelector(stoneSelector)?.parentElement;
-  if (stonePlace) {
-    const shake = prefersReducedMotion()
-      ? stonePlace.animate?.(stillShakeKeyframes, { duration: SHAKE_MS })
-      : animateStoneShake(stonePlace, 0);
-    return shake ? [shake] : [];
-  }
+  const stone = cell.querySelector(stoneSelector);
+  if (stone) return animateStonePlaceShake(stone, 0);
   const rejection = cell
     .querySelector(rejectedStoneSelector)
     ?.animate?.(

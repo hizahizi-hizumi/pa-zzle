@@ -7,6 +7,7 @@ import {
   animateStoneShake,
   FLIP_MS,
   getStoneTilt,
+  PASS_SHAKE_START_MS,
   showStoneBack,
   stoneSelector,
 } from "@/games/tsume-reversi/ui/board/stone-flip";
@@ -21,8 +22,6 @@ type TsumeReversiTurnStoneProps = {
   operation: TsumeReversiOperation | null;
 };
 
-/** 休みの側の色に裏返ってから、打てずに揺れるまで。 */
-const PASS_SHAKE_START_MS = 480;
 /** 白が打つときに石を置くのと同じ頃に、次に打つ側の色へ戻る。 */
 const PASS_RETURN_MS = 800;
 const PASS_MS = PASS_RETURN_MS + FLIP_MS;

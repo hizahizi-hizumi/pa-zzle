@@ -6,8 +6,10 @@ import {
   type TsumeReversiSide,
 } from "@/games/tsume-reversi/puzzle/board";
 import {
+  stoneCircle,
   stoneFaceClassNames,
   stonePlaceClassName,
+  stoneViewBox,
 } from "@/games/tsume-reversi/ui/board/stone-face";
 import { TsumeReversiStone } from "@/games/tsume-reversi/ui/board/TsumeReversiStone";
 import { cn } from "@/lib/utils";
@@ -68,13 +70,14 @@ export function TsumeReversiCell({
         className={cn("pointer-events-none", stonePlaceClassName)}
       >
         {stone === null ? (
-          <span
+          <svg
             data-rejected-stone=""
-            className={cn(
-              "absolute inset-0 rounded-full opacity-0",
-              stoneFaceClassNames.black,
-            )}
-          />
+            viewBox={stoneViewBox}
+            aria-hidden="true"
+            className="absolute inset-0 size-full opacity-0"
+          >
+            <circle {...stoneCircle} className={stoneFaceClassNames.black} />
+          </svg>
         ) : (
           <TsumeReversiStone
             side={stone}
