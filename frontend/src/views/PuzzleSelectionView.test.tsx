@@ -297,7 +297,7 @@ describe("パズルの非表示", () => {
         const labels = links.map((link) => link.getAttribute("aria-label"));
         const selected = getSelectedGameLabel();
 
-        expect(labels).toHaveLength(29);
+        expect(labels).toHaveLength(30);
         expect(labels).not.toContain("ウォーターソートを開く");
         expect(selected).toBe("ナンプレを開く");
       });
@@ -311,7 +311,7 @@ describe("パズルの非表示", () => {
 
         const links = getCenterLapLinks();
 
-        expect(links).toHaveLength(30);
+        expect(links).toHaveLength(31);
         expect(links[0]?.getAttribute("href")).toBe("/puzzles/water-sort");
       });
     });

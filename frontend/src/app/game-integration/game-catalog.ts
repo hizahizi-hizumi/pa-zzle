@@ -31,6 +31,7 @@ import { slidePuzzleCatalogEntry } from "@/app/game-integration/slide-puzzle/sli
 import { solitaireCatalogEntry } from "@/app/game-integration/solitaire/solitaire-catalog-entry";
 import { takuzuCatalogEntry } from "@/app/game-integration/takuzu/takuzu-catalog-entry";
 import { tentsCatalogEntry } from "@/app/game-integration/tents/tents-catalog-entry";
+import { tsumeReversiCatalogEntry } from "@/app/game-integration/tsume-reversi/tsume-reversi-catalog-entry";
 import { tsumeShogiCatalogEntry } from "@/app/game-integration/tsume-shogi/tsume-shogi-catalog-entry";
 import { waterSortCatalogEntry } from "@/app/game-integration/water-sort/water-sort-catalog-entry";
 import { isFeatureEnabled } from "@/lib/feature-flags";
@@ -66,6 +67,7 @@ const allGames: readonly GameCatalogEntry[] = [
   kotobaAteCatalogEntry,
   fleetPuzzleCatalogEntry,
   lightsOffCatalogEntry,
+  tsumeReversiCatalogEntry,
 ];
 
 export const gameCatalog = allGames.filter(({ homePath }) =>
