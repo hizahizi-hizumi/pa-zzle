@@ -65,23 +65,29 @@ const deepTrial = {
 
 describe("assessPipePuzzleDifficulty", () => {
   // 当てずっぽうで解ける見込みは求めるのが重いので、analyzePipePuzzleDifficulty のテストで突き合わせた調査の値を使う。
-  test.each(researchCases)(
-    "調査と同じレベルに分類すること（$source）",
-    ({ level, pipes, blindSolveChance }) => {
+  const analyzedResearchCases = researchCases.map(
+    ({ source, level, pipes, blindSolveChance }) => {
       const board = decodePipePuzzleBoard(pipes);
       const { status: _, ...trace } = solvePipePuzzleAsHuman(board) as Extract<
         PipePuzzleHumanSolve,
         { status: "solved" }
       >;
-
-      const classified = classify({
+      const analysis: PipePuzzleDifficultyAnalysis = {
         status: "analyzed",
         features: {
           ...createPipePuzzleReadingFeatures(board, trace),
           blindSolveChance,
         },
         trace,
-      });
+      };
+      return { source, level, analysis };
+    },
+  );
+
+  test.each(analyzedResearchCases)(
+    "調査と同じレベルに分類すること（$source）",
+    ({ level, analysis }) => {
+      const classified = classify(analysis);
 
       expect(classified).toBe(level);
     },

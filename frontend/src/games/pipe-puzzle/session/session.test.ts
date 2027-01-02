@@ -27,8 +27,11 @@ function turnPipes(
   );
 }
 
+const almostCleared = turnPipes(initial, [2]);
 const cleared = turnPipes(initial, [2, 3]);
 const locked = togglePipePuzzleSessionLock(initial, 2);
+/** 右上を回して固定し、左上も回した。 */
+const played = togglePipePuzzleSessionLock(turnPipes(initial, [0, 2]), 2);
 
 describe("turnPipePuzzleSessionPipe", () => {
   test("押したパイプを回し、回した回数を数えること", () => {
@@ -41,7 +44,7 @@ describe("turnPipePuzzleSessionPipe", () => {
   });
 
   test("全部に水が届いたら、クリアにして終了時刻を決めること", () => {
-    const last = turnPipePuzzleSessionPipe(turnPipes(initial, [2]), 3, 5_000);
+    const last = turnPipePuzzleSessionPipe(almostCleared, 3, 5_000);
 
     expect(last).toMatchObject({ status: "cleared", clearedAt: 5_000 });
   });
@@ -88,8 +91,6 @@ describe("togglePipePuzzleSessionLock", () => {
 
 describe("restartPipePuzzleSession", () => {
   test("最初の向きに戻して固定を全部外し、時刻と回した回数を残すこと", () => {
-    const played = togglePipePuzzleSessionLock(turnPipes(initial, [0, 2]), 2);
-
     const restarted = restartPipePuzzleSession(played);
 
     expect(restarted.puzzleState).toEqual(initial.puzzleState);

@@ -98,12 +98,15 @@ describe("listPipePuzzlePoolEntries", () => {
         board,
         listPipePuzzleAnswerTurns(board, trace),
       );
+      const recountedWorkload = createPipePuzzleSolveWorkload(
+        board,
+        initialTurns,
+        trace,
+      );
 
       expect(assessment).toMatchObject({ status: "classified", difficulty });
       expect(solved).toBe(true);
-      expect(createPipePuzzleSolveWorkload(board, initialTurns, trace)).toEqual(
-        workload,
-      );
+      expect(recountedWorkload).toEqual(workload);
     },
   );
 });

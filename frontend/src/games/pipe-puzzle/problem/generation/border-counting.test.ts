@@ -13,38 +13,49 @@ function createStuckReading(encodedPipes: string) {
   const state = createPipePuzzleReadingState(board);
   const progress = { stepCount: 0, settledCount: 0 };
   readWithoutTrial(state, progress);
-  return { state, progress, answer };
+  return { state, progress, answer, before: state.orientations.slice() };
 }
 
 describe("readByCounting", () => {
-  test("狭い所の口の数から開閉の決まる境目がある盤で、答えの向きを残したまま候補を減らすこと", () => {
-    const { state, progress, answer } = createStuckReading(
-      "eeccsce/ccssetc/ettttce/ectscce/seccetc/tttsttc/eececce",
-    );
-    const before = [...state.orientations];
+  let reading: ReturnType<typeof createStuckReading>;
 
-    const narrowedCells = readByCounting(state, progress, answer);
+  describe("狭い所の口の数から開閉の決まる境目がある盤の場合", () => {
+    beforeEach(() => {
+      reading = createStuckReading(
+        "eeccsce/ccssetc/ettttce/ectscce/seccetc/tttsttc/eececce",
+      );
+    });
 
-    const keepsAnswer = narrowedCells.every(
-      (cell) => ((state.orientations[cell]! >> answer[cell]!) & 1) === 1,
-    );
-    const isNarrowed = narrowedCells.every(
-      (cell) => state.orientations[cell]! < before[cell]!,
-    );
+    test("答えの向きを残したまま候補を減らすこと", () => {
+      const { state, progress, answer, before } = reading;
 
-    expect(narrowedCells.length).toBeGreaterThan(0);
-    expect(keepsAnswer).toBe(true);
-    expect(isNarrowed).toBe(true);
+      const narrowedCells = readByCounting(state, progress, answer);
+      const keepsAnswer = narrowedCells.every(
+        (cell) => ((state.orientations[cell]! >> answer[cell]!) & 1) === 1,
+      );
+      const isNarrowed = narrowedCells.every(
+        (cell) => state.orientations[cell]! < before[cell]!,
+      );
+
+      expect(narrowedCells.length).toBeGreaterThan(0);
+      expect(keepsAnswer).toBe(true);
+      expect(isNarrowed).toBe(true);
+    });
   });
 
-  test("口の数を数えても境目の決まらない盤では、何も外さないこと", () => {
-    const { state, progress, answer } = createStuckReading(
-      "ecetc/etste/ctctc/eccee",
-    );
+  describe("口の数を数えても境目の決まらない盤の場合", () => {
+    beforeEach(() => {
+      reading = createStuckReading("ecetc/etste/ctctc/eccee");
+    });
 
-    const narrowedCells = readByCounting(state, progress, answer);
+    test("何も外さないこと", () => {
+      const { state, progress, answer, before } = reading;
 
-    expect(state.isSolved()).toBe(false);
-    expect(narrowedCells).toEqual([]);
+      const narrowedCells = readByCounting(state, progress, answer);
+
+      expect(narrowedCells).toEqual([]);
+      expect(state.orientations).toEqual(before);
+      expect(state.isSolved()).toBe(false);
+    });
   });
 });

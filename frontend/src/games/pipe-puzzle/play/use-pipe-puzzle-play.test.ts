@@ -142,6 +142,14 @@ describe("usePipePuzzlePlay", () => {
       expect(inputMode).toBe("turn");
       expect(session).toMatchObject({ turnCount: 1, restartCount: 1 });
     });
+
+    test("同じ問題を始め直すと、回す側に戻すこと", () => {
+      act(() => result.current.replay());
+      const { boardState, inputMode } = result.current;
+
+      expect(boardState).toEqual(initialSession.puzzleState);
+      expect(inputMode).toBe("turn");
+    });
   });
 
   describe("あと1回で解ける盤面の場合", () => {
@@ -168,22 +176,6 @@ describe("usePipePuzzlePlay", () => {
       act(() => result.current.changeInputMode("lock"));
       const { inputMode } = result.current;
 
-      expect(inputMode).toBe("turn");
-    });
-  });
-
-  describe("固定に切り替えた途中の盤面の場合", () => {
-    let result: HookResult;
-
-    beforeEach(() => {
-      result = renderRestoredPlay(lockedSession, "lock");
-    });
-
-    test("同じ問題を始め直すと、回す側に戻すこと", () => {
-      act(() => result.current.replay());
-      const { boardState, inputMode } = result.current;
-
-      expect(boardState).toEqual(initialSession.puzzleState);
       expect(inputMode).toBe("turn");
     });
   });
