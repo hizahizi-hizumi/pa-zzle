@@ -2,15 +2,26 @@ import { playPartStyles } from "@/components/play-part-styles";
 import type { WadoKaichinReadingDraft } from "@/games/wado-kaichin/puzzle/reading-draft";
 import { cn } from "@/lib/utils";
 
+/** 読みの漢字を引く一覧が使えるか。 */
+export type KanjiLookupStatus = "ready" | "loading" | "failed";
+
+const notFoundMessages = {
+  ready: "漢字なし",
+  loading: "読み込み中",
+  failed: "読み込み失敗",
+} as const satisfies Record<KanjiLookupStatus, string>;
+
 type ReadingLineProps = {
   draft: WadoKaichinReadingDraft;
   /** 打った読みの漢字があるか。 */
   found: boolean;
+  lookupStatus: KanjiLookupStatus;
 };
 
 export function ReadingLine({
   draft: { kana, pendingRomaji },
   found,
+  lookupStatus,
 }: ReadingLineProps) {
   const empty = kana === "" && pendingRomaji === "";
   return (
@@ -31,7 +42,9 @@ export function ReadingLine({
         {pendingRomaji}
       </span>
       {!empty && !found ? (
-        <span className="text-[0.8125rem] text-play-given">漢字なし</span>
+        <span className="text-[0.8125rem] text-play-given">
+          {notFoundMessages[lookupStatus]}
+        </span>
       ) : null}
     </div>
   );

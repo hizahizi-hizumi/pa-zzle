@@ -22,9 +22,19 @@ import type {
   WadoKaichinHowToPlayExample,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
 
+/** 硬貨を置かない例の、まわりの漢字。どの漢字を入れても熟語にならない。 */
+const noSurroundings: WadoKaichinSurroundings = {
+  left: "",
+  top: "",
+  right: "",
+  bottom: "",
+};
+
 export type WadoKaichinExampleState = {
   session: WadoKaichinSession;
   draft: WadoKaichinReadingDraft;
+  /** 狭い画面のキーで選んでいる行。 */
+  selectedRowIndex: number;
   /** 手がかりのとおりに済ませた操作の数。手がかりと違う操作をした後は null。 */
   followedStepCount: number | null;
 };
@@ -36,12 +46,44 @@ export function createExampleState({
 }: WadoKaichinHowToPlayExample): WadoKaichinExampleState {
   return {
     session: {
-      ...createWadoKaichinSession({ surroundings }, 0),
+      ...createWadoKaichinSession(
+        { surroundings: surroundings ?? noSurroundings },
+        0,
+      ),
       puzzleState: { center },
     },
     draft: { ...emptyWadoKaichinReadingDraft, kana: reading },
+    selectedRowIndex: 0,
     followedStepCount: 0,
   };
+}
+
+/** 真ん中の漢字と読みが、始めと同じか。 */
+function isAtStart(
+  { center, reading }: WadoKaichinHowToPlayExample,
+  { session, draft }: WadoKaichinExampleState,
+): boolean {
+  return (
+    session.puzzleState.center === center &&
+    draft.kana === reading &&
+    draft.pendingRomaji === "" &&
+    !draft.used
+  );
+}
+
+/** 例を始めの形から変えたか。 */
+export function isExampleChanged(
+  example: WadoKaichinHowToPlayExample,
+  state: WadoKaichinExampleState,
+): boolean {
+  return state.selectedRowIndex !== 0 || !isAtStart(example, state);
+}
+
+export function selectExampleRow(
+  state: WadoKaichinExampleState,
+  selectedRowIndex: number,
+): WadoKaichinExampleState {
+  return { ...state, selectedRowIndex };
 }
 
 /** 次に押す所。手がかりを出し終えたか、違う操作をした後は null。 */
@@ -81,7 +123,7 @@ function editDraft(
   }
 }
 
-/** 本番と同じ入力と判定で、例を1手進める。何も変わらない操作では、渡した状態をそのまま返す。 */
+/** 本番と同じ入力と判定で、例を1手進める。始めの形に戻ったら、手がかりも始めから出す。 */
 export function performExampleStep(
   example: WadoKaichinHowToPlayExample,
   state: WadoKaichinExampleState,
@@ -91,28 +133,35 @@ export function performExampleStep(
   if (state.session.status !== "playing") {
     return state;
   }
-  const followedStepCount = isSameStep(step, findExampleHint(example, state))
-    ? (state.followedStepCount ?? 0) + 1
-    : null;
-  if (step.type !== "kanji") {
-    const draft = editDraft(state.draft, step);
-    return draft === state.draft
-      ? state
-      : { ...state, draft, followedStepCount };
+  const followed = isSameStep(step, findExampleHint(example, state));
+  const performed = {
+    ...state,
+    ...(step.type === "kanji"
+      ? {
+          session: placeWadoKaichinSessionKanji(
+            state.session,
+            step.kanji,
+            dictionary,
+            0,
+          ),
+          draft: markWadoKaichinDraftUsed(state.draft),
+        }
+      : { draft: editDraft(state.draft, step) }),
+  };
+  if (
+    performed.session === state.session &&
+    performed.draft.used === state.draft.used &&
+    performed.draft.kana === state.draft.kana
+  ) {
+    return state;
   }
-  const session = placeWadoKaichinSessionKanji(
-    state.session,
-    step.kanji,
-    dictionary,
-    0,
-  );
-  return session === state.session
-    ? state
-    : {
-        session,
-        draft: markWadoKaichinDraftUsed(state.draft),
-        followedStepCount,
-      };
+  if (isAtStart(example, performed)) {
+    return { ...performed, followedStepCount: 0 };
+  }
+  return {
+    ...performed,
+    followedStepCount: followed ? (state.followedStepCount ?? 0) + 1 : null,
+  };
 }
 
 /** 硬貨にできている熟語を、左・上・右・下の順に並べる。 */

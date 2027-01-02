@@ -1,6 +1,7 @@
 import { Eraser } from "lucide-react";
 import type { RefObject } from "react";
 import { KanaFormMark } from "@/components/KanaFormMark";
+import type { KanaRowSelection } from "@/components/kana-key-layout";
 import type { KeyPressTiming } from "@/components/key-press";
 import { PlayToolButton } from "@/components/PlayToolButton";
 import type { Kana } from "@/games/kana";
@@ -12,24 +13,32 @@ import {
 } from "@/games/wado-kaichin/puzzle/reading-draft";
 import { KanaKeys } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanaKeys";
 import { KanjiCandidates } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanjiCandidates";
-import { ReadingLine } from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
+import {
+  type KanjiLookupStatus,
+  ReadingLine,
+} from "@/games/wado-kaichin/ui/reading/ReadingPanel/ReadingLine";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
 import { cn } from "@/lib/utils";
 
 type ReadingPanelProps = {
   draft: WadoKaichinReadingDraft;
   candidates: readonly string[];
+  lookupStatus?: KanjiLookupStatus;
   /** 硬貨の真ん中に入っている漢字。 */
   placedKanji: string | null;
   disabled: boolean;
   ended: boolean;
-  /** 背の低い置き場所に収める形。読みを直すボタンを省き、候補の漢字を1段だけ見せる。 */
+  /** 背の低い置き場所に収める形。読みを直すボタンを省く。 */
   compact?: boolean;
+  /** 候補の漢字を見せる段の数。 */
+  candidateRows?: 1 | 2;
   cue?: ReadingCue | null;
   /** 文字のキーを並べるか。 */
   keysShown?: boolean;
   /** 文字のキーを受ける時。指で送る画面の中では、送り始めた指で入らないように離した時に受ける。 */
   pressTiming?: KeyPressTiming;
+  /** 選んでいる文字の行を、外で持つときに渡す。 */
+  rowSelection?: KanaRowSelection;
   candidatesRef?: RefObject<HTMLDivElement | null>;
   onPressKana: (kana: Kana) => void;
   onChangeKanaForm: () => void;
@@ -41,13 +50,16 @@ type ReadingPanelProps = {
 export function ReadingPanel({
   draft,
   candidates,
+  lookupStatus = "ready",
   placedKanji,
   disabled,
   ended,
   compact = false,
+  candidateRows = compact ? 1 : 2,
   cue = null,
   keysShown = true,
   pressTiming = "touch",
+  rowSelection,
   candidatesRef,
   onPressKana,
   onChangeKanaForm,
@@ -55,7 +67,11 @@ export function ReadingPanel({
   onChooseKanji,
 }: ReadingPanelProps) {
   const readingLine = (
-    <ReadingLine draft={draft} found={candidates.length > 0} />
+    <ReadingLine
+      draft={draft}
+      found={candidates.length > 0}
+      lookupStatus={lookupStatus}
+    />
   );
   return (
     <div className={cn("grid w-full", compact ? "gap-2" : "gap-play-groups")}>
@@ -95,7 +111,7 @@ export function ReadingPanel({
         placedKanji={placedKanji}
         disabled={disabled}
         ended={ended}
-        compact={compact}
+        rows={candidateRows}
         cue={cue}
         onChoose={onChooseKanji}
       />
@@ -106,6 +122,7 @@ export function ReadingPanel({
           compact={compact}
           cue={cue}
           pressTiming={pressTiming}
+          rowSelection={rowSelection}
           onPress={onPressKana}
         />
       ) : null}

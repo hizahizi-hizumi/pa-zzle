@@ -11,6 +11,7 @@ import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictiona
 import {
   eraseOperationExample,
   missingWordRuleExample,
+  okuriganaOperationExample,
   placeOperationExample,
   type WadoKaichinHowToPlayExample,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-definitions";
@@ -128,6 +129,46 @@ describe("TouchableExample", () => {
     expect(
       vi.mocked(playSound).mock.calls.map(([sound]) => readSoundName(sound)),
     ).toEqual(["kanji-settled", "word-made", "word-made", "word-made"]);
+  });
+
+  describe("文字の行だけを選んだ場合", () => {
+    beforeEach(() => {
+      renderExample(placeOperationExample);
+      pressKey("な行");
+    });
+
+    test("元に戻すボタンを押せるようにし、戻すと、始めの行と手がかりに戻すこと", () => {
+      const resettable = !getResetButton().disabled;
+      fireEvent.click(getResetButton());
+      const firstRow = screen.getByRole("button", { name: "あ行" });
+
+      expect(resettable).toBe(true);
+      expect(firstRow.getAttribute("aria-pressed")).toBe("true");
+      expect(readHintTarget()).toBe("な行");
+    });
+  });
+
+  test("違う文字を打ってから消して始めの形に戻すと、手がかりを出し直し、元に戻すボタンを押せなくすること", () => {
+    renderExample(okuriganaOperationExample);
+    pressKey("あ");
+    const hintAfterOther = readHintTarget();
+    pressKey("消す");
+
+    expect(hintAfterOther).toBeNull();
+    expect(readHintTarget()).toBe("か行");
+    expect(getResetButton().disabled).toBe(true);
+  });
+
+  test("読みだけを見せる例では、硬貨を出さず、漢字を押すと選んだ印だけを付けること", () => {
+    renderExample(okuriganaOperationExample);
+    pressKey("か行");
+    pressKey("く");
+    pressKey("動");
+    const coin = screen.queryByRole("img");
+    const kanji = screen.getByRole("button", { name: "動" });
+
+    expect(coin).toBeNull();
+    expect(kanji.getAttribute("aria-pressed")).toBe("true");
   });
 
   test("消す例で、消しゴムのボタンを押すと、「漢字なし」が消えて漢字が並ぶこと", () => {

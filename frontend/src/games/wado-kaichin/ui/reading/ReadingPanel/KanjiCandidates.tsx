@@ -12,8 +12,8 @@ type KanjiCandidatesProps = {
   disabled: boolean;
   /** 解き終えた後か。押せない物として面を消し、字だけを薄く残す。 */
   ended: boolean;
-  /** 1段だけ見せるか。 */
-  compact: boolean;
+  /** 見せる段の数。 */
+  rows: 1 | 2;
   cue: ReadingCue | null;
   ref?: Ref<HTMLDivElement>;
   onChoose: (kanji: string) => void;
@@ -28,7 +28,7 @@ export function KanjiCandidates({
   placedKanji,
   disabled,
   ended,
-  compact,
+  rows,
   cue,
   ref,
   onChoose,
@@ -40,13 +40,15 @@ export function KanjiCandidates({
       role="group"
       aria-label="候補の漢字"
       className={cn(
-        "snap-y snap-mandatory overflow-y-auto overscroll-contain [--peek:0.4375rem]",
+        "snap-y snap-mandatory overflow-y-auto [--peek:0.4375rem]",
         // 次の段は、字に掛からない札の端だけを見せて、縦に送れば続きがあると分かるようにする。
         "h-[calc(var(--rows)*(2.75rem+var(--spacing-play-pieces))+var(--peek))]",
         // 背の低い画面では、硬貨の大きさを先に取る。
-        compact
+        rows === 1
           ? "[--rows:1]"
           : "[--rows:2] [@media(max-height:600px)]:[--rows:1]",
+        // 1段に収まる間は枠の中で送る物が無いので、触れた指で外の画面を送れるようにする。
+        candidates.length > KANJI_CANDIDATE_COLUMNS && "overscroll-contain",
       )}
     >
       <div

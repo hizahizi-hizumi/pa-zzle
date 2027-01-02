@@ -246,4 +246,4 @@ export function useWadoKaichinPlay(
   };
 }
 
-export const _private = { createPlayState };
+export const _private = { createPlayState, applyKanji };

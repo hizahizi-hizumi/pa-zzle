@@ -13,8 +13,11 @@ import { useWadoKaichinSoundEffects } from "@/games/wado-kaichin/ui/use-wado-kai
 import {
   createExampleState,
   findExampleHint,
+  isExampleChanged,
   listMadeWords,
   performExampleStep,
+  selectExampleRow,
+  type WadoKaichinExampleState,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/example-board";
 import type {
   WadoKaichinExampleStep,
@@ -64,7 +67,7 @@ export function TouchableExample({
   const [operation, setOperation] = useState<WadoKaichinOperation | null>(null);
   const nextOperationIdRef = useRef(0);
   const reportChange = useReportHowToPlayExampleChange();
-  const dictionary = useExampleDictionary();
+  const { dictionary, status } = useExampleDictionary();
   // 例は解き終える問題ではないので、4つそろえてもクリアの音は鳴らさない。
   useWadoKaichinSoundEffects(operation, "playing");
   const { session, draft } = state;
@@ -72,13 +75,17 @@ export function TouchableExample({
   const { center } = session.puzzleState;
   const cleared = session.status === "cleared";
 
+  function change(next: WadoKaichinExampleState): void {
+    setState(next);
+    reportChange(isExampleChanged(example, next));
+  }
+
   function perform(step: WadoKaichinExampleStep): void {
     const performed = performExampleStep(example, state, step, dictionary);
     if (performed === state) {
       return;
     }
-    setState(performed);
-    reportChange(true);
+    change(performed);
     if (performed.session !== session) {
       setOperation({
         id: nextOperationIdRef.current++,
@@ -98,31 +105,41 @@ export function TouchableExample({
           {...getPlaySceneAttributes(wadoKaichinGroundDesign)}
           className="flex w-[min(100cqw,20.5rem)] flex-col items-center gap-play-groups"
         >
-          {/* 硬貨は押す物ではないので、触れた指で画面を送れるように、触れたことを後ろへ通す。 */}
-          <div className="pointer-events-none size-52">
-            <WadoKaichinCoin
-              surroundings={surroundings}
-              center={center}
-              matchedPlaces={listWadoKaichinMatchedPlaces(
-                surroundings,
-                center,
-                dictionary,
-              )}
-              clearing={cleared}
-            />
-          </div>
+          {example.surroundings === null ? null : (
+            // 硬貨は押す物ではないので、触れた指で画面を送れるように、触れたことを後ろへ通す。
+            <div className="pointer-events-none size-52">
+              <WadoKaichinCoin
+                surroundings={surroundings}
+                center={center}
+                matchedPlaces={listWadoKaichinMatchedPlaces(
+                  surroundings,
+                  center,
+                  dictionary,
+                )}
+                clearing={cleared}
+              />
+            </div>
+          )}
           <ReadingPanel
             compact={example.input === "candidates"}
+            candidateRows={example.candidateRows}
             draft={draft}
             candidates={dictionary.listKanjiByReading(
               getWadoKaichinDraftReading(draft),
             )}
+            // 代わりの一覧でも、手がかりのとおりに打つ読みの漢字は分かる。
+            lookupStatus={state.followedStepCount === null ? status : "ready"}
             placedKanji={center}
             disabled={cleared}
             ended={cleared}
             cue={createCue(findExampleHint(example, state))}
             keysShown={example.input === "keys"}
             pressTiming="release"
+            rowSelection={{
+              selectedRowIndex: state.selectedRowIndex,
+              onSelectRow: (rowIndex) =>
+                change(selectExampleRow(state, rowIndex)),
+            }}
             onPressKana={(kana) => perform({ type: "kana", kana })}
             onChangeKanaForm={() => perform({ type: "change-form" })}
             onErase={() => perform({ type: "erase" })}

@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
+import {
+  findKanaRowIndex,
+  type KanaRowSelection,
+  kanaKeyColumns,
+} from "@/components/kana-key-layout";
 import type { KeyPressTiming } from "@/components/key-press";
 import { useWideScreen } from "@/components/wide-screen";
 import type { Kana } from "@/games/kana";
@@ -14,6 +18,7 @@ type KanaKeysProps = {
   compact: boolean;
   cue: ReadingCue | null;
   pressTiming: KeyPressTiming;
+  rowSelection?: KanaRowSelection;
   onPress: (kana: Kana) => void;
 };
 
@@ -34,10 +39,15 @@ export function KanaKeys({
   compact,
   cue,
   pressTiming,
+  rowSelection,
   onPress,
 }: KanaKeysProps) {
   const wide = useWideScreen();
-  const [selectedRowIndex, setSelectedRowIndex] = useState(0);
+  const [ownRowIndex, setOwnRowIndex] = useState(0);
+  const { selectedRowIndex, onSelectRow } = rowSelection ?? {
+    selectedRowIndex: ownRowIndex,
+    onSelectRow: setOwnRowIndex,
+  };
   const cuedKana = cue?.target.type === "kana" ? cue.target.kana : null;
   const cuedRowIndex = cuedKana === null ? null : findKanaRowIndex(cuedKana);
 
@@ -95,7 +105,7 @@ export function KanaKeys({
                 ? cue?.content
                 : null
             }
-            onPress={() => setSelectedRowIndex(rowIndex)}
+            onPress={() => onSelectRow(rowIndex)}
           />
         ))}
       </div>

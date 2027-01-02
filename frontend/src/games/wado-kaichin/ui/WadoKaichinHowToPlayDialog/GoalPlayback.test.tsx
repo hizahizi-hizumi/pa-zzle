@@ -9,6 +9,12 @@ import {
   _private,
   GoalPlayback,
 } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialog/GoalPlayback";
+import { prefersReducedMotion } from "@/lib/motion";
+
+vi.mock("@/lib/motion", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/motion")>()),
+  prefersReducedMotion: vi.fn(() => false),
+}));
 
 const { GOAL_START_HOLD_MS, GOAL_READ_MS } = _private;
 /** クリア演出が終わるまでより長い時間。 */
@@ -33,6 +39,7 @@ function getReplayButton(): HTMLButtonElement {
 }
 
 beforeEach(() => {
+  vi.mocked(prefersReducedMotion).mockReturnValue(false);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   render(<GoalPlayback />);
 });
@@ -60,6 +67,15 @@ describe("GoalPlayback", () => {
       SOLVED_WORDS,
     ]);
     expect([replayableAtGoal, replayableAfterClear]).toEqual([false, true]);
+  });
+
+  test("動きを減らす設定では、途中を見せずに、4つとも熟語になった姿に替えること", () => {
+    vi.mocked(prefersReducedMotion).mockReturnValue(true);
+    wait(GOAL_START_HOLD_MS);
+    const coin = readCoin();
+
+    expect(coin).toContain(SOLVED_WORDS);
+    expect(getReplayButton().disabled).toBe(false);
   });
 
   describe("押して飛ばした場合", () => {

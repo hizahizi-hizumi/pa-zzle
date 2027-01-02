@@ -17,8 +17,8 @@ type FigureCoinProps = {
 
 const sizeClassNames = {
   example: "size-52",
-  // 3つを矢印でつないでも、いちばん狭い画面の面に収まる大きさ。
-  flow: "size-16",
+  // 3つを矢印でつないでも、面に収まる大きさ。
+  flow: "size-16 lg:size-32",
 } as const;
 
 /** 押せない硬貨。見せる硬貨と漢字は決まっているので、本番の一覧は読み込まない。 */

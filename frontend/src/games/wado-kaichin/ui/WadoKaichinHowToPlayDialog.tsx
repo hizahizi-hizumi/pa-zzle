@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { HowToPlayCaptionLayers } from "@/components/HowToPlayCaptionLayers";
 import { HowToPlayExample } from "@/components/HowToPlayExample";
 import {
   type HowToPlayKey,
@@ -16,7 +15,6 @@ import { HowToPlaySection } from "@/components/HowToPlaySection";
 import { playMenuOperationItems } from "@/components/play-menu-operations";
 import { useWideScreen } from "@/components/wide-screen";
 import { ERASE_BUTTON_NAME, SCORE_ITEM_LABELS } from "@/games/play-vocabulary";
-import { wadoKaichinPlaces } from "@/games/wado-kaichin/puzzle/rules";
 import {
   WADO_KAICHIN_MISMATCHED_KANJI_PENALTY,
   WADO_KAICHIN_SCORE_MAXIMUMS,
@@ -28,6 +26,7 @@ import { listMadeWords } from "@/games/wado-kaichin/ui/WadoKaichinHowToPlayDialo
 import {
   arrowRuleExample,
   changeFormOperationExample,
+  doubledKanjiRuleExample,
   eraseOperationExample,
   missingWordRuleExample,
   nativeReadingRuleExample,
@@ -57,13 +56,13 @@ const menuOperations: readonly HowToPlayMenuOperation[] = [
   },
   {
     item: playMenuOperationItems.startNewProblem,
-    text: "同じレベルの/別の問題に/変えます。",
+    text: "同じレベルの別の問題に/変えます。",
   },
 ];
 
 const keyboardKeys: readonly HowToPlayKey[] = [
   { keys: ["A", "〜", "Z"], description: "読みを/ローマ字で/打ちます。" },
-  { keys: ["Backspace"], description: "読みの/最後の文字を/消します。" },
+  { keys: ["Backspace"], description: "最後に/打った文字を/消します。" },
   {
     keys: ["←", "→", "↑", "↓"],
     description: "並んだ漢字から/1つを/選びます。",
@@ -77,21 +76,6 @@ const keyboardKeys: readonly HowToPlayKey[] = [
 const scrollKanjiCount = wadoKaichinGuideDictionary.listKanjiByReading(
   scrollOperationExample.reading,
 ).length;
-
-function renderThickArrowCount(words: readonly string[] | null): ReactNode {
-  const thickCount = words?.length ?? 0;
-  return (
-    <HowToPlayCaptionLayers
-      layers={[...wadoKaichinPlaces.keys(), wadoKaichinPlaces.length].map(
-        (count) => ({
-          id: String(count),
-          shown: count === thickCount,
-          content: count === 0 ? "太い矢印は無い" : `太い矢印は${count}本`,
-        }),
-      )}
-    />
-  );
-}
 
 function renderMadeWords(words: readonly string[] | null): ReactNode {
   return words === null || words.length === 0
@@ -129,14 +113,14 @@ export function WadoKaichinHowToPlayDialog({
     <HowToPlayOverlay
       open={open}
       game={wadoKaichinGameIdentity}
-      description="まわりの/4つの漢字の/どれとも/熟語になる漢字を/硬貨の真ん中に/入れる/パズルです。"
+      description="まわりの4つの漢字/すべてと/熟語になる漢字を/硬貨の真ん中に/入れる/パズルです。"
       goal={<GoalPlayback />}
       onClose={onClose}
       onOpenTutorial={onOpenTutorial}
       rules={
         <>
           <HowToPlayRule
-            text="矢印の向きに/読んで/4つとも/2字の熟語に/なる漢字を/入れます。"
+            text="真ん中に/漢字を/1つ/入れます。/矢印の向きに/読んで/2字の熟語を/4つ/作ります。"
             note="4つとも/熟語になれば/どの漢字でも/クリアです。"
             arrangement="stacked"
             examples={
@@ -161,21 +145,32 @@ export function WadoKaichinHowToPlayDialog({
             }
           />
           <HowToPlayRule
-            text="熟語に/なった所の/矢印だけが/太く/なります。/ほかの漢字を/押すと/何度でも/入れ替えられます。"
+            text="熟語になった/2つの漢字の間の矢印が/太く/なります。"
             arrangement="stacked"
             examples={
               <TouchableExample
                 example={arrowRuleExample}
-                renderCaption={renderThickArrowCount}
+                renderCaption={renderMadeWords}
               />
             }
           />
           <HowToPlayRule
-            text="「今年」のように/訓で読む言葉も/熟語に/数えます。"
+            text="音読みの「人物」だけでなく/「なつもの」と読む/「夏物」のような/訓読みの言葉も/熟語に/なります。"
             arrangement="stacked"
             examples={
               <TouchableExample
                 example={nativeReadingRuleExample}
+                renderCaption={renderMadeWords}
+              />
+            }
+          />
+          <HowToPlayRule
+            text="「人人」のように/同じ漢字を/重ねた言葉は/熟語に/なりません。"
+            note="あまり/使われない言葉も/熟語に/ならないことが/あります。"
+            arrangement="stacked"
+            examples={
+              <TouchableExample
+                example={doubledKanjiRuleExample}
                 renderCaption={renderMadeWords}
               />
             }
@@ -189,16 +184,19 @@ export function WadoKaichinHowToPlayDialog({
               `${
                 wide
                   ? "文字のキーを/押して/漢字の読みを/打ちます。"
-                  : "上の段で/「か」などの/行を/押してから/下の段の/文字を/押して/漢字の読みを/打ちます。"
-              }/並んだ漢字を/押すと/真ん中に/入ります。`,
+                  : "上の段で/「か」などの行を/押してから/下の段の文字を/押して/漢字の読みを/打ちます。"
+              }/その読みの漢字が/並ぶので/1つを/押して/真ん中に/入れます。`,
               placeOperationExample,
               {
-                note: "漢字を/入れた後に/文字のキーを/押すと/新しい読みを/打てます。",
+                note: "漢字は/何度でも/入れ替えられます。/入れた後に/文字のキーを/押すと/前の読みが/消えて/新しい読みに/なります。",
               },
             )}
             {renderOperation(
-              "送りがなの/付く読みは/「いきる」のように/最後まで/打つと/その漢字が/並びます。",
+              "送りがなの付く言葉は/送りがなまで/打ちます。/「うごく」と/打つと/「動く」の「動」が/並びます。",
               okuriganaOperationExample,
+              {
+                note: "「うご」のように/打った読みの漢字が/無い間は/「漢字なし」と/出ます。",
+              },
             )}
             {renderOperation(
               "「゛゜小」を/押すと/最後に/打った文字が/「が」「ぱ」や/小さい「ょ」などに/変わります。",
@@ -208,11 +206,14 @@ export function WadoKaichinHowToPlayDialog({
               },
             )}
             {renderOperation(
-              `読みに/合う漢字が/無いと/「漢字なし」と/出ます。/${ERASE_BUTTON_NAME}を/押すと/最後に/打った文字が/消えます。`,
+              `${ERASE_BUTTON_NAME}を/押すと/最後に/打った文字が/消えます。`,
               eraseOperationExample,
+              {
+                note: "漢字を/入れた後に/押すと/前の読みの続きを/打てます。/真ん中の漢字は/そのままです。",
+              },
             )}
             {renderOperation(
-              "漢字が/多い読みでは/漢字の並びを/上へ/動かすと/続きが/見えます。",
+              "漢字が/多い読みでは/並んだ漢字を/上へ/動かすと/続きが/見えます。",
               scrollOperationExample,
               {
                 caption: `「${scrollOperationExample.reading}」と読む漢字は${scrollKanjiCount}字`,
@@ -234,7 +235,7 @@ export function WadoKaichinHowToPlayDialog({
           <HowToPlaySection
             title={SCORE_ITEM_LABELS.speed}
             value={`${WADO_KAICHIN_SCORE_MAXIMUMS.speed}点`}
-            lead={`基準時間以内なら/満点です。/超えると/下がります。/基準時間の/${WADO_KAICHIN_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
+            lead={`問題ごとの基準時間/以内なら/満点です。/超えると/点が/下がります。/基準時間の${WADO_KAICHIN_SPEED_ZERO_SCORE_RATIO}倍で/0点です。`}
           >
             <HowToPlayScoreRow
               measure="基準時間"
@@ -244,12 +245,12 @@ export function WadoKaichinHowToPlayDialog({
           <HowToPlaySection
             title={SCORE_ITEM_LABELS.accuracy}
             value={`${WADO_KAICHIN_SCORE_MAXIMUMS.accuracy}点`}
-            lead="満点から/合わなかった字の/分を/引きます。/0点までしか/下がりません。"
+            lead={`${WADO_KAICHIN_SCORE_MAXIMUMS.accuracy}点から/${WADO_KAICHIN_MISMATCHED_KANJI_LABEL}の分を/引きます。/0点より/下には/なりません。`}
           >
             <HowToPlayScoreRow
               measure={WADO_KAICHIN_MISMATCHED_KANJI_LABEL}
               deduction={`1個 −${WADO_KAICHIN_MISMATCHED_KANJI_PENALTY}点`}
-              text="入れても/4つとも/熟語に/ならなかった漢字を/数えます。/同じ漢字を/もう一度/入れても/増えません。"
+              text="入れても/熟語が/4つ/そろわなかった漢字を/数えます。/同じ漢字を/もう一度/入れても/増えません。"
               figure={<RepeatedKanjiFigure />}
             />
           </HowToPlaySection>

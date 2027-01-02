@@ -9,7 +9,8 @@ export type WadoKaichinExampleStep =
   | { type: "kanji"; kanji: string };
 
 export type WadoKaichinHowToPlayExample = {
-  surroundings: WadoKaichinSurroundings;
+  /** 硬貨のまわりの漢字。読みの打ち方だけを見せる例では、硬貨を置かないので null。 */
+  surroundings: WadoKaichinSurroundings | null;
   /** 始めから硬貨の真ん中に入れてある漢字。 */
   center: string | null;
   /** 始めから打ってある読み。 */
@@ -18,6 +19,8 @@ export type WadoKaichinHowToPlayExample = {
   steps: readonly WadoKaichinExampleStep[];
   /** 読みを打つ所のうち、見せる物。 */
   input: "candidates" | "buttons" | "keys";
+  /** 候補の漢字を見せる段の数。1段で足りる例では、空いた段を残さない。 */
+  candidateRows: 1 | 2;
 };
 
 const { practice, solved } = wadoKaichinGuideExamples;
@@ -31,6 +34,7 @@ export const missingWordRuleExample: WadoKaichinHowToPlayExample = {
   reading: "せい",
   steps: [{ type: "kanji", kanji: "生" }],
   input: "candidates",
+  candidateRows: 1,
 };
 
 export const arrowRuleExample: WadoKaichinHowToPlayExample = {
@@ -42,14 +46,25 @@ export const arrowRuleExample: WadoKaichinHowToPlayExample = {
     { type: "kanji", kanji: "明" },
   ],
   input: "candidates",
+  candidateRows: 1,
 };
 
 export const nativeReadingRuleExample: WadoKaichinHowToPlayExample = {
-  surroundings: solved,
+  surroundings: practice,
   center: null,
-  reading: "とし",
-  steps: [{ type: "kanji", kanji: "年" }],
+  reading: "なつ",
+  steps: [{ type: "kanji", kanji: "夏" }],
   input: "candidates",
+  candidateRows: 1,
+};
+
+export const doubledKanjiRuleExample: WadoKaichinHowToPlayExample = {
+  surroundings: practice,
+  center: null,
+  reading: "ひと",
+  steps: [{ type: "kanji", kanji: "人" }],
+  input: "candidates",
+  candidateRows: 1,
 };
 
 export const placeOperationExample: WadoKaichinHowToPlayExample = {
@@ -61,47 +76,49 @@ export const placeOperationExample: WadoKaichinHowToPlayExample = {
     { type: "kanji", kanji: "名" },
   ],
   input: "keys",
+  candidateRows: 1,
 };
 
 export const okuriganaOperationExample: WadoKaichinHowToPlayExample = {
-  surroundings: practice,
+  surroundings: null,
   center: null,
-  reading: "いき",
-  steps: [
-    { type: "kana", kana: "る" },
-    { type: "kanji", kanji: "生" },
-  ],
+  reading: "うご",
+  steps: [{ type: "kana", kana: "く" }],
   input: "keys",
+  candidateRows: 1,
 };
 
 export const changeFormOperationExample: WadoKaichinHowToPlayExample = {
-  surroundings: practice,
+  surroundings: null,
   center: null,
   reading: "みす",
   steps: [{ type: "change-form" }],
   input: "buttons",
+  candidateRows: 1,
 };
 
 export const eraseOperationExample: WadoKaichinHowToPlayExample = {
-  surroundings: practice,
+  surroundings: null,
   center: null,
   reading: "かか",
   steps: [{ type: "erase" }],
   input: "buttons",
+  candidateRows: 1,
 };
 
 export const scrollOperationExample: WadoKaichinHowToPlayExample = {
-  surroundings: practice,
+  surroundings: null,
   center: null,
   reading: "こう",
   steps: [],
   input: "buttons",
+  candidateRows: 2,
 };
 
-/** 合わなかった字の数え方の図で、順に入れてある漢字。 */
+/** 合わなかった字の数え方の図。コマの間で順に押す漢字ごとに、押し終えた硬貨を見せる。 */
 export const repeatedKanjiFigure = {
   surroundings: practice,
-  centers: ["大", "名", "大"],
+  presses: [["大", "名"], ["大"]],
 } as const;
 
 /** ゴールの盤面で、順に入れる漢字。 */

@@ -1,4 +1,10 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import dictionaryJson from "@/games/wado-kaichin/problem/dictionary.json";
 import { wadoKaichinDictionaryFile } from "@/games/wado-kaichin/problem/dictionary-file";
 import { WADO_KAICHIN_SCORE_MAXIMUMS } from "@/games/wado-kaichin/score";
@@ -43,6 +49,29 @@ describe("WadoKaichinHowToPlayDialog", () => {
       "熟語は毎日、今日、日本、日時",
     );
   });
+
+  test.each([
+    ["熟語になった2つの漢字", "名", "熟語は人名・学名・名物"],
+    ["訓読みの言葉", "夏", "熟語は夏物"],
+    ["同じ漢字を重ねた言葉", "人", "熟語は人命・人物"],
+  ])(
+    "「%s」の例で、漢字を押す前と後に、できている熟語を例の下に出すこと",
+    (rule, kanji, expected) => {
+      const section = within(getPanel("ルール"))
+        .getAllByRole("heading", { level: 3, hidden: true })
+        .find((heading) => heading.textContent?.includes(rule))
+        ?.closest("section");
+      const caption = section?.querySelector("figcaption");
+      const before = caption?.textContent;
+      fireEvent.click(
+        within(section!).getByRole("button", { name: kanji, hidden: true }),
+      );
+      const after = caption?.textContent;
+
+      expect(before).toBe("熟語は無い");
+      expect(after).toBe(expected);
+    },
+  );
 
   test("続きのある漢字の並びの例で、添える字数が並んだ漢字の数と同じであること", () => {
     const groups = within(getPanel("操作")).getAllByRole("group", {
