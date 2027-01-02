@@ -8,6 +8,7 @@ import {
   type MatchstickHowToPlayExample,
   moveExample,
   plusExample,
+  putBackExample,
   replaceExample,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/TouchableExample";
@@ -71,6 +72,7 @@ describe("TouchableExample", () => {
     ["「＝」の場所が変わる", equalsExample, "あと1本"],
     ["棒の動かし方", moveExample, "あと1本"],
     ["置き直し", replaceExample, "あと0本"],
+    ["もとの場所に戻す", putBackExample, "あと0本"],
   ] as const;
 
   test.each(guidedExamples)(
@@ -150,7 +152,7 @@ describe("TouchableExample", () => {
       renderExample(replaceExample);
     });
 
-    test("動かしていない棒を押すと、持たずに、持ち上がらない音を鳴らし、手がかりを消すこと", () => {
+    test("動かしていない棒を押すと、持たずに、持ち上がらない音を鳴らし、手がかりを残すこと", () => {
       press("1文字目 上の棒");
 
       const sounds = listPlayedSounds();
@@ -159,34 +161,64 @@ describe("TouchableExample", () => {
 
       expect(sounds).toEqual(["refused"]);
       expect(places).toEqual([]);
-      expect(hinted).toBeNull();
+      expect(hinted).toBe("5文字目 左下の棒");
     });
 
-    test("弾かれた後に動かした棒を持つと、置く場所の手がかりを出すこと", () => {
-      press("1文字目 上の棒", "5文字目 左下の棒");
+    test("動かしていない棒を押すと、棒と残りの本数へ目を向けさせること", () => {
+      const animate = vi.fn<Element["animate"]>(
+        () => ({ cancel: vi.fn() }) as unknown as Animation,
+      );
+      Element.prototype.animate = animate;
+      press("1文字目 上の棒");
 
-      const hinted = getHintedTargetName();
+      const animatedTexts = animate.mock.contexts.map(
+        (element) => (element as Element).textContent,
+      );
+      Reflect.deleteProperty(Element.prototype, "animate");
 
-      expect(hinted).toBe("1文字目 左上の置き場所");
+      expect(animatedTexts).toContain("0本");
+      expect(animatedTexts).toContain("");
+    });
+  });
+
+  describe("2本動かす例で、動かした棒を持ち直した場合", () => {
+    test("手がかりと持った棒が同じ場所でも、指の送りを止める所を1つにすること", () => {
+      renderExample(limitExample);
+      press(
+        "5文字目 上の棒",
+        "5文字目 右上の置き場所",
+        "5文字目 下の棒",
+        "2文字目 下の横の置き場所",
+        "5文字目 右上の棒",
+      );
+
+      const locks = [
+        ...document.querySelectorAll<HTMLElement>(
+          "[data-matchstick-touch-lock]",
+        ),
+      ].map(({ style }) => `${style.left}:${style.top}`);
+
+      expect(locks).toHaveLength(new Set(locks).size);
     });
   });
 
   describe("完成しない形を見せる例の場合", () => {
-    const { example: twoEquals, reason } = incompleteExamples[0];
+    test.each(incompleteExamples)(
+      "触る前は、完成しないことと「$reason」を見せ、手がかりを付けないこと",
+      ({ example, reason }) => {
+        renderExample(example, reason);
 
-    beforeEach(() => {
-      renderExample(twoEquals, reason);
-    });
+        const shown = hasCaption(`完成しない・${reason}`);
+        const hinted = getHintedTargetName();
 
-    test("触る前は、完成しないこととわけを見せ、手がかりを付けないこと", () => {
-      const shown = hasCaption(`完成しない・${reason}`);
-      const hinted = getHintedTargetName();
-
-      expect(shown).toBe(true);
-      expect(hinted).toBeNull();
-    });
+        expect(shown).toBe(true);
+        expect(hinted).toBeNull();
+      },
+    );
 
     test("棒を動かすと、触る前の形のわけを消し、動かせる本数を見せること", () => {
+      const { example, reason } = incompleteExamples[0];
+      renderExample(example, reason);
       press("1文字目 右下の棒", "1文字目 左下の置き場所");
 
       const shown = hasCaption("あと0本");

@@ -16,10 +16,16 @@ export const matchstickGuideExamples = {
   /** 「−」に足して「＝」にし、「＝」の場所が変わる。 */
   equals: { startEquation: "1-6=5", answerEquation: "1=6-5", moveLimit: 1 },
   replace: { startEquation: "3+4=5", answerEquation: "9-4=5", moveLimit: 1 },
+  putBack: { startEquation: "2-5=3", answerEquation: "2=5-3", moveLimit: 1 },
 } as const satisfies Record<string, MatchstickGuideExample>;
 
-/** 遊び方で、途中まで動かした姿から始める式。`replace` から、本数を使い切って外した姿。 */
-export const matchstickMisplacedEquation = "3-4=6";
+/** 遊び方で、本数を使い切って外した姿から始める例の、その姿の式。 */
+export const matchstickMisplacedEquations = {
+  /** 正しい棒を、違う場所へ動かした。 */
+  replace: "3-4=6",
+  /** 動かさなくてよい棒を動かした。 */
+  putBack: "2-5=5",
+} as const;
 
 /** 遊び方で、計算が合って見えても完成しない例として見せる式。問題にはならない式なので、問題集とは重ならない。 */
 export const matchstickIncompleteEquations = {
@@ -40,7 +46,6 @@ export const matchstickReservedExamples: readonly MatchstickGuideExample[] = [
   // 「−」に足して「＋」にする。
   { startEquation: "2-4=8", answerEquation: "2+4=6", moveLimit: 1 },
   // 「−」に足して「＝」にし、「＝」の場所が変わる。
-  { startEquation: "2-5=3", answerEquation: "2=5-3", moveLimit: 1 },
   // 2本を動かす。
   { startEquation: "2+1=1", answerEquation: "2=1+1", moveLimit: 2 },
   { startEquation: "2-4=3", answerEquation: "2=4-2", moveLimit: 2 },

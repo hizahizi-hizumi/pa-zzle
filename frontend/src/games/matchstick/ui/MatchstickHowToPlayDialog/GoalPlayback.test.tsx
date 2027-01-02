@@ -71,7 +71,9 @@ describe("GoalPlayback", () => {
 
       const replayedSticks = listSticks();
 
-      expect(skippedSticks).not.toEqual(startSticks);
+      expect(startSticks).toContain("1文字目 右上の棒");
+      expect(skippedSticks).toContain("1文字目 左下の棒");
+      expect(skippedSticks).not.toContain("1文字目 右上の棒");
       expect(replayedSticks).toEqual(startSticks);
     });
   });
@@ -91,8 +93,11 @@ describe("GoalPlayback", () => {
       });
 
       const skippable = screen.queryByLabelText(skipLabel);
+      const sticks = listSticks();
 
       expect(skippable).toBeNull();
+      expect(sticks).toContain("1文字目 左下の棒");
+      expect(sticks).not.toContain("1文字目 右上の棒");
     });
   });
 });

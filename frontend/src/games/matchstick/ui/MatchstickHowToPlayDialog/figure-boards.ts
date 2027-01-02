@@ -15,7 +15,7 @@ import {
   type MatchstickGuideExample,
   matchstickGuideExamples,
   matchstickIncompleteEquations,
-  matchstickMisplacedEquation,
+  matchstickMisplacedEquations,
 } from "@/games/matchstick/tutorial/guide-examples";
 
 export type MatchstickHowToPlayExample = {
@@ -52,7 +52,13 @@ export const moveExample = createExample(matchstickGuideExamples.change);
 /** 本数を使い切って外した姿から、動かした棒を置き直す。 */
 export const replaceExample: GuidedExample = {
   ...createExample(matchstickGuideExamples.replace),
-  firstBoard: createMatchstickBoard(matchstickMisplacedEquation),
+  firstBoard: createMatchstickBoard(matchstickMisplacedEquations.replace),
+};
+
+/** 本数を使い切って外した姿から、動かした棒をもとの場所に戻して、ほかの棒を動かす。 */
+export const putBackExample: GuidedExample = {
+  ...createExample(matchstickGuideExamples.putBack),
+  firstBoard: createMatchstickBoard(matchstickMisplacedEquations.putBack),
 };
 
 function createIncompleteExample(

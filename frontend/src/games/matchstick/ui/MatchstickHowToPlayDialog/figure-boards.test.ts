@@ -15,6 +15,7 @@ import {
   moveExample,
   plainDigitBoards,
   plusExample,
+  putBackExample,
   replaceExample,
   variantDigitFigures,
 } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
@@ -27,6 +28,7 @@ describe("listSolvingFigures", () => {
     ["「＝」の場所が変わる", equalsExample],
     ["棒の動かし方", moveExample],
     ["置き直し", replaceExample],
+    ["もとの場所に戻す", putBackExample],
   ] as const;
 
   test.each(examples)(
@@ -48,6 +50,7 @@ describe("手がかりの付いた例とゴールの式", () => {
     equalsExample,
     moveExample,
     replaceExample,
+    putBackExample,
   ])("答えが1つだけで、例の終わりの盤面と同じこと: %#", (example) => {
     const analysis = analyzeMatchstickDifficulty(example.puzzle);
 
@@ -58,16 +61,22 @@ describe("手がかりの付いた例とゴールの式", () => {
   });
 });
 
-describe("replaceExample", () => {
-  test("本数を使い切って、正しい式になっていない盤面から始めること", () => {
-    const { puzzle, firstBoard } = replaceExample;
+describe("外した姿から始める例", () => {
+  const cases = [
+    ["置き直し", replaceExample],
+    ["もとの場所に戻す", putBackExample],
+  ] as const;
 
-    const remaining = countRemainingMatchstickMoves(puzzle, firstBoard);
-    const solved = isMatchstickSolved(firstBoard);
+  test.each(cases)(
+    "%sの例は、本数を使い切って、正しい式になっていない盤面から始めること",
+    (_, { puzzle, firstBoard }) => {
+      const remaining = countRemainingMatchstickMoves(puzzle, firstBoard);
+      const solved = isMatchstickSolved(firstBoard);
 
-    expect(remaining).toBe(0);
-    expect(solved).toBe(false);
-  });
+      expect(remaining).toBe(0);
+      expect(solved).toBe(false);
+    },
+  );
 });
 
 describe("incompleteExamples", () => {

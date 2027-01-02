@@ -7,6 +7,7 @@ import { HowToPlayVerdict } from "@/components/HowToPlayVerdict";
 import { HowToPlayVerdictLine } from "@/components/HowToPlayVerdictLine";
 import { HowToPlayVerdictMark } from "@/components/HowToPlayVerdictMark";
 import { useHowToPlayExampleSelection } from "@/components/how-to-play-example-selection";
+import { PlayAttention } from "@/components/PlayAttention";
 import type {
   MatchstickOperation,
   MatchstickRefusal,
@@ -56,7 +57,6 @@ export function TouchableExample({
   function handleLiftStick(stick: MatchstickPlace): void {
     if (canLiftMatchstick(puzzle, figure.board, stick)) {
       setFigure({ ...figure, liftedStick: stick });
-      setRefusal(null);
       return;
     }
     feedbackIdRef.current += 1;
@@ -94,7 +94,14 @@ export function TouchableExample({
     ...Array.from({ length: puzzle.moveLimit + 1 }, (_, count) => ({
       id: `remaining-${count}`,
       shown: !solved && !incompleteReasonShown && count === remainingMoveCount,
-      content: `あと${count}本`,
+      content: (
+        <span>
+          あと
+          <PlayAttention
+            attentionId={refusal?.id}
+          >{`${count}本`}</PlayAttention>
+        </span>
+      ),
     })),
     {
       id: "solved",
@@ -131,8 +138,7 @@ export function TouchableExample({
           size="example"
           refusal={refusal}
           hintPlace={
-            // 弾かれた後は、どの棒を持てるかを自分で選び直すまで出さない。
-            answerBoard === null || refusal !== null
+            answerBoard === null
               ? null
               : findNextMatchstickTarget(
                   puzzle,

@@ -78,6 +78,18 @@ function getHintCorner(
   }
 }
 
+function listDistinctPlaces(
+  places: readonly (MatchstickPlace | null)[],
+): MatchstickPlace[] {
+  return [
+    ...new Map(
+      places
+        .filter((place) => place !== null)
+        .map((place) => [getMatchstickPlaceKey(place), place]),
+    ).values(),
+  ];
+}
+
 const ignoredInput: FigureInput = {
   onLiftStick() {},
   onReleaseStick() {},
@@ -108,9 +120,7 @@ export function HowToPlayFigure({
         // 操作できない盤は持った棒を見せないので、再生で棒を持っている間だけは、inert で押しを止めた操作できる盤として描く。
         interactionDisabled={input === undefined && figure.liftedStick === null}
         // 手がかりの棒と持っている棒から引っ張れるよう、その周りだけで送りを止める。
-        touchLockPlaces={[...new Set([hintPlace, figure.liftedStick])].filter(
-          (place) => place !== null,
-        )}
+        touchLockPlaces={listDistinctPlaces([hintPlace, figure.liftedStick])}
         placeOverlays={
           hintPlace === null
             ? undefined
@@ -119,7 +129,7 @@ export function HowToPlayFigure({
                   getMatchstickPlaceKey(hintPlace),
                   <HowToPlayPressHint
                     key="hint"
-                    frame="edge"
+                    frame="outside"
                     outline="square"
                     pointer="outside-corner"
                     corner={getHintCorner(figure.board, hintPlace)}
