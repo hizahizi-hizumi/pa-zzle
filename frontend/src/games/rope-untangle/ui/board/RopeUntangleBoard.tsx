@@ -45,6 +45,8 @@ type RopeUntangleBoardProps = {
   ropes: RopeUntangleRopes;
   selectedHole: number | null;
   blockNotice: RopeUntangleBlockNotice | null;
+  /** 動かせない端の知らせを、`blockNotice` が替わるまで残すか。 */
+  blockNoticeHeld?: boolean;
   interactionDisabled: boolean;
   /** クリア演出を見せるか。 */
   clearing?: boolean;
@@ -55,6 +57,8 @@ type RopeUntangleBoardProps = {
   /** 運んだ端を離した。どの穴からも離れた所で離したときは、`toHole` が `null`。 */
   onDropEnd: (fromHole: number, toHole: number | null) => void;
   onReleaseSelection: () => void;
+  /** 端を運び始めたときにその穴を、運び終えたときに `null` を知らせる。 */
+  onCarryChange?: (hole: number | null) => void;
   /** クリア演出を、遊ぶ人が飛ばした。 */
   onClearSkip?: () => void;
   onClearAnimationComplete?: () => void;
@@ -71,6 +75,7 @@ export function RopeUntangleBoard({
   ropes,
   selectedHole,
   blockNotice,
+  blockNoticeHeld = false,
   interactionDisabled,
   clearing = false,
   touchScrollLock = "board",
@@ -78,6 +83,7 @@ export function RopeUntangleBoard({
   onPressHole,
   onDropEnd,
   onReleaseSelection,
+  onCarryChange = doNothing,
   onClearSkip,
   onClearAnimationComplete = doNothing,
 }: RopeUntangleBoardProps) {
@@ -110,8 +116,12 @@ export function RopeUntangleBoard({
     },
     onPressGround: releaseSelection,
     onDropEnd,
+    onCarryChange,
   });
-  const shownBlock = useShownBlock(blockNotice, holdsBlockedEnd);
+  const shownBlock = useShownBlock(
+    blockNotice,
+    holdsBlockedEnd || blockNoticeHeld,
+  );
 
   // 運んだ直後に押したボタンの click が届くよう、touchstart の既定の動作を止める。React は touchstart を passive で受けるので、直接受ける。
   useEffect(() => {

@@ -9,6 +9,7 @@ import {
   type RopeUntangleRopes,
 } from "@/games/rope-untangle/puzzle/board";
 import {
+  doRopesCross,
   findRopeEndBlock,
   isRopeUntangleCleared,
   listCoveringRopeIds,
@@ -42,7 +43,8 @@ type Progress = TutorialProgress<
 /** 手を引く手順の並び。 */
 const STEP = { move: 0, pressCovered: 1, uncover: 2, untangle: 3, released: 4 };
 
-const [movedRopeId, askedRopeId, upperRopeId] = [4, 2, 3];
+/** 最初に動かすロープと、その下になるロープ。 */
+const [upperRopeId, lowerRopeId] = [2, 3];
 
 function perform(
   progress: Progress,
@@ -134,12 +136,22 @@ function canClearByTopRopesOnly(ropes: RopeUntangleRopes): boolean {
   );
 }
 
+/** ヒントのとおりに動かし続けた後。 */
+function followHints(progress: Progress): Progress {
+  let current = progress;
+  for (let count = 0; count < 10 && current.phase === "playing"; count += 1) {
+    const hint = findRopeUntangleTutorialHint(current.boardState)!;
+    current = perform(current, drop(hint.fromHole, hint.toHole));
+  }
+  return current;
+}
+
 const playing = finishTutorialIntro(startTutorial(ropeUntangleTutorial));
-const movedFirst = perform(playing, drop(3, 5));
-const uncovering = perform(movedFirst, press(4));
-const untangling = perform(uncovering, drop(1, 7));
-const released = perform(untangling, drop(0, 3));
-const clearingMoves = [drop(7, 0), drop(9, 1)];
+const movedFirst = perform(playing, drop(2, 5));
+const uncovering = perform(movedFirst, press(3));
+const untangling = perform(uncovering, drop(8, 6));
+const released = perform(untangling, drop(7, 2));
+const clearingMoves = [drop(11, 7), drop(1, 11)];
 
 const uncoverOutcomes = exploreStep([uncovering]);
 const untangleOutcomes = exploreStep(uncoverOutcomes.finished);
@@ -174,39 +186,56 @@ describe("手を引く手順", () => {
     expect(stages).toEqual([
       [STEP.move, 0],
       [STEP.pressCovered, 1],
-      [STEP.uncover, 1],
+      [STEP.uncover, 2],
       [STEP.untangle, 2],
       [STEP.released, 2],
     ]);
   });
 
-  test("操作を教える手で、そのロープがほどけること", () => {
-    const untangled = [playing, movedFirst].map((progress) =>
-      isUntangled(progress, movedRopeId),
-    );
+  test("操作を教える手の行き先が、ゴールの盤面でもそのロープの端のある穴であること", () => {
+    const goalRope = findRopeAtHole(ropeUntangleTutorial.goal().ropes, 5);
 
-    expect(untangled).toEqual([false, true]);
+    const movedRope = findRopeAtHole(getRopes(untangling), 5);
+
+    expect(goalRope?.holes).toEqual(expect.arrayContaining([5, 6]));
+    expect(movedRope?.holes).toEqual(expect.arrayContaining([5, 6]));
   });
 
-  test("赤くするロープは、次の手順でどけるロープだけで、その上には何も乗っていないこと", () => {
-    const block = findRopeEndBlock(
-      ropeUntangleTutorialBoard,
-      getRopes(movedFirst),
-      4,
-    );
+  describe("動かしたロープがいちばん上に乗るルール", () => {
+    test("動かす前は、次に押すロープのほうが並びの上にあり、2本は重ならず、どちらも動かせること", () => {
+      const ropes = getRopes(playing);
 
-    expect(block).toEqual({
-      reason: "covered",
-      coveringRopeIds: [upperRopeId],
+      const [upper, lower] = [upperRopeId, lowerRopeId].map(
+        (ropeId) => ropes.find(({ id }) => id === ropeId)!,
+      );
+
+      expect(ropes.indexOf(lower!)).toBeGreaterThan(ropes.indexOf(upper!));
+      expect(doRopesCross(lower!, upper!)).toBe(false);
+      expect(
+        [upperRopeId, lowerRopeId].map((id) => countCovering(playing, id)),
+      ).toEqual([0, 0]);
     });
-    expect(countCovering(movedFirst, upperRopeId)).toBe(0);
+
+    test("動かすと、次に押すロープの上に乗り、そのロープだけが動かせなくしていること", () => {
+      const block = findRopeEndBlock(
+        ropeUntangleTutorialBoard,
+        getRopes(movedFirst),
+        3,
+      );
+
+      expect(block).toEqual({
+        reason: "covered",
+        coveringRopeIds: [upperRopeId],
+      });
+      expect(countCovering(movedFirst, upperRopeId)).toBe(0);
+    });
   });
 
   test.each([
     ["どける手順", uncoverOutcomes],
     ["重ならない穴へ動かす手順", untangleOutcomes],
   ] as const)(
-    "%sの、どの盤にも、進む手と進まない手が2つずつはあること",
+    "%sの、始めの盤には進む手と進まない手が2つずつあり、外れた手を打った後の盤にも1つずつはあること",
     (_, { staying }) => {
       const counts = staying.map((progress) => {
         const nexts = listNextProgresses(progress);
@@ -228,8 +257,8 @@ describe("手を引く手順", () => {
 
   test("どうどけても、頼んだロープの上は空き、まだほかのロープの上に乗っていること", () => {
     const states = uncoverOutcomes.finished.map((progress) => [
-      countCovering(progress, askedRopeId),
-      isUntangled(progress, askedRopeId),
+      countCovering(progress, lowerRopeId),
+      isUntangled(progress, lowerRopeId),
     ]);
 
     expect(states).toEqual(states.map(() => [0, false]));
@@ -245,23 +274,43 @@ describe("手を引く手順", () => {
   });
 
   test("端を押してから穴を押しても、運んだときと同じ盤になること", () => {
-    const pressed = perform(playing, press(3), press(5));
+    const pressed = perform(playing, press(2), press(5));
 
     expect(getRopes(pressed)).toEqual(getRopes(movedFirst));
     expect(pressed.stepIndex).toBe(STEP.pressCovered);
   });
 
   test.each([
-    ["運ぶ手順で、別の穴へ運ぶ", playing, drop(3, 7)],
-    ["運ぶ手順で、別の端を押す", playing, press(1)],
-    ["運ぶ手順で、まだ教えていない、上に乗られた端を押す", playing, press(4)],
-    ["押す手順で、別の端を押す", movedFirst, press(1)],
+    ["運ぶ手順で、別の穴へ運ぶ", playing, drop(2, 6)],
+    ["運ぶ手順で、別の端を押す", playing, press(9)],
+    ["運ぶ手順で、まだ教えていない、上に乗られた端を押す", playing, press(0)],
+    ["押す手順で、上に何も乗っていない端を押す", movedFirst, press(9)],
   ] as const)(
     "印の所のほかの操作では、何も変えないこと: %s",
     (_, progress, action) => {
       const ignored = perform(progress, action);
 
       expect(ignored).toBe(progress);
+    },
+  );
+});
+
+describe("上に乗られた端を押す手順", () => {
+  test.each([
+    ["指している端", 3, STEP.uncover],
+    ["同じロープの反対の端", 7, STEP.uncover],
+    ["ほかのロープの端", 0, STEP.pressCovered],
+  ] as const)(
+    "%sを押すと、乗っているロープを赤くすること",
+    (_, hole, expectedStepIndex) => {
+      const pressed = perform(movedFirst, press(hole));
+
+      expect(pressed.boardState.reaction).toMatchObject({
+        type: "blocked",
+        hole,
+      });
+      expect(pressed.violated).toBe(false);
+      expect(pressed.stepIndex).toBe(expectedStepIndex);
     },
   );
 });
@@ -274,37 +323,95 @@ describe("進まなかった手", () => {
     }).headline;
   }
 
+  const askedRope = "先に印の付いたロープの端を動かします";
+  const notEmptyHole = "空いた穴の上で離すと\nロープの端をその穴へ動かせます";
+  const covered = "今押したロープの上には\nほかのロープが乗っています";
+
   const cases = [
-    ["どける手順で、ほかのロープを運ぶ", uncovering, drop(5, 3), false],
-    ["どける手順で、上に乗られた端を押す", uncovering, press(2), false],
-    ["どける手順で、まだ上に乗る穴へ運ぶ", uncovering, drop(1, 3), true],
-    ["動かす手順で、ほかのロープを押す", untangling, press(5), false],
+    ["どける手順で、ほかのロープを運ぶ", uncovering, drop(11, 2), askedRope],
     [
-      "動かす手順で、ほかのロープと重なる穴へ運ぶ",
-      untangling,
-      drop(0, 1),
-      true,
+      "どける手順で、ほかのロープを穴の無い所で離す",
+      uncovering,
+      drop(11, null),
+      askedRope,
     ],
-    ["手を離した後に、上に乗られた端を押す", released, press(2), false],
-    ["手を離した後に、ふさがった穴へ運ぶ", released, drop(7, 2), false],
-    ["手を離した後に、穴の無い所で離す", released, drop(7, null), false],
-    ["手を離した後に、端を選ばずに空いた穴を押す", released, press(0), false],
+    [
+      "どける手順で、ほかのロープをふさがった穴で離す",
+      uncovering,
+      drop(11, 0),
+      askedRope,
+    ],
+    [
+      "どける手順で、頼んだロープを穴の無い所で離す",
+      uncovering,
+      drop(8, null),
+      notEmptyHole,
+    ],
+    ["どける手順で、上に乗られた端を押す", uncovering, press(0), covered],
+    ["動かす手順で、ほかのロープを押す", untangling, press(9), askedRope],
+    [
+      "動かす手順で、ほかのロープを穴の無い所で離す",
+      untangling,
+      drop(11, null),
+      askedRope,
+    ],
+    ["手を離した後に、上に乗られた端を押す", released, press(1), covered],
+    ["手を離した後に、ふさがった穴へ運ぶ", released, drop(11, 0), notEmptyHole],
+    [
+      "手を離した後に、穴の無い所で離す",
+      released,
+      drop(11, null),
+      notEmptyHole,
+    ],
+    [
+      "手を離した後に、端を選ばずに空いた穴を押す",
+      released,
+      press(7),
+      "先にロープの端を押して選びます",
+    ],
   ] as const;
 
   test.each(cases)(
-    "わけを一言で返し、本番で動く手だけを盤に残すこと: %s",
-    (_, progress, action, expectedMoved) => {
+    "盤を変えずに、わけを一言で返すこと: %s",
+    (_, progress, action, expectedHeadline) => {
       const next = perform(progress, action);
 
-      expect(next.violated).toBe(true);
+      const headline = describeState(next);
+
+      expect(headline).toBe(expectedHeadline);
       expect(next.stepIndex).toBe(progress.stepIndex);
-      expect(describeState(next)).not.toBe(describeState(progress));
-      expect(getRopes(next) !== getRopes(progress)).toBe(expectedMoved);
+      expect(getRopes(next)).toBe(getRopes(progress));
+    },
+  );
+
+  test.each([
+    [
+      "どける手順で、まだ上に乗る穴へ運ぶ",
+      uncovering,
+      drop(5, 6),
+      "このロープはまだ\nさっき押したロープの上に乗っています",
+    ],
+    [
+      "動かす手順で、ほかのロープと重なる穴へ運ぶ",
+      untangling,
+      drop(3, 2),
+      "動かしたロープが\nほかのロープの上に乗りました",
+    ],
+  ] as const)(
+    "本番で動く手は盤に残し、わけを一言で返すこと: %s",
+    (_, progress, action, expectedHeadline) => {
+      const next = perform(progress, action);
+
+      const headline = describeState(next);
+
+      expect(headline).toBe(expectedHeadline);
+      expect(next.stepIndex).toBe(progress.stepIndex);
+      expect(getRopes(next)).not.toBe(getRopes(progress));
     },
   );
 
   test("次に正しく動かすと、一言を元へ戻して先へ進むこと", () => {
-    const next = perform(uncovering, press(2), drop(1, 7));
+    const next = perform(uncovering, press(0), drop(8, 6));
 
     expect(next.violated).toBe(false);
     expect(next.stepIndex).toBe(STEP.untangle);
@@ -314,9 +421,9 @@ describe("進まなかった手", () => {
 describe("listRopeUntangleTutorialCandidateHoles", () => {
   test.each([
     ["どける手順の始めは、自分で見つけさせる", uncovering, []],
-    ["どける手順で外れた手を打った後", perform(uncovering, press(2)), [1, 11]],
-    ["動かす手順", untangling, [0, 4]],
-    ["動かす手順で端を選んだ後", perform(untangling, press(0)), []],
+    ["どける手順で外れた手を打った後", perform(uncovering, press(0)), [5, 8]],
+    ["動かす手順", untangling, [3, 7]],
+    ["動かす手順で端を選んだ後", perform(untangling, press(3)), []],
     ["手を離した後", released, []],
   ] as const)("動かすロープの両端を返すこと: %s", (_, progress, expected) => {
     const holes = listRopeUntangleTutorialCandidateHoles(
@@ -351,12 +458,20 @@ describe("findRopeUntangleTutorialStuckHole", () => {
 
 describe("手を離した後", () => {
   test("端を選び、選びを外せること", () => {
-    const selected = perform(released, press(7));
+    const selected = perform(released, press(11));
     const deselected = perform(selected, { type: "release" });
 
-    expect(selected.boardState.selectedHole).toBe(7);
+    expect(selected.boardState.selectedHole).toBe(11);
     expect(deselected.boardState.selectedHole).toBeNull();
     expect(getRopes(deselected)).toBe(getRopes(released));
+  });
+
+  test("手順のどの手を選んで来た盤からも、ヒントのとおりに動かせば解けること", () => {
+    const phases = untangleOutcomes.finished.map(
+      (progress) => followHints(progress).phase,
+    );
+
+    expect(new Set(phases)).toEqual(new Set(["solved"]));
   });
 
   test("でたらめに動かした盤からも、ヒントのとおりに動かし続ければ解けること", () => {
@@ -374,12 +489,7 @@ describe("手を離した後", () => {
         );
         progress = strayed.phase === "playing" ? strayed : progress;
       }
-      for (let count = 0; count < 30 && progress.phase === "playing"; ) {
-        const hint = findRopeUntangleTutorialHint(progress.boardState)!;
-        progress = perform(progress, drop(hint.fromHole, hint.toHole));
-        count += 1;
-      }
-      return progress.phase;
+      return followHints(progress).phase;
     });
 
     expect(new Set(phases)).toEqual(new Set(["solved"]));

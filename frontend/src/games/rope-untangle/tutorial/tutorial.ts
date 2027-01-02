@@ -36,7 +36,8 @@ export type RopeUntangleTutorialStep =
   TutorialStep<RopeUntangleTutorialRuleId> &
     (
       | { task: "move"; move: RopeUntangleTutorialMove }
-      | { task: "press-covered"; hole: number }
+      /** そのロープの端を押す。指すのは `hole`。 */
+      | { task: "press-covered"; ropeId: number; hole: number }
       /** そのロープを動かして、`uncoveredRopeId` のロープの上から、乗っているロープを無くす。 */
       | { task: "uncover"; ropeId: number; uncoveredRopeId: number }
       /** そのロープを動かして、どのロープとも重ならなくする。 */
@@ -90,53 +91,61 @@ type Reading =
   | { type: "select"; hole: number | null }
   | { type: "move"; move: RopeUntangleTutorialMove; carried: boolean }
   | { type: "blocked"; hole: number; block: RopeUntangleEndBlock }
-  | { type: "refused" }
-  | { type: "dropped-outside" }
+  /** 空いた穴のほかで離した。`occupied` は、ほかの端がある穴で離したとき。 */
+  | { type: "dropped"; fromHole: number; occupied: boolean }
   | { type: "no-end-selected" };
 
-const start = parseRopeUntangleArrangement("12:8a-29-04-1b-36:");
-const goal = parseRopeUntangleArrangement("12:8a-34-56-0b-12:");
+const start = parseRopeUntangleArrangement("12:04-1a-28-37-9b:");
+const goal = parseRopeUntangleArrangement("12:04-23-56-79-ab:");
 
 export const ropeUntangleTutorialBoard: RopeUntangleBoard = start.board;
+
+/** 最初に動かして、次のロープの上に乗せるロープ。 */
+const UPPER_ROPE_ID = 2;
+/** 上に乗られて動かせなくなるロープ。 */
+const LOWER_ROPE_ID = 3;
 
 const steps: readonly RopeUntangleTutorialStep[] = [
   {
     message: {
-      headline: "ロープの端を押したまま\n空いた穴まで運びます",
+      headline: "ロープの端を押したまま\n印の付いた空いた穴まで動かします",
       detail: "端を押してから空いた穴を押しても動かせます",
     },
     introducedRuleId: null,
     task: "move",
-    move: { fromHole: 3, toHole: 5 },
+    move: { fromHole: 2, toHole: 5 },
   },
   {
+    // 前の手順で動かしたロープが、次に押すロープの上に乗った所を見せながら伝える。
     message: {
-      headline:
-        "上にロープが乗っている端を押すと\n乗っているロープが赤くなります",
-      detail: null,
+      headline: "端を動かすと\nそのロープがいちばん上に乗ります",
+      detail:
+        "下になったロープの端を押すと\n上に乗っているロープが赤くなります",
     },
-    introducedRuleId: "cover",
+    introducedRuleId: "top",
     task: "press-covered",
-    hole: 4,
+    ropeId: LOWER_ROPE_ID,
+    hole: 3,
   },
   {
     message: {
       headline: "上に何も乗っていないロープなら端を動かせます",
-      detail: "赤くなったロープを先にどけます",
+      detail: "赤くなったロープの端を動かして先にどけます",
     },
-    introducedRuleId: null,
+    introducedRuleId: "cover",
     task: "uncover",
-    ropeId: 3,
-    uncoveredRopeId: 2,
+    ropeId: UPPER_ROPE_ID,
+    uncoveredRopeId: LOWER_ROPE_ID,
   },
   {
     message: {
-      headline: "端を動かしたロープは\nいちばん上に乗ります",
-      detail: "印の付いたロープの端を\nほかのロープと重ならない穴へ動かします",
+      headline: "ほかのロープと重ならなくなると\nロープの色が変わります",
+      detail:
+        "印の付いたロープの端を\nほかのロープと重ならないように動かします",
     },
-    introducedRuleId: "top",
+    introducedRuleId: null,
     task: "untangle",
-    ropeId: 2,
+    ropeId: LOWER_ROPE_ID,
   },
 ];
 
@@ -156,14 +165,14 @@ function readAction(
   if (action.type === "drop") {
     const { fromHole, toHole } = action;
     if (toHole === null) {
-      return { type: "dropped-outside" };
+      return { type: "dropped", fromHole, occupied: false };
     }
     if (toHole === fromHole) {
       return { type: "select", hole: null };
     }
     return findRopeAtHole(ropes, toHole) === null
       ? { type: "move", move: { fromHole, toHole }, carried: true }
-      : { type: "refused" };
+      : { type: "dropped", fromHole, occupied: true };
   }
   const { hole } = action;
   const press = interpretHolePress(
@@ -218,10 +227,14 @@ function performGuidedStep(
 ): Performance {
   const ignored: Performance = { state, outcome: "ignored" };
   if (step.task === "press-covered") {
-    return reading.type === "blocked" && reading.hole === step.hole
+    // 上に乗られた端なら、どれを押しても、一言のとおりに乗っているロープを赤くする。
+    return reading.type === "blocked"
       ? {
           state: { ...createBoardState(state.ropes), reaction: reading },
-          outcome: "stepped",
+          outcome:
+            findRopeAtHole(state.ropes, reading.hole)?.id === step.ropeId
+              ? "stepped"
+              : "continued",
         }
       : ignored;
   }
@@ -286,10 +299,11 @@ function performChoice(
           };
     case "blocked":
       return deviate("covered", reading);
-    case "refused":
-      return deviate("not-empty-hole", reading);
-    case "dropped-outside":
-      return deviate("not-empty-hole");
+    case "dropped":
+      return deviate(
+        isOtherRope(reading.fromHole) ? "other-rope" : "not-empty-hole",
+        reading.occupied ? { type: "refused" } : null,
+      );
     case "no-end-selected":
       return deviate("no-end-selected");
     case "move": {
@@ -331,7 +345,7 @@ function performRopeUntangleTutorialAction(
     : performChoice(step, state, reading);
 }
 
-const askedRopeMessage = "今は印の付いたロープの端を動かします";
+const askedRopeMessage = "先に印の付いたロープの端を動かします";
 
 function describeRopeUntangleTutorialDeviation(
   { step }: RopeUntangleTutorialSituation,
@@ -340,26 +354,34 @@ function describeRopeUntangleTutorialDeviation(
   switch (deviation) {
     case "covered":
       return {
-        headline: "この端のロープの上には\nほかのロープが乗っています",
+        headline: "今押したロープの上には\nほかのロープが乗っています",
         detail:
-          step === null ? "赤くなったロープを先にどけます" : askedRopeMessage,
+          step === null
+            ? "赤くなったロープの端を動かして先にどけます"
+            : askedRopeMessage,
       };
     case "other-rope":
       return { headline: askedRopeMessage, detail: null };
     case "still-covering":
       return {
-        headline: "動かしたロープが\nまだ上に乗っています",
-        detail: "ほかの空いた穴へ動かします",
+        headline: "このロープはまだ\nさっき押したロープの上に乗っています",
+        detail: "端をほかの空いた穴へ動かします",
       };
     case "still-crossing":
       return {
         headline: "動かしたロープが\nほかのロープの上に乗りました",
-        detail: "どのロープとも重ならない穴へ動かします",
+        detail: "ほかのロープと重ならないように\n別の空いた穴へ端を動かします",
       };
     case "not-empty-hole":
-      return { headline: "空いた穴まで運ぶと動かせます", detail: null };
+      return {
+        headline: "空いた穴の上で離すと\nロープの端をその穴へ動かせます",
+        detail: null,
+      };
     case "no-end-selected":
-      return { headline: "先にロープの端を押します", detail: null };
+      return {
+        headline: "先にロープの端を押して選びます",
+        detail: "次に空いた穴を押すと端が動きます",
+      };
     case null:
       return step?.message ?? freePlay;
   }
@@ -490,10 +512,10 @@ export const ropeUntangleTutorialHintMessage: TutorialMessage = {
 
 const freePlay: TutorialMessage = {
   headline: "残りのロープもほどきます",
-  detail: "どのロープも重ならなければ完成です",
+  detail: "いったんほかのロープに重ねて\n空いた穴を作ってもほどけます",
 };
 
-const pinnedEndGuide = "四角い板で留めた端が出たら\n「遊び方」で確かめられます";
+const pinnedEndGuide = "四角い板で留めた端のことは\n「遊び方」で確かめられます";
 
 export const ropeUntangleTutorial: Tutorial<
   RopeUntangleTutorialRuleId,
@@ -504,21 +526,21 @@ export const ropeUntangleTutorial: Tutorial<
   intro: {
     purpose:
       "ロープの端を空いた穴へ動かして\n絡まったロープを全部ほどくパズルです",
-    goalCaption: "どのロープも重ならなければ完成です",
+    goalCaption: "ロープの重なりを全部なくすと完成です",
   },
   rules: [
+    { id: "top", label: "端を動かすとそのロープがいちばん上に乗ります" },
     { id: "cover", label: "上に何も乗っていないロープなら端を動かせます" },
-    { id: "top", label: "端を動かしたロープはいちばん上に乗ります" },
   ],
   steps,
   freePlay,
   completion: {
     home: {
-      headline: "完成です\n本番も同じようにほどきます",
+      headline: "完成です\n本番のロープも同じようにほどきます",
       detail: pinnedEndGuide,
     },
     play: {
-      headline: "完成です\nプレイ中の盤面も同じようにほどきます",
+      headline: "完成です\nプレイ中のロープも同じようにほどきます",
       detail: pinnedEndGuide,
     },
   },

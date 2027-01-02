@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-
+import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   TutorialCue,
@@ -22,7 +22,6 @@ import {
 import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type { GameProgress } from "@/games/play";
 import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/board-play-state";
-import type { RopeUntangleRopes } from "@/games/rope-untangle/puzzle/board";
 import {
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
@@ -129,19 +128,38 @@ function renderPointer(
   );
 }
 
-/** 端を選ぶまでは、端を行き先の穴まで運ぶしぐさを見せ、選んだ後は行き先の穴を指す。 */
+/**
+ * 端を選ぶまでは、端を行き先の穴まで運ぶしぐさを見せ、選んだ後は行き先の穴を指す。
+ * 運んでいる間は、指で隠れない行き先の印だけにする。
+ */
 function createMoveCues(
   move: RopeUntangleTutorialMove,
-  selectedHole: number | null,
+  {
+    selectedHole,
+    carriedHole,
+  }: { selectedHole: number | null; carriedHole: number | null },
   recallId: number | null,
 ): ReadonlyMap<number, ReactNode> {
   const { fromHole, toHole } = move;
+  if (carriedHole === fromHole) {
+    return new Map([[toHole, renderMark(recallId)]]);
+  }
   return selectedHole === fromHole
     ? new Map([[toHole, renderPointer(recallId)]])
     : new Map([
         [fromHole, renderPointer(recallId, getTraceOffset(move))],
         [toHole, renderMark(recallId)],
       ]);
+}
+
+/** 遊び方の説明と、それを開いている間かを知らせる。 */
+function TutorialHowToPlayDialog({
+  onOpenChange,
+  ...control
+}: HowToPlayDialogControl & { onOpenChange: (open: boolean) => void }) {
+  const { open } = control;
+  useEffect(() => onOpenChange(open), [open, onOpenChange]);
+  return <RopeUntangleHowToPlayDialog {...control} />;
 }
 
 export function RopeUntangleTutorial({
@@ -163,7 +181,7 @@ export function RopeUntangleTutorial({
     previous: RopeUntangleTutorialProgress;
   } | null>(null);
   const [requestedHint, setRequestedHint] = useState<{
-    ropes: RopeUntangleRopes;
+    progress: RopeUntangleTutorialProgress;
     move: RopeUntangleTutorialMove | null;
   } | null>(null);
   const [recall, setRecall] = useState<{
@@ -173,6 +191,9 @@ export function RopeUntangleTutorial({
   const [notice, setNotice] = useState<RopeUntanglePlayNotice | null>(null);
   const [stuckProgress, setStuckProgress] =
     useState<RopeUntangleTutorialProgress | null>(null);
+  /** 指かマウスで運んでいる端の、元の穴。 */
+  const [carriedHole, setCarriedHole] = useState<number | null>(null);
+  const [howToPlayOpen, setHowToPlayOpen] = useState(false);
   // もう一度始めても、前と同じ知らせとみなされないよう、数え直さない。
   const nextIdRef = useRef(0);
   const boardBoxRef = useRef<HTMLDivElement>(null);
@@ -183,17 +204,26 @@ export function RopeUntangleTutorial({
   const { step } = situation;
   const lingering = playing && finishedStep?.stepIndex === stepIndex;
   const hintRequestable = playing && step === null && !lingering;
+  // 端を選んでも手がかりは残し、盤が変わるか、外れた手を打つと消す。
   const hint =
-    hintRequestable && requestedHint?.ropes === boardState.ropes
+    hintRequestable &&
+    requestedHint !== null &&
+    (requestedHint.progress === progress ||
+      (!progress.violated &&
+        requestedHint.progress.boardState.ropes === boardState.ropes))
       ? requestedHint.move
       : null;
   const stuckHole =
     playing && !lingering
       ? findRopeUntangleTutorialStuckHole(situation, boardState)
       : null;
-  const waitsForChoice = open && stuckHole !== null;
+  const waitsForChoice =
+    open && stuckHole !== null && carriedHole === null && !howToPlayOpen;
 
-  useRopeUntangleSoundEffects(notice, soundProgressByPhase[progress.phase]);
+  const { skipClearSound } = useRopeUntangleSoundEffects(
+    notice,
+    soundProgressByPhase[progress.phase],
+  );
 
   useEffect(() => {
     if (!open || finishedStep === null) {
@@ -310,18 +340,23 @@ export function RopeUntangleTutorial({
           ])
         : undefined;
     }
+    const grip = { selectedHole: boardState.selectedHole, carriedHole };
     if (hint !== null) {
-      return createMoveCues(hint, boardState.selectedHole, null);
+      return createMoveCues(hint, grip, null);
     }
     switch (step?.task) {
       case undefined:
         return undefined;
       case "move":
-        return createMoveCues(step.move, boardState.selectedHole, recallId);
+        return createMoveCues(step.move, grip, recallId);
       case "press-covered":
         return new Map([[step.hole, renderPointer(recallId)]]);
       case "uncover":
       case "untangle":
+        // 端の無くなった元の穴に、印を残さない。
+        if (carriedHole !== null) {
+          return undefined;
+        }
         return new Map([
           ...listRopeUntangleTutorialCandidateHoles(situation, boardState).map(
             (hole) => [hole, renderMark(recallId)] as const,
@@ -370,6 +405,8 @@ export function RopeUntangleTutorial({
               blockNotice={
                 !showsGoal && notice?.type === "blocked" ? notice : null
               }
+              // 「赤くなったロープ」と言っている間に、赤を消さない。
+              blockNoticeHeld
               interactionDisabled={showsGoal || !playing}
               clearing={!showsGoal && progress.phase === "solved"}
               holeOverlays={showsGoal ? undefined : listCues()}
@@ -378,6 +415,8 @@ export function RopeUntangleTutorial({
                 perform({ type: "drop", fromHole, toHole })
               }
               onReleaseSelection={() => perform({ type: "release" })}
+              onCarryChange={setCarriedHole}
+              onClearSkip={skipClearSound}
               onClearAnimationComplete={handleClearAnimationComplete}
             />
           )}
@@ -386,15 +425,27 @@ export function RopeUntangleTutorial({
     );
   }
 
+  // 手順を終えた手の結果を見せる間は、外れた手への一言ではなく、その手順の一言に戻す。次の手順で外れた手をすぐ打ったら、待たずに返す。
+  const shownProgress =
+    lingering && !progress.violated
+      ? { ...finishedStep.previous, violated: false }
+      : progress;
   const message =
-    hint === null || progress.violated
-      ? getTutorialMessage(
-          ropeUntangleTutorial,
-          // 次の手順で外れた手をすぐ打ったら、前の一言を待たずに返す。
-          lingering && !progress.violated ? finishedStep.previous : progress,
-          { entry: finish.entry, violationSettled: true },
-        )
+    hint === null
+      ? getTutorialMessage(ropeUntangleTutorial, shownProgress, {
+          entry: finish.entry,
+          violationSettled: true,
+        })
       : ropeUntangleTutorialHintMessage;
+
+  function handleRequestHint(): void {
+    // 手がかりの一言と食い違う、動かせない端の赤を消す。
+    setNotice(null);
+    setRequestedHint({
+      progress,
+      move: findRopeUntangleTutorialHint(boardState),
+    });
+  }
 
   return (
     <TutorialOverlay
@@ -415,16 +466,10 @@ export function RopeUntangleTutorial({
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
-        <RopeUntangleHowToPlayDialog {...control} />
+        <TutorialHowToPlayDialog {...control} onOpenChange={setHowToPlayOpen} />
       )}
       onRequestHint={
-        hintRequestable && hint === null
-          ? () =>
-              setRequestedHint({
-                ropes: boardState.ropes,
-                move: findRopeUntangleTutorialHint(boardState),
-              })
-          : null
+        hintRequestable && hint === null ? handleRequestHint : null
       }
       onClose={handleClose}
     />

@@ -63,6 +63,7 @@ type BoardInputOptions = {
   /** どの穴からも離れた所を押した。 */
   onPressGround: () => void;
   onDropEnd: (fromHole: number, toHole: number | null) => void;
+  onCarryChange: (hole: number | null) => void;
 };
 
 function toBoardPoint(
@@ -85,6 +86,7 @@ export function useBoardInput({
   onMouseDownHole,
   onPressGround,
   onDropEnd,
+  onCarryChange,
 }: BoardInputOptions) {
   const heldRef = useRef<HeldPointer | null>(null);
   const pendingTouchRef = useRef<PendingTouch | null>(null);
@@ -112,6 +114,9 @@ export function useBoardInput({
       return null;
     }
     heldRef.current = null;
+    if (held.carrying) {
+      onCarryChange(null);
+    }
     setCarry(null);
     setHoldsBlockedEnd(false);
     return held;
@@ -167,9 +172,14 @@ export function useBoardInput({
     if (held?.pointerId !== event.pointerId || !held.carriable) {
       return;
     }
-    held.carrying ||=
+    if (
+      !held.carrying &&
       Math.hypot(event.clientX - held.clientX, event.clientY - held.clientY) >=
-      CARRY_THRESHOLD_PX;
+        CARRY_THRESHOLD_PX
+    ) {
+      held.carrying = true;
+      onCarryChange(held.hole);
+    }
     if (held.carrying) {
       setCarry({ fromHole: held.hole, point: toBoardPoint(event) });
     }

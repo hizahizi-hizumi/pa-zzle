@@ -12,10 +12,10 @@ const BLOCK_NOTICE_HOLD_MS = {
   covered: 1_600,
 } as const satisfies Record<RopeUntangleEndBlock["reason"], number>;
 
-/** 今見せる知らせ。動かせない端を押さえている間は消さず、離してからしばらく残す。 */
+/** 今見せる知らせ。`held` の間は消さず、外れてからしばらく残す。 */
 export function useShownBlock(
   notice: RopeUntangleBlockNotice | null,
-  holdsBlockedEnd: boolean,
+  held: boolean,
 ): RopeUntangleBlockNotice | null {
   const [endedNoticeId, setEndedNoticeId] = useState(notice?.id ?? null);
   const shownNotice =
@@ -24,7 +24,7 @@ export function useShownBlock(
   const shownReason = shownNotice?.block.reason ?? null;
 
   useEffect(() => {
-    if (shownNoticeId === null || shownReason === null || holdsBlockedEnd) {
+    if (shownNoticeId === null || shownReason === null || held) {
       return;
     }
     const timer = window.setTimeout(
@@ -32,7 +32,7 @@ export function useShownBlock(
       BLOCK_NOTICE_HOLD_MS[shownReason],
     );
     return () => window.clearTimeout(timer);
-  }, [shownNoticeId, shownReason, holdsBlockedEnd]);
+  }, [shownNoticeId, shownReason, held]);
 
   return shownNotice;
 }
