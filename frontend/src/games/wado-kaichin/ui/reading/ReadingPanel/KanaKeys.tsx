@@ -3,6 +3,7 @@ import { findKanaRowIndex, kanaKeyColumns } from "@/components/kana-key-layout";
 import type { KeyPressTiming } from "@/components/key-press";
 import { useWideScreen } from "@/components/wide-screen";
 import type { Kana } from "@/games/kana";
+import { isWadoKaichinReadingKana } from "@/games/wado-kaichin/puzzle/reading-draft";
 import { KanaKey } from "@/games/wado-kaichin/ui/reading/ReadingPanel/KanaKeys/KanaKey";
 import type { ReadingCue } from "@/games/wado-kaichin/ui/reading/reading-cue";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,12 @@ type KanaKeysProps = {
   pressTiming: KeyPressTiming;
   onPress: (kana: Kana) => void;
 };
+
+const readingKeyColumns = kanaKeyColumns.map((column) =>
+  column.map((kana) =>
+    kana !== null && isWadoKaichinReadingKana(kana) ? kana : null,
+  ),
+);
 
 function isKey(kana: Kana | null | undefined): boolean {
   return kana !== null && kana !== undefined;
@@ -37,7 +44,7 @@ export function KanaKeys({
   if (wide) {
     return (
       <div role="group" aria-label="文字のキー" className="grid grid-cols-10">
-        {kanaKeyColumns.map((column, columnIndex) => (
+        {readingKeyColumns.map((column, columnIndex) => (
           <div key={column[0]} className="grid grid-rows-[repeat(5,2.5rem)]">
             {column.map((kana, row) =>
               kana === null ? null : (
@@ -46,7 +53,7 @@ export function KanaKeys({
                   name={kana}
                   kana={kana}
                   divided={{
-                    left: isKey(kanaKeyColumns[columnIndex - 1]?.[row]),
+                    left: isKey(readingKeyColumns[columnIndex - 1]?.[row]),
                     top: isKey(column[row - 1]),
                   }}
                   place={{ row: row + 1 }}
@@ -73,7 +80,7 @@ export function KanaKeys({
       )}
     >
       <div role="group" aria-label="行" className="grid grid-cols-10">
-        {kanaKeyColumns.map(([top], rowIndex) => (
+        {readingKeyColumns.map(([top], rowIndex) => (
           <KanaKey
             key={top}
             name={`${top}行`}
@@ -93,7 +100,7 @@ export function KanaKeys({
         ))}
       </div>
       <div className="grid grid-cols-5">
-        {kanaKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
+        {readingKeyColumns[selectedRowIndex]!.map((kana, position, row) =>
           kana === null ? null : (
             <KanaKey
               key={kana}

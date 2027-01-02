@@ -63,6 +63,7 @@ describe("typeRomajiInWadoKaichinDraft", () => {
       createDraft("か"),
     ],
     ["つづりに無い", createDraft("し"), "'", createDraft("し")],
+    ["「ー」になる", createDraft("し"), "-", createDraft("し")],
     [
       "いちばん長い読みからあふれる",
       createDraft("あいうえおか"),

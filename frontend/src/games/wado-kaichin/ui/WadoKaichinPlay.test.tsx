@@ -103,6 +103,18 @@ describe("WadoKaichinPlay", () => {
       expect(onPressKana).not.toHaveBeenCalled();
     });
 
+    test("わ行では、どの漢字の読みにも入らない「ー」のキーを出さないこと", () => {
+      pressKey("わ行");
+      const [, kanaKeys] = screen.getByRole("group", {
+        name: "文字のキー",
+      }).children;
+      const names = [...(kanaKeys?.children ?? [])].map(
+        (key) => key.textContent,
+      );
+
+      expect(names).toEqual(["わ", "を", "ん"]);
+    });
+
     test("英字のキーを打つと、ローマ字として渡すこと", () => {
       fireEvent.keyDown(document.body, { key: "s" });
 

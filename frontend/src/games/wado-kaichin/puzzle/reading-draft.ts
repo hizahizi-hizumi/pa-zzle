@@ -4,6 +4,11 @@ import { finishRomaji, readRomaji } from "@/games/romaji";
 /** どの漢字の読みも、これより長くない。 */
 export const WADO_KAICHIN_READING_MAX_LENGTH = 7;
 
+/** 読みに打てる字か。「ー」は、どの漢字の読みにも入らない。 */
+export function isWadoKaichinReadingKana(kana: Kana): boolean {
+  return kana !== "ー";
+}
+
 /** 打っている途中の読み。 */
 export type WadoKaichinReadingDraft = {
   kana: string;
@@ -56,10 +61,11 @@ export function typeRomajiInWadoKaichinDraft(
 ): WadoKaichinReadingDraft {
   const started = startUnusedDraft(draft);
   const reading = readRomaji(started.pendingRomaji, letter);
-  if (isFull(started.kana) || (reading.kana === "" && reading.pending === "")) {
+  const typed = [...reading.kana].filter(isWadoKaichinReadingKana).join("");
+  if (isFull(started.kana) || (typed === "" && reading.pending === "")) {
     return draft;
   }
-  const kana = (started.kana + reading.kana).slice(
+  const kana = (started.kana + typed).slice(
     0,
     WADO_KAICHIN_READING_MAX_LENGTH,
   );
