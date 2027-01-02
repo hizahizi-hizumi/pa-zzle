@@ -26,7 +26,7 @@ const rejectionShakeKeyframes: Keyframe[] = [
 
 /** 動かしているペグは、同じ色・同じ形のペグの上を通る。持ち上げた物の線だけでは下のペグとつながって見えるので、大きくして、下のペグとの間も空けて見せる。 */
 export const CARRIED_PEG_SCALE = 1.15;
-export const CARRIED_PEG_GAP = "0 0 0 4px var(--play-recess)";
+export const CARRIED_PEG_GAP = "0 0 0 4px var(--play-ground-color)";
 
 const airborneStyle = {
   outline: "var(--border-width-play-line) solid var(--play-line-color)",
