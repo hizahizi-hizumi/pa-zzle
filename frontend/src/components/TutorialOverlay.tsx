@@ -51,6 +51,7 @@ type TutorialOverlayProps = {
   onAdvance?: (() => void) | null;
   hintPlacement?: TutorialStageHintPlacement;
   renderHowToPlayDialog?: (control: HowToPlayDialogControl) => ReactNode;
+  onHowToPlayOpenChange?: (open: boolean) => void;
   renderPhrase?: (phrase: string) => ReactNode;
   onClose: () => void;
 };
@@ -83,6 +84,7 @@ export function TutorialOverlay({
   onAdvance = null,
   hintPlacement = "after-message",
   renderHowToPlayDialog,
+  onHowToPlayOpenChange,
   renderPhrase,
   onClose,
 }: TutorialOverlayProps) {
@@ -94,6 +96,11 @@ export function TutorialOverlay({
   function handleOpenAutoFocus(event: Event) {
     event.preventDefault();
     screenRef.current?.focus();
+  }
+
+  function changeHowToPlayOpen(nextOpen: boolean) {
+    setHowToPlayOpen(nextOpen);
+    onHowToPlayOpenChange?.(nextOpen);
   }
 
   function handleOpenChange(nextOpen: boolean) {
@@ -128,13 +135,13 @@ export function TutorialOverlay({
             onAdvance={onAdvance}
             hintPlacement={hintPlacement}
             onOpenHowToPlay={
-              renderHowToPlayDialog ? () => setHowToPlayOpen(true) : null
+              renderHowToPlayDialog ? () => changeHowToPlayOpen(true) : null
             }
             renderPhrase={renderPhrase}
           />
           {renderHowToPlayDialog?.({
             open: howToPlayOpen,
-            onClose: () => setHowToPlayOpen(false),
+            onClose: () => changeHowToPlayOpen(false),
           })}
         </DialogPrimitive.Content>
       </DialogPortal>

@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { HowToPlayDialogControl } from "@/components/how-to-play-dialog-control";
 import { TutorialCrossFadeIntroScene } from "@/components/TutorialCrossFadeIntroScene";
 import {
   TutorialCue,
@@ -22,6 +21,7 @@ import {
 import { getFittedBoardStyle } from "@/games/fitted-board-style";
 import type { GameProgress } from "@/games/play";
 import type { RopeUntanglePlayNotice } from "@/games/rope-untangle/play/board-play-state";
+import type { RopeUntangleRopes } from "@/games/rope-untangle/puzzle/board";
 import {
   getHolePoints,
   ROPE_UNTANGLE_BOARD_HEIGHT,
@@ -35,6 +35,7 @@ import {
   type RopeUntangleTutorialAction,
   type RopeUntangleTutorialBoardState,
   type RopeUntangleTutorialMove,
+  type RopeUntangleTutorialReaction,
   type RopeUntangleTutorialRuleId,
   ropeUntangleTutorial,
   ropeUntangleTutorialBoard,
@@ -152,16 +153,6 @@ function createMoveCues(
       ]);
 }
 
-/** 遊び方の説明と、それを開いている間かを知らせる。 */
-function TutorialHowToPlayDialog({
-  onOpenChange,
-  ...control
-}: HowToPlayDialogControl & { onOpenChange: (open: boolean) => void }) {
-  const { open } = control;
-  useEffect(() => onOpenChange(open), [open, onOpenChange]);
-  return <RopeUntangleHowToPlayDialog {...control} />;
-}
-
 export function RopeUntangleTutorial({
   open,
   playStart,
@@ -179,9 +170,11 @@ export function RopeUntangleTutorial({
   const [finishedStep, setFinishedStep] = useState<{
     stepIndex: number;
     previous: RopeUntangleTutorialProgress;
+    /** 手順を終えた手への反応。 */
+    reaction: RopeUntangleTutorialReaction | null;
   } | null>(null);
   const [requestedHint, setRequestedHint] = useState<{
-    progress: RopeUntangleTutorialProgress;
+    ropes: RopeUntangleRopes;
     move: RopeUntangleTutorialMove | null;
   } | null>(null);
   const [recall, setRecall] = useState<{
@@ -208,9 +201,7 @@ export function RopeUntangleTutorial({
   const hint =
     hintRequestable &&
     requestedHint !== null &&
-    (requestedHint.progress === progress ||
-      (!progress.violated &&
-        requestedHint.progress.boardState.ropes === boardState.ropes))
+    requestedHint.ropes === boardState.ropes
       ? requestedHint.move
       : null;
   const stuckHole =
@@ -263,10 +254,17 @@ export function RopeUntangleTutorial({
     if (next === current) {
       return;
     }
-    if (next.stepIndex !== current.stepIndex) {
-      setFinishedStep({ stepIndex: next.stepIndex, previous: current });
+    if (next.violated) {
+      setRequestedHint(null);
     }
     const { reaction } = next.boardState;
+    if (next.stepIndex !== current.stepIndex) {
+      setFinishedStep({
+        stepIndex: next.stepIndex,
+        previous: current,
+        reaction,
+      });
+    }
     // 端を選んだだけなら、前の知らせを鳴らし直さずに残す。
     if (reaction !== current.boardState.reaction) {
       setNotice(reaction === null ? null : { ...reaction, id });
@@ -329,7 +327,9 @@ export function RopeUntangleTutorial({
       return undefined;
     }
     if (lingering) {
-      return boardState.reaction?.type === "moved"
+      // 見届ける間に打った次の手には、手順を終えた印を付けない。
+      return boardState.reaction?.type === "moved" &&
+        boardState.reaction === finishedStep.reaction
         ? new Map([
             [
               boardState.reaction.toHole,
@@ -444,7 +444,7 @@ export function RopeUntangleTutorial({
     // 手がかりの一言と食い違う、動かせない端の赤を消す。
     setNotice(null);
     setRequestedHint({
-      progress,
+      ropes: boardState.ropes,
       move: findRopeUntangleTutorialHint(boardState),
     });
   }
@@ -468,8 +468,9 @@ export function RopeUntangleTutorial({
       onIntroEnd={() => setProgress(finishTutorialIntro)}
       onRestart={handleRestart}
       renderHowToPlayDialog={(control) => (
-        <TutorialHowToPlayDialog {...control} onOpenChange={setHowToPlayOpen} />
+        <RopeUntangleHowToPlayDialog {...control} />
       )}
+      onHowToPlayOpenChange={setHowToPlayOpen}
       onRequestHint={
         hintRequestable && hint === null ? handleRequestHint : null
       }

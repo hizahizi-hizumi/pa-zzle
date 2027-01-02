@@ -44,6 +44,7 @@ describe("TutorialOverlay", () => {
   let onClose: ReturnType<typeof vi.fn<() => void>>;
   let onRequestHint: ReturnType<typeof vi.fn<() => void>>;
   let onAdvance: ReturnType<typeof vi.fn<() => void>>;
+  let onHowToPlayOpenChange: ReturnType<typeof vi.fn<(open: boolean) => void>>;
   let boardIntro: TutorialStageBoardIntro | undefined;
 
   beforeEach(() => {
@@ -53,6 +54,7 @@ describe("TutorialOverlay", () => {
     onClose = vi.fn<() => void>();
     onRequestHint = vi.fn<() => void>();
     onAdvance = vi.fn<() => void>();
+    onHowToPlayOpenChange = vi.fn<(open: boolean) => void>();
     boardIntro = undefined;
   });
 
@@ -110,6 +112,7 @@ describe("TutorialOverlay", () => {
                   )
               : undefined
           }
+          onHowToPlayOpenChange={onHowToPlayOpenChange}
           renderPhrase={renderPhrase}
           onClose={onClose}
         />
@@ -528,6 +531,17 @@ describe("TutorialOverlay", () => {
         expect(opened).not.toBeNull();
         expect(closed).toBeNull();
         expect(onClose).not.toHaveBeenCalled();
+      });
+
+      test("遊び方の説明を開いたことと閉じたことを知らせること", () => {
+        fireEvent.click(
+          within(getScreen()).getByRole("button", { name: "遊び方" }),
+        );
+        fireEvent.click(screen.getByRole("button", { name: "遊び方を閉じる" }));
+
+        const changes = onHowToPlayOpenChange.mock.calls;
+
+        expect(changes).toEqual([[true], [false]]);
       });
     });
   });

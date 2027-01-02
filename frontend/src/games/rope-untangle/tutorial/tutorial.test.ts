@@ -515,26 +515,50 @@ describe("listRopeUntangleTutorialCandidateHoles", () => {
 });
 
 describe("findRopeUntangleTutorialStuckHole", () => {
+  /** 指すとおりに、多くて `pressLimit` 回押した後の手順。 */
+  function followStuckHoles(progress: Progress, pressLimit: number): number {
+    let current = progress;
+    for (
+      let count = 0;
+      count < pressLimit && current.stepIndex === progress.stepIndex;
+      count += 1
+    ) {
+      const hole = findRopeUntangleTutorialStuckHole(
+        getTutorialSituation(ropeUntangleTutorial, current),
+        current.boardState,
+      );
+      current = perform(current, press(hole!));
+    }
+    return current.stepIndex;
+  }
+
   test("手を選ばせる手順のどの盤からも、指すとおりに押せば次の手順へ進むこと", () => {
     const advanced = [
       movedFirst,
       ...uncoverOutcomes.staying,
       ...untangleOutcomes.staying,
-    ].map((progress) => {
-      let current = progress;
-      for (
-        let count = 0;
-        count < 2 && current.stepIndex === progress.stepIndex;
-        count += 1
-      ) {
-        const hole = findRopeUntangleTutorialStuckHole(
-          getTutorialSituation(ropeUntangleTutorial, current),
-          current.boardState,
-        );
-        current = perform(current, press(hole!));
-      }
-      return current.stepIndex - progress.stepIndex;
-    });
+    ].map((progress) => followStuckHoles(progress, 2) - progress.stepIndex);
+
+    expect(new Set(advanced)).toEqual(new Set([1]));
+  });
+
+  test("動かすロープのどちらの端を選んでいても、指すとおりに押せば次の手順へ進むこと", () => {
+    const selected = [
+      ...uncoverOutcomes.staying.map(
+        (progress) => [progress, upperRopeId] as const,
+      ),
+      ...untangleOutcomes.staying.map(
+        (progress) => [progress, lowerRopeId] as const,
+      ),
+    ].flatMap(([progress, ropeId]) =>
+      getRopes(progress)
+        .find(({ id }) => id === ropeId)!
+        .holes.map((hole) => perform(progress, press(hole))),
+    );
+
+    const advanced = selected.map(
+      (progress) => followStuckHoles(progress, 3) - progress.stepIndex,
+    );
 
     expect(new Set(advanced)).toEqual(new Set([1]));
   });

@@ -129,7 +129,7 @@ const steps: readonly RopeUntangleTutorialStep[] = [
     message: {
       headline: "上に何も乗っていないロープなら端を動かせます",
       detail:
-        "動かしたロープの下になったロープの端を押すと\n上に乗っているロープが赤くなります",
+        "動かしたロープの下になったロープの端を押して\n上に乗っているロープを確かめます",
     },
     introducedRuleId: "cover",
     task: "press-covered",
@@ -503,16 +503,14 @@ export function findRopeUntangleTutorialStuckHole(
     return null;
   }
   const { selectedHole } = state;
-  const move = listMoves(state).find(
+  const moves = listMoves(state).filter(
     ({ fromHole, next }) =>
-      (selectedHole === null || fromHole === selectedHole) &&
       findRopeAtHole(state.ropes, fromHole)?.id === step.ropeId &&
       isStepAchieved(step, next.ropes),
   );
-  if (move === undefined) {
-    return null;
-  }
-  return selectedHole === null ? move.fromHole : move.toHole;
+  const selectedMove = moves.find(({ fromHole }) => fromHole === selectedHole);
+  // 選んだ端からは手順を終えられなければ、終えられる端を指す。押せば選び替わる。
+  return selectedMove?.toHole ?? moves[0]?.fromHole ?? null;
 }
 
 /** 重なりを無くすのに、少なくとも動かすロープの本数。どの重なりも、片方のロープは動かさないと無くならない。 */
