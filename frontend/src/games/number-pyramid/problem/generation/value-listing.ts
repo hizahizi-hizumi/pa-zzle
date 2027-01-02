@@ -2,9 +2,10 @@
 export type WeightedEquation = { total: number; weights: readonly number[] };
 
 export type ValueListing = {
-  count: number;
-  /** マスごとに、どれかの並びに現れる数。 */
-  values: readonly ReadonlySet<number>[];
+  /** 式を全部満たす並び。1つの並びは、マスと同じ順の数。 */
+  arrangements: readonly (readonly number[])[];
+  /** 途中で合わないと分かって捨てた並びも含めて、マスに当てはめた数の延べの数。 */
+  triedCount: number;
 };
 
 /** 後ろのマスだけで作れる合計の、最小か最大。 */
@@ -33,19 +34,13 @@ export function listEquationValues(
     maximums: accumulateFromEnd(weights, maximums),
   }));
   const picked: number[] = [];
-  const values = candidates.map(() => new Set<number>());
-  let count = 0;
+  const arrangements: number[][] = [];
+  let triedCount = 0;
 
   function visit(position: number, rests: readonly number[]): boolean {
     if (position === candidates.length) {
-      count += 1;
-      if (count > limit) {
-        return false;
-      }
-      for (const [index, value] of picked.entries()) {
-        values[index]!.add(value);
-      }
-      return true;
+      arrangements.push([...picked]);
+      return arrangements.length <= limit;
     }
     for (const value of candidates[position]!) {
       if (distinct && picked.includes(value)) {
@@ -62,6 +57,7 @@ export function listEquationValues(
       if (!reachable) {
         continue;
       }
+      triedCount += 1;
       picked.push(value);
       const withinLimit = visit(position + 1, nextRests);
       picked.pop();
@@ -76,6 +72,6 @@ export function listEquationValues(
     0,
     equations.map(({ total }) => total),
   )
-    ? { count, values }
+    ? { arrangements, triedCount }
     : null;
 }

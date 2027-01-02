@@ -1,5 +1,6 @@
 import {
   analyzeNumberPyramidReading,
+  countNumberPyramidReadings,
   numberPyramidReadingLimits,
 } from "@/games/number-pyramid/problem/difficulty-analysis";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/games/number-pyramid/problem/generation/read-model";
 import {
   referenceProblems,
+  referenceReadingLimits,
   unratedReferenceBoards,
 } from "@/games/number-pyramid/problem/generation/reference-problems.test-support";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
@@ -24,7 +26,7 @@ const referenceScopeNames = {
 } as const satisfies Record<NumberPyramidReadingScope, string>;
 
 const referenceKindNames = {
-  middle: "2回足す",
+  substitution: "2回足す",
   pairs: "組",
   openings: "開く",
   "two-numbers": "2つの数",
@@ -33,7 +35,10 @@ const referenceKindNames = {
 describe("readNumberPyramid", () => {
   test("要る読みの範囲・読みの中身・足し引きの数・打ち切りの数が、調査の期待値と全問で一致すること", () => {
     const results = referenceProblems.map(({ clues }) => {
-      const analysis = analyzeNumberPyramidReading(clues);
+      const analysis = analyzeNumberPyramidReading(
+        clues,
+        referenceReadingLimits,
+      );
       if (analysis.status !== "analyzed") {
         return analysis;
       }
@@ -74,8 +79,7 @@ describe("readNumberPyramid", () => {
   test("調査で評価できないとした問題は、どの範囲の読みでも解けないこと", () => {
     const solved = unratedReferenceBoards.map(
       (clues) =>
-        readNumberPyramid(clues, "two-numbers", numberPyramidReadingLimits)
-          .solved,
+        readNumberPyramid(clues, "two-numbers", referenceReadingLimits).solved,
     );
 
     expect(solved).toEqual(unratedReferenceBoards.map(() => false));
@@ -99,4 +103,29 @@ describe("readNumberPyramid", () => {
       expect(solved).toBe(expected);
     },
   );
+
+  const countingCases = [
+    [
+      "3段以上うえの数でも、空きが1マスだけ残れば、読みではなく計算とすること",
+      ["92", ". .", ". . 19", ". . . .", "4 . . . 6"],
+      { calculatesSubstitutions: false, readsNeighborSums: true },
+    ],
+    [
+      "並べた組のどれでも隣どうしの和が同じなら、その上のマスも同じ読みで決めること",
+      [".", ". 57", "24 . .", ". . . .", ". . . . 2"],
+      { calculatesSubstitutions: true, readsNeighborSums: false },
+    ],
+  ] as const;
+
+  test.each(countingCases)("%s", (_, rows, counting) => {
+    const clues = parseNumberPyramidBoard(rows);
+    const [readingCount, recounted] = [
+      numberPyramidReadingLimits,
+      { ...numberPyramidReadingLimits, ...counting },
+    ].map((limits) =>
+      countNumberPyramidReadings(readNumberPyramid(clues, "all-rows", limits)),
+    );
+
+    expect(recounted! - readingCount!).toBe(1);
+  });
 });

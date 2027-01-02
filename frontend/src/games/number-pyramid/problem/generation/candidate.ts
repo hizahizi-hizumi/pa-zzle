@@ -4,6 +4,7 @@ import {
 } from "@/games/number-pyramid/difficulty";
 import {
   analyzeNumberPyramidReading,
+  countNumberPyramidReadings,
   numberPyramidReadingLimits,
 } from "@/games/number-pyramid/problem/difficulty-analysis";
 import {
@@ -174,9 +175,7 @@ function evaluate(
   }
   const { targetReadingCount, minimumReadingCount, sumCost } =
     levelAims[difficulty];
-  const readingCount = reading.steps.filter(
-    ({ stall }) => stall !== null && stall.kind !== "middle",
-  ).length;
+  const readingCount = countNumberPyramidReadings(reading);
   const sumCount = reading.sumRuns.reduce((sum, count) => sum + count, 0);
   const emptyValues = reading.cells.filter(
     (_, cellIndex) => clues.cells[cellIndex] === null,

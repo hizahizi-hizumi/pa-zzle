@@ -12,7 +12,7 @@ import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 /**
  * 使える読みの範囲。後ろほど、合わせて見る範囲が広い。
  * - `sums`: 足し引きだけ。
- * - `middle`: 3段の上と、2段下の3マスのうち2つから、残りを出す。
+ * - `middle`: 3段の上と、2段下の3マスのうち2つから、残りを計算で出す。
  * - `pairs`: 3マス組に入る2つの数を並べる。
  * - `three-rows` / `four-rows` / `all-rows`: 1つの数を、3段・4段・いちばん下までの合計に直して並べる。
  * - `two-numbers`: 2つの数を同じ段まで直し、両方に合う並びを並べる。
@@ -30,8 +30,9 @@ export const numberPyramidReadingScopes = [
 export type NumberPyramidReadingScope =
   (typeof numberPyramidReadingScopes)[number];
 
+/** `substitution` は、1つの数を下のマスの合計に直すと空きが1マスだけ残り、引き算と割り算で決まる所。 */
 export type NumberPyramidReadingKind =
-  | "middle"
+  | "substitution"
   | "pairs"
   | "openings"
   | "two-numbers";
@@ -44,12 +45,21 @@ export type NumberPyramidReadingLimits = {
   roundCount: number;
   /** 絞った候補を、次の読みまで覚えておくか。 */
   remembersCandidates: boolean;
+  /**
+   * 空きが1マスだけ残る所を、足し引きと同じ計算とみなし、ほかの読みより先に決めるか。
+   * みなさなければ、2段下までの合計で、候補を絞れる所だけに使う。
+   */
+  calculatesSubstitutions: boolean;
+  /** 並べた組のどれでも隣り合う2マスの和が同じなら、その上のマスも同じ読みで決めるか。 */
+  readsNeighborSums: boolean;
 };
 
 export type NumberPyramidStall = {
   kind: NumberPyramidReadingKind;
   roundCount: number;
   listingCount: number;
+  /** 決まったマスを読んだ並べ方で、途中で捨てた並びも含めて当てはめた数。 */
+  triedCount: number;
   decidedCellCount: number;
 };
 
@@ -81,46 +91,68 @@ type Rung = {
 };
 
 const ladder: readonly Rung[] = [
-  { kind: "middle", reads: ["middle"], penalty: 0 },
+  { kind: "substitution", reads: ["substitution"], penalty: 0 },
   { kind: "pairs", reads: ["pairs"], penalty: 0 },
   {
     kind: "openings",
-    reads: ["pairs", "middle", "openings"],
+    reads: ["pairs", "substitution", "openings"],
     penalty: 1,
   },
   {
     kind: "two-numbers",
-    reads: ["pairs", "middle", "openings", "two-numbers"],
+    reads: ["pairs", "substitution", "openings", "two-numbers"],
     penalty: 2,
   },
 ];
 
-/** `openDepth` は、1つの数を何段下まで直すか。 */
+/**
+ * - `openDepth`: 1つの数を何段下まで直して並べるか。
+ * - `substitutionDepth`: 空きが1マスだけ残る計算を、何段下まで直して探すか。3段までの範囲では、4段以上に直す見方をまだ使わない。
+ */
 const scopeUses = {
-  sums: { rungCount: 0, openDepth: 0 },
-  middle: { rungCount: 1, openDepth: 0 },
-  pairs: { rungCount: 2, openDepth: 0 },
-  "three-rows": { rungCount: 3, openDepth: 2 },
-  "four-rows": { rungCount: 3, openDepth: 3 },
-  "all-rows": { rungCount: 3, openDepth: Number.POSITIVE_INFINITY },
-  "two-numbers": { rungCount: 4, openDepth: Number.POSITIVE_INFINITY },
+  sums: { rungCount: 0, openDepth: 0, substitutionDepth: 0 },
+  middle: { rungCount: 1, openDepth: 0, substitutionDepth: 2 },
+  pairs: { rungCount: 2, openDepth: 0, substitutionDepth: 2 },
+  "three-rows": { rungCount: 3, openDepth: 2, substitutionDepth: 2 },
+  "four-rows": {
+    rungCount: 3,
+    openDepth: 3,
+    substitutionDepth: Number.POSITIVE_INFINITY,
+  },
+  "all-rows": {
+    rungCount: 3,
+    openDepth: Number.POSITIVE_INFINITY,
+    substitutionDepth: Number.POSITIVE_INFINITY,
+  },
+  "two-numbers": {
+    rungCount: 4,
+    openDepth: Number.POSITIVE_INFINITY,
+    substitutionDepth: Number.POSITIVE_INFINITY,
+  },
 } as const satisfies Record<
   NumberPyramidReadingScope,
-  { rungCount: number; openDepth: number }
+  { rungCount: number; openDepth: number; substitutionDepth: number }
 >;
 
 type Candidates = readonly (readonly number[])[];
+
+/** 1つの読みで、並べた通り数と、当てはめた数の延べの数。 */
+type ReadingEffort = { listingCount: number; triedCount: number };
+
+const noListing: ReadingEffort = { listingCount: 0, triedCount: 0 };
 
 type Narrowing = {
   narrow: (
     cellIndex: number,
     allows: (value: number) => boolean,
-    listingCount: number,
+    effort: ReadingEffort,
   ) => void;
+  /** 候補がもう1つに絞れていたマスも、決まったことにする。 */
+  determine: (cellIndex: number, value: number) => void;
   getResult: () => {
     candidates: Candidates;
-    /** 絞れたマスの、並べた通り数の最大。 */
-    listingCounts: ReadonlyMap<number, number>;
+    /** 絞れたマスごとの、いちばん多い手間。 */
+    efforts: ReadonlyMap<number, ReadingEffort>;
   };
 };
 
@@ -130,19 +162,24 @@ function startNarrowing(
   isKnown: (cellIndex: number) => boolean,
 ): Narrowing {
   const candidates = [...before];
-  const listingCounts = new Map<number, number>();
+  const efforts = new Map<number, ReadingEffort>();
   return {
-    narrow(cellIndex, allows, listingCount) {
+    narrow(cellIndex, allows, { listingCount, triedCount }) {
       if (isKnown(cellIndex) || before[cellIndex]!.every(allows)) {
         return;
       }
       candidates[cellIndex] = candidates[cellIndex]!.filter(allows);
-      listingCounts.set(
-        cellIndex,
-        Math.max(listingCounts.get(cellIndex) ?? 0, listingCount),
-      );
+      const previous = efforts.get(cellIndex) ?? noListing;
+      efforts.set(cellIndex, {
+        listingCount: Math.max(previous.listingCount, listingCount),
+        triedCount: Math.max(previous.triedCount, triedCount),
+      });
     },
-    getResult: () => ({ candidates, listingCounts }),
+    determine(cellIndex, value) {
+      candidates[cellIndex] = [value];
+      efforts.set(cellIndex, { listingCount: 1, triedCount: 1 });
+    },
+    getResult: () => ({ candidates, efforts }),
   };
 }
 
@@ -180,20 +217,40 @@ function toOpenEquation(
   };
 }
 
-function readMiddles(state: ReadingState, { narrow }: Narrowing): void {
+/** 2段下までの合計は、どの範囲の読みでも使う。 */
+const SHALLOWEST_OPEN_DEPTH = 2;
+
+function readSubstitutions(
+  state: ReadingState,
+  { narrow, determine }: Narrowing,
+  scope: NumberPyramidReadingScope,
+  calculates: boolean,
+): void {
+  const depthLimit = calculates
+    ? scopeUses[scope].substitutionDepth
+    : SHALLOWEST_OPEN_DEPTH;
   for (const [cellIndex, total] of state.cells.entries()) {
-    const opened = state.geometry.openedSums[cellIndex]![1];
-    if (total === null || opened === undefined) {
+    if (total === null) {
       continue;
     }
-    const equation = toOpenEquation(state, total, opened);
-    const [only] = equation.cells;
-    if (equation.cells.length === 1 && only) {
-      narrow(
-        only.cellIndex,
-        (value) => value * only.weight === equation.total,
-        1,
-      );
+    for (const opened of state.geometry.openedSums[cellIndex]!.slice(
+      SHALLOWEST_OPEN_DEPTH - 1,
+      depthLimit,
+    )) {
+      const equation = toOpenEquation(state, total, opened);
+      const [only] = equation.cells;
+      if (equation.cells.length !== 1 || !only) {
+        continue;
+      }
+      const solution = equation.total / only.weight;
+      if (calculates) {
+        determine(only.cellIndex, solution);
+      } else {
+        narrow(only.cellIndex, (value) => value === solution, {
+          listingCount: 1,
+          triedCount: 1,
+        });
+      }
     }
   }
 }
@@ -222,17 +279,17 @@ function readPairs(
     narrow(
       left,
       (value) => totalLow - rightHigh <= value && value <= totalHigh - rightLow,
-      0,
+      noListing,
     );
     narrow(
       right,
       (value) => totalLow - leftHigh <= value && value <= totalHigh - leftLow,
-      0,
+      noListing,
     );
     narrow(
       totalCellIndex,
       (value) => leftLow + rightLow <= value && value <= leftHigh + rightHigh,
-      0,
+      noListing,
     );
 
     const isBasePair = left < geometry.baseSize;
@@ -253,15 +310,16 @@ function readPairs(
     if (pairs.length > listingLimit) {
       continue;
     }
+    const effort = { listingCount: pairs.length, triedCount: pairs.length };
     narrow(
       left,
       (value) => pairs.some(([leftValue]) => leftValue === value),
-      pairs.length,
+      effort,
     );
     narrow(
       right,
       (value) => pairs.some(([, rightValue]) => rightValue === value),
-      pairs.length,
+      effort,
     );
     narrow(
       totalCellIndex,
@@ -269,7 +327,7 @@ function readPairs(
         pairs.some(
           ([leftValue, rightValue]) => leftValue + rightValue === value,
         ),
-      pairs.length,
+      effort,
     );
   }
   readSharedPairs({ geometry, cells, candidates }, narrow);
@@ -292,20 +350,56 @@ function readSharedPairs(
       }
       for (let cellIndex = 0; cellIndex < baseSize; cellIndex += 1) {
         if (cellIndex !== first && cellIndex !== second) {
-          narrow(cellIndex, (value) => !shared.includes(value), 2);
+          narrow(cellIndex, (value) => !shared.includes(value), {
+            listingCount: 2,
+            triedCount: 2,
+          });
         }
       }
     }
   }
 }
 
+/** 並べたどの組でも隣り合う2マスの和が同じなら、その上のマスを、その和に絞る。 */
+function narrowNeighborSums(
+  { geometry, cells }: ReadingState,
+  narrow: Narrowing["narrow"],
+  cellIndices: readonly number[],
+  arrangements: readonly (readonly number[])[],
+  effort: ReadingEffort,
+): void {
+  for (const { totalCellIndex, addendCellIndices } of geometry.sums) {
+    const places = addendCellIndices.map((cellIndex) =>
+      cellIndices.indexOf(cellIndex),
+    );
+    const isListedOrKnown = addendCellIndices.every(
+      (cellIndex, index) => places[index] !== -1 || cells[cellIndex] !== null,
+    );
+    if (!isListedOrKnown) {
+      continue;
+    }
+    const sums = new Set(
+      arrangements.map((arrangement) =>
+        addendCellIndices.reduce(
+          (sum, cellIndex, index) =>
+            sum + (cells[cellIndex] ?? arrangement[places[index]!]!),
+          0,
+        ),
+      ),
+    );
+    if (sums.size === 1) {
+      narrow(totalCellIndex, (value) => sums.has(value), effort);
+    }
+  }
+}
+
 /** 式に合う並びを並べて絞る。並べきれなければ `false`。 */
 function narrowByEquations(
-  { candidates }: ReadingState,
+  state: ReadingState,
   { narrow }: Narrowing,
   equations: readonly OpenEquation[],
   row: number,
-  listingLimit: number,
+  { listingCount: limit, readsNeighborSums }: NumberPyramidReadingLimits,
 ): boolean {
   const weightsByEquation = equations.map(
     ({ cells }) =>
@@ -320,7 +414,7 @@ function narrowByEquations(
   function isShared(cellIndex: number): boolean {
     return weightsByEquation.every((weights) => weights.has(cellIndex));
   }
-  // 早く絞れるマスから並べる。並べる順は結果に関わらない。
+  // 早く絞れるマスから並べる。並べる順は、残る並びには関わらない。
   const cellIndices = [
     ...new Set(weightsByEquation.flatMap((weights) => [...weights.keys()])),
   ].sort(
@@ -337,18 +431,22 @@ function narrowByEquations(
         ),
       }),
     ),
-    cellIndices.map((cellIndex) => candidates[cellIndex]!),
-    { distinct: row === 0, limit: listingLimit },
+    cellIndices.map((cellIndex) => state.candidates[cellIndex]!),
+    { distinct: row === 0, limit },
   );
   if (listing === null) {
     return false;
   }
+  const { arrangements, triedCount } = listing;
+  const effort = { listingCount: arrangements.length, triedCount };
   for (const [index, cellIndex] of cellIndices.entries()) {
-    narrow(
-      cellIndex,
-      (value) => listing.values[index]!.has(value),
-      listing.count,
+    const values = new Set(
+      arrangements.map((arrangement) => arrangement[index]!),
     );
+    narrow(cellIndex, (value) => values.has(value), effort);
+  }
+  if (readsNeighborSums) {
+    narrowNeighborSums(state, narrow, cellIndices, arrangements, effort);
   }
   return true;
 }
@@ -358,7 +456,7 @@ function readOpenings(
   state: ReadingState,
   narrowing: Narrowing,
   openDepth: number,
-  listingLimit: number,
+  limits: NumberPyramidReadingLimits,
 ): number {
   let overLimitCount = 0;
   for (const [cellIndex, total] of state.cells.entries()) {
@@ -369,20 +467,14 @@ function readOpenings(
       cellIndex
     ]!.entries()) {
       const depth = index + 1;
-      if (depth < 2 || depth > openDepth) {
+      if (depth < SHALLOWEST_OPEN_DEPTH || depth > openDepth) {
         continue;
       }
       const equation = toOpenEquation(state, total, opened);
       if (
         equation.cells.length > 0 &&
         equation.cells.length <= OPEN_CELL_LIMIT &&
-        !narrowByEquations(
-          state,
-          narrowing,
-          [equation],
-          opened.row,
-          listingLimit,
-        )
+        !narrowByEquations(state, narrowing, [equation], opened.row, limits)
       ) {
         overLimitCount += 1;
       }
@@ -411,7 +503,7 @@ function listOpenEquations(state: ReadingState, row: number): OpenEquation[] {
 function readTwoNumbers(
   state: ReadingState,
   narrowing: Narrowing,
-  listingLimit: number,
+  limits: NumberPyramidReadingLimits,
 ): number {
   let overLimitCount = 0;
   for (let row = 0; row < state.geometry.baseSize - 1; row += 1) {
@@ -426,13 +518,7 @@ function readTwoNumbers(
         if (
           sharedCount > 0 &&
           openCount <= OPEN_CELL_LIMIT &&
-          !narrowByEquations(
-            state,
-            narrowing,
-            [first, second],
-            row,
-            listingLimit,
-          )
+          !narrowByEquations(state, narrowing, [first, second], row, limits)
         ) {
           overLimitCount += 1;
         }
@@ -454,11 +540,16 @@ function readUntilDecided(
   state: ReadingState,
   { kind, reads, penalty }: Rung,
   {
-    openDepth,
-    listingLimit,
+    scope,
+    limits,
     roundLimit,
-  }: { openDepth: number; listingLimit: number; roundLimit: number },
+  }: {
+    scope: NumberPyramidReadingScope;
+    limits: NumberPyramidReadingLimits;
+    roundLimit: number;
+  },
 ): { found: FoundReading | null; overLimitCount: number } {
+  const { openDepth } = scopeUses[scope];
   let current = state;
   let overLimitCount = 0;
   for (let roundCount = 1; roundCount <= roundLimit; roundCount += 1) {
@@ -468,27 +559,27 @@ function readUntilDecided(
     );
     for (const read of reads) {
       switch (read) {
-        case "middle":
-          readMiddles(current, narrowing);
-          break;
-        case "pairs":
-          readPairs(current, narrowing, listingLimit);
-          break;
-        case "openings":
-          overLimitCount += readOpenings(
+        case "substitution":
+          readSubstitutions(
             current,
             narrowing,
-            openDepth,
-            listingLimit,
+            scope,
+            limits.calculatesSubstitutions,
           );
           break;
+        case "pairs":
+          readPairs(current, narrowing, limits.listingCount);
+          break;
+        case "openings":
+          overLimitCount += readOpenings(current, narrowing, openDepth, limits);
+          break;
         case "two-numbers":
-          overLimitCount += readTwoNumbers(current, narrowing, listingLimit);
+          overLimitCount += readTwoNumbers(current, narrowing, limits);
           break;
       }
     }
-    const { candidates, listingCounts } = narrowing.getResult();
-    if (listingCounts.size === 0) {
+    const { candidates, efforts } = narrowing.getResult();
+    if (efforts.size === 0) {
       break;
     }
     current = { ...current, candidates };
@@ -497,15 +588,20 @@ function readUntilDecided(
         state.cells[cellIndex] === null && candidates[cellIndex]!.length === 1,
     );
     if (cellIndices.length > 0) {
+      const decidedEfforts = cellIndices.map(
+        (cellIndex) =>
+          efforts.get(cellIndex) ?? { listingCount: 1, triedCount: 1 },
+      );
       return {
         found: {
           stall: {
             kind,
             roundCount,
             listingCount: Math.min(
-              ...cellIndices.map(
-                (cellIndex) => listingCounts.get(cellIndex) ?? 1,
-              ),
+              ...decidedEfforts.map(({ listingCount }) => listingCount),
+            ),
+            triedCount: Math.min(
+              ...decidedEfforts.map(({ triedCount }) => triedCount),
             ),
             decidedCellCount: cellIndices.length,
           },
@@ -564,7 +660,6 @@ export function readNumberPyramid(
   limits: NumberPyramidReadingLimits,
 ): NumberPyramidReading {
   const geometry = getReadingGeometry(clues.baseSize);
-  const { rungCount, openDepth } = scopeUses[scope];
   const steps: NumberPyramidReadingStep[] = [];
   const sumRuns: number[] = [];
   const state = {
@@ -604,10 +699,10 @@ export function readNumberPyramid(
 
   function findCheapestReading(): FoundReading | null {
     let best: FoundReading | null = null;
-    for (const rung of ladder.slice(0, rungCount)) {
+    for (const rung of ladder.slice(0, scopeUses[scope].rungCount)) {
       const result = readUntilDecided(state, rung, {
-        openDepth,
-        listingLimit: limits.listingCount,
+        scope,
+        limits,
         roundLimit:
           best === null
             ? limits.roundCount

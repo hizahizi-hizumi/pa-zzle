@@ -18,18 +18,22 @@ export const numberPyramidReadingLimits: NumberPyramidReadingLimits = {
   listingCount: 12,
   roundCount: 4,
   remembersCandidates: true,
+  calculatesSubstitutions: true,
+  readsNeighborSums: true,
 };
 
 export type NumberPyramidReadingFeatures = {
   baseSize: number;
   /** 最後まで解ける、いちばん狭い読みの範囲。 */
   scope: NumberPyramidReadingScope;
-  /** 足し引きで進めずに読む回数。`middle` だけで進む所は、足し引きに近いので数えない。 */
+  /** 足し引きで進めずに読む回数。空きが1マスだけ残る計算で進む所は、どのレベルでも数えない。 */
   readingCount: number;
   /** いちばん多く絞り直す読みの、絞り直しの回数。 */
   maximumRoundCount: number;
   /** いちばん多く並べる読みの、通り数。 */
   maximumListingCount: number;
+  /** いちばん多く当てはめる読みの、途中で捨てた並びも含めた数。 */
+  maximumTriedCount: number;
   readingKinds: readonly NumberPyramidReadingKind[];
   emptyCellCount: number;
   /** 空きのうち、足し引きで決まるマスの数。 */
@@ -57,6 +61,13 @@ function listStalls({ steps }: NumberPyramidReading) {
   return steps.flatMap(({ stall }) => (stall === null ? [] : [stall]));
 }
 
+export function countNumberPyramidReadings(
+  reading: NumberPyramidReading,
+): number {
+  return listStalls(reading).filter(({ kind }) => kind !== "substitution")
+    .length;
+}
+
 export function analyzeNumberPyramidReading(
   clues: NumberPyramidBoard,
   limits: NumberPyramidReadingLimits = numberPyramidReadingLimits,
@@ -74,7 +85,7 @@ export function analyzeNumberPyramidReading(
       features: {
         baseSize: clues.baseSize,
         scope,
-        readingCount: stalls.filter(({ kind }) => kind !== "middle").length,
+        readingCount: countNumberPyramidReadings(reading),
         maximumRoundCount: Math.max(
           0,
           ...stalls.map(({ roundCount }) => roundCount),
@@ -82,6 +93,10 @@ export function analyzeNumberPyramidReading(
         maximumListingCount: Math.max(
           0,
           ...stalls.map(({ listingCount }) => listingCount),
+        ),
+        maximumTriedCount: Math.max(
+          0,
+          ...stalls.map(({ triedCount }) => triedCount),
         ),
         readingKinds: [...new Set(stalls.map(({ kind }) => kind))],
         emptyCellCount: clues.cells.filter((clue) => clue === null).length,
@@ -182,8 +197,7 @@ export function measureNumberPyramidWorkload(
     ),
   );
   return {
-    readingCount: listStalls(reading).filter(({ kind }) => kind !== "middle")
-      .length,
+    readingCount: countNumberPyramidReadings(reading),
     sumCount: entered.filter((cellIndex) => sumCells.has(cellIndex)).length,
     enteredCellCount: entered.length,
     keyPressCount: entered.reduce(

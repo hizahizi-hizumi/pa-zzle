@@ -21,7 +21,7 @@ import type { NumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 export type NumberPyramidDifficulty = DifficultyLevel;
 
 /** 特徴か分類の規則を変えたら上げ、問題集を作り直す。 */
-export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v1";
+export const NUMBER_PYRAMID_DIFFICULTY_MODEL_VERSION = "reading-v2";
 
 type LevelStandard = {
   baseSize: NumericRange<NumberPyramidBaseSize>;
@@ -104,7 +104,7 @@ export type NumberPyramidOutOfRangeReason =
   | "three-digit-cells"
   /** 空きが下の段のマスの数と同じ問題は、空きの置き方が3通りしか無い。 */
   | "repeated-layout"
-  /** 並べる通り数・絞り直しの回数の上限か、候補を覚えておくかでレベルが変わる。 */
+  /** 人によって違う読み方（`alternativeLimits`）でレベルが変わる。 */
   | "reading-dependent"
   | "unlisted-combination";
 
@@ -118,12 +118,34 @@ export type NumberPyramidDifficultyAssessment = DifficultyAssessment<{
   invalid: { reason: "no-answer" | "multiple-answers" };
 }>;
 
-/** 人によって違う所。どれで解いても同じレベルになる問題だけを、分類済みにする。 */
-const alternativeLimits: readonly NumberPyramidReadingLimits[] = [
-  { ...numberPyramidReadingLimits, listingCount: 8, roundCount: 3 },
-  { ...numberPyramidReadingLimits, listingCount: 20, roundCount: 6 },
-  { ...numberPyramidReadingLimits, remembersCandidates: false },
+/** 並べる通り数・絞り直しの回数の上限と、絞った候補を覚えておくか。 */
+const alternativePatience: readonly Partial<NumberPyramidReadingLimits>[] = [
+  {},
+  { listingCount: 8, roundCount: 3 },
+  { listingCount: 20, roundCount: 6 },
+  { remembersCandidates: false },
 ];
+
+/** 1マスだけ残る計算と、並べた組の隣どうしの和を、別の1回の読みと感じるか。 */
+const alternativeCountings: readonly Partial<NumberPyramidReadingLimits>[] = [
+  {},
+  { calculatesSubstitutions: false },
+  { readsNeighborSums: false },
+  { calculatesSubstitutions: false, readsNeighborSums: false },
+];
+
+/** 人によって違う読み方の、全部の組み合わせ。どれで解いても同じレベルになる問題だけを、分類済みにする。 */
+const alternativeLimits: readonly NumberPyramidReadingLimits[] =
+  alternativeCountings
+    .flatMap((counting) =>
+      alternativePatience.map((patience) => ({
+        ...numberPyramidReadingLimits,
+        ...counting,
+        ...patience,
+      })),
+    )
+    // 先頭は、分類そのものに使った読み方。
+    .slice(1);
 
 /** 採る条件を見ずに、読みの範囲と回数だけで決まるレベル。 */
 export function findNumberPyramidReadingLevel({

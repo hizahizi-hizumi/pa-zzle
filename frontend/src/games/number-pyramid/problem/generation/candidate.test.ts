@@ -16,7 +16,7 @@ describe("generateNumberPyramidCandidate", () => {
     difficulty: (typeof levels)[number][0],
     baseSize: (typeof levels)[number][1],
   ): NumberPyramidCandidate[] {
-    return Array.from({ length: 6 }, (_, index) =>
+    return Array.from({ length: 12 }, (_, index) =>
       generateNumberPyramidCandidate({ difficulty, baseSize, index }),
     ).filter((candidate) => candidate !== null);
   }

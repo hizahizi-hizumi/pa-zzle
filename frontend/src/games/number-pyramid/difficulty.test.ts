@@ -1,35 +1,100 @@
-import { assessNumberPyramidDifficulty } from "@/games/number-pyramid/difficulty";
+import {
+  assessNumberPyramidDifficulty,
+  findNumberPyramidReadingLevel,
+} from "@/games/number-pyramid/difficulty";
+import { analyzeNumberPyramidReading } from "@/games/number-pyramid/problem/difficulty-analysis";
 import {
   referenceProblems,
-  unratedReferenceBoards,
+  referenceReadingLimits,
 } from "@/games/number-pyramid/problem/generation/reference-problems.test-support";
 import { parseNumberPyramidBoard } from "@/games/number-pyramid/puzzle/board";
 
-describe("assessNumberPyramidDifficulty", () => {
-  test("調査の期待値と、全問で同じレベルに分類すること", () => {
+describe("findNumberPyramidReadingLevel", () => {
+  test("調査の数え方で読むと、期待値と全問で同じレベルになること", () => {
     const levels = referenceProblems.map(({ clues }) => {
-      const assessment = assessNumberPyramidDifficulty(clues);
-      return assessment.status === "classified"
-        ? Number(assessment.difficulty)
-        : assessment.status;
+      const analysis = analyzeNumberPyramidReading(
+        clues,
+        referenceReadingLimits,
+      );
+      return analysis.status === "analyzed"
+        ? Number(findNumberPyramidReadingLevel(analysis.features))
+        : analysis.status;
     });
 
     expect(levels).toEqual(
       referenceProblems.map(({ expected }) => expected.level),
     );
   });
+});
+
+describe("assessNumberPyramidDifficulty", () => {
+  const levelCases = [
+    [
+      "足し引きの後に、3段までの読みが1回要る",
+      ["36", "22 .", ". . .", "8 . . 1"],
+      "1",
+    ],
+    [
+      "3段までの読みが2回要る",
+      ["102", "54 48", ". . .", "14 . . 7", ". . . . ."],
+      "2",
+    ],
+  ] as const;
+
+  test.each(levelCases)("%s問題を、レベルに分類すること", (_, rows, level) => {
+    const assessment = assessNumberPyramidDifficulty(
+      parseNumberPyramidBoard(rows),
+    );
+
+    expect(assessment).toMatchObject({
+      status: "classified",
+      difficulty: level,
+    });
+  });
+
+  const recountedCases = [
+    [
+      "2回目の読みが、空きが1マスだけ残る計算になる",
+      ["92", ". .", ". . 19", ". . . .", "4 . . . 6"],
+      1,
+    ],
+    [
+      "隣り合う2マスの和が、並べた組のどれでも同じになる",
+      [".", ". 57", "24 . .", ". . . .", ". . . . 2"],
+      2,
+    ],
+  ] as const;
+
+  test.each(recountedCases)(
+    "%s問題は、数え方で回数が減るので、提供範囲外とすること",
+    (_, rows, readingCount) => {
+      const assessment = assessNumberPyramidDifficulty(
+        parseNumberPyramidBoard(rows),
+      );
+
+      expect(assessment).toMatchObject({
+        status: "out-of-range",
+        features: { readingCount },
+      });
+    },
+  );
 
   test("読みだけでは解けない問題を、レベル5に含めず、評価できないとすること", () => {
-    const assessments = unratedReferenceBoards.map(
-      assessNumberPyramidDifficulty,
+    const assessment = assessNumberPyramidDifficulty(
+      parseNumberPyramidBoard([
+        ".",
+        ". .",
+        ". . 34",
+        "19 . 15 .",
+        ". . . . .",
+        ". . 4 . . .",
+      ]),
     );
 
-    expect(assessments).toEqual(
-      unratedReferenceBoards.map(() => ({
-        status: "unsupported",
-        reason: "requires-trial",
-      })),
-    );
+    expect(assessment).toEqual({
+      status: "unsupported",
+      reason: "requires-trial",
+    });
   });
 
   const invalidCases = [
@@ -53,7 +118,7 @@ describe("assessNumberPyramidDifficulty", () => {
     ["足し引きが長い", [".", ". 9", "10 . .", ". 3 . ."], "calculation-heavy"],
     [
       "3桁の数をいくつも入れる",
-      [".", ". 97", "52 . .", ". . . .", ". . . . .", "8 . . . . ."],
+      [".", "112 .", ". . 58", ". . . .", ". . . . .", ". 8 . . . ."],
       "three-digit-cells",
     ],
     [

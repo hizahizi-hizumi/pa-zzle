@@ -95,6 +95,10 @@ const measures: readonly [string, (problem: AnalyzedProblem) => number][] = [
   ["読みの回数", ({ features }) => features.readingCount],
   ["いちばん多い絞り直し", ({ features }) => features.maximumRoundCount],
   ["いちばん多い並べる通り数", ({ features }) => features.maximumListingCount],
+  [
+    "いちばん多い当てはめる数（捨てた並びも含む）",
+    ({ features }) => features.maximumTriedCount,
+  ],
   ["空き", ({ features }) => features.emptyCellCount],
   ["足し引き", ({ features }) => features.sumCount],
   ["始めの足し引き", ({ features }) => features.openingSumCount],
@@ -199,6 +203,12 @@ const readingVariations: readonly [
   ["絞り直しは6回まで", { roundCount: 6 }],
   ["40通り・10回まで", { listingCount: 40, roundCount: 10 }],
   ["絞った候補を忘れる", { remembersCandidates: false }],
+  ["1マスだけ残る計算も読みに数える", { calculatesSubstitutions: false }],
+  ["隣どうしの和を読まない", { readsNeighborSums: false }],
+  [
+    "どちらの数え方も変える",
+    { calculatesSubstitutions: false, readsNeighborSums: false },
+  ],
 ];
 
 function printVariations(): void {
