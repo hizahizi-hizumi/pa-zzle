@@ -14,6 +14,7 @@ import { PipePuzzleBoard } from "@/games/pipe-puzzle/ui/board/PipePuzzleBoard";
 import { PipePuzzleInputModeToggle } from "@/games/pipe-puzzle/ui/PipePuzzleInputModeToggle";
 import { pipePuzzleGameIdentity } from "@/games/pipe-puzzle/ui/pipe-puzzle-game-identity";
 import { PipePuzzleResultScreen } from "@/games/pipe-puzzle/ui/result/PipePuzzleResultScreen";
+import { usePipePuzzleSoundEffects } from "@/games/pipe-puzzle/ui/use-pipe-puzzle-sound-effects";
 import type {
   GamePlayScreenProps,
   RestartableGamePlayScreenProps,
@@ -61,6 +62,7 @@ export function PipePuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PipePuzzlePlayProps) {
+  usePipePuzzleSoundEffects(operation, progress);
   const interactionDisabled = progress !== "playing";
 
   return (

@@ -8,6 +8,7 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
+import type { PipePuzzleOperation } from "@/games/pipe-puzzle/play/operation";
 import type { PipePuzzleBoardState } from "@/games/pipe-puzzle/puzzle/board";
 import {
   findPipePuzzleTutorialHint,
@@ -20,6 +21,8 @@ import { PipePuzzleClearAnimation } from "@/games/pipe-puzzle/ui/board/clear/Pip
 import { PipePuzzleBoard } from "@/games/pipe-puzzle/ui/board/PipePuzzleBoard";
 import { PipePuzzleHowToPlayDialog } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog";
 import { pipePuzzleGameIdentity } from "@/games/pipe-puzzle/ui/pipe-puzzle-game-identity";
+import { usePipePuzzleSoundEffects } from "@/games/pipe-puzzle/ui/use-pipe-puzzle-sound-effects";
+import type { GameProgress } from "@/games/play";
 import {
   completeTutorial,
   finishTutorialIntro,
@@ -27,6 +30,7 @@ import {
   getTutorialSituation,
   performTutorialAction,
   startTutorial,
+  type TutorialPhase,
   type TutorialProgress,
 } from "@/games/tutorial";
 
@@ -41,6 +45,13 @@ type PipePuzzleTutorialProps = {
   initialProgress?: PipePuzzleTutorialProgress;
   onClose: () => void;
 };
+
+const soundProgressByPhase = {
+  intro: "playing",
+  playing: "playing",
+  solved: "clearing",
+  completed: "result",
+} as const satisfies Record<TutorialPhase, GameProgress>;
 
 const goalBoardState = pipePuzzleTutorial.goal();
 
@@ -65,6 +76,11 @@ export function PipePuzzleTutorial({
     id: number;
   } | null>(null);
   const recallIdRef = useRef(0);
+  const [operation, setOperation] = useState<PipePuzzleOperation | null>(null);
+  // 開き直しても同じ操作とみなされないよう、もう一度始めても数え直さない。
+  const operationIdRef = useRef(0);
+
+  usePipePuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
 
   const { boardState } = progress;
   const playing = progress.phase === "playing";
@@ -94,12 +110,15 @@ export function PipePuzzleTutorial({
       return;
     }
     latestProgressRef.current = next;
+    operationIdRef.current += 1;
+    setOperation({ id: operationIdRef.current, kind: "turned", cellIndex });
     setProgress(next);
   }
 
   function reset(): void {
     setHintRequestedProgress(null);
     setRecall(null);
+    setOperation(null);
     setProgress(startTutorial(pipePuzzleTutorial));
   }
 

@@ -7,6 +7,20 @@ import {
   solvedRuleExample,
 } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/figure-boards";
 import { TouchableExample } from "@/games/pipe-puzzle/ui/PipePuzzleHowToPlayDialog/TouchableExample";
+import { playSound } from "@/lib/audio/sound-effects";
+
+vi.mock("@/lib/audio/sound-effects", () => ({
+  REPEATED_SOUND_VARIATION: {},
+  defineSoundEffect: (url: string) => ({ url }),
+  playSound: vi.fn(),
+  prepareSoundEffects: vi.fn(),
+}));
+
+function listPlayedSounds(): (string | undefined)[] {
+  return vi
+    .mocked(playSound)
+    .mock.calls.map(([sound]) => sound.url.match(/([\w-]+)\.flac/)?.[1]);
+}
 
 function getCell(position: string): HTMLElement {
   return screen.getByRole("button", { name: new RegExp(`^${position} `) });
@@ -19,7 +33,10 @@ function listHintedCells(): (string | undefined)[] {
     .map((button) => button.getAttribute("aria-label")?.split(" ")[0]);
 }
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(playSound).mockClear();
+});
 
 function renderExample(example: PipePuzzleHowToPlayExample) {
   render(
@@ -46,6 +63,15 @@ describe("TouchableExample", () => {
       hints.push(listHintedCells());
 
       expect(hints).toEqual([["1行3列"], ["2行1列"], []]);
+    });
+
+    test("全部に水が届いても、回す音だけを鳴らし、クリア音を鳴らさないこと", () => {
+      fireEvent.click(getCell("1行3列"));
+      fireEvent.click(getCell("2行1列"));
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual(["pipe-turned", "pipe-turned"]);
     });
 
     test("前の指を離す前に次のマスへ触れても、2つとも回すこと", () => {
@@ -84,6 +110,15 @@ describe("TouchableExample", () => {
   describe("固定の例の場合", () => {
     beforeEach(() => {
       renderExample(lockOperationExample);
+    });
+
+    test("付けたときと外したときに、別の音を鳴らすこと", () => {
+      fireEvent.click(getCell("1行1列"));
+      fireEvent.click(getCell("1行1列"));
+
+      const sounds = listPlayedSounds();
+
+      expect(sounds).toEqual(["pipe-locked", "pipe-unlocked"]);
     });
 
     test("押すと向きを変えずに固定し、外すために同じマスを指し続けること", () => {
