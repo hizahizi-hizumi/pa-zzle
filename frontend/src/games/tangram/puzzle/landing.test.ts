@@ -48,6 +48,7 @@ describe("findTangramLanding", () => {
     expect(landing).toEqual(parseTangramPoint("4,0"));
   });
 
+  const lifted = liftPiece(solution, mediumIndex);
   const distanceCases = [
     ["届く", TANGRAM_SNAP_DISTANCE - 0.01, parseTangramPoint("4,0")],
     ["届かない", TANGRAM_SNAP_DISTANCE + 0.01, null],
@@ -56,15 +57,11 @@ describe("findTangramLanding", () => {
   test.each(distanceCases)(
     "合わせる角までの距離が%sかどうかで、落ち着く所の有無を分けること",
     (_, distance, expected) => {
-      const placed = solution.with(mediumIndex, {
-        ...solution[mediumIndex]!,
-        position: null,
-      });
       const landing = findTangramLanding(
         board,
-        placed,
+        lifted,
         mediumIndex,
-        getCenterNear(placed, mediumIndex, "4,0", { x: distance, y: 0 }),
+        getCenterNear(lifted, mediumIndex, "4,0", { x: distance, y: 0 }),
       );
 
       expect(landing).toEqual(expected);

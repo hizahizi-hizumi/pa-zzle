@@ -16,6 +16,15 @@ describe("parseTangramPoint", () => {
     });
   });
 
+  test("√2 の部分だけの2桁の数を、1つの数として読むこと", () => {
+    const point = parseTangramPoint("12r,-12r");
+
+    expect(point).toEqual({
+      x: { whole: 0, root: 12 },
+      y: { whole: 0, root: -12 },
+    });
+  });
+
   const invalidCases = [
     ["y が無い", "1"],
     ["x が空", ",1"],
@@ -31,9 +40,13 @@ describe("parseTangramPoint", () => {
 });
 
 describe("formatTangramOutline", () => {
-  const notation = "1r,0 4r,0 4r,1r -1+2r,1+3r 3-1r,-2r";
+  const cases = [
+    ["√2 の部分だけの", "1r,0 -2r,4r"],
+    ["√2 の数が2桁の", "12r,-12r 3+12r,-10-12r"],
+    ["整数と √2 の部分がある", "-1+2r,1+3r 3-1r,-2r"],
+  ] as const;
 
-  test("読んだ輪郭を、同じ記法に戻すこと", () => {
+  test.each(cases)("%s輪郭を読み、同じ記法に戻すこと", (_, notation) => {
     const formatted = formatTangramOutline(parseTangramOutline(notation));
 
     expect(formatted).toBe(notation);
@@ -61,6 +74,7 @@ describe("parseTangramOrientations", () => {
     ["正方形の向きに無い数がある", "0 0 0 0 2 0 0"],
     ["裏返せないピースを裏返している", "0f 0 0 0 0 0 0"],
     ["数が無い", "0 0 0 f 0 0 0"],
+    ["数が2桁の", "01 0 0 0 0 0 0"],
   ] as const;
 
   test.each(invalidCases)("%s記法を拒否すること", (_, notation) => {

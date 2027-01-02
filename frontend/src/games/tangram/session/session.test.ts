@@ -2,6 +2,7 @@ import {
   liftPiece,
   solvedBoards,
 } from "@/games/tangram/puzzle/board.test-support";
+import type { TangramAction } from "@/games/tangram/puzzle/transitions";
 import {
   canRestartTangramSession,
   createTangramSession,
@@ -79,6 +80,17 @@ describe("performTangramSessionAction", () => {
 
     expect(session.puzzleState[parallelogramIndex]?.flipped).toBe(false);
     expect([session.placeCount, session.returnCount]).toEqual([0, 0]);
+  });
+
+  test("影の上の平行四辺形を裏返すと手元へ戻し、戻した回数に数えること", () => {
+    const session = performTangramSessionAction(
+      lastPiece,
+      { type: "flip", pieceIndex: parallelogramIndex },
+      2_000,
+    );
+
+    expect(session.puzzleState[parallelogramIndex]?.position).toBeNull();
+    expect([session.placeCount, session.returnCount]).toEqual([8, 3]);
   });
 
   test("置いたピースを影の中で動かすと、置いた回数に数えること", () => {
@@ -164,24 +176,19 @@ describe("restartTangramSession", () => {
 });
 
 describe("クリアした後の場合", () => {
-  test("どの操作も受け付けないこと", () => {
-    const tapped = performTangramSessionAction(
-      cleared,
-      { type: "tap", pieceIndex: largeIndex },
-      62_000,
-    );
-    const flipped = performTangramSessionAction(
-      cleared,
-      { type: "flip", pieceIndex: parallelogramIndex },
-      62_000,
-    );
-    const dropped = performTangramSessionAction(
-      cleared,
+  const actionCases: readonly [string, TangramAction][] = [
+    ["ピースを押す", { type: "tap", pieceIndex: largeIndex }],
+    ["裏返す", { type: "flip", pieceIndex: parallelogramIndex }],
+    [
+      "ピースを影の外で離す",
       { type: "drop", pieceIndex: largeIndex, center: farCenter },
-      62_000,
-    );
+    ],
+  ];
 
-    expect([tapped, flipped, dropped]).toEqual([cleared, cleared, cleared]);
+  test.each(actionCases)("%s操作を受け付けないこと", (_, action) => {
+    const session = performTangramSessionAction(cleared, action, 62_000);
+
+    expect(session).toBe(cleared);
   });
 });
 

@@ -18,7 +18,8 @@ const pointSeparator = " ";
 const pieceSeparator = " ";
 const coordinateSeparator = ",";
 
-const lengthPattern = /^(?<whole>-?\d+)?(?:(?<root>[+-]?\d+)r)?$/;
+const lengthPattern =
+  /^(?:(?<whole>-?\d+)(?:(?<addedRoot>[+-]\d+)r)?|(?<root>-?\d+)r)$/;
 
 function formatLength({ whole, root }: ExactLength): string {
   if (root === 0) {
@@ -29,10 +30,13 @@ function formatLength({ whole, root }: ExactLength): string {
 
 function parseLength(text: string): ExactLength {
   const groups = lengthPattern.exec(text)?.groups;
-  if (text === "" || groups === undefined) {
+  if (groups === undefined) {
     throw new RangeError(`Invalid tangram length: ${text}`);
   }
-  return createExactLength(Number(groups.whole ?? 0), Number(groups.root ?? 0));
+  return createExactLength(
+    Number(groups.whole ?? 0),
+    Number(groups.root ?? groups.addedRoot ?? 0),
+  );
 }
 
 function formatPoint({ x, y }: TangramPoint): string {
@@ -57,16 +61,19 @@ export function parseTangramOutline(notation: string): TangramPolygon {
   return notation.split(pointSeparator).map(parseTangramPoint);
 }
 
-const flipMark = "f";
+/** 向きは8つまでなので、数は1桁。 */
+const orientationPattern = /^(?<turn>\d)(?<flipMark>f)?$/;
 
 function parseOrientation(
   notation: string,
   kind: TangramPieceKind,
 ): TangramOrientation {
-  const flipped = notation.endsWith(flipMark);
-  const turnNotation = flipped ? notation.slice(0, -1) : notation;
-  const orientation = { turn: Number(turnNotation), flipped };
-  if (turnNotation === "" || !isTangramOrientationOf(kind, orientation)) {
+  const groups = orientationPattern.exec(notation)?.groups;
+  const orientation = {
+    turn: Number(groups?.turn),
+    flipped: groups?.flipMark !== undefined,
+  };
+  if (!isTangramOrientationOf(kind, orientation)) {
     throw new RangeError(`Invalid tangram ${kind} orientation: ${notation}`);
   }
   return orientation;

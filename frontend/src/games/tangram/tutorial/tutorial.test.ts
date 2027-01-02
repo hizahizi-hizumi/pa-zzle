@@ -91,17 +91,20 @@ describe("tangramTutorial", () => {
     expect(progress).toBe(beginning);
   });
 
-  test("置いてあるピースに重ねて離すと、重なったことを言うこと", () => {
+  describe("置いてあるピースに重ねて離した場合", () => {
     const violated = perform([
       ...guided,
       { type: "drop", pieceIndex: smallIndex, center: { x: 1, y: 2 } },
     ]);
-    const message = getTutorialMessage(tangramTutorial, violated, {
-      entry: "home",
-      violationSettled: true,
-    });
 
-    expect(message.headline).toBe("置いてあるピースに重なりました");
+    test("重なったことを言うこと", () => {
+      const message = getTutorialMessage(tangramTutorial, violated, {
+        entry: "home",
+        violationSettled: true,
+      });
+
+      expect(message.headline).toBe("置いてあるピースに重なりました");
+    });
   });
 });
 
@@ -116,30 +119,36 @@ describe("findTangramTutorialHint", () => {
     });
   });
 
-  test("もう一度裏返した平行四辺形は、裏返すことを示すこと", () => {
+  describe("平行四辺形をもう一度裏返した場合", () => {
     const { boardState } = perform([...guided, flip]);
-    const hint = findTangramTutorialHint(boardState);
 
-    expect(hint).toMatchObject({
-      pieceIndex: parallelogramIndex,
-      gesture: "flip",
+    test("裏返すことを示すこと", () => {
+      const hint = findTangramTutorialHint(boardState);
+
+      expect(hint).toMatchObject({
+        pieceIndex: parallelogramIndex,
+        gesture: "flip",
+      });
     });
   });
 
-  test("答えと違う所に置いたピースは、手元に戻すことを示すこと", () => {
-    const { boardState } = perform(guided);
-    const hint = findTangramTutorialHint({
-      ...boardState,
-      puzzleState: boardState.puzzleState.with(smallIndex, {
-        ...boardState.puzzleState[smallIndex]!,
+  describe("答えと違う所にピースを置いた場合", () => {
+    const boardState = {
+      ...freePlay.boardState,
+      puzzleState: freePlay.boardState.puzzleState.with(smallIndex, {
+        ...freePlay.boardState.puzzleState[smallIndex]!,
         position: solution[parallelogramIndex]!.position,
       }),
-    });
+    };
 
-    expect(hint).toMatchObject({
-      pieceIndex: smallIndex,
-      gesture: "press",
-      showsTarget: false,
+    test("手元に戻すことを示すこと", () => {
+      const hint = findTangramTutorialHint(boardState);
+
+      expect(hint).toMatchObject({
+        pieceIndex: smallIndex,
+        gesture: "press",
+        showsTarget: false,
+      });
     });
   });
 });

@@ -128,14 +128,22 @@ describe("isTangramSolved", () => {
     expect(cleared).toBe(true);
   });
 
-  test.each(boards)(
+  const swappedCases = boards.map(
+    ([name, { board, solution }]) =>
+      [
+        name,
+        board,
+        solution
+          .with(0, solution[1]!)
+          .with(1, solution[0]!)
+          .with(5, solution[6]!)
+          .with(6, solution[5]!),
+      ] as const,
+  );
+
+  test.each(swappedCases)(
     "%s を、同じ形の2枚を入れ替えて埋めてもクリアとすること",
-    (_, { board, solution }) => {
-      const swapped = solution
-        .with(0, solution[1]!)
-        .with(1, solution[0]!)
-        .with(5, solution[6]!)
-        .with(6, solution[5]!);
+    (_, board, swapped) => {
       const cleared = isTangramSolved(board, swapped);
 
       expect(cleared).toBe(true);

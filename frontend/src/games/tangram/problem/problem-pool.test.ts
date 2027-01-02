@@ -40,7 +40,7 @@ describe("問題集", () => {
     expect(unsolved).toEqual([]);
   });
 
-  test("どの問題も、ピースを1枚以上回さないと埋められないこと", () => {
+  test("どの問題も、始めの向きのままでは解答例のとおりに埋められないこと", () => {
     const turnless = pooledByDifficulty
       .flat()
       .filter(({ problem, identity }) => {

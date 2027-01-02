@@ -84,9 +84,9 @@ export function getTurnSide(
   );
 }
 
-export function listPolygonEdges(
-  polygon: TangramPolygon,
-): (readonly [start: TangramPoint, end: TangramPoint])[] {
+export type TangramEdge = readonly [start: TangramPoint, end: TangramPoint];
+
+export function listPolygonEdges(polygon: TangramPolygon): TangramEdge[] {
   return polygon.map((start, index) => [
     start,
     polygon[(index + 1) % polygon.length]!,
@@ -191,6 +191,31 @@ export function doConvexPolygonsOverlap(
       compareLengths(otherMaximum, minimum) > 0
     );
   });
+}
+
+/** 端が触れるだけでも `true`。 */
+export function doEdgesMeet(
+  firstEdge: TangramEdge,
+  secondEdge: TangramEdge,
+): boolean {
+  const [firstSides, secondSides] = [
+    firstEdge.map((point) => getTurnSide(...secondEdge, point)),
+    secondEdge.map((point) => getTurnSide(...firstEdge, point)),
+  ];
+  if (firstSides.every((side) => side === 0)) {
+    // 1本の線の上に並ぶので、端から端までが重なるかだけで決まる。
+    const secondSpans = measureSpans(secondEdge);
+    return measureSpans(firstEdge).every(([minimum, maximum], index) => {
+      const [otherMinimum, otherMaximum] = secondSpans[index]!;
+      return (
+        compareLengths(maximum, otherMinimum) >= 0 &&
+        compareLengths(otherMaximum, minimum) >= 0
+      );
+    });
+  }
+  return [firstSides, secondSides].every(
+    ([startSide, endSide]) => startSide! * endSide! <= 0,
+  );
 }
 
 function scalePoint({ x, y }: TangramPoint, factor: number): TangramPoint {
