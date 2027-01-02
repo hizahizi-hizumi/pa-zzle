@@ -1,5 +1,5 @@
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
-import { getLandedRatio } from "@/games/water-sort/ui/board/pour/pour-timing";
+import { getPouredRatio } from "@/games/water-sort/ui/board/pour/pour-timing";
 
 export type DestinationFill = {
   baseSlots: number;
@@ -26,7 +26,7 @@ export function getDestinationFill(
       animation.destination.after.length - animation.destination.before.length;
     return (
       sum +
-      slotCount * getLandedRatio(animation.timing, getElapsedMs(animation.id))
+      slotCount * getPouredRatio(animation.timing, getElapsedMs(animation.id))
     );
   }, 0);
   const surfaceSlots = base.length + landedSlots;

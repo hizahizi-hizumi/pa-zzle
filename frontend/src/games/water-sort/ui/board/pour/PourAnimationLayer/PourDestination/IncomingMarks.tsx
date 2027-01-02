@@ -1,9 +1,7 @@
-import { useRef } from "react";
+import { useId, useRef } from "react";
 
 import { getDestinationFill } from "@/games/water-sort/ui/board/pour/destination-fill";
-import type { PourClocks } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
-import { getMarkScale } from "@/games/water-sort/ui/board/pour/tilted-liquid";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
 import {
   getReagentMarkTransform,
@@ -19,49 +17,56 @@ import {
 type IncomingMarksProps = {
   /** 同じ注ぎ先への注ぎ。成り立った順。 */
   animations: readonly PourAnimation[];
-  clocks: PourClocks;
+  getElapsedMs: (animationId: number) => number;
 };
 
-/** 増えていく液の真ん中に、切れていない形のまま大きくなる印。 */
-export function IncomingMarks({ animations, clocks }: IncomingMarksProps) {
-  const markRefs = useRef<Array<SVGGElement | null>>([]);
+/** 置く所に止まったまま、上がってくる液面の下だけに見える印。 */
+export function IncomingMarks({
+  animations,
+  getElapsedMs,
+}: IncomingMarksProps) {
+  const clipId = useId();
+  const surfaceRef = useRef<SVGRectElement>(null);
   const first = animations[0];
 
   useAnimationFrame(function drawIncomingMarks() {
-    const fill = getDestinationFill(animations, clocks.getElapsedMs);
+    const fill = getDestinationFill(animations, getElapsedMs);
     if (!fill || !first) {
       return;
     }
     const geometry = getTubeGeometryOf(first.destination.rect);
-    markRefs.current.forEach((element, index) => {
-      const slot = fill.baseSlots + index;
-      const [x, settledY] = getSlotCenter(geometry, slot);
-      const slotBottomY = getSurfaceY(geometry, slot);
-      const filledRatio = Math.min(1, Math.max(0, fill.surfaceSlots - slot));
-      element?.setAttribute(
-        "transform",
-        getReagentMarkTransform(geometry, {
-          center: [x, slotBottomY + (settledY - slotBottomY) * filledRatio],
-          scale: getMarkScale(filledRatio),
-        }),
-      );
-    });
+    surfaceRef.current?.setAttribute(
+      "y",
+      getSurfaceY(geometry, fill.surfaceSlots).toFixed(2),
+    );
   });
 
+  if (!first) {
+    return null;
+  }
+  const geometry = getTubeGeometryOf(first.destination.rect);
+  const { width, height } = geometry;
+  const settledSlotCount = first.destination.before.length;
   return (
-    first &&
-    Array.from(
-      { length: TUBE_SLOT_COUNT - first.destination.before.length },
-      (_, index) => (
-        <ReagentMark
-          // biome-ignore lint/suspicious/noArrayIndexKey: 段は位置で決まる
-          key={index}
-          ref={(element) => {
-            markRefs.current[index] = element;
-          }}
-          colorIndex={first.colorIndex}
-        />
-      ),
-    )
+    <>
+      <clipPath id={clipId}>
+        <rect ref={surfaceRef} y={height} width={width} height={height} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        {Array.from(
+          { length: TUBE_SLOT_COUNT - settledSlotCount },
+          (_, index) => (
+            <ReagentMark
+              // biome-ignore lint/suspicious/noArrayIndexKey: 段は位置で決まる
+              key={index}
+              colorIndex={first.colorIndex}
+              transform={getReagentMarkTransform(geometry, {
+                center: getSlotCenter(geometry, settledSlotCount + index),
+              })}
+            />
+          ),
+        )}
+      </g>
+    </>
   );
 }

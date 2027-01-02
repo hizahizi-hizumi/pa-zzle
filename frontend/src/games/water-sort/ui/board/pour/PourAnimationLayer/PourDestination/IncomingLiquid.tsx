@@ -1,7 +1,6 @@
 import { useRef } from "react";
 
 import { getDestinationFill } from "@/games/water-sort/ui/board/pour/destination-fill";
-import type { PourClocks } from "@/games/water-sort/ui/board/pour/PourAnimationLayer/animation-view";
 import type { PourAnimation } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { useAnimationFrame } from "@/games/water-sort/ui/board/pour/use-animation-frame";
 import { getReagentColor } from "@/games/water-sort/ui/board/test-tube/reagent";
@@ -13,16 +12,19 @@ import {
 type IncomingLiquidProps = {
   /** 同じ注ぎ先への注ぎ。成り立った順。 */
   animations: readonly PourAnimation[];
-  clocks: PourClocks;
+  getElapsedMs: (animationId: number) => number;
 };
 
-export function IncomingLiquid({ animations, clocks }: IncomingLiquidProps) {
+export function IncomingLiquid({
+  animations,
+  getElapsedMs,
+}: IncomingLiquidProps) {
   const liquidRef = useRef<HTMLSpanElement>(null);
   const first = animations[0];
 
   useAnimationFrame(function drawIncomingLiquid() {
     // 空か同じ試薬の上にしか注げないので、注いだ液をひとつの層として扱える。
-    const fill = getDestinationFill(animations, clocks.getElapsedMs);
+    const fill = getDestinationFill(animations, getElapsedMs);
     const liquid = liquidRef.current;
     if (!fill || !first || !liquid) {
       return;

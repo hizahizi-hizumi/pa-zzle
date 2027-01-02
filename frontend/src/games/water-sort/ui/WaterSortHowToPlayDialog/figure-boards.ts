@@ -9,15 +9,13 @@ const GREEN = 2;
 
 export const goalFigure = {
   start: [
-    [BLUE, BLUE, GREEN, GREEN],
+    [BLUE, BLUE],
     [RED, RED, BLUE, BLUE],
-    [GREEN, GREEN, RED, RED],
-    [],
-    [],
+    [GREEN, GREEN],
+    [GREEN, GREEN],
+    [RED, RED],
   ],
   moves: [
-    { sourceBottleIndex: 0, destinationBottleIndex: 3 },
-    { sourceBottleIndex: 2, destinationBottleIndex: 4 },
     { sourceBottleIndex: 1, destinationBottleIndex: 0 },
     { sourceBottleIndex: 3, destinationBottleIndex: 2 },
     { sourceBottleIndex: 4, destinationBottleIndex: 1 },

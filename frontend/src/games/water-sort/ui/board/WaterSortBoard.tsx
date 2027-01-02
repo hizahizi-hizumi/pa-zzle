@@ -1,6 +1,7 @@
 import {
   type CSSProperties,
   type Ref,
+  type RefObject,
   useCallback,
   useLayoutEffect,
   useRef,
@@ -13,11 +14,14 @@ import {
   type WaterSortState,
 } from "@/games/water-sort/puzzle/state";
 import type { WaterSortBottleCue } from "@/games/water-sort/ui/board/bottle-cue";
-import { HELD_TUBE_LIFT_PX } from "@/games/water-sort/ui/board/held-tube";
+import {
+  HELD_TUBE_LIFT_MS,
+  HELD_TUBE_LIFT_PX,
+} from "@/games/water-sort/ui/board/held-tube";
 import { PourAnimationLayer } from "@/games/water-sort/ui/board/pour/PourAnimationLayer";
+import { getAnimatedBottleIndexes } from "@/games/water-sort/ui/board/pour/pour-animation";
 import { POUR_HEADROOM } from "@/games/water-sort/ui/board/pour/pour-path";
 import { usePourAnimations } from "@/games/water-sort/ui/board/pour/use-pour-animations";
-import { WATER_SORT_REJECTION_DURATION_MS } from "@/games/water-sort/ui/board/rejection-timing";
 import {
   getRowsLayout,
   ROW_GAP,
@@ -34,11 +38,8 @@ import {
 import { useElementSize } from "@/games/water-sort/ui/board/use-element-size";
 import { BottleCue } from "@/games/water-sort/ui/board/WaterSortBoard/BottleCue";
 import { ClearFinale } from "@/games/water-sort/ui/board/WaterSortBoard/ClearFinale";
-import {
-  playRejectionShake,
-  prefersReducedMotion,
-  type RejectionShakeTiming,
-} from "@/lib/motion";
+import { playRefusalNudge, prefersReducedMotion } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 type WaterSortBoardProps = {
   state: WaterSortState;
@@ -47,69 +48,22 @@ type WaterSortBoardProps = {
   onSelectBottle: (bottleIndex: number) => void;
   interactionDisabled: boolean;
   onPourAnimationActivityChange?: (active: boolean) => void;
+  /** 完成の演出を見せ終えたか、飛ばした後。 */
+  cleared?: boolean;
   onClearAnimationComplete?: () => void;
+  /** 盤の外の操作。完成したら、空の試験管と一緒に消す。 */
+  controlsRef?: RefObject<HTMLElement | null>;
+  clearFinaleSkippableByTouch?: boolean;
   cues?: readonly WaterSortBottleCue[];
   /** single-row の利用側が注ぐ動きと持ち上げのための上部余白を確保する。 */
   layout?: "rows" | "single-row";
   /** howToPlay の間隔は置き場所が WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY で渡す。 */
   spacing?: "play" | "howToPlay";
-  clearFinaleSkippableByTouch?: boolean;
   /** 並んだ試験管の、左右の端までの要素。 */
   bottlesRef?: Ref<HTMLFieldSetElement>;
 };
 
-/** 口を支点に、底の側を揺らす。 */
-const RATTLE_ORIGIN = "50% 3%";
-const rattleKeyframes: Keyframe[] = [
-  { transform: "rotate(0deg)", transformOrigin: RATTLE_ORIGIN },
-  { transform: "rotate(3.4deg)", transformOrigin: RATTLE_ORIGIN, offset: 0.14 },
-  {
-    transform: "rotate(-2.8deg)",
-    transformOrigin: RATTLE_ORIGIN,
-    offset: 0.34,
-  },
-  { transform: "rotate(2deg)", transformOrigin: RATTLE_ORIGIN, offset: 0.54 },
-  {
-    transform: "rotate(-1.1deg)",
-    transformOrigin: RATTLE_ORIGIN,
-    offset: 0.74,
-  },
-  { transform: "rotate(0deg)", transformOrigin: RATTLE_ORIGIN },
-];
-
-const rattleTiming: RejectionShakeTiming = {
-  durationMs: WATER_SORT_REJECTION_DURATION_MS,
-  easing: "linear",
-};
-
-const WITHDRAW_TILT_EASING = "cubic-bezier(.2,0,.4,1)";
-const WITHDRAW_SETTLE_EASING = "ease-in-out";
-
-function getWithdrawKeyframes(direction: 1 | -1): Keyframe[] {
-  const origin = "50% 8%";
-  return [
-    { transform: "translateX(0) rotate(0deg)", transformOrigin: origin },
-    {
-      transform: `translateX(${direction * 4}px) rotate(${direction * 9}deg)`,
-      transformOrigin: origin,
-      offset: 0.3,
-      easing: WITHDRAW_TILT_EASING,
-    },
-    {
-      transform: `translateX(${direction * -1.5}px) rotate(${direction * -3}deg)`,
-      transformOrigin: origin,
-      offset: 0.62,
-      easing: WITHDRAW_SETTLE_EASING,
-    },
-    { transform: "translateX(0) rotate(0deg)", transformOrigin: origin },
-  ];
-}
-
-const withdrawTiming: RejectionShakeTiming = {
-  durationMs: WATER_SORT_REJECTION_DURATION_MS,
-  easing: "linear",
-};
-
+const REDUCED_MOTION_REJECTION_MS = 420;
 const REDUCED_MOTION_REJECTION_EASING = "ease-out";
 const reducedMotionRejectionKeyframes: Keyframe[] = [
   { filter: "brightness(1)" },
@@ -124,54 +78,53 @@ export function WaterSortBoard({
   onSelectBottle,
   interactionDisabled,
   onPourAnimationActivityChange,
+  cleared = false,
   onClearAnimationComplete,
+  controlsRef,
+  clearFinaleSkippableByTouch = true,
   cues = [],
   layout: layoutKind = "rows",
   spacing = "play",
-  clearFinaleSkippableByTouch = true,
   bottlesRef,
 }: WaterSortBoardProps) {
   const bottleRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tubeRefs = useRef<Array<HTMLSpanElement | null>>([]);
-  const boardAreaRef = useRef<HTMLElement | null>(null);
   const rowsAreaRef = useRef<HTMLDivElement | null>(null);
+  const boardAreaRef = useRef<HTMLElement | null>(null);
+  function setRowsArea(element: HTMLDivElement | null) {
+    rowsAreaRef.current = element;
+    boardAreaRef.current = element;
+  }
   function setBoardArea(element: HTMLElement | null) {
     boardAreaRef.current = element;
   }
-  function setRowsArea(element: HTMLDivElement | null) {
-    rowsAreaRef.current = element;
-    setBoardArea(element);
-  }
   // 演出を終えるときに呼ぶ関数は描き直しで替わってよいので、注ぐ動きと演出には替わらない関数だけを渡す。
-  const latestRef = useRef({
-    state,
-    onClearAnimationComplete,
-    sourceBottleIndex,
-  });
+  const latestRef = useRef({ onClearAnimationComplete, sourceBottleIndex });
   useLayoutEffect(() => {
-    latestRef.current = { state, onClearAnimationComplete, sourceBottleIndex };
+    latestRef.current = { onClearAnimationComplete, sourceBottleIndex };
   });
-  const [clearFinale, setClearFinale] = useState<ClearFinaleRun | null>(null);
-  const startClearFinale = useCallback((operationId: number) => {
-    setClearFinale({ operationId, settledState: null });
-  }, []);
-  const { animations, finishAnimation, interruptForBottleInteraction } =
-    usePourAnimations({
-      operation,
-      bottleRefs,
-      onActivityChange: onPourAnimationActivityChange,
-      onClearingPourEnd: startClearFinale,
-    });
+  const [clearFinaleOperationId, setClearFinaleOperationId] = useState<
+    number | null
+  >(null);
+  const {
+    animations,
+    clocks,
+    getLiftY,
+    finishAnimation,
+    hurryForBottleInteraction,
+  } = usePourAnimations({
+    operation: cleared ? null : operation,
+    bottleRefs,
+    onActivityChange: onPourAnimationActivityChange,
+    onClearingPourEnd: setClearFinaleOperationId,
+  });
   const completeClearFinale = useCallback(() => {
-    const { state: settledState, onClearAnimationComplete: complete } =
-      latestRef.current;
-    setClearFinale((current) => current && { ...current, settledState });
-    complete?.();
+    latestRef.current.onClearAnimationComplete?.();
   }, []);
   const showsClearFinale =
-    clearFinale !== null &&
-    (clearFinale.operationId === operation?.id ||
-      (operation === null && clearFinale.settledState === state));
+    !cleared &&
+    clearFinaleOperationId !== null &&
+    clearFinaleOperationId === operation?.id;
 
   useLayoutEffect(() => {
     if (operation?.type !== "invalid") {
@@ -190,17 +143,12 @@ export function WaterSortBoard({
       return;
     }
     if (sourceBottleIndex === null) {
-      interruptForBottleInteraction(bottleIndex);
+      hurryForBottleInteraction(bottleIndex);
     }
     onSelectBottle(bottleIndex);
   }
 
-  const animatedBottleIndexes = new Set(
-    animations.flatMap((animation) => [
-      animation.source.bottleIndex,
-      animation.destination.bottleIndex,
-    ]),
-  );
+  const animatedBottleIndexes = getAnimatedBottleIndexes(animations);
   const rowsLayout = getRowsLayout(state.length, useElementSize(rowsAreaRef));
   const { columnCount, aspectRatio, columnGap } =
     layoutKind === "single-row"
@@ -258,13 +206,17 @@ export function WaterSortBoard({
             aria-pressed={isSource}
             onClick={() => selectBottle(bottleIndex)}
             // 見える試験管より広く、隣との間の半分までを押せるようにする。
-            className="relative z-0 w-full origin-top cursor-pointer before:absolute before:inset-y-0 before:-inset-x-[calc(var(--tube-gap)/2)] touch-manipulation disabled:cursor-default transition-[translate,z-index] duration-(--duration-normal) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 aria-pressed:z-10 aria-pressed:-translate-y-(--selected-bottle-lift) motion-reduce:transition-none"
+            className={cn(
+              "relative z-0 w-full cursor-pointer before:absolute before:inset-y-0 before:-inset-x-[calc(var(--tube-gap)/2)] touch-manipulation disabled:cursor-default transition-[translate,z-index] ease-[cubic-bezier(0.4,0,0.25,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 aria-pressed:z-10 aria-pressed:-translate-y-(--selected-bottle-lift) motion-reduce:transition-none",
+              cleared && bottle.length === 0 && "opacity-0",
+            )}
             style={
               {
                 ...getCellPosition(bottleIndex, columnCount),
                 aspectRatio,
                 borderRadius: `0 0 50% 50% / 0 0 ${bottomRadius} ${bottomRadius}`,
                 "--selected-bottle-lift": `${HELD_TUBE_LIFT_PX}px`,
+                transitionDuration: `${HELD_TUBE_LIFT_MS}ms`,
               } as CSSProperties
             }
             disabled={interactionDisabled}
@@ -303,12 +255,18 @@ export function WaterSortBoard({
         </div>
       )}
 
-      {/* 注ぐ演出と片付ける演出はviewport座標を使うので、サイズを制約するコンテナの外へ置く。 */}
-      <PourAnimationLayer animations={animations} onFinish={finishAnimation} />
+      {/* 注ぐ演出はviewport座標を使うので、サイズを制約するコンテナの外へ置く。 */}
+      <PourAnimationLayer
+        animations={animations}
+        clocks={clocks}
+        getLiftY={getLiftY}
+        onFinish={finishAnimation}
+      />
       {showsClearFinale && (
         <ClearFinale
           state={state}
           bottleRefs={bottleRefs}
+          controlsRef={controlsRef}
           boardAreaRef={boardAreaRef}
           skippableByTouch={clearFinaleSkippableByTouch}
           onDone={completeClearFinale}
@@ -317,11 +275,6 @@ export function WaterSortBoard({
     </>
   );
 }
-
-type ClearFinaleRun = {
-  operationId: number;
-  settledState: WaterSortState | null;
-};
 
 export const WATER_SORT_HOW_TO_PLAY_GAP_PROPERTY =
   "--water-sort-how-to-play-gap";
@@ -366,20 +319,16 @@ function playRejection(
 ) {
   if (prefersReducedMotion()) {
     tubes[rejectedIndex]?.animate?.(reducedMotionRejectionKeyframes, {
-      duration: WATER_SORT_REJECTION_DURATION_MS,
+      duration: REDUCED_MOTION_REJECTION_MS,
       easing: REDUCED_MOTION_REJECTION_EASING,
     });
     return;
   }
   const rejected = bottles[rejectedIndex];
-  playRejectionShake(rejected, rattleKeyframes, rattleTiming);
   const held = heldIndex === null ? null : bottles[heldIndex];
-  if (!held || !rejected || heldIndex === rejectedIndex) {
-    return;
-  }
-  const direction =
-    rejected.getBoundingClientRect().left >= held.getBoundingClientRect().left
-      ? 1
-      : -1;
-  playRejectionShake(held, getWithdrawKeyframes(direction), withdrawTiming);
+  const pushedLeft =
+    held &&
+    rejected &&
+    rejected.getBoundingClientRect().left < held.getBoundingClientRect().left;
+  playRefusalNudge(rejected, { toward: { x: pushedLeft ? -1 : 1, y: 0 } });
 }
