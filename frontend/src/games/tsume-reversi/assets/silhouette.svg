@@ -1,7 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-25.5 -90 51 92" fill="currentColor">
-  <path d="M-20 2V-10H20V2Z"/>
-  <path d="M-16 -13V-25H16V-13Z"/>
-  <path d="M-20 -28V-40H20V-28Z"/>
-  <circle cx="0" cy="-63" r="20"/>
-  <circle cx="0" cy="-63" r="12" fill="var(--game-spine-face)"/>
+  <path d="M-7 -84H7A25 43 0 0 1 7 2H-7Z"/>
+  <ellipse fill="var(--game-spine-face)" cx="-7" cy="-41" rx="29" ry="47"/>
+  <ellipse cx="-7" cy="-41" rx="25" ry="43"/>
 </svg>
