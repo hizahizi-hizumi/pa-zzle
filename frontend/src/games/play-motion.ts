@@ -14,20 +14,20 @@ const CLEAR_CHANGE_TIMING = {
   fill: "both",
 } as const satisfies KeyframeAnimationOptions;
 
-/** 最後の1手を打ってから、盤が変わり終わるまで。 */
-export const CLEAR_CHANGE_END_MS = CLEAR_LEAD_MS + CLEAR_CHANGE_MS;
-
-/** 完成した盤から消す物を薄くする。どの物も同じ時刻に始まって同じ時刻に終わる。動かせない環境では空の並びを返す。 */
-export function animateClearVanish(
+/** 完成した盤の1つの物を、最後の姿へ変える。どの物も同じ時刻に始まって同じ時刻に終わる。動かせない環境では空の並びを返す。 */
+export function animateClearChange(
   element: Element | null | undefined,
-  lastMoveDelayMs = 0,
+  from: Keyframe,
+  to: Keyframe,
 ): Animation[] {
   return typeof element?.animate === "function"
-    ? [
-        element.animate([{ opacity: 1 }, { opacity: 0 }], {
-          ...CLEAR_CHANGE_TIMING,
-          delay: lastMoveDelayMs + CLEAR_CHANGE_TIMING.delay,
-        }),
-      ]
+    ? [element.animate([from, to], CLEAR_CHANGE_TIMING)]
     : [];
+}
+
+/** 完成した盤から消す物を薄くする。 */
+export function animateClearVanish(
+  element: Element | null | undefined,
+): Animation[] {
+  return animateClearChange(element, { opacity: 1 }, { opacity: 0 });
 }
