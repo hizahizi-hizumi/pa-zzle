@@ -21,6 +21,7 @@ type PipePuzzleFigureProps = {
   board: PipePuzzleBoard;
   boardState: PipePuzzleBoardState;
   wateredCells: readonly boolean[];
+  solved?: boolean;
   operation: PipePuzzleOperation | null;
 };
 
@@ -29,6 +30,7 @@ export function PipePuzzleFigure({
   board,
   boardState: { turns, locks },
   wateredCells,
+  solved = false,
   operation,
 }: PipePuzzleFigureProps) {
   const figureRef = useRef<SVGSVGElement>(null);
@@ -95,6 +97,7 @@ export function PipePuzzleFigure({
               kind={kind}
               turn={turns[cellIndex] ?? 0}
               watered={wateredCells[cellIndex] === true}
+              colorsAfterTurn={solved}
             />
           </g>
         </g>

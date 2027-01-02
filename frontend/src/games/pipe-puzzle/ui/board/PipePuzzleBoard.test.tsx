@@ -166,7 +166,7 @@ describe("PipePuzzleBoard", () => {
       expect(wetAfterSettled).toBe(5);
     });
 
-    test("解けた盤では、待たずに変えること", () => {
+    test("解けた盤では、手が止まるのを待たずに変えること", () => {
       rerender(renderTurned(true));
 
       const wetPipes = countWetPipes();

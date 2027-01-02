@@ -32,7 +32,7 @@ type PipePuzzleBoardProps = {
   boardState: PipePuzzleBoardState;
   interactionDisabled: boolean;
   operation?: PipePuzzleOperation | null;
-  /** 全部に水が届いた姿を、回し終えるのを待たずに見せるか。 */
+  /** 全部に水が届いた姿を、手が止まるのを待たずに、最後のパイプが回り終わったら見せるか。 */
   solved?: boolean;
   /** 盤の上から指でページをスクロールできるようにするか。 */
   allowsScroll?: boolean;
@@ -137,6 +137,7 @@ export function PipePuzzleBoard({
         wateredCells={
           solved ? wateredCells : listWateredCells(board, settledTurns)
         }
+        solved={solved}
         operation={operation}
       />
       {spotlighting && (
