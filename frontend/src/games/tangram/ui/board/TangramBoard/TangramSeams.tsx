@@ -24,7 +24,7 @@ type TangramSeamsProps = {
   layout: BoardLayout;
   /** 影から持ち上げて運んでいるピース。 */
   carriedPieceIndex: number | null;
-  /** 影がどう分かれたかは解いて初めて分かるので、解き終えたら、境目を明るい線に替えて見せる。 */
+  /** 影がどう分かれたかは解いて初めて分かるので、解き終えたら、境目に明るい線を重ねて見せる。 */
   solvedView: TangramSolvedView | null;
 };
 
@@ -53,6 +53,23 @@ function TangramSeamsArt({
     return `${x.toFixed(3)} ${y.toFixed(3)}`;
   }
 
+  const seamPaths = seams.map(([start, end]) => {
+    const d = `M${formatPoint(start)}L${formatPoint(end)}`;
+    const straight =
+      Math.abs(start.x - end.x) < 1e-6 || Math.abs(start.y - end.y) < 1e-6;
+    return (
+      <path
+        key={d}
+        d={d}
+        className={cn(
+          "fill-none stroke-(length:--border-width-play-rule-strong)",
+          // 1倍の画素でも、縦と横の線がにじまず同じ太さになるようにする。
+          straight && "[shape-rendering:crispEdges]",
+        )}
+      />
+    );
+  });
+
   return (
     <svg
       aria-hidden="true"
@@ -62,36 +79,23 @@ function TangramSeamsArt({
         <path d={createOutlinePath(layout, outline)} />
       </clipPath>
       {/* 線の端が、交わる境目とのあいだに隙間を残さないよう、四角い端で伸ばし、影の外へ出た分を切る。 */}
-      <g
-        clipPath={`url(#${clipId})`}
-        className={cn(
-          "[stroke-linecap:square]",
-          solvedView === null ? "stroke-play-recess" : "stroke-play-touch",
-          solvedView === "lighting" && "tangram-seams-lighting",
+      <g clipPath={`url(#${clipId})`} className="[stroke-linecap:square]">
+        <g className="stroke-play-recess">{seamPaths}</g>
+        {solvedView !== null && (
+          <g
+            className={cn(
+              "stroke-play-touch",
+              solvedView === "lighting" && "tangram-seams-lighting",
+            )}
+            style={
+              {
+                "--tangram-seam-delay": `${CLEAR_CHORD_OFFSET_MS}ms`,
+              } as CSSProperties
+            }
+          >
+            {seamPaths}
+          </g>
         )}
-        style={
-          {
-            "--tangram-seam-delay": `${CLEAR_CHORD_OFFSET_MS}ms`,
-          } as CSSProperties
-        }
-      >
-        {seams.map(([start, end]) => {
-          const d = `M${formatPoint(start)}L${formatPoint(end)}`;
-          const straight =
-            Math.abs(start.x - end.x) < 1e-6 ||
-            Math.abs(start.y - end.y) < 1e-6;
-          return (
-            <path
-              key={d}
-              d={d}
-              className={cn(
-                "fill-none stroke-(length:--border-width-play-rule-strong)",
-                // 1倍の画素でも、縦と横の線がにじまず同じ太さになるようにする。
-                straight && "[shape-rendering:crispEdges]",
-              )}
-            />
-          );
-        })}
       </g>
     </svg>
   );

@@ -6,7 +6,7 @@
 
 @keyframes tangram-seams-lighting {
   from {
-    stroke: var(--play-recess);
+    opacity: 0;
   }
 }
 

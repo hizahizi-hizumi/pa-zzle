@@ -234,7 +234,7 @@ describe("TangramBoard", () => {
   describe("置けない所でピースを離した場合", () => {
     const large = solution[0]!;
     const cases = [
-      ["影からはみ出したときは、影の縁", initial, 3.5, 1],
+      ["影からはみ出したときは、影の縁", initial, 4, 1],
       ["重なったときは、相手のピースの輪郭", initial.with(0, large), 2, 3],
     ] as const;
 
@@ -254,6 +254,27 @@ describe("TangramBoard", () => {
         ?.getAttribute("d");
 
       expect(path?.match(/[LZ]/g)).toHaveLength(lineCount);
+    });
+  });
+
+  describe("完成の演出", () => {
+    test("境目の暗い線を残したまま、明るい線を重ねること", () => {
+      render(
+        <TangramBoard
+          board={board}
+          puzzleState={solution}
+          interactionDisabled
+          solvedView="lighting"
+          {...callbacks}
+        />,
+      );
+
+      const layers = [".stroke-play-recess", ".tangram-seams-lighting"].map(
+        (selector) => getBoard().querySelectorAll(`${selector} path`).length,
+      );
+
+      expect(layers[0]).toBeGreaterThan(0);
+      expect(layers[1]).toBe(layers[0]);
     });
   });
 
