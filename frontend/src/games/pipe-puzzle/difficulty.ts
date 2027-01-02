@@ -36,7 +36,7 @@ const unbounded: NumericRange = {
   maximum: Number.POSITIVE_INFINITY,
 };
 
-function atLeast(minimum: number): NumericRange {
+export function atLeast(minimum: number): NumericRange {
   return { minimum, maximum: Number.POSITIVE_INFINITY };
 }
 

@@ -1,6 +1,7 @@
 import {
   countOpenings,
   DIRECTION_COUNT,
+  directionIndexes,
   type OpeningMask,
   oppositeDirections,
 } from "@/games/pipe-puzzle/problem/generation/opening-masks";
@@ -14,11 +15,6 @@ import { type ProblemRandom, pickProblemValue } from "@/games/problem-seed";
 export type PipeTree = readonly OpeningMask[];
 
 const MAXIMUM_OPENING_COUNT = 3;
-
-const directionIndexes = Array.from(
-  { length: DIRECTION_COUNT },
-  (_, direction) => direction,
-);
 
 function connect(
   openings: OpeningMask[],

@@ -1,5 +1,6 @@
 import type { NumericRange } from "@/games/difficulty";
 import {
+  atLeast,
   type PipePuzzleDifficulty,
   type PipePuzzleLevelCombination,
   pipePuzzleLevelCombinations,
@@ -69,10 +70,6 @@ const gapWeights: Partial<Record<keyof PipePuzzleReadingFeatures, number>> = {
   straightPipeRatio: 20,
   deepestTrialStepCount: 3,
 };
-
-function atLeast(minimum: number): NumericRange {
-  return { minimum, maximum: Number.POSITIVE_INFINITY };
-}
 
 const fourStepsAhead = {
   deepestTrialStepCount: { minimum: 4, maximum: 4 },

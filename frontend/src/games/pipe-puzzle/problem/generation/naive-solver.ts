@@ -1,5 +1,6 @@
 import {
   DIRECTION_COUNT,
+  directionIndexes,
   isSettled,
   listOpeningsInSet,
   listOrientations,
@@ -30,11 +31,6 @@ type NaivePlay = {
   answer: readonly OpeningMask[];
   random: ProblemRandom;
 };
-
-const directionIndexes = Array.from(
-  { length: DIRECTION_COUNT },
-  (_, direction) => direction,
-);
 
 function hasOpening(openings: OpeningMask, direction: number): boolean {
   return ((openings >> direction) & 1) === 1;

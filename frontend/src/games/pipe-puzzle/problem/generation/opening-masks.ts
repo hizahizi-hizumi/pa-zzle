@@ -15,6 +15,11 @@ export type OrientationSet = number;
 
 export const DIRECTION_COUNT = pipeDirections.length;
 
+/** `pipeDirections` の順の番号。 */
+export const directionIndexes: readonly number[] = pipeDirections.map(
+  (_, direction) => direction,
+);
+
 export const allOpenings: OpeningMask = (1 << DIRECTION_COUNT) - 1;
 const orientationSetCount = 1 << (allOpenings + 1);
 
