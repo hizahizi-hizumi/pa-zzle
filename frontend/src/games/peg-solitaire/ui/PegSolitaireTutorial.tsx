@@ -16,6 +16,7 @@ import {
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
 import type { PegSolitaireOperation } from "@/games/peg-solitaire/play/use-peg-solitaire-play";
+import type { PegSolitairePegs } from "@/games/peg-solitaire/puzzle/board";
 import type { PegSolitaireAction } from "@/games/peg-solitaire/puzzle/board-operation";
 import {
   findPegSolitaireTutorialHint,
@@ -71,11 +72,11 @@ export function PegSolitaireTutorial({
     latestProgressRef.current = progress;
   }, [progress]);
   const [finishedStep, setFinishedStep] = useState<{
-    stepIndex: number;
+    progress: PegSolitaireTutorialProgress;
     previous: PegSolitaireTutorialProgress;
   } | null>(null);
-  const [hintRequestedProgress, setHintRequestedProgress] =
-    useState<PegSolitaireTutorialProgress | null>(null);
+  const [hintRequestedPegs, setHintRequestedPegs] =
+    useState<PegSolitairePegs | null>(null);
   const [recall, setRecall] = useState<{
     progress: PegSolitaireTutorialProgress;
     id: number;
@@ -91,22 +92,26 @@ export function PegSolitaireTutorial({
   const { selectedHoleIndex } = boardState;
   const { step } = getTutorialSituation(pegSolitaireTutorial, progress);
   const playing = progress.phase === "playing";
-  const lingering = playing && finishedStep?.stepIndex === progress.stepIndex;
+  const lingering = playing && finishedStep?.progress === progress;
   const shownProgress = lingering ? finishedStep.previous : progress;
   const hintRequestable =
     playing && step === null && !lingering && !progress.violated;
-  const hintShown = hintRequestable && hintRequestedProgress === progress;
+  // 指したペグを選んだだけではヒントを消さず、跳ぶ先の穴を続けて指す。
+  const hintShown = hintRequestable && hintRequestedPegs === boardState.pegs;
 
   useEffect(() => {
     if (!open || !lingering) {
       return;
     }
     const timer = window.setTimeout(
-      () => setFinishedStep(null),
+      () =>
+        setFinishedStep((current) =>
+          current === finishedStep ? null : current,
+        ),
       NEXT_STEP_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [open, lingering]);
+  }, [open, lingering, finishedStep]);
 
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
@@ -131,14 +136,14 @@ export function PegSolitaireTutorial({
       },
     );
     if (next.stepIndex !== current.stepIndex) {
-      setFinishedStep({ stepIndex: next.stepIndex, previous: current });
+      setFinishedStep({ progress: next, previous: current });
     }
     setProgress(next);
   }
 
   function reset(): void {
     setFinishedStep(null);
-    setHintRequestedProgress(null);
+    setHintRequestedPegs(null);
     setRecall(null);
     setOperation(null);
     setProgress(startTutorial(pegSolitaireTutorial));
@@ -278,7 +283,7 @@ export function PegSolitaireTutorial({
       )}
       onRequestHint={
         hintRequestable && !hintShown
-          ? () => setHintRequestedProgress(progress)
+          ? () => setHintRequestedPegs(boardState.pegs)
           : null
       }
       onClose={handleClose}

@@ -156,6 +156,61 @@ describe("PegSolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(getCuedHole()).toBe("6行3列");
     });
+
+    test("跳んだ結果を見せている間に次のペグを押すと、次の一言に替えること", () => {
+      press("2行5列");
+      press("4行5列");
+      press("6行3列");
+
+      const headline = queryShownText(steps[1]?.message.headline);
+
+      expect(headline).not.toBeNull();
+      expect(getCuedHole()).toBe("4行3列");
+    });
+
+    test("続けて次の手順も終えると、その結果も同じ長さだけ見せてから、次の一言に替えること", () => {
+      press("2行5列");
+      press("4行5列");
+      act(() => {
+        vi.advanceTimersByTime(nextStepDelayMs - 100);
+      });
+      press("6行3列");
+      press("4行3列");
+      act(() => {
+        vi.advanceTimersByTime(nextStepDelayMs - 1);
+      });
+      const heldHeadline = queryShownText(steps[1]?.message.headline);
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+
+      const headline = queryShownText(freePlay.headline);
+
+      expect(heldHeadline).not.toBeNull();
+      expect(headline).not.toBeNull();
+    });
+  });
+
+  describe("引く手順のペグを選んだ場合", () => {
+    beforeEach(() => {
+      renderTutorial(
+        operate(
+          playingProgress,
+          { type: "drop", ...steps[0]!.jump },
+          { type: "press", holeIndex: steps[1]!.jump.from },
+        ),
+      );
+    });
+
+    test("手順を終えてすぐ行き詰まる手を跳んでも、そのわけを待たせずに言うこと", () => {
+      press("4行3列");
+      press("4行3列");
+      press("4行1列");
+
+      const headline = queryShownText("離れた2つが残って\n跳べなくなりました");
+
+      expect(headline).not.toBeNull();
+    });
   });
 
   describe("手を離した場合", () => {
@@ -175,6 +230,17 @@ describe("PegSolitaireTutorial", () => {
       expect(headline).not.toBeNull();
       expect(cueBefore).toBeUndefined();
       expect(hintedHole).toBe("4行2列");
+    });
+
+    test("ヒントで指したペグを押すと、ヒントを残したまま、跳ぶ先の穴を指すこと", () => {
+      fireEvent.click(
+        within(getScreen()).getByRole("button", { name: "ヒント" }),
+      );
+      press("4行2列");
+
+      const cuedHole = getCuedHole();
+
+      expect(cuedHole).toBe("4行4列");
     });
 
     test("行き詰まる手を跳ぶと、そのわけを言うこと", () => {
