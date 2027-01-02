@@ -1,6 +1,5 @@
 import { Fragment, useId } from "react";
 
-import { PlayRecessFilter } from "@/components/PlayRecessFilter";
 import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/use-rope-untangle-play";
 import {
@@ -51,7 +50,7 @@ type RopeUntangleFigureProps = {
 };
 
 // 長さはどれも盤の座標。
-const EMPTY_HOLE_RADIUS = 9.5;
+const EMPTY_HOLE_DIAMETER = 19;
 const TARGET_RING_RADIUS = 14;
 
 type DrawnRope = {
@@ -75,7 +74,6 @@ export function RopeUntangleFigure({
 }: RopeUntangleFigureProps) {
   const { holeCount, pinnedHoles } = board;
   const idPrefix = `rope-untangle-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const recessFilterId = `${idPrefix}-hole`;
   const holePoints = getHolePoints(holeCount);
   const blockingRopeIds =
     blockNotice?.block.reason === "covered"
@@ -177,27 +175,24 @@ export function RopeUntangleFigure({
 
   return (
     <div className="pointer-events-none absolute inset-0 [container-type:inline-size]">
+      {/* へこみの影を、盤の大きさによらず画面の画素の長さで落とすため、HTML の要素で描く。 */}
+      {holePoints.map(({ x, y }, hole) => (
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
+          key={hole}
+          className="absolute aspect-square -translate-1/2 rounded-full bg-play-recess shadow-recess"
+          style={{
+            left: `${(x / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
+            top: `${(y / ROPE_UNTANGLE_BOARD_HEIGHT) * 100}%`,
+            width: `${(EMPTY_HOLE_DIAMETER / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
+          }}
+        />
+      ))}
       <svg
         viewBox={viewBox}
         aria-hidden="true"
         className="absolute inset-0 size-full overflow-visible"
       >
-        <PlayRecessFilter
-          id={recessFilterId}
-          depth="shallow"
-          unitsPerPixel={1}
-        />
-        {holePoints.map(({ x, y }, hole) => (
-          <circle
-            // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
-            key={hole}
-            cx={x}
-            cy={y}
-            r={EMPTY_HOLE_RADIUS}
-            filter={`url(#${recessFilterId})`}
-            className="fill-play-recess"
-          />
-        ))}
         {targetHoles.map((hole) => (
           <circle
             key={hole}
