@@ -90,27 +90,27 @@ describe("moveMatchstickInSession", () => {
   });
 
   const missedPlacementCases = [
-    ["本数を残して置いた", halfMoved, 0],
-    ["本数を使い切って間違えた", missed, 1],
+    ["本数を残して置く", initial, [[plusVertical, twoUpperLeft]], 0],
+    ["本数を使い切って間違える", halfMoved, [[twoUpperRight, sevenMiddle]], 1],
     [
-      "使い切った後に、別の間違った場所へ置き直した",
-      move(missed, [sevenMiddle, twoUpperRight], [twoUpperRight, sevenMiddle]),
+      "使い切った後に、別の間違った場所へ置き直す",
+      missed,
+      [
+        [sevenMiddle, twoUpperRight],
+        [twoUpperRight, sevenMiddle],
+      ],
       2,
     ],
-    [
-      "間違えた後に、正しく置き直した",
-      move(missed, [sevenMiddle, twoLowerRight]),
-      1,
-    ],
-    ["一度も外さなかった", cleared, 0],
+    ["間違えた後に、正しく置き直す", missed, [[sevenMiddle, twoLowerRight]], 1],
+    ["一度も外さずに直す", halfMoved, [[twoUpperRight, twoLowerRight]], 0],
   ] as const;
 
   test.each(missedPlacementCases)(
-    "%sプレイの、外した置き方を数えること",
-    (_, { missedPlacementCount }, expected) => {
-      const count = missedPlacementCount;
+    "%sと、外した置き方の回数が合うこと",
+    (_, session, moves, expected) => {
+      const { missedPlacementCount } = move(session, ...moves);
 
-      expect(count).toBe(expected);
+      expect(missedPlacementCount).toBe(expected);
     },
   );
 });
