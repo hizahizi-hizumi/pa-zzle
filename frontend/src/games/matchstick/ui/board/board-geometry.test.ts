@@ -1,12 +1,11 @@
 import {
-  matchstickDigitSlots,
+  listPlacedMatchsticks,
   matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 import {
   getBoardFrame,
   getPlacePose,
-  listPlacedSticks,
 } from "@/games/matchstick/ui/board/board-geometry";
 
 /** 左右の余白 14px ずつを除いた、幅 375px の画面の盤の幅。 */
@@ -30,42 +29,82 @@ describe("getBoardFrame", () => {
     const board = createMatchstickBoard("88+8=88");
     const frame = getBoardFrame(board);
 
-    const outside = listPlacedSticks(board).filter(
-      ({ pose }) =>
-        pose.x < frame.x ||
-        pose.x > frame.x + frame.width ||
-        pose.y < frame.y ||
-        pose.y > frame.y + frame.height,
-    );
+    const outside = listPlacedMatchsticks(board)
+      .map((place) => getPlacePose(board, null, place))
+      .filter(
+        ({ x, y }) =>
+          x < frame.x ||
+          x > frame.x + frame.width ||
+          y < frame.y ||
+          y > frame.y + frame.height,
+      );
 
     expect(outside).toEqual([]);
   });
 });
 
-describe("listPlacedSticks", () => {
-  test("「＝」の2本を、数字の真ん中の高さから上下に同じだけ離すこと", () => {
-    const heights = listPlacedSticks(createMatchstickBoard("=")).map(
-      ({ pose }) => pose.y,
+describe("getPlacePose", () => {
+  const digitMiddleHeight = 1;
+  const places = {
+    center: matchstickOperatorSlots.indexOf("center"),
+    parallel: matchstickOperatorSlots.indexOf("parallel"),
+    vertical: matchstickOperatorSlots.indexOf("vertical"),
+  };
+
+  function getHeights(
+    sign: string,
+    liftedSlot: keyof typeof places | null,
+  ): Record<keyof typeof places, number> {
+    const board = createMatchstickBoard(sign);
+    const lifted =
+      liftedSlot === null ? null : { cellIndex: 0, slot: places[liftedSlot] };
+    function getHeight(slot: number): number {
+      return getPlacePose(board, lifted, { cellIndex: 0, slot }).y;
+    }
+    return {
+      center: getHeight(places.center),
+      parallel: getHeight(places.parallel),
+      vertical: getHeight(places.vertical),
+    };
+  }
+
+  test("「−」の棒は数字の真ん中の高さに、「＝」の2本はそこから上下に同じだけ離して置くこと", () => {
+    const minus = getHeights("-", null);
+    const equals = getHeights("=", null);
+
+    expect(minus.center).toBe(digitMiddleHeight);
+    expect(equals.center).toBeLessThan(digitMiddleHeight);
+    expect((equals.center + equals.parallel) / 2).toBeCloseTo(
+      digitMiddleHeight,
     );
-
-    expect(heights).toHaveLength(2);
-    expect((heights[0]! + heights[1]!) / 2).toBeCloseTo(1);
-    expect(heights[0]).toBeLessThan(1);
   });
 
-  test("「−」の1本を、数字の真ん中の棒と同じ高さに置くこと", () => {
-    const board = createMatchstickBoard("8-");
-    const middle = getPlacePose(board, {
-      cellIndex: 0,
-      slot: matchstickDigitSlots.indexOf("middle"),
-    });
+  test("「−」の下に出す置き場所は、「−」との間が「＝」の2本の間と同じであること", () => {
+    const minus = getHeights("-", null);
+    const equals = getHeights("=", null);
 
-    const minus = listPlacedSticks(board).at(-1);
-
-    expect(minus?.place).toEqual({
-      cellIndex: 1,
-      slot: matchstickOperatorSlots.indexOf("center"),
-    });
-    expect(minus?.pose.y).toBe(middle.y);
+    expect(minus.parallel - minus.center).toBeCloseTo(
+      equals.parallel - equals.center,
+    );
   });
+
+  const liftedCases = [
+    ["=", "center"],
+    ["=", "parallel"],
+    ["+", "vertical"],
+  ] as const;
+
+  test.each(liftedCases)(
+    "「%s」の %s の棒を持ち上げても、元の場所と残った棒を動かさないこと",
+    (sign, slotName) => {
+      const before = getHeights(sign, null);
+      const after = getHeights(sign, slotName);
+
+      const shown = sign === "=" ? "parallel" : "vertical";
+      expect([after.center, after[shown]]).toEqual([
+        before.center,
+        before[shown],
+      ]);
+    },
+  );
 });

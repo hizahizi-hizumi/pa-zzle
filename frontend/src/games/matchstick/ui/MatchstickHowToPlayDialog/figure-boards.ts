@@ -1,8 +1,7 @@
 import {
+  createMatchstickDigitCell,
   type MatchstickBoard,
-  type MatchstickDigitSlot,
   type MatchstickPlace,
-  matchstickDigitSlots,
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 import {
@@ -69,22 +68,12 @@ export function listSolvingFigures({
   return figures;
 }
 
-function createDigitCell(filledSlots: readonly MatchstickDigitSlot[]) {
-  return {
-    kind: "digit",
-    sticks: filledSlots.reduce(
-      (sticks, slot) => sticks | (1 << matchstickDigitSlots.indexOf(slot)),
-      0,
-    ),
-  } as const;
-}
-
 /** ふつうと少し違う形でも、同じ数字と認める字。 */
 export const acceptedDigitFigures = [
   {
     digit: "6",
     board: [
-      createDigitCell([
+      createMatchstickDigitCell([
         "upper-left",
         "middle",
         "lower-left",
@@ -96,7 +85,7 @@ export const acceptedDigitFigures = [
   {
     digit: "9",
     board: [
-      createDigitCell([
+      createMatchstickDigitCell([
         "top",
         "upper-left",
         "upper-right",
@@ -108,8 +97,16 @@ export const acceptedDigitFigures = [
   {
     digit: "7",
     board: [
-      createDigitCell(["top", "upper-left", "upper-right", "lower-right"]),
+      createMatchstickDigitCell([
+        "top",
+        "upper-left",
+        "upper-right",
+        "lower-right",
+      ]),
     ],
   },
-  { digit: "1", board: [createDigitCell(["upper-left", "lower-left"])] },
+  {
+    digit: "1",
+    board: [createMatchstickDigitCell(["upper-left", "lower-left"])],
+  },
 ] as const satisfies readonly { digit: string; board: MatchstickBoard }[];

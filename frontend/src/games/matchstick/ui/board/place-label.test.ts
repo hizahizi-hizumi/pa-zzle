@@ -23,6 +23,11 @@ describe("getMatchstickTargetLabel", () => {
       "lifted-stick",
       "4文字目 下の横の持ち上げた棒",
     ],
+    [
+      { cellIndex: 3, slot: matchstickOperatorSlots.indexOf("center") },
+      "stick",
+      "4文字目 上の横の棒",
+    ],
   ] as const;
 
   test.each(cases)(

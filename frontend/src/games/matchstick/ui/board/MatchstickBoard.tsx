@@ -9,7 +9,9 @@ import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
 import { findArrowKeyDirection } from "@/games/arrow-key-direction";
 import { MATCHSTICK_DISPLAY_NAME } from "@/games/matchstick/display-name";
 import {
+  getMatchstickPlaceKey,
   isSameMatchstickPlace,
+  listPlacedMatchsticks,
   type MatchstickBoard as MatchstickBoardCells,
   type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
@@ -22,7 +24,6 @@ import {
   type BoardFrame,
   getBoardFrame,
   getPlacePose,
-  listPlacedSticks,
   STICK_LENGTH,
   type StickPose,
 } from "@/games/matchstick/ui/board/board-geometry";
@@ -31,6 +32,7 @@ import { Matchstick } from "@/games/matchstick/ui/board/MatchstickBoard/Matchsti
 import { getMatchstickTargetLabel } from "@/games/matchstick/ui/board/place-label";
 import { listKeyboardTargets } from "@/games/matchstick/ui/board/press-target";
 import { useMatchstickPointerInput } from "@/games/matchstick/ui/board/use-matchstick-pointer-input";
+import { useMatchstickSlide } from "@/games/matchstick/ui/board/use-matchstick-slide";
 import { cn } from "@/lib/utils";
 
 type MatchstickBoardProps = {
@@ -50,13 +52,6 @@ type MatchstickBoardProps = {
 const DIGIT_WIDTH_MAX_PX = 88;
 
 const TARGET_THICKNESS = 0.3;
-
-export function getMatchstickPlaceKey({
-  cellIndex,
-  slot,
-}: MatchstickPlace): string {
-  return `${cellIndex}:${slot}`;
-}
 
 function getViewBox({ x, y, width, height }: BoardFrame): string {
   return `${x} ${y} ${width} ${height}`;
@@ -126,14 +121,10 @@ export function MatchstickBoard({
   const shownBoard =
     shownLiftedStick === null ? board : liftMatchstick(board, shownLiftedStick);
   const frame = getBoardFrame(board);
+  const getSlideRef = useMatchstickSlide(board, shownLiftedStick);
   const targets = listKeyboardTargets(board, shownLiftedStick);
-  const targetPoses = targets.map(
-    (target) =>
-      (shownLiftedStick === null
-        ? listPlacedSticks(board).find(({ place }) =>
-            isSameMatchstickPlace(place, target),
-          )?.pose
-        : undefined) ?? getPlacePose(board, target),
+  const targetPoses = targets.map((target) =>
+    getPlacePose(board, shownLiftedStick, target),
   );
   const cursorIndex = Math.max(
     0,
@@ -188,7 +179,7 @@ export function MatchstickBoard({
     if (shownLiftedStick === null) {
       return null;
     }
-    const pose = getPlacePose(board, drag?.stick ?? shownLiftedStick);
+    const pose = getPlacePose(board, shownLiftedStick, shownLiftedStick);
     return drag === null
       ? pose
       : {
@@ -196,7 +187,7 @@ export function MatchstickBoard({
           angle:
             drag.dropPlace === null
               ? pose.angle
-              : getPlacePose(board, drag.dropPlace).angle,
+              : getPlacePose(board, shownLiftedStick, drag.dropPlace).angle,
         };
   }
 
@@ -227,7 +218,7 @@ export function MatchstickBoard({
             listMatchstickDestinations(board, shownLiftedStick).map((place) => (
               <Matchstick
                 key={getMatchstickPlaceKey(place)}
-                pose={getPlacePose(board, place)}
+                pose={getPlacePose(board, shownLiftedStick, place)}
                 appearance={
                   drag?.dropPlace &&
                   isSameMatchstickPlace(place, drag.dropPlace)
@@ -236,10 +227,11 @@ export function MatchstickBoard({
                 }
               />
             ))}
-          {listPlacedSticks(shownBoard).map(({ place, pose }) => (
+          {listPlacedMatchsticks(shownBoard).map((place) => (
             <Matchstick
               key={getMatchstickPlaceKey(place)}
-              pose={pose}
+              ref={getSlideRef(getMatchstickPlaceKey(place))}
+              pose={getPlacePose(board, shownLiftedStick, place)}
               appearance="stick"
               glowCellIndex={place.cellIndex}
             />

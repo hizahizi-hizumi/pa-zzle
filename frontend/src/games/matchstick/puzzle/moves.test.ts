@@ -1,5 +1,6 @@
 import {
   countMissingMatchsticks,
+  createMatchstickOperatorCell,
   listMatchstickOpenPlaces,
   listMatchstickSticks,
   type MatchstickBoard,
@@ -9,6 +10,7 @@ import {
 } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
+  isMatchstickSolved,
   readMatchstickEquation,
 } from "@/games/matchstick/puzzle/equation";
 import {
@@ -76,6 +78,22 @@ describe("moveMatchstick", () => {
     ],
   ] as const;
 
+  const equalsMoves = ["center", "parallel"] as const;
+
+  test.each(equalsMoves)(
+    "「＝」の %s の棒をよそへ動かすと、どちらでも「−」が残ること",
+    (slotName) => {
+      const moved = moveMatchstick(
+        puzzle,
+        startBoard,
+        { cellIndex: 3, slot: matchstickOperatorSlots.indexOf(slotName) },
+        twoUpperLeft,
+      );
+
+      expect(moved[3]).toEqual(createMatchstickBoard("-")[0]);
+    },
+  );
+
   test.each(ignoredMoves)(
     "%sときは、同じ盤面を返すこと",
     (_, board, stick, destination) => {
@@ -139,44 +157,77 @@ describe("listMatchstickDestinations", () => {
   });
 });
 
-describe("持って置くことを繰り返した盤面", () => {
-  const small: MatchstickPuzzle = {
-    startBoard: createMatchstickBoard("1-1"),
-    moveLimit: 2,
-  };
-  const operatorSticks = [0b000, 0b001, 0b011, 0b101];
-  const everyBoard = Array.from({ length: 128 * 4 * 128 }, (_, index) => [
-    { kind: "digit", sticks: index % 128 },
-    {
-      kind: "operator",
-      sticks: operatorSticks[Math.floor(index / 128) % 4] ?? 0,
-    },
-    { kind: "digit", sticks: Math.floor(index / 512) },
-  ]) satisfies MatchstickBoard[];
-  const reached = new Map([[JSON.stringify(small.startBoard), true]]);
-  const waiting: MatchstickBoard[] = [small.startBoard];
-  for (let board = waiting.pop(); board !== undefined; board = waiting.pop()) {
+function listReachableBoards(puzzle: MatchstickPuzzle): MatchstickBoard[] {
+  const reached = new Map([
+    [JSON.stringify(puzzle.startBoard), puzzle.startBoard],
+  ]);
+  for (const board of reached.values()) {
     for (const stick of listMatchstickSticks(board)) {
       for (const destination of listMatchstickDestinations(board, stick)) {
-        const next = moveMatchstick(small, board, stick, destination);
-        const key = JSON.stringify(next);
-        if (!reached.has(key)) {
-          reached.set(key, true);
-          waiting.push(next);
-        }
+        const next = moveMatchstick(puzzle, board, stick, destination);
+        reached.set(JSON.stringify(next), next);
       }
     }
   }
+  return [...reached.values()];
+}
 
-  test("棒の数が同じで、始めの形との差が決められた本数までの並びの全部になること", () => {
-    const expected = everyBoard.filter((board) => {
-      const removed = countMissingMatchsticks(small.startBoard, board);
-      const added = countMissingMatchsticks(board, small.startBoard);
-      return removed === added && removed <= small.moveLimit;
-    });
+describe("持って置くことを繰り返した盤面", () => {
+  const signPuzzles = [
+    ["1-1", createMatchstickBoard("1-1")],
+    ["1=1", createMatchstickBoard("1=1")],
+  ] as const;
+  const signs = ["", "-", "=", "+"].map(
+    (sign) =>
+      createMatchstickBoard(sign)[0] ?? createMatchstickOperatorCell([]),
+  );
 
-    expect([...reached.keys()].sort()).toEqual(
-      expected.map((board) => JSON.stringify(board)).sort(),
-    );
-  });
+  test.each(signPuzzles)(
+    "%s から、棒の数が同じで、始めの形との差が決められた本数までの並びの全部に着けること",
+    (_, signBoard) => {
+      const signPuzzle: MatchstickPuzzle = {
+        startBoard: signBoard,
+        moveLimit: 2,
+      };
+      const everyBoard = Array.from({ length: 128 * 128 }, (_, index) =>
+        signs.map(
+          (sign): MatchstickBoard => [
+            { kind: "digit", sticks: index % 128 },
+            sign,
+            { kind: "digit", sticks: Math.floor(index / 128) },
+          ],
+        ),
+      ).flat();
+      const expected = everyBoard.filter((board) => {
+        const removed = countMissingMatchsticks(signBoard, board);
+        const added = countMissingMatchsticks(board, signBoard);
+        return removed === added && removed <= signPuzzle.moveLimit;
+      });
+
+      const reached = listReachableBoards(signPuzzle);
+
+      expect(reached.map((board) => JSON.stringify(board)).sort()).toEqual(
+        expected.map((board) => JSON.stringify(board)).sort(),
+      );
+    },
+  );
+
+  const equationCases = [
+    ["1-1=8", "7-1=6"],
+    ["2-3=1", "2=3-1"],
+  ] as const;
+
+  test.each(equationCases)(
+    "%s を1本動かして着ける並びのうち、クリアになる式が %s だけであること",
+    (startEquation, answerEquation) => {
+      const solvedEquations = listReachableBoards({
+        startBoard: createMatchstickBoard(startEquation),
+        moveLimit: 1,
+      })
+        .filter(isMatchstickSolved)
+        .map(readMatchstickEquation);
+
+      expect(new Set(solvedEquations)).toEqual(new Set([answerEquation]));
+    },
+  );
 });

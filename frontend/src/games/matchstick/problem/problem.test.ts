@@ -4,6 +4,7 @@ import {
   isMatchstickRecordedProblemIdentity,
   MATCHSTICK_GENERATOR_VERSION,
 } from "@/games/matchstick/problem/problem";
+import { createMatchstickDigitCell } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 
 describe("assertMatchstickProblem", () => {
@@ -19,7 +20,7 @@ describe("assertMatchstickProblem", () => {
 
   const invalidBoards = [
     ["始めから正しい式", createMatchstickBoard("9-2=7")],
-    ["読めない字のある式", [{ kind: "digit", sticks: 0 }]],
+    ["読めない字のある式", [createMatchstickDigitCell([])]],
   ] as const;
 
   test.each(invalidBoards)("%sを拒否すること", (_, startBoard) => {

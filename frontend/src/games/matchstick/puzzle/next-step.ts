@@ -1,4 +1,5 @@
 import {
+  hasMatchstickAt,
   isSameMatchstickPlace,
   listMatchstickSticks,
   type MatchstickBoard,
@@ -9,13 +10,6 @@ import {
   listMatchstickDestinations,
   type MatchstickPuzzle,
 } from "@/games/matchstick/puzzle/moves";
-
-function hasStickAt(
-  board: MatchstickBoard,
-  { cellIndex, slot }: MatchstickPlace,
-): boolean {
-  return ((board[cellIndex]?.sticks ?? 0) & (1 << slot)) !== 0;
-}
 
 /** 棒を持っていなければ次に持つ棒、持っていれば置く場所。答えの並びになっていれば `null`。 */
 export function findNextMatchstickTarget(
@@ -28,7 +22,7 @@ export function findNextMatchstickTarget(
     return (
       listMatchstickSticks(board).find(
         (stick) =>
-          !hasStickAt(answerBoard, stick) &&
+          !hasMatchstickAt(answerBoard, stick) &&
           canLiftMatchstick(puzzle, board, stick),
       ) ?? null
     );
@@ -36,8 +30,8 @@ export function findNextMatchstickTarget(
   return (
     listMatchstickDestinations(board, liftedStick).find(
       (place) =>
-        hasStickAt(answerBoard, place) &&
-        (!hasStickAt(board, place) ||
+        hasMatchstickAt(answerBoard, place) &&
+        (!hasMatchstickAt(board, place) ||
           isSameMatchstickPlace(place, liftedStick)),
     ) ?? null
   );

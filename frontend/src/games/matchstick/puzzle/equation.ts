@@ -1,21 +1,12 @@
 import {
+  createMatchstickDigitCell,
+  createMatchstickOperatorCell,
   type MatchstickBoard,
   type MatchstickCell,
   type MatchstickDigitSlot,
   type MatchstickOperatorSlot,
   matchstickDigitSlots,
-  matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
-
-function toSticks<Slot extends string>(
-  slots: readonly Slot[],
-  filled: readonly Slot[],
-): number {
-  return filled.reduce(
-    (sticks, slot) => sticks | (1 << slots.indexOf(slot)),
-    0,
-  );
-}
 
 const digitShapes: readonly (readonly MatchstickDigitSlot[])[] = [
   ["top", "upper-left", "upper-right", "lower-left", "lower-right", "bottom"],
@@ -53,11 +44,11 @@ const operatorShapes: readonly (readonly [
 const cellByCharacter: ReadonlyMap<string, MatchstickCell> = new Map([
   ...digitShapes.map((shape, digit): [string, MatchstickCell] => [
     String(digit),
-    { kind: "digit", sticks: toSticks(matchstickDigitSlots, shape) },
+    createMatchstickDigitCell(shape),
   ]),
   ...operatorShapes.map(([operator, shape]): [string, MatchstickCell] => [
     operator,
-    { kind: "operator", sticks: toSticks(matchstickOperatorSlots, shape) },
+    createMatchstickOperatorCell(shape),
   ]),
 ]);
 
@@ -71,10 +62,7 @@ const characterByCell: ReadonlyMap<string, string> = new Map([
     character,
   ]),
   ...variantDigitShapes.map(([digit, shape]): [string, string] => [
-    toCellKey({
-      kind: "digit",
-      sticks: toSticks(matchstickDigitSlots, shape),
-    }),
+    toCellKey(createMatchstickDigitCell(shape)),
     digit,
   ]),
 ]);

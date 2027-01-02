@@ -35,6 +35,8 @@ type Press = {
   clientX: number;
   clientY: number;
   byMouse: boolean;
+  /** 押すつもりの指のぶれより大きく動かしたか。 */
+  movedFar: boolean;
   drag:
     | { kind: "waiting" }
     | { kind: "refused" }
@@ -42,8 +44,20 @@ type Press = {
 };
 
 const DRAG_THRESHOLD_PX = 8;
+/** 押すつもりの指のぶれとみなす距離。ここまでは、どこで離しても棒を持ったままにする。 */
+const PRESS_WOBBLE_PX = 16;
 /** 指で棒が隠れないよう、引っ張る棒を指より上に見せる高さ。 */
 const TOUCH_DRAG_LIFT_PX = 56;
+/** 指がここまで離れる間に、だんだん高く見せる。始めから高く見せると、もとの場所で離したのに、その上の置き場所に置いてしまう。 */
+const TOUCH_DRAG_LIFT_DISTANCE_PX = 40;
+
+function measureDistance(
+  press: Pick<Press, "clientX" | "clientY">,
+  clientX: number,
+  clientY: number,
+): number {
+  return Math.hypot(clientX - press.clientX, clientY - press.clientY);
+}
 
 type MatchstickPointerInputOptions = {
   puzzle: MatchstickPuzzle;
@@ -142,32 +156,41 @@ export function useMatchstickPointerInput({
   }
 
   function createDrag(
-    { byMouse }: Press,
+    press: Press,
     stick: MatchstickPlace,
     clientX: number,
     clientY: number,
   ): MatchstickDrag {
-    const { point, pixelsPerUnit } = toBoardPoint(
-      clientX,
-      clientY - (byMouse ? 0 : TOUCH_DRAG_LIFT_PX),
-    );
+    const liftPx = press.byMouse
+      ? 0
+      : TOUCH_DRAG_LIFT_PX *
+        Math.min(
+          1,
+          measureDistance(press, clientX, clientY) /
+            TOUCH_DRAG_LIFT_DISTANCE_PX,
+        );
+    const { point, pixelsPerUnit } = toBoardPoint(clientX, clientY - liftPx);
     return {
       stick,
       center: point,
-      dropPlace: findDropPlace(board, stick, point, pixelsPerUnit),
+      dropPlace: press.movedFar
+        ? findDropPlace(board, stick, point, pixelsPerUnit)
+        : stick,
     };
   }
 
-  function drop({ stick, dropPlace }: MatchstickDrag, byMouse: boolean): void {
-    if (dropPlace === null) {
-      onReleaseStick();
+  function drop(
+    { stick, dropPlace }: MatchstickDrag,
+    { movedFar, byMouse }: Press,
+  ): void {
+    if (dropPlace === null || isSameMatchstickPlace(stick, dropPlace)) {
+      if (movedFar) {
+        onReleaseStick();
+      }
       onPressTarget(stick, byMouse);
       return;
     }
-    // 押すつもりの指が少し動いただけでも持ち直さずに済むよう、もとの場所で離したら持ったままにする。
-    if (!isSameMatchstickPlace(stick, dropPlace)) {
-      onMoveStick(stick, dropPlace);
-    }
+    onMoveStick(stick, dropPlace);
     onPressTarget(dropPlace, byMouse);
   }
 
@@ -184,6 +207,7 @@ export function useMatchstickPointerInput({
           clientX: event.clientX,
           clientY: event.clientY,
           byMouse: event.pointerType === "mouse",
+          movedFar: false,
           drag: { kind: "waiting" },
         };
       },
@@ -192,13 +216,9 @@ export function useMatchstickPointerInput({
         if (interactionDisabled || press?.pointerId !== event.pointerId) {
           return;
         }
-        if (
-          press.drag.kind === "waiting" &&
-          Math.hypot(
-            event.clientX - press.clientX,
-            event.clientY - press.clientY,
-          ) >= DRAG_THRESHOLD_PX
-        ) {
+        const distance = measureDistance(press, event.clientX, event.clientY);
+        press.movedFar ||= distance > PRESS_WOBBLE_PX;
+        if (press.drag.kind === "waiting" && distance >= DRAG_THRESHOLD_PX) {
           press.drag = startDrag(press);
         }
         if (press.drag.kind === "dragging") {
@@ -222,7 +242,7 @@ export function useMatchstickPointerInput({
         } else if (press.drag.kind === "dragging") {
           drop(
             createDrag(press, press.drag.stick, event.clientX, event.clientY),
-            press.byMouse,
+            press,
           );
         }
       },

@@ -5,6 +5,8 @@ import {
   listMatchstickSticks,
   type MatchstickBoard,
   type MatchstickPlace,
+  settleMatchsticks,
+  toggleMatchstick,
 } from "@/games/matchstick/puzzle/board";
 
 export const matchstickMoveLimits = [1, 2] as const;
@@ -35,21 +37,12 @@ export function countRemainingMatchstickMoves(
   return puzzle.moveLimit - countMovedMatchsticks(puzzle, board);
 }
 
-function togglePlace(
-  board: MatchstickBoard,
-  { cellIndex, slot }: MatchstickPlace,
-): MatchstickBoard {
-  return board.map((cell, index) =>
-    index === cellIndex ? { ...cell, sticks: cell.sticks ^ (1 << slot) } : cell,
-  );
-}
-
-/** 棒を持ち上げた後の盤面。 */
+/** 棒を持ち上げた後の盤面。「＝」のどちらの棒を取っても、残った棒は元の場所のままにする。 */
 export function liftMatchstick(
   board: MatchstickBoard,
   stick: MatchstickPlace,
 ): MatchstickBoard {
-  return togglePlace(board, stick);
+  return toggleMatchstick(board, stick);
 }
 
 /** 持ち上げて別の場所に置いても、動かした本数が決められた本数を超えない棒か。 */
@@ -62,8 +55,10 @@ export function canLiftMatchstick(
     listMatchstickSticks(board).some((place) =>
       isSameMatchstickPlace(place, stick),
     ) &&
-    countMovedMatchsticks(puzzle, liftMatchstick(board, stick)) <=
-      puzzle.moveLimit
+    countMovedMatchsticks(
+      puzzle,
+      settleMatchsticks(liftMatchstick(board, stick)),
+    ) <= puzzle.moveLimit
   );
 }
 
@@ -87,6 +82,8 @@ export function moveMatchstick(
     listMatchstickDestinations(board, stick).some((place) =>
       isSameMatchstickPlace(place, destination),
     )
-    ? togglePlace(liftMatchstick(board, stick), destination)
+    ? settleMatchsticks(
+        toggleMatchstick(liftMatchstick(board, stick), destination),
+      )
     : board;
 }

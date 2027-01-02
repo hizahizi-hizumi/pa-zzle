@@ -1,20 +1,15 @@
 import {
   isSameMatchstickPlace,
-  listMatchstickOpenPlaces,
   listMatchstickSticks,
   type MatchstickBoard,
   type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
-import {
-  liftMatchstick,
-  listMatchstickDestinations,
-} from "@/games/matchstick/puzzle/moves";
+import { listMatchstickDestinations } from "@/games/matchstick/puzzle/moves";
 import {
   type BoardPoint,
-  getDistanceToOperatorHalf,
+  getDistanceToOperatorCell,
   getDistanceToStick,
   getPlacePose,
-  listPlacedSticks,
 } from "@/games/matchstick/ui/board/board-geometry";
 
 /** 棒や置き場所から、ここまで離れた押しを受ける。 */
@@ -35,38 +30,40 @@ function findNearest(candidates: readonly Candidate[]): Candidate | null {
   );
 }
 
-function measureSticks(board: MatchstickBoard, point: BoardPoint): Candidate[] {
-  const placed = listPlacedSticks(board);
-  return listMatchstickSticks(board).map((place) => ({
-    place,
-    // 記号の字は、どの棒を押しても、持てる1本を押したことにする。
-    distance: Math.min(
-      ...placed
-        .filter(
-          (stick) =>
-            stick.place.cellIndex === place.cellIndex &&
-            (board[place.cellIndex]?.kind === "operator" ||
-              stick.place.slot === place.slot),
-        )
-        .map(({ pose }) => getDistanceToStick(pose, point)),
-    ),
-  }));
-}
-
-function measurePlaces(board: MatchstickBoard, point: BoardPoint): Candidate[] {
-  const places = listMatchstickOpenPlaces(board);
-  return places.map((place) => {
-    const sharesOperator =
-      board[place.cellIndex]?.kind === "operator" &&
-      places.filter(({ cellIndex }) => cellIndex === place.cellIndex).length >
-        1;
-    return {
+/**
+ * `places` のそれぞれの、`point` までの距離。
+ * 記号の字は、棒と置き場所が重なって線までの距離では押し分けられないので、字の全体で押しを受け、高さのいちばん近い1つだけを選べるようにする。
+ */
+function measurePlaces(
+  board: MatchstickBoard,
+  liftedStick: MatchstickPlace | null,
+  places: readonly MatchstickPlace[],
+  point: BoardPoint,
+): Candidate[] {
+  const operatorPlaces = new Map<number, Candidate>();
+  const digitPlaces: Candidate[] = [];
+  for (const place of places) {
+    const pose = getPlacePose(board, liftedStick, place);
+    if (board[place.cellIndex]?.kind === "digit") {
+      digitPlaces.push({ place, distance: getDistanceToStick(pose, point) });
+      continue;
+    }
+    const heightDifference = Math.abs(pose.y - point.y);
+    const nearest = operatorPlaces.get(place.cellIndex);
+    if (nearest === undefined || heightDifference < nearest.distance) {
+      operatorPlaces.set(place.cellIndex, {
+        place,
+        distance: heightDifference,
+      });
+    }
+  }
+  return [
+    ...digitPlaces,
+    ...[...operatorPlaces.values()].map(({ place }) => ({
       place,
-      distance: sharesOperator
-        ? getDistanceToOperatorHalf(board, place, point)
-        : getDistanceToStick(getPlacePose(board, place), point),
-    };
-  });
+      distance: getDistanceToOperatorCell(board, place.cellIndex, point),
+    })),
+  ];
 }
 
 function findWithinReach(
@@ -85,7 +82,7 @@ export function findPressedStick(
   pixelsPerUnit: number,
 ): MatchstickPlace | null {
   return findWithinReach(
-    findNearest(measureSticks(board, point)),
+    findNearest(measurePlaces(board, null, listMatchstickSticks(board), point)),
     pixelsPerUnit,
   );
 }
@@ -102,11 +99,22 @@ export function findLiftedPress(
   point: BoardPoint,
   pixelsPerUnit: number,
 ): LiftedPress {
-  const lifted = liftMatchstick(board, liftedStick);
-  const nearestPlace = findNearest(measurePlaces(lifted, point));
+  const nearestPlace = findNearest(
+    measurePlaces(
+      board,
+      liftedStick,
+      listMatchstickDestinations(board, liftedStick),
+      point,
+    ),
+  );
   const nearestStick = findNearest(
-    measureSticks(board, point).filter(
-      ({ place }) => !isSameMatchstickPlace(place, liftedStick),
+    measurePlaces(
+      board,
+      liftedStick,
+      listMatchstickSticks(board).filter(
+        (stick) => !isSameMatchstickPlace(stick, liftedStick),
+      ),
+      point,
     ),
   );
   const switches =
@@ -132,7 +140,14 @@ export function findDropPlace(
   pixelsPerUnit: number,
 ): MatchstickPlace | null {
   return findWithinReach(
-    findNearest(measurePlaces(liftMatchstick(board, liftedStick), point)),
+    findNearest(
+      measurePlaces(
+        board,
+        liftedStick,
+        listMatchstickDestinations(board, liftedStick),
+        point,
+      ),
+    ),
     pixelsPerUnit,
   );
 }

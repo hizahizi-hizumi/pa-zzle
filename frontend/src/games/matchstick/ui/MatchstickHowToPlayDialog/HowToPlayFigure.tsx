@@ -3,16 +3,14 @@ import type { CSSProperties } from "react";
 import { HOW_TO_PLAY_GOAL_REPLAY_ROW_HEIGHT_PX } from "@/components/HowToPlayGoalFrame";
 import { HowToPlayPressHint } from "@/components/HowToPlayPressHint";
 import { getPlaySceneAttributes } from "@/components/play-scene";
-import type {
-  MatchstickBoard as MatchstickBoardCells,
-  MatchstickPlace,
+import {
+  getMatchstickPlaceKey,
+  type MatchstickBoard as MatchstickBoardCells,
+  type MatchstickPlace,
 } from "@/games/matchstick/puzzle/board";
 import type { MatchstickPuzzle } from "@/games/matchstick/puzzle/moves";
 import { getBoardFrame } from "@/games/matchstick/ui/board/board-geometry";
-import {
-  getMatchstickPlaceKey,
-  MatchstickBoard,
-} from "@/games/matchstick/ui/board/MatchstickBoard";
+import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
 import type { MatchstickFigureState } from "@/games/matchstick/ui/MatchstickHowToPlayDialog/figure-boards";
 import { matchstickGroundDesign } from "@/games/matchstick/ui/matchstick-ground-design";
 import { cn } from "@/lib/utils";

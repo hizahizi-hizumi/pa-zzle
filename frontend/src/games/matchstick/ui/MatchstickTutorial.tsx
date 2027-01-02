@@ -8,7 +8,10 @@ import {
   type TutorialPlayStart,
   type TutorialStageBoardIntro,
 } from "@/components/TutorialOverlay";
-import type { MatchstickPlace } from "@/games/matchstick/puzzle/board";
+import {
+  getMatchstickPlaceKey,
+  type MatchstickPlace,
+} from "@/games/matchstick/puzzle/board";
 import {
   findMatchstickTutorialHint,
   MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT,
@@ -19,10 +22,7 @@ import {
   matchstickTutorialPuzzle,
 } from "@/games/matchstick/tutorial/tutorial";
 import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/MatchstickClearAnimation";
-import {
-  getMatchstickPlaceKey,
-  MatchstickBoard,
-} from "@/games/matchstick/ui/board/MatchstickBoard";
+import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
 import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
 import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
 import {

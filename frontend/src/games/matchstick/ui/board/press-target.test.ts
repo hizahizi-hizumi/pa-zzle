@@ -5,11 +5,11 @@ import {
   matchstickOperatorSlots,
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
-import { listMatchstickDestinations } from "@/games/matchstick/puzzle/moves";
 import {
-  getPlacePose,
-  listPlacedSticks,
-} from "@/games/matchstick/ui/board/board-geometry";
+  listMatchstickDestinations,
+  moveMatchstick,
+} from "@/games/matchstick/puzzle/moves";
+import { getPlacePose } from "@/games/matchstick/ui/board/board-geometry";
 import {
   findDropPlace,
   findLiftedPress,
@@ -33,35 +33,30 @@ function operatorPlace(
   return { cellIndex, slot: matchstickOperatorSlots.indexOf(slot) };
 }
 
+function getPose(place: MatchstickPlace) {
+  return getPlacePose(board, null, place);
+}
+
 const eightTop = digitPlace(0, "top");
-const equalsStick = operatorPlace(3, "parallel");
 
 describe("findPressedStick", () => {
-  test("「＝」のほかの棒の真ん中を押すと、どれもその棒を選ぶこと", () => {
-    const sticks = listMatchstickSticks(board).filter(
-      ({ cellIndex }) => cellIndex !== 3,
-    );
+  test("棒の真ん中を押すと、どれもその棒を選ぶこと", () => {
+    const sticks = listMatchstickSticks(board);
 
     const pressed = sticks.map((stick) =>
-      findPressedStick(board, getPlacePose(board, stick), pixelsPerUnit),
+      findPressedStick(board, getPose(stick), pixelsPerUnit),
     );
 
     expect(pressed).toEqual(sticks);
   });
 
-  test("「＝」と「＋」は、どちらの棒を押しても、持てる1本を選ぶこと", () => {
-    const signs = createMatchstickBoard("1+1=1");
+  test("「＋」は、横の棒の端を押しても、縦の棒を選ぶこと", () => {
+    const plus = createMatchstickBoard("1+1=1");
+    const { x, y } = getPlacePose(plus, null, operatorPlace(1, "center"));
 
-    const pressed = listPlacedSticks(signs)
-      .filter(({ place }) => signs[place.cellIndex]?.kind === "operator")
-      .map(({ pose }) => findPressedStick(signs, pose, pixelsPerUnit));
+    const pressed = findPressedStick(plus, { x: x + 0.4, y }, pixelsPerUnit);
 
-    expect(pressed).toEqual([
-      operatorPlace(1, "vertical"),
-      operatorPlace(1, "vertical"),
-      operatorPlace(3, "parallel"),
-      operatorPlace(3, "parallel"),
-    ]);
+    expect(pressed).toEqual(operatorPlace(1, "vertical"));
   });
 
   const distanceCases = [
@@ -70,7 +65,7 @@ describe("findPressedStick", () => {
   ] as const;
 
   test.each(distanceCases)("%sこと", (_, distancePx, expected) => {
-    const { x, y } = getPlacePose(board, eightTop);
+    const { x, y } = getPose(eightTop);
 
     const pressed = findPressedStick(
       board,
@@ -90,41 +85,25 @@ describe("findLiftedPress", () => {
     );
 
     const presses = places.map((place) =>
-      findLiftedPress(
-        board,
-        eightTop,
-        getPlacePose(board, place),
-        pixelsPerUnit,
-      ),
+      findLiftedPress(board, eightTop, getPose(place), pixelsPerUnit),
     );
 
     expect(presses).toEqual(places.map((place) => ({ kind: "place", place })));
   });
 
-  const minus = getPlacePose(board, operatorPlace(1, "center"));
-  const twoUpperRight = getPlacePose(board, digitPlace(4, "upper-right"));
-  const twoUpperLeft = getPlacePose(board, digitPlace(4, "upper-left"));
+  const twoUpperRight = getPose(digitPlace(4, "upper-right"));
+  const twoUpperLeft = getPose(digitPlace(4, "upper-left"));
   const twoMiddleX = (twoUpperLeft.x + twoUpperRight.x) / 2;
   const pressCases = [
     [
       "持ち上げる前の場所を押すと、棒を放す",
-      getPlacePose(board, eightTop),
+      getPose(eightTop),
       { kind: "release" },
     ],
     [
       "どの棒と置き場所からも遠い所を押すと、棒を放す",
       { x: 3, y: 5 },
       { kind: "release" },
-    ],
-    [
-      "「−」の下の方を押すと、「＝」になる場所に置く",
-      { x: minus.x, y: minus.y + 0.45 },
-      { kind: "place", place: operatorPlace(1, "parallel") },
-    ],
-    [
-      "「−」の下の方でも上寄りを押すと、「＋」になる場所に置く",
-      { x: minus.x, y: minus.y + 0.35 },
-      { kind: "place", place: operatorPlace(1, "vertical") },
     ],
     [
       "ほかの棒の真ん中を押すと、その棒に持ち替える",
@@ -143,19 +122,104 @@ describe("findLiftedPress", () => {
 
     expect(press).toEqual(expected);
   });
+});
 
-  test("「＝」から持った棒は、残った棒を真ん中に寄せた「−」の、上にも下にも置けること", () => {
-    const signX = getPlacePose(board, equalsStick).x;
+describe("記号の字の押し分け", () => {
+  const smallestDigitWidthPx = 36;
+  const plusEquation = createMatchstickBoard("8+1=2");
+  const pressedHeights = Array.from({ length: 41 }, (_, index) => index / 20);
 
-    const presses = [1, 1.8].map((y) =>
-      findLiftedPress(board, equalsStick, { x: signX, y }, pixelsPerUnit),
+  /** 字の中を、上から下まで細かく押す。 */
+  function listCellPoints(cellIndex: number) {
+    const { x } = getPose(operatorPlace(cellIndex, "center"));
+    return pressedHeights.map((y) => ({ x, y }));
+  }
+
+  test("「−」に棒を足した後、置くときに押した所をもう一度押すと、足した棒を持つこと", () => {
+    const pressedAgain = listCellPoints(1).map((point) => {
+      const press = findLiftedPress(
+        board,
+        eightTop,
+        point,
+        smallestDigitWidthPx,
+      );
+      const destination = press.kind === "place" ? press.place : eightTop;
+      const placed = moveMatchstick(
+        { startBoard: board, moveLimit: 1 },
+        board,
+        eightTop,
+        destination,
+      );
+      return [
+        destination,
+        findPressedStick(placed, point, smallestDigitWidthPx),
+      ];
+    });
+
+    expect(pressedAgain.length).toBe(pressedHeights.length);
+    expect(pressedAgain.map(([, stick]) => stick)).toEqual(
+      pressedAgain.map(([destination]) => destination),
+    );
+    expect(
+      new Set(pressedAgain.map(([destination]) => destination?.slot)).size,
+    ).toBe(2);
+  });
+
+  test("「＝」から棒を取って、同じ所をもう一度押すと、どこを押していても元に戻ること", () => {
+    const presses = listCellPoints(3).map((point) => {
+      const stick = findPressedStick(board, point, smallestDigitWidthPx);
+      return (
+        stick && findLiftedPress(board, stick, point, smallestDigitWidthPx)
+      );
+    });
+
+    expect(presses).toEqual(pressedHeights.map(() => ({ kind: "release" })));
+  });
+
+  test("「＋」の縦の棒を取って、縦の棒の上の同じ所をもう一度押すと、元に戻ること", () => {
+    const stick = operatorPlace(1, "vertical");
+    const { x, y } = getPlacePose(plusEquation, null, stick);
+
+    const presses = [-0.35, 0, 0.35].map((offset) =>
+      findLiftedPress(
+        plusEquation,
+        stick,
+        { x, y: y + offset },
+        smallestDigitWidthPx,
+      ),
     );
 
-    expect(presses).toEqual([
-      { kind: "place", place: operatorPlace(3, "vertical") },
-      { kind: "release" },
-    ]);
+    expect(presses).toEqual(presses.map(() => ({ kind: "release" })));
   });
+
+  const liftedCases = [
+    ["ほかの字の棒", board, eightTop, 1],
+    ["「＝」の上の棒", board, operatorPlace(3, "center"), 3],
+    ["「＝」の下の棒", board, operatorPlace(3, "parallel"), 3],
+    ["「＋」の縦の棒", plusEquation, operatorPlace(1, "vertical"), 1],
+  ] as const;
+
+  test.each(liftedCases)(
+    "%sを持っているとき、2つの置き場所の真ん中から、上下に 14px ずれて押しても、狙った方を選ぶこと",
+    (_, equation, liftedStick, cellIndex) => {
+      const aims = listMatchstickDestinations(equation, liftedStick)
+        .filter((place) => place.cellIndex === cellIndex)
+        .flatMap((place) => {
+          const { x, y } = getPlacePose(equation, liftedStick, place);
+          return [-14, 14].map((wobblePx) => ({
+            place,
+            point: { x, y: y + wobblePx / smallestDigitWidthPx },
+          }));
+        });
+
+      const chosen = aims.map(({ point }) =>
+        findDropPlace(equation, liftedStick, point, smallestDigitWidthPx),
+      );
+
+      expect(aims).toHaveLength(4);
+      expect(chosen).toEqual(aims.map(({ place }) => place));
+    },
+  );
 });
 
 describe("findDropPlace", () => {
@@ -165,7 +229,7 @@ describe("findDropPlace", () => {
   ] as const;
 
   test.each(dropCases)("%sを返すこと", (_, place) => {
-    const { x, y } = getPlacePose(board, place);
+    const { x, y } = getPose(place);
 
     const dropPlace = findDropPlace(
       board,

@@ -8,7 +8,10 @@ import {
   readMatchstickProblemFeatures,
   toMatchstickPooledProblem,
 } from "@/games/matchstick/problem/problem-pool";
-import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
+import {
+  createMatchstickBoard,
+  isMatchstickSolved,
+} from "@/games/matchstick/puzzle/equation";
 
 const pooledProblems = difficultyLevels.flatMap(({ id }) =>
   listMatchstickPoolEntries(id).map(toMatchstickPooledProblem),
@@ -28,6 +31,14 @@ describe("toMatchstickPooledProblem", () => {
       answerBoard: createMatchstickBoard("12=19-7"),
       workload: { moveLimit: 2, calculationCount: 22.5 },
     });
+  });
+
+  test("全問の答えの並びが、クリアになること", () => {
+    const unsolved = pooledProblems.filter(
+      ({ answerBoard }) => !isMatchstickSolved(answerBoard),
+    );
+
+    expect(unsolved).toEqual([]);
   });
 
   test("決められない本数を動かす問題を拒否すること", () => {

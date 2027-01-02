@@ -1,7 +1,8 @@
 import {
+  createMatchstickDigitCell,
+  createMatchstickOperatorCell,
   type MatchstickBoard,
   type MatchstickDigitSlot,
-  matchstickDigitSlots,
 } from "@/games/matchstick/puzzle/board";
 import {
   createMatchstickBoard,
@@ -13,15 +14,7 @@ import {
 function createDigitBoard(
   slots: readonly MatchstickDigitSlot[],
 ): MatchstickBoard {
-  return [
-    {
-      kind: "digit",
-      sticks: slots.reduce(
-        (sticks, slot) => sticks | (1 << matchstickDigitSlots.indexOf(slot)),
-        0,
-      ),
-    },
-  ];
+  return [createMatchstickDigitCell(slots)];
 }
 
 describe("createMatchstickBoard", () => {
@@ -69,7 +62,7 @@ describe("readMatchstickEquation", () => {
   const unreadableCases: readonly (readonly [string, MatchstickBoard])[] = [
     ["数字に見えない", createDigitBoard(["top", "middle"])],
     ["棒の無い数字", createDigitBoard([])],
-    ["棒の無い記号", [{ kind: "operator", sticks: 0 }]],
+    ["棒の無い記号", [createMatchstickOperatorCell([])]],
   ];
 
   test.each(unreadableCases)(

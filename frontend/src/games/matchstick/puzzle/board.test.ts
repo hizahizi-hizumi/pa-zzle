@@ -1,14 +1,18 @@
 import {
   countMissingMatchsticks,
+  createMatchstickOperatorCell,
   hasSameMatchsticks,
   listMatchstickOpenPlaces,
   listMatchstickSticks,
+  listPlacedMatchsticks,
   matchstickDigitSlots,
   matchstickOperatorSlots,
+  settleMatchsticks,
 } from "@/games/matchstick/puzzle/board";
 import { createMatchstickBoard } from "@/games/matchstick/puzzle/equation";
 
-const emptyOperator = [{ kind: "operator", sticks: 0 }] as const;
+const emptyOperator = [createMatchstickOperatorCell([])];
+const equalsWithoutUpperStick = [createMatchstickOperatorCell(["parallel"])];
 
 function nameSlots(
   slots: readonly string[],
@@ -31,7 +35,7 @@ describe("listMatchstickSticks", () => {
   const operatorCases = [
     ["「−」は横の棒", createMatchstickBoard("-"), ["center"]],
     ["「＋」は縦の棒だけ", createMatchstickBoard("+"), ["vertical"]],
-    ["「＝」は2本目の横棒だけ", createMatchstickBoard("="), ["parallel"]],
+    ["「＝」は2本とも", createMatchstickBoard("="), ["center", "parallel"]],
     ["棒の無い字は何も", emptyOperator, []],
   ] as const;
 
@@ -58,12 +62,36 @@ describe("listMatchstickOpenPlaces", () => {
     ["「＋」は何も", createMatchstickBoard("+"), []],
     ["「＝」は何も", createMatchstickBoard("="), []],
     ["棒の無い字は横の場所だけ", emptyOperator, ["center"]],
+    [
+      "「＝」の上の棒を持ち上げた字は、上の棒の場所と「＋」になる場所",
+      equalsWithoutUpperStick,
+      ["center", "vertical"],
+    ],
   ] as const;
 
   test.each(operatorCases)("記号の字の、%s返すこと", (_, board, expected) => {
     const places = listMatchstickOpenPlaces(board);
 
     expect(nameSlots(matchstickOperatorSlots, places)).toEqual(expected);
+  });
+});
+
+describe("listPlacedMatchsticks", () => {
+  test("「＋」の横の棒のように持てない棒も含めて、ある棒を全部返すこと", () => {
+    const placed = listPlacedMatchsticks(createMatchstickBoard("+"));
+
+    expect(nameSlots(matchstickOperatorSlots, placed)).toEqual([
+      "center",
+      "vertical",
+    ]);
+  });
+});
+
+describe("settleMatchsticks", () => {
+  test("「＝」の下の棒だけが残った字を、「−」と同じ並びに直すこと", () => {
+    const settled = settleMatchsticks(equalsWithoutUpperStick);
+
+    expect(settled).toEqual(createMatchstickBoard("-"));
   });
 });
 

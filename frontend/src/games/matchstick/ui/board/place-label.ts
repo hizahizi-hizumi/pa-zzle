@@ -1,4 +1,5 @@
 import {
+  hasMatchstickAt,
   type MatchstickBoard,
   type MatchstickDigitSlot,
   type MatchstickOperatorSlot,
@@ -37,9 +38,15 @@ export function getMatchstickTargetLabel(
   { cellIndex, slot }: MatchstickPlace,
   kind: MatchstickTargetKind,
 ): string {
+  const parallel = matchstickOperatorSlots.indexOf("parallel");
+  const isUpperStick =
+    slot === matchstickOperatorSlots.indexOf("center") &&
+    hasMatchstickAt(board, { cellIndex, slot: parallel });
   const slotLabels: readonly string[] =
     board[cellIndex]?.kind === "digit"
       ? matchstickDigitSlots.map((name) => digitSlotLabels[name])
-      : matchstickOperatorSlots.map((name) => operatorSlotLabels[name]);
+      : isUpperStick
+        ? ["上の横"]
+        : matchstickOperatorSlots.map((name) => operatorSlotLabels[name]);
   return `${cellIndex + 1}文字目 ${slotLabels[slot] ?? ""}${targetLabels[kind]}`;
 }

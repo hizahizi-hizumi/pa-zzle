@@ -1,4 +1,6 @@
 import {
+  hasMatchstickAt,
+  isSameMatchstickPlace,
   type MatchstickBoard,
   type MatchstickCell,
   type MatchstickDigitSlot,
@@ -31,12 +33,10 @@ const DIGIT_GAP = 0.6;
 const OPERATOR_GAP = 0.3;
 const BOARD_MARGIN = 0.16;
 
-/**
- * 「−」を「＝」にする置き場所の、真ん中からの下がり。縦の置き場所と押し分けられるよう、
- * 置いた後の2本の間より広く離す。
- */
-const PARALLEL_PLACE_OFFSET = 0.8;
-const EQUALS_STICK_OFFSET = 0.22;
+/** 「＝」の2本の間。 */
+const EQUALS_GAP = 0.54;
+/** 「−」を「＝」にする場所と「＋」にする場所の、真ん中どうしの間。数字の字の幅が 36px のときも、狙って押し分けられる広さにする。 */
+const OPERATOR_PLACE_GAP = 0.8;
 
 const digitStickPoses = {
   top: { x: 0.5, y: 0, angle: 0 },
@@ -47,17 +47,6 @@ const digitStickPoses = {
   "lower-right": { x: 1, y: 1.5, angle: -90 },
   bottom: { x: 0.5, y: 2, angle: 0 },
 } as const satisfies Record<MatchstickDigitSlot, StickPose>;
-
-const operatorPlacePoses = {
-  center: { x: OPERATOR_WIDTH / 2, y: 1, angle: 0 },
-  parallel: { x: OPERATOR_WIDTH / 2, y: 1 + PARALLEL_PLACE_OFFSET, angle: 0 },
-  vertical: { x: OPERATOR_WIDTH / 2, y: 1, angle: -90 },
-} as const satisfies Record<MatchstickOperatorSlot, StickPose>;
-
-const equalsStickPoses = {
-  center: { ...operatorPlacePoses.center, y: 1 - EQUALS_STICK_OFFSET },
-  parallel: { ...operatorPlacePoses.parallel, y: 1 + EQUALS_STICK_OFFSET },
-} as const;
 
 function getCellWidth({ kind }: MatchstickCell): number {
   return kind === "digit" ? DIGIT_WIDTH : OPERATOR_WIDTH;
@@ -99,46 +88,68 @@ export function getBoardFrame(board: MatchstickBoard): BoardFrame {
   };
 }
 
-/** 置き場所と、そこで持ち上げている棒の位置。 */
-export function getPlacePose(
-  board: MatchstickBoard,
-  { cellIndex, slot }: MatchstickPlace,
-): StickPose {
-  const digitSlot = matchstickDigitSlots[slot];
-  const operatorSlot = matchstickOperatorSlots[slot];
-  const isDigit = board[cellIndex]?.kind === "digit";
-  const pose =
-    isDigit && digitSlot !== undefined
-      ? digitStickPoses[digitSlot]
-      : operatorPlacePoses[operatorSlot ?? "center"];
-  return { ...pose, x: getCellLeft(board, cellIndex) + pose.x };
+function operatorPlace(
+  cellIndex: number,
+  slotName: MatchstickOperatorSlot,
+): MatchstickPlace {
+  return { cellIndex, slot: matchstickOperatorSlots.indexOf(slotName) };
 }
 
-export type PlacedStick = { place: MatchstickPlace; pose: StickPose };
+/**
+ * 記号の字の棒と置き場所の、字の真ん中からの下がり。
+ * 持ち上げた棒の元の場所と、残った棒は、持ち上げる前の位置から動かさない。同じ所をもう一度押すと元に戻るようにするため。
+ * 押し分けるために空ける分は、もう片方の置き場所をずらして作る。
+ */
+function getOperatorOffsets(
+  board: MatchstickBoard,
+  liftedStick: MatchstickPlace | null,
+  cellIndex: number,
+): Record<MatchstickOperatorSlot, number> {
+  if (hasMatchstickAt(board, operatorPlace(cellIndex, "parallel"))) {
+    const upper = -EQUALS_GAP / 2;
+    const lower = EQUALS_GAP / 2;
+    const liftsUpper =
+      liftedStick !== null &&
+      isSameMatchstickPlace(liftedStick, operatorPlace(cellIndex, "center"));
+    return {
+      center: upper,
+      parallel: lower,
+      vertical: liftsUpper
+        ? upper + OPERATOR_PLACE_GAP
+        : lower - OPERATOR_PLACE_GAP,
+    };
+  }
+  return hasMatchstickAt(board, operatorPlace(cellIndex, "vertical"))
+    ? { center: 0, vertical: 0, parallel: OPERATOR_PLACE_GAP }
+    : {
+        center: 0,
+        parallel: EQUALS_GAP,
+        vertical: EQUALS_GAP - OPERATOR_PLACE_GAP,
+      };
+}
 
-/** 盤面にある棒の全部。「＝」の2本は、真ん中から上下に同じだけ離す。 */
-export function listPlacedSticks(board: MatchstickBoard): PlacedStick[] {
-  const parallelBit = 1 << matchstickOperatorSlots.indexOf("parallel");
-  return board.flatMap((cell, cellIndex) => {
-    const slots: readonly string[] =
-      cell.kind === "digit" ? matchstickDigitSlots : matchstickOperatorSlots;
-    const isEquals =
-      cell.kind === "operator" && (cell.sticks & parallelBit) !== 0;
-    return slots.flatMap((slotName, slot) => {
-      if ((cell.sticks & (1 << slot)) === 0) {
-        return [];
-      }
-      const place = { cellIndex, slot };
-      const pose =
-        isEquals && (slotName === "center" || slotName === "parallel")
-          ? {
-              ...equalsStickPoses[slotName],
-              x: getCellLeft(board, cellIndex) + equalsStickPoses[slotName].x,
-            }
-          : getPlacePose(board, place);
-      return [{ place, pose }];
-    });
-  });
+/**
+ * 棒と置き場所の位置。
+ * @param board 持ち上げている棒を、元の場所にあるものとして持つ盤面。
+ */
+export function getPlacePose(
+  board: MatchstickBoard,
+  liftedStick: MatchstickPlace | null,
+  { cellIndex, slot }: MatchstickPlace,
+): StickPose {
+  const left = getCellLeft(board, cellIndex);
+  if (board[cellIndex]?.kind === "digit") {
+    const pose = digitStickPoses[matchstickDigitSlots[slot] ?? "middle"];
+    return { ...pose, x: left + pose.x };
+  }
+  const slotName = matchstickOperatorSlots[slot] ?? "center";
+  return {
+    x: left + OPERATOR_WIDTH / 2,
+    y:
+      CELL_HEIGHT / 2 +
+      getOperatorOffsets(board, liftedStick, cellIndex)[slotName],
+    angle: slotName === "vertical" ? -90 : 0,
+  };
 }
 
 function getDistanceToInterval(value: number, center: number, half: number) {
@@ -155,22 +166,18 @@ export function getDistanceToStick(
     : Math.hypot(point.x - x, getDistanceToInterval(point.y, y, half));
 }
 
-/** 記号の字を上下に分けて、`point` が `place` の側にあれば、その字までの距離を返す。もう片方の側にあれば無限大。 */
-export function getDistanceToOperatorHalf(
+/** 記号の字の幅と、数字の字の高さの四角までの距離。 */
+export function getDistanceToOperatorCell(
   board: MatchstickBoard,
-  place: MatchstickPlace,
+  cellIndex: number,
   point: BoardPoint,
 ): number {
-  const isParallel = matchstickOperatorSlots[place.slot] === "parallel";
-  const isLowerHalf = point.y > 1 + PARALLEL_PLACE_OFFSET / 2;
-  if (isParallel !== isLowerHalf) {
-    return Number.POSITIVE_INFINITY;
-  }
-  const { x } = getPlacePose(board, { ...place, slot: 0 });
-  const top = 1 - STICK_LENGTH / 2;
-  const bottom = 1 + PARALLEL_PLACE_OFFSET;
   return Math.hypot(
-    getDistanceToInterval(point.x, x, OPERATOR_WIDTH / 2),
-    getDistanceToInterval(point.y, (top + bottom) / 2, (bottom - top) / 2),
+    getDistanceToInterval(
+      point.x,
+      getCellLeft(board, cellIndex) + OPERATOR_WIDTH / 2,
+      OPERATOR_WIDTH / 2,
+    ),
+    getDistanceToInterval(point.y, CELL_HEIGHT / 2, CELL_HEIGHT / 2),
   );
 }

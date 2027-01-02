@@ -84,7 +84,7 @@ function getTarget(name: string): HTMLElement {
 }
 
 function getClientPoint(place: MatchstickPlace) {
-  const { x, y } = getPlacePose(startBoard, place);
+  const { x, y } = getPlacePose(startBoard, null, place);
   return { clientX: x * PIXELS_PER_UNIT, clientY: y * PIXELS_PER_UNIT };
 }
 
@@ -146,7 +146,7 @@ describe("MatchstickBoard", () => {
       const targets = within(getBoard()).getAllByRole("button");
       const tabStops = targets.filter(({ tabIndex }) => tabIndex === 0);
 
-      expect(targets).toHaveLength(2 + 1 + 2 + 1 + 7);
+      expect(targets).toHaveLength(2 + 1 + 2 + 2 + 7);
       expect(
         tabStops.map((target) => target.getAttribute("aria-label")),
       ).toEqual(["1文字目 右上の棒"]);
@@ -186,13 +186,37 @@ describe("MatchstickBoard", () => {
       expect(onMoveStick).not.toHaveBeenCalled();
     });
 
-    test("棒を引っ張って、もとの場所で離すと、持ったままにすること", () => {
-      dragTo(eightTop, getFingerPoint(eightTop));
+    test("押すつもりの指が少しぶれても、棒を持ったままにすること", () => {
+      const { clientX, clientY } = getClientPoint(eightTop);
+      dragTo(eightTop, { clientX, clientY: clientY + 12 });
 
       expect(onLiftStick).toHaveBeenCalledOnce();
       expect(onReleaseStick).not.toHaveBeenCalled();
       expect(onMoveStick).not.toHaveBeenCalled();
     });
+
+    test.each(["center", "parallel"] as const)(
+      "「＝」の %s の棒を引っ張ってから、押した所へ戻して離すと、元に戻すこと",
+      (slotName) => {
+        const stick = {
+          cellIndex: 3,
+          slot: matchstickOperatorSlots.indexOf(slotName),
+        };
+        const start = getClientPoint(stick);
+        fireEvent.pointerDown(getBoard(), { ...touch, ...start });
+        fireEvent.pointerMove(getBoard(), {
+          ...touch,
+          clientX: start.clientX + 60,
+          clientY: start.clientY + 60,
+        });
+        fireEvent.pointerMove(getBoard(), { ...touch, ...start });
+        fireEvent.pointerUp(getBoard(), { ...touch, ...start });
+
+        expect(onLiftStick).toHaveBeenCalledExactlyOnceWith(stick);
+        expect(onReleaseStick).toHaveBeenCalledOnce();
+        expect(onMoveStick).not.toHaveBeenCalled();
+      },
+    );
 
     test("押しただけで指が離れなければ、何も起きないこと", () => {
       fireEvent.pointerDown(getBoard(), {
@@ -280,6 +304,58 @@ describe("MatchstickBoard", () => {
       dragTo(firstTop, getFingerPoint(eightTop));
 
       expect(onMoveStick).toHaveBeenCalledExactlyOnceWith(firstTop, eightTop);
+    });
+  });
+
+  describe("「−」に棒を足した場合", () => {
+    const belowMinus: MatchstickPlace = {
+      cellIndex: 1,
+      slot: matchstickOperatorSlots.indexOf("parallel"),
+    };
+    const equalsBoard = moveMatchstick(
+      puzzle,
+      startBoard,
+      eightTop,
+      belowMinus,
+    );
+    const animate = vi.fn<Element["animate"]>();
+
+    beforeEach(() => {
+      animate.mockClear();
+      Element.prototype.animate = animate;
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    });
+
+    test("2本とも、置く前に見えていた位置から同じだけ滑らせること", () => {
+      const props = {
+        puzzle,
+        interactionDisabled: false,
+        onLiftStick,
+        onReleaseStick,
+        onMoveStick,
+      };
+      const { rerender } = render(
+        <MatchstickBoard
+          {...props}
+          board={startBoard}
+          liftedStick={eightTop}
+        />,
+      );
+      rerender(
+        <MatchstickBoard {...props} board={equalsBoard} liftedStick={null} />,
+      );
+
+      const starts = animate.mock.calls.map(
+        ([keyframes]) => (keyframes as Keyframe[])[0]?.transform,
+      );
+
+      expect(starts).toEqual([
+        "translate(0px, 0.27px)",
+        "translate(0px, 0.27px)",
+      ]);
     });
   });
 
