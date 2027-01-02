@@ -43,8 +43,8 @@ type RopeUntangleRopeShapeProps = {
 // 長さはどれも盤の座標。
 const LIFTED_END_RADIUS = 13;
 const PIN_SIZE = 24;
-/** 光が通り過ぎた所の明かりの太さの、ロープの太さに対する割合。ほどけた色を両脇に残し、走る光と見分けられるようにする。 */
-const LIT_WIDTH_SHARE = 0.5;
+/** 光が通り過ぎた所の明かりの濃さの、走る光に対する割合。太さを変えると、走る光とのつなぎ目が段に見える。 */
+const LIT_OPACITY_SHARE = 0.55;
 const PIN_NAIL_RADIUS = 3.5;
 
 type RopeEdge = { className: string; width: string };
@@ -177,21 +177,21 @@ export function RopeUntangleRopeShape({
           className={cn(ropeLineClassName, ropeUntangleRopeTones[tone])}
           style={faceStyle}
         />
-        {litPaths.map((litPath) => (
+        {litPaths.map((litPath, index) => (
           <path
-            key={litPath}
+            // biome-ignore lint/suspicious/noArrayIndexKey: 形は毎フレーム変わり、並びは変わらない
+            key={index}
             data-rope-lit=""
             d={litPath}
             className={cn(ropeLineClassName, "stroke-play-touch")}
-            opacity={litOpacity}
-            style={{
-              strokeWidth: `calc(${ropeScreenWidth} * ${LIT_WIDTH_SHARE})`,
-            }}
+            opacity={litOpacity * LIT_OPACITY_SHARE}
+            style={faceStyle}
           />
         ))}
-        {lightPaths.map((lightPath) => (
+        {lightPaths.map((lightPath, index) => (
           <path
-            key={lightPath}
+            // biome-ignore lint/suspicious/noArrayIndexKey: 形は毎フレーム変わり、並びは変わらない
+            key={index}
             data-rope-light=""
             d={lightPath}
             className={cn(

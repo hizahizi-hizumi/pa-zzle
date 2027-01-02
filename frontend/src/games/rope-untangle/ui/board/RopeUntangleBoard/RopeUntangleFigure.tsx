@@ -1,6 +1,9 @@
 import { Fragment, useId } from "react";
 
-import { PLAY_LIFTED_SHADOW } from "@/components/play-part-styles";
+import {
+  PLAY_LIFTED_SHADOW,
+  playPartStyles,
+} from "@/components/play-part-styles";
 import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import {
   findRopeAtHole,
@@ -40,6 +43,7 @@ import {
   type RopeUntangleRopeTone,
   ropeUntangleToneClassNames,
 } from "@/games/rope-untangle/ui/board/rope-untangle-tone";
+import { cn } from "@/lib/utils";
 
 type RopeUntangleFigureProps = {
   board: RopeUntangleBoard;
@@ -49,6 +53,8 @@ type RopeUntangleFigureProps = {
   /** 運んでいる端が、今離すと入る穴。 */
   snappedHole: number | null;
   blockNotice: RopeUntangleBlockNotice | null;
+  /** 遊び方の手がかりやチュートリアルの印を載せた穴。 */
+  cuedHoles: readonly number[];
   motions: RopeMotions;
   ripple: ClearRipple | null;
 };
@@ -76,6 +82,7 @@ export function RopeUntangleFigure({
   grippedHole,
   snappedHole,
   blockNotice,
+  cuedHoles,
   motions: {
     getRopeCurve,
     getEndScale,
@@ -128,10 +135,12 @@ export function RopeUntangleFigure({
           hole === grippedHole ||
           // 滑っている端は、まだ穴に入っていない。
           (slidingRopeIds.includes(rope.id) && point !== holePoints[hole]),
-        scale:
+        scale: Math.max(
+          getEndScale(rope.id),
           ripple === null
-            ? getEndScale(rope.id)
+            ? 1
             : getBounceScale(getBounceMs(hole), ripple.elapsedMs),
+        ),
         blocking:
           blockNotice?.block.reason === "pinned" && blockNotice.hole === hole,
       };
@@ -198,11 +207,13 @@ export function RopeUntangleFigure({
     );
   }
 
-  // 吸い付いた穴では、端の丸が輪に重なって二重の線に見える。
+  // 吸い付いた穴では端の丸が、印を載せた穴では印の輪が、動かせる先の輪に重なって二重の線に見える。
   const targetHoles =
     grippedRope === null
       ? []
-      : listEmptyHoles(board, ropes).filter((hole) => hole !== snappedHole);
+      : listEmptyHoles(board, ropes).filter(
+          (hole) => hole !== snappedHole && !cuedHoles.includes(hole),
+        );
 
   return (
     <div className="pointer-events-none absolute inset-0 [container-type:inline-size]">
@@ -211,11 +222,15 @@ export function RopeUntangleFigure({
         <div
           // biome-ignore lint/suspicious/noArrayIndexKey: 穴の番号は、盤の上の穴の識別になる
           key={hole}
-          className="absolute aspect-square -translate-1/2 rounded-full bg-play-recess shadow-recess"
+          className={cn(
+            "absolute aspect-square -translate-1/2 rounded-full",
+            playPartStyles.slot,
+          )}
           style={{
             left: `${(x / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
             top: `${(y / ROPE_UNTANGLE_BOARD_HEIGHT) * 100}%`,
-            width: `${(EMPTY_HOLE_DIAMETER / ROPE_UNTANGLE_BOARD_WIDTH) * 100}%`,
+            // 端数の幅は、置いた所によって縦と横が別の画素数に丸められ、円がつぶれる。
+            width: `round(${(EMPTY_HOLE_DIAMETER / ROPE_UNTANGLE_BOARD_WIDTH) * 100}cqw, 1px)`,
           }}
         />
       ))}

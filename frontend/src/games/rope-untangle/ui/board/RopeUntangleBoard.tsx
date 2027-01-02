@@ -248,6 +248,7 @@ export function RopeUntangleBoard({
         grippedHole={grippedHole}
         snappedHole={snappedHole}
         blockNotice={shownBlock}
+        cuedHoles={[...(holeOverlays?.keys() ?? [])]}
         motions={motions}
         ripple={ripple}
       />

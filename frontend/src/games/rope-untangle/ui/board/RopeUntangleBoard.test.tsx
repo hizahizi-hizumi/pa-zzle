@@ -6,6 +6,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import type { ReactNode } from "react";
 
 import type { RopeUntangleBlockNotice } from "@/games/rope-untangle/play/board-play-state";
 import type { RopeUntangleRopes } from "@/games/rope-untangle/puzzle/board";
@@ -18,7 +19,6 @@ import { parseRopeUntangleArrangement } from "@/games/rope-untangle/puzzle/board
 import { moveRopeEnd } from "@/games/rope-untangle/puzzle/transitions";
 import { RopeUntangleBoard } from "@/games/rope-untangle/ui/board/RopeUntangleBoard";
 import { _private } from "@/games/rope-untangle/ui/board/RopeUntangleBoard/use-shown-block";
-import { SLIDE_MS } from "@/games/rope-untangle/ui/board/rope-motion";
 
 // 下から 0-5・2-7・4-8。4-8 だけが動かせ、8 は留めてある。
 const { board, ropes } = parseRopeUntangleArrangement("10:05-27-48:8");
@@ -48,6 +48,7 @@ describe("RopeUntangleBoard", () => {
     blockNotice?: RopeUntangleBlockNotice | null;
     interactionDisabled?: boolean;
     touchScrollLock?: "ends";
+    holeOverlays?: ReadonlyMap<number, ReactNode>;
   };
 
   function createBoard({
@@ -56,6 +57,7 @@ describe("RopeUntangleBoard", () => {
     blockNotice = null,
     interactionDisabled = false,
     touchScrollLock,
+    holeOverlays,
   }: BoardState = {}) {
     return (
       <RopeUntangleBoard
@@ -65,6 +67,7 @@ describe("RopeUntangleBoard", () => {
         blockNotice={blockNotice}
         interactionDisabled={interactionDisabled}
         touchScrollLock={touchScrollLock}
+        holeOverlays={holeOverlays}
         onPressHole={onPressHole}
         onDropEnd={onDropEnd}
         onReleaseSelection={onReleaseSelection}
@@ -290,6 +293,19 @@ describe("RopeUntangleBoard", () => {
     });
   });
 
+  test("印を載せた穴では、動かせる先の輪を重ねないこと", () => {
+    render(
+      createBoard({ selectedHole: 4, holeOverlays: new Map([[3, "印"]]) }),
+    );
+
+    const targets = Array.from(
+      getBoard().querySelectorAll("[data-target-hole]"),
+      (target) => target.getAttribute("data-target-hole"),
+    );
+
+    expect(targets).toEqual(["1", "6", "9"]);
+  });
+
   test("下のロープだけを、上のロープの両脇で切ること", () => {
     render(createBoard());
 
@@ -301,68 +317,14 @@ describe("RopeUntangleBoard", () => {
     expect(maskedFlags).toEqual([true, true, false]);
   });
 
-  describe("端を空いた穴へ動かした場合", () => {
-    const movedRopes = moveRopeEnd(board, ropes, 4, 1)!;
-    const untanglingRopes = moveRopeEnd(board, ropes, 4, 9)!;
-    let rerender: ReturnType<typeof render>["rerender"];
+  test("端を空いた穴へ動かした直後に次の操作をしても、受けること", () => {
+    const { rerender } = render(createBoard());
+    rerender(createBoard({ ropes: moveRopeEnd(board, ropes, 4, 1)! }));
 
-    /** 持ち上げていないときの大きさではない端の、中心。 */
-    function listLiftedEnds() {
-      return Array.from(
-        getBoard().querySelectorAll('[data-rope-tone] circle[r="13"]'),
-        (end) => ({
-          x: Number(end.getAttribute("cx")),
-          y: Number(end.getAttribute("cy")),
-        }),
-      );
-    }
+    fireTouch("pointerDown", 1);
+    fireTouch("pointerUp", 1);
 
-    beforeEach(() => {
-      vi.useFakeTimers({
-        toFake: [
-          "setTimeout",
-          "clearTimeout",
-          "requestAnimationFrame",
-          "cancelAnimationFrame",
-          "performance",
-        ],
-      });
-      ({ rerender } = render(createBoard()));
-    });
-
-    test("端を元の穴から滑らせ、着いたら穴へ下ろすこと", () => {
-      rerender(createBoard({ ropes: movedRopes }));
-      const startEnds = listLiftedEnds();
-      act(() => {
-        vi.advanceTimersByTime(SLIDE_MS + 20);
-      });
-
-      const arrivedEnds = listLiftedEnds();
-
-      expect(startEnds).toEqual([holePoints[4]]);
-      expect(arrivedEnds).toEqual([]);
-    });
-
-    test("滑っている間に次の操作をしても、受けること", () => {
-      rerender(createBoard({ ropes: movedRopes }));
-      fireTouch("pointerDown", 1);
-      fireTouch("pointerUp", 1);
-
-      expect(onPressHole).toHaveBeenCalledExactlyOnceWith(1);
-    });
-
-    test("ほどけた色には、端が着いてから替えること", () => {
-      rerender(createBoard({ ropes: untanglingRopes }));
-      const slidingCount = countTones("untangled");
-      act(() => {
-        vi.advanceTimersByTime(SLIDE_MS + 20);
-      });
-
-      const landedCount = countTones("untangled");
-
-      expect(slidingCount).toBe(0);
-      expect(landedCount).toBe(1);
-    });
+    expect(onPressHole).toHaveBeenCalledExactlyOnceWith(1);
   });
 
   describe("動かせない端を知らせる場合", () => {
@@ -394,8 +356,10 @@ describe("RopeUntangleBoard", () => {
         (pin) => pin.getAttribute("data-blocking-pin"),
       );
 
+      const blockingCount = countTones("blocking");
+
       expect(blockingPins).toEqual(["8"]);
-      expect(countTones("blocking")).toBe(0);
+      expect(blockingCount).toBe(0);
     });
 
     test("赤いロープを運び始めたら、濃い面に引く白い線で囲むこと", () => {

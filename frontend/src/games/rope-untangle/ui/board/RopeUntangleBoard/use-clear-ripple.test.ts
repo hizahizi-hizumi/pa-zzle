@@ -1,6 +1,11 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 
-import { CLEAR_MOTION_MS } from "@/games/rope-untangle/ui/board/clear/clear-ripple";
+import { createRopeCurve } from "@/games/rope-untangle/puzzle/board-geometry";
+import {
+  CLEAR_FINISH_MS,
+  CLEAR_MOTION_MS,
+  rippleRope,
+} from "@/games/rope-untangle/ui/board/clear/clear-ripple";
 import {
   _private,
   useClearRipple,
@@ -69,6 +74,18 @@ describe("useClearRipple", () => {
       expect(originHole).toBe(4);
       expect(completedEarly).toBe(0);
       expect(onComplete).toHaveBeenCalledOnce();
+    });
+
+    test("完了を知らせるまでに、光が通った明かりを引き終えること", () => {
+      const curve = createRopeCurve({ x: 40, y: 60 }, { x: 300, y: 120 });
+
+      const rippled = rippleRope(
+        curve,
+        [CLEAR_FINISH_MS, CLEAR_FINISH_MS],
+        CLEAR_MOTION_MS + CLEAR_HOLD_MS,
+      );
+
+      expect(rippled?.litPaths).toEqual([]);
     });
 
     test("始まってすぐには飛ばさないこと", () => {

@@ -132,13 +132,21 @@ export function HowToPlayFigure({
 
   function renderHoleHint(hole: number): ReactNode {
     return (
-      <HowToPlayPressHint
+      // 四角い板の角に、手がかりの指を重ねない。
+      <span
         key="hint"
-        frame="edge"
-        outline="round"
-        pointer="outside-corner"
-        corner={findHintCorner(getDirection(boardCenter, holePoints[hole]!))}
-      />
+        className={cn(
+          "absolute",
+          board.pinnedHoles.includes(hole) ? "-inset-0.5" : "inset-0",
+        )}
+      >
+        <HowToPlayPressHint
+          frame="edge"
+          outline="round"
+          pointer="outside-corner"
+          corner={findHintCorner(getDirection(boardCenter, holePoints[hole]!))}
+        />
+      </span>
     );
   }
 
