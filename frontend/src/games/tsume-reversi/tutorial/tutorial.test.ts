@@ -21,6 +21,10 @@ import {
   tsumeReversiTutorial,
 } from "@/games/tsume-reversi/tutorial/tutorial";
 import {
+  findMostReadBoardCount,
+  READ_BOARD_LIMIT,
+} from "@/games/tsume-reversi/white-reply-cost.test-support";
+import {
   finishTutorialIntro,
   getTutorialMessage,
   getTutorialSituation,
@@ -150,23 +154,22 @@ describe("手を引く間", () => {
     expect(pressedAgain).toBe(placed);
   });
 
-  test("結果の一言を読む間は、次のマスを受けず、どの空いたマスにも白を置けないこと", () => {
-    const settled = [
-      playBlack(replyStart, steps[1]!.cellIndices[0]),
-      playBlack(passStart, steps[2]!.cellIndices[0]),
-    ];
+  const readingCases = [
+    ["2つ目", playBlack(replyStart, steps[1]!.cellIndices[0]), passStart],
+    ["3つ目", playBlack(passStart, steps[2]!.cellIndices[0]), released],
+  ] as const;
 
-    const results = settled.map((progress) => ({
-      stage: progress.boardState.stage,
-      pressed: perform(progress, { type: "press", cellIndex: 24 }) === progress,
-      whiteMoves: listTsumeReversiMoves(getBoard(progress), "white"),
-    }));
+  test.each(readingCases)(
+    "%sの手順の結果の一言が、どの空いたマスにも白を置けない盤で出て、盤を押しても、次へと同じに進むこと",
+    (_, reading, next) => {
+      const whiteMoves = listTsumeReversiMoves(getBoard(reading), "white");
+      const pressed = perform(reading, { type: "press", cellIndex: 24 });
 
-    expect(results).toEqual([
-      { stage: "reading", pressed: true, whiteMoves: [] },
-      { stage: "reading", pressed: true, whiteMoves: [] },
-    ]);
-  });
+      expect(reading.boardState.stage).toBe("reading");
+      expect(whiteMoves).toEqual([]);
+      expect(pressed).toEqual(next);
+    },
+  );
 
   test("最後の手順で選ばなかったマスに置くと、一言のとおり左下の角を取られること", () => {
     const lostBoard = getBoard(playBlack(passStart, steps[2]!.cellIndices[1]!));
@@ -297,16 +300,43 @@ describe("手を離した後", () => {
     expect(progress.violated).toBe(false);
   });
 
-  test("ヒントのマスに置くと、一言のとおり白が休みになること", () => {
-    const whitePasses = turns.flatMap((progress) => {
-      const { target } = findTsumeReversiTutorialHint(progress.boardState);
+  test("ヒントが、全部黒になるマスと、白が休みになるマスを言い分け、置くとそのとおりになること", () => {
+    const hinted = turns.flatMap((progress) => {
+      const { target, message } = findTsumeReversiTutorialHint(
+        progress.boardState,
+      );
       return target.type === "cell"
-        ? [passesWhite(progress, target.cellIndex)]
+        ? [
+            {
+              headline: message.headline,
+              cleared: playBlack(progress, target.cellIndex).phase === "solved",
+              whitePasses: passesWhite(progress, target.cellIndex),
+            },
+          ]
         : [];
     });
 
-    expect(whitePasses.length).toBeGreaterThan(0);
-    expect(whitePasses).not.toContain(false);
+    expect(hinted).toEqual([
+      {
+        headline: "このマスに黒を置くと\n白が休みになります",
+        cleared: false,
+        whitePasses: true,
+      },
+      {
+        headline: "このマスに黒を置くと\n残りの白が全部黒に変わります",
+        cleared: true,
+        whitePasses: true,
+      },
+    ]);
+  });
+
+  test("もう全部黒にできない盤では、ヒントが待ったを勧めること", () => {
+    const { target, message } = findTsumeReversiTutorialHint(
+      playBlack(released, 30).boardState,
+    );
+
+    expect(target).toEqual({ type: "undo" });
+    expect(message.headline).toBe("この盤面からは\n全部黒に変えられません");
   });
 
   test("置けない空きマスを押すと、盤を変えずに、はさめないことを言うこと", () => {
@@ -337,4 +367,10 @@ test("導入のゴールの盤面が、空いたマスを残した全部黒の�
 
   expect(isTsumeReversiAllBlack(puzzleState)).toBe(true);
   expect(notation).toContain(".");
+});
+
+test("黒をどこに置いても、白がすぐに置く所を決められること", () => {
+  const readBoardCount = findMostReadBoardCount(getBoard(playing));
+
+  expect(readBoardCount).toBeLessThanOrEqual(READ_BOARD_LIMIT);
 });

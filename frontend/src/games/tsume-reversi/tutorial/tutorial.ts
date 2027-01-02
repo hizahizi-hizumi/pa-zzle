@@ -6,6 +6,7 @@ import { parseTsumeReversiBoard } from "@/games/tsume-reversi/puzzle/board-notat
 import { TsumeReversiClearSearch } from "@/games/tsume-reversi/puzzle/clear-search";
 import {
   applyTsumeReversiMove,
+  isTsumeReversiAllBlack,
   listTsumeReversiMoves,
 } from "@/games/tsume-reversi/puzzle/rules";
 import { getTsumeReversiSessionPhase } from "@/games/tsume-reversi/session/session";
@@ -29,7 +30,7 @@ export type TsumeReversiTutorialRuleId = "flip" | "reply" | "pass" | "choice";
 
 export type TsumeReversiTutorialAction =
   | { type: "press"; cellIndex: number }
-  /** 黒の手を見届けた後に、白が打つか、結果の一言か次の手順へ進む。 */
+  /** 手を見届けた後に、白が打つか、結果の一言か次の手順へ進む。 */
   | { type: "proceed" }
   /** 結果の一言を読み終えて、次の手順へ進む。 */
   | { type: "advance" }
@@ -74,8 +75,9 @@ const steps: readonly TsumeReversiTutorialStep[] = [
   },
   {
     message: {
-      headline: "次は白の番です\n白も黒をはさんで白に変えます",
-      detail: "続いて白をはさめるほうに黒を置きます",
+      headline:
+        "白も黒をはさんで白に変えました\n次は白をはさめるほうに黒を置きます",
+      detail: "黒と白で交互に置きます",
     },
     introducedRuleId: "reply",
     cellIndices: [35, 24],
@@ -137,7 +139,7 @@ export function canUndoTsumeReversiTutorial(
     status === "playing" &&
     (step === null
       ? history.length > steps.length
-      : isTsumeReversiTutorialLost(state))
+      : state.stage === "choosing" && isTsumeReversiTutorialLost(state))
   );
 }
 
@@ -151,6 +153,9 @@ function press(
   state: TsumeReversiTutorialBoardState,
   cellIndex: number,
 ): Performed {
+  // 読んでいる間に次のマスを押すのは、読み終えた人なので、「次へ」を押したのと同じに受ける。
+  if (state.stage === "reading") return advance(state);
+
   const phase = getTsumeReversiSessionPhase(state.session);
   const ignored = { state, outcome: "ignored" } as const;
   if (phase === "stuck") {
@@ -199,23 +204,24 @@ function proceed(
   { step }: TsumeReversiTutorialSituation,
   state: TsumeReversiTutorialBoardState,
 ): Performed {
-  const replied =
-    getTsumeReversiSessionPhase(state.session) === "white"
-      ? { ...state, ...playTsumeReversiUntimedWhiteMove(state) }
-      : state;
-  const settled = getTsumeReversiSessionPhase(replied.session) !== "white";
-  if (isTsumeReversiTutorialLost(replied)) {
+  if (getTsumeReversiSessionPhase(state.session) === "white") {
+    const replied = { ...state, ...playTsumeReversiUntimedWhiteMove(state) };
     return {
-      state: { ...replied, stage: settled ? "choosing" : replied.stage },
-      outcome: "violated",
+      state: replied,
+      outcome:
+        step === null && isTsumeReversiTutorialLost(replied)
+          ? "violated"
+          : "continued",
     };
   }
-  if (!settled || replied.stage !== "settling") {
-    return { state: replied, outcome: "continued" };
+  if (state.stage !== "settling") return { state, outcome: "ignored" };
+
+  if (isTsumeReversiTutorialLost(state)) {
+    return { state: { ...state, stage: "choosing" }, outcome: "violated" };
   }
   return step?.resultMessage
-    ? { state: { ...replied, stage: "reading" }, outcome: "continued" }
-    : { state: { ...replied, stage: "choosing" }, outcome: "stepped" };
+    ? { state: { ...state, stage: "reading" }, outcome: "continued" }
+    : { state: { ...state, stage: "choosing" }, outcome: "stepped" };
 }
 
 function undo(
@@ -303,10 +309,17 @@ export function findTsumeReversiTutorialHint({
       }
     : {
         target: { type: "cell", cellIndex: right.cellIndex },
-        message: {
-          headline: "このマスに黒を置くと\n白が休みになります",
-          detail: "空いたマスのどこに置いても白は黒をはさめません",
-        },
+        message: isTsumeReversiAllBlack(
+          applyTsumeReversiMove(board, "black", right),
+        )
+          ? {
+              headline: "このマスに黒を置くと\n残りの白が全部黒に変わります",
+              detail: null,
+            }
+          : {
+              headline: "このマスに黒を置くと\n白が休みになります",
+              detail: "空いたマスのどこに置いても白は黒をはさめません",
+            },
       };
 }
 

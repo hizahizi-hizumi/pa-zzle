@@ -38,7 +38,9 @@ type Progress = TutorialProgress<
   TsumeReversiTutorialBoardState
 >;
 
-const { PASS_SETTLE_MS } = _private;
+const { STEP_REST_MS } = _private;
+/** 白の休みの揺れが終わるまでを含めて、次の一言へ替わるまで。 */
+const STEP_SETTLED_MS = 1000 + STEP_REST_MS;
 const { intro, steps, freePlay, completion } = tsumeReversiTutorial;
 
 /** 残った白の揺れを知らせるのは、最後の石が裏返り終えてから。 */
@@ -62,6 +64,7 @@ const replyProgress = perform(
   playingProgress,
   { type: "press", cellIndex: 28 },
   { type: "proceed" },
+  { type: "proceed" },
 );
 const passProgress = perform(
   replyProgress,
@@ -74,6 +77,18 @@ const releasedProgress = perform(
   { type: "press", cellIndex: 19 },
   { type: "proceed" },
   { type: "advance" },
+);
+/** はずれの手を置き、白が置いた後。もう1手で行き詰まる。 */
+const hopelessProgress = perform(
+  releasedProgress,
+  { type: "press", cellIndex: 30 },
+  { type: "proceed" },
+);
+const cornerTakenProgress = perform(
+  passProgress,
+  { type: "press", cellIndex: 24 },
+  { type: "proceed" },
+  { type: "proceed" },
 );
 const completedProgress = completeTutorial(
   perform(
@@ -94,6 +109,16 @@ function queryShownText(text = ""): HTMLElement | null {
 
 function getButton(name: string): HTMLButtonElement {
   return within(getScreen()).getByRole<HTMLButtonElement>("button", { name });
+}
+
+function listCuedCells(kind: string): (string | null | undefined)[] {
+  return Array.from(
+    getScreen().querySelectorAll(`[data-tutorial-cue="${kind}"]`),
+  ).map((cue) =>
+    (
+      cue.closest("button") ?? cue.closest(".relative")?.querySelector("button")
+    )?.getAttribute("aria-label"),
+  );
 }
 
 function advance(ms: number): void {
@@ -161,28 +186,53 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(playingProgress);
     });
 
-    test("指したマスに置くと音が鳴り、間を置いて白が置いてから、次の一言に替えること", () => {
+    test("置くマスに輪郭と指を出すこと", () => {
+      const marks = listCuedCells("mark");
+
+      expect(marks).toEqual(["5行5列 空き"]);
+      expect(listCuedCells("pointer")).toEqual(["5行5列 空き"]);
+    });
+
+    test("印の無いマスを押すと、印を濃くし直すこと", () => {
+      fireEvent.click(getButton("5行1列 空き"));
+
+      const recalled = listCuedCells("recall");
+
+      expect(recalled).toEqual(["5行5列 空き"]);
+    });
+
+    test("指したマスに置くと音が鳴り、白が置いて裏返り終えてから、次の一言と印に替えること", () => {
       fireEvent.click(getButton("5行5列 空き"));
       const soundCountOnPlaced = vi.mocked(playSound).mock.calls.length;
-      const headlineOnPlaced = queryShownText(steps[0]?.message.headline);
       advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
+      const headlineOnReplied = queryShownText(steps[0]?.message.headline);
+      const marksOnReplied = listCuedCells("mark");
+      advance(STEP_SETTLED_MS);
 
       expect(soundCountOnPlaced).toBeGreaterThan(0);
-      expect(headlineOnPlaced).not.toBeNull();
       expect(getButton("5行6列 白")).toBeDefined();
+      expect(headlineOnReplied).not.toBeNull();
+      expect(marksOnReplied).toEqual([]);
       expect(queryShownText(steps[1]?.message.headline)).not.toBeNull();
     });
   });
 
-  describe("白が休みになる手順の場合", () => {
+  describe("はさめるマスを選ぶ手順の場合", () => {
     beforeEach(() => {
       renderTutorial(replyProgress);
+    });
+
+    test("選ばせる2つのマスに、指を出さずに輪郭だけを付けること", () => {
+      const marks = listCuedCells("mark");
+
+      expect(marks).toEqual(["5行1列 空き", "6行6列 空き"]);
+      expect(listCuedCells("pointer")).toEqual([]);
     });
 
     test("白が休みになる手を見届けてから結果の一言を見せ、次へを押すと次の一言に替えること", () => {
       fireEvent.click(getButton("6行6列 空き"));
       const headlineOnPlaced = queryShownText(steps[1]?.message.headline);
-      advance(PASS_SETTLE_MS);
+      advance(STEP_SETTLED_MS);
       const result = queryShownText(steps[1]?.resultMessage?.headline);
       fireEvent.click(getButton("次へ"));
 
@@ -197,18 +247,30 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(passProgress);
     });
 
-    test("白に角を取られると待ったを押せるようになり、押すと手順の始めに戻ること", () => {
+    test("始めは待ったを押せず、白に角を取られて裏返り終えてから、そのことを言うこと", () => {
+      const cornerHeadline = "角の白ははさめないので\n最後まで白のまま残ります";
       const disabledOnStart = getButton("待った").disabled;
       fireEvent.click(getButton("5行1列 空き"));
       advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
-      const cornerHeadline = queryShownText(
-        "角の白ははさめないので\n最後まで白のまま残ります",
-      );
-      const disabledOnLost = getButton("待った").disabled;
+      const shownOnCornerTaken = queryShownText(cornerHeadline);
+      advance(STEP_SETTLED_MS);
+
+      expect(disabledOnStart).toBe(true);
+      expect(shownOnCornerTaken).toBeNull();
+      expect(queryShownText(cornerHeadline)).not.toBeNull();
+    });
+  });
+
+  describe("白に角を取られた後の場合", () => {
+    beforeEach(() => {
+      renderTutorial(cornerTakenProgress);
+    });
+
+    test("待っただけに指を出し、押すと手順の始めに戻ること", () => {
+      const pointed = listCuedCells("pointer");
       fireEvent.click(getButton("待った"));
 
-      expect([disabledOnStart, disabledOnLost]).toEqual([true, false]);
-      expect(cornerHeadline).not.toBeNull();
+      expect(pointed).toEqual(["待った"]);
       expect(getButton("5行1列 空き")).toBeDefined();
       expect(queryShownText(steps[2]?.message.headline)).not.toBeNull();
     });
@@ -219,35 +281,57 @@ describe("TsumeReversiTutorial", () => {
       renderTutorial(releasedProgress);
     });
 
-    test("手を離したときの盤では、待ったを押せないこと", () => {
-      const undo = getButton("待った");
+    test("求められるまで印を出さず、手を離したときの盤では待ったを押せないこと", () => {
+      const marks = listCuedCells("mark");
 
-      expect(undo.disabled).toBe(true);
+      expect(marks).toEqual([]);
+      expect(getButton("待った").disabled).toBe(true);
     });
 
-    test("ヒントを押すと、置くマスのわけを言い、次の手で元の一言に戻すこと", () => {
+    test("ヒントを押すと、置くマスに輪郭だけを付けてわけを言い、次の手で消すこと", () => {
       fireEvent.click(getButton("ヒント"));
       const hintHeadline = queryShownText(
         "このマスに黒を置くと\n白が休みになります",
       );
+      const marks = listCuedCells("mark");
+      const pointers = listCuedCells("pointer");
       fireEvent.click(getButton("5行1列 空き"));
 
-      const headline = queryShownText(freePlay.headline);
-
       expect(hintHeadline).not.toBeNull();
-      expect(headline).not.toBeNull();
+      expect(marks).toEqual(["5行1列 空き"]);
+      expect(pointers).toEqual([]);
+      expect(listCuedCells("mark")).toEqual([]);
+      expect(queryShownText(freePlay.headline)).not.toBeNull();
+    });
+  });
+
+  describe("もう全部黒にできない盤の場合", () => {
+    beforeEach(() => {
+      renderTutorial(hopelessProgress);
     });
 
-    test("白が残って行き詰まると、裏返り終えてから、そのことを言うこと", () => {
+    test("ヒントを押すまで何も言わず、押すと待ったを指すこと", () => {
+      const headlineBefore = queryShownText(freePlay.headline);
+      const pointersBefore = listCuedCells("pointer");
+      fireEvent.click(getButton("ヒント"));
+
+      expect(headlineBefore).not.toBeNull();
+      expect(pointersBefore).toEqual([]);
+      expect(listCuedCells("pointer")).toEqual(["待った"]);
+      expect(
+        queryShownText("この盤面からは\n全部黒に変えられません"),
+      ).not.toBeNull();
+    });
+
+    test("白が残って行き詰まると、裏返り終えてから、そのことを言い、待ったを指すこと", () => {
       const stuckHeadline = "白が残っているのに\n黒も白も置けなくなりました";
-      fireEvent.click(getButton("6行1列 空き"));
-      advance(TSUME_REVERSI_WHITE_MOVE_DELAY_MS);
       fireEvent.click(getButton("6行2列 空き"));
       const shownOnPlaced = queryShownText(stuckHeadline);
       advance(STUCK_SETTLED_MS);
 
       expect(shownOnPlaced).toBeNull();
       expect(queryShownText(stuckHeadline)).not.toBeNull();
+      expect(listCuedCells("pointer")).toEqual(["待った"]);
     });
   });
 

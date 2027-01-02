@@ -18,7 +18,6 @@ import {
 import { UndoButton } from "@/components/UndoButton";
 import type { GameProgress } from "@/games/play";
 import { TSUME_REVERSI_WHITE_MOVE_DELAY_MS } from "@/games/tsume-reversi/play/use-tsume-reversi-play";
-import { hasTsumeReversiCornerStone } from "@/games/tsume-reversi/puzzle/board";
 import {
   getTsumeReversiPassedSide,
   getTsumeReversiSessionPhase,
@@ -34,11 +33,15 @@ import {
   tsumeReversiTutorial,
 } from "@/games/tsume-reversi/tutorial/tutorial";
 import { TsumeReversiClearAnimation } from "@/games/tsume-reversi/ui/board/clear/TsumeReversiClearAnimation";
+import { getTsumeReversiPlacementDurationMs } from "@/games/tsume-reversi/ui/board/stone-flip";
 import { TsumeReversiBoard } from "@/games/tsume-reversi/ui/board/TsumeReversiBoard";
 import { TsumeReversiHowToPlayDialog } from "@/games/tsume-reversi/ui/TsumeReversiHowToPlayDialog";
 import { TsumeReversiTurnStone } from "@/games/tsume-reversi/ui/TsumeReversiTurnStone";
 import { tsumeReversiGameIdentity } from "@/games/tsume-reversi/ui/tsume-reversi-game-identity";
-import { getTsumeReversiShownTurnSide } from "@/games/tsume-reversi/ui/turn-side";
+import {
+  getTsumeReversiShownTurnSide,
+  isTsumeReversiInputPaused,
+} from "@/games/tsume-reversi/ui/turn-side";
 import { useSettledStuck } from "@/games/tsume-reversi/ui/use-settled-stuck";
 import {
   playWhitesRemainedSound,
@@ -68,8 +71,8 @@ type TsumeReversiTutorialProps = {
   onClose: () => void;
 };
 
-/** 手を引く間に、白が休みになった手の裏返りと揺れを見届けてから、次の一言へ替えるまで。 */
-const PASS_SETTLE_MS = 1100;
+/** 手を引く間に、裏返りと休みの揺れを見せ終えてから、次の一言と印へ替えるまで。 */
+const STEP_REST_MS = 350;
 
 const goalBoardState = tsumeReversiTutorial.goal();
 
@@ -132,7 +135,7 @@ export function TsumeReversiTutorial({
   const recallIdRef = useRef(0);
 
   const { boardState } = progress;
-  const { session, operation, operationCount, stage } = boardState;
+  const { session, operation, stage } = boardState;
   const situation = getTutorialSituation(tsumeReversiTutorial, progress);
   const { step } = situation;
   const playing = progress.phase === "playing";
@@ -156,16 +159,18 @@ export function TsumeReversiTutorial({
     hintRequestable && hintRequestedProgress === progress
       ? findTsumeReversiTutorialHint(boardState)
       : null;
-  // 角を取られた知らせは、そのまま行き詰まっても、裏返り終えるのを待つ間に引っ込めない。
-  const lossShown =
-    boardPhase !== "stuck" ||
-    stuckShown ||
-    hasTsumeReversiCornerStone(session.puzzleState, "white");
+  const lossShown = boardPhase !== "stuck" || stuckShown;
   const undoCued =
     undoable && ((lost && lossShown) || hint?.target.type === "undo");
   const recallId = recall?.progress === progress ? recall.id : null;
 
   const proceed = useEffectEvent(() => perform({ type: "proceed" }));
+  const getProceedDelayMs = useEffectEvent(() =>
+    boardPhase === "white" || session.lastPlacement === null
+      ? TSUME_REVERSI_WHITE_MOVE_DELAY_MS
+      : getTsumeReversiPlacementDurationMs(session.lastPlacement, passedSide) +
+        STEP_REST_MS,
+  );
   // 白が続けて打つときと、待ったで戻した後も間を置き直すよう、進める盤ごとに待つ。
   const sessionToProceed =
     open && playing && (boardPhase === "white" || stage === "settling")
@@ -174,12 +179,7 @@ export function TsumeReversiTutorial({
   useEffect(() => {
     if (sessionToProceed === null) return;
 
-    const timer = window.setTimeout(
-      proceed,
-      getTsumeReversiSessionPhase(sessionToProceed) === "white"
-        ? TSUME_REVERSI_WHITE_MOVE_DELAY_MS
-        : PASS_SETTLE_MS,
-    );
+    const timer = window.setTimeout(proceed, getProceedDelayMs());
     return () => window.clearTimeout(timer);
   }, [sessionToProceed]);
 
@@ -252,7 +252,7 @@ export function TsumeReversiTutorial({
   const cellOverlays = new Map(
     Array.from(listCellCues(), ([cellIndex, cue]) => [
       cellIndex,
-      renderCellCue(cue, recallId, operationCount),
+      renderCellCue(cue, recallId, session.blackTurns.length),
     ]),
   );
 
@@ -263,8 +263,8 @@ export function TsumeReversiTutorial({
   }: TutorialStageBoardIntro) {
     const controlsClassName = progress.phase === "intro" && "invisible";
     return (
-      // 次に打つ石（盤の一辺の12分の1）と待ったのボタン（3rem）と、盤との間を合わせた高さに収める。
-      <div className="flex w-[min(100cqw-1rem,(100cqh-4.5rem-2*var(--spacing-play-groups))*12/13,28rem)] flex-col items-center gap-play-groups py-2">
+      // 次に打つ石（盤の一辺の12分の1）と、待ったのボタン（3rem）と上下の余白（1rem）と、盤との間を合わせた高さに収める。
+      <div className="flex w-[min(100cqw-1rem,(100cqh-4rem-2*var(--spacing-play-groups))*12/13,28rem)] flex-col items-center gap-play-groups py-2">
         <div className={cn("flex w-full justify-center", controlsClassName)}>
           <TsumeReversiTurnStone
             side={getTsumeReversiShownTurnSide(
@@ -301,7 +301,10 @@ export function TsumeReversiTutorial({
                       session.lastPlacement?.cellIndex ?? null
                     }
                     interactionDisabled={!playing}
-                    inputPaused={boardPhase === "white"}
+                    inputPaused={isTsumeReversiInputPaused(
+                      boardPhase,
+                      stuckShown,
+                    )}
                     remainingWhitesShown={stuckShown}
                     operation={operation}
                     passedSide={passedSide}
@@ -377,4 +380,4 @@ export function TsumeReversiTutorial({
   );
 }
 
-export const _private = { PASS_SETTLE_MS };
+export const _private = { STEP_REST_MS };
