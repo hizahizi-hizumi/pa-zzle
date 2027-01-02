@@ -425,6 +425,19 @@ function readDeadline(startedAt: number): number {
     : startedAt + Number(seconds) * 1000;
 }
 
+/** 選び直しは、影どうしを比べるので重い。足りない数だけ見つかるまで待つために数える。 */
+function countClassified(
+  candidatesByRecipe: readonly (readonly Candidate[])[],
+): Record<DifficultyLevel, number> {
+  const counts = { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 };
+  for (const { level } of candidatesByRecipe.flat()) {
+    if (level !== undefined) {
+      counts[level] += 1;
+    }
+  }
+  return counts;
+}
+
 function describeProgress(selection: Selection, perLevel: number): string {
   return difficultyLevels
     .map(({ id }) => `L${id} ${selection[id].length}/${perLevel}`)
@@ -451,6 +464,7 @@ async function generatePool(): Promise<void> {
   );
 
   let selection = selectSilhouettes(candidatesByRecipe, perLevel);
+  let classifiedCounts = countClassified(candidatesByRecipe);
   while (true) {
     const unfinishedLevels = difficultyLevels
       .map(({ id }) => id)
@@ -485,10 +499,22 @@ async function generatePool(): Promise<void> {
         ({ index }) => index,
       );
     });
-    selection = selectSilhouettes(candidatesByRecipe, perLevel);
-    console.log(
-      `${((performance.now() - startedAt) / 1000).toFixed(0)}秒: ${describeProgress(selection, perLevel)}`,
+    const nextCounts = countClassified(candidatesByRecipe);
+    const isWorthSelecting = unfinishedLevels.some(
+      (id) =>
+        nextCounts[id] - classifiedCounts[id] >=
+        perLevel - selection[id].length,
     );
+    const elapsed = `${((performance.now() - startedAt) / 1000).toFixed(0)}秒`;
+    if (!isWorthSelecting) {
+      console.log(
+        `${elapsed}: 見つけた影 ${difficultyLevels.map(({ id }) => `L${id} ${nextCounts[id]}`).join("、")}`,
+      );
+      continue;
+    }
+    selection = selectSilhouettes(candidatesByRecipe, perLevel);
+    classifiedCounts = nextCounts;
+    console.log(`${elapsed}: ${describeProgress(selection, perLevel)}`);
   }
 
   const levels = Object.fromEntries(
