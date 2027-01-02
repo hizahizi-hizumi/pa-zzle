@@ -39,6 +39,7 @@ import { GoalPlayback } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDial
 import { TouchableExample } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog/TouchableExample";
 import { ropeUntangleGameIdentity } from "@/games/rope-untangle/ui/rope-untangle-game-identity";
 import { ropeUntangleGroundDesign } from "@/games/rope-untangle/ui/rope-untangle-ground-design";
+import { formatDurationInWords } from "@/lib/format-elapsed-time";
 
 const { undo, restart } = PLAY_OPERATION_LABELS;
 
@@ -88,10 +89,16 @@ function calculateEfficiencyAfterExtraMoves(extraMoveCount: number): number {
 }
 
 /** 問題集のレベル1とレベル5の、いちばん短い基準時間と長い基準時間。 */
-const speedReferenceTimes = {
-  "1": { shortest: "34秒", longest: "42秒" },
-  "5": { shortest: "1分22秒", longest: "3分1秒" },
+const speedReferenceMs = {
+  "1": [34_000, 42_000],
+  "5": [82_000, 181_000],
 } as const;
+
+function describeSpeedReferenceRange(
+  level: keyof typeof speedReferenceMs,
+): string {
+  return speedReferenceMs[level].map(formatDurationInWords).join("から/");
+}
 
 const scoreLeads = {
   efficiency: `手数が/最短なら/満点です。/最短より/1手/多いと/${calculateEfficiencyAfterExtraMoves(1)}点・/2手/多いと/${calculateEfficiencyAfterExtraMoves(2)}点・/10手/多いと/${calculateEfficiencyAfterExtraMoves(10)}点です。`,
@@ -114,7 +121,7 @@ const scoreRows = {
   speed: (
     <HowToPlayScoreRow
       measure="基準時間"
-      text={`最短でも/手数が/多い問題や/先の手まで/考える場面が/多い問題ほど/長くなります。/レベル1は/${speedReferenceTimes["1"].shortest}から/${speedReferenceTimes["1"].longest}で/レベル5は/${speedReferenceTimes["5"].shortest}から/${speedReferenceTimes["5"].longest}です。`}
+      text={`最短でも/手数が/多い問題や/先の手まで/考える場面が/多い問題ほど/長くなります。/レベル1は/${describeSpeedReferenceRange("1")}で/レベル5は/${describeSpeedReferenceRange("5")}です。`}
     />
   ),
 } as const satisfies Record<
@@ -122,13 +129,15 @@ const scoreRows = {
   ReactNode
 >;
 
+type RopeUntangleHowToPlayDialogProps = HowToPlayDialogControl;
+
 function ignoreFigurePress() {}
 
 export function RopeUntangleHowToPlayDialog({
   open,
   onClose,
   onOpenTutorial,
-}: HowToPlayDialogControl) {
+}: RopeUntangleHowToPlayDialogProps) {
   return (
     <HowToPlayOverlay
       open={open}

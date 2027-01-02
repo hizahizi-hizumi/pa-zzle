@@ -13,6 +13,7 @@ import {
   ROPE_UNTANGLE_SCORE_MAXIMUMS,
 } from "@/games/rope-untangle/score";
 import { RopeUntangleHowToPlayDialog } from "@/games/rope-untangle/ui/RopeUntangleHowToPlayDialog";
+import { formatDurationInWords } from "@/lib/format-elapsed-time";
 
 afterEach(cleanup);
 
@@ -84,25 +85,21 @@ describe("RopeUntangleHowToPlayDialog", () => {
   ] as const)(
     "レベル%sの基準時間の幅を、問題集のとおりに言うこと",
     (level, lead) => {
-      const seconds = listRopeUntanglePoolEntries(level).map(
+      const referenceMs = listRopeUntanglePoolEntries(level).map(
         ([, minimumMoveCount, lookaheadMoveCount, setAsideMoveCount]) =>
           calculateRopeUntangleSpeedScoreRule({
             minimumMoveCount,
             lookaheadMoveCount,
             setAsideMoveCount,
-          }).fullScoreMs / 1_000,
+          }).fullScoreMs,
       );
 
       const text = openTab("採点").textContent;
 
-      const [shortest, longest] = [
-        Math.min(...seconds),
-        Math.max(...seconds),
-      ].map((value) => {
-        const minutes = Math.floor(value / 60);
-        return `${minutes > 0 ? `${minutes}分` : ""}${value % 60}秒`;
-      });
-      expect(text).toContain(`${lead}${shortest}から${longest}`);
+      const range = [Math.min(...referenceMs), Math.max(...referenceMs)]
+        .map(formatDurationInWords)
+        .join("から");
+      expect(text).toContain(`${lead}${range}`);
     },
   );
 });

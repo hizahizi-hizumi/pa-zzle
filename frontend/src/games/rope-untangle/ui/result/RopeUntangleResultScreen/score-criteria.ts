@@ -46,11 +46,12 @@ export function getRopeUntangleScoreCriteria({
           ...(imaginedMoveCount === 0
             ? []
             : [
+                // 頭の中で進める手の数は、盤面からも最短の手数からも分からないので、掛けた後の時間だけを言う。
                 {
-                  label: "じゃまなロープをどける前に考えておく先の手",
-                  count: imaginedMoveCount,
-                  unit: "手" as const,
-                  durationMsPerUnit: ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
+                  label: "先の手まで考える",
+                  durationMs:
+                    imaginedMoveCount *
+                    ROPE_UNTANGLE_SPEED_PER_IMAGINED_MOVE_MS,
                 },
               ]),
         ],
