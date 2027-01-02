@@ -127,7 +127,9 @@ describe("MatchstickTutorial", () => {
     test("「9」にならない場所を押すと、盤面を変えずに、置く場所を示すこと", () => {
       pressTarget("3文字目 真ん中のへこんだ場所");
 
-      const shown = hasMessage("6の右上に置くと9になります");
+      const shown = hasMessage(
+        "6の右上のへこんだ場所を押して棒を置くと9になります",
+      );
       const marks = listCues("mark");
 
       expect(shown).toBe(true);
@@ -148,6 +150,21 @@ describe("MatchstickTutorial", () => {
       const shown = hasMessage("印の付いた棒を押して持ちます");
 
       expect(shown).toBe(true);
+    });
+
+    test("Esc を押すと、チュートリアルを閉じずに、棒を放すこと", () => {
+      const held = screen.getByRole("button", {
+        name: "1文字目 左下の持っている棒",
+      });
+      held.focus();
+      fireEvent.keyDown(held, { key: "Escape" });
+
+      const shown = hasMessage("印の付いた棒を押して持ちます");
+      const focusedLabel = document.activeElement?.getAttribute("aria-label");
+
+      expect(onClose).not.toHaveBeenCalled();
+      expect(shown).toBe(true);
+      expect(focusedLabel).toBe("1文字目 左下の棒");
     });
 
     test("示した場所を押すと、変わった数字を読む間を置いてから、残りの1本を任せること", () => {
@@ -177,12 +194,23 @@ describe("MatchstickTutorial", () => {
       expect(marks).toEqual(["2文字目 縦の棒"]);
     });
 
+    test("違う棒を持ってヒントを押すと、その棒を放して、動かす棒を指すこと", () => {
+      pressTarget("3文字目 右上の棒");
+      fireEvent.click(screen.getByRole("button", { name: "ヒント" }));
+
+      const marks = listCues("mark");
+
+      expect(marks).toEqual(["2文字目 縦の棒"]);
+    });
+
     test("正しい式にならない場所へ動かした後に、動かしていない棒を押すと、もとの場所に戻すことを伝えること", () => {
       pressTarget("3文字目 左下の棒");
       pressTarget("3文字目 真ん中のへこんだ場所");
       pressTarget("1文字目 上の棒");
 
-      const shown = hasMessage("動かした棒をもとの場所に戻します");
+      const shown = hasMessage(
+        "動かした棒をもとの場所に戻すとほかの棒を動かせます",
+      );
 
       expect(shown).toBe(true);
     });

@@ -96,4 +96,15 @@ describe("findNextMatchstickTarget", () => {
 
     expect(target).toEqual(sevenTop);
   });
+
+  test("動かさなくてよい棒を持っているときは、元の場所を示すこと", () => {
+    const target = findNextMatchstickTarget(
+      puzzle,
+      answerBoard,
+      puzzle.startBoard,
+      sevenTop,
+    );
+
+    expect(target).toEqual(sevenTop);
+  });
 });

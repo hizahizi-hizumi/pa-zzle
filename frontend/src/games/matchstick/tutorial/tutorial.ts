@@ -55,10 +55,10 @@ type MatchstickTutorialSituation = TutorialSituation<
   MatchstickTutorialStep
 >;
 
-export type MatchstickTutorialHint = {
-  target: MatchstickPlace;
-  message: TutorialMessage;
-};
+export type MatchstickTutorialHint =
+  | { kind: "target"; target: MatchstickPlace; message: TutorialMessage }
+  /** 動かさなくてよい棒を持っているので、放してから示す。 */
+  | { kind: "release" };
 
 const { startEquation, answerEquation, moveLimit } =
   matchstickGuideExamples.tutorial;
@@ -80,7 +80,7 @@ const firstStep: MatchstickTutorialStep = {
     detail: "へこんだ場所を押すと置けます",
   },
   destinationMessage: {
-    headline: "6の右上に置くと9になります",
+    headline: "6の右上のへこんだ場所を押して\n棒を置くと9になります",
     detail: null,
   },
   introducedRuleId: "digit",
@@ -206,18 +206,56 @@ export function findMatchstickTutorialHint({
       board,
       liftedStick,
     );
-  return target === null
-    ? null
+  if (target === null) {
+    return null;
+  }
+  if (liftedStick === null) {
+    return {
+      kind: "target",
+      target,
+      message: { headline: "この棒を押して持ちます", detail: null },
+    };
+  }
+  return isSameMatchstickPlace(target, liftedStick)
+    ? { kind: "release" }
     : {
+        kind: "target",
         target,
         message: {
-          headline:
-            liftedStick === null
-              ? "この棒を押して持ちます"
-              : "このへこんだ場所を押して\n棒を置きます",
-          detail: null,
+          headline: "このへこんだ場所を押して\n棒を置きます",
+          detail: describeSolvingChange(board, liftedStick, target),
         },
       };
+}
+
+/** 置くと正しい式になるときの、変わる字。 */
+function describeSolvingChange(
+  board: MatchstickBoard,
+  stick: MatchstickPlace,
+  destination: MatchstickPlace,
+): string | null {
+  const moved = moveMatchstick(
+    matchstickTutorialPuzzle,
+    board,
+    stick,
+    destination,
+  );
+  const before = readMatchstickEquation(board);
+  const after = readMatchstickEquation(moved);
+  if (before === null || after === null || !isMatchstickSolved(moved)) {
+    return null;
+  }
+  const changes = [...before].flatMap((character, index) => {
+    const changed = after[index];
+    return changed === undefined || changed === character
+      ? []
+      : [`${toShownCharacter(character)}は${toShownCharacter(changed)}に`];
+  });
+  return `${changes.join("、")}変わります`;
+}
+
+function toShownCharacter(character: string): string {
+  return /\d/.test(character) ? character : `「${toShownEquation(character)}」`;
 }
 
 export const MATCHSTICK_TUTORIAL_PROGRESS_STEP_COUNT = steps.length + 1;
@@ -233,18 +271,36 @@ export function getMatchstickFreePlayMessage({
   if (remaining > 0) {
     return {
       headline: `あと${remaining}本動かして\n正しい式にします`,
-      detail: "数字だけでなく\n「＋」「−」「＝」の棒も動かせます",
+      detail:
+        "棒のあった字も置いた先の字も変わります\n「＋」「−」「＝」の棒も動かせます",
     };
   }
   const equation = readMatchstickEquation(board);
   return {
     headline:
       equation === null
-        ? "数字や記号にならない所があります"
+        ? describeUnreadableCells(board)
         : `${toShownEquation(equation)}は正しい式ではありません`,
     detail:
-      "動かした棒をほかの場所に置き直すか\nもとの場所に戻してほかの棒を動かします",
+      "動かした棒をほかの場所に置き直します\nもとの場所に戻すとほかの棒を動かせます",
   };
+}
+
+function describeUnreadableCells(board: MatchstickBoard): string {
+  const unreadableCells = board.flatMap((cell, index) =>
+    readMatchstickEquation([cell]) === null ? [{ cell, index }] : [],
+  );
+  const positions = unreadableCells
+    .map(({ index }) => `${index + 1}文字目`)
+    .join("と");
+  const shapes = [
+    ...new Set(
+      unreadableCells.map(({ cell }) =>
+        cell.kind === "digit" ? "数字" : "記号",
+      ),
+    ),
+  ].join("や");
+  return `左から${positions}が\n${shapes}の形になっていません`;
 }
 
 function toShownEquation(equation: string): string {
@@ -256,7 +312,8 @@ function toShownEquation(equation: string): string {
 
 const completion: TutorialMessage = {
   headline: "正しい式になって完成です",
-  detail: "問題を解くときは\n正しい式でなくても知らせは出ません",
+  detail:
+    "問題を解くときは式が間違っていても何も出ません\nあと0本で正しい式でなければミスに数えます",
 };
 
 export const matchstickTutorial: Tutorial<
@@ -281,7 +338,7 @@ export const matchstickTutorial: Tutorial<
   perform: performMatchstickTutorialAction,
   // 正しい式でないことは残りの本数と合わせて伝えるので、違反は、本数を使い切って動かせない棒を押したことだけ。
   describeViolation: () => ({
-    headline: "ほかの棒を動かすには\n動かした棒をもとの場所に戻します",
-    detail: "あと0本のときは動かした棒だけ持てます",
+    headline: "動かした棒をもとの場所に戻すと\nほかの棒を動かせます",
+    detail: "あと0本のときに持てるのは\n動かした棒だけです",
   }),
 };

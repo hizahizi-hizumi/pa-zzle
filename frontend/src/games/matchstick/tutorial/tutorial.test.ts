@@ -61,15 +61,17 @@ function readHeldEquation({
 
 function followHints(from: typeof started): typeof started {
   let progress = from;
-  for (let count = 0; count < 10 && progress.phase === "playing"; count += 1) {
+  for (let count = 0; count < 12 && progress.phase === "playing"; count += 1) {
     const { liftedStick } = progress.boardState;
-    const { target } = findMatchstickTutorialHint(progress.boardState)!;
+    const hint = findMatchstickTutorialHint(progress.boardState)!;
     progress = performTutorialAction(
       matchstickTutorial,
       progress,
-      liftedStick === null
-        ? { kind: "lift", stick: target }
-        : { kind: "move", stick: liftedStick, destination: target },
+      hint.kind === "release"
+        ? { kind: "release" }
+        : liftedStick === null
+          ? { kind: "lift", stick: hint.target }
+          : { kind: "move", stick: liftedStick, destination: hint.target },
     );
   }
   return progress;
@@ -132,6 +134,24 @@ describe("matchstickTutorial", () => {
 
     expect(moves.length).toBeGreaterThan(1);
     expect(solvingMoves).toEqual([[1, digitPlace(2, "middle")]]);
+  });
+
+  test("手順で持った棒を置ける場所のうち、「9」になるのは1つだけであること", () => {
+    const { board } = started.boardState;
+    const destinations = listMatchstickDestinations(board, firstStep!.stick);
+    const ninePlaces = destinations.filter((destination) =>
+      readMatchstickEquation(
+        moveMatchstick(
+          matchstickTutorialPuzzle,
+          board,
+          firstStep!.stick,
+          destination,
+        ),
+      )?.startsWith("9"),
+    );
+
+    expect(destinations.length).toBeGreaterThan(1);
+    expect(ninePlaces).toEqual([firstStep!.destination]);
   });
 
   test("棒を持った後に放すと、もう一度その棒を持つ所へ戻ること", () => {
@@ -208,7 +228,7 @@ describe("残りの1本を、正しい式にならない場所へ動かした場
 
   test.each([
     ["計算の合わない式", wrong, "9＋9＝1は正しい式ではありません"],
-    ["読めない形", unreadable, "数字や記号にならない所があります"],
+    ["読めない形", unreadable, "左から5文字目が\n数字の形になっていません"],
   ])("%sになると、どこが違うかを伝えること", (_, { boardState }, expected) => {
     const { headline } = getMatchstickFreePlayMessage(boardState);
 
@@ -227,14 +247,14 @@ describe("残りの1本を、正しい式にならない場所へ動かした場
 
     expect(refused.boardState).toBe(wrong.boardState);
     expect(headline).toBe(
-      "ほかの棒を動かすには\n動かした棒をもとの場所に戻します",
+      "動かした棒をもとの場所に戻すと\nほかの棒を動かせます",
     );
   });
 
   test("ヒントは、手順で動かした棒ではなく、外した棒を示すこと", () => {
-    const { target } = findMatchstickTutorialHint(wrong.boardState)!;
+    const hint = findMatchstickTutorialHint(wrong.boardState);
 
-    expect(target).toEqual(digitPlace(2, "middle"));
+    expect(hint).toMatchObject({ target: digitPlace(2, "middle") });
   });
 
   test("どこへ動かした後からでも、ヒントに従い続けると解き終えること", () => {
@@ -256,10 +276,61 @@ describe("残りの1本を、正しい式にならない場所へ動かした場
 });
 
 describe("findMatchstickTutorialHint", () => {
+  const plusStick: MatchstickPlace = {
+    cellIndex: 1,
+    slot: matchstickOperatorSlots.indexOf("vertical"),
+  };
+  const sticks = listMatchstickSticks(handedOver.boardState.board);
+
+  function hold(stick: MatchstickPlace): typeof started {
+    return performTutorialAction(matchstickTutorial, handedOver, {
+      kind: "lift",
+      stick,
+    });
+  }
+
   test("手順の後に、示すとおりに棒を持って置くと、正しい式になって解き終えること", () => {
     const solved = followHints(handedOver);
 
     expect(solved.phase).toBe("solved");
     expect(readMatchstickEquation(solved.boardState.board)).toBe("9-8=1");
+  });
+
+  test("動かす棒を持っているときだけ置く場所を示し、ほかのどの棒を持っていても放させること", () => {
+    const shownSticks = sticks.filter(
+      (stick) =>
+        findMatchstickTutorialHint(hold(stick).boardState)?.kind === "target",
+    );
+
+    expect(shownSticks).toEqual([plusStick]);
+  });
+
+  test("どの棒を持ったままでも、ヒントに従うと、外さずに解き終えること", () => {
+    const equations = sticks.map((stick) =>
+      readMatchstickEquation(followHints(hold(stick)).boardState.board),
+    );
+
+    expect(new Set(equations)).toEqual(new Set(["9-8=1"]));
+  });
+
+  test("置くと正しい式になる場所では、どの字が何に変わるかを言うこと", () => {
+    const hint = findMatchstickTutorialHint(hold(plusStick).boardState);
+
+    expect(hint).toMatchObject({
+      target: digitPlace(2, "middle"),
+      message: { detail: "「＋」は「−」に、0は8に変わります" },
+    });
+  });
+
+  test("手順で動かした棒ももとの場所に戻した後から、ヒントに従うと解き終えること", () => {
+    const putBack = performTutorialAction(matchstickTutorial, handedOver, {
+      kind: "move",
+      stick: firstStep!.destination,
+      destination: firstStep!.stick,
+    });
+    const solved = followHints(putBack);
+
+    expect(putBack.boardState.board).toEqual(matchstickTutorial.start().board);
+    expect(solved.phase).toBe("solved");
   });
 });

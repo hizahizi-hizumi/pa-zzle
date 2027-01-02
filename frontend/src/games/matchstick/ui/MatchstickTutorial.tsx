@@ -40,6 +40,7 @@ import {
 } from "@/games/matchstick/tutorial/tutorial";
 import { MatchstickClearAnimation } from "@/games/matchstick/ui/board/clear/MatchstickClearAnimation";
 import { MatchstickBoard } from "@/games/matchstick/ui/board/MatchstickBoard";
+import { getMatchstickTargetLabel } from "@/games/matchstick/ui/board/place-label";
 import { MatchstickHowToPlayDialog } from "@/games/matchstick/ui/MatchstickHowToPlayDialog";
 import { matchstickGameIdentity } from "@/games/matchstick/ui/matchstick-game-identity";
 import { useMatchstickSoundEffects } from "@/games/matchstick/ui/use-matchstick-sound-effects";
@@ -133,10 +134,11 @@ export function MatchstickTutorial({
   const reading =
     placedStep !== null && placedStep.progress === progress ? placedStep : null;
   const hintRequestable = playing && step === null && reading === null;
-  const hint =
+  const foundHint =
     hintRequestable && hintRequestedProgress === progress
       ? findMatchstickTutorialHint(boardState)
       : null;
+  const hint = foundHint?.kind === "target" ? foundHint : null;
   const searching = open && playing && step !== null && liftedStick !== null;
   const destinationShown = searching && destinationShownProgress === progress;
   const finish: TutorialFinish = playStart
@@ -233,6 +235,49 @@ export function MatchstickTutorial({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [holding]);
 
+  const releaseStickOnEscape = useEffectEvent((event: KeyboardEvent) => {
+    // 遊び方はチュートリアルのダイアログの外へ描かれる。そこでの Esc は遊び方を閉じる操作なので、持っている棒には効かせない。
+    const { target } = event;
+    const boardArea = boardAreaRef.current;
+    const targetsTutorial =
+      target === document.body ||
+      (target instanceof Node &&
+        boardArea?.closest("[role=dialog]")?.contains(target));
+    if (
+      !targetsTutorial ||
+      event.key !== "Escape" ||
+      event.defaultPrevented ||
+      liftedStick === null
+    ) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    perform({ kind: "release" });
+    if (boardArea?.contains(document.activeElement)) {
+      const label = getMatchstickTargetLabel(
+        boardState.board,
+        liftedStick,
+        "lifted-stick",
+      );
+      boardArea
+        .querySelector<HTMLElement>(`[aria-label="${label}"]`)
+        ?.focus({ preventScroll: true });
+    }
+  });
+
+  useEffect(() => {
+    if (!holding) {
+      return;
+    }
+    // Esc でチュートリアルを閉じる操作は document で受けられるので、それより先に window で受ける。
+    window.addEventListener("keydown", releaseStickOnEscape, { capture: true });
+    return () =>
+      window.removeEventListener("keydown", releaseStickOnEscape, {
+        capture: true,
+      });
+  }, [holding]);
+
   const handleClearAnimationComplete = useCallback(() => {
     setProgress(completeTutorial);
   }, []);
@@ -272,6 +317,13 @@ export function MatchstickTutorial({
     }
     latestProgressRef.current = next;
     setProgress(next);
+  }
+
+  function requestHint(): void {
+    if (findMatchstickTutorialHint(boardState)?.kind === "release") {
+      perform({ kind: "release" });
+    }
+    setHintRequestedProgress(latestProgressRef.current);
   }
 
   function reset(): void {
@@ -409,11 +461,7 @@ export function MatchstickTutorial({
       renderHowToPlayDialog={(control) => (
         <MatchstickHowToPlayDialog {...control} />
       )}
-      onRequestHint={
-        hintRequestable && hint === null
-          ? () => setHintRequestedProgress(progress)
-          : null
-      }
+      onRequestHint={hintRequestable && hint === null ? requestHint : null}
       onClose={handleClose}
     />
   );
