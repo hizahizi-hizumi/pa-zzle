@@ -160,7 +160,7 @@ export function NumberPyramidPlay(props: NumberPyramidPlayProps) {
         {/* 高さの足りない画面でも盤面と操作の両方が収まるよう、操作の高さを除いた残りで盤面の大きさを決める。
             操作の高さは、上の余白 1.125rem・数字 6.25rem・間 0.75rem・ボタン 3rem に、端数を足して丸めた値。 */}
         <div className="mx-auto flex w-(--number-pyramid-board-size) flex-col [--number-pyramid-board-size:min(100cqw,38rem,calc(100cqh-var(--number-pyramid-input-height)))] [--number-pyramid-input-height:11.25rem] max-sm:h-full">
-          <main className="max-sm:my-auto">
+          <main className="max-sm:mt-auto">
             <NumberPyramidClearAnimation
               active={progress === "clearing"}
               baseSize={board.baseSize}
