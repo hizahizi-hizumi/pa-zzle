@@ -1,4 +1,9 @@
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import {
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+} from "react";
 
 import { playFigureProportions } from "@/components/play-figure-proportions";
 import {
@@ -24,6 +29,8 @@ type PipePuzzleClearAnimationProps = {
   clearing: boolean;
   board: PipePuzzleBoard;
   turns: readonly number[];
+  /** 渡すと、盤を押して、線が流れきった姿まで飛ばせる。飛ばしたときに、残りの音を止めるために呼ぶ。 */
+  onSkip?: () => void;
   onComplete: () => void;
   children: ReactNode;
 };
@@ -39,12 +46,14 @@ export function PipePuzzleClearAnimation({
   clearing,
   board,
   turns,
+  onSkip,
   onComplete,
   children,
 }: PipePuzzleClearAnimationProps) {
   const waterRef = useRef<SVGSVGElement>(null);
   const flowsRef = useRef<readonly Animation[]>([]);
   const flowStartedAtRef = useRef(0);
+  const pressedOnSkipButtonRef = useRef(false);
   const source = getCellCenter(board, getPipePuzzleSourceCell(board));
   const lines = solved
     ? createWaterFlowLines(board, listPipePuzzleWaterRoutes(board, turns))
@@ -101,13 +110,19 @@ export function PipePuzzleClearAnimation({
     for (const flow of flowsRef.current) {
       flow.finish();
     }
+    onSkip?.();
+  }
+
+  function handleSkipClick(event: ReactMouseEvent<HTMLButtonElement>): void {
+    // 最後のパイプを回したタップの click は、指を離した後に置いたこのボタンへ届くので、押し始めた所で見分ける。
+    // 読み上げなどの、押した所を持たない click は `detail` が 0 になる。
+    if (event.detail === 0 || pressedOnSkipButtonRef.current) {
+      skipFlow();
+    }
   }
 
   return (
-    <div
-      className="relative size-full"
-      onPointerDown={clearing ? skipFlow : undefined}
-    >
+    <div className="relative size-full">
       {children}
       {solved && (
         <svg
@@ -133,6 +148,18 @@ export function PipePuzzleClearAnimation({
             <SourceMark />
           </g>
         </svg>
+      )}
+      {clearing && onSkip && (
+        // 盤のマスは押せなくしたボタンで埋まっていて、そこへの押しが届かないブラウザがあるので、上に重ねて受ける。
+        <button
+          type="button"
+          aria-label="演出を飛ばす"
+          className="absolute inset-0 z-10 cursor-default touch-manipulation bg-transparent outline-none"
+          onPointerDown={() => {
+            pressedOnSkipButtonRef.current = true;
+          }}
+          onClick={handleSkipClick}
+        />
       )}
     </div>
   );

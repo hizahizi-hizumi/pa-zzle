@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef } from "react";
+
 import clearChordSoundUrl from "@/games/pipe-puzzle/assets/sounds/clear-chord.flac";
 import pipeBlockedSoundUrl from "@/games/pipe-puzzle/assets/sounds/pipe-blocked.flac";
 import pipeLockedSoundUrl from "@/games/pipe-puzzle/assets/sounds/pipe-locked.flac";
@@ -49,18 +51,6 @@ function playOperationSound({ kind }: PipePuzzleOperation) {
   playSound(operationSounds[kind], { variation: REPEATED_SOUND_VARIATION });
 }
 
-/** 線が流れ始めるときから、いちばん遠い行き止まりに届くときまでに合わせる。 */
-function playClearSound() {
-  waterDropSemitones.forEach((semitones, index) => {
-    playSound(waterDropSound, {
-      delayMs:
-        PIPE_TURN_MS + (WATER_FLOW_MS * index) / waterDropSemitones.length,
-      playbackRate: 2 ** (semitones / 12),
-    });
-  });
-  playSound(clearChordSound, { delayMs: PIPE_TURN_MS + WATER_FLOW_MS });
-}
-
 /** 動きを減らす設定でも、水の流れきった線を見せるので、その姿に和音だけを添える。 */
 function playReducedMotionClearSound() {
   playSound(clearChordSound);
@@ -69,8 +59,55 @@ function playReducedMotionClearSound() {
 export function usePipePuzzleSoundEffects(
   operation: PipePuzzleOperation | null,
   progress: GameProgress,
-) {
+): {
+  /** 完成の演出を飛ばしたとき、まだ鳴っていない水滴を止め、仕上げの和音をすぐ鳴らす。 */
+  skipClearSound: () => void;
+} {
+  // 飛ばしたときに取り消せるよう、音の側で先に予約せず、鳴らす時刻まで待つ。
+  const waitingClearSoundsRef = useRef<readonly number[]>([]);
+  const cancelClearSounds = useCallback(function cancelWaitingSounds() {
+    for (const timer of waitingClearSoundsRef.current) {
+      window.clearTimeout(timer);
+    }
+    waitingClearSoundsRef.current = [];
+  }, []);
+  useEffect(() => cancelClearSounds, [cancelClearSounds]);
+
   usePrepareSoundEffects(pipePuzzleSounds);
   useOperationSound(operation, playOperationSound);
-  useClearSound(progress, playClearSound, { playReducedMotionClearSound });
+  useClearSound(
+    progress,
+    /** 線が流れ始めるときから、いちばん遠い行き止まりに届くときまでに合わせる。 */
+    function playClearSound() {
+      waitingClearSoundsRef.current = [
+        ...waterDropSemitones.map((semitones, index) =>
+          window.setTimeout(
+            function playWaterDrop() {
+              playSound(waterDropSound, {
+                playbackRate: 2 ** (semitones / 12),
+              });
+            },
+            PIPE_TURN_MS + (WATER_FLOW_MS * index) / waterDropSemitones.length,
+          ),
+        ),
+        window.setTimeout(function playChord() {
+          waitingClearSoundsRef.current = [];
+          playSound(clearChordSound);
+        }, PIPE_TURN_MS + WATER_FLOW_MS),
+      ];
+    },
+    { playReducedMotionClearSound },
+  );
+
+  const skipClearSound = useCallback(
+    function playChordAtOnce() {
+      if (waitingClearSoundsRef.current.length === 0) {
+        return;
+      }
+      cancelClearSounds();
+      playSound(clearChordSound);
+    },
+    [cancelClearSounds],
+  );
+  return { skipClearSound };
 }

@@ -62,7 +62,7 @@ export function PipePuzzlePlay({
   onOpenDiagnostics,
   renderSettingsDialog,
 }: PipePuzzlePlayProps) {
-  usePipePuzzleSoundEffects(operation, progress);
+  const { skipClearSound } = usePipePuzzleSoundEffects(operation, progress);
   const interactionDisabled = progress !== "playing";
 
   return (
@@ -111,6 +111,7 @@ export function PipePuzzlePlay({
                 clearing={progress === "clearing"}
                 board={board}
                 turns={boardState.turns}
+                onSkip={skipClearSound}
                 onComplete={onClearAnimationComplete}
               >
                 <PipePuzzleBoard

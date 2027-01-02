@@ -28,6 +28,7 @@ afterEach(() => {
 
 describe("PipePuzzleClearAnimation", () => {
   const onComplete = vi.fn();
+  const onSkip = vi.fn();
   let animate: ReturnType<typeof vi.fn<Element["animate"]>>;
 
   let animations: { finish: ReturnType<typeof vi.fn<() => void>> }[];
@@ -39,6 +40,7 @@ describe("PipePuzzleClearAnimation", () => {
         clearing={solved}
         board={board}
         turns={turns}
+        onSkip={onSkip}
         onComplete={onComplete}
       >
         <span>盤面</span>
@@ -61,6 +63,7 @@ describe("PipePuzzleClearAnimation", () => {
 
   beforeEach(() => {
     onComplete.mockClear();
+    onSkip.mockClear();
     animations = [];
     animate = vi.fn<Element["animate"]>(() => {
       const animation = {
@@ -98,21 +101,36 @@ describe("PipePuzzleClearAnimation", () => {
   test.each(skipCases)("%sこと", (_, elapsedMs, expected) => {
     renderAnimation(true);
     vi.advanceTimersByTime(elapsedMs);
-    fireEvent.pointerDown(screen.getByText("盤面"));
+    const skipButton = screen.getByRole("button", { name: "演出を飛ばす" });
+    fireEvent.pointerDown(skipButton);
+    fireEvent.click(skipButton, { detail: 1 });
 
     const finishCounts = animations.map(
       ({ finish }) => finish.mock.calls.length,
     );
 
     expect(finishCounts).toEqual([expected, expected, expected]);
+    expect(onSkip).toHaveBeenCalledTimes(expected);
+  });
+
+  test("盤のほかの所で押し始めた指の click では、飛ばさないこと", () => {
+    renderAnimation(true);
+    vi.advanceTimersByTime(SKIP_GUARD_MS);
+    fireEvent.click(screen.getByRole("button", { name: "演出を飛ばす" }), {
+      detail: 1,
+    });
+
+    expect(onSkip).not.toHaveBeenCalled();
   });
 
   test("完成していなければ、線を描かず完了も知らせないこと", () => {
     renderAnimation(false);
 
     const lines = document.querySelectorAll("[data-water-flow] path");
+    const skipButton = screen.queryByRole("button", { name: "演出を飛ばす" });
 
     expect(lines).toHaveLength(0);
+    expect(skipButton).toBeNull();
     expect(animate).not.toHaveBeenCalled();
     expect(onComplete).not.toHaveBeenCalled();
   });

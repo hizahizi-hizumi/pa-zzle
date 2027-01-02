@@ -137,7 +137,10 @@ export function PipePuzzleTutorial({
   const operationIdRef = useRef(0);
   const [attempt, setAttempt] = useState(0);
 
-  usePipePuzzleSoundEffects(operation, soundProgressByPhase[progress.phase]);
+  const { skipClearSound } = usePipePuzzleSoundEffects(
+    operation,
+    soundProgressByPhase[progress.phase],
+  );
 
   const { boardState } = progress;
   const playing = progress.phase === "playing";
@@ -313,6 +316,7 @@ export function PipePuzzleTutorial({
           clearing={progress.phase === "solved"}
           board={pipePuzzleTutorialBoard}
           turns={boardState.turns}
+          onSkip={skipClearSound}
           onComplete={handleClearAnimationComplete}
         >
           <TutorialCrossFadeIntroScene
