@@ -152,6 +152,8 @@ type VerifiedProblem = {
   retractionCounts: number[];
   /** かたまりが届き合わないことに気づかない人の、読みの深さ。 */
   stuckReadingDepth: number | null;
+  /** 近い仲間に寄せる人の、読みの深さ。 */
+  nearestReadingDepth: number | null;
   /** 間違いの手を跳んだ後、どのペグも跳べなくなるまでに続く跳びの、最も多い回数。 */
   jumpCountAfterTrap: number;
 };
@@ -266,6 +268,7 @@ function verifyEntry({
           ),
       ),
       stuckReadingDepth: stuckReader.measureReadingDepth(position, "natural"),
+      nearestReadingDepth: reader.measureReadingDepth(position, "nearest"),
       jumpCountAfterTrap: Math.max(
         0,
         ...listTrapPositions(reader, position, features.readingDepth).map(
@@ -523,11 +526,11 @@ function getLevelOfDepth(readingDepth: number | null): number {
   return readingDepth === null ? 5 : Math.min(Math.max(readingDepth, 1), 5);
 }
 
-function getLevelShift({
-  difficulty,
-  stuckReadingDepth,
-}: VerifiedProblem): number {
-  return Math.abs(getLevelOfDepth(stuckReadingDepth) - Number(difficulty));
+function getLevelShift(
+  { difficulty }: VerifiedProblem,
+  readingDepth: number | null,
+): number {
+  return Math.abs(getLevelOfDepth(readingDepth) - Number(difficulty));
 }
 
 function describeProblem({ encodedPegs, features }: VerifiedProblem): string {
@@ -702,6 +705,20 @@ async function verifyPool(): Promise<void> {
       `- L${id} の中の、ペグの数と1か所で読む並び: ${correlation.toFixed(2)}`,
     );
   }
+  // 間違いになる所の数は、レベル4より下では1つに決まっている。
+  for (const [label, group] of [
+    ["全体", problems],
+    ["L4 の中", problems.filter(({ difficulty }) => difficulty === "4")],
+    ["L5 の中", problems.filter(({ difficulty }) => difficulty === "5")],
+  ] as const) {
+    const correlation = correlateRanks(
+      group.map(({ features }) => features.heaviestReadPositionCount),
+      group.map(({ features }) => features.trapCount),
+    );
+    console.log(
+      `- ${label}の、1か所で読む並びと間違いになる所: ${correlation.toFixed(2)}`,
+    );
+  }
   console.log(
     `- 全体の、ペグの数とレベル: ${correlateRanks(
       problems.map(({ features }) => features.pegCount),
@@ -739,12 +756,34 @@ async function verifyPool(): Promise<void> {
     {
       label: "跳べなくなって初めて気づく人で、レベルが変わる問題",
       describe: (group) =>
-        describeShare(group, (problem) => getLevelShift(problem) > 0),
+        describeShare(
+          group,
+          (problem) => getLevelShift(problem, problem.stuckReadingDepth) > 0,
+        ),
     },
     {
       label: "そのうち、2段以上変わる問題",
       describe: (group) =>
-        describeShare(group, (problem) => getLevelShift(problem) > 1),
+        describeShare(
+          group,
+          (problem) => getLevelShift(problem, problem.stuckReadingDepth) > 1,
+        ),
+    },
+    {
+      label: "近い仲間に寄せる人で、レベルが変わる問題",
+      describe: (group) =>
+        describeShare(
+          group,
+          (problem) => getLevelShift(problem, problem.nearestReadingDepth) > 0,
+        ),
+    },
+    {
+      label: "そのうち、2段以上変わる問題",
+      describe: (group) =>
+        describeShare(
+          group,
+          (problem) => getLevelShift(problem, problem.nearestReadingDepth) > 1,
+        ),
     },
   ]);
   printPegPlacement(problems);
