@@ -189,12 +189,13 @@ export function createRescuePlayer(reader: PositionReader) {
     return measure({ after: start, target: null });
   }
 
-  /** 必ず1つにできる、最も浅い読みの深さ。`MAXIMUM_READING_DEPTH` まで読んでも足りなければ null。 */
+  /** 必ず1つにできる、`maximumDepth` までで最も浅い読みの深さ。そこまで読んでも足りなければ null。 */
   function measureReadingDepth(
     position: PegPosition,
     planId: RescuePlanId,
+    maximumDepth = MAXIMUM_READING_DEPTH,
   ): number | null {
-    for (let depth = 0; depth <= MAXIMUM_READING_DEPTH; depth += 1) {
+    for (let depth = 0; depth <= maximumDepth; depth += 1) {
       if (isCertain(measureClearRatio(position, planId, depth))) {
         return depth;
       }

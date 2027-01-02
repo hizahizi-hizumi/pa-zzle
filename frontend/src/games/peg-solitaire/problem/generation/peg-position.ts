@@ -153,8 +153,8 @@ export function isPegPositionSplit(position: PegPosition): boolean {
       groupOf[holeIndex] = group;
       return;
     }
-    for (const [index, other] of groupOf.entries()) {
-      if (other === merged) {
+    for (let index = 0; index < groupOf.length; index += 1) {
+      if (groupOf[index] === merged) {
         groupOf[index] = group;
       }
     }

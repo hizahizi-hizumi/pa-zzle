@@ -8,6 +8,7 @@ import {
 } from "@/games/peg-solitaire/problem/generation/peg-position";
 import {
   createPositionReader,
+  MAXIMUM_READING_DEPTH,
   type PositionReader,
   type ReadingBurden,
 } from "@/games/peg-solitaire/problem/generation/position-reader";
@@ -78,10 +79,15 @@ export function analyzePegPosition(
     );
   }
   const rescuePlayer = createRescuePlayer(reader);
-  const rescueDepths = rescuePlanIds.map(
-    (planId) =>
-      rescuePlayer.measureReadingDepth(position, planId) ??
-      Number.POSITIVE_INFINITY,
+  // 助けに行く人の深さは調べるのに時間がかかるので、それまでの最小より浅いところだけを調べる。
+  const shallowestOtherReadingDepth = rescuePlanIds.reduce(
+    (shallowest, planId) =>
+      rescuePlayer.measureReadingDepth(
+        position,
+        planId,
+        Math.min(shallowest - 1, MAXIMUM_READING_DEPTH),
+      ) ?? shallowest,
+    Math.min(...otherStyleIds.map(measureOtherDepth)),
   );
   const openings = listNextPositions(position);
   const { burden, lostPositions } = reader.readThrough(position, readingDepth);
@@ -95,10 +101,7 @@ export function analyzePegPosition(
       pegCount: listPegHoles(position).length,
       readingDepth,
       gatherReadingDepth: measureOtherDepth("gather"),
-      shallowestOtherReadingDepth: Math.min(
-        ...otherStyleIds.map(measureOtherDepth),
-        ...rescueDepths,
-      ),
+      shallowestOtherReadingDepth,
       shallowReaderClearRatio: Math.max(
         ...[...styleIds, null].map((styleId) =>
           reader.measureClearRatio(position, styleId, SHALLOW_READING_DEPTH),
