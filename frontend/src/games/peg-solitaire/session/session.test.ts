@@ -61,7 +61,38 @@ describe("jumpPegSolitaireSession", () => {
   );
 });
 
+/** 真ん中だけ空いた十字の盤から、でたらめに選んだ手で行き詰まるまで跳び、通ってきた session を並べる。 */
+function playRandomly(seed: string): PegSolitaireSession[] {
+  const random = createProblemSeededRandom(seed);
+  const passed = [
+    createPegSolitaireSession(
+      {
+        board: pegSolitaireCrossBoard,
+        initialPegs: pegSolitaireCrossBoard.holes.map(
+          ({ row, column }) => row !== 3 || column !== 3,
+        ),
+      },
+      1_000,
+    ),
+  ];
+  for (;;) {
+    const session = passed.at(-1)!;
+    const jumps = listPegSolitaireJumps(
+      pegSolitaireCrossBoard,
+      session.puzzleState,
+    );
+    if (jumps.length === 0) {
+      return passed;
+    }
+    passed.push(
+      jumpPegSolitaireSession(session, pickProblemValue(jumps, random), 2_000),
+    );
+  }
+}
+
 describe("undoPegSolitaireSession", () => {
+  const passed = playRandomly("peg-solitaire-undo");
+
   test("1手前の並びに戻し、取り消した手を1つ数えること", () => {
     const undone = undoPegSolitaireSession(jumped);
 
@@ -76,36 +107,6 @@ describe("undoPegSolitaireSession", () => {
   });
 
   test("でたらめに跳んでから待ったを続けると、通ってきた並びを逆にたどって始めに戻ること", () => {
-    const random = createProblemSeededRandom("peg-solitaire-undo");
-    const passed = [
-      createPegSolitaireSession(
-        {
-          board: pegSolitaireCrossBoard,
-          initialPegs: pegSolitaireCrossBoard.holes.map(
-            ({ row, column }) => row !== 3 || column !== 3,
-          ),
-        },
-        1_000,
-      ),
-    ];
-    for (;;) {
-      const session = passed.at(-1)!;
-      const jumps = listPegSolitaireJumps(
-        pegSolitaireCrossBoard,
-        session.puzzleState,
-      );
-      if (jumps.length === 0) {
-        break;
-      }
-      passed.push(
-        jumpPegSolitaireSession(
-          session,
-          pickProblemValue(jumps, random),
-          2_000,
-        ),
-      );
-    }
-
     const undone = [passed.at(-1)!];
     while (canUndoPegSolitaireSession(undone.at(-1)!)) {
       undone.push(undoPegSolitaireSession(undone.at(-1)!));
@@ -129,16 +130,16 @@ describe("undoPegSolitaireSession", () => {
 });
 
 describe("restartPegSolitaireSession", () => {
-  test("始めの並びに戻し、なくなった手を全部、取り消した手に数えること", () => {
-    const { board: longBoard, pegs } = parsePegSolitaireGrid(["##.#.##.."]);
-    const twoJumps = [
-      { from: 0, to: 2 },
-      { from: 2, to: 4 },
-    ].reduce(
-      (session, move) => jumpPegSolitaireSession(session, move, 2_000),
-      createPegSolitaireSession({ board: longBoard, initialPegs: pegs }, 1_000),
-    );
+  const { board: longBoard, pegs } = parsePegSolitaireGrid(["##.#.##.."]);
+  const twoJumps = [
+    { from: 0, to: 2 },
+    { from: 2, to: 4 },
+  ].reduce(
+    (session, move) => jumpPegSolitaireSession(session, move, 2_000),
+    createPegSolitaireSession({ board: longBoard, initialPegs: pegs }, 1_000),
+  );
 
+  test("始めの並びに戻し、なくなった手を全部、取り消した手に数えること", () => {
     const restarted = restartPegSolitaireSession(twoJumps);
 
     expect(restarted.puzzleState).toEqual(pegs);
@@ -167,18 +168,18 @@ describe("restartPegSolitaireSession", () => {
 });
 
 describe("getPegSolitaireSessionResult", () => {
-  test("クリアしたプレイの時間と、取り消した手の数を返すこと", () => {
-    const retried = [
-      undoPegSolitaireSession,
-      (session: PegSolitaireSession) =>
-        jumpPegSolitaireSession(session, { from: 1, to: 3 }, 3_000),
-      restartPegSolitaireSession,
-      (session: PegSolitaireSession) =>
-        jumpPegSolitaireSession(session, { from: 1, to: 3 }, 4_000),
-      (session: PegSolitaireSession) =>
-        jumpPegSolitaireSession(session, { from: 4, to: 2 }, 5_000),
-    ].reduce((session, operate) => operate(session), jumped);
+  const retried = [
+    undoPegSolitaireSession,
+    (session: PegSolitaireSession) =>
+      jumpPegSolitaireSession(session, { from: 1, to: 3 }, 3_000),
+    restartPegSolitaireSession,
+    (session: PegSolitaireSession) =>
+      jumpPegSolitaireSession(session, { from: 1, to: 3 }, 4_000),
+    (session: PegSolitaireSession) =>
+      jumpPegSolitaireSession(session, { from: 4, to: 2 }, 5_000),
+  ].reduce((session, operate) => operate(session), jumped);
 
+  test("クリアしたプレイの時間と、取り消した手の数を返すこと", () => {
     const result = getPegSolitaireSessionResult(retried);
 
     expect(result).toEqual({

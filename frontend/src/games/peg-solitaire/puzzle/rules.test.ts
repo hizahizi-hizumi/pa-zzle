@@ -44,6 +44,10 @@ describe("listPegSolitaireJumps", () => {
     ),
   );
 
+  const pegsAroundEmptyCenter = pegSolitaireCrossBoard.holes.map(
+    ({ row, column }) => row !== 3 || column !== 3,
+  );
+
   test("どの並びでも、3つの穴の組を全部調べた結果と一致すること", () => {
     const listed = randomPegs.map((pegs) =>
       sortJumps(listPegSolitaireJumps(pegSolitaireCrossBoard, pegs)),
@@ -55,11 +59,10 @@ describe("listPegSolitaireJumps", () => {
   });
 
   test("空いた真ん中へは、上下左右の4つのペグが跳べること", () => {
-    const pegs = pegSolitaireCrossBoard.holes.map(
-      ({ row, column }) => row !== 3 || column !== 3,
+    const jumps = listPegSolitaireJumps(
+      pegSolitaireCrossBoard,
+      pegsAroundEmptyCenter,
     );
-
-    const jumps = listPegSolitaireJumps(pegSolitaireCrossBoard, pegs);
 
     expect(jumps).toHaveLength(4);
     expect(new Set(jumps.map(({ to }) => to)).size).toBe(1);
@@ -67,44 +70,96 @@ describe("listPegSolitaireJumps", () => {
 });
 
 describe("findPegSolitaireJump", () => {
-  /** 穴の番号は、上の行が 0〜3、下の行が 4〜7。 */
-  const { board, pegs } = parsePegSolitaireGrid(["##..", ".#.#"]);
+  /** 穴の番号は、左上から右へ数える。 */
   const cases = [
-    ["隣のペグの先の空いた穴へは跳べる", 0, 2, { from: 0, over: 1, to: 2 }],
-    ["跳び越すペグが無いと跳べない", 7, 5, null],
-    ["2つより遠い穴へは跳べない", 0, 3, null],
-    ["斜めの穴へは跳べない", 0, 6, null],
-    ["ペグの無い穴からは跳べない", 2, 0, null],
-    ["行の端をまたいでは跳べない", 3, 5, null],
-  ] as const;
+    {
+      name: "隣のペグの先の空いた穴へは跳べる",
+      grid: parsePegSolitaireGrid(["##."]),
+      to: 2,
+      expected: { from: 0, over: 1, to: 2 },
+    },
+    {
+      name: "跳び越すペグが無いと跳べない",
+      grid: parsePegSolitaireGrid(["#.."]),
+      to: 2,
+      expected: null,
+    },
+    {
+      name: "ペグの無い穴からは跳べない",
+      grid: parsePegSolitaireGrid([".#."]),
+      to: 2,
+      expected: null,
+    },
+    {
+      name: "ペグのある穴へは跳べない",
+      grid: parsePegSolitaireGrid(["###"]),
+      to: 2,
+      expected: null,
+    },
+    {
+      name: "2つより遠い穴へは跳べない",
+      grid: parsePegSolitaireGrid(["##.."]),
+      to: 3,
+      expected: null,
+    },
+    {
+      name: "斜めの穴へは跳べない",
+      grid: parsePegSolitaireGrid(["#..", ".#.", "..."]),
+      to: 8,
+      expected: null,
+    },
+    {
+      name: "行の端をまたいでは跳べない",
+      grid: parsePegSolitaireGrid(["..#", "#.."]),
+      from: 2,
+      to: 4,
+      expected: null,
+    },
+  ];
 
-  test.each(cases)("%sと答えること", (_, from, to, expected) => {
-    const jump = findPegSolitaireJump(board, pegs, from, to);
+  test.each(cases)(
+    "$nameと答えること",
+    ({ grid: { board, pegs }, from = 0, to, expected }) => {
+      const jump = findPegSolitaireJump(board, pegs, from, to);
 
-    expect(jump).toEqual(expected);
-  });
+      expect(jump).toEqual(expected);
+    },
+  );
 });
 
 describe("盤の終わり方", () => {
   const cases = [
-    ["ペグが1つ残った", "..#..", { cleared: true, stuck: false }],
-    ["離れた2つが残った", "#...#", { cleared: false, stuck: true }],
-    ["跳べる2つが残った", "##...", { cleared: false, stuck: false }],
-    [
-      "隣り合うが、先の穴が無い2つが残った",
-      "##",
-      { cleared: false, stuck: true },
-    ],
-  ] as const;
+    {
+      name: "ペグが1つ残った",
+      grid: parsePegSolitaireGrid(["..#.."]),
+      expected: { cleared: true, stuck: false },
+    },
+    {
+      name: "離れた2つが残った",
+      grid: parsePegSolitaireGrid(["#...#"]),
+      expected: { cleared: false, stuck: true },
+    },
+    {
+      name: "跳べる2つが残った",
+      grid: parsePegSolitaireGrid(["##..."]),
+      expected: { cleared: false, stuck: false },
+    },
+    {
+      name: "隣り合うが、先の穴が無い2つが残った",
+      grid: parsePegSolitaireGrid(["##"]),
+      expected: { cleared: false, stuck: true },
+    },
+  ];
 
-  test.each(cases)("%s盤を見分けること", (_, row, expected) => {
-    const { board, pegs } = parsePegSolitaireGrid([row]);
+  test.each(cases)(
+    "$name盤を見分けること",
+    ({ grid: { board, pegs }, expected }) => {
+      const ending = {
+        cleared: isPegSolitaireCleared(pegs),
+        stuck: isPegSolitaireStuck(board, pegs),
+      };
 
-    const ending = {
-      cleared: isPegSolitaireCleared(pegs),
-      stuck: isPegSolitaireStuck(board, pegs),
-    };
-
-    expect(ending).toEqual(expected);
-  });
+      expect(ending).toEqual(expected);
+    },
+  );
 });

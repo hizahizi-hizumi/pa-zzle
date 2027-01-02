@@ -3,17 +3,34 @@ import { parsePegSolitaireGrid } from "@/games/peg-solitaire/puzzle/grid-notatio
 
 describe("countPegSolitaireClusters", () => {
   const cases = [
-    ["上下左右につながったペグは1つ", ["##.", ".##", ".#."], 1],
-    ["斜めに隣り合うだけのペグは別", ["#.#", ".#.", "..."], 3],
-    ["離れて始まり、後の行でつながるペグは1つ", ["#.#", "#.#", "###"], 1],
-    ["ペグが無ければ0", ["...", "..."], 0],
-  ] as const;
+    {
+      name: "上下左右につながったペグは1つ",
+      grid: parsePegSolitaireGrid(["##.", ".##", ".#."]),
+      expected: 1,
+    },
+    {
+      name: "斜めに隣り合うだけのペグは別",
+      grid: parsePegSolitaireGrid(["#.#", ".#.", "..."]),
+      expected: 3,
+    },
+    {
+      name: "離れて始まり、後の行でつながるペグは1つ",
+      grid: parsePegSolitaireGrid(["#.#", "#.#", "###"]),
+      expected: 1,
+    },
+    {
+      name: "ペグが無ければ0",
+      grid: parsePegSolitaireGrid(["...", "..."]),
+      expected: 0,
+    },
+  ];
 
-  test.each(cases)("%sと数えること", (_, rows, expected) => {
-    const { board, pegs } = parsePegSolitaireGrid(rows);
+  test.each(cases)(
+    "$nameと数えること",
+    ({ grid: { board, pegs }, expected }) => {
+      const count = countPegSolitaireClusters(board, pegs);
 
-    const count = countPegSolitaireClusters(board, pegs);
-
-    expect(count).toBe(expected);
-  });
+      expect(count).toBe(expected);
+    },
+  );
 });

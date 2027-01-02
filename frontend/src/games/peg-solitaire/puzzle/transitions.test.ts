@@ -23,10 +23,14 @@ const jumpedCases = Array.from({ length: 4 }, () =>
 );
 
 describe("applyPegSolitaireJump", () => {
-  test("跳んだペグを先の穴へ移し、跳び越したペグを消すこと", () => {
-    const { board, pegs } = parsePegSolitaireGrid(["##.#"]);
+  const { board, pegs: initialPegs } = parsePegSolitaireGrid(["##.#"]);
 
-    const jumped = applyPegSolitaireJump(pegs, { from: 0, over: 1, to: 2 });
+  test("跳んだペグを先の穴へ移し、跳び越したペグを消すこと", () => {
+    const jumped = applyPegSolitaireJump(initialPegs, {
+      from: 0,
+      over: 1,
+      to: 2,
+    });
 
     expect(formatPegSolitaireGrid({ board, pegs: jumped })).toEqual(["..##"]);
   });
